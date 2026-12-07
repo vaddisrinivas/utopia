@@ -1,0 +1,8 @@
+# Tool tests carry well-known public test vectors (RFC/jwt.io samples) and throwaway keys
+# generated only for those tests. They protect nothing; allow them so scans stay useful.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Tool test vectors and throwaway test keys"
+paths = ['''src/utopia/tools/.*\.ts''']

@@ -1,0 +1,1453 @@
+{
+ "name": "Workflows",
+ "description": "Connect your apps: when a new item lands in one list, add it to another, notify you or read it aloud. Runs on your phone, only between apps you allow.",
+ "utopia": {
+  "v": 1,
+  "id": "workflows",
+  "icon": "⚡",
+  "color": "#7c3aed",
+  "permissions": [
+   "flows",
+   "notify"
+  ],
+  "computed": {
+   "/view/n": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/flows"
+     }
+    }
+   },
+   "/view/on": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/flows"
+     },
+     "where": {
+      "enabled": true
+     }
+    }
+   },
+   "/view/apps": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/$apps/$targets"
+     }
+    }
+   },
+   "/view/empty": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$apps/$targets"
+       }
+      }
+     },
+     "then": "⚠️ No apps to connect yet. Switch apps on in **Settings → Your data** first — only those apps' lists show up here, and only by name.",
+     "else": ""
+    }
+   },
+   "/view/none": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/flows"
+       }
+      }
+     },
+     "then": "No workflows yet. Tap a recipe below or build one.",
+     "else": ""
+    }
+   },
+   "/view/toList": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/then"
+          }
+         }
+        }
+       }
+      },
+      {
+       "@call": "neq",
+       "args": {
+        "a": {
+         "@path": "/draft/then"
+        },
+        "b": "notify"
+       }
+      },
+      {
+       "@call": "neq",
+       "args": {
+        "a": {
+         "@path": "/draft/then"
+        },
+        "b": "speak"
+       }
+      }
+     ]
+    }
+   },
+   "/view/summary": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "When ",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/onLabel"
+          }
+         }
+        },
+        "then": "…",
+        "else": {
+         "@path": "/draft/onLabel"
+        }
+       }
+      },
+      " gets a new item → ",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/thenLabel"
+          }
+         }
+        },
+        "then": "…",
+        "else": {
+         "@path": "/draft/thenLabel"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/mapping": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/then"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "neq",
+         "args": {
+          "a": {
+           "@path": "/draft/then"
+          },
+          "b": "notify"
+         }
+        },
+        {
+         "@call": "neq",
+         "args": {
+          "a": {
+           "@path": "/draft/then"
+          },
+          "b": "speak"
+         }
+        }
+       ]
+      }
+     },
+     "then": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Adds { ",
+        {
+         "@path": "/draft/f1"
+        },
+        ": “",
+        {
+         "@path": "/draft/t1"
+        },
+        "”",
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/f2"
+              }
+             }
+            }
+           }
+          },
+          "then": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             ", ",
+             {
+              "@path": "/draft/f2"
+             },
+             ": “",
+             {
+              "@path": "/draft/t2"
+             },
+             "”"
+            ]
+           }
+          },
+          "else": ""
+         }
+        },
+        " }"
+       ]
+      }
+     },
+     "else": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Says “",
+        {
+         "@path": "/draft/text"
+        },
+        "”"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "pickOn": [
+    {
+     "set": "/draft/on",
+     "to": {
+      "@path": "/$event/value"
+     }
+    },
+    {
+     "set": "/draft/onLabel",
+     "to": {
+      "@path": "/$event/label"
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "pickThen": [
+    {
+     "set": "/draft/then",
+     "to": {
+      "@path": "/$event/value"
+     }
+    },
+    {
+     "set": "/draft/thenLabel",
+     "to": {
+      "@path": "/$event/label"
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "recipe": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "patch": "/draft",
+     "with": {
+      "@path": "/$event/r"
+     }
+    },
+    {
+     "go": "new"
+    },
+    {
+     "toast": "Recipe loaded — check it and save"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "new"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/on"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick what starts it (When…)"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/then"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Pick what happens (Then…)"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/draft/on"
+           },
+           "b": {
+            "@path": "/draft/then"
+           }
+          }
+         },
+         "then": [
+          {
+           "toast": "A list can't feed itself — pick another target"
+          }
+         ],
+         "else": [
+          {
+           "if": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@path": "/view/toList"
+              },
+              {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/draft/f1"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": [
+            {
+             "toast": "Name the field to fill (e.g. text, title, name)"
+            }
+           ],
+           "else": [
+            {
+             "set": "/draft/item",
+             "to": {}
+            },
+            {
+             "if": {
+              "@path": "/view/toList"
+             },
+             "then": [
+              {
+               "set": "/draft/item/${/draft/f1}",
+               "to": {
+                "@path": "/draft/t1"
+               }
+              },
+              {
+               "if": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/f2"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": [
+                {
+                 "set": "/draft/item/${/draft/f2}",
+                 "to": {
+                  "@path": "/draft/t2"
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "add": "/flows",
+             "item": {
+              "name": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/name"
+                  }
+                 }
+                },
+                "then": {
+                 "@path": "/view/summary"
+                },
+                "else": {
+                 "@path": "/draft/name"
+                }
+               }
+              },
+              "on": {
+               "@path": "/draft/on"
+              },
+              "onLabel": {
+               "@path": "/draft/onLabel"
+              },
+              "then": {
+               "@path": "/draft/then"
+              },
+              "thenLabel": {
+               "@path": "/draft/thenLabel"
+              },
+              "item": {
+               "@path": "/draft/item"
+              },
+              "text": {
+               "@path": "/draft/text"
+              },
+              "enabled": true
+             }
+            },
+            {
+             "native": "haptic"
+            },
+            {
+             "reset": "/draft"
+            },
+            {
+             "back": true
+            },
+            {
+             "toast": "Workflow on — it runs whenever a new item lands"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/flows",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Workflow deleted"
+    }
+   ],
+   "remind": [
+    {
+     "native": "notify",
+     "args": {
+      "title": "Workflows",
+      "body": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/on} of ${/view/n} workflows are on"
+       }
+      },
+      "at": {
+       "@call": "addSeconds",
+       "args": {
+        "seconds": 5
+       }
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Workflows on",
+    "value": "/view/on",
+    "of": "/view/n"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "flows": [],
+     "draft": {
+      "name": "",
+      "on": "",
+      "onLabel": "",
+      "then": "",
+      "thenLabel": "",
+      "f1": "text",
+      "t1": "{text}{name}{title}",
+      "f2": "",
+      "t2": "",
+      "text": "",
+      "item": {}
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "empty",
+       "list_h",
+       "none",
+       "flows",
+       "b_new",
+       "rec_h",
+       "rec_sub",
+       "recipes",
+       "how"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#7c3aed",
+       "#db2777"
+      ],
+      "child": "hero_row"
+     },
+     {
+      "id": "hero_row",
+      "component": "Row",
+      "children": [
+       "hero_ring",
+       "hero_txt"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "hero_ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/on"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/n"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@path": "/view/n"
+        },
+        "else": 1
+       }
+      },
+      "label": "on",
+      "size": 84,
+      "color": "#ffffff"
+     },
+     {
+      "id": "hero_txt",
+      "component": "Column",
+      "children": [
+       "h1",
+       "h2"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "## Workflows"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/n} rules · ${/view/apps} lists to connect. New item in one app → something happens in another."
+       }
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Markdown",
+      "text": {
+       "@path": "/view/empty"
+      }
+     },
+     {
+      "id": "list_h",
+      "component": "Text",
+      "text": "### Your workflows"
+     },
+     {
+      "id": "none",
+      "component": "Text",
+      "text": {
+       "@path": "/view/none"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "flows",
+      "component": "List",
+      "children": {
+       "componentId": "fl",
+       "path": "/flows"
+      }
+     },
+     {
+      "id": "fl",
+      "component": "Card",
+      "child": "fl_col"
+     },
+     {
+      "id": "fl_col",
+      "component": "Column",
+      "children": [
+       "fl_top",
+       "fl_when",
+       "fl_map",
+       "fl_row"
+      ]
+     },
+     {
+      "id": "fl_top",
+      "component": "Row",
+      "children": [
+       "fl_g",
+       "fl_name"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "fl_g",
+      "component": "Glyph",
+      "name": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "enabled"
+        },
+        "then": "mdi:lightning-bolt",
+        "else": "mdi:pause-circle-outline"
+       }
+      },
+      "size": 22
+     },
+     {
+      "id": "fl_name",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "name"
+         },
+         "**"
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "fl_when",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "When ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "onLabel"
+             }
+            }
+           },
+           "then": {
+            "@path": "on"
+           },
+           "else": {
+            "@path": "onLabel"
+           }
+          }
+         },
+         " → ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "thenLabel"
+             }
+            }
+           },
+           "then": {
+            "@path": "then"
+           },
+           "else": {
+            "@path": "thenLabel"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "fl_map",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "text"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "“",
+           {
+            "@path": "text"
+           },
+           "”"
+          ]
+         }
+        },
+        "else": {
+         "@call": "join",
+         "args": {
+          "list": [
+           {
+            "@path": "item"
+           }
+          ],
+          "sep": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "fl_row",
+      "component": "Row",
+      "children": [
+       "fl_on",
+       "fl_del"
+      ],
+      "align": "center",
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "fl_on",
+      "component": "CheckBox",
+      "label": "On",
+      "value": {
+       "@path": "enabled"
+      }
+     },
+     {
+      "id": "fl_del",
+      "component": "Button",
+      "child": "fl_del_t",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Delete workflow"
+      }
+     },
+     {
+      "id": "fl_del_t",
+      "component": "Text",
+      "text": "Delete"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "＋ New workflow"
+     },
+     {
+      "id": "rec_h",
+      "component": "Text",
+      "text": "### One-tap recipes"
+     },
+     {
+      "id": "rec_sub",
+      "component": "Text",
+      "text": "Each fills in a workflow you can tweak before saving. Both apps must be switched on in Settings → Your data.",
+      "variant": "caption"
+     },
+     {
+      "id": "recipes",
+      "component": "Column",
+      "children": [
+       "note_alert",
+       "spend_alert",
+       "grocery_note",
+       "card_speak"
+      ]
+     },
+     {
+      "id": "note_alert",
+      "component": "Button",
+      "child": "note_alert_t",
+      "action": {
+       "event": {
+        "name": "recipe",
+        "context": {
+         "r": {
+          "name": "Note alert",
+          "on": "notes/pages",
+          "onLabel": "📝 Notes › pages",
+          "then": "notify",
+          "thenLabel": "🔔 Notify me",
+          "text": "New note: {title}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "note_alert_t",
+      "component": "Text",
+      "text": "📝 New note → notify me"
+     },
+     {
+      "id": "spend_alert",
+      "component": "Button",
+      "child": "spend_alert_t",
+      "action": {
+       "event": {
+        "name": "recipe",
+        "context": {
+         "r": {
+          "name": "Spend alert",
+          "on": "money/expenses",
+          "onLabel": "💸 Money › expenses",
+          "then": "notify",
+          "thenLabel": "🔔 Notify me",
+          "text": "Spent {amount} on {cat}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "spend_alert_t",
+      "component": "Text",
+      "text": "💸 New expense → notify me"
+     },
+     {
+      "id": "grocery_note",
+      "component": "Button",
+      "child": "grocery_note_t",
+      "action": {
+       "event": {
+        "name": "recipe",
+        "context": {
+         "r": {
+          "name": "Groceries to notes",
+          "on": "grocery-run/items",
+          "onLabel": "🛒 Grocery Run › items",
+          "then": "notes/pages",
+          "thenLabel": "📝 Notes › pages",
+          "f1": "title",
+          "t1": "Buy {name}",
+          "f2": "body",
+          "t2": "Aisle {aisle} · {qty}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "grocery_note_t",
+      "component": "Text",
+      "text": "🛒 Grocery item → a note"
+     },
+     {
+      "id": "card_speak",
+      "component": "Button",
+      "child": "card_speak_t",
+      "action": {
+       "event": {
+        "name": "recipe",
+        "context": {
+         "r": {
+          "name": "Say who I met",
+          "on": "business-card/cards",
+          "onLabel": "🪪 Business Card › cards",
+          "then": "speak",
+          "thenLabel": "🗣️ Read aloud",
+          "text": "Saved {name} from {company}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "card_speak_t",
+      "component": "Text",
+      "text": "🪪 New contact card → read aloud"
+     },
+     {
+      "id": "how",
+      "component": "Markdown",
+      "text": "**How it works** · Templates use `{field}` from the new item: `{title}`, `{amount}`, `{name}`… Workflows run on this phone, between apps you allowed, and a chain stops after a few hops."
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_name",
+       "when_h",
+       "when_none",
+       "when",
+       "when_on",
+       "then_h",
+       "then_fixed",
+       "then",
+       "then_on",
+       "map_h",
+       "map_sub",
+       "m1",
+       "m2",
+       "say",
+       "summary_card",
+       "row_btn"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New workflow"
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "Spend alert"
+     },
+     {
+      "id": "when_h",
+      "component": "Text",
+      "text": "### 1 · When a new item lands in…"
+     },
+     {
+      "id": "when_none",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/$targets"
+          }
+         }
+        },
+        "then": "No apps switched on yet — Settings → Your data.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "when",
+      "component": "List",
+      "children": {
+       "componentId": "w_chip",
+       "path": "/$apps/$targets"
+      }
+     },
+     {
+      "id": "w_chip",
+      "component": "Button",
+      "child": "w_chip_t",
+      "action": {
+       "event": {
+        "name": "pickOn",
+        "context": {
+         "value": {
+          "@path": "value"
+         },
+         "label": {
+          "@path": "label"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "w_chip_t",
+      "component": "Text",
+      "text": {
+       "@path": "label"
+      }
+     },
+     {
+      "id": "when_on",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/onLabel"
+          }
+         }
+        },
+        "then": "Nothing picked",
+        "else": {
+         "@path": "/draft/onLabel"
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/on"
+          }
+         }
+        },
+        "then": "muted",
+        "else": "accent"
+       }
+      },
+      "icon": "mdi:import"
+     },
+     {
+      "id": "then_h",
+      "component": "Text",
+      "text": "### 2 · Then…"
+     },
+     {
+      "id": "then_fixed",
+      "component": "Row",
+      "children": [
+       "t_notify",
+       "t_speak"
+      ]
+     },
+     {
+      "id": "t_notify",
+      "component": "Button",
+      "child": "t_notify_t",
+      "action": {
+       "event": {
+        "name": "pickThen",
+        "context": {
+         "value": "notify",
+         "label": "🔔 Notify me"
+        }
+       }
+      }
+     },
+     {
+      "id": "t_notify_t",
+      "component": "Text",
+      "text": "🔔 Notify me"
+     },
+     {
+      "id": "t_speak",
+      "component": "Button",
+      "child": "t_speak_t",
+      "action": {
+       "event": {
+        "name": "pickThen",
+        "context": {
+         "value": "speak",
+         "label": "🗣️ Read aloud"
+        }
+       }
+      }
+     },
+     {
+      "id": "t_speak_t",
+      "component": "Text",
+      "text": "🗣️ Read aloud"
+     },
+     {
+      "id": "then",
+      "component": "List",
+      "children": {
+       "componentId": "t_chip",
+       "path": "/$apps/$targets"
+      }
+     },
+     {
+      "id": "t_chip",
+      "component": "Button",
+      "child": "t_chip_t",
+      "action": {
+       "event": {
+        "name": "pickThen",
+        "context": {
+         "value": {
+          "@path": "value"
+         },
+         "label": {
+          "@path": "label"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "t_chip_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "＋ Add to ",
+         {
+          "@path": "label"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "then_on",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/thenLabel"
+          }
+         }
+        },
+        "then": "Nothing picked",
+        "else": {
+         "@path": "/draft/thenLabel"
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/then"
+          }
+         }
+        },
+        "then": "muted",
+        "else": "good"
+       }
+      },
+      "icon": "mdi:export"
+     },
+     {
+      "id": "map_h",
+      "component": "Text",
+      "text": "### 3 · What to write"
+     },
+     {
+      "id": "map_sub",
+      "component": "Text",
+      "text": "Use {field} from the new item, like {title} or {amount}. Lists get fields; notify / read aloud use the message.",
+      "variant": "caption"
+     },
+     {
+      "id": "m1",
+      "component": "Row",
+      "children": [
+       "m1k",
+       "m1v"
+      ]
+     },
+     {
+      "id": "m1k",
+      "component": "TextField",
+      "label": "Field",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/f1"
+      },
+      "weight": 1,
+      "placeholder": "text"
+     },
+     {
+      "id": "m1v",
+      "component": "TextField",
+      "label": "Fill with",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/t1"
+      },
+      "weight": 2,
+      "placeholder": "{title}"
+     },
+     {
+      "id": "m2",
+      "component": "Row",
+      "children": [
+       "m2k",
+       "m2v"
+      ]
+     },
+     {
+      "id": "m2k",
+      "component": "TextField",
+      "label": "Extra field",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/f2"
+      },
+      "weight": 1,
+      "placeholder": "optional"
+     },
+     {
+      "id": "m2v",
+      "component": "TextField",
+      "label": "Fill with",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/t2"
+      },
+      "weight": 2,
+      "placeholder": "{amount}"
+     },
+     {
+      "id": "say",
+      "component": "TextField",
+      "label": "Message (notify / read aloud)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/text"
+      },
+      "placeholder": "Spent {amount} on {cat}"
+     },
+     {
+      "id": "summary_card",
+      "component": "Card",
+      "child": "sum_col"
+     },
+     {
+      "id": "sum_col",
+      "component": "Column",
+      "children": [
+       "sum1",
+       "sum2"
+      ]
+     },
+     {
+      "id": "sum1",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "/view/summary"
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "sum2",
+      "component": "Text",
+      "text": {
+       "@path": "/view/mapping"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "row_btn",
+      "component": "Row",
+      "children": [
+       "b_save",
+       "b_cancel"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_save",
+      "component": "Button",
+      "child": "b_save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_save_t",
+      "component": "Text",
+      "text": "Save workflow"
+     },
+     {
+      "id": "b_cancel",
+      "component": "Button",
+      "child": "b_cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

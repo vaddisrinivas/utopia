@@ -1,0 +1,6 @@
+{
+  "return": "CyberChef recipe flow control (stop running the rest of a recipe); a single standalone tool has no recipe to stop, so there is no behaviour to implement.",
+  "subsection": "CyberChef recipe flow control (run the following operations only on regex-matched parts of the input); meaningless without a recipe of follow-on operations.",
+  "show-on-map": "Plots coordinates on an online slippy map; it needs map tiles fetched from a tile server, which an offline phone tool can't provide.",
+  "snefru": "Snefru's eight 256-word S-boxes come from the RAND 'Million Random Digits' tables; they can't be derived and we don't have a trustworthy copy to write in by hand."
+}

@@ -1,0 +1,6 @@
+{
+  "pdf.page-to-image": "Needs a full page rasterizer with font outline engines (TrueType, CFF, Type1) plus bundled outlines for the 14 non-embedded standard fonts; without them text would be missing or wrong. Use pdf.page-to-svg for a faithful vector page.",
+  "pdf.to-images": "Same as pdf.page-to-image: raster output needs a font rasterizer and bundled standard-font outlines, which are not available offline here. pdf.page-to-svg / pdf-viewer give vector pages instead.",
+  "pdf-to-webp": "Rasterizes pages (same blocker as pdf.page-to-image) and then needs a WebP encoder.",
+  "pdf.ocr": "Needs page rasterization and a trained text-recognition model (e.g. Tesseract data); neither can be written honestly as plain on-device TypeScript."
+}

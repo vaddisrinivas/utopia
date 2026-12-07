@@ -1,0 +1,10 @@
+{
+  "translate-supplied-text": "Real translation needs a trained translation model or large bilingual dictionaries; neither can be hand-written as a small on-device tool. Pseudo-localisation and string-file export live in localize-interface-copy.",
+  "text.uppercase": "Already implemented in src/utopia/tools/text.ts under this id; not redefined to avoid an id clash in TOOLS.",
+  "text.lowercase": "Already implemented in src/utopia/tools/text.ts under this id; not redefined to avoid an id clash in TOOLS.",
+  "text.reverse-lines": "Already implemented in src/utopia/tools/text.ts under this id; not redefined to avoid an id clash in TOOLS.",
+  "text.sort-lines": "Already implemented in src/utopia/tools/text.ts under this id; not redefined to avoid an id clash in TOOLS.",
+  "text.dedupe-lines": "Already implemented in src/utopia/tools/text.ts under this id (keeps first occurrence, unsorted); not redefined to avoid an id clash in TOOLS.",
+  "text.replace": "Already implemented in src/utopia/tools/text.ts under this id (find/replace with optional regex, $1 groups work); not redefined to avoid an id clash in TOOLS.",
+  "text.count": "Already implemented in src/utopia/tools/text.ts under this id (characters, words, lines, reading time); not redefined to avoid an id clash in TOOLS."
+}

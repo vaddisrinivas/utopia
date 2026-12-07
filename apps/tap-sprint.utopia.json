@@ -1,0 +1,1203 @@
+{
+ "name": "Tap Sprint",
+ "description": "Reflex games: most taps in 10 seconds, and stop the hidden clock at exactly 5.00 s.",
+ "utopia": {
+  "v": 1,
+  "id": "tap-sprint",
+  "icon": "⚡",
+  "color": "#22c55e",
+  "permissions": [
+   "share"
+  ],
+  "computed": {
+   "/view/sprints": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/runs"
+     },
+     "where": {
+      "mode": "sprint"
+     }
+    }
+   },
+   "/view/stops": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/runs"
+     },
+     "where": {
+      "mode": "stop"
+     }
+    }
+   },
+   "/view/rate": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@path": "/ui/taps"
+       },
+       "b": 10
+      }
+     },
+     "digits": 1
+    }
+   }
+  },
+  "actions": {
+   "sprint": [
+    {
+     "set": "/ui/end",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": 10
+      }
+     }
+    },
+    {
+     "set": "/ui/taps",
+     "to": 0
+    },
+    {
+     "set": "/ui/run",
+     "to": true
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "GO! Tap the big button until the clock hits zero"
+    }
+   ],
+   "tap": [
+    {
+     "if": {
+      "@path": "/ui/run"
+     },
+     "then": [
+      {
+       "inc": "/ui/taps"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Tap Start sprint first"
+      }
+     ]
+    }
+   ],
+   "timeup": [
+    {
+     "if": {
+      "@path": "/ui/run"
+     },
+     "then": [
+      {
+       "set": "/ui/run",
+       "to": false
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "add": "/runs",
+       "item": {
+        "mode": "sprint",
+        "score": {
+         "@path": "/ui/taps"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/ui/taps"
+         },
+         "b": {
+          "@path": "/best/sprint"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/best/sprint",
+         "to": {
+          "@path": "/ui/taps"
+         }
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@call": "formatString",
+          "args": {
+           "value": "New record, ${/ui/taps} taps"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "Time! ${/ui/taps} taps"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "start2": [
+    {
+     "set": "/ui/s0",
+     "to": {
+      "@call": "now",
+      "args": {}
+     }
+    },
+    {
+     "set": "/ui/run2",
+     "to": true
+    },
+    {
+     "set": "/ui/off",
+     "to": ""
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "stop2": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/ui/run2"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Tap Start the clock first"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/s1",
+       "to": {
+        "@call": "now",
+        "args": {}
+       }
+      },
+      {
+       "set": "/ui/run2",
+       "to": false
+      },
+      {
+       "set": "/ui/el2",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "lt",
+            "args": {
+             "a": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "H"
+                      }
+                     },
+                     "b": 3600
+                    }
+                   },
+                   "b": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "m"
+                      }
+                     },
+                     "b": 60
+                    }
+                   }
+                  }
+                 },
+                 "b": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s1"
+                     },
+                     "format": "s"
+                    }
+                   },
+                   "b": {
+                    "@call": "div",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "SSS"
+                      }
+                     },
+                     "b": 1000
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "H"
+                      }
+                     },
+                     "b": 3600
+                    }
+                   },
+                   "b": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "m"
+                      }
+                     },
+                     "b": 60
+                    }
+                   }
+                  }
+                 },
+                 "b": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s0"
+                     },
+                     "format": "s"
+                    }
+                   },
+                   "b": {
+                    "@call": "div",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "SSS"
+                      }
+                     },
+                     "b": 1000
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@call": "add",
+            "args": {
+             "a": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "H"
+                      }
+                     },
+                     "b": 3600
+                    }
+                   },
+                   "b": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "m"
+                      }
+                     },
+                     "b": 60
+                    }
+                   }
+                  }
+                 },
+                 "b": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s1"
+                     },
+                     "format": "s"
+                    }
+                   },
+                   "b": {
+                    "@call": "div",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s1"
+                       },
+                       "format": "SSS"
+                      }
+                     },
+                     "b": 1000
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "H"
+                      }
+                     },
+                     "b": 3600
+                    }
+                   },
+                   "b": {
+                    "@call": "mul",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "m"
+                      }
+                     },
+                     "b": 60
+                    }
+                   }
+                  }
+                 },
+                 "b": {
+                  "@call": "add",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s0"
+                     },
+                     "format": "s"
+                    }
+                   },
+                   "b": {
+                    "@call": "div",
+                    "args": {
+                     "a": {
+                      "@call": "formatDate",
+                      "args": {
+                       "value": {
+                        "@path": "/ui/s0"
+                       },
+                       "format": "SSS"
+                      }
+                     },
+                     "b": 1000
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "b": 86400
+            }
+           },
+           "else": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@call": "add",
+              "args": {
+               "a": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s1"
+                     },
+                     "format": "H"
+                    }
+                   },
+                   "b": 3600
+                  }
+                 },
+                 "b": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s1"
+                     },
+                     "format": "m"
+                    }
+                   },
+                   "b": 60
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/s1"
+                   },
+                   "format": "s"
+                  }
+                 },
+                 "b": {
+                  "@call": "div",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s1"
+                     },
+                     "format": "SSS"
+                    }
+                   },
+                   "b": 1000
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "b": {
+              "@call": "add",
+              "args": {
+               "a": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s0"
+                     },
+                     "format": "H"
+                    }
+                   },
+                   "b": 3600
+                  }
+                 },
+                 "b": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s0"
+                     },
+                     "format": "m"
+                    }
+                   },
+                   "b": 60
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/s0"
+                   },
+                   "format": "s"
+                  }
+                 },
+                 "b": {
+                  "@call": "div",
+                  "args": {
+                   "a": {
+                    "@call": "formatDate",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/s0"
+                     },
+                     "format": "SSS"
+                    }
+                   },
+                   "b": 1000
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "set": "/ui/off",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "lt",
+            "args": {
+             "a": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/el2"
+               },
+               "b": 5
+              }
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/el2"
+               },
+               "b": 5
+              }
+             },
+             "b": -1
+            }
+           },
+           "else": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@path": "/ui/el2"
+             },
+             "b": 5
+            }
+           }
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "add": "/runs",
+       "item": {
+        "mode": "stop",
+        "score": {
+         "@path": "/ui/off"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "lt",
+        "args": {
+         "a": {
+          "@path": "/ui/off"
+         },
+         "b": {
+          "@path": "/best/stop"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/best/stop",
+         "to": {
+          "@path": "/ui/off"
+         }
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/ui/el2} s — new closest!"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/ui/el2} s — off by ${/ui/off}"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "Tap Sprint: ${/best/sprint} taps in 10 s, stopped within ${/best/stop} s of 5.00. Your turn!"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "runs": [
+      {
+       "id": "r0",
+       "mode": "sprint",
+       "score": 52,
+       "date": "2026-12-01"
+      },
+      {
+       "id": "r1",
+       "mode": "stop",
+       "score": 0.41,
+       "date": "2026-12-01"
+      },
+      {
+       "id": "r2",
+       "mode": "sprint",
+       "score": 61,
+       "date": "2026-12-03"
+      },
+      {
+       "id": "r3",
+       "mode": "stop",
+       "score": 0.18,
+       "date": "2026-12-04"
+      },
+      {
+       "id": "r4",
+       "mode": "sprint",
+       "score": 58,
+       "date": "2026-12-05"
+      }
+     ],
+     "best": {
+      "sprint": 61,
+      "stop": 0.18
+     },
+     "ui": {
+      "end": "",
+      "taps": 0,
+      "run": false,
+      "s0": "",
+      "s1": "",
+      "el2": 0,
+      "off": "",
+      "run2": false,
+      "party": 0
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "sp_card",
+       "st_card",
+       "party",
+       "trend",
+       "trend2",
+       "heat",
+       "b_share"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#22c55e",
+       "#0ea5e9"
+      ],
+      "child": "hero_row"
+     },
+     {
+      "id": "hero_row",
+      "component": "Row",
+      "children": [
+       "hr_a",
+       "hr_b"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "hr_a",
+      "component": "Stat",
+      "label": "Record taps",
+      "value": {
+       "@path": "/best/sprint"
+      },
+      "caption": "in 10 s"
+     },
+     {
+      "id": "hr_b",
+      "component": "Stat",
+      "label": "Closest stop",
+      "value": {
+       "@path": "/best/stop"
+      },
+      "caption": "s off"
+     },
+     {
+      "id": "sp_card",
+      "component": "Card",
+      "child": "sp_col"
+     },
+     {
+      "id": "sp_col",
+      "component": "Column",
+      "children": [
+       "sp_t",
+       "sp_clock",
+       "sp_row",
+       "sp_big",
+       "sp_go"
+      ]
+     },
+     {
+      "id": "sp_t",
+      "component": "Text",
+      "text": "### ⚡ 10-second sprint"
+     },
+     {
+      "id": "sp_clock",
+      "component": "Countdown",
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/ui/run"
+        },
+        "then": "Time left",
+        "else": "Last sprint ended"
+       }
+      },
+      "to": {
+       "@path": "/ui/end"
+      },
+      "action": {
+       "event": {
+        "name": "timeup"
+       }
+      }
+     },
+     {
+      "id": "sp_row",
+      "component": "Row",
+      "children": [
+       "sp_ring",
+       "sp_info"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "sp_ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/ui/taps"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/best/sprint"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@path": "/best/sprint"
+        },
+        "else": 60
+       }
+      },
+      "label": "of record",
+      "size": 84
+     },
+     {
+      "id": "sp_info",
+      "component": "Column",
+      "children": [
+       "sp_taps",
+       "sp_rate"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "sp_taps",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "## ${/ui/taps} taps"
+       }
+      }
+     },
+     {
+      "id": "sp_rate",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/rate} per second"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "sp_big",
+      "component": "Button",
+      "child": "sp_big_t",
+      "action": {
+       "event": {
+        "name": "tap"
+       }
+      },
+      "variant": "primary",
+      "@accessibility": {
+       "label": "Tap"
+      }
+     },
+     {
+      "id": "sp_big_t",
+      "component": "Text",
+      "text": "### 👆 TAP TAP TAP"
+     },
+     {
+      "id": "sp_go",
+      "component": "Button",
+      "child": "sp_go_t",
+      "action": {
+       "event": {
+        "name": "sprint"
+       }
+      }
+     },
+     {
+      "id": "sp_go_t",
+      "component": "Text",
+      "text": "Start sprint"
+     },
+     {
+      "id": "st_card",
+      "component": "Card",
+      "child": "st_col"
+     },
+     {
+      "id": "st_col",
+      "component": "Column",
+      "children": [
+       "st_t",
+       "st_s",
+       "st_row",
+       "st_res"
+      ]
+     },
+     {
+      "id": "st_t",
+      "component": "Text",
+      "text": "### ⏱ Stop at exactly 5.00 s"
+     },
+     {
+      "id": "st_s",
+      "component": "Text",
+      "text": "No peeking at a clock: count it in your head.",
+      "variant": "caption"
+     },
+     {
+      "id": "st_row",
+      "component": "Row",
+      "children": [
+       "st_start",
+       "st_stop"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "st_start",
+      "component": "Button",
+      "child": "st_start_t",
+      "action": {
+       "event": {
+        "name": "start2"
+       }
+      }
+     },
+     {
+      "id": "st_start_t",
+      "component": "Text",
+      "text": "Start the clock"
+     },
+     {
+      "id": "st_stop",
+      "component": "Button",
+      "child": "st_stop_t",
+      "action": {
+       "event": {
+        "name": "stop2"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "st_stop_t",
+      "component": "Text",
+      "text": "Stop!"
+     },
+     {
+      "id": "st_res",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/off"
+          }
+         }
+        },
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/ui/run2"
+          },
+          "then": "Counting… stop at 5",
+          "else": ""
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "**${/ui/el2} s** · off by ${/ui/off}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "line",
+      "title": "Sprint taps",
+      "data": {
+       "@path": "/view/sprints"
+      },
+      "labelKey": "date",
+      "valueKey": "score"
+     },
+     {
+      "id": "trend2",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Seconds off on the 5 s stop",
+      "data": {
+       "@path": "/view/stops"
+      },
+      "labelKey": "date",
+      "valueKey": "score"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Practice days",
+      "data": {
+       "@path": "/runs"
+      },
+      "dateKey": "date",
+      "weeks": 8
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Challenge a friend"
+     }
+    ]
+   }
+  }
+ ]
+}

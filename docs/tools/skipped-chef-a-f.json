@@ -1,0 +1,11 @@
+{
+  "automated-validation-test-op": "CyberChef's internal test fixture; it has no user-facing behaviour to implement.",
+  "comment": "Recipe annotation in CyberChef; it does no computation, so there is nothing for a standalone tool to do.",
+  "conditional-jump": "Recipe control flow (jumps between steps of a CyberChef recipe); it means nothing outside a recipe runner.",
+  "fork": "Recipe control flow (runs the rest of a CyberChef recipe on each part of the input); it means nothing outside a recipe runner.",
+  "dnsover-https": "Needs to send DNS queries to a remote resolver over the network.",
+  "browser-info": "Reports the live browser or device environment instead of turning input into output; the OS's own device and settings screens cover it.",
+  "device-information": "Reports live hardware and OS state through native APIs instead of turning input into output; the OS's own device and settings screens cover it.",
+  "camera-recorder": "Needs live camera capture and video encoding through native media APIs; it is not an input-to-output tool.",
+  "chronometer": "A live stopwatch that ticks in real time; a run-once tool cannot do that (date-time-delta and eta-calculator cover time arithmetic)."
+}

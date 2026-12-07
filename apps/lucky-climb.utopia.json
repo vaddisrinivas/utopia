@@ -1,0 +1,1074 @@
+{
+ "name": "Lucky Climb",
+ "description": "Push-your-luck dice for two: keep rolling to climb, bank before a 1 sends you sliding.",
+ "utopia": {
+  "v": 1,
+  "id": "lucky-climb",
+  "icon": "🎲",
+  "color": "#f59e0b",
+  "permissions": [
+   "motion"
+  ],
+  "computed": {
+   "/view/curName": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/cur"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/p/0/name"
+     },
+     "else": {
+      "@path": "/p/1/name"
+     }
+    }
+   },
+   "/view/curScore": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/cur"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/p/0/score"
+     },
+     "else": {
+      "@path": "/p/1/score"
+     }
+    }
+   },
+   "/view/dist": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@path": "/rolls"
+       },
+       "field": "v"
+      }
+     },
+     "by": "label"
+    }
+   },
+   "/view/wins": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/games"
+     },
+     "field": "winner"
+    }
+   },
+   "/view/need": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@path": "/ui/target"
+     },
+     "b": {
+      "@call": "add",
+      "args": {
+       "a": {
+        "@path": "/view/curScore"
+       },
+       "b": {
+        "@path": "/ui/turn"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "roll": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/over"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Game over — tap New game"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/die",
+       "to": {
+        "@call": "random",
+        "args": {
+         "min": 1,
+         "max": 6
+        }
+       }
+      },
+      {
+       "add": "/rolls",
+       "item": {
+        "v": {
+         "@path": "/ui/die"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/die"
+         },
+         "b": 1
+        }
+       },
+       "then": [
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "Rolled a 1 — ${/view/curName} drops ${/ui/turn} points"
+          }
+         }
+        },
+        {
+         "set": "/ui/turn",
+         "to": 0
+        },
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sub",
+          "args": {
+           "a": 1,
+           "b": {
+            "@path": "/ui/cur"
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "inc": "/ui/turn",
+         "by": {
+          "@path": "/ui/die"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "shake": [
+    {
+     "toast": "Shake to roll…"
+    },
+    {
+     "native": "motion",
+     "args": {
+      "shake": 5
+     },
+     "into": "/ui/shook"
+    },
+    {
+     "if": {
+      "@path": "/ui/shook"
+     },
+     "then": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/over"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Game over — tap New game"
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/die",
+         "to": {
+          "@call": "random",
+          "args": {
+           "min": 1,
+           "max": 6
+          }
+         }
+        },
+        {
+         "add": "/rolls",
+         "item": {
+          "v": {
+           "@path": "/ui/die"
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/die"
+           },
+           "b": 1
+          }
+         },
+         "then": [
+          {
+           "toast": {
+            "@call": "formatString",
+            "args": {
+             "value": "Rolled a 1 — ${/view/curName} drops ${/ui/turn} points"
+            }
+           }
+          },
+          {
+           "set": "/ui/turn",
+           "to": 0
+          },
+          {
+           "set": "/ui/cur",
+           "to": {
+            "@call": "sub",
+            "args": {
+             "a": 1,
+             "b": {
+              "@path": "/ui/cur"
+             }
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "inc": "/ui/turn",
+           "by": {
+            "@path": "/ui/die"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "toast": "No shake felt — tap Roll"
+      }
+     ]
+    }
+   ],
+   "hold": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/ui/turn"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/over"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "inc": "/p/${/ui/cur}/score",
+       "by": {
+        "@path": "/ui/turn"
+       }
+      },
+      {
+       "set": "/ui/turn",
+       "to": 0
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "lt",
+          "args": {
+           "a": {
+            "@path": "/view/curScore"
+           },
+           "b": {
+            "@path": "/ui/target"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/over",
+         "to": {
+          "@path": "/view/curName"
+         }
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "add": "/games",
+         "item": {
+          "winner": {
+           "@path": "/view/curName"
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/curName} reaches the top!"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sub",
+          "args": {
+           "a": 1,
+           "b": {
+            "@path": "/ui/cur"
+           }
+          }
+         }
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "Banked. ${/view/curName}'s turn"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "toast": "Roll at least once before banking"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/p/0/score",
+     "to": 0
+    },
+    {
+     "set": "/p/1/score",
+     "to": 0
+    },
+    {
+     "set": "/ui/turn",
+     "to": 0
+    },
+    {
+     "set": "/ui/cur",
+     "to": 0
+    },
+    {
+     "set": "/ui/over",
+     "to": ""
+    },
+    {
+     "toast": "Fresh climb!"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "p": [
+      {
+       "name": "Mia",
+       "score": 12
+      },
+      {
+       "name": "Leo",
+       "score": 18
+      }
+     ],
+     "rolls": [
+      {
+       "id": "x0",
+       "v": 3
+      },
+      {
+       "id": "x1",
+       "v": 5
+      },
+      {
+       "id": "x2",
+       "v": 1
+      },
+      {
+       "id": "x3",
+       "v": 6
+      },
+      {
+       "id": "x4",
+       "v": 2
+      },
+      {
+       "id": "x5",
+       "v": 4
+      },
+      {
+       "id": "x6",
+       "v": 4
+      },
+      {
+       "id": "x7",
+       "v": 6
+      },
+      {
+       "id": "x8",
+       "v": 2
+      },
+      {
+       "id": "x9",
+       "v": 1
+      },
+      {
+       "id": "x10",
+       "v": 5
+      },
+      {
+       "id": "x11",
+       "v": 3
+      }
+     ],
+     "games": [
+      {
+       "id": "g1",
+       "winner": "Mia",
+       "date": "2026-12-02"
+      },
+      {
+       "id": "g2",
+       "winner": "Leo",
+       "date": "2026-12-04"
+      },
+      {
+       "id": "g3",
+       "winner": "Mia",
+       "date": "2026-12-05"
+      }
+     ],
+     "ui": {
+      "cur": 0,
+      "turn": 0,
+      "die": 6,
+      "target": 50,
+      "party": 0,
+      "over": "",
+      "r": 0
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "b_setup",
+       "players",
+       "die_card",
+       "acts",
+       "party",
+       "dist_h",
+       "dist",
+       "wins"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#f59e0b",
+       "#ef4444"
+      ],
+      "child": "hero_col"
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "h_t",
+       "h_s"
+      ]
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/over"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "## 🏔 ${/ui/over} wins!"
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "## ${/view/curName}'s turn"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "h_s",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/over"
+            }
+           }
+          }
+         }
+        },
+        "then": "Tap New game for a rematch.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Pot: **${/ui/turn}** · ${/view/need} to the top. Roll again or bank it — a 1 loses the pot."
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "players",
+      "component": "Row",
+      "children": [
+       "pl0",
+       "pl1"
+      ]
+     },
+     {
+      "id": "pl0",
+      "component": "Card",
+      "child": "pl0_col"
+     },
+     {
+      "id": "pl0_col",
+      "component": "Column",
+      "children": [
+       "pl0_top",
+       "pl0_ring"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl0_top",
+      "component": "Row",
+      "children": [
+       "pl0_av",
+       "pl0_n",
+       "pl0_b"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl0_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "/p/0/name"
+      },
+      "size": 36
+     },
+     {
+      "id": "pl0_n",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${/p/0/name}**"
+       }
+      }
+     },
+     {
+      "id": "pl0_b",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/cur"
+          },
+          "b": 0
+         }
+        },
+        "then": "rolling",
+        "else": "waiting"
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/cur"
+          },
+          "b": 0
+         }
+        },
+        "then": "good",
+        "else": "muted"
+       }
+      }
+     },
+     {
+      "id": "pl0_ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/p/0/score"
+      },
+      "max": {
+       "@path": "/ui/target"
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/p/0/score} / ${/ui/target}"
+       }
+      },
+      "size": 110
+     },
+     {
+      "id": "pl1",
+      "component": "Card",
+      "child": "pl1_col"
+     },
+     {
+      "id": "pl1_col",
+      "component": "Column",
+      "children": [
+       "pl1_top",
+       "pl1_ring"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl1_top",
+      "component": "Row",
+      "children": [
+       "pl1_av",
+       "pl1_n",
+       "pl1_b"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl1_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "/p/1/name"
+      },
+      "size": 36
+     },
+     {
+      "id": "pl1_n",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${/p/1/name}**"
+       }
+      }
+     },
+     {
+      "id": "pl1_b",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/cur"
+          },
+          "b": 1
+         }
+        },
+        "then": "rolling",
+        "else": "waiting"
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/cur"
+          },
+          "b": 1
+         }
+        },
+        "then": "good",
+        "else": "muted"
+       }
+      }
+     },
+     {
+      "id": "pl1_ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/p/1/score"
+      },
+      "max": {
+       "@path": "/ui/target"
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/p/1/score} / ${/ui/target}"
+       }
+      },
+      "size": 110
+     },
+     {
+      "id": "die_card",
+      "component": "Card",
+      "child": "die_col"
+     },
+     {
+      "id": "die_col",
+      "component": "Column",
+      "children": [
+       "die",
+       "die_t"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "die",
+      "component": "Glyph",
+      "name": {
+       "@call": "formatString",
+       "args": {
+        "value": "mdi:dice-${/ui/die}"
+       }
+      },
+      "size": 96
+     },
+     {
+      "id": "die_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Last roll: **${/ui/die}**"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "acts",
+      "component": "Row",
+      "children": [
+       "b_roll",
+       "b_shake",
+       "b_hold",
+       "b_new"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_roll",
+      "component": "Button",
+      "child": "b_roll_t",
+      "action": {
+       "event": {
+        "name": "roll"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_roll_t",
+      "component": "Text",
+      "text": "🎲 Roll"
+     },
+     {
+      "id": "b_shake",
+      "component": "Button",
+      "child": "b_shake_t",
+      "action": {
+       "event": {
+        "name": "shake"
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Shake the phone to roll"
+      }
+     },
+     {
+      "id": "b_shake_t",
+      "component": "Text",
+      "text": "📳 Shake"
+     },
+     {
+      "id": "b_hold",
+      "component": "Button",
+      "child": "b_hold_t",
+      "action": {
+       "event": {
+        "name": "hold"
+       }
+      }
+     },
+     {
+      "id": "b_hold_t",
+      "component": "Text",
+      "text": "Bank it"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "New game"
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "dist_h",
+      "component": "Text",
+      "text": "### Is the die fair?"
+     },
+     {
+      "id": "dist",
+      "component": "Plot",
+      "variant": "bar",
+      "data": {
+       "@path": "/view/dist"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "wins",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Wins",
+      "data": {
+       "@path": "/view/wins"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "b_setup",
+      "component": "Button",
+      "child": "b_setup_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "setup"
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_setup_t",
+      "component": "Text",
+      "text": "Players & goal"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "setup",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "n0",
+       "n1",
+       "target",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Players & goal"
+     },
+     {
+      "id": "n0",
+      "component": "TextField",
+      "label": "Player 1",
+      "variant": "shortText",
+      "value": {
+       "@path": "/p/0/name"
+      }
+     },
+     {
+      "id": "n1",
+      "component": "TextField",
+      "label": "Player 2",
+      "variant": "shortText",
+      "value": {
+       "@path": "/p/1/name"
+      }
+     },
+     {
+      "id": "target",
+      "component": "Slider",
+      "label": "Points to win",
+      "min": 20,
+      "max": 100,
+      "steps": 8,
+      "value": {
+       "@path": "/ui/target"
+      }
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+name: Bug
+description: Something in Utopia or an app doesn't work
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Which app (id) or screen, and which platform (iOS, Android, web + browser)?
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps to reproduce, what you expected, what you saw. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: App file (optional)
+      description: If it's your own app, paste the .utopia.json or attach it. Remove anything personal from its data first.

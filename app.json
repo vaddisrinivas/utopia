@@ -1,0 +1,154 @@
+{
+  "expo": {
+    "name": "Utopia",
+    "slug": "utopia-next",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0f17",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.utopia.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "dev.utopia.app",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "ACTIVITY_RECOGNITION",
+        "SCHEDULE_EXACT_ALARM",
+        "android.permission.health.READ_STEPS",
+        "android.permission.NFC"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.WRITE_CONTACTS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Apps you open can add photos you pick.",
+          "cameraPermission": "Apps you open can take photos when you tap a camera button."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Apps you open can save where you are when you tap \u201cUse my location\u201d."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Apps you open can read today\u2019s step count."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Apps you open can record a voice note when you tap record."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Apps you open can listen when you tap the mic to dictate.",
+          "speechRecognitionPermission": "Apps you open can turn what you say into text when you tap the mic."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Apps you open can fill in a contact you pick."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Apps you open can add events to your calendar when you ask."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Apps you open can lock behind Face ID."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Apps you open can scan codes and take photos when you tap a camera button.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-video",
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      "expo-image",
+      "expo-localization",
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "Apps you open can read NFC tags you hold to the phone.",
+          "includeNdefEntitlement": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Apps you open can save photos you choose to your library.",
+          "savePhotosPermission": "Apps you open can save photos you choose to your library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsImageWithMaxCount": 1,
+            "NSExtensionActivationSupportsMovieWithMaxCount": 1
+          },
+          "androidIntentFilters": [
+            "text/*",
+            "image/*",
+            "video/*"
+          ]
+        }
+      ]
+    ],
+    "scheme": "utopia",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

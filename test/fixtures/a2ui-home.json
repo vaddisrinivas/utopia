@@ -1,0 +1,109 @@
+{
+  "name": "Demo home",
+  "description": "Hand-written A2UI v1.0 screen exercising layout, two-way binding, templates, checks and actions.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "demo_home",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "user": { "name": "Ada" },
+          "form": { "mood": ["calm"], "energy": 6, "share": false },
+          "meals": [
+            { "name": "Overnight oats", "kcal": 410 },
+            { "name": "Lentil soup", "kcal": 520 },
+            { "name": "Greek salad", "kcal": 360 }
+          ]
+        },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["title", "subtitle", "form_card", "meals_heading", "meals_list", "actions"] },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": { "@call": "formatString", "args": { "value": "# Good evening, ${/user/name}" } }
+          },
+          { "id": "subtitle", "component": "Text", "variant": "caption", "text": "This screen is a plain A2UI v1.0 file: apps/demo/screens/home.json" },
+
+          { "id": "form_card", "component": "Card", "child": "form" },
+          { "id": "form", "component": "Column", "children": ["name_field", "mood_picker", "energy_slider", "share_check", "greeting"] },
+          {
+            "id": "name_field",
+            "component": "TextField",
+            "label": "Your name",
+            "placeholder": "Type a name",
+            "value": { "@path": "/user/name" },
+            "@checks": [{ "condition": { "@call": "required", "args": { "value": { "@path": "/user/name" } } }, "message": "Name is required" }]
+          },
+          {
+            "id": "mood_picker",
+            "component": "ChoicePicker",
+            "label": "Mood",
+            "variant": "mutuallyExclusive",
+            "displayStyle": "chips",
+            "value": { "@path": "/form/mood" },
+            "options": [
+              { "label": "Calm", "value": "calm" },
+              { "label": "Focused", "value": "focused" },
+              { "label": "Tired", "value": "tired" }
+            ]
+          },
+          { "id": "energy_slider", "component": "Slider", "label": "Energy", "min": 0, "max": 10, "steps": 10, "value": { "@path": "/form/energy" } },
+          { "id": "share_check", "component": "CheckBox", "label": "Share with household", "value": { "@path": "/form/share" } },
+          {
+            "id": "greeting",
+            "component": "Text",
+            "text": { "@call": "formatString", "args": { "value": "Hello **${/user/name}** — energy ${/form/energy}/10" } }
+          },
+
+          { "id": "meals_heading", "component": "Text", "text": "## Today's meals" },
+          { "id": "meals_list", "component": "List", "children": { "componentId": "meal_row", "path": "/meals" } },
+          { "id": "meal_row", "component": "Row", "align": "center", "children": ["meal_index", "meal_name", "meal_kcal"] },
+          {
+            "id": "meal_index",
+            "component": "Text",
+            "variant": "caption",
+            "text": { "@call": "formatString", "args": { "value": "#${@index(offset: 1)}" } }
+          },
+          { "id": "meal_name", "component": "Text", "weight": 1, "text": { "@path": "name" } },
+          {
+            "id": "meal_kcal",
+            "component": "Text",
+            "variant": "caption",
+            "text": { "@call": "formatString", "args": { "value": "${kcal} kcal" } }
+          },
+
+          { "id": "actions", "component": "Row", "justify": "spaceBetween", "children": ["save_button", "docs_button"] },
+          {
+            "id": "save_button",
+            "component": "Button",
+            "variant": "primary",
+            "child": "save_label",
+            "action": {
+              "event": {
+                "name": "save_checkin",
+                "userMessage": { "@call": "formatString", "args": { "value": "Saved check-in for ${/user/name}" } },
+                "context": {
+                  "name": { "@path": "/user/name" },
+                  "mood": { "@path": "/form/mood" },
+                  "energy": { "@path": "/form/energy" },
+                  "share": { "@path": "/form/share" }
+                }
+              }
+            },
+            "@checks": [{ "condition": { "@call": "required", "args": { "value": { "@path": "/user/name" } } }, "message": "Name is required" }]
+          },
+          { "id": "save_label", "component": "Text", "text": "Save check-in" },
+          {
+            "id": "docs_button",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "docs_label",
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": "https://a2ui.org/" } } }
+          },
+          { "id": "docs_label", "component": "Text", "text": "A2UI spec" }
+        ]
+      }
+    }
+  ]
+}

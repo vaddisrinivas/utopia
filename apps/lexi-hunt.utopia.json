@@ -1,0 +1,2717 @@
+{
+ "name": "Lexi Hunt",
+ "description": "Hunt the hidden five-letter word in six tries, with an on-screen keyboard and streaks.",
+ "utopia": {
+  "v": 1,
+  "id": "lexi-hunt",
+  "icon": "🔤",
+  "color": "#0f766e",
+  "permissions": [
+   "share"
+  ],
+  "computed": {
+   "/view/typed": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/g"
+       }
+      }
+     },
+     "then": "_ _ _ _ _",
+     "else": {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@path": "/ui/g"
+       },
+       "sep": " "
+      }
+     }
+    }
+   },
+   "/view/answer": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@path": "/ui/word"
+     },
+     "sep": ""
+    }
+   },
+   "/view/left": {
+    "@call": "sub",
+    "args": {
+     "a": 6,
+     "b": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/guesses"
+       }
+      }
+     }
+    }
+   },
+   "/view/dist": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@path": "/history"
+       },
+       "field": "tries"
+      }
+     },
+     "by": "label"
+    }
+   },
+   "/view/rate": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/stats/wins"
+     },
+     "total": {
+      "@path": "/stats/played"
+     }
+    }
+   }
+  },
+  "actions": {
+   "key": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/over"
+          }
+         }
+        },
+        {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/ui/g"
+            }
+           }
+          },
+          "b": 5
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "add": "/ui/g",
+       "item": {
+        "@path": "/$event/k"
+       }
+      }
+     ]
+    }
+   ],
+   "del": [
+    {
+     "set": "/ui/g",
+     "to": {
+      "@call": "take",
+      "args": {
+       "list": {
+        "@path": "/ui/g"
+       },
+       "n": {
+        "@call": "sub",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/ui/g"
+           }
+          }
+         },
+         "b": 1
+        }
+       }
+      }
+     }
+    }
+   ],
+   "enter": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/over"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Tap New word"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/ui/g"
+           }
+          }
+         },
+         "b": 5
+        }
+       },
+       "then": [
+        {
+         "toast": "Five letters, please"
+        }
+       ],
+       "else": [
+        {
+         "add": "/guesses",
+         "item": {
+          "l0": {
+           "@path": "/ui/g/0"
+          },
+          "l1": {
+           "@path": "/ui/g/1"
+          },
+          "l2": {
+           "@path": "/ui/g/2"
+          },
+          "l3": {
+           "@path": "/ui/g/3"
+          },
+          "l4": {
+           "@path": "/ui/g/4"
+          },
+          "t0": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/g/0"
+              },
+              "b": {
+               "@path": "/ui/word/0"
+              }
+             }
+            },
+            "then": "good",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/wset"
+                  },
+                  "where": {
+                   "l": {
+                    "@path": "/ui/g/0"
+                   }
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": "warn",
+              "else": "muted"
+             }
+            }
+           }
+          },
+          "t1": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/g/1"
+              },
+              "b": {
+               "@path": "/ui/word/1"
+              }
+             }
+            },
+            "then": "good",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/wset"
+                  },
+                  "where": {
+                   "l": {
+                    "@path": "/ui/g/1"
+                   }
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": "warn",
+              "else": "muted"
+             }
+            }
+           }
+          },
+          "t2": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/g/2"
+              },
+              "b": {
+               "@path": "/ui/word/2"
+              }
+             }
+            },
+            "then": "good",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/wset"
+                  },
+                  "where": {
+                   "l": {
+                    "@path": "/ui/g/2"
+                   }
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": "warn",
+              "else": "muted"
+             }
+            }
+           }
+          },
+          "t3": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/g/3"
+              },
+              "b": {
+               "@path": "/ui/word/3"
+              }
+             }
+            },
+            "then": "good",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/wset"
+                  },
+                  "where": {
+                   "l": {
+                    "@path": "/ui/g/3"
+                   }
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": "warn",
+              "else": "muted"
+             }
+            }
+           }
+          },
+          "t4": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/g/4"
+              },
+              "b": {
+               "@path": "/ui/word/4"
+              }
+             }
+            },
+            "then": "good",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/wset"
+                  },
+                  "where": {
+                   "l": {
+                    "@path": "/ui/g/4"
+                   }
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": "warn",
+              "else": "muted"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "join",
+            "args": {
+             "list": {
+              "@path": "/ui/g"
+             },
+             "sep": ""
+            }
+           },
+           "b": {
+            "@path": "/view/answer"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/over",
+           "to": "won"
+          },
+          {
+           "inc": "/stats/played"
+          },
+          {
+           "inc": "/stats/wins"
+          },
+          {
+           "inc": "/stats/streak"
+          },
+          {
+           "set": "/stats/best",
+           "to": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@path": "/stats/streak"
+               },
+               "b": {
+                "@path": "/stats/best"
+               }
+              }
+             },
+             "then": {
+              "@path": "/stats/streak"
+             },
+             "else": {
+              "@path": "/stats/best"
+             }
+            }
+           }
+          },
+          {
+           "inc": "/ui/party"
+          },
+          {
+           "add": "/history",
+           "item": {
+            "tries": {
+             "@call": "length",
+             "args": {
+              "value": {
+               "@path": "/guesses"
+              }
+             }
+            },
+            "date": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          {
+           "native": "haptic"
+          },
+          {
+           "toast": {
+            "@call": "formatString",
+            "args": {
+             "value": "Found it in ${/view/answer} … ${/stats/streak} in a row!"
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "if": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "lt",
+              "args": {
+               "a": {
+                "@call": "length",
+                "args": {
+                 "value": {
+                  "@path": "/guesses"
+                 }
+                }
+               },
+               "b": 6
+              }
+             }
+            }
+           },
+           "then": [
+            {
+             "set": "/ui/over",
+             "to": "lost"
+            },
+            {
+             "inc": "/stats/played"
+            },
+            {
+             "set": "/stats/streak",
+             "to": 0
+            },
+            {
+             "add": "/history",
+             "item": {
+              "tries": "✗",
+              "date": {
+               "@call": "today",
+               "args": {}
+              }
+             }
+            },
+            {
+             "toast": {
+              "@call": "formatString",
+              "args": {
+               "value": "The word was ${/view/answer}"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "set": "/ui/g",
+         "to": []
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/ui/pick",
+     "to": {
+      "@call": "pick",
+      "args": {
+       "list": {
+        "@path": "/words"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/word",
+     "to": {
+      "@path": "/ui/pick/l"
+     }
+    },
+    {
+     "set": "/ui/wset",
+     "to": {
+      "@path": "/ui/pick/set"
+     }
+    },
+    {
+     "set": "/guesses",
+     "to": []
+    },
+    {
+     "set": "/ui/g",
+     "to": []
+    },
+    {
+     "set": "/ui/over",
+     "to": ""
+    },
+    {
+     "toast": "New word — six tries"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "Lexi Hunt: ${/stats/wins}/${/stats/played} found · streak ${/stats/streak} 🔤"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "words": [
+      {
+       "id": "w0",
+       "l": [
+        "P",
+        "L",
+        "A",
+        "N",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "P"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w1",
+       "l": [
+        "B",
+        "R",
+        "A",
+        "V",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "B"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "V"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w2",
+       "l": [
+        "C",
+        "H",
+        "A",
+        "I",
+        "R"
+       ],
+       "set": [
+        {
+         "l": "C"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "R"
+        }
+       ]
+      },
+      {
+       "id": "w3",
+       "l": [
+        "S",
+        "T",
+        "O",
+        "R",
+        "M"
+       ],
+       "set": [
+        {
+         "l": "S"
+        },
+        {
+         "l": "T"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "M"
+        }
+       ]
+      },
+      {
+       "id": "w4",
+       "l": [
+        "L",
+        "I",
+        "G",
+        "H",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "L"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "G"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w5",
+       "l": [
+        "G",
+        "R",
+        "A",
+        "P",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "G"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "P"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w6",
+       "l": [
+        "O",
+        "C",
+        "E",
+        "A",
+        "N"
+       ],
+       "set": [
+        {
+         "l": "O"
+        },
+        {
+         "l": "C"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "N"
+        }
+       ]
+      },
+      {
+       "id": "w7",
+       "l": [
+        "T",
+        "I",
+        "G",
+        "E",
+        "R"
+       ],
+       "set": [
+        {
+         "l": "T"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "G"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "R"
+        }
+       ]
+      },
+      {
+       "id": "w8",
+       "l": [
+        "F",
+        "R",
+        "O",
+        "S",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "F"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "S"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w9",
+       "l": [
+        "M",
+        "A",
+        "N",
+        "G",
+        "O"
+       ],
+       "set": [
+        {
+         "l": "M"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "G"
+        },
+        {
+         "l": "O"
+        }
+       ]
+      },
+      {
+       "id": "w10",
+       "l": [
+        "P",
+        "I",
+        "X",
+        "E",
+        "L"
+       ],
+       "set": [
+        {
+         "l": "P"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "X"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "L"
+        }
+       ]
+      },
+      {
+       "id": "w11",
+       "l": [
+        "Q",
+        "U",
+        "I",
+        "L",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "Q"
+        },
+        {
+         "l": "U"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w12",
+       "l": [
+        "S",
+        "P",
+        "O",
+        "O",
+        "N"
+       ],
+       "set": [
+        {
+         "l": "S"
+        },
+        {
+         "l": "P"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "N"
+        }
+       ]
+      },
+      {
+       "id": "w13",
+       "l": [
+        "C",
+        "R",
+        "I",
+        "S",
+        "P"
+       ],
+       "set": [
+        {
+         "l": "C"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "S"
+        },
+        {
+         "l": "P"
+        }
+       ]
+      },
+      {
+       "id": "w14",
+       "l": [
+        "B",
+        "L",
+        "E",
+        "N",
+        "D"
+       ],
+       "set": [
+        {
+         "l": "B"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "D"
+        }
+       ]
+      },
+      {
+       "id": "w15",
+       "l": [
+        "T",
+        "R",
+        "A",
+        "I",
+        "L"
+       ],
+       "set": [
+        {
+         "l": "T"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "L"
+        }
+       ]
+      },
+      {
+       "id": "w16",
+       "l": [
+        "H",
+        "O",
+        "N",
+        "E",
+        "Y"
+       ],
+       "set": [
+        {
+         "l": "H"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "Y"
+        }
+       ]
+      },
+      {
+       "id": "w17",
+       "l": [
+        "L",
+        "E",
+        "M",
+        "O",
+        "N"
+       ],
+       "set": [
+        {
+         "l": "L"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "M"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "N"
+        }
+       ]
+      },
+      {
+       "id": "w18",
+       "l": [
+        "N",
+        "I",
+        "G",
+        "H",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "N"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "G"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w19",
+       "l": [
+        "S",
+        "H",
+        "I",
+        "N",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "S"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w20",
+       "l": [
+        "W",
+        "H",
+        "A",
+        "L",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "W"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w21",
+       "l": [
+        "R",
+        "O",
+        "B",
+        "I",
+        "N"
+       ],
+       "set": [
+        {
+         "l": "R"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "B"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "N"
+        }
+       ]
+      },
+      {
+       "id": "w22",
+       "l": [
+        "C",
+        "L",
+        "O",
+        "U",
+        "D"
+       ],
+       "set": [
+        {
+         "l": "C"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "U"
+        },
+        {
+         "l": "D"
+        }
+       ]
+      },
+      {
+       "id": "w23",
+       "l": [
+        "D",
+        "R",
+        "E",
+        "A",
+        "M"
+       ],
+       "set": [
+        {
+         "l": "D"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "M"
+        }
+       ]
+      },
+      {
+       "id": "w24",
+       "l": [
+        "F",
+        "L",
+        "A",
+        "M",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "F"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "M"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w25",
+       "l": [
+        "G",
+        "H",
+        "O",
+        "S",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "G"
+        },
+        {
+         "l": "H"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "S"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w26",
+       "l": [
+        "J",
+        "O",
+        "L",
+        "L",
+        "Y"
+       ],
+       "set": [
+        {
+         "l": "J"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "Y"
+        }
+       ]
+      },
+      {
+       "id": "w27",
+       "l": [
+        "K",
+        "N",
+        "E",
+        "E",
+        "L"
+       ],
+       "set": [
+        {
+         "l": "K"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "L"
+        }
+       ]
+      },
+      {
+       "id": "w28",
+       "l": [
+        "M",
+        "O",
+        "T",
+        "O",
+        "R"
+       ],
+       "set": [
+        {
+         "l": "M"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "T"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "R"
+        }
+       ]
+      },
+      {
+       "id": "w29",
+       "l": [
+        "N",
+        "O",
+        "B",
+        "L",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "N"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "B"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w30",
+       "l": [
+        "O",
+        "L",
+        "I",
+        "V",
+        "E"
+       ],
+       "set": [
+        {
+         "l": "O"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "V"
+        },
+        {
+         "l": "E"
+        }
+       ]
+      },
+      {
+       "id": "w31",
+       "l": [
+        "P",
+        "E",
+        "A",
+        "C",
+        "H"
+       ],
+       "set": [
+        {
+         "l": "P"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "C"
+        },
+        {
+         "l": "H"
+        }
+       ]
+      },
+      {
+       "id": "w32",
+       "l": [
+        "R",
+        "I",
+        "V",
+        "E",
+        "R"
+       ],
+       "set": [
+        {
+         "l": "R"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "V"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "R"
+        }
+       ]
+      },
+      {
+       "id": "w33",
+       "l": [
+        "S",
+        "A",
+        "L",
+        "A",
+        "D"
+       ],
+       "set": [
+        {
+         "l": "S"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "D"
+        }
+       ]
+      },
+      {
+       "id": "w34",
+       "l": [
+        "T",
+        "O",
+        "A",
+        "S",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "T"
+        },
+        {
+         "l": "O"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "S"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w35",
+       "l": [
+        "U",
+        "N",
+        "I",
+        "T",
+        "Y"
+       ],
+       "set": [
+        {
+         "l": "U"
+        },
+        {
+         "l": "N"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "T"
+        },
+        {
+         "l": "Y"
+        }
+       ]
+      },
+      {
+       "id": "w36",
+       "l": [
+        "V",
+        "I",
+        "V",
+        "I",
+        "D"
+       ],
+       "set": [
+        {
+         "l": "V"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "V"
+        },
+        {
+         "l": "I"
+        },
+        {
+         "l": "D"
+        }
+       ]
+      },
+      {
+       "id": "w37",
+       "l": [
+        "W",
+        "A",
+        "L",
+        "T",
+        "Z"
+       ],
+       "set": [
+        {
+         "l": "W"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "L"
+        },
+        {
+         "l": "T"
+        },
+        {
+         "l": "Z"
+        }
+       ]
+      },
+      {
+       "id": "w38",
+       "l": [
+        "Y",
+        "E",
+        "A",
+        "S",
+        "T"
+       ],
+       "set": [
+        {
+         "l": "Y"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "A"
+        },
+        {
+         "l": "S"
+        },
+        {
+         "l": "T"
+        }
+       ]
+      },
+      {
+       "id": "w39",
+       "l": [
+        "Z",
+        "E",
+        "B",
+        "R",
+        "A"
+       ],
+       "set": [
+        {
+         "l": "Z"
+        },
+        {
+         "l": "E"
+        },
+        {
+         "l": "B"
+        },
+        {
+         "l": "R"
+        },
+        {
+         "l": "A"
+        }
+       ]
+      }
+     ],
+     "guesses": [],
+     "history": [
+      {
+       "id": "h0",
+       "tries": 4,
+       "date": "2026-12-01"
+      },
+      {
+       "id": "h1",
+       "tries": 3,
+       "date": "2026-12-02"
+      },
+      {
+       "id": "h2",
+       "tries": 5,
+       "date": "2026-12-03"
+      },
+      {
+       "id": "h3",
+       "tries": 4,
+       "date": "2026-12-05"
+      }
+     ],
+     "stats": {
+      "played": 4,
+      "wins": 4,
+      "streak": 4,
+      "best": 4
+     },
+     "ui": {
+      "word": [
+       "P",
+       "L",
+       "A",
+       "N",
+       "T"
+      ],
+      "wset": [
+       {
+        "l": "P"
+       },
+       {
+        "l": "L"
+       },
+       {
+        "l": "A"
+       },
+       {
+        "l": "N"
+       },
+       {
+        "l": "T"
+       }
+      ],
+      "g": [],
+      "over": "",
+      "party": 0,
+      "pick": {}
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "grid",
+       "typed",
+       "kb",
+       "b_new",
+       "party",
+       "stats",
+       "dist",
+       "b_share"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#0f766e",
+       "#2563eb"
+      ],
+      "child": "hero_col"
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "h_t",
+       "h_s"
+      ]
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/over"
+          },
+          "b": "won"
+         }
+        },
+        "then": "## 🎯 Found it!",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/over"
+            },
+            "b": "lost"
+           }
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "## The word was ${/view/answer}"
+           }
+          },
+          "else": "## Lexi Hunt"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "h_s",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/left} tries left · blue = right spot, orange = in the word, grey = not in it"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "grid",
+      "component": "List",
+      "children": {
+       "componentId": "gr",
+       "path": "/guesses"
+      }
+     },
+     {
+      "id": "gr",
+      "component": "Row",
+      "children": [
+       "t0",
+       "t1",
+       "t2",
+       "t3",
+       "t4"
+      ],
+      "justify": "center"
+     },
+     {
+      "id": "t0",
+      "component": "Badge",
+      "text": {
+       "@path": "l0"
+      },
+      "tone": {
+       "@path": "t0"
+      }
+     },
+     {
+      "id": "t1",
+      "component": "Badge",
+      "text": {
+       "@path": "l1"
+      },
+      "tone": {
+       "@path": "t1"
+      }
+     },
+     {
+      "id": "t2",
+      "component": "Badge",
+      "text": {
+       "@path": "l2"
+      },
+      "tone": {
+       "@path": "t2"
+      }
+     },
+     {
+      "id": "t3",
+      "component": "Badge",
+      "text": {
+       "@path": "l3"
+      },
+      "tone": {
+       "@path": "t3"
+      }
+     },
+     {
+      "id": "t4",
+      "component": "Badge",
+      "text": {
+       "@path": "l4"
+      },
+      "tone": {
+       "@path": "t4"
+      }
+     },
+     {
+      "id": "typed",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### ${/view/typed}"
+       }
+      }
+     },
+     {
+      "id": "kb",
+      "component": "Column",
+      "children": [
+       "kr0",
+       "kr1",
+       "kr2",
+       "kr3"
+      ]
+     },
+     {
+      "id": "kr0",
+      "component": "Row",
+      "children": [
+       "kQ",
+       "kW",
+       "kE",
+       "kR",
+       "kT",
+       "kY",
+       "kU",
+       "kI",
+       "kO",
+       "kP"
+      ],
+      "justify": "center"
+     },
+     {
+      "id": "kQ",
+      "component": "Button",
+      "child": "kQ_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "Q"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter Q"
+      }
+     },
+     {
+      "id": "kQ_t",
+      "component": "Text",
+      "text": "Q"
+     },
+     {
+      "id": "kW",
+      "component": "Button",
+      "child": "kW_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "W"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter W"
+      }
+     },
+     {
+      "id": "kW_t",
+      "component": "Text",
+      "text": "W"
+     },
+     {
+      "id": "kE",
+      "component": "Button",
+      "child": "kE_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "E"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter E"
+      }
+     },
+     {
+      "id": "kE_t",
+      "component": "Text",
+      "text": "E"
+     },
+     {
+      "id": "kR",
+      "component": "Button",
+      "child": "kR_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "R"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter R"
+      }
+     },
+     {
+      "id": "kR_t",
+      "component": "Text",
+      "text": "R"
+     },
+     {
+      "id": "kT",
+      "component": "Button",
+      "child": "kT_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "T"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter T"
+      }
+     },
+     {
+      "id": "kT_t",
+      "component": "Text",
+      "text": "T"
+     },
+     {
+      "id": "kY",
+      "component": "Button",
+      "child": "kY_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "Y"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter Y"
+      }
+     },
+     {
+      "id": "kY_t",
+      "component": "Text",
+      "text": "Y"
+     },
+     {
+      "id": "kU",
+      "component": "Button",
+      "child": "kU_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "U"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter U"
+      }
+     },
+     {
+      "id": "kU_t",
+      "component": "Text",
+      "text": "U"
+     },
+     {
+      "id": "kI",
+      "component": "Button",
+      "child": "kI_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "I"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter I"
+      }
+     },
+     {
+      "id": "kI_t",
+      "component": "Text",
+      "text": "I"
+     },
+     {
+      "id": "kO",
+      "component": "Button",
+      "child": "kO_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "O"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter O"
+      }
+     },
+     {
+      "id": "kO_t",
+      "component": "Text",
+      "text": "O"
+     },
+     {
+      "id": "kP",
+      "component": "Button",
+      "child": "kP_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "P"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter P"
+      }
+     },
+     {
+      "id": "kP_t",
+      "component": "Text",
+      "text": "P"
+     },
+     {
+      "id": "kr1",
+      "component": "Row",
+      "children": [
+       "kA",
+       "kS",
+       "kD",
+       "kF",
+       "kG",
+       "kH",
+       "kJ",
+       "kK",
+       "kL"
+      ],
+      "justify": "center"
+     },
+     {
+      "id": "kA",
+      "component": "Button",
+      "child": "kA_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "A"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter A"
+      }
+     },
+     {
+      "id": "kA_t",
+      "component": "Text",
+      "text": "A"
+     },
+     {
+      "id": "kS",
+      "component": "Button",
+      "child": "kS_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "S"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter S"
+      }
+     },
+     {
+      "id": "kS_t",
+      "component": "Text",
+      "text": "S"
+     },
+     {
+      "id": "kD",
+      "component": "Button",
+      "child": "kD_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "D"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter D"
+      }
+     },
+     {
+      "id": "kD_t",
+      "component": "Text",
+      "text": "D"
+     },
+     {
+      "id": "kF",
+      "component": "Button",
+      "child": "kF_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "F"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter F"
+      }
+     },
+     {
+      "id": "kF_t",
+      "component": "Text",
+      "text": "F"
+     },
+     {
+      "id": "kG",
+      "component": "Button",
+      "child": "kG_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "G"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter G"
+      }
+     },
+     {
+      "id": "kG_t",
+      "component": "Text",
+      "text": "G"
+     },
+     {
+      "id": "kH",
+      "component": "Button",
+      "child": "kH_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "H"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter H"
+      }
+     },
+     {
+      "id": "kH_t",
+      "component": "Text",
+      "text": "H"
+     },
+     {
+      "id": "kJ",
+      "component": "Button",
+      "child": "kJ_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "J"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter J"
+      }
+     },
+     {
+      "id": "kJ_t",
+      "component": "Text",
+      "text": "J"
+     },
+     {
+      "id": "kK",
+      "component": "Button",
+      "child": "kK_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "K"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter K"
+      }
+     },
+     {
+      "id": "kK_t",
+      "component": "Text",
+      "text": "K"
+     },
+     {
+      "id": "kL",
+      "component": "Button",
+      "child": "kL_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "L"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter L"
+      }
+     },
+     {
+      "id": "kL_t",
+      "component": "Text",
+      "text": "L"
+     },
+     {
+      "id": "kr2",
+      "component": "Row",
+      "children": [
+       "kZ",
+       "kX",
+       "kC",
+       "kV",
+       "kB",
+       "kN",
+       "kM"
+      ],
+      "justify": "center"
+     },
+     {
+      "id": "kZ",
+      "component": "Button",
+      "child": "kZ_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "Z"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter Z"
+      }
+     },
+     {
+      "id": "kZ_t",
+      "component": "Text",
+      "text": "Z"
+     },
+     {
+      "id": "kX",
+      "component": "Button",
+      "child": "kX_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "X"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter X"
+      }
+     },
+     {
+      "id": "kX_t",
+      "component": "Text",
+      "text": "X"
+     },
+     {
+      "id": "kC",
+      "component": "Button",
+      "child": "kC_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "C"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter C"
+      }
+     },
+     {
+      "id": "kC_t",
+      "component": "Text",
+      "text": "C"
+     },
+     {
+      "id": "kV",
+      "component": "Button",
+      "child": "kV_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "V"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter V"
+      }
+     },
+     {
+      "id": "kV_t",
+      "component": "Text",
+      "text": "V"
+     },
+     {
+      "id": "kB",
+      "component": "Button",
+      "child": "kB_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "B"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter B"
+      }
+     },
+     {
+      "id": "kB_t",
+      "component": "Text",
+      "text": "B"
+     },
+     {
+      "id": "kN",
+      "component": "Button",
+      "child": "kN_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "N"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter N"
+      }
+     },
+     {
+      "id": "kN_t",
+      "component": "Text",
+      "text": "N"
+     },
+     {
+      "id": "kM",
+      "component": "Button",
+      "child": "kM_t",
+      "action": {
+       "event": {
+        "name": "key",
+        "context": {
+         "k": "M"
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Letter M"
+      }
+     },
+     {
+      "id": "kM_t",
+      "component": "Text",
+      "text": "M"
+     },
+     {
+      "id": "kr3",
+      "component": "Row",
+      "children": [
+       "k_del",
+       "k_enter"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "k_del",
+      "component": "Button",
+      "child": "k_del_t",
+      "action": {
+       "event": {
+        "name": "del"
+       }
+      }
+     },
+     {
+      "id": "k_del_t",
+      "component": "Text",
+      "text": "⌫ Delete"
+     },
+     {
+      "id": "k_enter",
+      "component": "Button",
+      "child": "k_enter_t",
+      "action": {
+       "event": {
+        "name": "enter"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "k_enter_t",
+      "component": "Text",
+      "text": "Enter ↵"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "New word"
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s_p",
+       "s_r",
+       "s_s"
+      ]
+     },
+     {
+      "id": "s_p",
+      "component": "Stat",
+      "label": "Played",
+      "value": {
+       "@path": "/stats/played"
+      }
+     },
+     {
+      "id": "s_r",
+      "component": "Stat",
+      "label": "Found",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/rate}%"
+       }
+      }
+     },
+     {
+      "id": "s_s",
+      "component": "Stat",
+      "label": "Streak",
+      "value": {
+       "@path": "/stats/streak"
+      },
+      "caption": {
+       "@call": "formatString",
+       "args": {
+        "value": "best ${/stats/best}"
+       }
+      }
+     },
+     {
+      "id": "dist",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Tries per word",
+      "data": {
+       "@path": "/view/dist"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share stats"
+     }
+    ]
+   }
+  }
+ ]
+}

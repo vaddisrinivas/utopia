@@ -1,0 +1,7 @@
+{
+  "http-client": "Sends live HTTP requests to arbitrary servers; tools must work offline with no network access.",
+  "httprequest": "Fetches a URL over the network; tools must work offline with no network access.",
+  "jump": "CyberChef recipe flow control (jump to a label); it has no meaning as a standalone tool.",
+  "label": "CyberChef recipe flow control (marks a jump target); it has no meaning as a standalone tool.",
+  "merge": "CyberChef recipe flow control (ends a Fork branch); it has no meaning as a standalone tool."
+}

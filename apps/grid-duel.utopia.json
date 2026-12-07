@@ -1,0 +1,1665 @@
+{
+ "name": "Grid Duel",
+ "description": "Three-in-a-row for two: pass-and-play rounds, running score, confetti for the winner.",
+ "utopia": {
+  "v": 1,
+  "id": "grid-duel",
+  "icon": "⭕",
+  "color": "#6366f1",
+  "permissions": [
+   "share"
+  ],
+  "computed": {
+   "/view/winner": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/cells/0"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/cells/0"
+          },
+          "b": {
+           "@path": "/cells/1"
+          }
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/cells/1"
+          },
+          "b": {
+           "@path": "/cells/2"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": {
+      "@path": "/cells/0"
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/cells/3"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/cells/3"
+            },
+            "b": {
+             "@path": "/cells/4"
+            }
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/cells/4"
+            },
+            "b": {
+             "@path": "/cells/5"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": {
+        "@path": "/cells/3"
+       },
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/cells/6"
+                }
+               }
+              }
+             }
+            },
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/cells/6"
+              },
+              "b": {
+               "@path": "/cells/7"
+              }
+             }
+            },
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/cells/7"
+              },
+              "b": {
+               "@path": "/cells/8"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": {
+          "@path": "/cells/6"
+         },
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/cells/0"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/cells/0"
+                },
+                "b": {
+                 "@path": "/cells/3"
+                }
+               }
+              },
+              {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/cells/3"
+                },
+                "b": {
+                 "@path": "/cells/6"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": {
+            "@path": "/cells/0"
+           },
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "and",
+              "args": {
+               "values": [
+                {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/cells/1"
+                    }
+                   }
+                  }
+                 }
+                },
+                {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "/cells/1"
+                  },
+                  "b": {
+                   "@path": "/cells/4"
+                  }
+                 }
+                },
+                {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "/cells/4"
+                  },
+                  "b": {
+                   "@path": "/cells/7"
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "then": {
+              "@path": "/cells/1"
+             },
+             "else": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "and",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@path": "/cells/2"
+                      }
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/cells/2"
+                    },
+                    "b": {
+                     "@path": "/cells/5"
+                    }
+                   }
+                  },
+                  {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/cells/5"
+                    },
+                    "b": {
+                     "@path": "/cells/8"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "then": {
+                "@path": "/cells/2"
+               },
+               "else": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "and",
+                  "args": {
+                   "values": [
+                    {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@call": "isEmpty",
+                       "args": {
+                        "value": {
+                         "@path": "/cells/0"
+                        }
+                       }
+                      }
+                     }
+                    },
+                    {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@path": "/cells/0"
+                      },
+                      "b": {
+                       "@path": "/cells/4"
+                      }
+                     }
+                    },
+                    {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@path": "/cells/4"
+                      },
+                      "b": {
+                       "@path": "/cells/8"
+                      }
+                     }
+                    }
+                   ]
+                  }
+                 },
+                 "then": {
+                  "@path": "/cells/0"
+                 },
+                 "else": {
+                  "@call": "if",
+                  "args": {
+                   "condition": {
+                    "@call": "and",
+                    "args": {
+                     "values": [
+                      {
+                       "@call": "not",
+                       "args": {
+                        "value": {
+                         "@call": "isEmpty",
+                         "args": {
+                          "value": {
+                           "@path": "/cells/2"
+                          }
+                         }
+                        }
+                       }
+                      },
+                      {
+                       "@call": "eq",
+                       "args": {
+                        "a": {
+                         "@path": "/cells/2"
+                        },
+                        "b": {
+                         "@path": "/cells/4"
+                        }
+                       }
+                      },
+                      {
+                       "@call": "eq",
+                       "args": {
+                        "a": {
+                         "@path": "/cells/4"
+                        },
+                        "b": {
+                         "@path": "/cells/6"
+                        }
+                       }
+                      }
+                     ]
+                    }
+                   },
+                   "then": {
+                    "@path": "/cells/2"
+                   },
+                   "else": ""
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/full": {
+    "@call": "eq",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@path": "/cells"
+         },
+         "sep": ""
+        }
+       }
+      }
+     },
+     "b": 9
+    }
+   },
+   "/view/winnerName": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/winner"
+       },
+       "b": "X"
+      }
+     },
+     "then": {
+      "@path": "/players/X"
+     },
+     "else": {
+      "@path": "/players/O"
+     }
+    }
+   },
+   "/view/turnName": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/turn"
+       },
+       "b": "X"
+      }
+     },
+     "then": {
+      "@path": "/players/X"
+     },
+     "else": {
+      "@path": "/players/O"
+     }
+    }
+   },
+   "/view/status": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/winner"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏆 ",
+        {
+         "@path": "/view/winnerName"
+        },
+        " wins!"
+       ]
+      }
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/full"
+       },
+       "then": "🤝 It's a draw",
+       "else": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/view/turnName"
+          },
+          "'s move · ",
+          {
+           "@path": "/ui/turn"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/tally": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/rounds"
+     },
+     "field": "winner"
+    }
+   },
+   "/view/games": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/rounds"
+     }
+    }
+   }
+  },
+  "actions": {
+   "play": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$event/v"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/winner"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/cells/${/$event/i}",
+       "to": {
+        "@path": "/ui/turn"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "set": "/ui/turn",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/turn"
+           },
+           "b": "X"
+          }
+         },
+         "then": "O",
+         "else": "X"
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/winner"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "inc": "/score/${/view/winner}"
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "add": "/rounds",
+         "item": {
+          "winner": {
+           "@path": "/view/winnerName"
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@path": "/view/status"
+         }
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@path": "/view/full"
+         },
+         "then": [
+          {
+           "inc": "/score/draw"
+          },
+          {
+           "add": "/rounds",
+           "item": {
+            "winner": "Draw",
+            "date": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          {
+           "toast": "Draw — go again"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/winner"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Round over — tap New round"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "reset": "/cells"
+    },
+    {
+     "set": "/ui/starter",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/starter"
+         },
+         "b": "X"
+        }
+       },
+       "then": "O",
+       "else": "X"
+      }
+     }
+    },
+    {
+     "set": "/ui/turn",
+     "to": {
+      "@path": "/ui/starter"
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/turnName} starts"
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "Grid Duel: ${/players/X} ${/score/X} – ${/score/O} ${/players/O} (${/score/draw} draws)"
+      }
+     }
+    }
+   ],
+   "zero": [
+    {
+     "reset": "/score"
+    },
+    {
+     "reset": "/rounds"
+    },
+    {
+     "toast": "Scores cleared"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "cells": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "players": {
+      "X": "Ana",
+      "O": "Ben"
+     },
+     "score": {
+      "X": 3,
+      "O": 2,
+      "draw": 1
+     },
+     "rounds": [
+      {
+       "id": "r0",
+       "winner": "Ana",
+       "date": "2026-12-01"
+      },
+      {
+       "id": "r1",
+       "winner": "Ben",
+       "date": "2026-12-01"
+      },
+      {
+       "id": "r2",
+       "winner": "Ana",
+       "date": "2026-12-03"
+      },
+      {
+       "id": "r3",
+       "winner": "Draw",
+       "date": "2026-12-04"
+      },
+      {
+       "id": "r4",
+       "winner": "Ana",
+       "date": "2026-12-05"
+      },
+      {
+       "id": "r5",
+       "winner": "Ben",
+       "date": "2026-12-05"
+      }
+     ],
+     "ui": {
+      "turn": "X",
+      "starter": "X",
+      "party": 0
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "board_card",
+       "actions",
+       "party",
+       "tally_h",
+       "tally",
+       "heat"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#0ea5e9",
+       "#6366f1"
+      ],
+      "child": "hero_col"
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "status",
+       "players"
+      ]
+     },
+     {
+      "id": "status",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@path": "/view/status"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "players",
+      "component": "Row",
+      "children": [
+       "px",
+       "vs",
+       "po"
+      ],
+      "align": "center",
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "px",
+      "component": "Column",
+      "children": [
+       "px_av",
+       "px_n",
+       "px_s"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "px_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "/players/X"
+      },
+      "size": 52
+     },
+     {
+      "id": "px_n",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${/players/X}** · X"
+       }
+      }
+     },
+     {
+      "id": "px_s",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/score/X} wins"
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/turn"
+          },
+          "b": "X"
+         }
+        },
+        "then": "accent",
+        "else": "muted"
+       }
+      },
+      "icon": "mdi:trophy"
+     },
+     {
+      "id": "vs",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### ${/score/draw} draws"
+       }
+      }
+     },
+     {
+      "id": "po",
+      "component": "Column",
+      "children": [
+       "po_av",
+       "po_n",
+       "po_s"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "po_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "/players/O"
+      },
+      "size": 52
+     },
+     {
+      "id": "po_n",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${/players/O}** · O"
+       }
+      }
+     },
+     {
+      "id": "po_s",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/score/O} wins"
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/turn"
+          },
+          "b": "O"
+         }
+        },
+        "then": "accent",
+        "else": "muted"
+       }
+      },
+      "icon": "mdi:trophy"
+     },
+     {
+      "id": "board_card",
+      "component": "Card",
+      "child": "board"
+     },
+     {
+      "id": "board",
+      "component": "Column",
+      "children": [
+       "br0",
+       "br1",
+       "br2"
+      ]
+     },
+     {
+      "id": "br0",
+      "component": "Row",
+      "children": [
+       "c0",
+       "c1",
+       "c2"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "c0",
+      "component": "Button",
+      "child": "c0_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 0,
+         "v": {
+          "@path": "/cells/0"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 1"
+      }
+     },
+     {
+      "id": "c0_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/0"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/0"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c1",
+      "component": "Button",
+      "child": "c1_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 1,
+         "v": {
+          "@path": "/cells/1"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 2"
+      }
+     },
+     {
+      "id": "c1_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/1"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/1"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c2",
+      "component": "Button",
+      "child": "c2_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 2,
+         "v": {
+          "@path": "/cells/2"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 3"
+      }
+     },
+     {
+      "id": "c2_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/2"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/2"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "br1",
+      "component": "Row",
+      "children": [
+       "c3",
+       "c4",
+       "c5"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "c3",
+      "component": "Button",
+      "child": "c3_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 3,
+         "v": {
+          "@path": "/cells/3"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 4"
+      }
+     },
+     {
+      "id": "c3_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/3"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/3"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c4",
+      "component": "Button",
+      "child": "c4_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 4,
+         "v": {
+          "@path": "/cells/4"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 5"
+      }
+     },
+     {
+      "id": "c4_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/4"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/4"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c5",
+      "component": "Button",
+      "child": "c5_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 5,
+         "v": {
+          "@path": "/cells/5"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 6"
+      }
+     },
+     {
+      "id": "c5_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/5"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/5"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "br2",
+      "component": "Row",
+      "children": [
+       "c6",
+       "c7",
+       "c8"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "c6",
+      "component": "Button",
+      "child": "c6_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 6,
+         "v": {
+          "@path": "/cells/6"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 7"
+      }
+     },
+     {
+      "id": "c6_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/6"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/6"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c7",
+      "component": "Button",
+      "child": "c7_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 7,
+         "v": {
+          "@path": "/cells/7"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 8"
+      }
+     },
+     {
+      "id": "c7_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/7"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/7"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "c8",
+      "component": "Button",
+      "child": "c8_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "i": 8,
+         "v": {
+          "@path": "/cells/8"
+         }
+        }
+       }
+      },
+      "weight": 1,
+      "@accessibility": {
+       "label": "Square 9"
+      }
+     },
+     {
+      "id": "c8_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "## ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/cells/8"
+             }
+            }
+           },
+           "then": "·",
+           "else": {
+            "@path": "/cells/8"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "children": [
+       "b_new",
+       "b_share",
+       "b_names"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "New round"
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share score"
+     },
+     {
+      "id": "b_names",
+      "component": "Button",
+      "child": "b_names_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "players"
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_names_t",
+      "component": "Text",
+      "text": "Players"
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "tally_h",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### All-time · ${/view/games} rounds"
+       }
+      }
+     },
+     {
+      "id": "tally",
+      "component": "Plot",
+      "variant": "donut",
+      "data": {
+       "@path": "/view/tally"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Game days",
+      "data": {
+       "@path": "/rounds"
+      },
+      "dateKey": "date",
+      "weeks": 10
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "players",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "sub",
+       "fx",
+       "fo",
+       "zero",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Players"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Pass the phone between turns. X and O swap who starts each round.",
+      "variant": "caption"
+     },
+     {
+      "id": "fx",
+      "component": "TextField",
+      "label": "Player X",
+      "variant": "shortText",
+      "value": {
+       "@path": "/players/X"
+      }
+     },
+     {
+      "id": "fo",
+      "component": "TextField",
+      "label": "Player O",
+      "variant": "shortText",
+      "value": {
+       "@path": "/players/O"
+      }
+     },
+     {
+      "id": "zero",
+      "component": "Button",
+      "child": "zero_t",
+      "action": {
+       "event": {
+        "name": "zero"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "zero_t",
+      "component": "Text",
+      "text": "Clear scores"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

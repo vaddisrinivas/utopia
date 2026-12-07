@@ -1,0 +1,834 @@
+{
+ "name": "Showcase",
+ "description": "Every Utopia kit element in one launch-week dashboard.",
+ "utopia": {
+  "v": 1,
+  "id": "showcase",
+  "icon": "🚀",
+  "color": "#7c9cff",
+  "permissions": [
+   "web",
+   "share"
+  ],
+  "hosts": [
+   "lottiefiles.com",
+   "youtube-nocookie.com"
+  ],
+  "actions": {
+   "celebrate": [
+    {
+     "inc": "/shipped",
+     "by": 1
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Shipped 🎉"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "launch": "2026-12-24T09:00:00",
+     "goals": {
+      "move": 82,
+      "focus": 64,
+      "sleep": 91
+     },
+     "spend": [
+      {
+       "label": "Rent",
+       "value": 1450
+      },
+      {
+       "label": "Food",
+       "value": 420
+      },
+      {
+       "label": "Travel",
+       "value": 260
+      },
+      {
+       "label": "Fun",
+       "value": 180
+      },
+      {
+       "label": "Other",
+       "value": 95
+      }
+     ],
+     "week": [
+      {
+       "label": "Mon",
+       "value": 30
+      },
+      {
+       "label": "Tue",
+       "value": 45
+      },
+      {
+       "label": "Wed",
+       "value": 0
+      },
+      {
+       "label": "Thu",
+       "value": 60
+      },
+      {
+       "label": "Fri",
+       "value": 35
+      },
+      {
+       "label": "Sat",
+       "value": 50
+      },
+      {
+       "label": "Sun",
+       "value": 40
+      }
+     ],
+     "log": [
+      {
+       "id": "w0",
+       "date": "2026-12-02",
+       "minutes": 35
+      },
+      {
+       "id": "w1",
+       "date": "2026-12-01",
+       "minutes": 35
+      },
+      {
+       "id": "w2",
+       "date": "2026-11-30",
+       "minutes": 30
+      },
+      {
+       "id": "w3",
+       "date": "2026-11-29",
+       "minutes": 30
+      },
+      {
+       "id": "w4",
+       "date": "2026-11-28",
+       "minutes": 30
+      },
+      {
+       "id": "w5",
+       "date": "2026-11-27",
+       "minutes": 20
+      },
+      {
+       "id": "w6",
+       "date": "2026-11-25",
+       "minutes": 60
+      },
+      {
+       "id": "w7",
+       "date": "2026-11-24",
+       "minutes": 35
+      },
+      {
+       "id": "w8",
+       "date": "2026-11-23",
+       "minutes": 60
+      },
+      {
+       "id": "w9",
+       "date": "2026-11-21",
+       "minutes": 45
+      },
+      {
+       "id": "w10",
+       "date": "2026-11-19",
+       "minutes": 35
+      },
+      {
+       "id": "w11",
+       "date": "2026-11-18",
+       "minutes": 45
+      },
+      {
+       "id": "w12",
+       "date": "2026-11-17",
+       "minutes": 35
+      },
+      {
+       "id": "w13",
+       "date": "2026-11-16",
+       "minutes": 60
+      },
+      {
+       "id": "w14",
+       "date": "2026-11-13",
+       "minutes": 20
+      },
+      {
+       "id": "w15",
+       "date": "2026-11-12",
+       "minutes": 20
+      },
+      {
+       "id": "w16",
+       "date": "2026-11-10",
+       "minutes": 60
+      },
+      {
+       "id": "w17",
+       "date": "2026-11-09",
+       "minutes": 45
+      },
+      {
+       "id": "w18",
+       "date": "2026-11-08",
+       "minutes": 30
+      },
+      {
+       "id": "w19",
+       "date": "2026-11-07",
+       "minutes": 35
+      },
+      {
+       "id": "w20",
+       "date": "2026-11-06",
+       "minutes": 30
+      },
+      {
+       "id": "w21",
+       "date": "2026-11-05",
+       "minutes": 45
+      },
+      {
+       "id": "w22",
+       "date": "2026-11-02",
+       "minutes": 45
+      },
+      {
+       "id": "w23",
+       "date": "2026-10-30",
+       "minutes": 20
+      },
+      {
+       "id": "w24",
+       "date": "2026-10-28",
+       "minutes": 20
+      },
+      {
+       "id": "w25",
+       "date": "2026-10-26",
+       "minutes": 60
+      },
+      {
+       "id": "w26",
+       "date": "2026-10-24",
+       "minutes": 60
+      },
+      {
+       "id": "w27",
+       "date": "2026-10-21",
+       "minutes": 35
+      },
+      {
+       "id": "w28",
+       "date": "2026-10-20",
+       "minutes": 35
+      },
+      {
+       "id": "w29",
+       "date": "2026-10-18",
+       "minutes": 35
+      },
+      {
+       "id": "w30",
+       "date": "2026-10-17",
+       "minutes": 60
+      },
+      {
+       "id": "w31",
+       "date": "2026-10-14",
+       "minutes": 45
+      },
+      {
+       "id": "w32",
+       "date": "2026-10-13",
+       "minutes": 60
+      },
+      {
+       "id": "w33",
+       "date": "2026-10-12",
+       "minutes": 45
+      },
+      {
+       "id": "w34",
+       "date": "2026-10-11",
+       "minutes": 20
+      },
+      {
+       "id": "w35",
+       "date": "2026-10-03",
+       "minutes": 20
+      },
+      {
+       "id": "w36",
+       "date": "2026-09-29",
+       "minutes": 35
+      },
+      {
+       "id": "w37",
+       "date": "2026-09-28",
+       "minutes": 45
+      },
+      {
+       "id": "w38",
+       "date": "2026-09-27",
+       "minutes": 20
+      },
+      {
+       "id": "w39",
+       "date": "2026-09-26",
+       "minutes": 20
+      },
+      {
+       "id": "w40",
+       "date": "2026-09-25",
+       "minutes": 35
+      },
+      {
+       "id": "w41",
+       "date": "2026-09-24",
+       "minutes": 60
+      },
+      {
+       "id": "w42",
+       "date": "2026-09-23",
+       "minutes": 45
+      },
+      {
+       "id": "w43",
+       "date": "2026-09-19",
+       "minutes": 35
+      },
+      {
+       "id": "w44",
+       "date": "2026-09-17",
+       "minutes": 45
+      },
+      {
+       "id": "w45",
+       "date": "2026-09-14",
+       "minutes": 35
+      },
+      {
+       "id": "w46",
+       "date": "2026-09-11",
+       "minutes": 20
+      },
+      {
+       "id": "w47",
+       "date": "2026-09-10",
+       "minutes": 45
+      },
+      {
+       "id": "w48",
+       "date": "2026-09-09",
+       "minutes": 35
+      },
+      {
+       "id": "w49",
+       "date": "2026-09-08",
+       "minutes": 30
+      },
+      {
+       "id": "w50",
+       "date": "2026-09-07",
+       "minutes": 60
+      },
+      {
+       "id": "w51",
+       "date": "2026-09-06",
+       "minutes": 20
+      },
+      {
+       "id": "w52",
+       "date": "2026-09-05",
+       "minutes": 45
+      },
+      {
+       "id": "w53",
+       "date": "2026-09-03",
+       "minutes": 20
+      },
+      {
+       "id": "w54",
+       "date": "2026-08-29",
+       "minutes": 30
+      },
+      {
+       "id": "w55",
+       "date": "2026-08-28",
+       "minutes": 35
+      },
+      {
+       "id": "w56",
+       "date": "2026-08-26",
+       "minutes": 30
+      },
+      {
+       "id": "w57",
+       "date": "2026-08-24",
+       "minutes": 30
+      },
+      {
+       "id": "w58",
+       "date": "2026-08-23",
+       "minutes": 45
+      },
+      {
+       "id": "w59",
+       "date": "2026-08-22",
+       "minutes": 45
+      },
+      {
+       "id": "w60",
+       "date": "2026-08-21",
+       "minutes": 45
+      },
+      {
+       "id": "w61",
+       "date": "2026-08-19",
+       "minutes": 20
+      },
+      {
+       "id": "w62",
+       "date": "2026-08-15",
+       "minutes": 30
+      },
+      {
+       "id": "w63",
+       "date": "2026-08-13",
+       "minutes": 45
+      }
+     ],
+     "picked": "2026-12-06",
+     "picks": [
+      {
+       "id": "p1",
+       "name": "Trail run",
+       "caption": "Discovery Park loop, 5 mi",
+       "icon": "🏃"
+      },
+      {
+       "id": "p2",
+       "name": "Ramen night",
+       "caption": "Friday with the team",
+       "icon": "🍜"
+      },
+      {
+       "id": "p3",
+       "name": "Read: Dune",
+       "caption": "Chapter 12 tonight",
+       "icon": "📚"
+      },
+      {
+       "id": "p4",
+       "name": "Ship v1",
+       "caption": "Demo at 9am",
+       "icon": "🚀"
+      }
+     ],
+     "team": [
+      {
+       "id": "t1",
+       "name": "Ada Lovelace",
+       "status": "Shipping",
+       "tone": "good",
+       "icon": "mdi:check-circle"
+      },
+      {
+       "id": "t2",
+       "name": "Alan Turing",
+       "status": "Reviewing",
+       "tone": "warn",
+       "icon": "mdi:eye"
+      },
+      {
+       "id": "t3",
+       "name": "Grace Hopper",
+       "status": "Blocked",
+       "tone": "bad",
+       "icon": "mdi:alert"
+      }
+     ],
+     "notes": "### Launch notes\n- **Charts** by gifted-charts\n- **Calendar** by react-native-calendars\n- Tap a day above, then *Ship it* below\n\n> Least code wins.",
+     "shipped": 0
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "countdown",
+       "rings",
+       "spend_card",
+       "trend_card",
+       "heat_card",
+       "cal_card",
+       "picks_h",
+       "picks",
+       "team_card",
+       "qr_card",
+       "notes_card",
+       "map_card",
+       "win_card",
+       "video_h",
+       "video",
+       "embed"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#7c9cff",
+       "#c08bff",
+       "#ff6b81"
+      ],
+      "child": "hero_col"
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "hero_icon",
+       "hero_t",
+       "hero_s"
+      ]
+     },
+     {
+      "id": "hero_icon",
+      "component": "Glyph",
+      "name": "mdi:rocket-launch",
+      "size": 40,
+      "color": "#ffffff"
+     },
+     {
+      "id": "hero_t",
+      "component": "Text",
+      "text": "# Launch Week"
+     },
+     {
+      "id": "hero_s",
+      "component": "Text",
+      "text": "Every element here is a few lines over a library: charts, calendars, maps, Lottie, video, QR, markdown, 20k icons."
+     },
+     {
+      "id": "countdown",
+      "component": "Countdown",
+      "label": "Ships in",
+      "to": {
+       "@path": "/launch"
+      }
+     },
+     {
+      "id": "rings",
+      "component": "Row",
+      "children": [
+       "ring1",
+       "ring2",
+       "ring3"
+      ],
+      "justify": "spaceAround"
+     },
+     {
+      "id": "ring1",
+      "component": "Ring",
+      "value": {
+       "@path": "/goals/move"
+      },
+      "max": 100,
+      "label": "Move",
+      "size": 96
+     },
+     {
+      "id": "ring2",
+      "component": "Ring",
+      "value": {
+       "@path": "/goals/focus"
+      },
+      "max": 100,
+      "label": "Focus",
+      "size": 96,
+      "color": "#5fd4a0"
+     },
+     {
+      "id": "ring3",
+      "component": "Ring",
+      "value": {
+       "@path": "/goals/sleep"
+      },
+      "max": 100,
+      "label": "Sleep",
+      "size": 96,
+      "color": "#f7c948"
+     },
+     {
+      "id": "spend_card",
+      "component": "Card",
+      "child": "spend"
+     },
+     {
+      "id": "spend",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Where the money went",
+      "data": {
+       "@path": "/spend"
+      }
+     },
+     {
+      "id": "trend_card",
+      "component": "Card",
+      "child": "trend"
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "area",
+      "title": "Minutes this week",
+      "data": {
+       "@path": "/week"
+      }
+     },
+     {
+      "id": "heat_card",
+      "component": "Card",
+      "child": "heat"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Workouts · last 17 weeks",
+      "data": {
+       "@path": "/log"
+      }
+     },
+     {
+      "id": "cal_card",
+      "component": "Card",
+      "child": "cal_col"
+     },
+     {
+      "id": "cal_col",
+      "component": "Column",
+      "children": [
+       "cal",
+       "cal_pick"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/log"
+      },
+      "value": {
+       "@path": "/picked"
+      }
+     },
+     {
+      "id": "cal_pick",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Picked: ${/picked}"
+       }
+      }
+     },
+     {
+      "id": "picks_h",
+      "component": "Text",
+      "text": "## Picks"
+     },
+     {
+      "id": "picks",
+      "component": "Carousel",
+      "data": {
+       "@path": "/picks"
+      },
+      "titleKey": "name",
+      "captionKey": "caption"
+     },
+     {
+      "id": "team_card",
+      "component": "Card",
+      "child": "team"
+     },
+     {
+      "id": "team",
+      "component": "List",
+      "children": {
+       "componentId": "member",
+       "path": "/team"
+      }
+     },
+     {
+      "id": "member",
+      "component": "Row",
+      "children": [
+       "m_av",
+       "m_name",
+       "m_badge"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "m_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "m_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      },
+      "weight": 1
+     },
+     {
+      "id": "m_badge",
+      "component": "Badge",
+      "text": {
+       "@path": "status"
+      },
+      "tone": {
+       "@path": "tone"
+      },
+      "icon": {
+       "@path": "icon"
+      }
+     },
+     {
+      "id": "qr_card",
+      "component": "Card",
+      "child": "qr_col"
+     },
+     {
+      "id": "qr_col",
+      "component": "Column",
+      "children": [
+       "qr_t",
+       "qr"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "qr_t",
+      "component": "Text",
+      "text": "### Scan to get this app"
+     },
+     {
+      "id": "qr",
+      "component": "QR",
+      "value": "https://utopia.dev/a/showcase"
+     },
+     {
+      "id": "notes_card",
+      "component": "Card",
+      "child": "notes"
+     },
+     {
+      "id": "notes",
+      "component": "Markdown",
+      "text": {
+       "@path": "/notes"
+      }
+     },
+     {
+      "id": "map_card",
+      "component": "Card",
+      "child": "map"
+     },
+     {
+      "id": "map",
+      "component": "Map",
+      "lat": 47.6205,
+      "lng": -122.3493,
+      "zoom": 15
+     },
+     {
+      "id": "win_card",
+      "component": "Card",
+      "child": "win_col"
+     },
+     {
+      "id": "win_col",
+      "component": "Column",
+      "children": [
+       "trophy",
+       "win_btn",
+       "confetti"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "trophy",
+      "component": "Lottie",
+      "url": "https://assets9.lottiefiles.com/packages/lf20_touohxv0.json",
+      "size": 150
+     },
+     {
+      "id": "win_btn",
+      "component": "Button",
+      "child": "win_txt",
+      "action": {
+       "event": {
+        "name": "celebrate"
+       }
+      }
+     },
+     {
+      "id": "win_txt",
+      "component": "Text",
+      "text": "🎉 Ship it"
+     },
+     {
+      "id": "confetti",
+      "component": "Confetti",
+      "when": {
+       "@path": "/shipped"
+      }
+     },
+     {
+      "id": "video_h",
+      "component": "Text",
+      "text": "## Trailer"
+     },
+     {
+      "id": "video",
+      "component": "Video",
+      "url": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4",
+      "height": 200
+     },
+     {
+      "id": "embed",
+      "component": "Embed",
+      "url": "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+      "height": 200
+     }
+    ]
+   }
+  }
+ ]
+}

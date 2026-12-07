@@ -1,0 +1,119 @@
+import * as Clipboard from "expo-clipboard";
+import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
+import { AppView } from "../../renderer/AppView";
+import { theme } from "../../renderer/theme";
+import { Btn, H, Icon, Muted, page, QRSheet, useToast } from "../../renderer/ui";
+import { ask, client } from "../../utopia/ai";
+import { catalog } from "../../utopia/bundled";
+import { library, linkFor, native, sharePackage } from "../../utopia/device";
+import { fingerprint } from "../../utopia/sign";
+import { gate, initialData, type UtopiaPackage } from "../../utopia/package";
+import { targets } from "../../utopia/flows";
+import { linked } from "../../utopia/home";
+import { AppRuntime } from "../../utopia/runtime";
+import { isToolApp } from "../../utopia/tools/app";
+
+const WHY: Record<string, string> = { ai: "Ask AI (uses your key)", share: "Share text", camera: "Camera & photos", location: "Your location", notify: "Reminders & notifications", web: "Open web links", motion: "Step count", microphone: "Microphone (dictation & voice notes)", contacts: "Pick a contact", calendar: "Add calendar events", biometrics: "Face ID / fingerprint lock", files: "Pick files and see your folder's files", nfc: "Read NFC tags", flows: "Run workflows between apps you opt in" };
+
+const useLabel = (use: string) => {
+  const [app, key] = use.split("/"), src = library.get(app);
+  return `Read your ${src?.name ?? app} › ${key}${library.get(app) ? "" : " (install it to connect)"}`;
+};
+
+export default function AppScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false);
+  useEffect(() => { // not installed yet: get it from the built-in catalog
+    if (!pkg) void catalog().then((l) => l.find((p) => p.utopia.id === id)).then((p) => p ? library.fetchApp(p) : Promise.reject())
+      .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [granted, setGranted] = useState(() => library.granted(id));
+  const [menu, setMenu] = useState(false);
+  const [qr, setQr] = useState({ title: "", text: "" });
+  const [gen, setGen] = useState(0);
+  const [toast, say] = useToast();
+  const perms = pkg?.utopia.permissions ?? [];
+  const allowed = granted || (!!pkg && isToolApp(pkg)); // built-in tools are part of Utopia: no consent screen
+
+  const runtime = useMemo(() => {
+    if (!pkg || (!allowed && (perms.length || pkg.utopia.uses?.length))) return null;
+    return new AppRuntime(pkg, library.data(id), {
+      save: (d) => library.save(id, d),
+      toast: say,
+      ask: library.key() ? (p) => ask(client(library.key(), library.model()), p) : undefined,
+      linked: () => ({ ...linked(pkg), ...(perms.includes("flows") ? { $targets: targets() } : {}) }) as never,
+      native: (kind, args) => {
+        const no = gate(pkg.utopia, kind, args);
+        if (no) throw new Error(`${pkg.name} ${no}`);
+        if (kind === "notify") library.note({ app: id, title: String((args as { title?: string })?.title ?? pkg.name), body: String((args as { body?: string })?.body ?? "") });
+        return native(kind, args);
+      },
+    });
+    // gen: rebuild after reset
+  }, [pkg, allowed, gen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Another device changed this app's data: reload it.
+  useEffect(() => library.onSynced(() => {
+    const { $apps: _, ...own } = runtime?.data ?? {};
+    if (runtime && JSON.stringify(library.data(id) ?? null) !== JSON.stringify(own)) setGen((g) => g + 1);
+    else runtime?.relink();
+  }), [runtime, id]);
+  useFocusEffect(useCallback(() => runtime?.relink(), [runtime])); // you may have changed a linked app meanwhile
+  useEffect(() => void library.sync().catch(() => undefined), [id]);
+  useEffect(() => void (runtime && library.opened(id)), [!!runtime]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!pkg) return <Muted>{missing ? "App not found." : "Loading…"}</Muted>;
+  const title = <Stack.Screen options={{ title: pkg.name, headerRight: () => <Btn icon="more-horiz" kind="ghost" onPress={() => setMenu((m) => !m)} /> }} />;
+
+  if (!runtime)
+    return (
+      <ScrollView contentContainerStyle={[page, { alignItems: "center", paddingTop: 48 }]}>
+        {title}
+        <Icon icon={pkg.utopia.icon} color={pkg.utopia.color} size={88} />
+        <H>{pkg.name}</H>
+        <Muted>{pkg.description}</Muted>
+        <View style={{ alignSelf: "stretch", backgroundColor: theme.color.surface, borderRadius: 16, padding: 16, gap: 8 }}>
+          <Text style={{ color: theme.color.text, fontWeight: "600" }}>This app would like:</Text>
+          {perms.map((p) => <Muted key={p}>• {WHY[p] ?? p}</Muted>)}
+          {pkg.utopia.hosts?.length ? <Muted>• Load content from {pkg.utopia.hosts.join(", ")}</Muted> : null}
+          {(pkg.utopia.uses ?? []).map((u) => <Muted key={u}>• {useLabel(u)}</Muted>)}
+          {pkg.utopia.shares?.length ? <Muted>It lets other apps you approve read: {pkg.utopia.shares.join(", ")}.</Muted> : null}
+          <Muted>It can't run code or reach anything else. Your data stays on this device.</Muted>
+          <Muted>{library.signer(id) ? `✓ Signed by publisher ${fingerprint(library.signer(id))}` : "Not signed: only open apps you trust."}</Muted>
+        </View>
+        <Btn label="Allow & open" kind="primary" onPress={() => (library.grant(id), setGranted(true))} />
+      </ScrollView>
+    );
+
+  const share = async () => {
+    const link = linkFor(pkg);
+    if (Platform.OS === "web" && navigator.share) await navigator.share({ title: pkg.name, url: link }).catch(() => undefined);
+    else (await Clipboard.setStringAsync(link), say("Link copied — anyone can open it"));
+  };
+  const actions: [string, () => void][] = [
+    ["QR", () => setQr({ title: pkg.name, text: linkFor(pkg) })],
+    ["QR with my data", () => setQr({ title: `${pkg.name} + your data`, text: linkFor(pkg, library.data(id)) })],
+    ["Share link", share],
+    ["Share file", () => void sharePackage(pkg)],
+    ["Remix with AI", () => router.push({ pathname: "/create", params: { base: id } })],
+    ["Reset data", () => (library.save(id, {}), globalThis.localStorage.removeItem(`utopia:data:${id}`), setGen((g) => g + 1), setMenu(false))],
+    ["Remove", () => (library.remove(id), router.back())],
+  ];
+
+  return (
+    <View style={{ flex: 1 }}>
+      {title}
+      <QRSheet {...qr} onClose={() => setQr({ title: "", text: "" })} />
+      {menu && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
+          {actions.map(([label, fn]) => <Btn key={label} label={label} kind={label === "Remove" ? "danger" : "default"} onPress={fn} />)}
+        </View>
+      )}
+      <ScrollView contentContainerStyle={page} keyboardShouldPersistTaps="handled">
+        <AppView key={gen} runtime={runtime} />
+      </ScrollView>
+      {toast}
+    </View>
+  );
+}

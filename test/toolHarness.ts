@@ -1,0 +1,49 @@
+// The tool test harness: each tool passes its own tests, and its app validates and really runs through the Utopia runtime.
+import { describe, expect, it } from "vitest";
+import { check, parsePackage } from "../src/utopia/package";
+import { AppRuntime } from "../src/utopia/runtime";
+import { toolApp } from "../src/utopia/tools/app";
+import { isBytes, type Out, type Tool } from "../src/utopia/tools/kit";
+import { runTool, show, type FileIO } from "../src/utopia/tools/run";
+
+const mem = new Map<string, Uint8Array>();
+const io: FileIO = { read: async (u) => mem.get(u) ?? new Uint8Array(), write: async (f) => (mem.set(`mem:${f.name}`, f.data), `mem:${f.name}`) };
+const same = (got: Out, want: Out) => (isBytes(want) ? isBytes(got) && Buffer.from(got.data).equals(Buffer.from(want.data)) : JSON.stringify(got) === JSON.stringify(want) || (typeof want === "string" && typeof got === "string" && got.trim() === want.trim()));
+
+export function testTools(list: Iterable<Tool>) {
+const ids = new Set<string>();
+for (const t of list)
+  describe(t.id, () => {
+    it("has a unique id, a name, inputs and at least one test", () => {
+      expect(ids.has(t.id)).toBe(false);
+      ids.add(t.id);
+      expect(t.name && t.tests.length).toBeTruthy();
+    });
+    t.tests.forEach(([input, want], n) =>
+      it(`test ${n + 1}`, async () => {
+        const got = await t.run(structuredClone(input));
+        if (typeof want === "function") expect(want(got), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
+        else expect(same(got, want), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
+      }),
+    );
+    it("its app validates and runs", async () => {
+      const app = toolApp(t);
+      expect(check(app)).toEqual([]);
+      const [input] = t.tests[0];
+      const form: Record<string, unknown> = {}; // what the form would hold: files are picked (a uri), choices are [choice]
+      for (const f of t.in) {
+        const v = input[f.name];
+        if (isBytes(v)) (mem.set(`mem:in-${f.name}`, v.data), (form[f.name] = { uri: `mem:in-${f.name}`, name: v.name }));
+        else if (Array.isArray(v) && v.every(isBytes)) form[f.name] = v.map((b, i) => (mem.set(`mem:in-${f.name}-${i}`, b.data), { uri: `mem:in-${f.name}-${i}`, name: b.name }));
+        else if (v !== undefined) form[f.name] = f.kind === "choice" ? [v] : v;
+      }
+      const rt = new AppRuntime(parsePackage(app), { in: form } as never, { native: async (k, a) => (k === "tool" ? runTool(t, (a as { input: Record<string, unknown> }).input, io) : undefined) });
+      await rt.onAction({ version: "1.0", action: { name: "run", surfaceId: "home", sourceComponentId: "go", timestamp: "", context: {} } } as never);
+      expect(rt.failures).toEqual([]);
+      const out = rt.data.out as { text: string };
+      const want = t.tests[0][1];
+      if (typeof want !== "function") expect(out.text).toBe((await show(want, io)).text);
+      else expect(out.text.length).toBeGreaterThan(0);
+    });
+  });
+}

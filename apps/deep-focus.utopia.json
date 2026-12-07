@@ -1,0 +1,860 @@
+{
+ "name": "Deep Focus",
+ "description": "Focus blocks that run themselves: countdown, screen stays on, auto-logged when time's up, then a timed break. Goal ring, heatmap, where the time goes.",
+ "utopia": {
+  "v": 1,
+  "id": "deep-focus",
+  "icon": "🎯",
+  "color": "#6366f1",
+  "permissions": [
+   "notify",
+   "share"
+  ],
+  "computed": {
+   "/view/today": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "where": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "field": "mins"
+    }
+   },
+   "/view/daily": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "date": "date",
+     "field": "mins",
+     "days": 14
+    }
+   },
+   "/view/byTag": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "tag",
+     "field": "mins"
+    }
+   },
+   "/view/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/sessions"
+         },
+         "field": "mins"
+        }
+       },
+       "b": 60
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/tag": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/cfg/tag"
+         }
+        }
+       }
+      }
+     },
+     "then": "Focus",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/cfg/tag"
+       }
+      }
+     }
+    }
+   },
+   "/view/label": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/mode"
+       },
+       "b": "focus"
+      }
+     },
+     "then": {
+      "@call": "formatString",
+      "args": {
+       "value": "Focus · ${/view/tag}"
+      }
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "break"
+        }
+       },
+       "then": "Break — look away from the screen",
+       "else": "Ready when you are"
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "start": [
+    {
+     "set": "/ui/mode",
+     "to": "focus"
+    },
+    {
+     "set": "/ui/end",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/cfg/mins"
+         },
+         "b": 60
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "awake"
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": "🎯 Focus block done",
+      "body": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/cfg/mins} min of ${/view/tag}. Take ${/cfg/brk}."
+       }
+      },
+      "at": {
+       "@path": "/ui/end"
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/cfg/mins} minutes. Phone down."
+      }
+     }
+    }
+   ],
+   "timeup": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/mode"
+       },
+       "b": "focus"
+      }
+     },
+     "then": [
+      {
+       "add": "/sessions",
+       "item": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "mins": {
+         "@path": "/cfg/mins"
+        },
+        "tag": {
+         "@path": "/view/tag"
+        },
+        "note": {
+         "@path": "/draft/note"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "inc": "/ui/party"
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "native": "speak",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "Nice. ${/view/today} minutes today. Break for ${/cfg/brk}."
+        }
+       }
+      },
+      {
+       "set": "/ui/mode",
+       "to": "break"
+      },
+      {
+       "set": "/ui/end",
+       "to": {
+        "@call": "addSeconds",
+        "args": {
+         "seconds": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/cfg/brk"
+           },
+           "b": 60
+          }
+         }
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "break"
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/mode",
+         "to": "idle"
+        },
+        {
+         "native": "awake",
+         "args": false
+        },
+        {
+         "native": "speak",
+         "args": "Break's over. Ready for another?"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stop": [
+    {
+     "set": "/ui/mode",
+     "to": "idle"
+    },
+    {
+     "set": "/ui/end",
+     "to": ""
+    },
+    {
+     "native": "awake",
+     "args": false
+    },
+    {
+     "toast": "Stopped — not logged"
+    }
+   ],
+   "log": [
+    {
+     "add": "/sessions",
+     "item": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "mins": {
+       "@path": "/cfg/mins"
+      },
+      "tag": {
+       "@path": "/view/tag"
+      },
+      "note": {
+       "@path": "/draft/note"
+      }
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "toast": "Logged by hand"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "🎯 ${/view/today} focused minutes today, ${/view/total} h in ${/view/count} sessions."
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "f0",
+       "date": "2026-11-30",
+       "mins": 50,
+       "tag": "Writing",
+       "note": ""
+      },
+      {
+       "id": "f1",
+       "date": "2026-12-01",
+       "mins": 25,
+       "tag": "Study",
+       "note": ""
+      },
+      {
+       "id": "f2",
+       "date": "2026-12-01",
+       "mins": 50,
+       "tag": "Writing",
+       "note": ""
+      },
+      {
+       "id": "f3",
+       "date": "2026-12-02",
+       "mins": 25,
+       "tag": "Code",
+       "note": ""
+      },
+      {
+       "id": "f4",
+       "date": "2026-12-03",
+       "mins": 75,
+       "tag": "Code",
+       "note": ""
+      },
+      {
+       "id": "f5",
+       "date": "2026-12-04",
+       "mins": 25,
+       "tag": "Study",
+       "note": ""
+      },
+      {
+       "id": "f6",
+       "date": "2026-12-05",
+       "mins": 50,
+       "tag": "Writing",
+       "note": ""
+      },
+      {
+       "id": "f7",
+       "date": "2026-12-05",
+       "mins": 25,
+       "tag": "Code",
+       "note": ""
+      }
+     ],
+     "cfg": {
+      "mins": 25,
+      "brk": 5,
+      "goal": 120,
+      "tag": "Writing"
+     },
+     "draft": {
+      "note": ""
+     },
+     "ui": {
+      "mode": "idle",
+      "end": "",
+      "party": 0
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "cd",
+       "btns",
+       "party",
+       "setup",
+       "note",
+       "daily",
+       "tags",
+       "heat",
+       "hist_h",
+       "hist",
+       "music"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#312e81",
+       "#6366f1"
+      ],
+      "child": "hero_row"
+     },
+     {
+      "id": "hero_row",
+      "component": "Row",
+      "children": [
+       "ring",
+       "hero_txt"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/today"
+      },
+      "max": {
+       "@path": "/cfg/goal"
+      },
+      "label": "min today",
+      "size": 104,
+      "color": "#ffffff"
+     },
+     {
+      "id": "hero_txt",
+      "component": "Column",
+      "children": [
+       "h1",
+       "h2",
+       "h3"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "## 🎯 Deep Focus"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": {
+       "@path": "/view/label"
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/total} h total · ${/view/count} sessions"
+       }
+      },
+      "tone": "accent",
+      "icon": "mdi:timer-sand"
+     },
+     {
+      "id": "cd",
+      "component": "Countdown",
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/mode"
+          },
+          "b": "idle"
+         }
+        },
+        "then": "No timer running",
+        "else": "Time left"
+       }
+      },
+      "to": {
+       "@path": "/ui/end"
+      },
+      "action": {
+       "event": {
+        "name": "timeup"
+       }
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "children": [
+       "b_go",
+       "b_stop",
+       "b_log",
+       "b_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_go",
+      "component": "Button",
+      "child": "b_go_t",
+      "action": {
+       "event": {
+        "name": "start"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_go_t",
+      "component": "Text",
+      "text": "▶ Focus"
+     },
+     {
+      "id": "b_stop",
+      "component": "Button",
+      "child": "b_stop_t",
+      "action": {
+       "event": {
+        "name": "stop"
+       }
+      }
+     },
+     {
+      "id": "b_stop_t",
+      "component": "Text",
+      "text": "Stop"
+     },
+     {
+      "id": "b_log",
+      "component": "Button",
+      "child": "b_log_t",
+      "action": {
+       "event": {
+        "name": "log"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_log_t",
+      "component": "Text",
+      "text": "Log manually"
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "setup",
+      "component": "Card",
+      "child": "set_col"
+     },
+     {
+      "id": "set_col",
+      "component": "Column",
+      "children": [
+       "s_m",
+       "s_b",
+       "s_g",
+       "s_tag"
+      ]
+     },
+     {
+      "id": "s_m",
+      "component": "Slider",
+      "label": "Focus minutes",
+      "min": 5,
+      "max": 90,
+      "steps": 5,
+      "value": {
+       "@path": "/cfg/mins"
+      }
+     },
+     {
+      "id": "s_b",
+      "component": "Slider",
+      "label": "Break minutes",
+      "min": 1,
+      "max": 20,
+      "steps": 1,
+      "value": {
+       "@path": "/cfg/brk"
+      }
+     },
+     {
+      "id": "s_g",
+      "component": "Slider",
+      "label": "Daily goal (min)",
+      "min": 30,
+      "max": 300,
+      "steps": 15,
+      "value": {
+       "@path": "/cfg/goal"
+      }
+     },
+     {
+      "id": "s_tag",
+      "component": "ChoicePicker",
+      "label": "Working on",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/cfg/tag"
+      },
+      "options": [
+       {
+        "label": "Writing",
+        "value": "Writing"
+       },
+       {
+        "label": "Code",
+        "value": "Code"
+       },
+       {
+        "label": "Study",
+        "value": "Study"
+       },
+       {
+        "label": "Design",
+        "value": "Design"
+       },
+       {
+        "label": "Admin",
+        "value": "Admin"
+       },
+       {
+        "label": "Reading",
+        "value": "Reading"
+       }
+      ]
+     },
+     {
+      "id": "note",
+      "component": "TextField",
+      "label": "Intention for this block",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/note"
+      },
+      "placeholder": "Finish chapter 3 draft"
+     },
+     {
+      "id": "daily",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Focused minutes, 14 days",
+      "data": {
+       "@path": "/view/daily"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "tags",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Where the time goes",
+      "data": {
+       "@path": "/view/byTag"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Focus days",
+      "data": {
+       "@path": "/sessions"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "hist_h",
+      "component": "Text",
+      "text": "### Recent"
+     },
+     {
+      "id": "hist",
+      "component": "List",
+      "children": {
+       "componentId": "h",
+       "path": "/sessions"
+      }
+     },
+     {
+      "id": "h",
+      "component": "Row",
+      "children": [
+       "h_b",
+       "h_t"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "h_b",
+      "component": "Badge",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "mins"
+         },
+         " min"
+        ]
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "tag"
+         },
+         "** · ",
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "EEE d MMM"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "note"
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "note"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         }
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "music",
+      "component": "Media",
+      "url": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+      "title": "Lo-fi radio for focus"
+     }
+    ]
+   }
+  }
+ ]
+}

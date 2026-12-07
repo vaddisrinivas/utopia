@@ -1,0 +1,1239 @@
+{
+ "name": "Plant Watering",
+ "description": "Track houseplants, rooms, watering intervals, and overdue plants first.",
+ "utopia": {
+  "v": 1,
+  "id": "plant-watering",
+  "icon": "🪴",
+  "color": "#2f9e44",
+  "permissions": [],
+  "computed": {
+   "/stats/total": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/plants"
+     }
+    }
+   },
+   "/stats/overdue": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/plants"
+     },
+     "below": {
+      "nextWatered": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/stats/dueToday": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/plants"
+     },
+     "where": {
+      "nextWatered": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/stats/dueNow": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@path": "/stats/overdue"
+     },
+     "b": {
+      "@path": "/stats/dueToday"
+     }
+    }
+   },
+   "/stats/wateredToday": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/plants"
+     },
+     "where": {
+      "lastWatered": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/stats/onTime": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@path": "/stats/total"
+     },
+     "b": {
+      "@path": "/stats/dueNow"
+     }
+    }
+   },
+   "/stats/progressMax": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/stats/total"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/stats/total"
+     },
+     "else": 1
+    }
+   },
+   "/stats/roomChart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/plants"
+     },
+     "field": "room"
+    }
+   },
+   "/lists/overdue": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/plants"
+       },
+       "below": {
+        "nextWatered": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "by": "nextWatered"
+    }
+   },
+   "/lists/dueToday": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/plants"
+       },
+       "where": {
+        "nextWatered": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "by": "name"
+    }
+   },
+   "/lists/upcoming": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/plants"
+       },
+       "above": {
+        "nextWatered": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "by": "nextWatered"
+    }
+   }
+  },
+  "actions": {
+   "start_add": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/lastWatered",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "add_plant": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/room"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a plant name and room first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "numeric",
+          "args": {
+           "value": {
+            "@path": "/draft/intervalDays"
+           },
+           "min": 1,
+           "max": 90
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Watering interval must be 1–90 days"
+        }
+       ],
+       "else": [
+        {
+         "add": "/plants",
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "intervalDays": {
+           "@path": "/draft/intervalDays"
+          },
+          "lastWatered": {
+           "@path": "/draft/lastWatered"
+          },
+          "nextWatered": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@path": "/draft/lastWatered"
+            },
+            "days": {
+             "@path": "/draft/intervalDays"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": "Plant added"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "water": [
+    {
+     "patch": "/plants",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "lastWatered": {
+       "@call": "today",
+       "args": {}
+      },
+      "nextWatered": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": {
+         "@path": "/$event/intervalDays"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Watered ${/$event/name} 💧"
+      }
+     }
+    }
+   ],
+   "start_edit": [
+    {
+     "set": "/draft/id",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft/name",
+     "to": {
+      "@path": "/$event/name"
+     }
+    },
+    {
+     "set": "/draft/room",
+     "to": {
+      "@path": "/$event/room"
+     }
+    },
+    {
+     "set": "/draft/intervalDays",
+     "to": {
+      "@path": "/$event/intervalDays"
+     }
+    },
+    {
+     "set": "/draft/lastWatered",
+     "to": {
+      "@path": "/$event/lastWatered"
+     }
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@path": "/$event/notes"
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save_edit": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/room"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Plant name and room are required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "numeric",
+          "args": {
+           "value": {
+            "@path": "/draft/intervalDays"
+           },
+           "min": 1,
+           "max": 90
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Watering interval must be 1–90 days"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/plants",
+         "id": {
+          "@path": "/draft/id"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "intervalDays": {
+           "@path": "/draft/intervalDays"
+          },
+          "lastWatered": {
+           "@path": "/draft/lastWatered"
+          },
+          "nextWatered": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@path": "/draft/lastWatered"
+            },
+            "days": {
+             "@path": "/draft/intervalDays"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": "Plant updated"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "delete_plant": [
+    {
+     "remove": "/plants",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Plant removed"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "plants": [
+      {
+       "id": "p1",
+       "name": "Monstera Deliciosa",
+       "room": "Living room",
+       "intervalDays": 7,
+       "lastWatered": "2026-11-27",
+       "nextWatered": "2026-12-04",
+       "notes": "Likes bright indirect light."
+      },
+      {
+       "id": "p2",
+       "name": "Boston Fern",
+       "room": "Bathroom",
+       "intervalDays": 3,
+       "lastWatered": "2026-12-02",
+       "nextWatered": "2026-12-05",
+       "notes": "Mist if the air feels dry."
+      },
+      {
+       "id": "p3",
+       "name": "Basil",
+       "room": "Kitchen",
+       "intervalDays": 2,
+       "lastWatered": "2026-12-04",
+       "nextWatered": "2026-12-06",
+       "notes": "Keep soil lightly moist."
+      },
+      {
+       "id": "p4",
+       "name": "Pothos",
+       "room": "Office",
+       "intervalDays": 5,
+       "lastWatered": "2026-12-03",
+       "nextWatered": "2026-12-08",
+       "notes": "Trim trailing vines when leggy."
+      },
+      {
+       "id": "p5",
+       "name": "Snake Plant",
+       "room": "Bedroom",
+       "intervalDays": 14,
+       "lastWatered": "2026-11-29",
+       "nextWatered": "2026-12-13",
+       "notes": "Let soil dry between watering."
+      }
+     ],
+     "draft": {
+      "id": "",
+      "name": "",
+      "room": "",
+      "intervalDays": 7,
+      "lastWatered": "2026-12-06",
+      "notes": ""
+     },
+     "stats": {},
+     "lists": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "subtitle",
+       "stats_row",
+       "progress",
+       "main_actions",
+       "room_chart",
+       "overdue_title",
+       "overdue_hint",
+       "overdue_list",
+       "today_title",
+       "today_list",
+       "upcoming_title",
+       "upcoming_list"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Plant Watering"
+     },
+     {
+      "id": "subtitle",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Overdue plants are shown first so thirsty leaves never wait."
+     },
+     {
+      "id": "stats_row",
+      "component": "Row",
+      "children": [
+       "stat_due",
+       "stat_overdue",
+       "stat_watered"
+      ]
+     },
+     {
+      "id": "stat_due",
+      "component": "Stat",
+      "label": "Due now",
+      "value": {
+       "@path": "/stats/dueNow"
+      },
+      "caption": "overdue + today"
+     },
+     {
+      "id": "stat_overdue",
+      "component": "Stat",
+      "label": "Overdue",
+      "value": {
+       "@path": "/stats/overdue"
+      },
+      "caption": "water first"
+     },
+     {
+      "id": "stat_watered",
+      "component": "Stat",
+      "label": "Watered",
+      "value": {
+       "@path": "/stats/wateredToday"
+      },
+      "caption": "today"
+     },
+     {
+      "id": "progress",
+      "component": "Progress",
+      "label": "Plants on schedule",
+      "value": {
+       "@path": "/stats/onTime"
+      },
+      "max": {
+       "@path": "/stats/progressMax"
+      }
+     },
+     {
+      "id": "main_actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "add_btn"
+      ]
+     },
+     {
+      "id": "add_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_label",
+      "action": {
+       "event": {
+        "name": "start_add"
+       }
+      }
+     },
+     {
+      "id": "add_label",
+      "component": "Text",
+      "text": "Add plant"
+     },
+     {
+      "id": "room_chart",
+      "component": "Chart",
+      "title": "Plants by room",
+      "data": {
+       "@path": "/stats/roomChart"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "overdue_title",
+      "component": "Text",
+      "text": "## Overdue first"
+     },
+     {
+      "id": "overdue_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "These plants are past their next watering date."
+     },
+     {
+      "id": "overdue_list",
+      "component": "List",
+      "children": {
+       "componentId": "plant_card",
+       "path": "/lists/overdue"
+      }
+     },
+     {
+      "id": "today_title",
+      "component": "Text",
+      "text": "## Due today"
+     },
+     {
+      "id": "today_list",
+      "component": "List",
+      "children": {
+       "componentId": "plant_card",
+       "path": "/lists/dueToday"
+      }
+     },
+     {
+      "id": "upcoming_title",
+      "component": "Text",
+      "text": "## Coming up"
+     },
+     {
+      "id": "upcoming_list",
+      "component": "List",
+      "children": {
+       "componentId": "plant_card",
+       "path": "/lists/upcoming"
+      }
+     },
+     {
+      "id": "plant_card",
+      "component": "Card",
+      "child": "plant_body"
+     },
+     {
+      "id": "plant_body",
+      "component": "Column",
+      "children": [
+       "plant_top",
+       "plant_due",
+       "plant_notes",
+       "plant_buttons"
+      ]
+     },
+     {
+      "id": "plant_top",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "plant_icon",
+       "plant_name_block"
+      ]
+     },
+     {
+      "id": "plant_icon",
+      "component": "Icon",
+      "name": "localFlorist"
+     },
+     {
+      "id": "plant_name_block",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "plant_name",
+       "plant_room"
+      ]
+     },
+     {
+      "id": "plant_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "plant_room",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${room} • every ${intervalDays} days"
+       }
+      }
+     },
+     {
+      "id": "plant_due",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "nextWatered"
+          },
+          "b": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "⚠️ Overdue since ${nextWatered}"
+         }
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "nextWatered"
+            },
+            "b": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          "then": "💧 Due today",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "Next watering: ${nextWatered}"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "plant_notes",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "notes"
+      }
+     },
+     {
+      "id": "plant_buttons",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "water_btn",
+       "edit_btn",
+       "delete_btn"
+      ]
+     },
+     {
+      "id": "water_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "water_label",
+      "action": {
+       "event": {
+        "name": "water",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "intervalDays": {
+          "@path": "intervalDays"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "water_label",
+      "component": "Text",
+      "text": "Water today"
+     },
+     {
+      "id": "edit_btn",
+      "component": "Button",
+      "child": "edit_label",
+      "action": {
+       "event": {
+        "name": "start_edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "room": {
+          "@path": "room"
+         },
+         "intervalDays": {
+          "@path": "intervalDays"
+         },
+         "lastWatered": {
+          "@path": "lastWatered"
+         },
+         "notes": {
+          "@path": "notes"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "edit_label",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "delete_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "delete_icon",
+      "action": {
+       "event": {
+        "name": "delete_plant",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "delete_icon",
+      "component": "Icon",
+      "name": "delete"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "name",
+       "room",
+       "interval",
+       "last_watered",
+       "notes",
+       "helper",
+       "actions"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Add plant"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Plant name",
+      "placeholder": "e.g. Peace Lily",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "variant": "shortText",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Plant name is required"
+       }
+      ]
+     },
+     {
+      "id": "room",
+      "component": "TextField",
+      "label": "Room",
+      "placeholder": "e.g. Living room",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "variant": "shortText",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/room"
+          }
+         }
+        },
+        "message": "Room is required"
+       }
+      ]
+     },
+     {
+      "id": "interval",
+      "component": "TextField",
+      "label": "Water every N days",
+      "placeholder": "7",
+      "value": {
+       "@path": "/draft/intervalDays"
+      },
+      "variant": "number",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/intervalDays"
+          },
+          "min": 1,
+          "max": 90
+         }
+        },
+        "message": "Use a number from 1 to 90"
+       }
+      ]
+     },
+     {
+      "id": "last_watered",
+      "component": "DateTimeInput",
+      "label": "Last watered",
+      "value": {
+       "@path": "/draft/lastWatered"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "label": "Notes",
+      "placeholder": "Light, misting, soil tips…",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "variant": "longText"
+     },
+     {
+      "id": "helper",
+      "component": "Text",
+      "variant": "caption",
+      "text": "The next watering date is calculated from the last watered date plus the interval."
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_label",
+      "action": {
+       "event": {
+        "name": "add_plant"
+       }
+      }
+     },
+     {
+      "id": "save_label",
+      "component": "Text",
+      "text": "Save plant"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_label",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_label",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "name",
+       "room",
+       "interval",
+       "last_watered",
+       "notes",
+       "helper",
+       "actions"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit plant"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Plant name",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "variant": "shortText",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Plant name is required"
+       }
+      ]
+     },
+     {
+      "id": "room",
+      "component": "TextField",
+      "label": "Room",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "variant": "shortText",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/room"
+          }
+         }
+        },
+        "message": "Room is required"
+       }
+      ]
+     },
+     {
+      "id": "interval",
+      "component": "TextField",
+      "label": "Water every N days",
+      "value": {
+       "@path": "/draft/intervalDays"
+      },
+      "variant": "number",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/intervalDays"
+          },
+          "min": 1,
+          "max": 90
+         }
+        },
+        "message": "Use a number from 1 to 90"
+       }
+      ]
+     },
+     {
+      "id": "last_watered",
+      "component": "DateTimeInput",
+      "label": "Last watered",
+      "value": {
+       "@path": "/draft/lastWatered"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "variant": "longText"
+     },
+     {
+      "id": "helper",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Changing the interval or last watered date recalculates the next watering date."
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_label",
+      "action": {
+       "event": {
+        "name": "save_edit"
+       }
+      }
+     },
+     {
+      "id": "save_label",
+      "component": "Text",
+      "text": "Save changes"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_label",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_label",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
+import { Text } from "react-native";
+import {
+  ROOT_SCOPE,
+  failingChecks,
+  getAt,
+  resolveAction,
+  resolvePath,
+  toBoolean,
+  toDisplayString,
+  toPointer,
+  tryEvaluate,
+  type A2uiError,
+  type ActionMessage,
+  type ComponentDef,
+  type EvalContext,
+  type Host,
+  type MessageProcessor,
+  type Scope,
+  type SurfaceState,
+  type ValidationResult,
+} from "../a2ui";
+
+const MAX_DEPTH = 32;
+const MAX_TEMPLATE_ITEMS = 500;
+
+/** Per-node API handed to catalog components. Everything is resolved in the node's data scope. */
+export type NodeApi = {
+  surfaceId: string;
+  componentId: string;
+  resolve(value: unknown): unknown;
+  string(value: unknown): string;
+  number(value: unknown): number | undefined;
+  bool(value: unknown): boolean;
+  child(id: unknown): ReactNode;
+  children(list: unknown): ReactNode[];
+  /** Two-way binding write: updates the local data model when `binding` is `{"@path"}`. */
+  write(binding: unknown, value: unknown): void;
+  dispatch(action: unknown): void;
+  failures(): ValidationResult[];
+  /** Layout style from the envelope (e.g. `weight` inside Row/Column). */
+  style?: { flex: number };
+  /** Accessibility props mapped from `@accessibility`. */
+  a11y: Record<string, unknown>;
+};
+
+export type NodeProps = { def: ComponentDef; node: NodeApi };
+export type ComponentRenderer = (props: NodeProps) => ReactElement | null;
+export type RendererCatalog = Readonly<{ id: string; components: Readonly<Record<string, ComponentRenderer>> }>;
+
+export type ActionHandler = (message: ActionMessage, surface: SurfaceState) => void;
+
+type SurfaceCtx = {
+  surface: SurfaceState;
+  processor: MessageProcessor;
+  catalogs: ReadonlyMap<string, RendererCatalog>;
+  onAction?: ActionHandler;
+  onError?: (error: A2uiError) => void;
+  host?: Host;
+  locale?: string;
+};
+const SurfaceContext = createContext<SurfaceCtx | null>(null);
+
+export type A2uiSurfaceProps = {
+  processor: MessageProcessor;
+  surfaceId: string;
+  catalogs: readonly RendererCatalog[];
+  onAction?: ActionHandler;
+  onError?: (error: A2uiError) => void;
+  host?: Host;
+  locale?: string;
+};
+
+/** Renders one A2UI surface. Re-renders whenever the processor publishes a change. */
+export function A2uiSurface({ processor, surfaceId, catalogs, onAction, onError, host, locale }: A2uiSurfaceProps) {
+  const subscribe = useCallback((l: () => void) => processor.subscribe(l), [processor]);
+  const surface = useSyncExternalStore(subscribe, () => processor.getSurface(surfaceId), () => processor.getSurface(surfaceId));
+  const catalogMap = useMemo(() => new Map(catalogs.map((c) => [c.id, c])), [catalogs]);
+  const value = useMemo(
+    () => (surface ? { surface, processor, catalogs: catalogMap, onAction, onError, host, locale } : null),
+    [surface, processor, catalogMap, onAction, onError, host, locale],
+  );
+  // Spec: nothing is visible until a component with id "root" exists.
+  if (!value || !surface?.components.root) return null;
+  return (
+    <SurfaceContext.Provider value={value}>
+      <Node id="root" scope={ROOT_SCOPE} ancestors={[]} parentType="Surface" />
+    </SurfaceContext.Provider>
+  );
+}
+
+type NodeInput = { id: string; scope: Scope; ancestors: readonly string[]; parentType: string };
+
+function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | null {
+  const ctx = useContext(SurfaceContext);
+  if (!ctx) return null;
+  const { surface, processor } = ctx;
+  const def = surface.components[id];
+  // Missing references render nothing (progressive rendering); cycles and runaway depth are cut.
+  if (!def || ancestors.includes(id) || ancestors.length >= MAX_DEPTH) return null;
+  const catalogId = (def["@catalogId"] as string | undefined) ?? surface.catalogId;
+  const Renderer = catalogId ? ctx.catalogs.get(catalogId)?.components[def.component] : undefined;
+  if (!Renderer) {
+    return __DEV__ ? <Text style={{ color: "#b00020" }}>[unsupported {def.component}]</Text> : null;
+  }
+  const evalCtx: EvalContext = {
+    data: surface.data,
+    scope,
+    functions: processor.catalog(catalogId)?.functions ?? {},
+    host: ctx.host,
+    locale: ctx.locale,
+  };
+  const chain = [...ancestors, id];
+  const resolve = (v: unknown) => tryEvaluate(v, evalCtx);
+  const renderChild = (childId: unknown, childScope: Scope = scope, key?: string | number) =>
+    typeof childId === "string" ? (
+      <Node key={key ?? childId} id={childId} scope={childScope} ancestors={chain} parentType={def.component} />
+    ) : null;
+
+  const node: NodeApi = {
+    surfaceId: surface.id,
+    componentId: id,
+    resolve,
+    string: (v) => toDisplayString(resolve(v)),
+    number: (v) => {
+      const n = Number(resolve(v));
+      return v === undefined || Number.isNaN(n) ? undefined : n;
+    },
+    bool: (v) => toBoolean(resolve(v)),
+    child: (childId) => renderChild(childId),
+    children(list) {
+      if (Array.isArray(list)) return list.map((c, i) => renderChild(c, scope, typeof c === "string" ? c : i));
+      if (!list || typeof list !== "object") return [];
+      const { componentId, path } = list as { componentId?: unknown; path?: unknown };
+      if (typeof componentId !== "string" || typeof path !== "string") return [];
+      const base = resolvePath(path, scope.base);
+      const items = base ? getAt(surface.data, base) : undefined;
+      if (!base || !Array.isArray(items)) return [];
+      return items
+        .slice(0, MAX_TEMPLATE_ITEMS)
+        .map((_, index) => renderChild(componentId, { base: [...base, String(index)], index, parent: scope }, `${componentId}:${index}`));
+    },
+    write(binding, value) {
+      if (!binding || typeof binding !== "object" || typeof (binding as Record<string, unknown>)["@path"] !== "string") return;
+      const segments = resolvePath((binding as Record<string, string>)["@path"], scope.base);
+      if (segments) processor.setData(surface.id, toPointer(segments), value);
+    },
+    dispatch(action) {
+      try {
+        const result = resolveAction(action, { surface, componentId: id }, evalCtx);
+        if (result.kind === "event") ctx.onAction?.(result.message, surface);
+      } catch (cause) {
+        ctx.onError?.({ code: "EXPRESSION_ERROR", message: (cause as Error).message, surfaceId: surface.id, path: `/components/${id}/action` });
+      }
+    },
+    failures: () => failingChecks(def["@checks"], evalCtx),
+    style: (parentType === "Row" || parentType === "Column") && typeof def.weight === "number" ? { flex: def.weight } : undefined,
+    a11y: accessibilityProps(def["@accessibility"], resolve),
+  };
+  return <Renderer def={def} node={node} />;
+}
+
+function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): Record<string, unknown> {
+  if (!attrs || typeof attrs !== "object") return {};
+  const a = attrs as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  if (a.label !== undefined) out["aria-label"] = toDisplayString(resolve(a.label));
+  if (a.description !== undefined) out.accessibilityHint = toDisplayString(resolve(a.description));
+  if (a.live === "polite" || a.live === "assertive") out["aria-live"] = a.live;
+  if (a.hidden !== undefined && toBoolean(resolve(a.hidden))) out["aria-hidden"] = true;
+  return out;
+}

@@ -1,0 +1,1299 @@
+{
+ "name": "Rise",
+ "description": "A guided morning: each step times itself, reads out what's next and keeps the screen on; streak heatmap and a wake-up nudge.",
+ "utopia": {
+  "v": 1,
+  "id": "rise-routine",
+  "icon": "🌅",
+  "color": "#f97316",
+  "permissions": [
+   "notify"
+  ],
+  "computed": {
+   "/view/cur": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/steps"
+       },
+       "where": {
+        "done": false
+       }
+      }
+     }
+    }
+   },
+   "/view/doneN": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/steps"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/n": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/steps"
+     }
+    }
+   },
+   "/view/mins": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/steps"
+     },
+     "field": "mins"
+    }
+   },
+   "/view/left": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/steps"
+       },
+       "where": {
+        "done": false
+       }
+      }
+     },
+     "field": "mins"
+    }
+   },
+   "/view/days": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/log"
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "date": "date",
+     "field": "mins",
+     "days": 14
+    }
+   },
+   "/view/todayDone": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "where": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "start": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/cur"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "All done — tap Reset for tomorrow"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/run",
+       "to": true
+      },
+      {
+       "native": "awake"
+      },
+      {
+       "set": "/ui/end",
+       "to": {
+        "@call": "addSeconds",
+        "args": {
+         "seconds": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/view/cur/mins"
+           },
+           "b": 60
+          }
+         }
+        }
+       }
+      },
+      {
+       "native": "speak",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/cur/title}. ${/view/cur/mins} min."
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/ui/run"
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/cur"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/steps",
+       "id": {
+        "@path": "/view/cur/id"
+       },
+       "with": {
+        "done": true
+       }
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/cur"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/end",
+         "to": {
+          "@call": "addSeconds",
+          "args": {
+           "seconds": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/view/cur/mins"
+             },
+             "b": 60
+            }
+           }
+          }
+         }
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/cur/title}. ${/view/cur/mins} min."
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/run",
+         "to": false
+        },
+        {
+         "set": "/ui/end",
+         "to": ""
+        },
+        {
+         "native": "awake",
+         "args": false
+        },
+        {
+         "add": "/log",
+         "item": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "mins": {
+           "@path": "/view/mins"
+          }
+         }
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@call": "formatString",
+          "args": {
+           "value": "Routine done. ${/view/days} mornings and counting."
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "skip": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/cur"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "patch": "/steps",
+       "id": {
+        "@path": "/view/cur/id"
+       },
+       "with": {
+        "done": true
+       }
+      },
+      {
+       "toast": "Skipped"
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/ui/run"
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/view/cur"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/end",
+         "to": {
+          "@call": "addSeconds",
+          "args": {
+           "seconds": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/view/cur/mins"
+             },
+             "b": 60
+            }
+           }
+          }
+         }
+        },
+        {
+         "native": "speak",
+         "args": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/cur/title}. ${/view/cur/mins} min."
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stop": [
+    {
+     "set": "/ui/run",
+     "to": false
+    },
+    {
+     "set": "/ui/end",
+     "to": ""
+    },
+    {
+     "native": "awake",
+     "args": false
+    },
+    {
+     "toast": "Paused — Start picks up where you left off"
+    }
+   ],
+   "reset": [
+    {
+     "each": {
+      "@path": "/steps"
+     },
+     "do": [
+      {
+       "patch": "/steps",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "done": false
+       }
+      }
+     ]
+    },
+    {
+     "set": "/ui/run",
+     "to": false
+    },
+    {
+     "set": "/ui/end",
+     "to": ""
+    },
+    {
+     "toast": "Fresh morning"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/done"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the step"
+      }
+     ],
+     "else": [
+      {
+       "add": "/steps",
+       "item": {
+        "title": {
+         "@path": "/draft/title"
+        },
+        "mins": {
+         "@path": "/draft/mins"
+        },
+        "icon": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/icon"
+            }
+           }
+          },
+          "then": "✨",
+          "else": {
+           "@path": "/draft/icon"
+          }
+         }
+        },
+        "done": false
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "toast": "Step added"
+      }
+     ]
+    }
+   ],
+   "alarm": [
+    {
+     "native": "notify",
+     "args": {
+      "title": "🌅 Rise",
+      "body": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/n} steps · ${/view/mins} minutes. Start when you're up."
+       }
+      },
+      "at": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         },
+         "T",
+         {
+          "@path": "/cfg/wake"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Tomorrow at ${/cfg/wake}"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "steps": [
+      {
+       "id": "s0",
+       "title": "Glass of water",
+       "mins": 1,
+       "icon": "💧",
+       "done": false
+      },
+      {
+       "id": "s1",
+       "title": "Stretch",
+       "mins": 5,
+       "icon": "🧘",
+       "done": false
+      },
+      {
+       "id": "s2",
+       "title": "Breathe",
+       "mins": 3,
+       "icon": "🌬️",
+       "done": false
+      },
+      {
+       "id": "s3",
+       "title": "Journal three lines",
+       "mins": 4,
+       "icon": "📓",
+       "done": false
+      },
+      {
+       "id": "s4",
+       "title": "Cold splash",
+       "mins": 1,
+       "icon": "🚿",
+       "done": false
+      },
+      {
+       "id": "s5",
+       "title": "Plan the day",
+       "mins": 3,
+       "icon": "🗺️",
+       "done": false
+      }
+     ],
+     "log": [
+      {
+       "id": "g0",
+       "date": "2026-11-24",
+       "mins": 17
+      },
+      {
+       "id": "g1",
+       "date": "2026-11-25",
+       "mins": 15
+      },
+      {
+       "id": "g2",
+       "date": "2026-11-27",
+       "mins": 17
+      },
+      {
+       "id": "g3",
+       "date": "2026-11-28",
+       "mins": 12
+      },
+      {
+       "id": "g4",
+       "date": "2026-11-30",
+       "mins": 17
+      },
+      {
+       "id": "g5",
+       "date": "2026-12-01",
+       "mins": 17
+      },
+      {
+       "id": "g6",
+       "date": "2026-12-02",
+       "mins": 14
+      },
+      {
+       "id": "g7",
+       "date": "2026-12-04",
+       "mins": 17
+      },
+      {
+       "id": "g8",
+       "date": "2026-12-05",
+       "mins": 17
+      }
+     ],
+     "cfg": {
+      "wake": "06:45"
+     },
+     "draft": {
+      "title": "",
+      "mins": 3,
+      "icon": ""
+     },
+     "ui": {
+      "run": false,
+      "end": "",
+      "party": 0
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "now",
+       "btns",
+       "party",
+       "list_h",
+       "list",
+       "trend",
+       "heat",
+       "b_edit"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Gradient",
+      "colors": [
+       "#f97316",
+       "#facc15"
+      ],
+      "child": "hero_row"
+     },
+     {
+      "id": "hero_row",
+      "component": "Row",
+      "children": [
+       "ring",
+       "hero_txt"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/doneN"
+      },
+      "max": {
+       "@path": "/view/n"
+      },
+      "label": "steps",
+      "size": 100,
+      "color": "#ffffff"
+     },
+     {
+      "id": "hero_txt",
+      "component": "Column",
+      "children": [
+       "h1",
+       "h2",
+       "h3"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "## 🌅 Rise"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/left} of ${/view/mins} min left"
+       }
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/todayDone"
+          },
+          "b": 0
+         }
+        },
+        "then": "Done today ✓",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/days} mornings"
+         }
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/todayDone"
+          },
+          "b": 0
+         }
+        },
+        "then": "good",
+        "else": "accent"
+       }
+      },
+      "icon": "mdi:fire"
+     },
+     {
+      "id": "now",
+      "component": "Card",
+      "child": "now_col"
+     },
+     {
+      "id": "now_col",
+      "component": "Column",
+      "children": [
+       "now_t",
+       "now_cd"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "now_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/cur"
+          }
+         }
+        },
+        "then": "# ✅ All steps done",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "# ",
+           {
+            "@path": "/view/cur/icon"
+           },
+           " ",
+           {
+            "@path": "/view/cur/title"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "now_cd",
+      "component": "Countdown",
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/ui/run"
+        },
+        "then": "This step",
+        "else": "Tap Start"
+       }
+      },
+      "to": {
+       "@path": "/ui/end"
+      },
+      "action": {
+       "event": {
+        "name": "next"
+       }
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "children": [
+       "b_start",
+       "b_skip",
+       "b_stop",
+       "b_reset"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_start",
+      "component": "Button",
+      "child": "b_start_t",
+      "action": {
+       "event": {
+        "name": "start"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_start_t",
+      "component": "Text",
+      "text": "▶ Start"
+     },
+     {
+      "id": "b_skip",
+      "component": "Button",
+      "child": "b_skip_t",
+      "action": {
+       "event": {
+        "name": "skip"
+       }
+      }
+     },
+     {
+      "id": "b_skip_t",
+      "component": "Text",
+      "text": "Skip"
+     },
+     {
+      "id": "b_stop",
+      "component": "Button",
+      "child": "b_stop_t",
+      "action": {
+       "event": {
+        "name": "stop"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_stop_t",
+      "component": "Text",
+      "text": "Pause"
+     },
+     {
+      "id": "b_reset",
+      "component": "Button",
+      "child": "b_reset_t",
+      "action": {
+       "event": {
+        "name": "reset"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_reset_t",
+      "component": "Text",
+      "text": "Reset"
+     },
+     {
+      "id": "party",
+      "component": "Confetti",
+      "when": {
+       "@path": "/ui/party"
+      }
+     },
+     {
+      "id": "list_h",
+      "component": "Text",
+      "text": "### Today's steps"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "st",
+       "path": "/steps"
+      }
+     },
+     {
+      "id": "st",
+      "component": "Row",
+      "children": [
+       "st_i",
+       "st_t",
+       "st_m",
+       "st_c"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "st_i",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "### ",
+         {
+          "@path": "icon"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "st_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "~~",
+           {
+            "@path": "title"
+           },
+           "~~"
+          ]
+         }
+        },
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "**",
+           {
+            "@path": "title"
+           },
+           "**"
+          ]
+         }
+        }
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "st_m",
+      "component": "Badge",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "mins"
+         },
+         " min"
+        ]
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "good",
+        "else": "muted"
+       }
+      }
+     },
+     {
+      "id": "st_c",
+      "component": "Button",
+      "child": "st_c_t",
+      "action": {
+       "event": {
+        "name": "toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Mark step"
+      }
+     },
+     {
+      "id": "st_c_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "↺",
+        "else": "✓"
+       }
+      }
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "area",
+      "title": "Minutes per morning",
+      "data": {
+       "@path": "/view/trend"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Mornings done",
+      "data": {
+       "@path": "/log"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "b_edit",
+      "component": "Button",
+      "child": "b_edit_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "edit"
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_edit_t",
+      "component": "Text",
+      "text": "Edit routine & alarm"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "lst",
+       "a_row",
+       "mins",
+       "b_add",
+       "wake_h",
+       "wake",
+       "b_alarm",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Edit routine"
+     },
+     {
+      "id": "lst",
+      "component": "List",
+      "children": {
+       "componentId": "e",
+       "path": "/steps"
+      }
+     },
+     {
+      "id": "e",
+      "component": "Row",
+      "children": [
+       "e_t",
+       "e_x"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "e_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "icon"
+         },
+         " ",
+         {
+          "@path": "title"
+         },
+         " · ",
+         {
+          "@path": "mins"
+         },
+         " min"
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "e_x",
+      "component": "Button",
+      "child": "e_x_t",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Remove step"
+      }
+     },
+     {
+      "id": "e_x_t",
+      "component": "Text",
+      "text": "✕"
+     },
+     {
+      "id": "a_row",
+      "component": "Row",
+      "children": [
+       "f_i",
+       "f_t"
+      ]
+     },
+     {
+      "id": "f_i",
+      "component": "TextField",
+      "label": "Icon",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/icon"
+      },
+      "weight": 1,
+      "placeholder": "🏃"
+     },
+     {
+      "id": "f_t",
+      "component": "TextField",
+      "label": "New step",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "weight": 3,
+      "placeholder": "Ten push-ups"
+     },
+     {
+      "id": "mins",
+      "component": "Slider",
+      "label": "Minutes",
+      "min": 1,
+      "max": 20,
+      "steps": 1,
+      "value": {
+       "@path": "/draft/mins"
+      }
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "child": "b_add_t",
+      "action": {
+       "event": {
+        "name": "add"
+       }
+      }
+     },
+     {
+      "id": "b_add_t",
+      "component": "Text",
+      "text": "Add step"
+     },
+     {
+      "id": "wake_h",
+      "component": "Text",
+      "text": "### Wake-up nudge"
+     },
+     {
+      "id": "wake",
+      "component": "DateTimeInput",
+      "label": "Wake time",
+      "value": {
+       "@path": "/cfg/wake"
+      },
+      "enableDate": false,
+      "enableTime": true
+     },
+     {
+      "id": "b_alarm",
+      "component": "Button",
+      "child": "b_alarm_t",
+      "action": {
+       "event": {
+        "name": "alarm"
+       }
+      }
+     },
+     {
+      "id": "b_alarm_t",
+      "component": "Text",
+      "text": "Remind me tomorrow"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1454 @@
+{
+ "name": "Notes",
+ "description": "Notion-style pages: markdown, tags, pins, templates and dictation.",
+ "utopia": {
+  "v": 1,
+  "id": "notes",
+  "icon": "📝",
+  "color": "#a78bfa",
+  "permissions": [
+   "share",
+   "microphone"
+  ],
+  "computed": {
+   "/view/pinned": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/pages"
+           },
+           "search": {
+            "@path": "/ui/q"
+           }
+          }
+         },
+         "search": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/tag"
+           }
+          }
+         }
+        }
+       },
+       "where": {
+        "pinned": true
+       }
+      }
+     },
+     "by": "updated",
+     "desc": true
+    }
+   },
+   "/view/rest": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/pages"
+           },
+           "search": {
+            "@path": "/ui/q"
+           }
+          }
+         },
+         "search": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/tag"
+           }
+          }
+         }
+        }
+       },
+       "where": {
+        "pinned": false
+       }
+      }
+     },
+     "by": "updated",
+     "desc": true
+    }
+   },
+   "/view/page": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/pages"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/page_tags": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@path": "/view/page/tags"
+     },
+     "sep": " · "
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/pages"
+     }
+    }
+   },
+   "/view/s/pinned": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/pages"
+     },
+     "where": {
+      "pinned": true
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/pages"
+     },
+     "above": {
+      "updated": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/s/words": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@path": "/pages"
+         },
+         "field": "body"
+        }
+       },
+       "sep": " "
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "tpl_todo": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/icon",
+     "to": "✅"
+    },
+    {
+     "set": "/draft/title",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "To-do — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
+      }
+     }
+    },
+    {
+     "set": "/draft/body",
+     "to": "- [ ] \n- [ ] \n- [ ] "
+    },
+    {
+     "set": "/draft/tags",
+     "to": [
+      "Todo"
+     ]
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "tpl_meeting": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/icon",
+     "to": "🗓️"
+    },
+    {
+     "set": "/draft/title",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "Meeting — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
+      }
+     }
+    },
+    {
+     "set": "/draft/body",
+     "to": "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- \n\n## Action items\n- [ ] "
+    },
+    {
+     "set": "/draft/tags",
+     "to": [
+      "Work"
+     ]
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "tpl_journal": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/icon",
+     "to": "📓"
+    },
+    {
+     "set": "/draft/title",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "Journal — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
+      }
+     }
+    },
+    {
+     "set": "/draft/body",
+     "to": "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
+    },
+    {
+     "set": "/draft/tags",
+     "to": [
+      "Journal"
+     ]
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the page a title"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/pages",
+         "top": true,
+         "item": {
+          "icon": {
+           "@path": "/draft/icon"
+          },
+          "title": {
+           "@path": "/draft/title"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "pinned": {
+           "@path": "/draft/pinned"
+          },
+          "updated": {
+           "@call": "now",
+           "args": {}
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pages",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "icon": {
+           "@path": "/draft/icon"
+          },
+          "title": {
+           "@path": "/draft/title"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "pinned": {
+           "@path": "/draft/pinned"
+          },
+          "updated": {
+           "@call": "now",
+           "args": {}
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "open": [
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "page"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@path": "/view/page"
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "pin": [
+    {
+     "patch": "/pages",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "pinned": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/page/pinned"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/page/pinned"
+       },
+       "then": "📌 Pinned",
+       "else": "Unpinned"
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/page/icon} ${/view/page/title}\n\n${/view/page/body}"
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/page/title}. ${/view/page/body}"
+      }
+     }
+    }
+   ],
+   "dictate": [
+    {
+     "set": "/ui/heard",
+     "to": ""
+    },
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/heard"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/body",
+       "to": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/body"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/body"
+              }
+             }
+            },
+            "then": "",
+            "else": "\n"
+           }
+          },
+          {
+           "@path": "/ui/heard"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "toast": "Added what you said"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/pages",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Page deleted"
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Pages",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "pages": [
+      {
+       "id": "p1",
+       "icon": "🚀",
+       "title": "Q1 roadmap",
+       "body": "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in the catalog\n- Native widgets\n\n## Risks\n> Scope creep. Say no more often.\n\n## Owners\n| Area | Who |\n|---|---|\n| Sync | Ada |\n| Apps | Grace |",
+       "tags": [
+        "Work"
+       ],
+       "pinned": true,
+       "updated": "2026-12-05T10:00:00"
+      },
+      {
+       "id": "p2",
+       "icon": "🛒",
+       "title": "Groceries",
+       "body": "- [ ] Oat milk\n- [x] Sourdough\n- [ ] Coffee beans\n- [ ] Lemons",
+       "tags": [
+        "Personal",
+        "Todo"
+       ],
+       "pinned": false,
+       "updated": "2026-12-06T08:30:00"
+      },
+      {
+       "id": "p3",
+       "icon": "📓",
+       "title": "Journal — Dec 4",
+       "body": "**Mood:** calm\n\n**Grateful for:** the long walk and a quiet evening.\n\n*Tomorrow:* call mom.",
+       "tags": [
+        "Journal"
+       ],
+       "pinned": false,
+       "updated": "2026-12-04T21:00:00"
+      },
+      {
+       "id": "p4",
+       "icon": "💡",
+       "title": "App ideas",
+       "body": "1. Business card with a QR\n2. Plant watering schedule\n3. *Gift ledger* for birthdays\n4. Shared trip budget",
+       "tags": [
+        "Ideas"
+       ],
+       "pinned": true,
+       "updated": "2026-12-03T15:00:00"
+      },
+      {
+       "id": "p5",
+       "icon": "🗓️",
+       "title": "1:1 with Sam",
+       "body": "## Agenda\n- Wins this week\n- Blockers\n\n## Decisions\n- Move launch to Jan 12\n\n## Action items\n- [ ] Share the draft spec\n- [ ] Book design review",
+       "tags": [
+        "Work"
+       ],
+       "pinned": false,
+       "updated": "2026-12-02T11:00:00"
+      }
+     ],
+     "draft": {
+      "icon": "📄",
+      "title": "",
+      "body": "",
+      "tags": [],
+      "pinned": false
+     },
+     "ui": {
+      "q": "",
+      "tag": [
+       ""
+      ],
+      "open": "",
+      "editing": "",
+      "heard": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "sub",
+       "stats",
+       "tpl_h",
+       "tpls",
+       "search",
+       "tags",
+       "pinned_h",
+       "pinned",
+       "rest_h",
+       "rest",
+       "empty",
+       "heat"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 📝 Notes",
+      "weight": 1
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Page"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Pages with markdown, tags and templates. Everything stays on your device.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_pages",
+       "st_pinned",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_pages",
+      "component": "Stat",
+      "label": "Pages",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_pinned",
+      "component": "Stat",
+      "label": "Pinned",
+      "value": {
+       "@path": "/view/s/pinned"
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Edited this week",
+      "value": {
+       "@path": "/view/s/week"
+      }
+     },
+     {
+      "id": "tpl_h",
+      "component": "Text",
+      "text": "### Start from a template"
+     },
+     {
+      "id": "tpls",
+      "component": "Row",
+      "children": [
+       "b_todo",
+       "b_meet",
+       "b_journal"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_todo",
+      "component": "Button",
+      "child": "b_todo_t",
+      "action": {
+       "event": {
+        "name": "tpl_todo",
+        "context": {
+         "day": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "b_todo_t",
+      "component": "Text",
+      "text": "✅ To-do"
+     },
+     {
+      "id": "b_meet",
+      "component": "Button",
+      "child": "b_meet_t",
+      "action": {
+       "event": {
+        "name": "tpl_meeting",
+        "context": {
+         "day": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "b_meet_t",
+      "component": "Text",
+      "text": "🗓️ Meeting"
+     },
+     {
+      "id": "b_journal",
+      "component": "Button",
+      "child": "b_journal_t",
+      "action": {
+       "event": {
+        "name": "tpl_journal",
+        "context": {
+         "day": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "b_journal_t",
+      "component": "Text",
+      "text": "📓 Journal"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Search titles and text…"
+     },
+     {
+      "id": "tags",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/tag"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Ideas",
+        "value": "Ideas"
+       },
+       {
+        "label": "Journal",
+        "value": "Journal"
+       },
+       {
+        "label": "Todo",
+        "value": "Todo"
+       }
+      ]
+     },
+     {
+      "id": "pinned_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/pinned"
+          }
+         }
+        },
+        "then": "",
+        "else": "### 📌 Pinned"
+       }
+      }
+     },
+     {
+      "id": "pinned",
+      "component": "List",
+      "children": {
+       "componentId": "r",
+       "path": "/view/pinned"
+      }
+     },
+     {
+      "id": "rest_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/rest"
+          }
+         }
+        },
+        "then": "",
+        "else": "### All pages"
+       }
+      }
+     },
+     {
+      "id": "rest",
+      "component": "List",
+      "children": {
+       "componentId": "r",
+       "path": "/view/rest"
+      }
+     },
+     {
+      "id": "r",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_icon",
+       "r_info",
+       "r_tag",
+       "r_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_icon",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "## ${icon}"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_title",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Edited ${formatDate(value: ${updated}, format: 'MMM d, h:mm a')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_tag",
+      "component": "Badge",
+      "text": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "tags"
+        }
+       }
+      },
+      "tone": "muted"
+     },
+     {
+      "id": "r_open",
+      "component": "Button",
+      "child": "r_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Open page"
+      }
+     },
+     {
+      "id": "r_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/pinned"
+             }
+            }
+           },
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/rest"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": "Nothing matches. Try another search, or start a new page.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Writing days",
+      "data": {
+       "@path": "/pages"
+      },
+      "dateKey": "updated",
+      "weeks": 12
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "page",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "p_title",
+       "p_meta",
+       "p_body",
+       "p_actions",
+       "p_more",
+       "p_del",
+       "p_back"
+      ]
+     },
+     {
+      "id": "p_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/page/icon} ${/view/page/title}"
+       }
+      }
+     },
+     {
+      "id": "p_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Edited ${formatDate(value: ${/view/page/updated}, format: 'EEE, MMM d · h:mm a')} · ${/view/page_tags}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "p_body",
+      "component": "Card",
+      "child": "p_md"
+     },
+     {
+      "id": "p_md",
+      "component": "Markdown",
+      "text": {
+       "@path": "/view/page/body"
+      }
+     },
+     {
+      "id": "p_actions",
+      "component": "Row",
+      "children": [
+       "b_edit",
+       "b_pin",
+       "b_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_edit",
+      "component": "Button",
+      "child": "b_edit_t",
+      "action": {
+       "event": {
+        "name": "edit"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "b_pin",
+      "component": "Button",
+      "child": "b_pin_t",
+      "action": {
+       "event": {
+        "name": "pin"
+       }
+      }
+     },
+     {
+      "id": "b_pin_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/page/pinned"
+        },
+        "then": "Unpin",
+        "else": "📌 Pin"
+       }
+      }
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "p_more",
+      "component": "Row",
+      "children": [
+       "b_speak"
+      ]
+     },
+     {
+      "id": "b_speak",
+      "component": "Button",
+      "child": "b_speak_t",
+      "action": {
+       "event": {
+        "name": "speak"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_speak_t",
+      "component": "Text",
+      "text": "🔊 Read aloud"
+     },
+     {
+      "id": "p_del",
+      "component": "Button",
+      "child": "p_del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "p_del_t",
+      "component": "Text",
+      "text": "Delete page"
+     },
+     {
+      "id": "p_back",
+      "component": "Button",
+      "child": "p_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "p_back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "head",
+       "f_body",
+       "b_dictate",
+       "f_tags",
+       "f_pin",
+       "preview",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New page",
+        "else": "## Edit page"
+       }
+      }
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "f_icon",
+       "f_title"
+      ]
+     },
+     {
+      "id": "f_icon",
+      "component": "TextField",
+      "label": "Icon",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/icon"
+      },
+      "placeholder": "📄",
+      "weight": 1
+     },
+     {
+      "id": "f_title",
+      "component": "TextField",
+      "label": "Title",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "Untitled",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Title is required"
+       }
+      ],
+      "weight": 4
+     },
+     {
+      "id": "f_body",
+      "component": "TextField",
+      "label": "Text (markdown)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/body"
+      },
+      "placeholder": "# Heading, **bold**, - lists, > quotes…"
+     },
+     {
+      "id": "b_dictate",
+      "component": "Button",
+      "child": "b_dictate_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "b_dictate_t",
+      "component": "Text",
+      "text": "🎙️ Dictate"
+     },
+     {
+      "id": "f_tags",
+      "component": "ChoicePicker",
+      "label": "Tags",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "options": [
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Ideas",
+        "value": "Ideas"
+       },
+       {
+        "label": "Journal",
+        "value": "Journal"
+       },
+       {
+        "label": "Todo",
+        "value": "Todo"
+       }
+      ]
+     },
+     {
+      "id": "f_pin",
+      "component": "CheckBox",
+      "label": "📌 Pin to top",
+      "value": {
+       "@path": "/draft/pinned"
+      }
+     },
+     {
+      "id": "preview",
+      "component": "Card",
+      "child": "pv_col"
+     },
+     {
+      "id": "pv_col",
+      "component": "Column",
+      "children": [
+       "pv_h",
+       "pv"
+      ]
+     },
+     {
+      "id": "pv_h",
+      "component": "Text",
+      "text": "Preview",
+      "variant": "caption"
+     },
+     {
+      "id": "pv",
+      "component": "Markdown",
+      "text": {
+       "@path": "/draft/body"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

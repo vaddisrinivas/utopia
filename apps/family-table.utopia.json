@@ -1,0 +1,1134 @@
+{
+ "name": "Family Table",
+ "description": "Shared groceries and a week of meals: who added what, who's cooking tonight, AI ingredients for any dish, list as share or QR.",
+ "utopia": {
+  "v": 1,
+  "id": "family-table",
+  "icon": "🥘",
+  "color": "#16a34a",
+  "permissions": [
+   "share",
+   "ai",
+   "microphone"
+  ],
+  "computed": {
+   "/view/need": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "where": {
+      "got": false
+     }
+    }
+   },
+   "/view/needN": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "where": {
+      "got": false
+     }
+    }
+   },
+   "/view/gotN": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "where": {
+      "got": true
+     }
+    }
+   },
+   "/view/aisles": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/view/need"
+     },
+     "field": "aisle"
+    }
+   },
+   "/view/tonight": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/meals"
+       },
+       "where": {
+        "day": {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@call": "now",
+           "args": {}
+          },
+          "format": "EEE"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/text": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/need"
+       },
+       "field": "name"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/cooks": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/meals"
+     },
+     "field": "cook"
+    }
+   }
+  },
+  "actions": {
+   "pickWho": [
+    {
+     "set": "/ui/me",
+     "to": {
+      "@path": "/$event/name"
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Adding as ${/ui/me}"
+      }
+     }
+    }
+   ],
+   "add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "What do we need?"
+      }
+     ],
+     "else": [
+      {
+       "add": "/items",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "qty": {
+         "@path": "/draft/qty"
+        },
+        "aisle": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/draft/aisle"
+          }
+         }
+        },
+        "who": {
+         "@path": "/ui/me"
+        },
+        "got": false
+       },
+       "top": true
+      },
+      {
+       "reset": "/draft/name"
+      },
+      {
+       "reset": "/draft/qty"
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/draft/name"
+    }
+   ],
+   "clear": [
+    {
+     "each": {
+      "@path": "/items"
+     },
+     "do": [
+      {
+       "if": {
+        "@path": "/$event/item/got"
+       },
+       "then": [
+        {
+         "remove": "/items",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "toast": "Cleared the basket"
+    }
+   ],
+   "cook": [
+    {
+     "patch": "/meals",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "cook": {
+       "@path": "/ui/me"
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/ui/me} is cooking"
+      }
+     }
+    }
+   ],
+   "dish": [
+    {
+     "patch": "/meals",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "dish": {
+       "@path": "/draft/dish"
+      }
+     }
+    },
+    {
+     "toast": "Menu updated"
+    }
+   ],
+   "ingredients": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "List the grocery ingredients for ${/$event/dish} as a JSON array of short names, nothing else."
+      }
+     },
+     "json": true,
+     "into": "/ui/ai"
+    },
+    {
+     "each": {
+      "@path": "/ui/ai"
+     },
+     "do": [
+      {
+       "add": "/items",
+       "item": {
+        "name": {
+         "@path": "/$event/item"
+        },
+        "qty": "",
+        "aisle": "Other",
+        "who": "AI",
+        "got": false
+       }
+      }
+     ]
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Added ingredients for ${/$event/dish}"
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "🛒 Shopping (${/view/needN}): ${/view/text}"
+      }
+     }
+    }
+   ],
+   "copy": [
+    {
+     "native": "clipboard",
+     "args": {
+      "@path": "/view/text"
+     }
+    },
+    {
+     "toast": "List copied"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "members": [
+      {
+       "id": "m0",
+       "name": "Mia"
+      },
+      {
+       "id": "m1",
+       "name": "Leo"
+      },
+      {
+       "id": "m2",
+       "name": "Mum"
+      },
+      {
+       "id": "m3",
+       "name": "Dad"
+      }
+     ],
+     "items": [
+      {
+       "id": "i0",
+       "name": "Oat milk",
+       "qty": "2",
+       "aisle": "Dairy",
+       "who": "Mia",
+       "got": false
+      },
+      {
+       "id": "i1",
+       "name": "Tortillas",
+       "qty": "1 pack",
+       "aisle": "Bakery",
+       "who": "Mum",
+       "got": false
+      },
+      {
+       "id": "i2",
+       "name": "Limes",
+       "qty": "4",
+       "aisle": "Produce",
+       "who": "Mum",
+       "got": false
+      },
+      {
+       "id": "i3",
+       "name": "Basil",
+       "qty": "1 bunch",
+       "aisle": "Produce",
+       "who": "Mia",
+       "got": true
+      },
+      {
+       "id": "i4",
+       "name": "Mozzarella",
+       "qty": "2",
+       "aisle": "Dairy",
+       "who": "Dad",
+       "got": false
+      },
+      {
+       "id": "i5",
+       "name": "Kidney beans",
+       "qty": "2 tins",
+       "aisle": "Pantry",
+       "who": "Dad",
+       "got": false
+      },
+      {
+       "id": "i6",
+       "name": "Eggs",
+       "qty": "12",
+       "aisle": "Dairy",
+       "who": "Leo",
+       "got": true
+      }
+     ],
+     "meals": [
+      {
+       "id": "d0",
+       "day": "Mon",
+       "dish": "Veggie chilli",
+       "cook": "Dad"
+      },
+      {
+       "id": "d1",
+       "day": "Tue",
+       "dish": "Pesto pasta",
+       "cook": "Mia"
+      },
+      {
+       "id": "d2",
+       "day": "Wed",
+       "dish": "Fish tacos",
+       "cook": "Mum"
+      },
+      {
+       "id": "d3",
+       "day": "Thu",
+       "dish": "Leftovers night",
+       "cook": "Leo"
+      },
+      {
+       "id": "d4",
+       "day": "Fri",
+       "dish": "Pizza (homemade)",
+       "cook": "Dad"
+      },
+      {
+       "id": "d5",
+       "day": "Sat",
+       "dish": "Roast chicken",
+       "cook": "Mum"
+      },
+      {
+       "id": "d6",
+       "day": "Sun",
+       "dish": "Pancakes for dinner",
+       "cook": "Leo"
+      }
+     ],
+     "draft": {
+      "name": "",
+      "qty": "",
+      "aisle": "Produce",
+      "dish": ""
+     },
+     "ui": {
+      "me": "Mum",
+      "ai": []
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "hero",
+       "me",
+       "add_row",
+       "add2",
+       "list_h",
+       "list",
+       "acts",
+       "aisles",
+       "meal_h",
+       "meals",
+       "cooks",
+       "qr_card"
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Glass",
+      "child": "hero_col",
+      "intensity": 25
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "h1",
+       "h2",
+       "h3"
+      ]
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "## Family Table"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "🍽️ Tonight: **",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/tonight"
+             }
+            }
+           },
+           "then": "nothing planned",
+           "else": {
+            "@path": "/view/tonight/dish"
+           }
+          }
+         },
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/tonight"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "/view/tonight/cook"
+              },
+              " cooks"
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Row",
+      "children": [
+       "h3a",
+       "h3b"
+      ]
+     },
+     {
+      "id": "h3a",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/needN} to buy"
+       }
+      },
+      "tone": "warn",
+      "icon": "mdi:cart"
+     },
+     {
+      "id": "h3b",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/gotN} in basket"
+       }
+      },
+      "tone": "good",
+      "icon": "mdi:check"
+     },
+     {
+      "id": "me",
+      "component": "List",
+      "children": {
+       "componentId": "me_b",
+       "path": "/members"
+      },
+      "direction": "horizontal"
+     },
+     {
+      "id": "me_b",
+      "component": "Button",
+      "child": "me_b_t",
+      "action": {
+       "event": {
+        "name": "pickWho",
+        "context": {
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Pick person"
+      }
+     },
+     {
+      "id": "me_b_t",
+      "component": "Column",
+      "children": [
+       "me_av",
+       "me_nm"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "me_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "name"
+      },
+      "size": 44
+     },
+     {
+      "id": "me_nm",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "add_row",
+      "component": "Row",
+      "children": [
+       "f_name",
+       "f_qty"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Add as ${/ui/me}"
+       }
+      },
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "weight": 3,
+      "placeholder": "Bananas"
+     },
+     {
+      "id": "f_qty",
+      "component": "TextField",
+      "label": "Qty",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/qty"
+      },
+      "weight": 1,
+      "placeholder": "6"
+     },
+     {
+      "id": "add2",
+      "component": "Row",
+      "children": [
+       "aisle",
+       "b_add",
+       "b_mic"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "aisle",
+      "component": "ChoicePicker",
+      "label": "Aisle",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/aisle"
+      },
+      "options": [
+       {
+        "label": "Produce",
+        "value": "Produce"
+       },
+       {
+        "label": "Dairy",
+        "value": "Dairy"
+       },
+       {
+        "label": "Bakery",
+        "value": "Bakery"
+       },
+       {
+        "label": "Pantry",
+        "value": "Pantry"
+       },
+       {
+        "label": "Frozen",
+        "value": "Frozen"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "child": "b_add_t",
+      "action": {
+       "event": {
+        "name": "add"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "b_mic",
+      "component": "Button",
+      "child": "b_mic_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Say an item"
+      }
+     },
+     {
+      "id": "b_mic_t",
+      "component": "Text",
+      "text": "🎙️"
+     },
+     {
+      "id": "list_h",
+      "component": "Text",
+      "text": "### Shopping list"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "it",
+       "path": "/items"
+      }
+     },
+     {
+      "id": "it",
+      "component": "Row",
+      "children": [
+       "it_cb",
+       "it_who"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "it_cb",
+      "component": "CheckBox",
+      "label": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "name"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "qty"
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " × ",
+              {
+               "@path": "qty"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         },
+         " · ",
+         {
+          "@path": "aisle"
+         }
+        ]
+       }
+      },
+      "value": {
+       "@path": "got"
+      },
+      "weight": 1
+     },
+     {
+      "id": "it_who",
+      "component": "Avatar",
+      "name": {
+       "@path": "who"
+      },
+      "size": 28
+     },
+     {
+      "id": "acts",
+      "component": "Row",
+      "children": [
+       "b_clear",
+       "b_share",
+       "b_copy"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_clear",
+      "component": "Button",
+      "child": "b_clear_t",
+      "action": {
+       "event": {
+        "name": "clear"
+       }
+      }
+     },
+     {
+      "id": "b_clear_t",
+      "component": "Text",
+      "text": "Clear basket"
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share list"
+     },
+     {
+      "id": "b_copy",
+      "component": "Button",
+      "child": "b_copy_t",
+      "action": {
+       "event": {
+        "name": "copy"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_copy_t",
+      "component": "Text",
+      "text": "Copy"
+     },
+     {
+      "id": "aisles",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Still to get, by aisle",
+      "data": {
+       "@path": "/view/aisles"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "meal_h",
+      "component": "Text",
+      "text": "### This week's meals"
+     },
+     {
+      "id": "meals",
+      "component": "List",
+      "children": {
+       "componentId": "ml",
+       "path": "/meals"
+      }
+     },
+     {
+      "id": "ml",
+      "component": "Card",
+      "child": "ml_r"
+     },
+     {
+      "id": "ml_r",
+      "component": "Row",
+      "children": [
+       "ml_day",
+       "ml_txt",
+       "ml_btns"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ml_day",
+      "component": "Badge",
+      "text": {
+       "@path": "day"
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "day"
+          },
+          "b": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "now",
+             "args": {}
+            },
+            "format": "EEE"
+           }
+          }
+         }
+        },
+        "then": "accent",
+        "else": "muted"
+       }
+      }
+     },
+     {
+      "id": "ml_txt",
+      "component": "Column",
+      "children": [
+       "ml_d",
+       "ml_c"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "ml_d",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "dish"
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "ml_c",
+      "component": "Row",
+      "children": [
+       "ml_av",
+       "ml_cn"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ml_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "cook"
+      },
+      "size": 22
+     },
+     {
+      "id": "ml_cn",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "cook"
+         },
+         " cooks"
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ml_btns",
+      "component": "Column",
+      "children": [
+       "ml_me",
+       "ml_ing",
+       "ml_set"
+      ]
+     },
+     {
+      "id": "ml_me",
+      "component": "Button",
+      "child": "ml_me_t",
+      "action": {
+       "event": {
+        "name": "cook",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "ml_me_t",
+      "component": "Text",
+      "text": "I'll cook"
+     },
+     {
+      "id": "ml_ing",
+      "component": "Button",
+      "child": "ml_ing_t",
+      "action": {
+       "event": {
+        "name": "ingredients",
+        "context": {
+         "dish": {
+          "@path": "dish"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Add ingredients with AI"
+      }
+     },
+     {
+      "id": "ml_ing_t",
+      "component": "Text",
+      "text": "＋ Ingredients"
+     },
+     {
+      "id": "ml_set",
+      "component": "Button",
+      "child": "ml_set_t",
+      "action": {
+       "event": {
+        "name": "dish",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Set dish to the text below"
+      }
+     },
+     {
+      "id": "ml_set_t",
+      "component": "Text",
+      "text": "Set dish"
+     },
+     {
+      "id": "cooks",
+      "component": "TextField",
+      "label": "New dish (then tap Set dish on a day)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/dish"
+      },
+      "placeholder": "Thai green curry"
+     },
+     {
+      "id": "qr_card",
+      "component": "Card",
+      "child": "qr_col"
+     },
+     {
+      "id": "qr_col",
+      "component": "Column",
+      "children": [
+       "qr_t",
+       "qr"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "qr_t",
+      "component": "Text",
+      "text": "Scan to take the list to the shop",
+      "variant": "caption"
+     },
+     {
+      "id": "qr",
+      "component": "QR",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "Shopping: ${/view/text}"
+       }
+      },
+      "size": 180
+     }
+    ]
+   }
+  }
+ ]
+}

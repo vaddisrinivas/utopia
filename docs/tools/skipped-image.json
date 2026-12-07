@@ -1,0 +1,12 @@
+{
+  "image.avif-decode": "Needs a full AV1 video decoder (tens of thousands of lines); use the phone's native image decoder instead.",
+  "image.avif-encode": "Needs a full AV1 encoder; far too heavy to run in JS on a phone.",
+  "image.heic-decode": "Needs an HEVC (H.265) decoder: huge and patent-encumbered; the phone's native decoder does this. image.heic-info reads the container.",
+  "image.heic-encode": "Needs an HEVC (H.265) encoder: huge and patent-encumbered.",
+  "image.jxl-decode": "Needs a JPEG XL codec (modular + VarDCT); no small pure-JS implementation is feasible.",
+  "image.jxl-encode": "Needs a JPEG XL encoder; no small pure-JS implementation is feasible.",
+  "image.cutout": "Subject cut-out needs a segmentation ML model (or Apple Vision). remove-background / image.chroma-key cover colour-keyed backgrounds.",
+  "image.ocr": "Needs an OCR model (text detection + recognition).",
+  "search-images-by-recognized-text": "Needs OCR on every image.",
+  "webcam-photo": "A live camera capture, not a file transformation; belongs to the device camera capability."
+}

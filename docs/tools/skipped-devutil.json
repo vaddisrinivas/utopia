@@ -1,0 +1,21 @@
+{
+  "design.font-list": "Needs the list of installed system fonts; apps can't enumerate them on iOS/Android or the web.",
+  "dev.actionlint": "Needs actionlint's full GitHub Actions schema, expression type checker and embedded ShellCheck: an engine, not a phone tool.",
+  "dev.ast-grep": "Needs tree-sitter grammars for every language to match AST patterns.",
+  "dev.check-links": "Makes HTTP requests to every link (network). The offline variant dev.check-links-offline is implemented.",
+  "dev.gh-issues": "GitHub API call (network, auth).",
+  "dev.gh-prs": "GitHub API call (network, auth).",
+  "dev.gh-releases": "GitHub API call (network, auth).",
+  "dev.gh-repo": "GitHub API call (network, auth).",
+  "dev.git-blame": "Needs a live git checkout (object store, packfiles, history walk) on disk.",
+  "dev.git-branches": "Needs a live git checkout on disk.",
+  "dev.git-contributors": "Needs a live git checkout on disk.",
+  "dev.git-head": "Needs a live git checkout on disk.",
+  "dev.git-log": "Needs a live git checkout on disk.",
+  "dev.git-show": "Needs a live git checkout on disk.",
+  "dev.git-tags": "Needs a live git checkout on disk.",
+  "dev.gofmt": "Needs the Go parser and printer (go/ast, go/printer) to format faithfully.",
+  "dev.python-format-diff": "Needs a full Python parser and the black/ruff formatter to produce faithful output.",
+  "dev.python-lint": "Needs Ruff's Python parser and its hundreds of lint rules.",
+  "dev.shellcheck": "Needs ShellCheck's shell parser and analysis engine (hundreds of checks)."
+}
