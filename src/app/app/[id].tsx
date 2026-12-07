@@ -26,23 +26,23 @@ const useLabel = (use: string) => {
   return `Read your ${src?.name ?? app} › ${key}${library.get(app) ? "" : " (install it to connect)"}`;
 };
 
-/** Leaving a locked app: Face ID / fingerprint / passcode, or the PIN. */
+/** Leaving a locked app: Face ID / fingerprint, or the exit code. */
 function UnlockSheet({ onClose }: { onClose: () => void }) {
   const [pin, setPin] = useState(""), [face, setFace] = useState(false), [wrong, setWrong] = useState(false);
   useEffect(() => void canUseFace().then(setFace), []);
   const done = (ok: boolean) => (ok ? router.replace("/") : setWrong(true));
   return (
     <View style={{ gap: 10, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
-      <Muted>Locked to this app. Unlock to go home.</Muted>
-      {face && <Btn label="Use Face ID / passcode" kind="primary" onPress={() => void unlock().then(done)} />}
+      <Muted>Kept to this app. Enter the exit code to go home.</Muted>
+      {face && <Btn label="Use Face ID" kind="primary" onPress={() => void unlock().then(done)} />}
       <Field value={pin} onChangeText={(t) => {
         const p = t.replace(/\D/g, "");
         setPin(p), setWrong(false);
-        if (p.length >= 4) void unlock(p).then((ok) => ok && done(true)); // the right PIN opens at once: the number pad has no Return key
-      }} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="PIN" accessibilityLabel="PIN" onSubmitEditing={() => void unlock(pin).then(done)} />
-      {wrong && <Text style={{ color: theme.color.danger }}>That didn't unlock it.</Text>}
+        if (p.length >= 4) void unlock(p).then((ok) => ok && done(true)); // the right code opens at once: the number pad has no Return key
+      }} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="Exit code" accessibilityLabel="Exit code" onSubmitEditing={() => void unlock(pin).then(done)} />
+      {wrong && <Text style={{ color: theme.color.danger }}>That code doesn't match.</Text>}
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <Btn label="Unlock" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void unlock(pin).then(done)} />
+        <Btn label="Go home" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void unlock(pin).then(done)} />
         <Btn label="Cancel" kind="ghost" onPress={onClose} />
       </View>
     </View>

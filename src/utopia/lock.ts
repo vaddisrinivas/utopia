@@ -25,7 +25,7 @@ const read = (): Lock | null => {
 export const lockedApp = () => read()?.app ?? null;
 
 export function lockTo(app: string, pin: string) {
-  if (!/^\d{4,12}$/.test(pin)) throw new Error("Pick a PIN of 4 to 12 digits");
+  if (!/^\d{4,12}$/.test(pin)) throw new Error("Pick an exit code of 4 to 12 digits");
   globalThis.localStorage.setItem(KEY, JSON.stringify({ app, pin: hash(pin) } satisfies Lock));
   pinning?.start();
 }
@@ -37,7 +37,7 @@ export const canUseFace = async () => Platform.OS !== "web" && (await LocalAuth.
 export async function unlock(pin?: string) {
   const l = read();
   if (!l) return true;
-  const ok = pin !== undefined ? hash(pin) === l.pin : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Unlock Utopia" })).success;
+  const ok = pin !== undefined ? hash(pin) === l.pin : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Leave this app" })).success;
   if (ok) {
     globalThis.localStorage.removeItem(KEY);
     pinning?.stop();
