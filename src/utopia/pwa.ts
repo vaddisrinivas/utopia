@@ -12,5 +12,6 @@ export function installable() {
   head("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
   head("meta", { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" });
   head("meta", { name: "apple-mobile-web-app-title", content: "Utopia" });
-  navigator.serviceWorker?.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => undefined);
+  const build = document.querySelector<HTMLMetaElement>('meta[name="utopia-build"]')?.content ?? "dev"; // set by scripts/pwa.mjs
+  navigator.serviceWorker?.register(`${base}/sw.js?v=${build}`, { scope: `${base}/` }).catch(() => undefined);
 }

@@ -6,7 +6,9 @@ const SHELL = new URL("./", self.location).href;
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([SHELL, ...FILES.map((f) => new URL(f, self.location).href)])));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([ // one missing file must not undo the whole install
+    c.add(SHELL), ...FILES.map((f) => c.add(new URL(f, self.location).href).catch(() => undefined)),
+  ])));
 });
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("utopia-") && k !== CACHE).map((k) => caches.delete(k))))
