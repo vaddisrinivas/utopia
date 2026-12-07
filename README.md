@@ -33,6 +33,7 @@
 - **Three home screens, your pick.** *Springboard* (clock, widgets, pages of icons, a dock), *Index* (a quiet page of lists: coming up, pinned with their numbers, all apps) or *Command* (search first). Settings → Home screen. Long-press any app to pin it to the dock.
 - **Widgets.** Apps declare a number for the home screen (`utopia.widget`), like money spent this month or habits done today, with optional progress toward a goal.
 - **1,115 offline tools.** Merge and sign PDFs, resize and convert images, trim audio, open archives, run jq, query SQLite, hash and encrypt, make QR codes, and much more. Every tool is our own TypeScript that runs on the device: no API, no server, no upload. Each becomes an app with a form, a Run button and Copy/Share for the result; generated apps can call them too. Coverage and what was skipped: [docs/tools/COVERAGE.md](docs/tools/COVERAGE.md).
+- **Lock to one app.** Settings → Lock to one app: Utopia opens straight into it with no way home until Face ID, the phone's passcode or a PIN. Android pins the screen too; on iPhone pair it with Guided Access. Good for kids, a kitchen timer or a shared tablet.
 - **Share into Utopia.** Share text, a link or a photo from any app on your phone; *Save to…* drops it into the right Utopia app.
 - **A home that knows you.** Pinned apps, recent apps, apps ranked by use, one inbox for reminders and workflow results across apps.
 - **Media.** Images, GIFs, video, audio, YouTube and links render inline; markdown with working links everywhere.

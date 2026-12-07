@@ -8,6 +8,7 @@ import { library, native } from "../utopia/device";
 import { forgetFolder, pickFolder } from "../utopia/store";
 import { newCode } from "../utopia/sync";
 import { HOMES, homeStyle, type HomeStyle } from "../utopia/home";
+import { lockTo } from "../utopia/lock";
 
 const c = theme.color;
 const inAnHour = () => new Date(Date.now() + 36e5).toISOString();
@@ -58,6 +59,39 @@ const Card = ({ children }: { children: React.ReactNode }) => (
   <View style={{ backgroundColor: c.surface, borderRadius: 18, padding: 14, gap: 12, borderWidth: 1, borderColor: c.border }}>{children}</View>
 );
 const Row = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>{children}</View>;
+
+const PIN_TIP = {
+  android: "Android pins the screen too, so the phone stays in Utopia. In Android Settings › Security › App pinning, turn on \u201cAsk for PIN before unpinning\u201d so nobody can unpin it by holding Back and Overview.",
+  ios: "For a full lock on iPhone, also turn on Guided Access (Settings › Accessibility › Guided Access) and triple-click the side button in Utopia.",
+  web: "On a computer this keeps Utopia on one app. It can't stop someone closing the window.",
+};
+
+/** Lock to one app: Utopia opens straight into it, with no way home until Face ID / passcode or the PIN. */
+function LockCard({ say }: { say: (m: string) => void }) {
+  const [find, setFind] = useState(""), [pick, setPick] = useState(""), [pin, setPin] = useState("");
+  const all = library.all(), chosen = all.find((a) => a.utopia.id === pick);
+  const shown = all.filter((a) => a.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 8);
+  const lock = () => {
+    try {
+      lockTo(pick, pin);
+      router.replace(`/app/${pick}`);
+    } catch (e) {
+      say((e as Error).message);
+    }
+  };
+  return (
+    <Card>
+      <Muted>Utopia opens straight into one app and hides the way home: good for kids, a kitchen timer, sleep sounds or a shared tablet. To leave, tap 🔒 and use Face ID, the phone's passcode or this PIN.</Muted>
+      <Field value={find} onChangeText={setFind} placeholder="Find an app" accessibilityLabel="Find an app to lock to" />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {shown.map((a) => <Btn key={a.utopia.id} label={`${a.utopia.icon ?? ""} ${a.name}`.trim()} kind={pick === a.utopia.id ? "primary" : "ghost"} onPress={() => setPick(a.utopia.id)} />)}
+      </View>
+      <Field value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, ""))} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="PIN to unlock (4+ digits)" accessibilityLabel="PIN to unlock" />
+      <Btn label={chosen ? `🔒 Lock to ${chosen.name}` : "🔒 Choose an app first"} kind="primary" disabled={!chosen || pin.length < 4} onPress={lock} />
+      <Muted>{PIN_TIP[Platform.OS === "android" ? "android" : Platform.OS === "ios" ? "ios" : "web"]}</Muted>
+    </Card>
+  );
+}
 
 export default function Settings() {
   const [key, setKey] = useState(library.key());
@@ -150,6 +184,9 @@ export default function Settings() {
           </Row>
           <Muted>{{ springboard: "Clock, widgets, pages of icons and a dock.", index: "A quiet page of lists: coming up, pinned, all apps.", command: "Search first, quick actions, recent apps." }[home]}</Muted>
         </Card>
+
+        <H>Lock to one app</H>
+        <LockCard say={say} />
 
         <H>AI</H>
         <Card>

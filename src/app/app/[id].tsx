@@ -1,10 +1,10 @@
 import * as Clipboard from "expo-clipboard";
 import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { BackHandler, Platform, ScrollView, Text, View } from "react-native";
 import { AppView } from "../../renderer/AppView";
 import { theme } from "../../renderer/theme";
-import { Btn, H, Icon, Muted, page, QRSheet, useToast } from "../../renderer/ui";
+import { Btn, Field, H, Icon, Muted, page, QRSheet, useToast } from "../../renderer/ui";
 import { ask, client } from "../../utopia/ai";
 import { catalog } from "../../utopia/bundled";
 import { library, linkFor, native, sharePackage } from "../../utopia/device";
@@ -12,6 +12,7 @@ import { fingerprint } from "../../utopia/sign";
 import { gate, initialData, type UtopiaPackage } from "../../utopia/package";
 import { targets } from "../../utopia/flows";
 import { linked } from "../../utopia/home";
+import { canUseFace, lockedApp, unlock } from "../../utopia/lock";
 import { AppRuntime } from "../../utopia/runtime";
 import { isToolApp } from "../../utopia/tools/app";
 
@@ -22,6 +23,25 @@ const useLabel = (use: string) => {
   return `Read your ${src?.name ?? app} › ${key}${library.get(app) ? "" : " (install it to connect)"}`;
 };
 
+/** Leaving a locked app: Face ID / fingerprint / passcode, or the PIN. */
+function UnlockSheet({ onClose }: { onClose: () => void }) {
+  const [pin, setPin] = useState(""), [face, setFace] = useState(false), [wrong, setWrong] = useState(false);
+  useEffect(() => void canUseFace().then(setFace), []);
+  const done = (ok: boolean) => (ok ? router.replace("/") : setWrong(true));
+  return (
+    <View style={{ gap: 10, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
+      <Muted>Locked to this app. Unlock to go home.</Muted>
+      {face && <Btn label="Use Face ID / passcode" kind="primary" onPress={() => void unlock().then(done)} />}
+      <Field value={pin} onChangeText={(t) => (setPin(t.replace(/\D/g, "")), setWrong(false))} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="PIN" accessibilityLabel="PIN" onSubmitEditing={() => void unlock(pin).then(done)} />
+      {wrong && <Text style={{ color: theme.color.danger }}>That didn't unlock it.</Text>}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Btn label="Unlock" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void unlock(pin).then(done)} />
+        <Btn label="Cancel" kind="ghost" onPress={onClose} />
+      </View>
+    </View>
+  );
+}
+
 export default function AppScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false);
@@ -31,6 +51,12 @@ export default function AppScreen() {
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [menu, setMenu] = useState(false);
+  const locked = lockedApp() === id, [leaving, setLeaving] = useState(false);
+  useEffect(() => { // locked: Android's back button stays here
+    if (!locked) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
+    return () => sub.remove();
+  }, [locked]);
   const [qr, setQr] = useState({ title: "", text: "" });
   const [gen, setGen] = useState(0);
   const [toast, say] = useToast();
@@ -64,7 +90,9 @@ export default function AppScreen() {
   useEffect(() => void (runtime && library.opened(id)), [!!runtime]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pkg) return <Muted>{missing ? "App not found." : "Loading…"}</Muted>;
-  const title = <Stack.Screen options={{ title: pkg.name, headerRight: () => <Btn icon="more-horiz" kind="ghost" onPress={() => setMenu((m) => !m)} /> }} />;
+  const title = locked
+    ? <Stack.Screen options={{ title: pkg.name, headerBackVisible: false, gestureEnabled: false, headerLeft: () => null, headerRight: () => <Btn label="🔒" kind="ghost" onPress={() => setLeaving((l) => !l)} /> }} />
+    : <Stack.Screen options={{ title: pkg.name, headerRight: () => <Btn icon="more-horiz" kind="ghost" onPress={() => setMenu((m) => !m)} /> }} />;
 
   if (!runtime)
     return (
@@ -105,7 +133,8 @@ export default function AppScreen() {
     <View style={{ flex: 1 }}>
       {title}
       <QRSheet {...qr} onClose={() => setQr({ title: "", text: "" })} />
-      {menu && (
+      {leaving && <UnlockSheet onClose={() => setLeaving(false)} />}
+      {menu && !locked && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
           {actions.map(([label, fn]) => <Btn key={label} label={label} kind={label === "Remove" ? "danger" : "default"} onPress={fn} />)}
         </View>

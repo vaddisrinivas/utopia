@@ -1,7 +1,8 @@
 import "expo-sqlite/localStorage/install";
 import { getRandomValues } from "expo-crypto";
-import { router, Stack, type ErrorBoundaryProps } from "expo-router";
-import { View } from "react-native";
+import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 import { Btn, H, Muted, page } from "../renderer/ui";
 import { StatusBar } from "expo-status-bar";
 import { theme } from "../renderer/theme";
@@ -11,6 +12,7 @@ import { startFlows } from "../utopia/flows";
 import { rev } from "../utopia/sign";
 import { ShareRoot } from "../utopia/share";
 import { refreshToolApps } from "../utopia/tools/app";
+import { lockedApp, repin } from "../utopia/lock";
 
 // Sync encryption needs secure randomness; Hermes doesn't ship crypto.getRandomValues.
 globalThis.crypto ??= { getRandomValues } as unknown as Crypto;
@@ -27,6 +29,16 @@ refreshToolApps(library); // built-in tools update with the app
 startFlows(); // workflows run on every save, across apps you opted in
 
 export default function RootLayout() {
+  // Locked to one app: every other screen (home, links, shares) leads back to it.
+  const path = usePathname(), ready = !!useRootNavigationState()?.key;
+  useEffect(repin, []);
+  useEffect(() => {
+    const id = lockedApp();
+    if (!ready || !id || path === `/app/${id}`) return;
+    const t = setTimeout(() => router.replace(`/app/${id}`)); // after this screen's first render: the router drops navigation during it
+    return () => clearTimeout(t);
+  }, [path, ready]);
+  const away = !!lockedApp() && path !== `/app/${lockedApp()}`; // covered until the redirect lands, so nothing else shows
   return (
     <ShareRoot>
       <StatusBar style="light" />
@@ -38,6 +50,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.color.bg },
         }}
       />
+      {away && <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.color.bg }]} />}
     </ShareRoot>
   );
 }
