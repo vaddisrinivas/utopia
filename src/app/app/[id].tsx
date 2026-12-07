@@ -32,7 +32,11 @@ function UnlockSheet({ onClose }: { onClose: () => void }) {
     <View style={{ gap: 10, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
       <Muted>Locked to this app. Unlock to go home.</Muted>
       {face && <Btn label="Use Face ID / passcode" kind="primary" onPress={() => void unlock().then(done)} />}
-      <Field value={pin} onChangeText={(t) => (setPin(t.replace(/\D/g, "")), setWrong(false))} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="PIN" accessibilityLabel="PIN" onSubmitEditing={() => void unlock(pin).then(done)} />
+      <Field value={pin} onChangeText={(t) => {
+        const p = t.replace(/\D/g, "");
+        setPin(p), setWrong(false);
+        if (p.length >= 4) void unlock(p).then((ok) => ok && done(true)); // the right PIN opens at once: the number pad has no Return key
+      }} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="PIN" accessibilityLabel="PIN" onSubmitEditing={() => void unlock(pin).then(done)} />
       {wrong && <Text style={{ color: theme.color.danger }}>That didn't unlock it.</Text>}
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Btn label="Unlock" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void unlock(pin).then(done)} />

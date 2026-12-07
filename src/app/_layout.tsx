@@ -13,6 +13,7 @@ import { rev } from "../utopia/sign";
 import { ShareRoot } from "../utopia/share";
 import { refreshToolApps } from "../utopia/tools/app";
 import { lockedApp, repin } from "../utopia/lock";
+import { installable } from "../utopia/pwa";
 
 // Sync encryption needs secure randomness; Hermes doesn't ship crypto.getRandomValues.
 globalThis.crypto ??= { getRandomValues } as unknown as Crypto;
@@ -27,6 +28,7 @@ for (const p of STARTERS) {
 }
 refreshToolApps(library); // built-in tools update with the app
 startFlows(); // workflows run on every save, across apps you opted in
+installable(); // web: install to the home screen, works offline
 
 export default function RootLayout() {
   // Locked to one app: every other screen (home, links, shares) leads back to it.

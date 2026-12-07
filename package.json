@@ -96,7 +96,7 @@
     "publish:apps": "tsx scripts/publish.mts ../utopia-apps",
     "e2e": "tsx scripts/os-check.mts && tsx scripts/device-check.mts",
     "catalog": "tsx scripts/publish.mts public/catalog",
-    "build:web": "npm run catalog && expo export -p web"
+    "build:web": "npm run catalog && expo export -p web && node scripts/pwa.mjs"
   },
   "private": true
 }
