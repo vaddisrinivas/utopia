@@ -95,13 +95,14 @@ const Stat = ({ w }: { w: NonNullable<ReturnType<typeof widget>> }) => (
 /** B · Springboard: clock, two small widgets, pages of icons, a dock. */
 function Springboard({ h }: { h: Home }) {
   const [w, setW] = useState(0), [page, setPage] = useState(0), [q, setQ] = useState<string | null>(null), pager = useRef<{ scrollTo(o: { x: number }): void }>(null);
-  const [top, second] = h.widgets, next = h.soon[0];
-  const cell = Math.floor((Math.min(w, 520) - 40) / 4), grid = h.ranked.filter((a) => !h.favorites.includes(a)), first = 12, per = 24;
+  const fw = Math.min(w, w >= 700 ? 980 : 520), cols = Math.max(4, Math.floor((fw - 40) / 112)), cell = Math.floor((fw - 40) / cols), wide = [frame, { maxWidth: fw }]; // a big screen fits more across
+  const next = h.soon[0], stats = h.widgets.slice(0, (cols > 4 ? 4 : 2) - (next ? 1 : 0));
+  const grid = h.ranked.filter((a) => !h.favorites.includes(a)), first = cols * 3, per = cols * 6;
   const pages = [grid.slice(0, first), ...Array.from({ length: Math.ceil(Math.max(0, grid.length - first) / per) }, (_, i) => grid.slice(first + i * per, first + (i + 1) * per))];
   if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: 12 }]} keyboardShouldPersistTaps="handled"><Search q={q} setQ={setQ} h={h} onClose={() => setQ(null)} /></ScrollView>;
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <View style={[frame, { flexDirection: "row", alignItems: "flex-end", paddingTop: 8 }]}>
+      <View style={[wide, { flexDirection: "row", alignItems: "flex-end", paddingTop: 8 }]}>
         <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text></View>
         <Btn icon={h.news ? "notifications-active" : "notifications-none"} label="Inbox" badge={h.news} onPress={() => router.push("/inbox")} />
         <Btn icon="auto-awesome" label="Ask across your apps" onPress={() => router.push("/chat")} />
@@ -110,17 +111,17 @@ function Springboard({ h }: { h: Home }) {
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
           {pages.map((apps, i) => (
-            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[frame, { paddingTop: 14, paddingBottom: 130, gap: 10 }]}>
-              {i === 0 && (top || next) && (
+            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: 14, paddingBottom: 130, gap: 10 }]}>
+              {i === 0 && (stats.length > 0 || next) && (
                 <View style={{ flexDirection: "row", gap: 10 }}>
-                  {top && <Stat w={top} />}
-                  {next ? (
+                  {stats.map((s) => <Stat key={s.app.utopia.id} w={s} />)}
+                  {next && (
                     <Pressable style={box} onPress={() => go(next.app.utopia.id)}>
                       <Text style={small}>Next</Text>
                       <Text numberOfLines={2} style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>{next.text}</Text>
                       <Text style={[small, isToday(next.date) && { color: c.accent }]}>{when(next.date)} · {next.app.name}</Text>
                     </Pressable>
-                  ) : second ? <Stat w={second} /> : null}
+                  )}
                 </View>
               )}
               <View style={{ flexDirection: "row", flexWrap: "wrap" }}>

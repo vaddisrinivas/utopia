@@ -37,12 +37,12 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     web.navigationDelegate = self
     web.allowsBackForwardNavigationGestures = true
 
-    window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 900), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+    window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     window.title = "Utopia"
     window.appearance = NSAppearance(named: .darkAqua)
     window.backgroundColor = NSColor(red: 0.04, green: 0.05, blue: 0.08, alpha: 1)
     window.contentView = web
-    window.setFrameAutosaveName("Utopia")
+    window.setFrameAutosaveName("UtopiaWide") // a desktop-shaped window: sidebar of apps, the app beside it
     window.center()
     window.makeKeyAndOrderFront(nil)
     web.load(URLRequest(url: URL(string: "utopia-app://app/")!))

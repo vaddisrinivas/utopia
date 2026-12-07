@@ -2,7 +2,7 @@ import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
-import { Btn, Icon, Muted, page } from "../renderer/ui";
+import { Btn, HeadBtn, Icon, Muted, page } from "../renderer/ui";
 import { library } from "../utopia/device";
 
 const c = theme.color;
@@ -14,7 +14,7 @@ export default function Inbox() {
   useEffect(() => globalThis.localStorage.setItem("utopia:inboxSeen", String(Date.now())), []);
   return (
     <ScrollView contentContainerStyle={page}>
-      <Stack.Screen options={{ title: "Inbox", headerRight: () => (notes.length ? <Btn icon="clear-all" kind="ghost" onPress={() => (library.clearInbox(), setNotes([]))} /> : null) }} />
+      <Stack.Screen options={{ title: "Inbox", headerRight: () => (notes.length ? <HeadBtn icon="clear-all" onPress={() => (library.clearInbox(), setNotes([]))} /> : null) }} />
       {!notes.length && <Muted>Nothing yet. Reminders your apps set and things your workflows do show up here.</Muted>}
       {notes.map((n, i) => {
         const app = library.get(n.app);

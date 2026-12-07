@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackHandler, Platform, ScrollView, Text, View } from "react-native";
 import { AppView } from "../../renderer/AppView";
 import { theme } from "../../renderer/theme";
-import { Btn, Field, H, Icon, Muted, page, QRSheet, useToast } from "../../renderer/ui";
+import { Btn, Field, H, HeadBtn, Icon, Muted, page, QRSheet, useToast } from "../../renderer/ui";
 import { ask, client } from "../../utopia/ai";
 import { catalog } from "../../utopia/bundled";
 import { library, linkFor, native, sharePackage } from "../../utopia/device";
@@ -12,7 +12,7 @@ import { fingerprint, rev } from "../../utopia/sign";
 import { gate, initialData, type UtopiaPackage } from "../../utopia/package";
 import { targets } from "../../utopia/flows";
 import { linked } from "../../utopia/home";
-import { canUseFace, lockedApp, unlock } from "../../utopia/lock";
+import { canUseFace, hasCode, lockedApp, pass } from "../../utopia/lock";
 import { AppRuntime } from "../../utopia/runtime";
 import { isToolApp } from "../../utopia/tools/app";
 
@@ -26,23 +26,23 @@ const useLabel = (use: string) => {
   return `Read your ${src?.name ?? app} › ${key}${library.get(app) ? "" : " (install it to connect)"}`;
 };
 
-/** Leaving a locked app: Face ID / fingerprint, or the exit code. */
+/** One app only, with an exit code: Face ID / fingerprint or the code opens Settings, where it changes. */
 function UnlockSheet({ onClose }: { onClose: () => void }) {
   const [pin, setPin] = useState(""), [face, setFace] = useState(false), [wrong, setWrong] = useState(false);
   useEffect(() => void canUseFace().then(setFace), []);
-  const done = (ok: boolean) => (ok ? router.replace("/") : setWrong(true));
+  const done = (ok: boolean) => (ok ? (onClose(), router.push("/settings")) : setWrong(true));
   return (
     <View style={{ gap: 10, padding: 12, borderBottomWidth: 1, borderColor: theme.color.border }}>
-      <Muted>Kept to this app. Enter the exit code to go home.</Muted>
-      {face && <Btn label="Use Face ID" kind="primary" onPress={() => void unlock().then(done)} />}
+      <Muted>Only this app shows. Enter the exit code to change that in Settings.</Muted>
+      {face && <Btn label="Use Face ID" kind="primary" onPress={() => void pass().then(done)} />}
       <Field value={pin} onChangeText={(t) => {
         const p = t.replace(/\D/g, "");
         setPin(p), setWrong(false);
-        if (p.length >= 4) void unlock(p).then((ok) => ok && done(true)); // the right code opens at once: the number pad has no Return key
-      }} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="Exit code" accessibilityLabel="Exit code" onSubmitEditing={() => void unlock(pin).then(done)} />
+        if (p.length >= 4) void pass(p).then((ok) => ok && done(true)); // the right code opens at once: the number pad has no Return key
+      }} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder="Exit code" accessibilityLabel="Exit code" onSubmitEditing={() => void pass(pin).then(done)} />
       {wrong && <Text style={{ color: theme.color.danger }}>That code doesn't match.</Text>}
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <Btn label="Go home" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void unlock(pin).then(done)} />
+        <Btn label="Open Settings" kind={face ? "default" : "primary"} disabled={pin.length < 4} onPress={() => void pass(pin).then(done)} />
         <Btn label="Cancel" kind="ghost" onPress={onClose} />
       </View>
     </View>
@@ -61,8 +61,9 @@ export default function AppScreen() {
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [menu, setMenu] = useState(false);
-  const locked = lockedApp() === id, [leaving, setLeaving] = useState(false);
-  useEffect(() => { // locked: Android's back button stays here
+  const [locked, setLocked] = useState(lockedApp() === id), [leaving, setLeaving] = useState(false);
+  useFocusEffect(useCallback(() => setLocked(lockedApp() === id), [id])); // Settings may have changed it
+  useEffect(() => { // the one app shown: Android's back button stays here
     if (!locked) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
     return () => sub.remove();
@@ -101,13 +102,15 @@ export default function AppScreen() {
 
   if (!pkg) return <Muted>{missing ? "App not found." : "Loading…"}</Muted>;
   const title = locked
-    ? <Stack.Screen options={{ title: pkg.name, headerBackVisible: false, gestureEnabled: false, headerLeft: () => null, headerRight: () => <Btn label="🔒" kind="ghost" onPress={() => setLeaving((l) => !l)} /> }} />
-    : <Stack.Screen options={{ title: pkg.name, headerRight: () => <Btn icon="more-horiz" kind="ghost" onPress={() => setMenu((m) => !m)} /> }} />;
+    ? <Stack.Screen options={{ title: pkg.name, headerBackVisible: false, gestureEnabled: false, headerLeft: () => null, headerRight: () => (hasCode() ? <HeadBtn label="🔒" onPress={() => setLeaving((l) => !l)} /> : <HeadBtn icon="settings" onPress={() => router.push("/settings")} />) }} />
+    : <Stack.Screen options={{ title: pkg.name, headerRight: () => <HeadBtn icon="more-horiz" onPress={() => setMenu((m) => !m)} /> }} />;
 
   if (!runtime)
     return (
+      <View style={{ flex: 1 }}>
+      {title}
+      {leaving && <UnlockSheet onClose={() => setLeaving(false)} />}
       <ScrollView contentContainerStyle={[page, { alignItems: "center", paddingTop: 48 }]}>
-        {title}
         <Icon icon={pkg.utopia.icon} color={pkg.utopia.color} size={88} />
         <H>{pkg.name}</H>
         <Muted>{pkg.description}</Muted>
@@ -122,6 +125,7 @@ export default function AppScreen() {
         </View>
         <Btn label="Allow & open" kind="primary" onPress={() => (library.grant(id), setGranted(true))} />
       </ScrollView>
+      </View>
     );
 
   const share = async () => {

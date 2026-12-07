@@ -11,45 +11,73 @@ vi.mock("expo-local-authentication", () => ({
 
 const store = new Map<string, string>();
 globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as Storage;
-const { canUseFace, lockTo, lockedApp, repin, unlock } = await import("../src/utopia/lock");
+const { canUseFace, hasCode, lockTo, lockedApp, pass, relock, repin, settingsOpen, showAll } = await import("../src/utopia/lock");
 
-describe("lock to one app", () => {
-  beforeEach(() => (store.clear(), vi.clearAllMocks(), (m.face = true), (m.pass = true), (m.os.OS = "ios")));
+describe("one app only", () => {
+  beforeEach(() => (store.clear(), relock(), vi.clearAllMocks(), (m.face = true), (m.pass = true), (m.os.OS = "ios")));
 
-  it("locks with a PIN of 4+ digits, pins the screen, and keeps no plain PIN", () => {
+  it("with no exit code it shows one app, leaves Settings open, and doesn't pin the screen", async () => {
+    lockTo("audio-loop");
+    expect(lockedApp()).toBe("audio-loop");
+    expect(hasCode()).toBe(false);
+    expect(settingsOpen()).toBe(true);
+    expect(await pass()).toBe(true);
+    repin();
+    expect(m.start).not.toHaveBeenCalled();
+    showAll();
+    expect(lockedApp()).toBeNull();
+  });
+
+  it("an exit code is 4+ digits, pins the screen, and is never kept in the clear", () => {
     expect(() => lockTo("audio-loop", "12")).toThrow(/4 to 12 digits/);
     expect(() => lockTo("audio-loop", "12ab")).toThrow(/digits/);
     expect(lockedApp()).toBeNull();
     lockTo("audio-loop", "2468");
     expect(lockedApp()).toBe("audio-loop");
+    expect(settingsOpen()).toBe(false);
     expect(m.start).toHaveBeenCalledTimes(1);
     expect(store.get("utopia:lock")).not.toContain("2468");
   });
 
-  it("a wrong PIN keeps it locked; the right PIN unlocks and unpins", async () => {
+  it("a wrong code keeps Settings shut; the right one opens it until you're back in the app", async () => {
     lockTo("audio-loop", "2468");
-    expect(await unlock("1111")).toBe(false);
-    expect(lockedApp()).toBe("audio-loop");
+    expect(await pass("1111")).toBe(false);
+    expect(settingsOpen()).toBe(false);
+    expect(await pass("2468")).toBe(true);
+    expect(settingsOpen()).toBe(true);
+    expect(lockedApp()).toBe("audio-loop"); // still the one app: only Settings opened
     expect(m.stop).not.toHaveBeenCalled();
-    expect(await unlock("2468")).toBe(true);
-    expect(lockedApp()).toBeNull();
-    expect(m.stop).toHaveBeenCalledTimes(1);
+    relock();
+    expect(settingsOpen()).toBe(false);
   });
 
-  it("Face ID / passcode unlocks; a failed or missing one doesn't", async () => {
+  it("switching the app keeps the exit code; showing all apps drops it and unpins", async () => {
+    lockTo("audio-loop", "2468");
+    lockTo("notes");
+    expect(lockedApp()).toBe("notes");
+    expect(await pass("2468")).toBe(true);
+    showAll();
+    expect(lockedApp()).toBeNull();
+    expect(settingsOpen()).toBe(true);
+    expect(m.stop).toHaveBeenCalledTimes(1);
+    lockTo("notes");
+    expect(hasCode()).toBe(false);
+  });
+
+  it("Face ID / passcode passes; a failed or missing one doesn't", async () => {
     lockTo("notes", "2468");
     m.pass = false;
-    expect(await unlock()).toBe(false);
+    expect(await pass()).toBe(false);
     m.face = false;
     m.pass = true;
     expect(await canUseFace()).toBe(false);
-    expect(await unlock()).toBe(false); // nothing set up: only the PIN works
+    expect(await pass()).toBe(false); // nothing set up: only the code works
     m.face = true;
-    expect(await unlock()).toBe(true);
-    expect(lockedApp()).toBeNull();
+    expect(await pass()).toBe(true);
+    expect(settingsOpen()).toBe(true);
   });
 
-  it("no Face ID on the web; re-pins on launch only while locked", async () => {
+  it("no Face ID on the web; re-pins on launch only with an exit code", async () => {
     m.os.OS = "web";
     expect(await canUseFace()).toBe(false);
     repin();
@@ -57,8 +85,7 @@ describe("lock to one app", () => {
     lockTo("notes", "2468");
     repin();
     expect(m.start).toHaveBeenCalledTimes(2);
-    expect(await unlock()).toBe(false); // web: only the PIN
-    expect(await unlock("2468")).toBe(true);
-    expect(await unlock()).toBe(true); // not locked: nothing to do
+    expect(await pass()).toBe(false); // web: only the code
+    expect(await pass("2468")).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Modal, Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Modal, Platform, Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { qrFrames } from "../utopia/qr";
 import { glyph } from "./kit";
@@ -35,6 +35,9 @@ export const Btn = ({ label = "", icon, onPress, kind = "default", disabled }: {
   </Pressable>
   );
 };
+
+/** A button in a screen's header (the web header has no side margins of its own). */
+export const HeadBtn = (p: Parameters<typeof Btn>[0]) => <View style={{ marginHorizontal: Platform.OS === "web" ? 12 : 0 }}><Btn kind="ghost" {...p} /></View>;
 
 export const Field = (p: TextInputProps) => (
   <TextInput
