@@ -123,7 +123,7 @@ vi.mock("expo-location", () => ({ Accuracy: { Balanced: 3 }, requestForegroundPe
 vi.mock("expo-audio", () => ({ AudioModule: { AudioRecorder: class { uri = "file:///cache/rec.m4a"; prepareToRecordAsync = async () => {}; record = () => {}; stop = async () => {}; } }, RecordingPresets: {}, createAudioPlayer: (uri: string) => {
   type Fin = (st: { didJustFinish: boolean }) => void;
   const fins: Fin[] = [];
-  m.player = { uri, loop: false, play: m.play, pause: vi.fn(), remove: vi.fn(), seekTo: vi.fn(async () => {}), setActiveForLockScreen: vi.fn(), addListener: (_: string, f: Fin) => (fins.push(f), { remove() {} }), finish: () => fins.forEach((f) => f({ didJustFinish: true })) };
+  m.player = { uri, loop: false, play: m.play, pause: vi.fn(), remove: vi.fn(), seekTo: vi.fn(async () => {}), setActiveForLockScreen: vi.fn(), replace: vi.fn((u: string) => void (m.player!.uri = u)), addListener: (_: string, f: Fin) => (fins.push(f), { remove() {} }), finish: () => fins.forEach((f) => f({ didJustFinish: true })) };
   return m.player;
 }, requestRecordingPermissionsAsync: async () => ({ granted: true }), setAudioModeAsync: async () => {} }));
 vi.mock("expo-battery", () => ({ getBatteryLevelAsync: async () => 0.42 }));
@@ -219,6 +219,24 @@ describe("native bridge", () => {
     await tick();
     expect(await native("loop", { stop: true })).toBe("stopped");
     expect(await next).toEqual({ played: 0, why: "stopped" });
+  });
+
+  it("plays a playlist in order, each sound its own number of times, for a number of rounds", async () => {
+    os.OS = "ios";
+    const native = await load();
+    const tick = () => new Promise((r) => setTimeout(r));
+    const run = native("loop", { queue: [{ uri: "file:///a.m4a", name: "A", times: 2 }, { uri: "file:///b.m4a", name: "B" }], rounds: 2 });
+    await tick();
+    const p = m.player!, heard: string[] = [];
+    expect(p.loop).toBe(false);
+    for (let i = 0; i < 6; i++) (heard.push(p.uri), p.finish());
+    expect(heard).toEqual(["file:///a.m4a", "file:///a.m4a", "file:///b.m4a", "file:///a.m4a", "file:///a.m4a", "file:///b.m4a"]);
+    expect(await run).toEqual({ played: 6, why: "count" });
+    expect(p.setActiveForLockScreen).toHaveBeenCalledWith(true, { title: "B", artist: "Utopia" }); // the lock screen follows the track
+    const empty = native("loop", { queue: [] }); // nothing ticked: only waits, like a YouTube loop
+    await tick();
+    expect(await native("loop", { stop: true })).toBe("stopped");
+    expect(await empty).toEqual({ played: 0, why: "stopped" });
   });
 
   it("loops stop after a while or at a clock time; with no sound they only wait", async () => {

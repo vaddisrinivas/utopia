@@ -35,9 +35,9 @@ export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress"] as const;
 export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring"] as const;
 export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows"] as const;
 export type Permission = (typeof PERMISSIONS)[number];
-export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "reset", "go", "back", "if", "each", "toast", "ask", "native"] as const;
+export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "go", "back", "if", "each", "toast", "ask", "native"] as const;
 export const NATIVE = {
-  share: "share", haptic: null, clipboard: null, speak: null, battery: null, play: null, loop: null, call: null, sms: null, email: null,
+  share: "share", haptic: null, clipboard: null, speak: null, battery: null, play: null, loop: null, dropFile: "files", call: null, sms: null, email: null,
   pickImage: "camera", scan: "camera", location: "location", heading: "location", notify: "notify", openUrl: "web", steps: "motion",
   dictate: "microphone", record: "microphone", pickContact: "contacts", addEvent: "calendar", unlock: "biometrics", pickFile: "files", fetch: "web", tool: null, shareFile: "share",
   paste: null, print: null, pdf: "share", awake: null, brightness: null, device: null, network: null, locale: null, navigate: null, settings: null,

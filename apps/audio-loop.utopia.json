@@ -1,6 +1,6 @@
 {
  "name": "Audio Loop",
- "description": "Loop a track, a recording or a YouTube video: a number of times, for a while (1h, 2h…) or until a clock time. Audio keeps going with the screen off.",
+ "description": "Loop your sounds or a YouTube video: line up several tracks and recordings, set how many times each plays, and stop after a while (1h, 2h…) or at a clock time. Audio keeps going with the screen off. Past loops replay in one tap.",
  "utopia": {
   "v": 1,
   "id": "audio-loop",
@@ -16,6 +16,40 @@
    "www.youtube.com"
   ],
   "computed": {
+   "/view/queue": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/sounds"
+     },
+     "where": {
+      "on": true
+     }
+    }
+   },
+   "/view/queueName": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/sounds"
+         },
+         "where": {
+          "on": true
+         }
+        }
+       },
+       "field": "name"
+      }
+     },
+     "sep": " → "
+    }
+   },
    "/view/for": {
     "@call": "if",
     "args": {
@@ -37,23 +71,6 @@
      },
      "else": {
       "@path": "/cfg/durText"
-     }
-    }
-   },
-   "/view/src": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/src/name"
-       }
-      }
-     },
-     "then": "nothing yet",
-     "else": {
-      "@path": "/src/name"
      }
     }
    },
@@ -92,6 +109,60 @@
      "then": "⏹ Stopped",
      "else": "✅ Done"
     }
+   },
+   "/view/ticked": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/sounds"
+     },
+     "where": {
+      "on": true
+     }
+    }
+   },
+   "/view/total": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sounds"
+     }
+    }
+   },
+   "/view/soundsNote": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/sounds"
+       }
+      }
+     },
+     "then": "No sounds yet: add a track from your files or record one.",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/ticked} of ${/view/total} ticked · ↑ ↓ to reorder, − + for how many times each plays"
+      }
+     }
+    }
+   },
+   "/view/histNote": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/history"
+       }
+      }
+     },
+     "then": "Nothing looped yet. Every loop you start shows up here, so you can play it again the same way in one tap.",
+     "else": "Your loops, newest first. ▶ Again plays one the same way."
+    }
    }
   },
   "actions": {
@@ -115,28 +186,30 @@
      "then": [],
      "else": [
       {
-       "set": "/src",
-       "to": {
+       "add": "/sounds",
+       "item": {
         "name": {
          "@path": "/picked/name"
         },
         "uri": {
          "@path": "/picked/uri"
-        }
+        },
+        "times": 1,
+        "on": true
        }
-      },
-      {
-       "set": "/picked",
-       "to": {}
       },
       {
        "set": "/ui/status",
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "Ready: **${/src/name}**"
+         "value": "Added. Add more, or choose when it stops below."
         }
        }
+      },
+      {
+       "set": "/picked",
+       "to": {}
       }
      ]
     }
@@ -175,8 +248,8 @@
        "to": false
       },
       {
-       "set": "/src",
-       "to": {
+       "add": "/sounds",
+       "item": {
         "name": {
          "@call": "formatString",
          "args": {
@@ -185,7 +258,9 @@
         },
         "uri": {
          "@path": "/rec/out"
-        }
+        },
+        "times": 1,
+        "on": true
        }
       },
       {
@@ -193,26 +268,179 @@
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "Ready: **${/src/name}**"
+         "value": "Added. Add more, or choose when it stops below."
         }
        }
       }
      ]
     }
    ],
-   "playTimes": [
+   "toggleSound": [
+    {
+     "patch": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "on": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/on"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "patch": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "times": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/times"
+        },
+        "b": 1
+       }
+      }
+     }
+    }
+   ],
+   "less": [
+    {
+     "patch": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "times": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/$event/times"
+          },
+          "b": 1
+         }
+        },
+        "then": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@path": "/$event/times"
+          },
+          "b": 1
+         }
+        },
+        "else": 1
+       }
+      }
+     }
+    }
+   ],
+   "up": [
+    {
+     "move": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "down": [
+    {
+     "move": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "dropSound": [
+    {
+     "remove": "/sounds",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "native": "dropFile",
+     "args": {
+      "@path": "/$event/uri"
+     }
+    }
+   ],
+   "sortName": [
+    {
+     "set": "/sounds",
+     "to": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/sounds"
+       },
+       "by": "name"
+      }
+     }
+    }
+   ],
+   "tickAll": [
+    {
+     "each": {
+      "@path": "/sounds"
+     },
+     "do": [
+      {
+       "patch": "/sounds",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "on": true
+       }
+      }
+     ]
+    }
+   ],
+   "tickNone": [
+    {
+     "each": {
+      "@path": "/sounds"
+     },
+     "do": [
+      {
+       "patch": "/sounds",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "on": false
+       }
+      }
+     ]
+    }
+   ],
+   "playRounds": [
     {
      "if": {
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/src/uri"
+        "@path": "/view/queue"
        }
       }
      },
      "then": [
       {
-       "toast": "Choose a track or record one first"
+       "toast": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
@@ -227,21 +455,42 @@
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "🔁 **${/src/name}** · ${/cfg/times} times"
+         "value": "🔁 **${/view/queueName}** · ${/cfg/rounds}× through"
+        }
+       }
+      },
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": {
+         "@path": "/view/queue"
+        },
+        "yt": "",
+        "rounds": {
+         "@path": "/cfg/rounds"
+        },
+        "for": "",
+        "until": "",
+        "name": {
+         "@path": "/view/queueName"
+        },
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/cfg/rounds}× through"
+         }
         }
        }
       },
       {
        "native": "loop",
        "args": {
-        "uri": {
-         "@path": "/src/uri"
+        "queue": {
+         "@path": "/view/queue"
         },
-        "title": {
-         "@path": "/src/name"
-        },
-        "times": {
-         "@path": "/cfg/times"
+        "rounds": {
+         "@path": "/cfg/rounds"
         }
        },
        "into": "/last"
@@ -267,13 +516,13 @@
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/src/uri"
+        "@path": "/view/queue"
        }
       }
      },
      "then": [
       {
-       "toast": "Choose a track or record one first"
+       "toast": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
@@ -288,18 +537,39 @@
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "🔁 **${/src/name}** · for ${/view/for}"
+         "value": "🔁 **${/view/queueName}** · for ${/view/for}"
+        }
+       }
+      },
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": {
+         "@path": "/view/queue"
+        },
+        "yt": "",
+        "rounds": "",
+        "for": {
+         "@path": "/view/for"
+        },
+        "until": "",
+        "name": {
+         "@path": "/view/queueName"
+        },
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "for ${/view/for}"
+         }
         }
        }
       },
       {
        "native": "loop",
        "args": {
-        "uri": {
-         "@path": "/src/uri"
-        },
-        "title": {
-         "@path": "/src/name"
+        "queue": {
+         "@path": "/view/queue"
         },
         "for": {
          "@path": "/view/for"
@@ -328,13 +598,13 @@
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/src/uri"
+        "@path": "/view/queue"
        }
       }
      },
      "then": [
       {
-       "toast": "Choose a track or record one first"
+       "toast": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
@@ -349,18 +619,39 @@
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "🔁 **${/src/name}** · until ${/cfg/until}"
+         "value": "🔁 **${/view/queueName}** · until ${/cfg/until}"
+        }
+       }
+      },
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": {
+         "@path": "/view/queue"
+        },
+        "yt": "",
+        "rounds": "",
+        "for": "",
+        "until": {
+         "@path": "/cfg/until"
+        },
+        "name": {
+         "@path": "/view/queueName"
+        },
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "until ${/cfg/until}"
+         }
         }
        }
       },
       {
        "native": "loop",
        "args": {
-        "uri": {
-         "@path": "/src/uri"
-        },
-        "title": {
-         "@path": "/src/name"
+        "queue": {
+         "@path": "/view/queue"
         },
         "until": {
          "@path": "/cfg/until"
@@ -389,13 +680,13 @@
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/src/uri"
+        "@path": "/view/queue"
        }
       }
      },
      "then": [
       {
-       "toast": "Choose a track or record one first"
+       "toast": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
@@ -410,18 +701,37 @@
        "to": {
         "@call": "formatString",
         "args": {
-         "value": "🔁 **${/src/name}** · until you stop it"
+         "value": "🔁 **${/view/queueName}** · until you stop it"
+        }
+       }
+      },
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": {
+         "@path": "/view/queue"
+        },
+        "yt": "",
+        "rounds": "",
+        "for": "",
+        "until": "",
+        "name": {
+         "@path": "/view/queueName"
+        },
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "until you stop it"
+         }
         }
        }
       },
       {
        "native": "loop",
        "args": {
-        "uri": {
-         "@path": "/src/uri"
-        },
-        "title": {
-         "@path": "/src/name"
+        "queue": {
+         "@path": "/view/queue"
         }
        },
        "into": "/last"
@@ -478,6 +788,28 @@
         "@call": "formatString",
         "args": {
          "value": "▶️ Looping the video · for ${/view/for}"
+        }
+       }
+      },
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": [],
+        "yt": {
+         "@path": "/yt/url"
+        },
+        "rounds": "",
+        "for": {
+         "@path": "/view/for"
+        },
+        "until": "",
+        "name": "YouTube video",
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "for ${/view/for}"
+         }
         }
        }
       },
@@ -554,6 +886,28 @@
        }
       },
       {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": [],
+        "yt": {
+         "@path": "/yt/url"
+        },
+        "rounds": "",
+        "for": "",
+        "until": {
+         "@path": "/cfg/until"
+        },
+        "name": "YouTube video",
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "until ${/cfg/until}"
+         }
+        }
+       }
+      },
+      {
        "native": "awake"
       },
       {
@@ -626,6 +980,26 @@
        }
       },
       {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "queue": [],
+        "yt": {
+         "@path": "/yt/url"
+        },
+        "rounds": "",
+        "for": "",
+        "until": "",
+        "name": "YouTube video",
+        "how": {
+         "@call": "formatString",
+         "args": {
+          "value": "until you stop it"
+         }
+        }
+       }
+      },
+      {
        "native": "awake"
       },
       {
@@ -668,6 +1042,240 @@
      "native": "awake",
      "args": false
     }
+   ],
+   "again": [
+    {
+     "remove": "/history",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/yt"
+       }
+      }
+     },
+     "then": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/queue"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Tick at least one sound first (add a track or record one)"
+        }
+       ],
+       "else": [
+        {
+         "native": "loop",
+         "args": {
+          "stop": true
+         }
+        },
+        {
+         "set": "/ui/status",
+         "to": {
+          "@call": "formatString",
+          "args": {
+           "value": "🔁 **${/$event/name}** · ${/$event/how}"
+          }
+         }
+        },
+        {
+         "add": "/history",
+         "top": true,
+         "item": {
+          "queue": {
+           "@path": "/$event/queue"
+          },
+          "yt": "",
+          "rounds": {
+           "@path": "/$event/rounds"
+          },
+          "for": {
+           "@path": "/$event/for"
+          },
+          "until": {
+           "@path": "/$event/until"
+          },
+          "name": {
+           "@path": "/$event/name"
+          },
+          "how": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/how}"
+           }
+          }
+         }
+        },
+        {
+         "native": "loop",
+         "args": {
+          "queue": {
+           "@path": "/$event/queue"
+          },
+          "rounds": {
+           "@path": "/$event/rounds"
+          },
+          "for": {
+           "@path": "/$event/for"
+          },
+          "until": {
+           "@path": "/$event/until"
+          }
+         },
+         "into": "/last"
+        },
+        {
+         "set": "/ui/status",
+         "to": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/endLabel} · played ${/last/played}×"
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "set": "/yt/url",
+       "to": {
+        "@path": "/$event/yt"
+       }
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/yt/url"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Paste a YouTube link first"
+        }
+       ],
+       "else": [
+        {
+         "native": "loop",
+         "args": {
+          "stop": true
+         }
+        },
+        {
+         "set": "/yt/now",
+         "to": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/yt/url}"
+          }
+         }
+        },
+        {
+         "set": "/ui/status",
+         "to": {
+          "@call": "formatString",
+          "args": {
+           "value": "▶️ Looping the video · ${/$event/how}"
+          }
+         }
+        },
+        {
+         "add": "/history",
+         "top": true,
+         "item": {
+          "queue": [],
+          "yt": {
+           "@path": "/yt/url"
+          },
+          "rounds": {
+           "@path": "/$event/rounds"
+          },
+          "for": {
+           "@path": "/$event/for"
+          },
+          "until": {
+           "@path": "/$event/until"
+          },
+          "name": "YouTube video",
+          "how": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/how}"
+           }
+          }
+         }
+        },
+        {
+         "native": "awake"
+        },
+        {
+         "native": "loop",
+         "args": {
+          "rounds": {
+           "@path": "/$event/rounds"
+          },
+          "for": {
+           "@path": "/$event/for"
+          },
+          "until": {
+           "@path": "/$event/until"
+          }
+         },
+         "into": "/last"
+        },
+        {
+         "set": "/yt/now",
+         "to": ""
+        },
+        {
+         "native": "awake",
+         "args": false
+        },
+        {
+         "set": "/ui/status",
+         "to": {
+          "@path": "/view/endLabel"
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "forget": [
+    {
+     "remove": "/history",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "clearHistory": [
+    {
+     "set": "/history",
+     "to": []
+    }
    ]
   }
  },
@@ -678,17 +1286,14 @@
     "surfaceId": "home",
     "catalogId": "https://utopia.dev/catalog/v1",
     "dataModel": {
-     "src": {
-      "name": "",
-      "uri": ""
-     },
+     "sounds": [],
      "picked": {},
      "rec": {
       "on": false,
       "out": ""
      },
      "cfg": {
-      "times": "10",
+      "rounds": "1",
       "dur": [
        "30m"
       ],
@@ -699,8 +1304,9 @@
       "url": "",
       "now": ""
      },
+     "history": [],
      "ui": {
-      "status": "Choose a track, record one, or paste a YouTube link."
+      "status": "Add a sound below, or paste a YouTube link, then choose when it stops."
      },
      "last": {},
      "view": {}
@@ -710,6 +1316,11 @@
       "id": "h1",
       "component": "Text",
       "text": "## 🔁 Audio Loop"
+     },
+     {
+      "id": "intro",
+      "component": "Text",
+      "text": "Play sounds over and over: songs, recordings, rain or white noise, or a YouTube video. Line up several, give each its own number of repeats, and stop after a while or at a clock time."
      },
      {
       "id": "status",
@@ -757,9 +1368,14 @@
       "child": "now_c"
      },
      {
+      "id": "a_s1",
+      "component": "Text",
+      "text": "**1. Add your sounds** and tick the ones to play. They play top to bottom, each as many times as you set."
+     },
+     {
       "id": "b_pick_t",
       "component": "Text",
-      "text": "🎵 Choose a track"
+      "text": "🎵 Add a track"
      },
      {
       "id": "b_pick",
@@ -789,14 +1405,345 @@
       }
      },
      {
-      "id": "src",
+      "id": "s_sel_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "on"
+        },
+        "then": "☑",
+        "else": "⬜"
+       }
+      }
+     },
+     {
+      "id": "s_sel",
+      "component": "Button",
+      "child": "s_sel_t",
+      "action": {
+       "event": {
+        "name": "toggleSound",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_name",
       "component": "Text",
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "Sound: **${/view/src}**"
+        "value": "**${name}**"
        }
       }
+     },
+     {
+      "id": "s_name_wrap",
+      "component": "Column",
+      "children": [
+       "s_name"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "s_del_t",
+      "component": "Text",
+      "text": "✕"
+     },
+     {
+      "id": "s_del",
+      "component": "Button",
+      "child": "s_del_t",
+      "action": {
+       "event": {
+        "name": "dropSound",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_top",
+      "component": "Row",
+      "children": [
+       "s_sel",
+       "s_name_wrap",
+       "s_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "s_plays",
+      "component": "Text",
+      "text": "Plays",
+      "variant": "caption"
+     },
+     {
+      "id": "s_less_t",
+      "component": "Text",
+      "text": "−"
+     },
+     {
+      "id": "s_less",
+      "component": "Button",
+      "child": "s_less_t",
+      "action": {
+       "event": {
+        "name": "less",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_times",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**× ${times}**"
+       }
+      }
+     },
+     {
+      "id": "s_more_t",
+      "component": "Text",
+      "text": "+"
+     },
+     {
+      "id": "s_more",
+      "component": "Button",
+      "child": "s_more_t",
+      "action": {
+       "event": {
+        "name": "more",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_gap",
+      "component": "Column",
+      "children": [],
+      "weight": 1
+     },
+     {
+      "id": "s_up_t",
+      "component": "Text",
+      "text": "↑"
+     },
+     {
+      "id": "s_up",
+      "component": "Button",
+      "child": "s_up_t",
+      "action": {
+       "event": {
+        "name": "up",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_down_t",
+      "component": "Text",
+      "text": "↓"
+     },
+     {
+      "id": "s_down",
+      "component": "Button",
+      "child": "s_down_t",
+      "action": {
+       "event": {
+        "name": "down",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "on": {
+          "@path": "on"
+         },
+         "times": {
+          "@path": "times"
+         },
+         "uri": {
+          "@path": "uri"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "s_bottom",
+      "component": "Row",
+      "children": [
+       "s_plays",
+       "s_less",
+       "s_times",
+       "s_more",
+       "s_gap",
+       "s_up",
+       "s_down"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "s_row",
+      "component": "Column",
+      "children": [
+       "s_top",
+       "s_bottom"
+      ]
+     },
+     {
+      "id": "s_card",
+      "component": "Card",
+      "child": "s_row"
+     },
+     {
+      "id": "s_list",
+      "component": "List",
+      "children": {
+       "componentId": "s_card",
+       "path": "/sounds"
+      }
+     },
+     {
+      "id": "s_note",
+      "component": "Text",
+      "text": {
+       "@path": "/view/soundsNote"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "s_sort_t",
+      "component": "Text",
+      "text": "Sort A–Z"
+     },
+     {
+      "id": "s_sort",
+      "component": "Button",
+      "child": "s_sort_t",
+      "action": {
+       "event": {
+        "name": "sortName"
+       }
+      }
+     },
+     {
+      "id": "s_all_t",
+      "component": "Text",
+      "text": "Tick all"
+     },
+     {
+      "id": "s_all",
+      "component": "Button",
+      "child": "s_all_t",
+      "action": {
+       "event": {
+        "name": "tickAll"
+       }
+      }
+     },
+     {
+      "id": "s_none_t",
+      "component": "Text",
+      "text": "Untick all"
+     },
+     {
+      "id": "s_none",
+      "component": "Button",
+      "child": "s_none_t",
+      "action": {
+       "event": {
+        "name": "tickNone"
+       }
+      }
+     },
+     {
+      "id": "s_tools",
+      "component": "Row",
+      "children": [
+       "s_sort",
+       "s_all",
+       "s_none"
+      ]
+     },
+     {
+      "id": "a_s2",
+      "component": "Text",
+      "text": "**2. Choose when it stops**, then tap **▶ Loop it**"
+     },
+     {
+      "id": "a_note",
+      "component": "Text",
+      "text": "Keeps playing with the screen off, with controls on the lock screen. Your sounds stay saved on this device.",
+      "variant": "caption"
      },
      {
       "id": "src_btns",
@@ -807,40 +1754,40 @@
       ]
      },
      {
-      "id": "sound",
-      "component": "Column",
-      "children": [
-       "src_btns",
-       "src"
-      ]
-     },
-     {
-      "id": "times_in",
+      "id": "a_rounds_in",
       "component": "TextField",
-      "label": "How many times",
+      "label": "Play the whole list how many times",
       "value": {
-       "@path": "/cfg/times"
+       "@path": "/cfg/rounds"
       },
       "variant": "number"
      },
      {
-      "id": "go_times_t",
+      "id": "a_go_rounds_t",
       "component": "Text",
       "text": "▶ Loop it"
      },
      {
-      "id": "go_times",
+      "id": "a_go_rounds",
       "component": "Button",
-      "child": "go_times_t",
+      "child": "a_go_rounds_t",
       "action": {
        "event": {
-        "name": "playTimes"
+        "name": "playRounds"
        }
       },
       "variant": "primary"
      },
      {
-      "id": "dur_pick",
+      "id": "a_rounds",
+      "component": "Column",
+      "children": [
+       "a_rounds_in",
+       "a_go_rounds"
+      ]
+     },
+     {
+      "id": "a_dur",
       "component": "ChoicePicker",
       "label": "For how long",
       "options": [
@@ -876,7 +1823,7 @@
       "displayStyle": "chips"
      },
      {
-      "id": "dur_in",
+      "id": "a_dur_in",
       "component": "TextField",
       "label": "Or type a length",
       "placeholder": "1h30m, 45m, 2hr",
@@ -885,14 +1832,14 @@
       }
      },
      {
-      "id": "go_for_t",
+      "id": "a_go_for_t",
       "component": "Text",
       "text": "▶ Loop it"
      },
      {
-      "id": "go_for",
+      "id": "a_go_for",
       "component": "Button",
-      "child": "go_for_t",
+      "child": "a_go_for_t",
       "action": {
        "event": {
         "name": "playFor"
@@ -901,7 +1848,16 @@
       "variant": "primary"
      },
      {
-      "id": "until_in",
+      "id": "a_for",
+      "component": "Column",
+      "children": [
+       "a_dur",
+       "a_dur_in",
+       "a_go_for"
+      ]
+     },
+     {
+      "id": "a_until_in",
       "component": "DateTimeInput",
       "label": "Stop at",
       "value": {
@@ -911,14 +1867,14 @@
       "enableTime": true
      },
      {
-      "id": "go_until_t",
+      "id": "a_go_until_t",
       "component": "Text",
       "text": "▶ Loop it"
      },
      {
-      "id": "go_until",
+      "id": "a_go_until",
       "component": "Button",
-      "child": "go_until_t",
+      "child": "a_go_until_t",
       "action": {
        "event": {
         "name": "playUntil"
@@ -927,19 +1883,27 @@
       "variant": "primary"
      },
      {
-      "id": "forever_t",
-      "component": "Text",
-      "text": "Plays until you tap Stop."
+      "id": "a_until",
+      "component": "Column",
+      "children": [
+       "a_until_in",
+       "a_go_until"
+      ]
      },
      {
-      "id": "go_forever_t",
+      "id": "a_forever_t",
+      "component": "Text",
+      "text": "Plays until you tap ■ Stop."
+     },
+     {
+      "id": "a_go_forever_t",
       "component": "Text",
       "text": "▶ Loop it"
      },
      {
-      "id": "go_forever",
+      "id": "a_go_forever",
       "component": "Button",
-      "child": "go_forever_t",
+      "child": "a_go_forever_t",
       "action": {
        "event": {
         "name": "playForever"
@@ -948,36 +1912,11 @@
       "variant": "primary"
      },
      {
-      "id": "a_times",
-      "component": "Column",
-      "children": [
-       "times_in",
-       "go_times"
-      ]
-     },
-     {
-      "id": "a_for",
-      "component": "Column",
-      "children": [
-       "dur_pick",
-       "dur_in",
-       "go_for"
-      ]
-     },
-     {
-      "id": "a_until",
-      "component": "Column",
-      "children": [
-       "until_in",
-       "go_until"
-      ]
-     },
-     {
       "id": "a_forever",
       "component": "Column",
       "children": [
-       "forever_t",
-       "go_forever"
+       "a_forever_t",
+       "a_go_forever"
       ]
      },
      {
@@ -986,7 +1925,7 @@
       "tabs": [
        {
         "title": "Times",
-        "child": "a_times"
+        "child": "a_rounds"
        },
        {
         "title": "For",
@@ -1003,19 +1942,23 @@
       ]
      },
      {
-      "id": "a_note",
-      "component": "Text",
-      "text": "Keeps playing with the screen off. Controls show on the lock screen.",
-      "variant": "caption"
-     },
-     {
       "id": "audio",
       "component": "Column",
       "children": [
-       "sound",
+       "a_s1",
+       "src_btns",
+       "s_list",
+       "s_note",
+       "s_tools",
+       "a_s2",
        "a_when",
        "a_note"
       ]
+     },
+     {
+      "id": "y_s1",
+      "component": "Text",
+      "text": "**1. Paste a YouTube link**"
      },
      {
       "id": "yt_in",
@@ -1027,55 +1970,18 @@
       }
      },
      {
-      "id": "yt_for_t",
+      "id": "y_s2",
       "component": "Text",
-      "text": "▶ Loop it"
+      "text": "**2. Choose when it stops**, then tap **▶ Loop it**"
      },
      {
-      "id": "yt_for",
-      "component": "Button",
-      "child": "yt_for_t",
-      "action": {
-       "event": {
-        "name": "ytFor"
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "yt_until_t",
+      "id": "y_note",
       "component": "Text",
-      "text": "▶ Loop it"
+      "text": "The video plays above and the screen stays on while it loops.",
+      "variant": "caption"
      },
      {
-      "id": "yt_until",
-      "component": "Button",
-      "child": "yt_until_t",
-      "action": {
-       "event": {
-        "name": "ytUntil"
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "yt_forever_t",
-      "component": "Text",
-      "text": "▶ Loop it"
-     },
-     {
-      "id": "yt_forever",
-      "component": "Button",
-      "child": "yt_forever_t",
-      "action": {
-       "event": {
-        "name": "ytForever"
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "dur_pick2",
+      "id": "y_dur",
       "component": "ChoicePicker",
       "label": "For how long",
       "options": [
@@ -1098,6 +2004,10 @@
        {
         "label": "3h",
         "value": "3h"
+       },
+       {
+        "label": "8h",
+        "value": "8h"
        }
       ],
       "value": {
@@ -1107,7 +2017,7 @@
       "displayStyle": "chips"
      },
      {
-      "id": "dur_in2",
+      "id": "y_dur_in",
       "component": "TextField",
       "label": "Or type a length",
       "placeholder": "1h30m, 45m, 2hr",
@@ -1116,16 +2026,32 @@
       }
      },
      {
+      "id": "y_go_for_t",
+      "component": "Text",
+      "text": "▶ Loop it"
+     },
+     {
+      "id": "y_go_for",
+      "component": "Button",
+      "child": "y_go_for_t",
+      "action": {
+       "event": {
+        "name": "ytFor"
+       }
+      },
+      "variant": "primary"
+     },
+     {
       "id": "y_for",
       "component": "Column",
       "children": [
-       "dur_pick2",
-       "dur_in2",
-       "yt_for"
+       "y_dur",
+       "y_dur_in",
+       "y_go_for"
       ]
      },
      {
-      "id": "until_in2",
+      "id": "y_until_in",
       "component": "DateTimeInput",
       "label": "Stop at",
       "value": {
@@ -1135,24 +2061,56 @@
       "enableTime": true
      },
      {
+      "id": "y_go_until_t",
+      "component": "Text",
+      "text": "▶ Loop it"
+     },
+     {
+      "id": "y_go_until",
+      "component": "Button",
+      "child": "y_go_until_t",
+      "action": {
+       "event": {
+        "name": "ytUntil"
+       }
+      },
+      "variant": "primary"
+     },
+     {
       "id": "y_until",
       "component": "Column",
       "children": [
-       "until_in2",
-       "yt_until"
+       "y_until_in",
+       "y_go_until"
       ]
      },
      {
-      "id": "forever_t2",
+      "id": "y_forever_t",
       "component": "Text",
-      "text": "Plays until you tap Stop."
+      "text": "Plays until you tap ■ Stop."
+     },
+     {
+      "id": "y_go_forever_t",
+      "component": "Text",
+      "text": "▶ Loop it"
+     },
+     {
+      "id": "y_go_forever",
+      "component": "Button",
+      "child": "y_go_forever_t",
+      "action": {
+       "event": {
+        "name": "ytForever"
+       }
+      },
+      "variant": "primary"
      },
      {
       "id": "y_forever",
       "component": "Column",
       "children": [
-       "forever_t2",
-       "yt_forever"
+       "y_forever_t",
+       "y_go_forever"
       ]
      },
      {
@@ -1174,18 +2132,176 @@
       ]
      },
      {
-      "id": "y_note",
-      "component": "Text",
-      "text": "The screen stays on while a video loops.",
-      "variant": "caption"
-     },
-     {
       "id": "youtube",
       "component": "Column",
       "children": [
+       "y_s1",
        "yt_in",
+       "y_s2",
        "y_when",
        "y_note"
+      ]
+     },
+     {
+      "id": "h_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "h_how",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${how}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "h_at",
+      "component": "Text",
+      "text": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "at"
+        },
+        "format": "MMM d, h:mm a"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "h_info",
+      "component": "Column",
+      "children": [
+       "h_name",
+       "h_how",
+       "h_at"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "h_again_t",
+      "component": "Text",
+      "text": "▶ Again"
+     },
+     {
+      "id": "h_again",
+      "component": "Button",
+      "child": "h_again_t",
+      "action": {
+       "event": {
+        "name": "again",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "queue": {
+          "@path": "queue"
+         },
+         "yt": {
+          "@path": "yt"
+         },
+         "rounds": {
+          "@path": "rounds"
+         },
+         "for": {
+          "@path": "for"
+         },
+         "until": {
+          "@path": "until"
+         },
+         "how": {
+          "@path": "how"
+         }
+        }
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "h_del_t",
+      "component": "Text",
+      "text": "✕"
+     },
+     {
+      "id": "h_del",
+      "component": "Button",
+      "child": "h_del_t",
+      "action": {
+       "event": {
+        "name": "forget",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Row",
+      "children": [
+       "h_info",
+       "h_again",
+       "h_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "h_card",
+      "component": "Card",
+      "child": "h_row"
+     },
+     {
+      "id": "h_list",
+      "component": "List",
+      "children": {
+       "componentId": "h_card",
+       "path": "/history"
+      }
+     },
+     {
+      "id": "h_note",
+      "component": "Text",
+      "text": {
+       "@path": "/view/histNote"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "h_clear_t",
+      "component": "Text",
+      "text": "Clear history"
+     },
+     {
+      "id": "h_clear",
+      "component": "Button",
+      "child": "h_clear_t",
+      "action": {
+       "event": {
+        "name": "clearHistory"
+       }
+      }
+     },
+     {
+      "id": "history",
+      "component": "Column",
+      "children": [
+       "h_note",
+       "h_list",
+       "h_clear"
       ]
      },
      {
@@ -1199,6 +2315,10 @@
        {
         "title": "▶️ YouTube",
         "child": "youtube"
+       },
+       {
+        "title": "🕘 History",
+        "child": "history"
        }
       ]
      },
@@ -1207,6 +2327,7 @@
       "component": "Column",
       "children": [
        "h1",
+       "intro",
        "now",
        "modes"
       ]

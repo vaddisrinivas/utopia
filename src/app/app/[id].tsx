@@ -8,7 +8,7 @@ import { Btn, Field, H, Icon, Muted, page, QRSheet, useToast } from "../../rende
 import { ask, client } from "../../utopia/ai";
 import { catalog } from "../../utopia/bundled";
 import { library, linkFor, native, sharePackage } from "../../utopia/device";
-import { fingerprint } from "../../utopia/sign";
+import { fingerprint, rev } from "../../utopia/sign";
 import { gate, initialData, type UtopiaPackage } from "../../utopia/package";
 import { targets } from "../../utopia/flows";
 import { linked } from "../../utopia/home";
@@ -17,6 +17,9 @@ import { AppRuntime } from "../../utopia/runtime";
 import { isToolApp } from "../../utopia/tools/app";
 
 const WHY: Record<string, string> = { ai: "Ask AI (uses your key)", share: "Share text", camera: "Camera & photos", location: "Your location", notify: "Reminders & notifications", web: "Open web links", motion: "Step count", microphone: "Microphone (dictation & voice notes)", contacts: "Pick a contact", calendar: "Add calendar events", biometrics: "Face ID / fingerprint lock", files: "Pick files and see your folder's files", nfc: "Read NFC tags", flows: "Run workflows between apps you opt in" };
+
+/** What an app may touch: an update that asks for more waits for Discover › Update instead of arriving on its own. */
+const asks = (p: UtopiaPackage) => JSON.stringify([p.utopia.permissions, p.utopia.hosts, p.utopia.uses]);
 
 const useLabel = (use: string) => {
   const [app, key] = use.split("/"), src = library.get(app);
@@ -49,9 +52,12 @@ function UnlockSheet({ onClose }: { onClose: () => void }) {
 export default function AppScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false);
-  useEffect(() => { // not installed yet: get it from the built-in catalog
-    if (!pkg) void catalog().then((l) => l.find((p) => p.utopia.id === id)).then((p) => p ? library.fetchApp(p) : Promise.reject())
+  useEffect(() => { // not installed yet: get it from the built-in catalog; installed from it: take a newer version (your data stays)
+    const listed = catalog().then((l) => l.find((p) => p.utopia.id === id));
+    if (!pkg) void listed.then((p) => p ? library.fetchApp(p) : Promise.reject())
       .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
+    else if (library.signer(id)) void listed.then((p) => p && rev(p) !== rev(pkg) ? library.fetchApp(p) : undefined)
+      .then((p) => p && asks(p) === asks(pkg) && (library.install(p), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [menu, setMenu] = useState(false);

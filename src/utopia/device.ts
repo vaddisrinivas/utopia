@@ -61,7 +61,7 @@ export const library = {
     const signer = admit(pkg as Signed, library.signer(pkg.utopia.id));
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
     write(`utopia:pkg:${pkg.utopia.id}`, pkg);
-    write("utopia:apps", [pkg.utopia.id, ...library.ids().filter((i) => i !== pkg.utopia.id)]);
+    if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
   },
   signer: (id: string) => ls().getItem(`utopia:signer:${id}`) ?? "",
   remove(id: string) {
@@ -232,6 +232,24 @@ async function keepFile(uri: string, ext: string) {
   new File(uri).copy(dest);
   return dest.uri;
 }
+/** Web: long audio (tracks, recordings) stays in the browser's own storage, not the app's saved data, as "media:<id>". */
+const MEDIA = "utopia.media"; // not "utopia-…": the service worker clears those on each release
+const mediaKey = (id: string) => new URL(`/__media/${id}`, location.origin).href;
+async function storeMedia(uri: string) {
+  const blob = await (await fetch(uri)).blob();
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  await (await caches.open(MEDIA)).put(mediaKey(id), new Response(blob, { headers: { "content-type": blob.type || "audio/mpeg" } }));
+  void navigator.storage?.persist?.().catch(() => undefined); // ask the browser to keep it when space runs low
+  return `media:${id}`;
+}
+/** A URL the audio player can open: stored media becomes an object URL (revoke it when done). */
+async function playable(uri: string) {
+  if (uri.startsWith("blob:")) await fetch(uri).catch(() => Promise.reject(new Error("That sound is gone since the page reloaded: add it again")));
+  if (!uri.startsWith("media:")) return uri;
+  const hit = await caches.open(MEDIA).then((c) => c.match(mediaKey(uri.slice(6)))).catch(() => undefined);
+  if (!hit) throw new Error("That sound isn't on this device any more: add it again");
+  return URL.createObjectURL(await hit.blob());
+}
 let recorder: AudioRecorder | null = null;
 /** The running {"native": "loop"}: ends it early (stop, or another loop starting). */
 let looping: ((why: string) => void) | null = null;
@@ -338,7 +356,7 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
         const r = recorder;
         recorder = null;
         await r.stop();
-        return r.uri ? (web && a.keep === false ? r.uri : keepFile(r.uri, "m4a")) : undefined;
+        return r.uri ? (web && a.keep === false ? storeMedia(r.uri) : keepFile(r.uri, "m4a")) : undefined;
       }
       await need(requestRecordingPermissionsAsync(), "Microphone");
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -349,16 +367,29 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
     }
     case "play":
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-      return void createAudioPlayer(String(typeof args === "string" ? args : a.uri)).play();
+      return void createAudioPlayer(await playable(String(typeof args === "string" ? args : a.uri))).play();
+    case "dropFile": { // frees a file pickFile/record kept, once the app no longer needs it
+      const uri = String(typeof args === "string" ? args : (a.uri ?? ""));
+      if (uri.startsWith("media:")) return caches.open(MEDIA).then((c) => c.delete(mediaKey(uri.slice(6))));
+      if (!web && uri.startsWith(Paths.document.uri)) return (new File(uri).delete(), true);
+      return false;
+    }
     case "loop": {
-      // Repeats audio `times` times, `for` a while or `until` a clock time, with the screen off too (background audio +
-      // lock-screen controls). With no uri it only waits (for YouTube loops). Resolves {played, why} when it ends.
+      // Plays a queue of sounds in order, each its own number of `times` (or one `uri`), round after round: `rounds` times
+      // (one uri: `times`), `for` a while or `until` a clock time; with the screen off too (background audio + lock-screen
+      // controls). With nothing to play it only waits (YouTube loops). Resolves {played, why: count|time|stopped} at the end.
       looping?.("stopped");
       if (a.stop) return "stopped";
-      const uri = String(a.uri ?? ""), times = Math.floor(Number(a.times) || 0), endsAt = loopEndsAt(a);
-      if (uri) await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix", allowsRecording: false });
-      const player = uri ? createAudioPlayer(uri) : null;
-      let played = 0;
+      const list = (Array.isArray(a.queue) ? a.queue : a.uri ? [{ uri: a.uri, title: a.title }] : []) as Record<string, unknown>[];
+      const queue = await Promise.all(list.filter((q) => q?.uri).map(async (q) => ({
+        uri: await playable(String(q.uri)), made: String(q.uri).startsWith("media:"),
+        title: String(q.title || q.name || a.title || "Audio loop"), times: Math.max(1, Math.floor(Number(q.times) || 1)),
+      })));
+      const rounds = Math.floor(Number(Array.isArray(a.queue) ? a.rounds : a.times) || 0), endsAt = loopEndsAt(a);
+      if (queue.length) await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix", allowsRecording: false });
+      const player = queue.length ? createAudioPlayer(queue[0].uri) : null;
+      let played = 0, at = 0, reps = 0, round = 0;
+      const show = () => player?.setActiveForLockScreen(true, { title: queue[at].title, artist: "Utopia" });
       return new Promise((done) => {
         const end = (why: string) => {
           if (looping !== end) return;
@@ -368,6 +399,7 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
           player?.pause();
           player?.setActiveForLockScreen(false);
           player?.remove();
+          queue.forEach((q) => q.made && URL.revokeObjectURL(q.uri));
           done({ played, why });
         };
         const timer = endsAt < Infinity ? setTimeout(() => end("time"), endsAt - Date.now()) : undefined;
@@ -375,13 +407,18 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
           if (Date.now() >= endsAt) return end("time"); // timers may sleep with the screen off; playback updates keep coming
           if (!st.didJustFinish) return;
           played++;
-          if (times && played >= times) return end("count");
-          void player.seekTo(0).then(() => player.play());
+          if (++reps < queue[at].times) return void player.seekTo(0).then(() => player.play());
+          reps = 0;
+          if (++at >= queue.length && ((at = 0), rounds && ++round >= rounds)) return end("count");
+          if (queue.length === 1) return void player.seekTo(0).then(() => player.play());
+          player.replace(queue[at].uri);
+          show();
+          player.play();
         });
         looping = end;
         if (!player) return;
-        player.loop = !times; // gapless when no count to keep
-        player.setActiveForLockScreen(true, { title: String(a.title || "Audio loop"), artist: "Utopia" });
+        player.loop = !rounds && queue.length === 1 && queue[0].times === 1; // gapless when there's nothing to count
+        show();
         player.play();
       });
     }
@@ -449,8 +486,8 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
       const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
       if (r.canceled) return undefined;
       const f = r.assets[0];
-      // keep:false on the web: a session-only URL, so a long track isn't copied into the app's saved data
-      return { name: f.name, size: f.size ?? 0, uri: web && a.keep === false ? f.uri : await keepFile(f.uri, f.name.split(".").pop() || "bin") };
+      // keep:false on the web: kept in browser storage (media:…), so a long track isn't copied into the app's saved data
+      return { name: f.name, size: f.size ?? 0, uri: web && a.keep === false ? await storeMedia(f.uri) : await keepFile(f.uri, f.name.split(".").pop() || "bin") };
     }
     case "steps": {
       const start = new Date();

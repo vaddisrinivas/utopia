@@ -12,6 +12,9 @@ export type RuntimeHost = {
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+/** Saved data over the app's defaults at every depth: an update's new settings appear, what you saved wins. */
+const fill = (base: unknown, mine: unknown): unknown =>
+  isObj(base) && isObj(mine) ? Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(mine)])].map((k) => [k, k in mine ? fill(base[k], mine[k]) : base[k]])) : mine === undefined ? base : mine;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /**
@@ -30,7 +33,7 @@ export class AppRuntime {
   constructor(readonly pkg: UtopiaPackage, saved: JsonObject | undefined, private host: RuntimeHost = {}) {
     this.processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
     this.processor.process(pkg.messages);
-    this.data = { ...initialData(pkg), ...saved, ...(host.linked ? { $apps: host.linked() } : {}) };
+    this.data = { ...(fill(initialData(pkg), saved ?? {}) as JsonObject), ...(host.linked ? { $apps: host.linked() } : {}) };
     this.stack = [surfaces(pkg)[0]];
     this.sync();
     this.processor.subscribe(() => {
@@ -142,6 +145,15 @@ export class AppRuntime {
     if ("toggle" in op) {
       const seg = this.path(op.toggle, event);
       return void this.put(seg, !toBoolean(this.get(seg)));
+    }
+    if ("move" in op) { // reorder: the item with this id goes `by` places up (negative) or down
+      const seg = this.path(op.move, event), id = v("id"), cur = this.get(seg);
+      if (!Array.isArray(cur)) return;
+      const i = cur.findIndex((r) => isObj(r) && r.id === id), j = Math.max(0, Math.min(cur.length - 1, i + Math.trunc(Number(v("by")) || 0)));
+      if (i < 0 || i === j) return;
+      const next = [...cur];
+      next.splice(j, 0, ...next.splice(i, 1));
+      return void this.put(seg, next);
     }
     if ("inc" in op) {
       const seg = this.path(op.inc, event);
