@@ -233,6 +233,26 @@ async function keepFile(uri: string, ext: string) {
   return dest.uri;
 }
 let recorder: AudioRecorder | null = null;
+/** The running {"native": "loop"}: ends it early (stop, or another loop starting). */
+let looping: ((why: string) => void) | null = null;
+/** "90", "45m", "1h", "2hr", "1h30m", "1h 30", "1.5h" → minutes (0 when unreadable). */
+export const minutesOf = (v: unknown) => {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+  const m = /^(?:(\d+(?:\.\d+)?)\s*h(?:rs?|ours?)?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?)?)?$/.exec(s);
+  return m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : 0;
+};
+/** When a loop stops: after `for` (minutes or "1h30m"), at `until` ("HH:MM", the next one to come), else never. */
+export const loopEndsAt = (a: Record<string, unknown>, now = new Date()) => {
+  const mins = minutesOf(a.for);
+  if (mins > 0) return now.getTime() + mins * 60_000;
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(a.until ?? ""));
+  if (!m) return Infinity;
+  const t = new Date(now);
+  t.setHours(+m[1], +m[2], 0, 0);
+  if (t <= now) t.setDate(t.getDate() + 1);
+  return t.getTime();
+};
 const need = async (ok: Promise<{ granted: boolean }>, what: string) => {
   if (!(await ok).granted) throw new Error(`${what} is turned off for Utopia in Settings`);
 };
@@ -318,7 +338,7 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
         const r = recorder;
         recorder = null;
         await r.stop();
-        return r.uri ? keepFile(r.uri, "m4a") : undefined;
+        return r.uri ? (web && a.keep === false ? r.uri : keepFile(r.uri, "m4a")) : undefined;
       }
       await need(requestRecordingPermissionsAsync(), "Microphone");
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -330,6 +350,41 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
     case "play":
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       return void createAudioPlayer(String(typeof args === "string" ? args : a.uri)).play();
+    case "loop": {
+      // Repeats audio `times` times, `for` a while or `until` a clock time, with the screen off too (background audio +
+      // lock-screen controls). With no uri it only waits (for YouTube loops). Resolves {played, why} when it ends.
+      looping?.("stopped");
+      if (a.stop) return "stopped";
+      const uri = String(a.uri ?? ""), times = Math.floor(Number(a.times) || 0), endsAt = loopEndsAt(a);
+      if (uri) await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix", allowsRecording: false });
+      const player = uri ? createAudioPlayer(uri) : null;
+      let played = 0;
+      return new Promise((done) => {
+        const end = (why: string) => {
+          if (looping !== end) return;
+          looping = null;
+          clearTimeout(timer);
+          sub?.remove();
+          player?.pause();
+          player?.setActiveForLockScreen(false);
+          player?.remove();
+          done({ played, why });
+        };
+        const timer = endsAt < Infinity ? setTimeout(() => end("time"), endsAt - Date.now()) : undefined;
+        const sub = player?.addListener("playbackStatusUpdate", (st) => {
+          if (Date.now() >= endsAt) return end("time"); // timers may sleep with the screen off; playback updates keep coming
+          if (!st.didJustFinish) return;
+          played++;
+          if (times && played >= times) return end("count");
+          void player.seekTo(0).then(() => player.play());
+        });
+        looping = end;
+        if (!player) return;
+        player.loop = !times; // gapless when no count to keep
+        player.setActiveForLockScreen(true, { title: String(a.title || "Audio loop"), artist: "Utopia" });
+        player.play();
+      });
+    }
     case "pickContact": {
       if (web) {
         const nav = navigator as unknown as { contacts?: { select: (f: string[]) => Promise<{ name?: string[]; tel?: string[]; email?: string[] }[]> } };
@@ -394,7 +449,8 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
       const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
       if (r.canceled) return undefined;
       const f = r.assets[0];
-      return { name: f.name, size: f.size ?? 0, uri: await keepFile(f.uri, f.name.split(".").pop() || "bin") };
+      // keep:false on the web: a session-only URL, so a long track isn't copied into the app's saved data
+      return { name: f.name, size: f.size ?? 0, uri: web && a.keep === false ? f.uri : await keepFile(f.uri, f.name.split(".").pop() || "bin") };
     }
     case "steps": {
       const start = new Date();
@@ -424,9 +480,13 @@ export async function native(kind: string, args: unknown): Promise<unknown> {
       await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
       return uri;
     }
-    case "awake": // keep the screen on (args false turns it back off)
-      if (args === false || a.on === false) return void deactivateKeepAwake("utopia"), false;
-      return void (await activateKeepAwakeAsync("utopia")), true;
+    case "awake": // keep the screen on (args false turns it back off); best effort: a refused wake lock never stops the app's action
+      try {
+        if (args === false || a.on === false) return await deactivateKeepAwake("utopia"), false;
+        return await activateKeepAwakeAsync("utopia"), true;
+      } catch {
+        return false;
+      }
     case "brightness": {
       if (web) throw new Error("Screen brightness needs the Utopia phone app");
       if (args == null) return Math.round((await Brightness.getBrightnessAsync()) * 100);

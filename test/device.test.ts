@@ -111,7 +111,7 @@ describe("web lookups only reach declared hosts", () => {
 // --- the real bridge, web branch (jsdom) and phone branch (mocked platform) ---
 const os = vi.hoisted(() => ({ OS: "web" }));
 const m = vi.hoisted(() => ({
-  haptic: vi.fn(), play: vi.fn(), event: vi.fn(async () => ({ action: "saved" })), clip: vi.fn(async () => true), speak: vi.fn(), schedule: vi.fn(async () => "n1"), copy: vi.fn(),
+  player: null as null | Record<string, any>, haptic: vi.fn(), play: vi.fn(), event: vi.fn(async () => ({ action: "saved" })), clip: vi.fn(async () => true), speak: vi.fn(), schedule: vi.fn(async () => "n1"), copy: vi.fn(),
 }));
 const open = vi.hoisted(() => vi.fn());
 vi.mock("react-native", () => ({ Platform: os, AppState: { addEventListener: () => ({ remove() {} }) }, Share: { share: vi.fn(async () => ({})) }, Linking: { openURL: open }, Alert: { alert: (_t: string, _m: unknown, b: { onPress: () => void }[]) => b[0].onPress() } }));
@@ -120,7 +120,12 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: m.clip }));
 vi.mock("expo-speech", () => ({ speak: m.speak }));
 vi.mock("expo-sensors", () => ({ Pedometer: { isAvailableAsync: async () => true, requestPermissionsAsync: async () => ({ granted: true }), getStepCountAsync: async () => ({ steps: 812 }) } }));
 vi.mock("expo-location", () => ({ Accuracy: { Balanced: 3 }, requestForegroundPermissionsAsync: async () => ({ status: "granted" }), getCurrentPositionAsync: async () => ({ coords: { latitude: 51.5007292, longitude: -0.1246254 } }), getHeadingAsync: async () => ({ trueHeading: 91.6, magHeading: 90 }) }));
-vi.mock("expo-audio", () => ({ AudioModule: { AudioRecorder: class { uri = "file:///cache/rec.m4a"; prepareToRecordAsync = async () => {}; record = () => {}; stop = async () => {}; } }, RecordingPresets: {}, createAudioPlayer: () => ({ play: m.play }), requestRecordingPermissionsAsync: async () => ({ granted: true }), setAudioModeAsync: async () => {} }));
+vi.mock("expo-audio", () => ({ AudioModule: { AudioRecorder: class { uri = "file:///cache/rec.m4a"; prepareToRecordAsync = async () => {}; record = () => {}; stop = async () => {}; } }, RecordingPresets: {}, createAudioPlayer: (uri: string) => {
+  type Fin = (st: { didJustFinish: boolean }) => void;
+  const fins: Fin[] = [];
+  m.player = { uri, loop: false, play: m.play, pause: vi.fn(), remove: vi.fn(), seekTo: vi.fn(async () => {}), setActiveForLockScreen: vi.fn(), addListener: (_: string, f: Fin) => (fins.push(f), { remove() {} }), finish: () => fins.forEach((f) => f({ didJustFinish: true })) };
+  return m.player;
+}, requestRecordingPermissionsAsync: async () => ({ granted: true }), setAudioModeAsync: async () => {} }));
 vi.mock("expo-battery", () => ({ getBatteryLevelAsync: async () => 0.42 }));
 vi.mock("expo-calendar/legacy", () => ({ createEventInCalendarAsync: m.event }));
 vi.mock("expo-contacts/legacy", () => ({ presentContactPickerAsync: async () => ({ name: "Ada", phoneNumbers: [{ number: "+1 555" }], emails: [] }) }));
@@ -191,6 +196,47 @@ describe("native bridge", () => {
     await native("sms", { phone: "555", text: "on my way" });
     await native("email", { to: "a@b.c", subject: "Hi", text: "x y" });
     expect(open.mock.calls.map(([u]) => u)).toEqual(["tel:+15550100", "sms:555&body=on%20my%20way", "mailto:a@b.c?subject=Hi&body=x%20y"]);
+  });
+
+  it("loops audio a number of times, or until stopped, and keeps one loop at a time", async () => {
+    os.OS = "ios";
+    const native = await load();
+    const tick = () => new Promise((r) => setTimeout(r));
+    const three = native("loop", { uri: "file:///docs/rain.m4a", times: 3, title: "Rain" });
+    await tick();
+    const p = m.player!;
+    expect(p.loop).toBe(false);
+    expect(p.setActiveForLockScreen).toHaveBeenCalledWith(true, { title: "Rain", artist: "Utopia" });
+    p.finish(); p.finish(); p.finish();
+    expect(await three).toEqual({ played: 3, why: "count" });
+    expect(p.seekTo).toHaveBeenCalledTimes(2);
+    expect(p.remove).toHaveBeenCalled();
+    const forever = native("loop", { uri: "file:///docs/rain.m4a" });
+    await tick();
+    expect(m.player!.loop).toBe(true); // gapless
+    const next = native("loop", { uri: "file:///docs/waves.m4a" }); // a new loop ends the old one
+    expect(await forever).toEqual({ played: 0, why: "stopped" });
+    await tick();
+    expect(await native("loop", { stop: true })).toBe("stopped");
+    expect(await next).toEqual({ played: 0, why: "stopped" });
+  });
+
+  it("loops stop after a while or at a clock time; with no sound they only wait", async () => {
+    const { native, minutesOf, loopEndsAt } = await import("../src/utopia/device");
+    expect(["90", "45m", "1h", "2hr", "1h30m", "1h 30", "1.5h", "1h2", "soon"].map(minutesOf)).toEqual([90, 45, 60, 120, 90, 90, 90, 62, 0]);
+    const at = new Date("2030-01-01T22:00:00");
+    expect(loopEndsAt({ for: "2h" }, at)).toBe(+new Date("2030-01-02T00:00:00"));
+    expect(loopEndsAt({ until: "06:30" }, at)).toBe(+new Date("2030-01-02T06:30:00")); // the next 6:30
+    expect(loopEndsAt({ until: "23:15" }, at)).toBe(+new Date("2030-01-01T23:15:00"));
+    expect(loopEndsAt({}, at)).toBe(Infinity);
+    vi.useFakeTimers();
+    let out: unknown;
+    void native("loop", { for: "45m" }).then((r) => (out = r));
+    await vi.advanceTimersByTimeAsync(44 * 60_000);
+    expect(out).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(out).toEqual({ played: 0, why: "time" });
+    vi.useRealTimers();
   });
 
   it("on the web: browser fallbacks", async () => {

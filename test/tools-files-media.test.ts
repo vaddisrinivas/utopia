@@ -49,7 +49,7 @@ describe("files-media interop", () => {
     rmSync(dir, { recursive: true });
     expect(sqliteSchema(d).map((x) => `${x.type} ${x.name}`)).toEqual(["table notes", "index nb"]);
     expect(sqliteCounts(d).counts).toEqual({ notes: 500 });
-  });
+  }, 30_000); // spawns the sqlite3 CLI: slow on CI runners
   it("decodes a FLAC from the reference encoder sample-exactly, and its own FLAC losslessly", () => {
     const w = decodeAudio(unb64(WAV)), f = decodeAudio(unb64(FLAC));
     expect(Array.from(f.ch[0])).toEqual(Array.from(w.ch[0]));

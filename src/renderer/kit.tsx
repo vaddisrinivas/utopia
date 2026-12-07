@@ -142,9 +142,9 @@ const Lottie: ComponentRenderer = ({ def, node }) => {
 
 /** A web page or widget (YouTube, maps, Spotify, forms…) from a declared host: iframe on web, WebView on phones. */
 const box = (height: number) => ({ height, borderRadius: theme.radius, overflow: "hidden" as const, backgroundColor: c.raised });
-const Frame = ({ url }: { url: string }) =>
+const Frame = ({ url, autoplay }: { url: string; autoplay?: boolean }) =>
   web ? createElement("iframe", { src: url, style: { border: 0, width: "100%", height: "100%" }, sandbox: "allow-scripts allow-same-origin allow-presentation allow-popups", allow: "autoplay; encrypted-media; fullscreen; picture-in-picture" })
-    : <WebView source={{ uri: url, headers: { Referer: `${new URL(url).origin}/` } }} allowsInlineMediaPlayback allowsFullscreenVideo originWhitelist={["https://*"]} />;
+    : <WebView source={{ uri: url, headers: { Referer: `${new URL(url).origin}/` } }} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction={!autoplay} originWhitelist={["https://*"]} />;
 const Embed: ComponentRenderer = ({ def, node }) => {
   const hosts = useContext(KitHosts), url = node.string(def.url);
   if (!allowed(url, hosts)) return <Text style={{ color: c.muted }}>Embed blocked: not in this app's hosts</Text>;
@@ -181,7 +181,10 @@ const Media: ComponentRenderer = ({ def, node }) => {
       </Pressable>
     );
   const h = node.number(def.height);
-  if (kind === "youtube") return <View style={[box(h ?? 220), node.style]} {...node.a11y}><Frame url={`https://www.youtube-nocookie.com/embed/${YT.exec(url)![1]}`} /></View>;
+  if (kind === "youtube") {
+    const id = YT.exec(url)![1], loop = node.bool(def.loop); // loop: starts at once and repeats until removed
+    return <View style={[box(h ?? 220), node.style]} {...node.a11y}><Frame autoplay={loop} url={`https://www.youtube-nocookie.com/embed/${id}${loop ? `?autoplay=1&loop=1&playlist=${id}&playsinline=1` : ""}`} /></View>;
+  }
   if (kind === "image") return <Image source={{ uri: url }} contentFit="contain" style={[box(h ?? 220), node.style]} accessibilityLabel={node.string(def.title)} />;
   return <View style={[{ borderRadius: theme.radius, overflow: "hidden", backgroundColor: "#000" }, node.style]} {...node.a11y}><Player url={url} height={h ?? (kind === "audio" ? 64 : 220)} /></View>;
 };
