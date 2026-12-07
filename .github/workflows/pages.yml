@@ -13,11 +13,8 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Serve from / on a custom domain, else from /<repo> on github.io
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          [ -n "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.cname // ""')" ] && exit 0
-          jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json
+      - name: Serve from / on the custom domain in public/CNAME, else from /<repo> on github.io
+        run: test -s public/CNAME || { jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json; }
       - uses: actions/checkout@v7
         with: { ref: apps, path: public/catalog }
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && cp dist/index.html dist/404.html

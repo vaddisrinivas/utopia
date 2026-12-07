@@ -4,7 +4,7 @@
 
 1,000+ apps ship in this repo, plus **1,115 built-in offline tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
 
-**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://vaddisrinivas.github.io/utopia/) (install it: Add to Home Screen, works offline) · [Demo video (2 min)](docs/demo/utopia-demo.mp4)
+**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen, works offline) · [Demo video (2 min)](docs/demo/utopia-demo.mp4)
 
 <p align="center"><img src="docs/demo/utopia-demo-poster.png" width="720" alt="The three home screens: Springboard, Index and Command" /></p>
 
