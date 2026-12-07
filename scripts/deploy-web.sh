@@ -8,10 +8,10 @@ PROJECT=${PROJECT:-utopia} DOMAIN=${DOMAIN:-apps.thetechcruise.com}
 export CLOUDFLARE_API_TOKEN=${CLOUDFLARE_PAGES_TOKEN:-${CLOUDFLARE_API_TOKEN:-}}
 [ "${SKIP_BUILD:-}" = 1 ] || npm run -s build:web
 rm -f dist/404.html # Cloudflare Pages serves index.html for unknown paths when there's no 404 page
-npx -y wrangler@4 pages project create "$PROJECT" --production-branch main >/dev/null 2>&1 || true # already there: fine
-npx -y wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
-if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then # attach the domain once (Cloudflare adds the DNS record for a zone in this account)
-  curl -fsS -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" \
-    -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" --data "{\"name\":\"$DOMAIN\"}" >/dev/null 2>&1 || true
-fi
-echo "Live at https://$DOMAIN (and https://$PROJECT.pages.dev)"
+api() { curl -sS -X "$1" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects$2" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" ${3:+--data "$3"}; }
+api POST "" "{\"name\":\"$PROJECT\",\"production_branch\":\"main\"}" >/dev/null # already there: fine
+dist=$PWD/dist
+(cd "$(mktemp -d)" && npx -y wrangler@4 pages deploy "$dist" --project-name "$PROJECT" --branch main --commit-dirty=true) # outside the repo: wrangler sets itself up in any project it runs in
+api POST "/$PROJECT/domains" "{\"name\":\"$DOMAIN\"}" >/dev/null # attach the domain once
+echo "Live at https://$DOMAIN once its DNS record points at $PROJECT (see the Pages project's Custom domains)"
