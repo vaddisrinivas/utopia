@@ -1,14 +1,19 @@
 {
  "name": "Notes",
- "description": "Notion-style pages: markdown, tags, pins, templates and dictation.",
+ "description": "Pages with markdown, checklists, tags, templates, photos, reminders, locks and an AI summary.",
  "utopia": {
   "v": 1,
   "id": "notes",
   "icon": "📝",
-  "color": "#a78bfa",
+  "color": "#8b5cf6",
+  "category": "Tools",
   "permissions": [
    "share",
-   "microphone"
+   "microphone",
+   "camera",
+   "notify",
+   "biometrics",
+   "ai"
   ],
   "computed": {
    "/view/pinned": {
@@ -165,6 +170,33 @@
        },
        "sep": " "
       }
+     }
+    }
+   },
+   "/view/checks": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/checks"
+     },
+     "where": {
+      "page": {
+       "@path": "/ui/open"
+      }
+     }
+    }
+   },
+   "/view/s/ck_done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/checks"
+     },
+     "where": {
+      "page": {
+       "@path": "/ui/open"
+      },
+      "done": true
      }
     }
    }
@@ -332,10 +364,15 @@
           "pinned": {
            "@path": "/draft/pinned"
           },
+          "photo": {
+           "@path": "/draft/photo"
+          },
           "updated": {
            "@call": "now",
            "args": {}
-          }
+          },
+          "locked": false,
+          "remind": ""
          }
         }
        ],
@@ -360,6 +397,9 @@
           },
           "pinned": {
            "@path": "/draft/pinned"
+          },
+          "photo": {
+           "@path": "/draft/photo"
           },
           "updated": {
            "@call": "now",
@@ -402,13 +442,70 @@
    ],
    "open": [
     {
-     "set": "/ui/open",
-     "to": {
-      "@path": "/$event/id"
-     }
-    },
-    {
-     "go": "page"
+     "if": {
+      "@path": "/$event/locked"
+     },
+     "then": [
+      {
+       "native": "unlock",
+       "args": {
+        "reason": "Open a locked page"
+       },
+       "into": "/ui/ok"
+      },
+      {
+       "if": {
+        "@path": "/ui/ok"
+       },
+       "then": [
+        {
+         "set": "/ui/ok",
+         "to": false
+        },
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/$event/id"
+         }
+        },
+        {
+         "set": "/ui/ai",
+         "to": ""
+        },
+        {
+         "set": "/ui/when",
+         "to": ""
+        },
+        {
+         "go": "page"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Still locked"
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/open",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/ai",
+       "to": ""
+      },
+      {
+       "set": "/ui/when",
+       "to": ""
+      },
+      {
+       "go": "page"
+      }
+     ]
     }
    ],
    "edit": [
@@ -561,6 +658,239 @@
     {
      "toast": "Page deleted"
     }
+   ],
+   "lock": [
+    {
+     "native": "unlock",
+     "args": {
+      "reason": "Lock or unlock this page"
+     },
+     "into": "/ui/ok"
+    },
+    {
+     "if": {
+      "@path": "/ui/ok"
+     },
+     "then": [
+      {
+       "patch": "/pages",
+       "id": {
+        "@path": "/ui/open"
+       },
+       "with": {
+        "locked": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/view/page/locked"
+          }
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/ok",
+       "to": false
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/page/locked"
+         },
+         "then": "🔒 Locked: Face ID or fingerprint opens it",
+         "else": "Unlocked"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "unphoto": [
+    {
+     "set": "/draft/photo",
+     "to": ""
+    }
+   ],
+   "check_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/check"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type an item first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/checks",
+       "item": {
+        "page": {
+         "@path": "/ui/open"
+        },
+        "text": {
+         "@path": "/ui/check"
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/check",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "check_toggle": [
+    {
+     "patch": "/checks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/done"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "check_del": [
+    {
+     "remove": "/checks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "remind": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/when"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a day and time first"
+      }
+     ],
+     "else": [
+      {
+       "native": "notify",
+       "args": {
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/page/icon} ${/view/page/title}"
+         }
+        },
+        "body": "A page in Notes",
+        "at": {
+         "@path": "/ui/when"
+        }
+       },
+       "into": "/ui/set"
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/set"
+         },
+         "b": "past"
+        }
+       },
+       "then": [
+        {
+         "toast": "That time has passed"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pages",
+         "id": {
+          "@path": "/ui/open"
+         },
+         "with": {
+          "remind": {
+           "@path": "/ui/when"
+          }
+         }
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "🔔 Reminder set for ${formatDate(value: ${/ui/when}, format: 'EEE, MMM d h:mm a')}"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "summarize": [
+    {
+     "set": "/ui/ai",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Summarize this page in three short bullet points, then suggest one next step. No intro.\n\n# ${/view/page/title}\n${/view/page/body}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/page/icon} ${/view/page/title}"
+       }
+      },
+      "text": {
+       "@path": "/view/page/body"
+      }
+     }
+    }
    ]
   },
   "widget": [
@@ -569,10 +899,42 @@
     "value": "/view/s/count"
    },
    {
+    "label": "Pinned",
+    "value": "/view/s/pinned"
+   },
+   {
     "label": "This week",
     "value": "/view/s/week"
    }
-  ]
+  ],
+  "shares": [
+   "pages"
+  ],
+  "lists": {
+   "pages": {
+    "icon": "text",
+    "title": "text",
+    "body": "longtext",
+    "tags": "choice",
+    "pinned": "bool",
+    "locked": "bool",
+    "photo": "image",
+    "remind": "date",
+    "updated": "date"
+   },
+   "checks": {
+    "page": "text",
+    "text": "text",
+    "done": "bool"
+   }
+  },
+  "accepts": {
+   "pages": {
+    "text": "title",
+    "url": "body",
+    "date": "updated"
+   }
+  }
  },
  "messages": [
   {
@@ -591,19 +953,25 @@
         "Work"
        ],
        "pinned": true,
-       "updated": "2026-12-05T10:00:00"
+       "updated": "2026-12-05T10:00:00",
+       "locked": false,
+       "photo": "",
+       "remind": ""
       },
       {
        "id": "p2",
        "icon": "🛒",
        "title": "Groceries",
-       "body": "- [ ] Oat milk\n- [x] Sourdough\n- [ ] Coffee beans\n- [ ] Lemons",
+       "body": "Weekly shop. Tick things off in the checklist below.",
        "tags": [
         "Personal",
         "Todo"
        ],
        "pinned": false,
-       "updated": "2026-12-06T08:30:00"
+       "updated": "2026-12-06T08:30:00",
+       "locked": false,
+       "photo": "",
+       "remind": ""
       },
       {
        "id": "p3",
@@ -614,7 +982,10 @@
         "Journal"
        ],
        "pinned": false,
-       "updated": "2026-12-04T21:00:00"
+       "updated": "2026-12-04T21:00:00",
+       "locked": false,
+       "photo": "",
+       "remind": ""
       },
       {
        "id": "p4",
@@ -625,7 +996,10 @@
         "Ideas"
        ],
        "pinned": true,
-       "updated": "2026-12-03T15:00:00"
+       "updated": "2026-12-03T15:00:00",
+       "locked": false,
+       "photo": "",
+       "remind": ""
       },
       {
        "id": "p5",
@@ -636,7 +1010,10 @@
         "Work"
        ],
        "pinned": false,
-       "updated": "2026-12-02T11:00:00"
+       "updated": "2026-12-02T11:00:00",
+       "locked": false,
+       "photo": "",
+       "remind": ""
       }
      ],
      "draft": {
@@ -644,7 +1021,10 @@
       "title": "",
       "body": "",
       "tags": [],
-      "pinned": false
+      "pinned": false,
+      "photo": "",
+      "locked": false,
+      "remind": ""
      },
      "ui": {
       "q": "",
@@ -653,9 +1033,52 @@
       ],
       "open": "",
       "editing": "",
-      "heard": ""
+      "heard": "",
+      "check": "",
+      "when": "",
+      "ok": false,
+      "set": "",
+      "ai": ""
      },
-     "view": {}
+     "view": {},
+     "checks": [
+      {
+       "id": "c1",
+       "page": "p2",
+       "text": "Oat milk",
+       "done": false
+      },
+      {
+       "id": "c2",
+       "page": "p2",
+       "text": "Sourdough",
+       "done": true
+      },
+      {
+       "id": "c3",
+       "page": "p2",
+       "text": "Coffee beans",
+       "done": false
+      },
+      {
+       "id": "c4",
+       "page": "p2",
+       "text": "Lemons",
+       "done": false
+      },
+      {
+       "id": "c5",
+       "page": "p5",
+       "text": "Share the draft spec",
+       "done": false
+      },
+      {
+       "id": "c6",
+       "page": "p5",
+       "text": "Book design review",
+       "done": true
+      }
+     ]
     },
     "components": [
      {
@@ -711,7 +1134,7 @@
      {
       "id": "sub",
       "component": "Text",
-      "text": "Pages with markdown, tags and templates. Everything stays on your device.",
+      "text": "Pages with markdown, checklists, tags and templates. Everything stays on your device.",
       "variant": "caption"
      },
      {
@@ -975,7 +1398,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "Edited ${formatDate(value: ${updated}, format: 'MMM d, h:mm a')}"
+        "value": "Edited ${formatDate(value: ${updated}, format: 'MMM d, h:mm a')}${if(condition: ${locked}, then: ' · 🔒 Locked', else: '')}${if(condition: ${not(value: ${isEmpty(value: ${remind})})}, then: ' · 🔔', else: '')}"
        }
       },
       "variant": "caption"
@@ -1003,6 +1426,9 @@
         "context": {
          "id": {
           "@path": "id"
+         },
+         "locked": {
+          "@path": "locked"
          }
         }
        }
@@ -1078,8 +1504,12 @@
       "children": [
        "p_title",
        "p_meta",
+       "p_photo",
        "p_body",
        "p_actions",
+       "p_check",
+       "p_remind",
+       "p_ai",
        "p_more",
        "p_del",
        "p_back"
@@ -1187,7 +1617,9 @@
       "id": "p_more",
       "component": "Row",
       "children": [
-       "b_speak"
+       "b_speak",
+       "b_pdf",
+       "b_lock"
       ]
      },
      {
@@ -1236,6 +1668,351 @@
       "id": "p_back_t",
       "component": "Text",
       "text": "Back"
+     },
+     {
+      "id": "p_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/view/page/photo"
+      },
+      "variant": "mediumFeature",
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo on ${/view/page/title}"
+       }
+      }
+     },
+     {
+      "id": "p_check",
+      "component": "Card",
+      "child": "ck_col"
+     },
+     {
+      "id": "ck_col",
+      "component": "Column",
+      "children": [
+       "ck_h",
+       "ck_list",
+       "ck_empty",
+       "ck_new"
+      ]
+     },
+     {
+      "id": "ck_h",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### ☑️ Checklist · ${/view/s/ck_done}/${length(value: ${/view/checks})}"
+       }
+      }
+     },
+     {
+      "id": "ck_list",
+      "component": "List",
+      "children": {
+       "componentId": "ck_row",
+       "path": "/view/checks"
+      }
+     },
+     {
+      "id": "ck_row",
+      "component": "Row",
+      "children": [
+       "ck_tog",
+       "ck_text",
+       "ck_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ck_tog",
+      "component": "Button",
+      "child": "ck_tog_t",
+      "action": {
+       "event": {
+        "name": "check_toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Tick or untick this item"
+      }
+     },
+     {
+      "id": "ck_tog_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "ck_text",
+      "component": "Text",
+      "text": {
+       "@path": "text"
+      },
+      "weight": 1
+     },
+     {
+      "id": "ck_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "ck_del_i",
+      "action": {
+       "event": {
+        "name": "check_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove this item"
+      }
+     },
+     {
+      "id": "ck_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "ck_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/checks"
+          }
+         }
+        },
+        "then": "No items yet. Add the first one below.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ck_new",
+      "component": "Row",
+      "children": [
+       "ck_field",
+       "ck_add"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "ck_field",
+      "component": "TextField",
+      "label": "New item",
+      "value": {
+       "@path": "/ui/check"
+      },
+      "placeholder": "e.g. Call the plumber",
+      "weight": 1
+     },
+     {
+      "id": "ck_add",
+      "component": "Button",
+      "child": "ck_add_t",
+      "action": {
+       "event": {
+        "name": "check_add"
+       }
+      }
+     },
+     {
+      "id": "ck_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "p_remind",
+      "component": "Card",
+      "child": "rm_col"
+     },
+     {
+      "id": "rm_col",
+      "component": "Column",
+      "children": [
+       "rm_h",
+       "rm_when",
+       "rm_btn",
+       "rm_set"
+      ]
+     },
+     {
+      "id": "rm_h",
+      "component": "Text",
+      "text": "### 🔔 Reminder"
+     },
+     {
+      "id": "rm_when",
+      "component": "DateTimeInput",
+      "label": "When",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/ui/when"
+      }
+     },
+     {
+      "id": "rm_btn",
+      "component": "Button",
+      "child": "rm_btn_t",
+      "action": {
+       "event": {
+        "name": "remind"
+       }
+      }
+     },
+     {
+      "id": "rm_btn_t",
+      "component": "Text",
+      "text": "Remind me"
+     },
+     {
+      "id": "rm_set",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/page/remind"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Last set for ${formatDate(value: ${/view/page/remind}, format: 'EEE, MMM d h:mm a')}"
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "p_ai",
+      "component": "Card",
+      "child": "ai_col"
+     },
+     {
+      "id": "ai_col",
+      "component": "Column",
+      "children": [
+       "ai_h",
+       "ai_text",
+       "ai_btn"
+      ]
+     },
+     {
+      "id": "ai_h",
+      "component": "Text",
+      "text": "### ✨ Summary"
+     },
+     {
+      "id": "ai_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ai"
+          }
+         }
+        },
+        "then": "Ask the AI for a three-line summary and a next step.",
+        "else": {
+         "@path": "/ui/ai"
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_btn",
+      "component": "Button",
+      "child": "ai_btn_t",
+      "action": {
+       "event": {
+        "name": "summarize"
+       }
+      }
+     },
+     {
+      "id": "ai_btn_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "b_pdf",
+      "component": "Button",
+      "child": "b_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_pdf_t",
+      "component": "Text",
+      "text": "📄 PDF"
+     },
+     {
+      "id": "b_lock",
+      "component": "Button",
+      "child": "b_lock_t",
+      "action": {
+       "event": {
+        "name": "lock"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_lock_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/page/locked"
+        },
+        "then": "🔓 Unlock",
+        "else": "🔒 Lock"
+       }
+      }
      }
     ]
    }
@@ -1255,6 +2032,8 @@
        "head",
        "f_body",
        "b_dictate",
+       "f_photo",
+       "photo_row",
        "f_tags",
        "f_pin",
        "preview",
@@ -1446,6 +2225,54 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "variant": "mediumFeature",
+      "description": "The page's photo"
+     },
+     {
+      "id": "photo_row",
+      "component": "Row",
+      "children": [
+       "b_photo",
+       "b_unphoto"
+      ]
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "b_unphoto",
+      "component": "Button",
+      "child": "b_unphoto_t",
+      "action": {
+       "event": {
+        "name": "unphoto"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_unphoto_t",
+      "component": "Text",
+      "text": "Remove photo"
      }
     ]
    }

@@ -6,6 +6,7 @@
   "id": "quiz-streak",
   "icon": "🧠",
   "color": "#7c3aed",
+  "category": "Fun",
   "permissions": [
    "share",
    "web"
@@ -314,6 +315,12 @@
      }
     }
    ]
+  },
+  "lists": {
+   "rounds": {
+    "score": "number",
+    "date": "date"
+   }
   }
  },
  "messages": [

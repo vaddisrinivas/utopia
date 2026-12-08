@@ -1,0 +1,8 @@
+{
+  "id": "webhook", "name": "Webhook (n8n, Zapier, Make, Pipedream)", "icon": "🪝",
+  "base": "ask",
+  "auth": { "type": "none" },
+  "ops": {
+    "send": { "name": "Send", "method": "POST", "path": "/{hook}", "body": "{data}" }
+  }
+}

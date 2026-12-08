@@ -1,4 +1,4 @@
-import { toBoolean, type A2uiFunction } from "../a2ui";
+import { basicFunctions, toBoolean, type A2uiFunction } from "../a2ui";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
@@ -15,6 +15,53 @@ const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above
 const day = (v: unknown) => new Date(typeof v === "string" || typeof v === "number" ? v : Date.now());
 
 const localDay = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+// Dates in local time. A bare "YYYY-MM-DD" is local midnight and gives a bare date back; anything else keeps its clock time.
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // same words as a reminder's repeat (package.ts; not imported: it imports this file)
+const pad = (n: number) => String(n).padStart(2, "0");
+const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const bare = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const when = (v: unknown): Date | null => {
+  const d = v == null || v === "" ? new Date() : typeof v === "number" ? new Date(v) : bare(v) ? new Date(`${v}T00:00`) : typeof v === "string" ? new Date(v) : new Date(NaN);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+const out = (d: Date, asDate: boolean) => (asDate ? ymd(d) : d.toISOString());
+const addDaysLocal = (d: Date, k: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()); // calendar days: a daylight-saving day isn't 24h
+/** Anchor + k months, the day clamped to the month's end (31 Jan + 1 month = 28 or 29 Feb), clock time kept. */
+const addMonths = (d: Date, k: number) => {
+  const r = new Date(d.getFullYear(), d.getMonth() + k, 1, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds());
+  r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+  return r;
+};
+// [longest unit in ms, k units after the anchor]
+const STEP: Record<string, [number, (d: Date, k: number) => Date]> = {
+  day: [864e5, addDaysLocal],
+  week: [6048e5, (d, k) => addDaysLocal(d, 7 * k)],
+  month: [31 * 864e5, addMonths],
+  year: [366 * 864e5, (d, k) => addMonths(d, 12 * k)],
+};
+/** First date in the series date, date+every, ... that is after `from` (default: `date`, so one step). */
+function nextDate(date: unknown, every: unknown, from: unknown): string | null {
+  const a = when(date), b = from == null || from === "" ? a : when(from);
+  if (!a || !b) return null;
+  const asDate = bare(date), t = b.getTime();
+  if (Array.isArray(every)) { // weekdays: the first listed one after `from`
+    const want = every.map((w) => DAYS.indexOf(String(w).slice(0, 3).toLowerCase()));
+    if (!want.length || want.includes(-1)) return null;
+    for (let i = 0; i <= 7; i++) {
+      const c = new Date(b.getFullYear(), b.getMonth(), b.getDate() + i, a.getHours(), a.getMinutes(), a.getSeconds(), a.getMilliseconds());
+      if (want.includes(c.getDay()) && c.getTime() > t) return out(c, asDate);
+    }
+    return null;
+  }
+  const m = /^(?:(\d+)\s*)?(day|week|month|year)s?$/.exec(String(every ?? "").trim().toLowerCase());
+  const n = m ? Number(m[1] ?? 1) : 0;
+  if (!m || n < 1) return null;
+  const [ms, step] = STEP[m[2]];
+  let k = Math.max(0, Math.floor((t - a.getTime()) / (ms * n)) - 1); // a safe underestimate, then walk; 0 so a later anchor is itself the next date
+  while (step(a, k * n).getTime() <= t) k++;
+  return out(step(a, k * n), asDate);
+}
 
 const f = (returnType: A2uiFunction["returnType"], run: (a: Row) => unknown): A2uiFunction => ({ returnType, run: (a) => run(a) });
 
@@ -48,7 +95,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   daily: f("any", ({ list: l, date: k, field: v, days: n }) => {
     const N = Math.min(60, num(n) || 14);
     return Array.from({ length: N }, (_, i) => {
-      const d = localDay(Date.now() - (N - 1 - i) * 864e5);
+      const t = new Date(); t.setDate(t.getDate() - (N - 1 - i)); // calendar days: a daylight-saving day isn't 24h
+      const d = localDay(t.getTime());
       const hits = list(l).filter((r) => String(field(r, k) ?? "").slice(0, 10) === d);
       return { label: `${+d.slice(5, 7)}/${+d.slice(8)}`, value: v ? hits.reduce((s, r) => s + num(field(r, v)), 0) : hits.length };
     });
@@ -71,6 +119,21 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   now: f("string", () => new Date().toISOString()),
   today: f("string", () => localDay(Date.now())),
   addDays: f("string", ({ date, days }) => new Date(day(date).getTime() + num(days) * 864e5).toISOString().slice(0, 10)),
+  nextDate: f("string", ({ date, every, from }) => nextDate(date, every, from) ?? ""),
+  /** Monday-first week; always a bare date. */
+  startOf: f("string", ({ date, unit }) => {
+    const d = when(date), u = String(unit ?? "").toLowerCase();
+    if (!d || !["week", "month", "year"].includes(u)) return "";
+    return ymd(u === "week" ? addDaysLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7)) : new Date(d.getFullYear(), u === "year" ? 0 : d.getMonth(), 1));
+  }),
+  weekday: f("string", ({ date }) => { const d = when(date); return d ? DAYS[d.getDay()] : ""; }),
+  /** short / long / time in the device's language; any other format is the A2UI pattern ("MMM d"). */
+  formatDate: f("string", (a) => {
+    const o = ({ short: { weekday: "short", month: "short", day: "numeric" }, long: { weekday: "long", year: "numeric", month: "long", day: "numeric" }, time: { hour: "numeric", minute: "2-digit" } } as Record<string, Intl.DateTimeFormatOptions>)[String(a.format)];
+    if (!o) return String(basicFunctions.formatDate.run(a, undefined as never));
+    const d = a.value == null || a.value === "" ? null : when(a.value);
+    return d ? d.toLocaleString(undefined, o) : "";
+  }),
   daysBetween: f("number", ({ from, to }) => Math.round((day(to).getTime() - day(from).getTime()) / 864e5)),
   /** Time from now as ISO, for timers: Countdown(to: addSeconds(seconds: 300)); Countdown(to: now) counts up like a stopwatch. */
   addSeconds: f("string", ({ date, seconds }) => new Date((date ? day(date).getTime() : Date.now()) + num(seconds) * 1000).toISOString()),

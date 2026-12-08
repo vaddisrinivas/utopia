@@ -1,0 +1,10 @@
+{
+  "name": "Money",
+  "icon": "💰",
+  "description": "Your budget counts what you owe and are owed from split costs, and invoices pull in your unbilled hours.",
+  "apps": ["money", "split-bills", "group-expenses", "billable-hours", "invoice-simple-bills"],
+  "folder": "Money",
+  "rules": [
+    { "id": "new-debt", "name": "Tell me about each new debt", "on": "split-bills/debts", "then": "notify", "text": "{debtor} owes {creditor} {amount} for {what}" }
+  ]
+}

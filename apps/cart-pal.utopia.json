@@ -1,1 +1,6039 @@
-{"name":"Cart Pal","description":"Shopping list with quantities and aisles.","utopia":{"v":1,"id":"cart-pal","icon":"🛒","color":"#e07b39","permissions":["share","camera"],"computed":{"/view/list":{"@call":"sort","args":{"by":"name","desc":false,"list":{"@call":"filter","args":{"list":{"@path":"/items"},"search":{"@path":"/ui/q"},"where":{"aisle":{"@path":"/ui/f/0"}}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/items"}}},"/view/s/total":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/items"},"field":"qty"}},"digits":2}},"/view/s/avg":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/items"},"field":"qty"}},"digits":1}},"/view/s/done":{"@call":"count","args":{"list":{"@path":"/items"},"where":{"got":true}}},"/view/chart":{"@call":"groupSum","args":{"list":{"@path":"/items"},"by":"aisle","field":"qty"}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}},"then":[{"toast":"Item is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/items","top":true,"item":{"name":{"@path":"/draft/name"},"aisle":{"@call":"first","args":{"value":{"@path":"/draft/aisle"}}},"qty":{"@path":"/draft/qty"},"got":{"@path":"/draft/got"},"photo":{"@path":"/draft/photo"}}}],"else":[{"patch":"/items","id":{"@path":"/ui/editing"},"with":{"name":{"@path":"/draft/name"},"aisle":{"@call":"first","args":{"value":{"@path":"/draft/aisle"}}},"qty":{"@path":"/draft/qty"},"got":{"@path":"/draft/got"},"photo":{"@path":"/draft/photo"}}}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Item saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/items"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/items","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Item deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["🛒 Cart Pal\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"name"}},"sep":"\n• "}}]}}}],"photo":[{"native":"pickImage","args":{"camera":true},"into":"/draft/photo"}],"new":[{"go":"add"}],"toggle":[{"patch":"/items","id":{"@path":"/$event/id"},"with":{"got":{"@call":"not","args":{"value":{"@path":"/$event/v"}}}}},{"native":"haptic"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"items":[{"id":"s1","name":"Spinach","aisle":"Produce","qty":2,"got":false},{"id":"s2","name":"Milk","aisle":"Dairy","qty":1,"got":true},{"id":"s3","name":"Sourdough","aisle":"Bakery","qty":1,"got":false},{"id":"s4","name":"Rice","aisle":"Pantry","qty":1,"got":false}],"draft":{"name":"","aisle":["Produce"],"qty":0,"got":false,"photo":""},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{},"day":""},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","progress","filters","search","list","empty","chart","yay"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share items"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# 🛒 Cart Pal","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Item"},{"id":"tip","component":"Text","text":"Group by aisle to save time.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_done","st_avg"]},{"id":"st_count","component":"Stat","label":"Items","value":{"@path":"/view/s/count"}},{"id":"st_done","component":"Stat","label":"In cart","value":{"@call":"formatString","args":{"value":"${/view/s/done}/${/view/s/count}"}}},{"id":"st_avg","component":"Stat","label":"Avg Qty","value":{"@path":"/view/s/avg"}},{"id":"progress","component":"Ring","value":{"@path":"/view/s/done"},"max":{"@call":"if","args":{"condition":{"@path":"/view/s/count"},"then":{"@path":"/view/s/count"},"else":1}},"size":92,"label":{"@call":"formatString","args":{"value":"${/view/s/done} of ${/view/s/count} in cart"}}},{"id":"yay","component":"Confetti","when":{"@call":"and","args":{"values":[{"@path":"/view/s/count"},{"@call":"eq","args":{"a":{"@path":"/view/s/done"},"b":{"@path":"/view/s/count"}}}]}}},{"id":"filters","component":"ChoicePicker","displayStyle":"chips","value":{"@path":"/ui/f"},"options":[{"label":"All","value":""},{"label":"Produce","value":"Produce"},{"label":"Dairy","value":"Dairy"},{"label":"Bakery","value":"Bakery"},{"label":"Pantry","value":"Pantry"},{"label":"Frozen","value":"Frozen"}]},{"id":"search","component":"TextField","label":"Search","placeholder":"Find items…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_check","r_photo","r_info","r_tag","r_edit"]},{"id":"r_check","component":"Button","child":"r_check_t","action":{"event":{"name":"toggle","context":{"id":{"@path":"id"},"v":{"@path":"got"}}}}},{"id":"r_check_t","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"got"},"then":"✓","else":"  "}}},{"id":"r_photo","component":"Image","variant":"avatar","url":{"@path":"photo"},"description":{"@call":"formatString","args":{"value":"${name}"}}},{"id":"r_av","component":"Avatar","name":{"@path":"name"},"size":36},{"id":"r_tag","component":"Badge","text":{"@path":"aisle"},"tone":"accent"},{"id":"r_info","component":"Column","weight":1,"children":["r_title","r_meta"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${name}**"}}},{"id":"r_meta","component":"Text","text":{"@call":"formatString","args":{"value":"${aisle} · ${qty}"}},"variant":"caption"},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit item"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"chart","component":"Plot","variant":"donut","title":"Qty by Aisle","data":{"@path":"/view/chart"}},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/items"}}},"then":"Nothing here yet — tap “+ Item” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","f_photo","f_shot","in_name","in_aisle","in_qty","in_got","save","cancel"]},{"id":"f_photo","component":"Image","variant":"mediumFeature","url":{"@path":"/draft/photo"},"description":"Photo"},{"id":"f_shot","component":"Button","child":"f_shot_t","action":{"event":{"name":"photo"}}},{"id":"f_shot_t","component":"Text","text":"📷 Photo"},{"id":"title","component":"Text","text":"## New item"},{"id":"in_name","component":"TextField","label":"Item","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Spinach","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Item is required"}]},{"id":"in_aisle","component":"ChoicePicker","label":"Aisle","displayStyle":"chips","value":{"@path":"/draft/aisle"},"options":[{"label":"Produce","value":"Produce"},{"label":"Dairy","value":"Dairy"},{"label":"Bakery","value":"Bakery"},{"label":"Pantry","value":"Pantry"},{"label":"Frozen","value":"Frozen"}]},{"id":"in_qty","component":"Slider","label":"Qty","min":0,"max":50,"steps":50,"value":{"@path":"/draft/qty"}},{"id":"in_got","component":"CheckBox","label":"In cart","value":{"@path":"/draft/got"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","f_photo","f_shot","in_name","in_aisle","in_qty","in_got","save","del","cancel"]},{"id":"f_photo","component":"Image","variant":"mediumFeature","url":{"@path":"/draft/photo"},"description":"Photo"},{"id":"f_shot","component":"Button","child":"f_shot_t","action":{"event":{"name":"photo"}}},{"id":"f_shot_t","component":"Text","text":"📷 Photo"},{"id":"title","component":"Text","text":"## Edit item"},{"id":"in_name","component":"TextField","label":"Item","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Spinach","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Item is required"}]},{"id":"in_aisle","component":"ChoicePicker","label":"Aisle","displayStyle":"chips","value":{"@path":"/draft/aisle"},"options":[{"label":"Produce","value":"Produce"},{"label":"Dairy","value":"Dairy"},{"label":"Bakery","value":"Bakery"},{"label":"Pantry","value":"Pantry"},{"label":"Frozen","value":"Frozen"}]},{"id":"in_qty","component":"Slider","label":"Qty","min":0,"max":50,"steps":50,"value":{"@path":"/draft/qty"}},{"id":"in_got","component":"CheckBox","label":"In cart","value":{"@path":"/draft/got"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete item"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Cart Pal",
+ "description": "Store-first shopping list: pick where you're shopping, tick items into the cart, one-tap usuals, and meal ingredients straight onto the list.",
+ "utopia": {
+  "v": 1,
+  "id": "cart-pal",
+  "icon": "🛒",
+  "color": "#c2410c",
+  "category": "Food",
+  "permissions": [
+   "share",
+   "camera",
+   "microphone",
+   "web"
+  ],
+  "hosts": [
+   "openfoodfacts.org"
+  ],
+  "shares": [
+   "items"
+  ],
+  "widget": [
+   {
+    "label": "Left to get",
+    "value": "/view/s/left"
+   },
+   {
+    "label": "In the cart",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "Meals this week",
+    "value": "/view/s/week"
+   }
+  ],
+  "lists": {
+   "items": {
+    "name": "text",
+    "qty": "number",
+    "aisle": "text",
+    "store": "text",
+    "note": "text",
+    "got": "bool",
+    "photo": "image",
+    "code": "text"
+   },
+   "history": {
+    "name": "text",
+    "aisle": "text",
+    "store": "text",
+    "n": "number"
+   },
+   "staples": {
+    "name": "text",
+    "aisle": "text"
+   },
+   "meals": {
+    "name": "text",
+    "date": "date",
+    "ings": "choice"
+   }
+  },
+  "computed": {
+   "/view/here": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "where": {
+      "store": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/st"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/guess": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": "",
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/history"
+                 },
+                 "where": {
+                  "name": {
+                   "@path": "/draft/name"
+                  }
+                 }
+                }
+               },
+               "field": "aisle"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/history"
+             },
+             "where": {
+              "name": {
+               "@path": "/draft/name"
+              }
+             }
+            }
+           },
+           "field": "aisle"
+          }
+         }
+        }
+       },
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@call": "pluck",
+                "args": {
+                 "list": {
+                  "@call": "filter",
+                  "args": {
+                   "list": {
+                    "@path": "/staples"
+                   },
+                   "where": {
+                    "name": {
+                     "@path": "/draft/name"
+                    }
+                   }
+                  }
+                 },
+                 "field": "aisle"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/staples"
+               },
+               "where": {
+                "name": {
+                 "@path": "/draft/name"
+                }
+               }
+              }
+             },
+             "field": "aisle"
+            }
+           }
+          }
+         },
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@call": "pluck",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/staples"
+                     },
+                     "search": {
+                      "@path": "/draft/name"
+                     }
+                    }
+                   },
+                   "field": "aisle"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/staples"
+                 },
+                 "search": {
+                  "@path": "/draft/name"
+                 }
+                }
+               },
+               "field": "aisle"
+              }
+             }
+            }
+           },
+           "else": "Other"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/sugg_u": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": {
+      "@call": "take",
+      "args": {
+       "list": {
+        "@path": "/history"
+       },
+       "n": 0
+      }
+     },
+     "else": {
+      "@call": "take",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/history"
+         },
+         "search": {
+          "@path": "/draft/name"
+         }
+        }
+       },
+       "n": 4
+      }
+     }
+    }
+   },
+   "/view/sugg_s": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": {
+      "@call": "take",
+      "args": {
+       "list": {
+        "@path": "/staples"
+       },
+       "n": 0
+      }
+     },
+     "else": {
+      "@call": "take",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/staples"
+         },
+         "search": {
+          "@path": "/draft/name"
+         }
+        }
+       },
+       "n": 5
+      }
+     }
+    }
+   },
+   "/view/todo": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/view/here"
+           },
+           "where": {
+            "got": false,
+            "aisle": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/f"
+              }
+             }
+            }
+           }
+          }
+         },
+         "by": "name",
+         "desc": false
+        }
+       },
+       "by": "aisle",
+       "desc": false
+      }
+     },
+     "by": "store",
+     "desc": false
+    }
+   },
+   "/view/got": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/here"
+       },
+       "where": {
+        "got": true
+       }
+      }
+     },
+     "by": "store",
+     "desc": false
+    }
+   },
+   "/view/aisles": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/here"
+       },
+       "where": {
+        "got": false
+       }
+      }
+     },
+     "field": "aisle"
+    }
+   },
+   "/view/usuals": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/history"
+     },
+     "by": "n",
+     "desc": true
+    }
+   },
+   "/view/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/history"
+       },
+       "by": "n",
+       "desc": true
+      }
+     },
+     "n": 6
+    }
+   },
+   "/view/week": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/meals"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 7
+         }
+        }
+       }
+      }
+     },
+     "by": "date",
+     "desc": false
+    }
+   },
+   "/view/later": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/meals"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 6
+         }
+        }
+       }
+      }
+     },
+     "by": "date",
+     "desc": false
+    }
+   },
+   "/view/h/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/here"
+     }
+    }
+   },
+   "/view/h/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/view/here"
+     },
+     "where": {
+      "got": true
+     }
+    }
+   },
+   "/view/h/left": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/view/here"
+       }
+      }
+     },
+     "b": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/view/here"
+       },
+       "where": {
+        "got": true
+       }
+      }
+     }
+    }
+   },
+   "/view/h/all": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/view/here"
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/view/here"
+          },
+          "where": {
+           "got": true
+          }
+         }
+        },
+        "b": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/view/here"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/items"
+     }
+    }
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "where": {
+      "got": true
+     }
+    }
+   },
+   "/view/s/left": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/items"
+       }
+      }
+     },
+     "b": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "where": {
+        "got": true
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/meals"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 7
+           }
+          }
+         }
+        }
+       },
+       "by": "date",
+       "desc": false
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "pick": [
+    {
+     "set": "/draft/name",
+     "to": {
+      "@path": "/$event/name"
+     }
+    },
+    {
+     "set": "/draft/aisle",
+     "to": [
+      {
+       "@path": "/$event/aisle"
+      }
+     ]
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/draft/name"
+    },
+    {
+     "set": "/draft/aisle",
+     "to": []
+    }
+   ],
+   "scan": [
+    {
+     "set": "/draft/code",
+     "to": ""
+    },
+    {
+     "set": "/ui/found",
+     "to": {}
+    },
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No code scanned"
+      }
+     ],
+     "else": [
+      {
+       "native": "haptic"
+      },
+      {
+       "native": "fetch",
+       "args": {
+        "url": {
+         "@call": "formatString",
+         "args": {
+          "value": "https://world.openfoodfacts.org/api/v2/product/${/draft/code}.json?fields=product_name"
+         }
+        }
+       },
+       "into": "/ui/found"
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/found/product/product_name"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Code saved — no product name found, type it in"
+        }
+       ],
+       "else": [
+        {
+         "set": "/draft/name",
+         "to": {
+          "@path": "/ui/found/product/product_name"
+         }
+        },
+        {
+         "set": "/draft/aisle",
+         "to": []
+        },
+        {
+         "toast": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "Found ",
+            {
+             "@path": "/ui/found/product/product_name"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/draft/aisle",
+     "to": [
+      {
+       "@path": "/$event/aisle"
+      }
+     ]
+    },
+    {
+     "set": "/draft/store",
+     "to": [
+      {
+       "@path": "/$event/store"
+      }
+     ]
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Item is required"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/a",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/draft/aisle"
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@path": "/view/guess"
+         },
+         "else": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/aisle"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/s",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/draft/store"
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/st"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/st"
+             }
+            }
+           },
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@call": "pluck",
+                    "args": {
+                     "list": {
+                      "@call": "filter",
+                      "args": {
+                       "list": {
+                        "@path": "/history"
+                       },
+                       "where": {
+                        "name": {
+                         "@path": "/draft/name"
+                        }
+                       }
+                      }
+                     },
+                     "field": "store"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@call": "pluck",
+                "args": {
+                 "list": {
+                  "@call": "filter",
+                  "args": {
+                   "list": {
+                    "@path": "/history"
+                   },
+                   "where": {
+                    "name": {
+                     "@path": "/draft/name"
+                    }
+                   }
+                  }
+                 },
+                 "field": "store"
+                }
+               }
+              }
+             },
+             "else": "Market"
+            }
+           }
+          }
+         },
+         "else": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/store"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/items",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "qty": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/draft/qty"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/draft/qty"
+              },
+              "b": 0
+             }
+            },
+            "else": 1
+           }
+          },
+          "aisle": {
+           "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "got": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/got"
+            },
+            "b": true
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/history"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/name"
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "patch": "/history",
+           "id": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/history"
+                 },
+                 "where": {
+                  "name": {
+                   "@path": "/draft/name"
+                  }
+                 }
+                }
+               },
+               "field": "id"
+              }
+             }
+            }
+           },
+           "with": {
+            "aisle": {
+             "@path": "/ui/a"
+            },
+            "store": {
+             "@path": "/ui/s"
+            },
+            "n": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/history"
+                    },
+                    "where": {
+                     "name": {
+                      "@path": "/draft/name"
+                     }
+                    }
+                   }
+                  },
+                  "field": "n"
+                 }
+                }
+               }
+              },
+              "b": 1
+             }
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "add": "/history",
+           "item": {
+            "name": {
+             "@path": "/draft/name"
+            },
+            "aisle": {
+             "@path": "/ui/a"
+            },
+            "store": {
+             "@path": "/ui/s"
+            },
+            "n": 1
+           }
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "patch": "/items",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "qty": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/draft/qty"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/draft/qty"
+              },
+              "b": 0
+             }
+            },
+            "else": 1
+           }
+          },
+          "aisle": {
+           "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "got": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/got"
+            },
+            "b": true
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/history"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/name"
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "patch": "/history",
+           "id": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/history"
+                 },
+                 "where": {
+                  "name": {
+                   "@path": "/draft/name"
+                  }
+                 }
+                }
+               },
+               "field": "id"
+              }
+             }
+            }
+           },
+           "with": {
+            "aisle": {
+             "@path": "/ui/a"
+            },
+            "store": {
+             "@path": "/ui/s"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Saved ",
+          {
+           "@path": "/draft/name"
+          },
+          " · ",
+          {
+           "@path": "/ui/a"
+          },
+          " · ",
+          {
+           "@path": "/ui/s"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/editing"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing to delete yet"
+      }
+     ],
+     "else": [
+      {
+       "remove": "/items",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Item deleted"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/items",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "got": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/$event/v"
+          }
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/view/here"
+            }
+           }
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "count",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/items"
+              },
+              "where": {
+               "store": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/st"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "where": {
+             "got": false
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "All done",
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/st"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "then": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               " at ",
+               {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/st"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "else": ""
+           }
+          },
+          " — nice run! 🎉"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "clear": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/got"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing in the cart yet"
+      }
+     ],
+     "else": [
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Cleared ",
+          {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/view/got"
+            }
+           }
+          },
+          " from the cart"
+         ]
+        }
+       }
+      },
+      {
+       "each": {
+        "@path": "/view/got"
+       },
+       "do": [
+        {
+         "remove": "/items",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "aisle": [
+    {
+     "set": "/ui/f",
+     "to": [
+      {
+       "@path": "/$event/a"
+      }
+     ]
+    }
+   ],
+   "all_aisles": [
+    {
+     "set": "/ui/f",
+     "to": [
+      ""
+     ]
+    }
+   ],
+   "share": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/todo"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing left to get here"
+      }
+     ],
+     "else": [
+      {
+       "native": "share",
+       "args": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "🛒 Cart Pal",
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/st"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "then": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               " at ",
+               {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/st"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "else": ""
+           }
+          },
+          " — ",
+          {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/view/todo"
+            }
+           }
+          },
+          " to get\n• ",
+          {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@path": "/view/todo"
+              },
+              "field": "name"
+             }
+            },
+            "sep": "\n• "
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "usual": [
+    {
+     "set": "/ui/n",
+     "to": 0
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/items"
+               },
+               "where": {
+                "name": {
+                 "@path": "/$event/name"
+                },
+                "got": false
+               }
+              }
+             },
+             "field": "id"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "patch": "/items",
+       "id": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/items"
+             },
+             "where": {
+              "name": {
+               "@path": "/$event/name"
+              },
+              "got": false
+             }
+            }
+           },
+           "field": "id"
+          }
+         }
+        }
+       },
+       "with": {
+        "qty": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/items"
+                },
+                "where": {
+                 "name": {
+                  "@path": "/$event/name"
+                 },
+                 "got": false
+                }
+               }
+              },
+              "field": "qty"
+             }
+            }
+           }
+          },
+          "b": 1
+         }
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/items",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/name"
+        },
+        "qty": 1,
+        "aisle": {
+         "@path": "/$event/aisle"
+        },
+        "store": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/st"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "then": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/st"
+            }
+           }
+          },
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/$event/store"
+                }
+               }
+              }
+             }
+            },
+            "then": {
+             "@path": "/$event/store"
+            },
+            "else": "Market"
+           }
+          }
+         }
+        },
+        "note": "",
+        "got": false,
+        "photo": "",
+        "code": ""
+       }
+      },
+      {
+       "inc": "/ui/n"
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/history"
+       },
+       "where": {
+        "name": {
+         "@path": "/$event/name"
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "patch": "/history",
+       "id": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/history"
+             },
+             "where": {
+              "name": {
+               "@path": "/$event/name"
+              }
+             }
+            }
+           },
+           "field": "id"
+          }
+         }
+        }
+       },
+       "with": {
+        "aisle": {
+         "@path": "/$event/aisle"
+        },
+        "store": {
+         "@path": "/$event/store"
+        },
+        "n": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/history"
+                },
+                "where": {
+                 "name": {
+                  "@path": "/$event/name"
+                 }
+                }
+               }
+              },
+              "field": "n"
+             }
+            }
+           }
+          },
+          "b": 1
+         }
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/history",
+       "item": {
+        "name": {
+         "@path": "/$event/name"
+        },
+        "aisle": {
+         "@path": "/$event/aisle"
+        },
+        "store": {
+         "@path": "/$event/store"
+        },
+        "n": 1
+       }
+      }
+     ]
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/ui/n"
+       },
+       "then": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Added ",
+          {
+           "@path": "/$event/name"
+          }
+         ]
+        }
+       },
+       "else": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "One more ",
+          {
+           "@path": "/$event/name"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   ],
+   "usual_del": [
+    {
+     "remove": "/history",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/name"
+        },
+        " is no longer a usual"
+       ]
+      }
+     }
+    }
+   ],
+   "restock": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/history"
+         },
+         "above": {
+          "n": 2
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No regulars yet — usuals bought 3+ times show up here"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/n",
+       "to": 0
+      },
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/history"
+         },
+         "above": {
+          "n": 2
+         }
+        }
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/items"
+             },
+             "where": {
+              "name": {
+               "@path": "/$event/item/name"
+              },
+              "got": false
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": [
+          {
+           "add": "/items",
+           "item": {
+            "name": {
+             "@path": "/$event/item/name"
+            },
+            "qty": 1,
+            "aisle": {
+             "@path": "/$event/item/aisle"
+            },
+            "store": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/st"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "then": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/st"
+                }
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/$event/item/store"
+                    }
+                   }
+                  }
+                 }
+                },
+                "then": {
+                 "@path": "/$event/item/store"
+                },
+                "else": "Market"
+               }
+              }
+             }
+            },
+            "note": "",
+            "got": false,
+            "photo": "",
+            "code": ""
+           }
+          },
+          {
+           "inc": "/ui/n"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/ui/n"
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Restocked ${/ui/n} regulars"
+          }
+         },
+         "else": "Your regulars are all on the list"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "meal_new": [
+    {
+     "reset": "/mdraft"
+    },
+    {
+     "set": "/ui/medit",
+     "to": ""
+    },
+    {
+     "set": "/mdraft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "meal"
+    }
+   ],
+   "meal_edit": [
+    {
+     "set": "/ui/medit",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/mdraft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/meals"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/mdraft/ing",
+     "to": ""
+    },
+    {
+     "set": "/mdraft/opts",
+     "to": []
+    },
+    {
+     "each": {
+      "@path": "/mdraft/ings"
+     },
+     "do": [
+      {
+       "add": "/mdraft/opts",
+       "item": {
+        "label": {
+         "@path": "/$event/item"
+        },
+        "value": {
+         "@path": "/$event/item"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "go": "meal"
+    }
+   ],
+   "ing_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/mdraft/ing"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type an ingredient first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/mdraft/opts"
+         },
+         "where": {
+          "value": {
+           "@path": "/mdraft/ing"
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Already in this meal"
+        }
+       ],
+       "else": [
+        {
+         "add": "/mdraft/ings",
+         "item": {
+          "@path": "/mdraft/ing"
+         }
+        },
+        {
+         "add": "/mdraft/opts",
+         "item": {
+          "label": {
+           "@path": "/mdraft/ing"
+          },
+          "value": {
+           "@path": "/mdraft/ing"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/mdraft/ing",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "meal_save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/mdraft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the meal first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/medit"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/meals",
+         "item": {
+          "name": {
+           "@path": "/mdraft/name"
+          },
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/mdraft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/mdraft/date"
+            }
+           }
+          },
+          "ings": {
+           "@path": "/mdraft/ings"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/meals",
+         "id": {
+          "@path": "/ui/medit"
+         },
+         "with": {
+          "name": {
+           "@path": "/mdraft/name"
+          },
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/mdraft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/mdraft/date"
+            }
+           }
+          },
+          "ings": {
+           "@path": "/mdraft/ings"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Planned ",
+          {
+           "@path": "/mdraft/name"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "reset": "/mdraft"
+      },
+      {
+       "set": "/ui/medit",
+       "to": ""
+      },
+      {
+       "back": true
+      }
+     ]
+    }
+   ],
+   "meal_del": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/medit"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing to delete yet"
+      }
+     ],
+     "else": [
+      {
+       "remove": "/meals",
+       "id": {
+        "@path": "/ui/medit"
+       }
+      },
+      {
+       "reset": "/mdraft"
+      },
+      {
+       "set": "/ui/medit",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Meal deleted"
+      }
+     ]
+    }
+   ],
+   "meal_cancel": [
+    {
+     "reset": "/mdraft"
+    },
+    {
+     "set": "/ui/medit",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "cook": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/ings"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No ingredients on this meal yet"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/n",
+       "to": 0
+      },
+      {
+       "set": "/ui/meal",
+       "to": {
+        "@path": "/$event/name"
+       }
+      },
+      {
+       "each": {
+        "@path": "/$event/ings"
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/items"
+             },
+             "where": {
+              "name": {
+               "@path": "/$event/item"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": [
+          {
+           "add": "/items",
+           "item": {
+            "name": {
+             "@path": "/$event/item"
+            },
+            "qty": 1,
+            "aisle": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@call": "pluck",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/history"
+                        },
+                        "where": {
+                         "name": {
+                          "@path": "/$event/item"
+                         }
+                        }
+                       }
+                      },
+                      "field": "aisle"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "then": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/history"
+                    },
+                    "where": {
+                     "name": {
+                      "@path": "/$event/item"
+                     }
+                    }
+                   }
+                  },
+                  "field": "aisle"
+                 }
+                }
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/staples"
+                          },
+                          "where": {
+                           "name": {
+                            "@path": "/$event/item"
+                           }
+                          }
+                         }
+                        },
+                        "field": "aisle"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/staples"
+                      },
+                      "where": {
+                       "name": {
+                        "@path": "/$event/item"
+                       }
+                      }
+                     }
+                    },
+                    "field": "aisle"
+                   }
+                  }
+                 }
+                },
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@call": "pluck",
+                         "args": {
+                          "list": {
+                           "@call": "filter",
+                           "args": {
+                            "list": {
+                             "@path": "/staples"
+                            },
+                            "search": {
+                             "@path": "/$event/item"
+                            }
+                           }
+                          },
+                          "field": "aisle"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@call": "pluck",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/staples"
+                        },
+                        "search": {
+                         "@path": "/$event/item"
+                        }
+                       }
+                      },
+                      "field": "aisle"
+                     }
+                    }
+                   }
+                  },
+                  "else": "Other"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "store": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/st"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "then": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/st"
+                }
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/history"
+                          },
+                          "where": {
+                           "name": {
+                            "@path": "/$event/item"
+                           }
+                          }
+                         }
+                        },
+                        "field": "store"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/history"
+                      },
+                      "where": {
+                       "name": {
+                        "@path": "/$event/item"
+                       }
+                      }
+                     }
+                    },
+                    "field": "store"
+                   }
+                  }
+                 }
+                },
+                "else": "Market"
+               }
+              }
+             }
+            },
+            "note": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "For ",
+               {
+                "@path": "/ui/meal"
+               }
+              ]
+             }
+            },
+            "got": false,
+            "photo": "",
+            "code": ""
+           }
+          },
+          {
+           "inc": "/ui/n"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/ui/n"
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Added ${/ui/n} ingredients for ${/ui/meal}"
+          }
+         },
+         "else": "Everything's already on the list"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cook_week": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/week"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No meals planned this week"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/n",
+       "to": 0
+      },
+      {
+       "each": {
+        "@path": "/view/week"
+       },
+       "do": [
+        {
+         "set": "/ui/meal",
+         "to": {
+          "@path": "/$event/item/name"
+         }
+        },
+        {
+         "each": {
+          "@path": "/$event/item/ings"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "count",
+              "args": {
+               "list": {
+                "@path": "/items"
+               },
+               "where": {
+                "name": {
+                 "@path": "/$event/item"
+                }
+               }
+              }
+             },
+             "b": 0
+            }
+           },
+           "then": [
+            {
+             "add": "/items",
+             "item": {
+              "name": {
+               "@path": "/$event/item"
+              },
+              "qty": 1,
+              "aisle": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/history"
+                          },
+                          "where": {
+                           "name": {
+                            "@path": "/$event/item"
+                           }
+                          }
+                         }
+                        },
+                        "field": "aisle"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/history"
+                      },
+                      "where": {
+                       "name": {
+                        "@path": "/$event/item"
+                       }
+                      }
+                     }
+                    },
+                    "field": "aisle"
+                   }
+                  }
+                 }
+                },
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@call": "pluck",
+                         "args": {
+                          "list": {
+                           "@call": "filter",
+                           "args": {
+                            "list": {
+                             "@path": "/staples"
+                            },
+                            "where": {
+                             "name": {
+                              "@path": "/$event/item"
+                             }
+                            }
+                           }
+                          },
+                          "field": "aisle"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@call": "pluck",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/staples"
+                        },
+                        "where": {
+                         "name": {
+                          "@path": "/$event/item"
+                         }
+                        }
+                       }
+                      },
+                      "field": "aisle"
+                     }
+                    }
+                   }
+                  },
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@call": "isEmpty",
+                       "args": {
+                        "value": {
+                         "@call": "first",
+                         "args": {
+                          "value": {
+                           "@call": "pluck",
+                           "args": {
+                            "list": {
+                             "@call": "filter",
+                             "args": {
+                              "list": {
+                               "@path": "/staples"
+                              },
+                              "search": {
+                               "@path": "/$event/item"
+                              }
+                             }
+                            },
+                            "field": "aisle"
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    },
+                    "then": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/staples"
+                          },
+                          "search": {
+                           "@path": "/$event/item"
+                          }
+                         }
+                        },
+                        "field": "aisle"
+                       }
+                      }
+                     }
+                    },
+                    "else": "Other"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "store": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@path": "/ui/st"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/st"
+                  }
+                 }
+                },
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@call": "pluck",
+                         "args": {
+                          "list": {
+                           "@call": "filter",
+                           "args": {
+                            "list": {
+                             "@path": "/history"
+                            },
+                            "where": {
+                             "name": {
+                              "@path": "/$event/item"
+                             }
+                            }
+                           }
+                          },
+                          "field": "store"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@call": "pluck",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/history"
+                        },
+                        "where": {
+                         "name": {
+                          "@path": "/$event/item"
+                         }
+                        }
+                       }
+                      },
+                      "field": "store"
+                     }
+                    }
+                   }
+                  },
+                  "else": "Market"
+                 }
+                }
+               }
+              },
+              "note": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 "For ",
+                 {
+                  "@path": "/ui/meal"
+                 }
+                ]
+               }
+              },
+              "got": false,
+              "photo": "",
+              "code": ""
+             }
+            },
+            {
+             "inc": "/ui/n"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/ui/n"
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Added ${/ui/n} ingredients for the week"
+          }
+         },
+         "else": "Everything's already on the list"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "accepts": {
+   "items": {
+    "text": "name",
+    "file": "photo"
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "items": [
+      {
+       "id": "c1",
+       "name": "Spinach",
+       "qty": 2,
+       "aisle": "Produce",
+       "store": "Market",
+       "note": "Baby leaf",
+       "got": false,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c2",
+       "name": "Apples",
+       "qty": 6,
+       "aisle": "Produce",
+       "store": "Market",
+       "note": "",
+       "got": false,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c3",
+       "name": "Sourdough",
+       "qty": 1,
+       "aisle": "Bakery",
+       "store": "Market",
+       "note": "",
+       "got": false,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c4",
+       "name": "Milk",
+       "qty": 1,
+       "aisle": "Dairy",
+       "store": "Market",
+       "note": "",
+       "got": true,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c5",
+       "name": "Greek yogurt",
+       "qty": 2,
+       "aisle": "Dairy",
+       "store": "Market",
+       "note": "",
+       "got": true,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c6",
+       "name": "Rice",
+       "qty": 1,
+       "aisle": "Pantry",
+       "store": "Market",
+       "note": "Basmati, 1 kg",
+       "got": false,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c7",
+       "name": "Oat milk",
+       "qty": 2,
+       "aisle": "Dairy",
+       "store": "Corner shop",
+       "note": "Barista",
+       "got": false,
+       "photo": "",
+       "code": ""
+      },
+      {
+       "id": "c8",
+       "name": "Coffee",
+       "qty": 1,
+       "aisle": "Pantry",
+       "store": "Corner shop",
+       "note": "Decaf beans",
+       "got": false,
+       "photo": "",
+       "code": "3017620422003"
+      },
+      {
+       "id": "c9",
+       "name": "Toilet roll",
+       "qty": 1,
+       "aisle": "Household",
+       "store": "Corner shop",
+       "note": "",
+       "got": true,
+       "photo": "",
+       "code": ""
+      }
+     ],
+     "history": [
+      {
+       "id": "u1",
+       "name": "Milk",
+       "aisle": "Dairy",
+       "store": "Market",
+       "n": 9
+      },
+      {
+       "id": "u2",
+       "name": "Bananas",
+       "aisle": "Produce",
+       "store": "Market",
+       "n": 7
+      },
+      {
+       "id": "u3",
+       "name": "Eggs",
+       "aisle": "Dairy",
+       "store": "Market",
+       "n": 6
+      },
+      {
+       "id": "u4",
+       "name": "Sourdough",
+       "aisle": "Bakery",
+       "store": "Market",
+       "n": 5
+      },
+      {
+       "id": "u5",
+       "name": "Coffee",
+       "aisle": "Pantry",
+       "store": "Corner shop",
+       "n": 4
+      },
+      {
+       "id": "u6",
+       "name": "Oat milk",
+       "aisle": "Dairy",
+       "store": "Corner shop",
+       "n": 3
+      },
+      {
+       "id": "u7",
+       "name": "Spinach",
+       "aisle": "Produce",
+       "store": "Market",
+       "n": 3
+      },
+      {
+       "id": "u8",
+       "name": "Bin bags",
+       "aisle": "Household",
+       "store": "Corner shop",
+       "n": 2
+      },
+      {
+       "id": "u9",
+       "name": "Rice",
+       "aisle": "Pantry",
+       "store": "Market",
+       "n": 2
+      },
+      {
+       "id": "u10",
+       "name": "Ice cream",
+       "aisle": "Frozen",
+       "store": "Corner shop",
+       "n": 1
+      }
+     ],
+     "staples": [
+      {
+       "id": "k01",
+       "name": "Bananas",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k02",
+       "name": "Apples",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k03",
+       "name": "Lemons",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k04",
+       "name": "Onions",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k05",
+       "name": "Garlic",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k06",
+       "name": "Potatoes",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k07",
+       "name": "Tomatoes",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k08",
+       "name": "Carrots",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k09",
+       "name": "Spinach",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k10",
+       "name": "Avocados",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k11",
+       "name": "Peppers",
+       "aisle": "Produce"
+      },
+      {
+       "id": "k12",
+       "name": "Bread",
+       "aisle": "Bakery"
+      },
+      {
+       "id": "k13",
+       "name": "Sourdough",
+       "aisle": "Bakery"
+      },
+      {
+       "id": "k14",
+       "name": "Bagels",
+       "aisle": "Bakery"
+      },
+      {
+       "id": "k15",
+       "name": "Tortillas",
+       "aisle": "Bakery"
+      },
+      {
+       "id": "k16",
+       "name": "Milk",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k17",
+       "name": "Butter",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k18",
+       "name": "Eggs",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k19",
+       "name": "Cheddar",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k20",
+       "name": "Yogurt",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k21",
+       "name": "Cream",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k22",
+       "name": "Oat milk",
+       "aisle": "Dairy"
+      },
+      {
+       "id": "k23",
+       "name": "Chicken thighs",
+       "aisle": "Meat"
+      },
+      {
+       "id": "k24",
+       "name": "Mince",
+       "aisle": "Meat"
+      },
+      {
+       "id": "k25",
+       "name": "Salmon",
+       "aisle": "Meat"
+      },
+      {
+       "id": "k26",
+       "name": "Bacon",
+       "aisle": "Meat"
+      },
+      {
+       "id": "k27",
+       "name": "Pasta",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k28",
+       "name": "Rice",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k29",
+       "name": "Olive oil",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k30",
+       "name": "Tinned tomatoes",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k31",
+       "name": "Black beans",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k32",
+       "name": "Flour",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k33",
+       "name": "Sugar",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k34",
+       "name": "Coffee",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k35",
+       "name": "Tea",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k36",
+       "name": "Cereal",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k37",
+       "name": "Peanut butter",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k38",
+       "name": "Stock cubes",
+       "aisle": "Pantry"
+      },
+      {
+       "id": "k39",
+       "name": "Peas",
+       "aisle": "Frozen"
+      },
+      {
+       "id": "k40",
+       "name": "Ice cream",
+       "aisle": "Frozen"
+      },
+      {
+       "id": "k41",
+       "name": "Frozen berries",
+       "aisle": "Frozen"
+      },
+      {
+       "id": "k42",
+       "name": "Sparkling water",
+       "aisle": "Drinks"
+      },
+      {
+       "id": "k43",
+       "name": "Orange juice",
+       "aisle": "Drinks"
+      },
+      {
+       "id": "k44",
+       "name": "Bin bags",
+       "aisle": "Household"
+      },
+      {
+       "id": "k45",
+       "name": "Washing-up liquid",
+       "aisle": "Household"
+      },
+      {
+       "id": "k46",
+       "name": "Toilet roll",
+       "aisle": "Household"
+      },
+      {
+       "id": "k47",
+       "name": "Dish tablets",
+       "aisle": "Household"
+      }
+     ],
+     "meals": [
+      {
+       "id": "m0",
+       "name": "Chili",
+       "date": "2026-11-30",
+       "ings": [
+        "Mince",
+        "Tinned tomatoes",
+        "Peppers",
+        "Black beans",
+        "Rice"
+       ]
+      },
+      {
+       "id": "m1",
+       "name": "Spaghetti bolognese",
+       "date": "2026-12-07",
+       "ings": [
+        "Pasta",
+        "Mince",
+        "Tinned tomatoes",
+        "Onions",
+        "Garlic"
+       ]
+      },
+      {
+       "id": "m2",
+       "name": "Salmon rice bowls",
+       "date": "2026-12-08",
+       "ings": [
+        "Salmon",
+        "Rice",
+        "Avocados",
+        "Spinach"
+       ]
+      },
+      {
+       "id": "m3",
+       "name": "Veggie tacos",
+       "date": "2026-12-10",
+       "ings": [
+        "Tortillas",
+        "Black beans",
+        "Peppers",
+        "Avocados",
+        "Cheddar"
+       ]
+      },
+      {
+       "id": "m4",
+       "name": "Pancakes",
+       "date": "2026-12-12",
+       "ings": [
+        "Flour",
+        "Eggs",
+        "Milk",
+        "Butter",
+        "Frozen berries"
+       ]
+      },
+      {
+       "id": "m5",
+       "name": "Roast chicken",
+       "date": "2026-12-13",
+       "ings": [
+        "Chicken thighs",
+        "Potatoes",
+        "Carrots",
+        "Onions"
+       ]
+      },
+      {
+       "id": "m6",
+       "name": "Chicken curry",
+       "date": "2026-12-17",
+       "ings": [
+        "Chicken thighs",
+        "Rice",
+        "Onions",
+        "Garlic",
+        "Cream"
+       ]
+      }
+     ],
+     "draft": {
+      "name": "",
+      "qty": 1,
+      "aisle": [],
+      "store": [],
+      "note": "",
+      "got": false,
+      "photo": "",
+      "code": ""
+     },
+     "mdraft": {
+      "name": "",
+      "date": "",
+      "ing": "",
+      "ings": [],
+      "opts": []
+     },
+     "ui": {
+      "st": [
+       ""
+      ],
+      "f": [
+       ""
+      ],
+      "a": "",
+      "s": "",
+      "editing": "",
+      "medit": "",
+      "n": 0,
+      "meal": "",
+      "found": {}
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tabs"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "b_share",
+       "b_new"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🛒 Cart Pal",
+      "weight": 1
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share what's left to get"
+      }
+     },
+     {
+      "id": "b_share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Item"
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "List",
+        "child": "list_tab"
+       },
+       {
+        "title": "Usuals",
+        "child": "usuals_tab"
+       },
+       {
+        "title": "Meals",
+        "child": "meals_tab"
+       }
+      ]
+     },
+     {
+      "id": "list_tab",
+      "component": "Column",
+      "children": [
+       "at_t",
+       "f_store",
+       "hero",
+       "yay",
+       "top_t",
+       "top",
+       "aisle_row",
+       "todo",
+       "empty",
+       "got_h",
+       "got"
+      ]
+     },
+     {
+      "id": "at_t",
+      "component": "Text",
+      "text": "Where are you shopping?",
+      "variant": "caption"
+     },
+     {
+      "id": "f_store",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/st"
+      },
+      "options": [
+       {
+        "label": "🛒 Anywhere",
+        "value": ""
+       },
+       {
+        "label": "🏪 Market",
+        "value": "Market"
+       },
+       {
+        "label": "🏬 Corner shop",
+        "value": "Corner shop"
+       }
+      ]
+     },
+     {
+      "id": "hero",
+      "component": "Card",
+      "child": "hero_row"
+     },
+     {
+      "id": "hero_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "ring",
+       "hero_col"
+      ]
+     },
+     {
+      "id": "ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/h/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/h/count"
+        },
+        "then": {
+         "@path": "/view/h/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 96,
+      "label": "in the cart",
+      "color": "#c2410c"
+     },
+     {
+      "id": "hero_col",
+      "component": "Column",
+      "children": [
+       "hero_t",
+       "hero_s",
+       "hero_b"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "hero_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/h/all"
+        },
+        "then": "### All done! 🎉",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "### ${/view/h/left} to get"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "hero_s",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/h/done"
+         },
+         " of ",
+         {
+          "@path": "/view/h/count"
+         },
+         " in the cart",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/st"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " at ",
+              {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/st"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         },
+         " · ",
+         {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/view/aisles"
+           }
+          }
+         },
+         " aisles to visit"
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "hero_b",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/st"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/st"
+          }
+         }
+        },
+        "else": "Every store"
+       }
+      },
+      "tone": "accent",
+      "icon": "mdi:store"
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@path": "/view/h/all"
+      }
+     },
+     {
+      "id": "top_t",
+      "component": "Text",
+      "text": "**Usuals** — tap to add"
+     },
+     {
+      "id": "top",
+      "component": "List",
+      "direction": "horizontal",
+      "children": {
+       "componentId": "tp",
+       "path": "/view/top"
+      }
+     },
+     {
+      "id": "tp",
+      "component": "Button",
+      "child": "tp_t",
+      "action": {
+       "event": {
+        "name": "usual",
+        "context": {
+         "name": {
+          "@path": "name"
+         },
+         "aisle": {
+          "@path": "aisle"
+         },
+         "store": {
+          "@path": "store"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Add ${name}"
+        }
+       }
+      }
+     },
+     {
+      "id": "tp_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "+ ${name}"
+       }
+      }
+     },
+     {
+      "id": "aisle_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "b_all",
+       "aisles"
+      ]
+     },
+     {
+      "id": "b_all",
+      "component": "Button",
+      "child": "b_all_t",
+      "action": {
+       "event": {
+        "name": "all_aisles"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_all_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/f"
+            }
+           }
+          }
+         }
+        },
+        "then": "● All aisles",
+        "else": "All aisles"
+       }
+      }
+     },
+     {
+      "id": "aisles",
+      "component": "List",
+      "direction": "horizontal",
+      "children": {
+       "componentId": "ac",
+       "path": "/view/aisles"
+      },
+      "weight": 1
+     },
+     {
+      "id": "ac",
+      "component": "Button",
+      "child": "ac_t",
+      "action": {
+       "event": {
+        "name": "aisle",
+        "context": {
+         "a": {
+          "@path": "label"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Show ${label} aisle"
+        }
+       }
+      }
+     },
+     {
+      "id": "ac_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "label"
+          },
+          "b": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/f"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "● ${label} ${value}"
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${label} ${value}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "todo",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/todo"
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/items"
+          }
+         }
+        },
+        "then": "Your list is empty — tap “+ Item”, a usual, or a meal's ingredients.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/todo"
+            }
+           }
+          },
+          "then": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/view/h/all"
+            },
+            "then": "Everything here is in the cart 🎉",
+            "else": "Nothing to get here — try another store or aisle."
+           }
+          },
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "got_h",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "got_t",
+       "b_clear"
+      ]
+     },
+     {
+      "id": "got_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### In the cart · ${/view/h/done}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "b_clear",
+      "component": "Button",
+      "child": "b_clear_t",
+      "action": {
+       "event": {
+        "name": "clear"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_clear_t",
+      "component": "Text",
+      "text": "Clear cart"
+     },
+     {
+      "id": "got",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/got"
+      }
+     },
+     {
+      "id": "usuals_tab",
+      "component": "Column",
+      "children": [
+       "u_tip",
+       "b_restock",
+       "usuals",
+       "u_empty"
+      ]
+     },
+     {
+      "id": "u_tip",
+      "component": "Text",
+      "text": "What you buy again and again, learned as you add. Tap + to put one on the list.",
+      "variant": "caption"
+     },
+     {
+      "id": "b_restock",
+      "component": "Button",
+      "child": "b_restock_t",
+      "action": {
+       "event": {
+        "name": "restock"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_restock_t",
+      "component": "Text",
+      "text": "🔁 Restock my regulars (3+ times)"
+     },
+     {
+      "id": "usuals",
+      "component": "List",
+      "children": {
+       "componentId": "ur",
+       "path": "/view/usuals"
+      }
+     },
+     {
+      "id": "u_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/history"
+          }
+         }
+        },
+        "then": "No usuals yet — everything you add is counted here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ur",
+      "component": "Card",
+      "child": "ur_body"
+     },
+     {
+      "id": "ur_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "ur_info",
+       "ur_add",
+       "ur_del"
+      ]
+     },
+     {
+      "id": "ur_info",
+      "component": "Column",
+      "children": [
+       "ur_name",
+       "ur_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "ur_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "ur_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${aisle} · ${store} · added ${n}×"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ur_add",
+      "component": "Button",
+      "child": "ur_add_t",
+      "action": {
+       "event": {
+        "name": "usual",
+        "context": {
+         "name": {
+          "@path": "name"
+         },
+         "aisle": {
+          "@path": "aisle"
+         },
+         "store": {
+          "@path": "store"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Add ${name} to the list"
+        }
+       }
+      }
+     },
+     {
+      "id": "ur_add_t",
+      "component": "Text",
+      "text": "+ List"
+     },
+     {
+      "id": "ur_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "ur_del_i",
+      "action": {
+       "event": {
+        "name": "usual_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Forget this usual"
+      }
+     },
+     {
+      "id": "ur_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "meals_tab",
+      "component": "Column",
+      "children": [
+       "m_head",
+       "b_cookweek",
+       "week",
+       "m_empty",
+       "later_t",
+       "later"
+      ]
+     },
+     {
+      "id": "m_head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "m_title",
+       "b_meal"
+      ]
+     },
+     {
+      "id": "m_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### This week · ${/view/s/week}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "b_meal",
+      "component": "Button",
+      "child": "b_meal_t",
+      "action": {
+       "event": {
+        "name": "meal_new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_meal_t",
+      "component": "Text",
+      "text": "+ Meal"
+     },
+     {
+      "id": "b_cookweek",
+      "component": "Button",
+      "child": "b_cookweek_t",
+      "action": {
+       "event": {
+        "name": "cook_week"
+       }
+      }
+     },
+     {
+      "id": "b_cookweek_t",
+      "component": "Text",
+      "text": "🛒 Add the whole week's ingredients"
+     },
+     {
+      "id": "week",
+      "component": "List",
+      "children": {
+       "componentId": "mw",
+       "path": "/view/week"
+      }
+     },
+     {
+      "id": "m_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/meals"
+          }
+         }
+        },
+        "then": "No meals planned — tap “+ Meal” to plan one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/week"
+            }
+           }
+          },
+          "then": "Nothing planned for the next 7 days.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "later_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/later"
+          }
+         }
+        },
+        "then": "",
+        "else": "### Coming up"
+       }
+      }
+     },
+     {
+      "id": "later",
+      "component": "List",
+      "children": {
+       "componentId": "ml",
+       "path": "/view/later"
+      }
+     },
+     {
+      "id": "mw",
+      "component": "Card",
+      "child": "mw_col"
+     },
+     {
+      "id": "mw_col",
+      "component": "Column",
+      "children": [
+       "mw_top",
+       "mw_ings",
+       "mw_cook"
+      ]
+     },
+     {
+      "id": "mw_top",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "mw_day",
+       "mw_name",
+       "mw_edit"
+      ]
+     },
+     {
+      "id": "mw_day",
+      "component": "Badge",
+      "text": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "date"
+        },
+        "format": "EEE d"
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "mw_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "mw_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "mw_edit_i",
+      "action": {
+       "event": {
+        "name": "meal_edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit meal"
+      }
+     },
+     {
+      "id": "mw_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "mw_ings",
+      "component": "Text",
+      "text": {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@path": "ings"
+        },
+        "sep": " · "
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "mw_cook",
+      "component": "Button",
+      "child": "mw_cook_t",
+      "action": {
+       "event": {
+        "name": "cook",
+        "context": {
+         "ings": {
+          "@path": "ings"
+         },
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "mw_cook_t",
+      "component": "Text",
+      "text": "🛒 Add ingredients"
+     },
+     {
+      "id": "ml",
+      "component": "Card",
+      "child": "ml_col"
+     },
+     {
+      "id": "ml_col",
+      "component": "Column",
+      "children": [
+       "ml_top",
+       "ml_ings",
+       "ml_cook"
+      ]
+     },
+     {
+      "id": "ml_top",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "ml_day",
+       "ml_name",
+       "ml_edit"
+      ]
+     },
+     {
+      "id": "ml_day",
+      "component": "Badge",
+      "text": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "date"
+        },
+        "format": "EEE d"
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "ml_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "ml_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "ml_edit_i",
+      "action": {
+       "event": {
+        "name": "meal_edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit meal"
+      }
+     },
+     {
+      "id": "ml_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "ml_ings",
+      "component": "Text",
+      "text": {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@path": "ings"
+        },
+        "sep": " · "
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ml_cook",
+      "component": "Button",
+      "child": "ml_cook_t",
+      "action": {
+       "event": {
+        "name": "cook",
+        "context": {
+         "ings": {
+          "@path": "ings"
+         },
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "ml_cook_t",
+      "component": "Text",
+      "text": "🛒 Add ingredients"
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_check",
+       "r_photo",
+       "r_info",
+       "r_store",
+       "r_edit"
+      ]
+     },
+     {
+      "id": "r_check",
+      "component": "Button",
+      "child": "r_check_t",
+      "action": {
+       "event": {
+        "name": "toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "got"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Put ${name} in the cart"
+        }
+       }
+      }
+     },
+     {
+      "id": "r_check_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "got"
+        },
+        "then": "✔️",
+        "else": "◯"
+       }
+      }
+     },
+     {
+      "id": "r_photo",
+      "component": "Image",
+      "variant": "avatar",
+      "url": {
+       "@path": "photo"
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo of ${name}"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_name",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "qty"
+          },
+          "b": 1
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "**${name}** ×${qty}"
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "**${name}**"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "aisle"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "note"
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "note"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "code"
+               }
+              }
+             }
+            }
+           },
+           "then": " · 🔳",
+           "else": ""
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_store",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "store"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@path": "store"
+        },
+        "else": "Any store"
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "aisle": {
+          "@path": "aisle"
+         },
+         "store": {
+          "@path": "store"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit item"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "name_row",
+       "guess",
+       "sug_cap",
+       "sugg_u",
+       "sugg_s",
+       "f_photo",
+       "media",
+       "f_code",
+       "in_store",
+       "in_aisle",
+       "in_qty",
+       "in_note",
+       "in_got",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New item",
+        "else": "## Edit item"
+       }
+      }
+     },
+     {
+      "id": "name_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "in_name",
+       "b_mic",
+       "b_scan"
+      ]
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Item",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Spinach",
+      "weight": 1,
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Item is required"
+       }
+      ]
+     },
+     {
+      "id": "b_mic",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_mic_i",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      },
+      "@accessibility": {
+       "label": "Say an item"
+      }
+     },
+     {
+      "id": "b_mic_i",
+      "component": "Icon",
+      "name": "mic"
+     },
+     {
+      "id": "b_scan",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_scan_i",
+      "action": {
+       "event": {
+        "name": "scan"
+       }
+      },
+      "@accessibility": {
+       "label": "Scan a barcode"
+      }
+     },
+     {
+      "id": "b_scan_i",
+      "component": "Icon",
+      "name": "qr-code-scanner"
+     },
+     {
+      "id": "guess",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "then": "Type, say or scan — the aisle and store fill in for you.",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "🧭 ",
+           {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/draft/aisle"
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "/view/guess"
+                },
+                " (auto)"
+               ]
+              }
+             },
+             "else": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/draft/aisle"
+               }
+              }
+             }
+            }
+           },
+           " · 🏪 ",
+           {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/draft/store"
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/ui/st"
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/st"
+                    }
+                   }
+                  },
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@call": "isEmpty",
+                       "args": {
+                        "value": {
+                         "@call": "first",
+                         "args": {
+                          "value": {
+                           "@call": "pluck",
+                           "args": {
+                            "list": {
+                             "@call": "filter",
+                             "args": {
+                              "list": {
+                               "@path": "/history"
+                              },
+                              "where": {
+                               "name": {
+                                "@path": "/draft/name"
+                               }
+                              }
+                             }
+                            },
+                            "field": "store"
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    },
+                    "then": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/history"
+                          },
+                          "where": {
+                           "name": {
+                            "@path": "/draft/name"
+                           }
+                          }
+                         }
+                        },
+                        "field": "store"
+                       }
+                      }
+                     }
+                    },
+                    "else": "Market"
+                   }
+                  }
+                 }
+                },
+                " (auto)"
+               ]
+              }
+             },
+             "else": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/draft/store"
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "sug_cap",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/sugg_u"
+             }
+            }
+           },
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/sugg_s"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": "",
+        "else": "Suggestions"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "sugg_u",
+      "component": "List",
+      "direction": "horizontal",
+      "children": {
+       "componentId": "su",
+       "path": "/view/sugg_u"
+      }
+     },
+     {
+      "id": "su",
+      "component": "Button",
+      "child": "su_t",
+      "action": {
+       "event": {
+        "name": "pick",
+        "context": {
+         "name": {
+          "@path": "name"
+         },
+         "aisle": {
+          "@path": "aisle"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Use your usual ${name}"
+        }
+       }
+      }
+     },
+     {
+      "id": "su_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "⭐ ${name}"
+       }
+      }
+     },
+     {
+      "id": "sugg_s",
+      "component": "List",
+      "direction": "horizontal",
+      "children": {
+       "componentId": "ss",
+       "path": "/view/sugg_s"
+      }
+     },
+     {
+      "id": "ss",
+      "component": "Button",
+      "child": "ss_t",
+      "action": {
+       "event": {
+        "name": "pick",
+        "context": {
+         "name": {
+          "@path": "name"
+         },
+         "aisle": {
+          "@path": "aisle"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "Use ${name}"
+        }
+       }
+      }
+     },
+     {
+      "id": "ss_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${name}"
+       }
+      }
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo of ${/draft/name}"
+       }
+      }
+     },
+     {
+      "id": "media",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "b_photo"
+      ]
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/photo"
+          }
+         }
+        },
+        "then": "📷 Add a photo",
+        "else": "📷 Retake photo"
+       }
+      }
+     },
+     {
+      "id": "f_code",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/code"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "🔳 Barcode ",
+           {
+            "@path": "/draft/code"
+           }
+          ]
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "in_store",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/store"
+      },
+      "options": [
+       {
+        "label": "Market",
+        "value": "Market"
+       },
+       {
+        "label": "Corner shop",
+        "value": "Corner shop"
+       }
+      ],
+      "label": "Store"
+     },
+     {
+      "id": "in_aisle",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/aisle"
+      },
+      "options": [
+       {
+        "label": "🥬 Produce",
+        "value": "Produce"
+       },
+       {
+        "label": "🍞 Bakery",
+        "value": "Bakery"
+       },
+       {
+        "label": "🥛 Dairy",
+        "value": "Dairy"
+       },
+       {
+        "label": "🥩 Meat",
+        "value": "Meat"
+       },
+       {
+        "label": "🥫 Pantry",
+        "value": "Pantry"
+       },
+       {
+        "label": "🧊 Frozen",
+        "value": "Frozen"
+       },
+       {
+        "label": "🧃 Drinks",
+        "value": "Drinks"
+       },
+       {
+        "label": "🧻 Household",
+        "value": "Household"
+       },
+       {
+        "label": "🛍️ Other",
+        "value": "Other"
+       }
+      ],
+      "label": "Aisle"
+     },
+     {
+      "id": "in_qty",
+      "component": "TextField",
+      "label": "Quantity",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/qty"
+      }
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/note"
+      },
+      "placeholder": "Brand, size, ripeness…"
+     },
+     {
+      "id": "in_got",
+      "component": "CheckBox",
+      "label": "Already in the cart",
+      "value": {
+       "@path": "/draft/got"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete item"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "meal",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_mname",
+       "in_mdate",
+       "ing_row",
+       "in_ings",
+       "ing_tip",
+       "m_save",
+       "m_cook",
+       "m_del",
+       "m_cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/medit"
+          }
+         }
+        },
+        "then": "## Plan a meal",
+        "else": "## Edit meal"
+       }
+      }
+     },
+     {
+      "id": "in_mname",
+      "component": "TextField",
+      "label": "Meal",
+      "variant": "shortText",
+      "value": {
+       "@path": "/mdraft/name"
+      },
+      "placeholder": "e.g. Veggie tacos"
+     },
+     {
+      "id": "in_mdate",
+      "component": "DateTimeInput",
+      "label": "Day",
+      "enableDate": true,
+      "value": {
+       "@path": "/mdraft/date"
+      }
+     },
+     {
+      "id": "ing_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "in_ing",
+       "b_ing"
+      ]
+     },
+     {
+      "id": "in_ing",
+      "component": "TextField",
+      "label": "Ingredient",
+      "variant": "shortText",
+      "value": {
+       "@path": "/mdraft/ing"
+      },
+      "placeholder": "e.g. Garlic",
+      "weight": 1
+     },
+     {
+      "id": "b_ing",
+      "component": "Button",
+      "child": "b_ing_t",
+      "action": {
+       "event": {
+        "name": "ing_add"
+       }
+      }
+     },
+     {
+      "id": "b_ing_t",
+      "component": "Text",
+      "text": "+ Add"
+     },
+     {
+      "id": "in_ings",
+      "component": "ChoicePicker",
+      "label": "Ingredients",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/mdraft/ings"
+      },
+      "options": {
+       "@path": "/mdraft/opts"
+      }
+     },
+     {
+      "id": "ing_tip",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/mdraft/opts"
+          }
+         }
+        },
+        "then": "No ingredients yet — add them one at a time.",
+        "else": "Tap an ingredient to leave it out."
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "m_save",
+      "component": "Button",
+      "child": "m_save_t",
+      "action": {
+       "event": {
+        "name": "meal_save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "m_save_t",
+      "component": "Text",
+      "text": "Save meal"
+     },
+     {
+      "id": "m_cook",
+      "component": "Button",
+      "child": "m_cook_t",
+      "action": {
+       "event": {
+        "name": "cook",
+        "context": {
+         "ings": {
+          "@path": "/mdraft/ings"
+         },
+         "name": {
+          "@path": "/mdraft/name"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "m_cook_t",
+      "component": "Text",
+      "text": "🛒 Add ingredients to list"
+     },
+     {
+      "id": "m_del",
+      "component": "Button",
+      "child": "m_del_t",
+      "action": {
+       "event": {
+        "name": "meal_del"
+       }
+      }
+     },
+     {
+      "id": "m_del_t",
+      "component": "Text",
+      "text": "Delete meal"
+     },
+     {
+      "id": "m_cancel",
+      "component": "Button",
+      "child": "m_cancel_t",
+      "action": {
+       "event": {
+        "name": "meal_cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "m_cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,15 +1,20 @@
 {
  "name": "Family Board",
- "description": "The family's week on one calendar: pickups, lessons and parties, who it's for, who's driving, 30-minute reminders, directions in one tap.",
+ "description": "The family's week on one calendar: pickups, lessons and parties, who it's for, who's driving, the day's homework, 30-minute reminders, directions in one tap.",
  "utopia": {
   "v": 1,
   "id": "family-board",
   "icon": "📅",
   "color": "#0ea5e9",
+  "category": "Family",
   "permissions": [
    "share",
    "notify",
    "calendar"
+  ],
+  "uses": [
+   "homestretch-tasks/assignments",
+   "family-chores/chores"
   ],
   "computed": {
    "/view/day": {
@@ -138,8 +143,55 @@
      },
      "sep": " · "
     }
+   },
+   "/view/hw": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/$apps/homestretch-tasks/assignments"
+     },
+     "where": {
+      "due": {
+       "@path": "/view/day"
+      },
+      "done": false
+     }
+    }
+   },
+   "/view/s/hw": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/hw"
+     }
+    }
+   },
+   "/view/s/chores": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/$apps/family-chores/chores"
+     },
+     "where": {
+      "done": false
+     }
+    }
    }
   },
+  "widget": [
+   {
+    "label": "Need a driver",
+    "value": "/view/open"
+   },
+   {
+    "label": "Homework due",
+    "value": "/view/s/hw"
+   },
+   {
+    "label": "Chores left",
+    "value": "/view/s/chores"
+   }
+  ],
   "actions": {
    "pickWho": [
     {
@@ -525,6 +577,27 @@
      }
     }
    ]
+  },
+  "lists": {
+   "members": {
+    "name": "text"
+   },
+   "events": {
+    "title": "text",
+    "who": "text",
+    "date": "date",
+    "time": "text",
+    "kind": "text",
+    "place": "text",
+    "driver": "text",
+    "when": "date"
+   }
+  },
+  "accepts": {
+   "events": {
+    "text": "title",
+    "date": "date"
+   }
   }
  },
  "messages": [
@@ -647,6 +720,9 @@
        "cal",
        "day_h",
        "day",
+       "hw_h",
+       "hw",
+       "hw_e",
        "b_today",
        "up_h",
        "up",
@@ -671,7 +747,8 @@
        "h1",
        "h2",
        "cd",
-       "h3"
+       "h3",
+       "h4"
       ]
      },
      {
@@ -749,6 +826,30 @@
        }
       },
       "icon": "mdi:car-clock"
+     },
+     {
+      "id": "h4",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/family-chores/chores"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "🧹 ${/view/s/chores} chores left in Chore Quest"
+         }
+        }
+       }
+      }
      },
      {
       "id": "me",
@@ -842,6 +943,63 @@
        "componentId": "dr",
        "path": "/view/dayList"
       }
+     },
+     {
+      "id": "hw_h",
+      "component": "Text",
+      "text": "### 📚 Homework due"
+     },
+     {
+      "id": "hw",
+      "component": "List",
+      "children": {
+       "componentId": "hw_r",
+       "path": "/view/hw"
+      }
+     },
+     {
+      "id": "hw_r",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "📚 ${task} · ${subject}"
+       }
+      }
+     },
+     {
+      "id": "hw_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/homestretch-tasks/assignments"
+          }
+         }
+        },
+        "then": "Homework Hub's homework shows here once it's installed and you allow it.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/hw"
+            }
+           }
+          },
+          "then": "No homework due this day.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
      },
      {
       "id": "dr",

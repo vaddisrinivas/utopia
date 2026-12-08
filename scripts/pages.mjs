@@ -1,0 +1,68 @@
+// After pwa.mjs: writes dist/app/<id>.html for every catalog app and one page per shell route, so GitHub Pages
+// answers those URLs with 200 (a file, not a folder: /app/x/ would redirect and change the route) and links unfurl with the app's name. Each page is dist/index.html (same CSP meta and
+// utopia-build meta, same scripts) with only the title and share tags changed. They stay out of sw.js's file list.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const dist = process.argv[2] ?? "dist";
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const shell = readFileSync(join(dist, "index.html"), "utf8");
+if (!shell.includes("</head>")) throw new Error("index.html has no </head>");
+// the site root: https://<CNAME><baseUrl>; no og:url when there is no CNAME
+const cname = existsSync("public/CNAME") ? readFileSync("public/CNAME", "utf8").trim() : "";
+const base = ((existsSync("app.json") && JSON.parse(readFileSync("app.json", "utf8")).expo?.experiments?.baseUrl) || "").replace(/\/+$/, "");
+const site = cname ? `https://${cname}${base}` : "";
+
+const page = (path, title, description) => {
+  const tags = [
+    ["description", description], ["og:type", "website"], ["og:site_name", "Utopia"], ["og:title", title], ["og:description", description],
+    ...(site ? [["og:url", `${site}/${path}`]] : []), ["twitter:card", "summary"], ["twitter:title", title], ["twitter:description", description],
+  ].map(([k, v]) => `<meta ${k.startsWith("og:") ? "property" : "name"}="${k}" content="${esc(v)}"/>`).join("");
+  const head = shell.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta (?:name|property)="(?:description|og:[^"]*|twitter:[^"]*)"[^>]*>/g, "");
+  return head.replace("</head>", `<title>${esc(title)}</title>${tags}</head>`);
+};
+
+const write = (path, title, description) => {
+  const f = join(dist, `${path}.html`);
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, page(path, title, description));
+};
+
+const routes = {
+  settings: ["Settings", "Your apps, data and permissions in Utopia."],
+  discover: ["Discover", "Find and add apps to Utopia."],
+  create: ["Create", "Make your own app in Utopia."],
+  inbox: ["Inbox", "Your Utopia inbox."],
+  chat: ["Ask", "Ask questions across your apps' data."],
+  data: ["Your data", "What each app shares and reads, and the workflows between them."],
+  scan: ["Scan", "Scan a code to open or add an app in Utopia."],
+  open: ["Open", "Open an app from a link in Utopia."],
+  share: ["Share", "Share an app or data from Utopia."],
+};
+for (const [r, [t, d]] of Object.entries(routes)) write(r, `${t} · Utopia`, d);
+
+// Help (/docs): one page per guide and reference page, titled from its front matter. docs.html and docs/index.html both, since
+// GitHub Pages sends /docs to /docs/ once a docs/ folder exists.
+const front = (f) => Object.fromEntries((/^---\n([\s\S]*?)\n---/.exec(readFileSync(f, "utf8"))?.[1] ?? "").split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
+let d = 0;
+for (const [dir, prefix] of [["docs/guide", "docs/"], ["docs/reference", "docs/reference/"]]) {
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+    const slug = f.slice(0, -3), { title = slug, summary = "Utopia help." } = front(join(dir, f));
+    if (prefix === "docs/" && slug === "index") write("docs", "Help · Utopia", summary), write("docs/index", "Help · Utopia", summary);
+    else write(`${prefix}${slug}`, `${title} · Utopia Help`, summary);
+    d++;
+  }
+}
+
+let n = 0;
+const cat = join(dist, "catalog/index.json");
+if (existsSync(cat)) {
+  for (const a of JSON.parse(readFileSync(cat, "utf8")).apps ?? []) {
+    const id = a?.utopia?.id;
+    if (typeof id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/i.test(id)) continue; // ids become folder names
+    write(`app/${id}`, `${a.name ?? id} · Utopia`, a.description ?? "An app for Utopia.");
+    n++;
+  }
+}
+console.log(`pages: ${Object.keys(routes).length} routes, ${d} help pages, ${n} apps`);

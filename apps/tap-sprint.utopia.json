@@ -6,6 +6,7 @@
   "id": "tap-sprint",
   "icon": "⚡",
   "color": "#22c55e",
+  "category": "Fun",
   "permissions": [
    "share"
   ],
@@ -790,6 +791,13 @@
      }
     }
    ]
+  },
+  "lists": {
+   "runs": {
+    "mode": "text",
+    "score": "number",
+    "date": "date"
+   }
   }
  },
  "messages": [

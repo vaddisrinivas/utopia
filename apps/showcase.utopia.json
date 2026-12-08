@@ -6,13 +6,15 @@
   "id": "showcase",
   "icon": "🚀",
   "color": "#7c9cff",
+  "category": "Tools",
   "permissions": [
-   "web",
-   "share"
+   "web"
   ],
   "hosts": [
    "lottiefiles.com",
-   "youtube-nocookie.com"
+   "youtube-nocookie.com",
+   "openstreetmap.org",
+   "test-videos.co.uk"
   ],
   "actions": {
    "celebrate": [
@@ -27,6 +29,31 @@
      "toast": "Shipped 🎉"
     }
    ]
+  },
+  "lists": {
+   "spend": {
+    "label": "text",
+    "value": "number"
+   },
+   "week": {
+    "label": "text",
+    "value": "number"
+   },
+   "log": {
+    "date": "date",
+    "minutes": "number"
+   },
+   "picks": {
+    "name": "text",
+    "caption": "text",
+    "icon": "text"
+   },
+   "team": {
+    "name": "text",
+    "status": "text",
+    "tone": "text",
+    "icon": "text"
+   }
   }
  },
  "messages": [

@@ -1,13 +1,20 @@
 {
  "name": "My Day",
- "description": "Today across your apps: habits left, shopping list and meals, read-only from Food and Habits.",
+ "description": "Today in one place: your own tasks with due times, reminders, repeats and steps, plus habits left, shopping and meals from Habits and Food.",
  "utopia": {
   "v": 1,
   "id": "my-day",
   "icon": "🌅",
-  "color": "#f4a259",
+  "color": "#d9480f",
+  "category": "Tools",
   "permissions": [
+   "ai",
+   "camera",
+   "notify",
    "share"
+  ],
+  "shares": [
+   "tasks"
   ],
   "uses": [
    "habits/habits",
@@ -75,9 +82,1454 @@
       "@path": "/$apps/food/pantry"
      }
     }
+   },
+   "/view/now": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/all": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/sort"
+         }
+        }
+       },
+       "b": "mine"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "list": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/g"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/g"
+            }
+           }
+          }
+         }
+        },
+        "priority": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/p"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/p"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": "due",
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/tasks"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "list": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ui/g"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/g"
+              }
+             }
+            }
+           }
+          },
+          "priority": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ui/p"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/p"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/open": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/all"
+     },
+     "where": {
+      "done": false
+     }
+    }
+   },
+   "/view/today": {
+    "@call": "sort",
+    "args": {
+     "by": "time",
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "where": {
+        "done": false
+       },
+       "below": {
+        "due": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 1
+         }
+        }
+       },
+       "above": {
+        "due": ""
+       }
+      }
+     }
+    }
+   },
+   "/view/upcoming": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/open"
+     },
+     "above": {
+      "due": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/doneList": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/all"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "due": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/steps": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/steps"
+     },
+     "where": {
+      "parent": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   "/view/s/steps": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/steps"
+     }
+    }
+   },
+   "/view/s/stepsDone": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/view/steps"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/s/open": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "done": false
+     }
+    }
+   },
+   "/view/s/today": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/today"
+     }
+    }
+   },
+   "/view/s/overdue": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "done": false
+     },
+     "below": {
+      "due": {
+       "@call": "today",
+       "args": {}
+      }
+     },
+     "above": {
+      "due": ""
+     }
+    }
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/tasks"
+     }
+    }
+   },
+   "/view/chart/groups": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "where": {
+        "done": false
+       }
+      }
+     },
+     "field": "list"
+    }
    }
   },
   "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/list",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/g"
+         }
+        }
+       },
+       "then": [
+        "Personal"
+       ],
+       "else": {
+        "@path": "/ui/g"
+       }
+      }
+     }
+    },
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give it a name"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/editing",
+         "to": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "t",
+            {
+             "@call": "now",
+             "args": {}
+            }
+           ]
+          }
+         }
+        },
+        {
+         "add": "/tasks",
+         "item": {
+          "id": {
+           "@path": "/ui/editing"
+          },
+          "title": {
+           "@path": "/draft/title"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "time": {
+           "@path": "/draft/time"
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "repeat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/repeat"
+            }
+           }
+          },
+          "remind": {
+           "@path": "/draft/remind"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tasks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "time": {
+           "@path": "/draft/time"
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "repeat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/repeat"
+            }
+           }
+          },
+          "remind": {
+           "@path": "/draft/remind"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/due"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/draft/done"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "task-${/ui/editing}"
+           }
+          },
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📌 ${/draft/title}"
+           }
+          },
+          "body": {
+           "@call": "formatString",
+           "args": {
+            "value": "${first(value: ${/draft/list})} · due ${/draft/due} ${/draft/time}"
+           }
+          },
+          "at": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/time"
+              }
+             }
+            },
+            "then": {
+             "@path": "/draft/due"
+            },
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@path": "/draft/due"
+               },
+               "T",
+               {
+                "@path": "/draft/time"
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "native": "notify",
+         "args": {
+          "cancel": {
+           "@call": "formatString",
+           "args": {
+            "value": "task-${/ui/editing}"
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Task saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/draft/list",
+     "to": [
+      {
+       "@path": "/draft/list"
+      }
+     ]
+    },
+    {
+     "set": "/draft/priority",
+     "to": [
+      {
+       "@path": "/draft/priority"
+      }
+     ]
+    },
+    {
+     "set": "/draft/repeat",
+     "to": [
+      {
+       "@path": "/draft/repeat"
+      }
+     ]
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "native": "notify",
+     "args": {
+      "cancel": {
+       "@call": "formatString",
+       "args": {
+        "value": "task-${/ui/editing}"
+       }
+      }
+     }
+    },
+    {
+     "each": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/steps"
+       },
+       "where": {
+        "parent": {
+         "@path": "/ui/editing"
+        }
+       }
+      }
+     },
+     "do": [
+      {
+       "remove": "/steps",
+       "id": {
+        "@path": "/$event/item/id"
+       }
+      }
+     ]
+    },
+    {
+     "remove": "/tasks",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Task deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo_photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "toggle": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/$event/done"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/$event/repeat"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/$event/due"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/tasks",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "due": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/repeat"
+            },
+            "b": "Daily"
+           }
+          },
+          "then": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@path": "/$event/due"
+            },
+            "days": 1
+           }
+          },
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/$event/repeat"
+              },
+              "b": "Weekly"
+             }
+            },
+            "then": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@path": "/$event/due"
+              },
+              "days": 7
+             }
+            },
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@call": "formatDate",
+                 "args": {
+                  "value": {
+                   "@path": "/$event/due"
+                  },
+                  "format": "i"
+                 }
+                },
+                "b": "5"
+               }
+              },
+              "then": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@path": "/$event/due"
+                },
+                "days": 3
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@call": "formatDate",
+                   "args": {
+                    "value": {
+                     "@path": "/$event/due"
+                    },
+                    "format": "i"
+                   }
+                  },
+                  "b": "6"
+                 }
+                },
+                "then": {
+                 "@call": "addDays",
+                 "args": {
+                  "date": {
+                   "@path": "/$event/due"
+                  },
+                  "days": 2
+                 }
+                },
+                "else": {
+                 "@call": "addDays",
+                 "args": {
+                  "date": {
+                   "@path": "/$event/due"
+                  },
+                  "days": 1
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/next",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/$event/repeat"
+           },
+           "b": "Daily"
+          }
+         },
+         "then": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@path": "/$event/due"
+           },
+           "days": 1
+          }
+         },
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/$event/repeat"
+             },
+             "b": "Weekly"
+            }
+           },
+           "then": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@path": "/$event/due"
+             },
+             "days": 7
+            }
+           },
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "/$event/due"
+                 },
+                 "format": "i"
+                }
+               },
+               "b": "5"
+              }
+             },
+             "then": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@path": "/$event/due"
+               },
+               "days": 3
+              }
+             },
+             "else": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "/$event/due"
+                   },
+                   "format": "i"
+                  }
+                 },
+                 "b": "6"
+                }
+               },
+               "then": {
+                "@call": "addDays",
+                "args": {
+                 "date": {
+                  "@path": "/$event/due"
+                 },
+                 "days": 2
+                }
+               },
+               "else": {
+                "@call": "addDays",
+                "args": {
+                 "date": {
+                  "@path": "/$event/due"
+                 },
+                 "days": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@path": "/$event/remind"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "task-${/$event/id}"
+           }
+          },
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📌 ${/$event/name}"
+           }
+          },
+          "body": "Due today",
+          "at": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/$event/time"
+              }
+             }
+            },
+            "then": {
+             "@path": "/ui/next"
+            },
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@path": "/ui/next"
+               },
+               "T",
+               {
+                "@path": "/$event/time"
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Done. Next one due ${/ui/next}"
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "patch": "/tasks",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "done": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/$event/done"
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/$event/done"
+         }
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "cancel": {
+           "@call": "formatString",
+           "args": {
+            "value": "task-${/$event/id}"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "step_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/step"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type a step"
+      }
+     ],
+     "else": [
+      {
+       "add": "/steps",
+       "item": {
+        "parent": {
+         "@path": "/ui/editing"
+        },
+        "name": {
+         "@path": "/ui/step"
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/step",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "step_toggle": [
+    {
+     "patch": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/done"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "step_del": [
+    {
+     "remove": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/tasks",
+     "id": {
+      "@path": "/ui/editing"
+     },
+     "by": -1
+    },
+    {
+     "set": "/ui/sort",
+     "to": [
+      "mine"
+     ]
+    },
+    {
+     "toast": "Moved up (My order)"
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/tasks",
+     "id": {
+      "@path": "/ui/editing"
+     },
+     "by": 1
+    },
+    {
+     "set": "/ui/sort",
+     "to": [
+      "mine"
+     ]
+    },
+    {
+     "toast": "Moved down (My order)"
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type it like: call the plumber tomorrow 9am"
+      }
+     ],
+     "else": [
+      {
+       "ask": {
+        "@call": "formatString",
+        "args": {
+         "value": "Today is ${/view/now} (${formatDate(value: ${/view/now}, format: 'EEEE')}). Turn this into one task as JSON with keys title, list (one of Personal, Work, Home, Errands), due (YYYY-MM-DD or \"\"), time (HH:MM or \"\"), priority (High, Medium or Low), tags (words with #): \"${/ui/quick}\""
+        }
+       },
+       "json": true,
+       "into": "/ui/parsed"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "set": "/draft/title",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/parsed/title"
+           }
+          }
+         },
+         "then": {
+          "@path": "/ui/quick"
+         },
+         "else": {
+          "@path": "/ui/parsed/title"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/list",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/parsed/list"
+            }
+           }
+          },
+          "then": "Personal",
+          "else": {
+           "@path": "/ui/parsed/list"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/due",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/parsed/due"
+           }
+          }
+         },
+         "then": {
+          "@call": "today",
+          "args": {}
+         },
+         "else": {
+          "@path": "/ui/parsed/due"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/time",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/parsed/time"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@path": "/ui/parsed/time"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/priority",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/parsed/priority"
+            }
+           }
+          },
+          "then": "Medium",
+          "else": {
+           "@path": "/ui/parsed/priority"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/tags",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/parsed/tags"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@path": "/ui/parsed/tags"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "go": "add"
+      }
+     ]
+    }
+   ],
+   "all_groups": [
+    {
+     "set": "/ui/g",
+     "to": []
+    },
+    {
+     "set": "/ui/p",
+     "to": []
+    }
+   ],
    "share": [
     {
      "native": "share",
@@ -104,6 +1556,22 @@
              "@path": "/view/left"
             },
             "field": "name"
+           }
+          },
+          "sep": ", "
+         }
+        },
+        ". Tasks today: ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/today"
+            },
+            "field": "title"
            }
           },
           "sep": ", "
@@ -162,6 +1630,22 @@
           "sep": ", "
          }
         },
+        ". Tasks today: ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/today"
+            },
+            "field": "title"
+           }
+          },
+          "sep": ", "
+         }
+        },
         ". To buy: ",
         {
          "@call": "join",
@@ -187,7 +1671,11 @@
   },
   "widget": [
    {
-    "label": "Done today",
+    "label": "Tasks today",
+    "value": "/view/s/today"
+   },
+   {
+    "label": "Habits done",
     "value": "/view/done",
     "of": "/view/total"
    },
@@ -195,7 +1683,27 @@
     "label": "To buy",
     "value": "/view/toBuy"
    }
-  ]
+  ],
+  "lists": {
+   "tasks": {
+    "title": "text",
+    "list": "choice",
+    "due": "date",
+    "time": "text",
+    "priority": "choice",
+    "tags": "text",
+    "repeat": "choice",
+    "remind": "bool",
+    "photo": "image",
+    "notes": "longtext",
+    "done": "bool"
+   },
+   "steps": {
+    "parent": "text",
+    "name": "text",
+    "done": "bool"
+   }
+  }
  },
  "messages": [
   {
@@ -204,7 +1712,126 @@
     "surfaceId": "home",
     "catalogId": "https://utopia.dev/catalog/v1",
     "dataModel": {
-     "view": {}
+     "view": {},
+     "tasks": [
+      {
+       "id": "t1",
+       "title": "Call the plumber",
+       "list": "Home",
+       "due": "2026-12-07",
+       "time": "09:30",
+       "priority": "High",
+       "tags": "#phone",
+       "repeat": "",
+       "remind": true,
+       "photo": "",
+       "notes": "",
+       "done": false
+      },
+      {
+       "id": "t2",
+       "title": "Send the weekly update",
+       "list": "Work",
+       "due": "2026-12-07",
+       "time": "16:00",
+       "priority": "Medium",
+       "tags": "#email",
+       "repeat": "Weekly",
+       "remind": true,
+       "photo": "",
+       "notes": "",
+       "done": false
+      },
+      {
+       "id": "t3",
+       "title": "Pick up dry cleaning",
+       "list": "Errands",
+       "due": "2026-12-08",
+       "time": "",
+       "priority": "Low",
+       "tags": "",
+       "repeat": "",
+       "remind": true,
+       "photo": "",
+       "notes": "",
+       "done": false
+      },
+      {
+       "id": "t4",
+       "title": "Book dentist check-up",
+       "list": "Personal",
+       "due": "2026-12-04",
+       "time": "",
+       "priority": "Medium",
+       "tags": "",
+       "repeat": "",
+       "remind": true,
+       "photo": "",
+       "notes": "Ask about the evening slots.",
+       "done": false
+      },
+      {
+       "id": "t5",
+       "title": "Stretch for 10 minutes",
+       "list": "Personal",
+       "due": "2026-12-07",
+       "time": "07:30",
+       "priority": "Low",
+       "tags": "",
+       "repeat": "Daily",
+       "remind": true,
+       "photo": "",
+       "notes": "",
+       "done": false
+      }
+     ],
+     "steps": [
+      {
+       "id": "p1",
+       "parent": "t1",
+       "name": "Find the boiler manual",
+       "done": true
+      },
+      {
+       "id": "p2",
+       "parent": "t1",
+       "name": "Ask for a Thursday slot",
+       "done": false
+      }
+     ],
+     "draft": {
+      "title": "",
+      "list": [
+       "Personal"
+      ],
+      "due": "",
+      "time": "",
+      "priority": [
+       "Medium"
+      ],
+      "tags": "",
+      "repeat": [
+       ""
+      ],
+      "remind": true,
+      "photo": "",
+      "notes": "",
+      "done": false
+     },
+     "ui": {
+      "q": "",
+      "g": [],
+      "p": [],
+      "sort": [
+       "due"
+      ],
+      "day": "",
+      "editing": "",
+      "step": "",
+      "quick": "",
+      "parsed": {},
+      "next": ""
+     }
     },
     "components": [
      {
@@ -215,6 +1842,11 @@
        "sub",
        "stats",
        "progress",
+       "quick_row",
+       "h_tasks",
+       "today",
+       "today_e",
+       "more",
        "h_habits",
        "habits",
        "h_buy",
@@ -233,16 +1865,16 @@
      {
       "id": "sub",
       "component": "Text",
-      "variant": "caption",
-      "text": "Pulled live from your Food and Habits apps. Read-only here."
+      "text": "Your tasks for today, plus habits, shopping and meals pulled live from Habits and Food (read-only here).",
+      "variant": "caption"
      },
      {
       "id": "stats",
       "component": "Row",
       "children": [
        "st_h",
-       "st_b",
-       "st_p"
+       "st_t",
+       "st_b"
       ]
      },
      {
@@ -257,19 +1889,19 @@
       }
      },
      {
+      "id": "st_t",
+      "component": "Stat",
+      "label": "Tasks today",
+      "value": {
+       "@path": "/view/s/today"
+      }
+     },
+     {
       "id": "st_b",
       "component": "Stat",
       "label": "To buy",
       "value": {
        "@path": "/view/toBuy"
-      }
-     },
-     {
-      "id": "st_p",
-      "component": "Stat",
-      "label": "In pantry",
-      "value": {
-       "@path": "/view/pantry"
       }
      },
      {
@@ -281,6 +1913,139 @@
       "max": {
        "@path": "/view/total"
       }
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "children": [
+       "quick_in",
+       "quick_b"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "quick_in",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "call the plumber tomorrow 9am",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_b",
+      "component": "Button",
+      "child": "quick_b_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_b_t",
+      "component": "Text",
+      "text": "✨ Add"
+     },
+     {
+      "id": "h_tasks",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### Tasks today${if(condition: ${/view/s/overdue}, then: ' · ', else: '')}${if(condition: ${/view/s/overdue}, then: ${/view/s/overdue}, else: '')}${if(condition: ${/view/s/overdue}, then: ' overdue', else: '')}"
+       }
+      }
+     },
+     {
+      "id": "today",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/today"
+      }
+     },
+     {
+      "id": "today_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/tasks"
+          }
+         }
+        },
+        "then": "No tasks yet. Type one in Quick add or tap All tasks.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/today"
+            }
+           }
+          },
+          "then": "Nothing due today.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "more",
+      "component": "Row",
+      "children": [
+       "all_b",
+       "add"
+      ]
+     },
+     {
+      "id": "all_b",
+      "component": "Button",
+      "child": "all_b_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "tasks"
+        }
+       }
+      }
+     },
+     {
+      "id": "all_b_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "All tasks (${/view/s/open})"
+       }
+      }
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Task"
      },
      {
       "id": "h_habits",
@@ -408,6 +2173,1431 @@
       "id": "speak_t",
       "component": "Text",
       "text": "🔊 Read it to me"
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_check",
+       "r_info",
+       "r_pri",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_check",
+      "component": "Button",
+      "child": "r_check_t",
+      "action": {
+       "event": {
+        "name": "toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         },
+         "due": {
+          "@path": "due"
+         },
+         "repeat": {
+          "@path": "repeat"
+         },
+         "remind": {
+          "@path": "remind"
+         },
+         "time": {
+          "@path": "time"
+         },
+         "name": {
+          "@path": "title"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Done"
+      }
+     },
+     {
+      "id": "r_check_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_title",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${if(condition: ${done}, then: '~~', else: '**')}${title}${if(condition: ${done}, then: '~~', else: '**')}${if(condition: ${isEmpty(value: ${repeat})}, then: '', else: ' ↻')}${if(condition: ${isEmpty(value: ${photo})}, then: '', else: ' 📎')}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${list} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${due} ${time} ${tags}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_pri",
+      "component": "Badge",
+      "text": {
+       "@path": "priority"
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "priority"
+          },
+          "b": "High"
+         }
+        },
+        "then": "bad",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "priority"
+            },
+            "b": "Medium"
+           }
+          },
+          "then": "warn",
+          "else": "muted"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Open task"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "tasks",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats2",
+       "tabs"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "add2"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## All tasks",
+      "weight": 1
+     },
+     {
+      "id": "add2",
+      "component": "Button",
+      "child": "add2_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add2_t",
+      "component": "Text",
+      "text": "+ Task"
+     },
+     {
+      "id": "stats2",
+      "component": "Row",
+      "children": [
+       "s_open",
+       "s_over",
+       "s_done"
+      ]
+     },
+     {
+      "id": "s_open",
+      "component": "Stat",
+      "label": "Open",
+      "value": {
+       "@path": "/view/s/open"
+      }
+     },
+     {
+      "id": "s_over",
+      "component": "Stat",
+      "label": "Overdue",
+      "value": {
+       "@path": "/view/s/overdue"
+      }
+     },
+     {
+      "id": "s_done",
+      "component": "Stat",
+      "label": "Done",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Upcoming",
+        "child": "t_up"
+       },
+       {
+        "title": "All",
+        "child": "t_all"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Done",
+        "child": "t_done"
+       }
+      ]
+     },
+     {
+      "id": "t_up",
+      "component": "Column",
+      "children": [
+       "up",
+       "up_e"
+      ]
+     },
+     {
+      "id": "up",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/upcoming"
+      }
+     },
+     {
+      "id": "up_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/tasks"
+          }
+         }
+        },
+        "then": "No tasks yet.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/upcoming"
+            }
+           }
+          },
+          "then": "Nothing coming up.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_all",
+      "component": "Column",
+      "children": [
+       "groups",
+       "f_row",
+       "search",
+       "open",
+       "open_e",
+       "chart"
+      ]
+     },
+     {
+      "id": "groups",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/g"
+      },
+      "options": [
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Home",
+        "value": "Home"
+       },
+       {
+        "label": "Errands",
+        "value": "Errands"
+       }
+      ]
+     },
+     {
+      "id": "f_row",
+      "component": "Row",
+      "children": [
+       "prio",
+       "sort",
+       "g_all"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "prio",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/p"
+      },
+      "options": [
+       {
+        "label": "High",
+        "value": "High"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Low",
+        "value": "Low"
+       }
+      ]
+     },
+     {
+      "id": "sort",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "By due date",
+        "value": "due"
+       },
+       {
+        "label": "My order",
+        "value": "mine"
+       }
+      ]
+     },
+     {
+      "id": "g_all",
+      "component": "Button",
+      "child": "g_all_t",
+      "action": {
+       "event": {
+        "name": "all_groups"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "g_all_t",
+      "component": "Text",
+      "text": "All"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Search names, tags, notes…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "open",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/open"
+      }
+     },
+     {
+      "id": "open_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/tasks"
+          }
+         }
+        },
+        "then": "No tasks yet.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/open"
+            }
+           }
+          },
+          "then": "Nothing open matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Open by list",
+      "data": {
+       "@path": "/view/chart/groups"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day",
+       "day_e"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/tasks"
+      },
+      "dateKey": "due",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/day"
+      }
+     },
+     {
+      "id": "day_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/day"
+          }
+         }
+        },
+        "then": "Pick a day to see what's due.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_done",
+      "component": "Column",
+      "children": [
+       "done",
+       "done_e"
+      ]
+     },
+     {
+      "id": "done",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/doneList"
+      }
+     },
+     {
+      "id": "done_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/doneList"
+          }
+         }
+        },
+        "then": "Ticked-off tasks show here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_check",
+       "r_info",
+       "r_pri",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_check",
+      "component": "Button",
+      "child": "r_check_t",
+      "action": {
+       "event": {
+        "name": "toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         },
+         "due": {
+          "@path": "due"
+         },
+         "repeat": {
+          "@path": "repeat"
+         },
+         "remind": {
+          "@path": "remind"
+         },
+         "time": {
+          "@path": "time"
+         },
+         "name": {
+          "@path": "title"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Done"
+      }
+     },
+     {
+      "id": "r_check_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_title",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${if(condition: ${done}, then: '~~', else: '**')}${title}${if(condition: ${done}, then: '~~', else: '**')}${if(condition: ${isEmpty(value: ${repeat})}, then: '', else: ' ↻')}${if(condition: ${isEmpty(value: ${photo})}, then: '', else: ' 📎')}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${list} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${due} ${time} ${tags}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_pri",
+      "component": "Badge",
+      "text": {
+       "@path": "priority"
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "priority"
+          },
+          "b": "High"
+         }
+        },
+        "then": "bad",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "priority"
+            },
+            "b": "Medium"
+           }
+          },
+          "then": "warn",
+          "else": "muted"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Open task"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_list",
+       "in_due",
+       "in_time",
+       "in_priority",
+       "in_tags",
+       "in_repeat",
+       "in_remind",
+       "in_photo_img",
+       "in_photo",
+       "in_notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New task"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Task",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. Call the plumber",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Give it a name"
+       }
+      ]
+     },
+     {
+      "id": "in_list",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/list"
+      },
+      "options": [
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Home",
+        "value": "Home"
+       },
+       {
+        "label": "Errands",
+        "value": "Errands"
+       }
+      ],
+      "label": "List"
+     },
+     {
+      "id": "in_due",
+      "component": "DateTimeInput",
+      "label": "Due",
+      "value": {
+       "@path": "/draft/due"
+      },
+      "enableDate": true
+     },
+     {
+      "id": "in_time",
+      "component": "DateTimeInput",
+      "label": "Due time (for the reminder)",
+      "value": {
+       "@path": "/draft/time"
+      },
+      "enableDate": false,
+      "enableTime": true
+     },
+     {
+      "id": "in_priority",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/priority"
+      },
+      "options": [
+       {
+        "label": "High",
+        "value": "High"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Low",
+        "value": "Low"
+       }
+      ],
+      "label": "Priority"
+     },
+     {
+      "id": "in_tags",
+      "component": "TextField",
+      "label": "Tags",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. #group #library"
+     },
+     {
+      "id": "in_repeat",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/repeat"
+      },
+      "options": [
+       {
+        "label": "Never",
+        "value": ""
+       },
+       {
+        "label": "Daily",
+        "value": "Daily"
+       },
+       {
+        "label": "Weekdays",
+        "value": "Weekdays"
+       },
+       {
+        "label": "Weekly",
+        "value": "Weekly"
+       }
+      ],
+      "label": "Repeats"
+     },
+     {
+      "id": "in_remind",
+      "component": "CheckBox",
+      "label": "Remind me when it's due",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "in_photo_img",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo for ${/draft/title}"
+       }
+      }
+     },
+     {
+      "id": "in_photo",
+      "component": "Button",
+      "child": "in_photo_t",
+      "action": {
+       "event": {
+        "name": "photo_photo"
+       }
+      }
+     },
+     {
+      "id": "in_photo_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "variant": "longText"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_list",
+       "in_due",
+       "in_time",
+       "in_priority",
+       "in_tags",
+       "in_repeat",
+       "in_remind",
+       "in_photo_img",
+       "in_photo",
+       "in_notes",
+       "st_card",
+       "mv",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit task"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Task",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. Call the plumber",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Give it a name"
+       }
+      ]
+     },
+     {
+      "id": "in_list",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/list"
+      },
+      "options": [
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Home",
+        "value": "Home"
+       },
+       {
+        "label": "Errands",
+        "value": "Errands"
+       }
+      ],
+      "label": "List"
+     },
+     {
+      "id": "in_due",
+      "component": "DateTimeInput",
+      "label": "Due",
+      "value": {
+       "@path": "/draft/due"
+      },
+      "enableDate": true
+     },
+     {
+      "id": "in_time",
+      "component": "DateTimeInput",
+      "label": "Due time (for the reminder)",
+      "value": {
+       "@path": "/draft/time"
+      },
+      "enableDate": false,
+      "enableTime": true
+     },
+     {
+      "id": "in_priority",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/priority"
+      },
+      "options": [
+       {
+        "label": "High",
+        "value": "High"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Low",
+        "value": "Low"
+       }
+      ],
+      "label": "Priority"
+     },
+     {
+      "id": "in_tags",
+      "component": "TextField",
+      "label": "Tags",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. #group #library"
+     },
+     {
+      "id": "in_repeat",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/repeat"
+      },
+      "options": [
+       {
+        "label": "Never",
+        "value": ""
+       },
+       {
+        "label": "Daily",
+        "value": "Daily"
+       },
+       {
+        "label": "Weekdays",
+        "value": "Weekdays"
+       },
+       {
+        "label": "Weekly",
+        "value": "Weekly"
+       }
+      ],
+      "label": "Repeats"
+     },
+     {
+      "id": "in_remind",
+      "component": "CheckBox",
+      "label": "Remind me when it's due",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "in_photo_img",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo for ${/draft/title}"
+       }
+      }
+     },
+     {
+      "id": "in_photo",
+      "component": "Button",
+      "child": "in_photo_t",
+      "action": {
+       "event": {
+        "name": "photo_photo"
+       }
+      }
+     },
+     {
+      "id": "in_photo_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "variant": "longText"
+     },
+     {
+      "id": "st_card",
+      "component": "Card",
+      "child": "st_body"
+     },
+     {
+      "id": "st_body",
+      "component": "Column",
+      "children": [
+       "st_t",
+       "st_list",
+       "st_e",
+       "st_row"
+      ]
+     },
+     {
+      "id": "st_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### Steps (${/view/s/stepsDone}/${/view/s/steps})"
+       }
+      }
+     },
+     {
+      "id": "st_list",
+      "component": "List",
+      "children": {
+       "componentId": "st_r",
+       "path": "/view/steps"
+      }
+     },
+     {
+      "id": "st_r",
+      "component": "Row",
+      "children": [
+       "st_chk",
+       "st_name",
+       "st_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "st_chk",
+      "component": "Button",
+      "child": "st_chk_t",
+      "action": {
+       "event": {
+        "name": "step_toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Step done"
+      }
+     },
+     {
+      "id": "st_chk_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "st_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      },
+      "weight": 1
+     },
+     {
+      "id": "st_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "st_del_i",
+      "action": {
+       "event": {
+        "name": "step_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove step"
+      }
+     },
+     {
+      "id": "st_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "st_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/steps"
+          }
+         }
+        },
+        "then": "Break it into steps.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "st_row",
+      "component": "Row",
+      "children": [
+       "st_new",
+       "st_add"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "st_new",
+      "component": "TextField",
+      "label": "New step",
+      "value": {
+       "@path": "/ui/step"
+      },
+      "weight": 1
+     },
+     {
+      "id": "st_add",
+      "component": "Button",
+      "child": "st_add_t",
+      "action": {
+       "event": {
+        "name": "step_add"
+       }
+      }
+     },
+     {
+      "id": "st_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "mv",
+      "component": "Row",
+      "children": [
+       "mv_up",
+       "mv_down"
+      ]
+     },
+     {
+      "id": "mv_up",
+      "component": "Button",
+      "child": "mv_up_t",
+      "action": {
+       "event": {
+        "name": "move_up"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "mv_up_t",
+      "component": "Text",
+      "text": "↑ Move up"
+     },
+     {
+      "id": "mv_down",
+      "component": "Button",
+      "child": "mv_down_t",
+      "action": {
+       "event": {
+        "name": "move_down"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "mv_down_t",
+      "component": "Text",
+      "text": "↓ Move down"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete task"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
      }
     ]
    }

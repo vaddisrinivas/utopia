@@ -1,7 +1,7 @@
 import type { Listing } from "./device";
 import type { UtopiaPackage } from "./package";
 export { STARTERS } from "./starters";
-import { toolApps } from "./tools/app";
+import { toolApps } from "./toolhost";
 
 /** Phones ship every `apps/*.utopia.json` in the binary, so the whole catalog works offline. */
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): UtopiaPackage } };

@@ -1,0 +1,48 @@
+---
+title: Background Runs
+summary: What runs while Utopia is closed on each device, and how to get always-on runs.
+---
+
+# Background Runs
+
+Some things in Utopia run on their own: an app's schedule ("reset every midnight"), a workflow that watches the clock, battery, or a connector. This page says when they run. It depends on your device.
+
+## What runs on its own
+
+- **App schedules.** An app can run an action every hour, day, week or month. The app page and Discover sheet show it as "Runs Reset day every day at 00:00".
+- **Workflows.** Rules based on time, battery, network, place, a connector, or a webhook. See [Workflows](workflows.md).
+
+Both are listed with their runs in Settings → Your data & workflows. An app that asks for permissions must be allowed first (open it once). Installing an app runs nothing.
+
+## While Utopia is open
+
+Utopia checks at start, when you come back to it, and every minute. If something came due while you were away, it runs once. It never piles up a backlog.
+
+## While Utopia is closed
+
+| Device | What happens |
+| --- | --- |
+| Web | Nothing. It catches up when you open it. |
+| Mac app | Nothing. It catches up when you open it. |
+| Android | About every 15 minutes, sometimes later |
+| iPhone, iPad | When the system chooses, often hours apart. Never after you swipe Utopia away |
+
+Utopia also notes this wherever schedules are shown.
+
+For an exact time, use a reminder. On phones the system delivers reminders even with Utopia closed. On the web they work only while a tab is open, and missed ones land in the Inbox. The Mac app holds reminders as a phone does, so they arrive with its window closed.
+
+Place rules ("when I arrive") use the phone's own location watching. They ask for background location when you save the first one.
+
+## What a run can do
+
+A run without a screen has the same gates as the app: your consent, your switches, and the call limits. It refuses anything that needs you there: a picker, a camera scan, a share sheet. If a schedule fails, the Inbox tells you once.
+
+## The always-on option
+
+For exact, steady runs, leave a [runner](runner.md) on a computer that stays on. It checks every 15 minutes by default and can send a push to your phone. The runner is not fully wired up yet: see that page.
+
+## Where it works
+
+| Web | Mac app | iPhone / iPad | Android |
+| --- | --- | --- | --- |
+| Only while open | Only while open | Yes, system-timed | Yes, about every 15 min |

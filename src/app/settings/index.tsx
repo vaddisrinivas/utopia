@@ -1,0 +1,50 @@
+import { router, Stack } from "expo-router";
+import { useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { glyph } from "../../renderer/kit";
+import { theme } from "../../renderer/theme";
+import { Card, Empty, Field, page, Row } from "../../renderer/ui";
+import { SECTIONS, byCategory, search } from "../../shell/settings";
+import { t } from "../../shell/strings";
+
+const { color: c, size: ts, space: sp } = theme;
+
+/**
+ * Settings landing: a search box over short rows, grouped by category. Each row (icon, title, one line of what's inside) opens its
+ * section on its own page, /settings/<id>, so the landing stays one screen long. Section bodies live in src/shell/settings.
+ */
+export default function Settings() {
+  const [q, setQ] = useState("");
+  const groups = byCategory(search(SECTIONS, q));
+  return (
+    <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: t("settings.title") }} />
+      <ScrollView contentContainerStyle={[page, { paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
+        <Field value={q} onChangeText={setQ} placeholder={t("settings.search")} accessibilityLabel={t("settings.search")} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" />
+        {groups.length === 0 ? (
+          <Empty icon="search-off" title={t("settings.none", { q })} />
+        ) : (
+          groups.map((g) => (
+            <View key={g.id} style={{ gap: sp(2) }}>
+              <Text accessibilityRole="header" style={{ color: c.muted, fontSize: ts.sm, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", marginTop: sp(2) }}>{t(g.title)}</Text>
+              <Card>
+                {g.items.map((e, i) => (
+                  <Row
+                    key={e.id}
+                    line={i < g.items.length - 1}
+                    left={glyph(e.icon, 22, c.accent)}
+                    title={e.title}
+                    sub={e.summary}
+                    right={glyph("chevron-right", 20, c.muted)}
+                    accessibilityLabel={`${e.title}: ${e.summary}`}
+                    onPress={() => router.push(`/settings/${e.id}` as never)}
+                  />
+                ))}
+              </Card>
+            </View>
+          ))
+        )}
+      </ScrollView>
+    </View>
+  );
+}

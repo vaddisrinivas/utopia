@@ -1,0 +1,1 @@
+{ "name": "utopia-sms", "version": "1.0.0", "private": true, "description": "Android one-time codes from a text the person approves (Google's SMS User Consent API, no READ_SMS)" }

@@ -1,11 +1,12 @@
 {
  "name": "Workflows",
- "description": "Connect your apps: when a new item lands in one list, add it to another, notify you or read it aloud. Runs on your phone, only between apps you allow.",
+ "description": "Connect your apps: when an item lands in a list, changes or goes, at a time you pick, when the battery or network changes, something new shows up in a connected service or a webhook arrives, add it to another list, change it, run an app's action, notify you or read it aloud. Runs on your phone, only between apps you allow.",
  "utopia": {
   "v": 1,
   "id": "workflows",
   "icon": "⚡",
   "color": "#7c3aed",
+  "category": "Tools",
   "permissions": [
    "flows",
    "notify"
@@ -112,23 +113,9 @@
      "values": [
       "When ",
       {
-       "@call": "if",
-       "args": {
-        "condition": {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/onLabel"
-          }
-         }
-        },
-        "then": "…",
-        "else": {
-         "@path": "/draft/onLabel"
-        }
-       }
+       "@path": "/view/whenLabel"
       },
-      " gets a new item → ",
+      " → ",
       {
        "@call": "if",
        "args": {
@@ -153,48 +140,22 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/then"
-            }
-           }
-          }
-         }
-        },
-        {
-         "@call": "neq",
-         "args": {
-          "a": {
-           "@path": "/draft/then"
-          },
-          "b": "notify"
-         }
-        },
-        {
-         "@call": "neq",
-         "args": {
-          "a": {
-           "@path": "/draft/then"
-          },
-          "b": "speak"
-         }
-        }
-       ]
-      }
+      "@path": "/view/fields"
      },
      "then": {
       "@call": "concat",
       "args": {
        "values": [
-        "Adds { ",
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/draft/doSet"
+          },
+          "then": "Sets { ",
+          "else": "Adds { "
+         }
+        },
         {
          "@path": "/draft/f1"
         },
@@ -243,17 +204,414 @@
       }
      },
      "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/run"
+           }
+          }
+         }
+        }
+       },
+       "then": "Runs the action with the item as its event",
+       "else": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Says “",
+          {
+           "@path": "/draft/text"
+          },
+          "”"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/isTime": {
+    "@call": "eq",
+    "args": {
+     "a": {
+      "@path": "/draft/when/0"
+     },
+     "b": "time"
+    }
+   },
+   "/view/hasStep": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/then"
+          }
+         }
+        }
+       }
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/run"
+          }
+         }
+        }
+       }
+      },
+      {
+       "@path": "/draft/doSet"
+      }
+     ]
+    }
+   },
+   "/view/fields": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@path": "/view/toList"
+      },
+      {
+       "@path": "/draft/doSet"
+      }
+     ]
+    }
+   },
+   "/view/whenLabel": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/draft/when/0"
+       },
+       "b": "connector"
+      }
+     },
+     "then": {
       "@call": "concat",
       "args": {
        "values": [
-        "Says “",
+        "🔌 ",
         {
-         "@path": "/draft/text"
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/useLabel"
+            }
+           }
+          },
+          "then": "…",
+          "else": {
+           "@path": "/draft/useLabel"
+          }
+         }
         },
-        "”"
+        " has something new"
        ]
       }
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "webhook"
+        }
+       },
+       "then": "🪝 a webhook arrives",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/isTime"
+         },
+         "then": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "⏰ every ",
+            {
+             "@path": "/draft/every/0"
+            },
+            " at ",
+            {
+             "@path": "/draft/at"
+            }
+           ]
+          }
+         },
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/draft/when/0"
+             },
+             "b": "battery"
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "🔋 the battery ",
+              {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "/draft/power/0"
+                  },
+                  "b": "below"
+                 }
+                },
+                "then": {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   "drops below ",
+                   {
+                    "@path": "/draft/pct"
+                   },
+                   "%"
+                  ]
+                 }
+                },
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/draft/power/0"
+                    },
+                    "b": "above"
+                   }
+                  },
+                  "then": {
+                   "@call": "concat",
+                   "args": {
+                    "values": [
+                     "goes above ",
+                     {
+                      "@path": "/draft/pct"
+                     },
+                     "%"
+                    ]
+                   }
+                  },
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@path": "/draft/power/0"
+                      },
+                      "b": "charging"
+                     }
+                    },
+                    "then": "starts charging",
+                    "else": "stops charging"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/draft/when/0"
+               },
+               "b": "network"
+              }
+             },
+             "then": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@path": "/draft/net/0"
+                 },
+                 "b": "online"
+                }
+               },
+               "then": "📶 back online",
+               "else": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "eq",
+                  "args": {
+                   "a": {
+                    "@path": "/draft/net/0"
+                   },
+                   "b": "wifi"
+                  }
+                 },
+                 "then": "📶 on Wi-Fi",
+                 "else": "📶 offline"
+                }
+               }
+              }
+             },
+             "else": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/onLabel"
+                    }
+                   }
+                  },
+                  "then": "…",
+                  "else": {
+                   "@path": "/draft/onLabel"
+                  }
+                 }
+                },
+                {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/draft/when/0"
+                    },
+                    "b": "changed"
+                   }
+                  },
+                  "then": " changes",
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@path": "/draft/when/0"
+                      },
+                      "b": "removed"
+                     }
+                    },
+                    "then": " loses an item",
+                    "else": " gets a new item"
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
      }
+    }
+   },
+   "/view/noList": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/draft/when/0"
+        },
+        "b": "time"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/draft/when/0"
+        },
+        "b": "battery"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/draft/when/0"
+        },
+        "b": "network"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/draft/when/0"
+        },
+        "b": "connector"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/draft/when/0"
+        },
+        "b": "webhook"
+       }
+      }
+     ]
     }
    }
   },
@@ -289,6 +647,14 @@
      }
     },
     {
+     "set": "/draft/run",
+     "to": ""
+    },
+    {
+     "set": "/draft/doSet",
+     "to": false
+    },
+    {
      "native": "haptic"
     }
    ],
@@ -320,49 +686,77 @@
    "save": [
     {
      "if": {
-      "@call": "isEmpty",
+      "@call": "and",
       "args": {
-       "value": {
-        "@path": "/draft/on"
-       }
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/draft/when/0"
+          },
+          "b": "connector"
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/use"
+          }
+         }
+        }
+       ]
       }
      },
      "then": [
       {
-       "toast": "Pick what starts it (When…)"
+       "toast": "Pick what to watch"
       }
      ],
      "else": [
       {
        "if": {
-        "@call": "isEmpty",
+        "@call": "and",
         "args": {
-         "value": {
-          "@path": "/draft/then"
-         }
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/view/noList"
+            }
+           }
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/on"
+            }
+           }
+          }
+         ]
         }
        },
        "then": [
         {
-         "toast": "Pick what happens (Then…)"
+         "toast": "Pick what starts it (When…)"
         }
        ],
        "else": [
         {
          "if": {
-          "@call": "eq",
+          "@call": "not",
           "args": {
-           "a": {
-            "@path": "/draft/on"
-           },
-           "b": {
-            "@path": "/draft/then"
+           "value": {
+            "@path": "/view/hasStep"
            }
           }
          },
          "then": [
           {
-           "toast": "A list can't feed itself — pick another target"
+           "toast": "Pick what happens (Then…)"
           }
          ],
          "else": [
@@ -372,13 +766,26 @@
             "args": {
              "values": [
               {
-               "@path": "/view/toList"
-              },
-              {
-               "@call": "isEmpty",
+               "@call": "not",
                "args": {
                 "value": {
-                 "@path": "/draft/f1"
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/then"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/draft/on"
+                },
+                "b": {
+                 "@path": "/draft/then"
                 }
                }
               }
@@ -387,24 +794,78 @@
            },
            "then": [
             {
-             "toast": "Name the field to fill (e.g. text, title, name)"
+             "toast": "A list can't feed itself — pick another target"
             }
            ],
            "else": [
             {
-             "set": "/draft/item",
-             "to": {}
-            },
-            {
              "if": {
-              "@path": "/view/toList"
+              "@call": "and",
+              "args": {
+               "values": [
+                {
+                 "@path": "/view/fields"
+                },
+                {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/f1"
+                  }
+                 }
+                }
+               ]
+              }
              },
              "then": [
               {
-               "set": "/draft/item/${/draft/f1}",
-               "to": {
-                "@path": "/draft/t1"
-               }
+               "toast": "Name the field to fill (e.g. text, title, name)"
+              }
+             ],
+             "else": [
+              {
+               "set": "/draft/item",
+               "to": {}
+              },
+              {
+               "if": {
+                "@path": "/view/fields"
+               },
+               "then": [
+                {
+                 "set": "/draft/item/${/draft/f1}",
+                 "to": {
+                  "@path": "/draft/t1"
+                 }
+                },
+                {
+                 "if": {
+                  "@call": "not",
+                  "args": {
+                   "value": {
+                    "@call": "isEmpty",
+                    "args": {
+                     "value": {
+                      "@path": "/draft/f2"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "then": [
+                  {
+                   "set": "/draft/item/${/draft/f2}",
+                   "to": {
+                    "@path": "/draft/t2"
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "set": "/draft/args",
+               "to": {}
               },
               {
                "if": {
@@ -414,7 +875,7 @@
                   "@call": "isEmpty",
                   "args": {
                    "value": {
-                    "@path": "/draft/f2"
+                    "@path": "/draft/a1"
                    }
                   }
                  }
@@ -422,69 +883,301 @@
                },
                "then": [
                 {
-                 "set": "/draft/item/${/draft/f2}",
+                 "set": "/draft/args/${/draft/a1}",
                  "to": {
-                  "@path": "/draft/t2"
+                  "@path": "/draft/v1"
                  }
                 }
                ]
-              }
-             ]
-            },
-            {
-             "add": "/flows",
-             "item": {
-              "name": {
-               "@call": "if",
-               "args": {
-                "condition": {
-                 "@call": "isEmpty",
+              },
+              {
+               "add": "/flows",
+               "item": {
+                "name": {
+                 "@call": "if",
                  "args": {
-                  "value": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/name"
+                    }
+                   }
+                  },
+                  "then": {
+                   "@path": "/view/summary"
+                  },
+                  "else": {
                    "@path": "/draft/name"
                   }
                  }
                 },
-                "then": {
-                 "@path": "/view/summary"
+                "on": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@path": "/view/noList"
+                  },
+                  "then": "",
+                  "else": {
+                   "@path": "/draft/on"
+                  }
+                 }
                 },
-                "else": {
-                 "@path": "/draft/name"
+                "onLabel": {
+                 "@path": "/view/whenLabel"
+                },
+                "then": {
+                 "@path": "/draft/then"
+                },
+                "thenLabel": {
+                 "@path": "/draft/thenLabel"
+                },
+                "item": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@path": "/draft/doSet"
+                  },
+                  "then": {},
+                  "else": {
+                   "@path": "/draft/item"
+                  }
+                 }
+                },
+                "text": {
+                 "@path": "/draft/text"
+                },
+                "enabled": true,
+                "when": {
+                 "@path": "/draft/when/0"
+                },
+                "field": {
+                 "@path": "/draft/field"
+                },
+                "is": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/draft/when/0"
+                    },
+                    "b": "network"
+                   }
+                  },
+                  "then": {
+                   "@path": "/draft/net/0"
+                  },
+                  "else": {
+                   "@path": "/draft/is"
+                  }
+                 }
+                },
+                "every": {
+                 "@path": "/draft/every/0"
+                },
+                "at": {
+                 "@path": "/draft/at"
+                },
+                "run": {
+                 "@path": "/draft/run"
+                },
+                "set": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@path": "/draft/doSet"
+                  },
+                  "then": {
+                   "@path": "/draft/item"
+                  },
+                  "else": {}
+                 }
+                },
+                "below": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "and",
+                   "args": {
+                    "values": [
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/when/0"
+                       },
+                       "b": "battery"
+                      }
+                     },
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/power/0"
+                       },
+                       "b": "below"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  "then": {
+                   "@path": "/draft/pct"
+                  },
+                  "else": ""
+                 }
+                },
+                "above": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "and",
+                   "args": {
+                    "values": [
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/when/0"
+                       },
+                       "b": "battery"
+                      }
+                     },
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/power/0"
+                       },
+                       "b": "above"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  "then": {
+                   "@path": "/draft/pct"
+                  },
+                  "else": ""
+                 }
+                },
+                "charging": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "and",
+                   "args": {
+                    "values": [
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/when/0"
+                       },
+                       "b": "battery"
+                      }
+                     },
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/draft/power/0"
+                       },
+                       "b": "charging"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  "then": true,
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "and",
+                     "args": {
+                      "values": [
+                       {
+                        "@call": "eq",
+                        "args": {
+                         "a": {
+                          "@path": "/draft/when/0"
+                         },
+                         "b": "battery"
+                        }
+                       },
+                       {
+                        "@call": "eq",
+                        "args": {
+                         "a": {
+                          "@path": "/draft/power/0"
+                         },
+                         "b": "unplugged"
+                        }
+                       }
+                      ]
+                     }
+                    },
+                    "then": false,
+                    "else": ""
+                   }
+                  }
+                 }
+                },
+                "use": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/draft/when/0"
+                    },
+                    "b": "connector"
+                   }
+                  },
+                  "then": {
+                   "@path": "/draft/use"
+                  },
+                  "else": ""
+                 }
+                },
+                "args": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/draft/when/0"
+                    },
+                    "b": "connector"
+                   }
+                  },
+                  "then": {
+                   "@path": "/draft/args"
+                  },
+                  "else": {}
+                 }
                 }
                }
               },
-              "on": {
-               "@path": "/draft/on"
+              {
+               "native": "haptic"
               },
-              "onLabel": {
-               "@path": "/draft/onLabel"
+              {
+               "reset": "/draft"
               },
-              "then": {
-               "@path": "/draft/then"
+              {
+               "back": true
               },
-              "thenLabel": {
-               "@path": "/draft/thenLabel"
-              },
-              "item": {
-               "@path": "/draft/item"
-              },
-              "text": {
-               "@path": "/draft/text"
-              },
-              "enabled": true
-             }
-            },
-            {
-             "native": "haptic"
-            },
-            {
-             "reset": "/draft"
-            },
-            {
-             "back": true
-            },
-            {
-             "toast": "Workflow on — it runs whenever a new item lands"
+              {
+               "toast": "Workflow on"
+              }
+             ]
             }
            ]
           }
@@ -525,6 +1218,105 @@
       }
      }
     }
+   ],
+   "pickRun": [
+    {
+     "set": "/draft/run",
+     "to": {
+      "@path": "/$event/value"
+     }
+    },
+    {
+     "set": "/draft/thenLabel",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "▶️ Run ",
+        {
+         "@path": "/$event/label"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "set": "/draft/then",
+     "to": ""
+    },
+    {
+     "set": "/draft/doSet",
+     "to": false
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "pickSet": [
+    {
+     "set": "/draft/doSet",
+     "to": true
+    },
+    {
+     "set": "/draft/thenLabel",
+     "to": "✏️ Change the item"
+    },
+    {
+     "set": "/draft/then",
+     "to": ""
+    },
+    {
+     "set": "/draft/run",
+     "to": ""
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "pickWatch": [
+    {
+     "set": "/draft/use",
+     "to": {
+      "@path": "/$event/value"
+     }
+    },
+    {
+     "set": "/draft/useLabel",
+     "to": {
+      "@path": "/$event/label"
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "copyHook": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$apps/$hook"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Set up a sync relay first (Settings → Storage)"
+      }
+     ],
+     "else": [
+      {
+       "native": "clipboard",
+       "args": {
+        "@path": "/$apps/$hook"
+       }
+      },
+      {
+       "toast": "Address copied"
+      }
+     ]
+    }
    ]
   },
   "widget": [
@@ -554,7 +1346,30 @@
       "f2": "",
       "t2": "",
       "text": "",
-      "item": {}
+      "item": {},
+      "when": [
+       "added"
+      ],
+      "field": "",
+      "is": "",
+      "every": [
+       "day"
+      ],
+      "at": "08:00",
+      "run": "",
+      "doSet": false,
+      "power": [
+       "below"
+      ],
+      "pct": "20",
+      "net": [
+       "offline"
+      ],
+      "use": "",
+      "useLabel": "",
+      "a1": "",
+      "v1": "",
+      "args": {}
      },
      "view": {}
     },
@@ -641,7 +1456,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "${/view/n} rules · ${/view/apps} lists to connect. New item in one app → something happens in another."
+        "value": "${/view/n} rules · ${/view/apps} lists to connect. A change in one app, or a time → something happens."
        }
       }
      },
@@ -1011,7 +1826,7 @@
      {
       "id": "how",
       "component": "Markdown",
-      "text": "**How it works** · Templates use `{field}` from the new item: `{title}`, `{amount}`, `{name}`… Workflows run on this phone, between apps you allowed, and a chain stops after a few hops."
+      "text": "**How it works** · Templates use `{field}` from the item: `{title}`, `{amount}`, `{name}`… (a time, battery or network rule has `{date}` and `{time}`; a battery one `{level}`; a connector or webhook one the fields it got, plus `{title}`, `{url}` and `{json}`). Workflows run on this phone, between apps you allowed, and a chain stops after a few hops. Time, battery, network, connector and webhook rules run while Utopia is open, once when you come back, never piling up."
      }
     ]
    }
@@ -1030,12 +1845,30 @@
        "t",
        "f_name",
        "when_h",
+       "when_kind",
        "when_none",
        "when",
        "when_on",
+       "changed_sub",
+       "changed_row",
+       "time_sub",
+       "time_row",
+       "power_sub",
+       "power_row",
+       "net_pick",
+       "watch_sub",
+       "watch_none",
+       "watch",
+       "watch_on",
+       "watch_row",
+       "hook_sub",
+       "hook_addr",
+       "hook_copy",
        "then_h",
        "then_fixed",
        "then",
+       "run_sub",
+       "run",
        "then_on",
        "map_h",
        "map_sub",
@@ -1064,7 +1897,7 @@
      {
       "id": "when_h",
       "component": "Text",
-      "text": "### 1 · When a new item lands in…"
+      "text": "### 1 · When…"
      },
      {
       "id": "when_none",
@@ -1167,7 +2000,8 @@
       "component": "Row",
       "children": [
        "t_notify",
-       "t_speak"
+       "t_speak",
+       "t_set"
       ]
      },
      {
@@ -1295,7 +2129,7 @@
      {
       "id": "map_sub",
       "component": "Text",
-      "text": "Use {field} from the new item, like {title} or {amount}. Lists get fields; notify / read aloud use the message.",
+      "text": "Use {field} from the item, like {title} or {amount}. Adding to a list and changing the item fill fields; notify / read aloud use the message.",
       "variant": "caption"
      },
      {
@@ -1445,6 +2279,460 @@
       "id": "b_cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "when_kind",
+      "component": "ChoicePicker",
+      "label": "Starts when",
+      "options": [
+       {
+        "label": "➕ An item is added",
+        "value": "added"
+       },
+       {
+        "label": "✏️ An item changes",
+        "value": "changed"
+       },
+       {
+        "label": "🗑️ An item is removed",
+        "value": "removed"
+       },
+       {
+        "label": "⏰ At a time",
+        "value": "time"
+       },
+       {
+        "label": "🔋 The battery",
+        "value": "battery"
+       },
+       {
+        "label": "📶 The network",
+        "value": "network"
+       },
+       {
+        "label": "🔌 New in a connected service",
+        "value": "connector"
+       },
+       {
+        "label": "🪝 A webhook arrives",
+        "value": "webhook"
+       }
+      ],
+      "value": {
+       "@path": "/draft/when"
+      },
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips"
+     },
+     {
+      "id": "changed_sub",
+      "component": "Text",
+      "text": "For changes: only this field, and only when it becomes this. For a webhook: only posts whose field is this (both optional).",
+      "variant": "caption"
+     },
+     {
+      "id": "changed_row",
+      "component": "Row",
+      "children": [
+       "c_field",
+       "c_is"
+      ]
+     },
+     {
+      "id": "c_field",
+      "component": "TextField",
+      "label": "Field",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/field"
+      },
+      "weight": 1,
+      "placeholder": "done"
+     },
+     {
+      "id": "c_is",
+      "component": "TextField",
+      "label": "Becomes",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/is"
+      },
+      "weight": 1,
+      "placeholder": "true"
+     },
+     {
+      "id": "time_sub",
+      "component": "Text",
+      "text": "For a time: no list needed. Runs while Utopia is open, once when you come back.",
+      "variant": "caption"
+     },
+     {
+      "id": "time_row",
+      "component": "Row",
+      "children": [
+       "t_every",
+       "t_at"
+      ]
+     },
+     {
+      "id": "t_every",
+      "component": "ChoicePicker",
+      "label": "Every",
+      "options": [
+       {
+        "label": "Hour",
+        "value": "hour"
+       },
+       {
+        "label": "Day",
+        "value": "day"
+       },
+       {
+        "label": "Week",
+        "value": "week"
+       },
+       {
+        "label": "Month",
+        "value": "month"
+       }
+      ],
+      "value": {
+       "@path": "/draft/every"
+      },
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "weight": 2
+     },
+     {
+      "id": "t_at",
+      "component": "TextField",
+      "label": "At",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/at"
+      },
+      "weight": 1,
+      "placeholder": "08:00"
+     },
+     {
+      "id": "t_set",
+      "component": "Button",
+      "child": "t_set_t",
+      "action": {
+       "event": {
+        "name": "pickSet"
+       }
+      }
+     },
+     {
+      "id": "t_set_t",
+      "component": "Text",
+      "text": "✏️ Change the item"
+     },
+     {
+      "id": "run_sub",
+      "component": "Text",
+      "text": "Or run an action of an app you switched on:",
+      "variant": "caption"
+     },
+     {
+      "id": "run",
+      "component": "List",
+      "children": {
+       "componentId": "r_chip",
+       "path": "/$apps/$actions"
+      }
+     },
+     {
+      "id": "r_chip",
+      "component": "Button",
+      "child": "r_chip_t",
+      "action": {
+       "event": {
+        "name": "pickRun",
+        "context": {
+         "value": {
+          "@path": "value"
+         },
+         "label": {
+          "@path": "label"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "r_chip_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "▶️ Run ",
+         {
+          "@path": "label"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "power_sub",
+      "component": "Text",
+      "text": "For the battery or the network: no list needed. Fires once when it happens, not again until it has changed back.",
+      "variant": "caption"
+     },
+     {
+      "id": "power_row",
+      "component": "Row",
+      "children": [
+       "p_kind",
+       "p_pct"
+      ]
+     },
+     {
+      "id": "p_kind",
+      "component": "ChoicePicker",
+      "label": "Battery",
+      "options": [
+       {
+        "label": "Drops below",
+        "value": "below"
+       },
+       {
+        "label": "Goes above",
+        "value": "above"
+       },
+       {
+        "label": "Starts charging",
+        "value": "charging"
+       },
+       {
+        "label": "Stops charging",
+        "value": "unplugged"
+       }
+      ],
+      "value": {
+       "@path": "/draft/power"
+      },
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "weight": 2
+     },
+     {
+      "id": "p_pct",
+      "component": "TextField",
+      "label": "Percent",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/pct"
+      },
+      "weight": 1,
+      "placeholder": "20"
+     },
+     {
+      "id": "net_pick",
+      "component": "ChoicePicker",
+      "label": "Network",
+      "options": [
+       {
+        "label": "Goes offline",
+        "value": "offline"
+       },
+       {
+        "label": "Comes back online",
+        "value": "online"
+       },
+       {
+        "label": "Joins Wi-Fi",
+        "value": "wifi"
+       }
+      ],
+      "value": {
+       "@path": "/draft/net"
+      },
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips"
+     },
+     {
+      "id": "watch_sub",
+      "component": "Text",
+      "text": "For a connected service: pick what to watch. Checked every few minutes while Utopia is open; fires once for each new item, never for what was already there.",
+      "variant": "caption"
+     },
+     {
+      "id": "watch_none",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/$watches"
+          }
+         }
+        },
+        "then": "Nothing to watch yet: connect Notion, GitHub, Linear, Google or n8n in Settings → Connections and let Workflows use it.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "watch",
+      "component": "List",
+      "children": {
+       "componentId": "wa_chip",
+       "path": "/$apps/$watches"
+      }
+     },
+     {
+      "id": "wa_chip",
+      "component": "Button",
+      "child": "wa_chip_t",
+      "action": {
+       "event": {
+        "name": "pickWatch",
+        "context": {
+         "value": {
+          "@path": "value"
+         },
+         "label": {
+          "@path": "label"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "wa_chip_t",
+      "component": "Text",
+      "text": {
+       "@path": "label"
+      }
+     },
+     {
+      "id": "watch_on",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/useLabel"
+          }
+         }
+        },
+        "then": "Nothing picked",
+        "else": {
+         "@path": "/draft/useLabel"
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/use"
+          }
+         }
+        },
+        "then": "muted",
+        "else": "accent"
+       }
+      },
+      "icon": "mdi:eye-outline"
+     },
+     {
+      "id": "watch_row",
+      "component": "Row",
+      "children": [
+       "wa_k",
+       "wa_v"
+      ]
+     },
+     {
+      "id": "wa_k",
+      "component": "TextField",
+      "label": "Its setting",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/a1"
+      },
+      "weight": 1,
+      "placeholder": "database"
+     },
+     {
+      "id": "wa_v",
+      "component": "TextField",
+      "label": "Value",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/v1"
+      },
+      "weight": 2,
+      "placeholder": "the database's id"
+     },
+     {
+      "id": "hook_sub",
+      "component": "Text",
+      "text": "For a webhook: n8n, Zapier, GitHub or a script posts JSON to this address on your relay. The relay sees it as it arrives, seals it so only this device can open it, and keeps it 3 days at most.",
+      "variant": "caption"
+     },
+     {
+      "id": "hook_addr",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/$hook"
+          }
+         }
+        },
+        "then": "Set up a sync relay first (Settings → Storage) to get an address.",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "`",
+           {
+            "@path": "/$apps/$hook"
+           },
+           "`"
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "hook_copy",
+      "component": "Button",
+      "child": "hook_copy_t",
+      "action": {
+       "event": {
+        "name": "copyHook"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "hook_copy_t",
+      "component": "Text",
+      "text": "📋 Copy the address"
      }
     ]
    }

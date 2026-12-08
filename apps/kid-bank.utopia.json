@@ -1,14 +1,18 @@
 {
  "name": "Kid Bank",
- "description": "A family bank for kids: balances, saving goals with a ring, allowance day for everyone, interest that teaches patience, confetti at the goal.",
+ "description": "A family bank for kids: balances, saving goals with a ring, allowance day for everyone, interest that teaches patience, chore points from Chore Quest, confetti at the goal.",
  "utopia": {
   "v": 1,
   "id": "kid-bank",
   "icon": "🐷",
   "color": "#22c55e",
+  "category": "Family",
   "permissions": [
    "share",
    "notify"
+  ],
+  "uses": [
+   "family-chores/log"
   ],
   "computed": {
    "/view/kid": {
@@ -120,8 +124,54 @@
      "by": "kid",
      "field": "amount"
     }
+   },
+   "/view/pts": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/$apps/family-chores/log"
+       },
+       "where": {
+        "who": {
+         "@path": "/view/kid/name"
+        }
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "pts"
+    }
    }
   },
+  "widget": [
+   {
+    "label": "Saved",
+    "value": "/view/bal",
+    "of": "/view/kid/goal"
+   },
+   {
+    "label": "Chore points this week",
+    "value": "/view/pts"
+   },
+   {
+    "label": "Family savings",
+    "value": "/view/total"
+   }
+  ],
   "actions": {
    "pickKid": [
     {
@@ -522,6 +572,25 @@
      }
     }
    ]
+  },
+  "lists": {
+   "kids": {
+    "name": "text",
+    "goal": "number",
+    "goalName": "text"
+   },
+   "tx": {
+    "kid": "text",
+    "amount": "number",
+    "note": "text",
+    "date": "date"
+   }
+  },
+  "accepts": {
+   "tx": {
+    "text": "note",
+    "date": "date"
+   }
   }
  },
  "messages": [
@@ -633,6 +702,7 @@
        "goal_card",
        "hist_h",
        "hist",
+       "hist_e",
        "flow",
        "acts",
        "split"
@@ -792,7 +862,8 @@
       "children": [
        "h1",
        "h2",
-       "h3"
+       "h3",
+       "h4"
       ],
       "weight": 1
      },
@@ -847,6 +918,30 @@
          "@call": "formatString",
          "args": {
           "value": "🎉 Enough for the **${/view/kid/goalName}**!"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "h4",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/family-chores/log"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "⭐ ${/view/pts} chore points this week in Chore Quest"
          }
         }
        }
@@ -1012,6 +1107,26 @@
        "componentId": "h",
        "path": "/view/tx"
       }
+     },
+     {
+      "id": "hist_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/tx"
+          }
+         }
+        },
+        "then": "Nothing in or out yet. Put some money in above.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
      },
      {
       "id": "h",

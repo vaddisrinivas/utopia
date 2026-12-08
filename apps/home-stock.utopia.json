@@ -6,6 +6,7 @@
   "id": "home-stock",
   "icon": "📦",
   "color": "#0891b2",
+  "category": "Home",
   "permissions": [
    "camera",
    "web",
@@ -441,6 +442,11 @@
      "go": "add"
     }
    ]
+  },
+  "lists": {
+   "shop": {
+    "name": "text"
+   }
   }
  },
  "messages": [

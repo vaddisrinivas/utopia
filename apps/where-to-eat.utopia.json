@@ -6,6 +6,7 @@
   "id": "where-to-eat",
   "icon": "🗳️",
   "color": "#ef4444",
+  "category": "Food",
   "permissions": [
    "share",
    "motion"
@@ -451,6 +452,25 @@
      }
     }
    ]
+  },
+  "lists": {
+   "options": {
+    "name": "text",
+    "emoji": "text"
+   },
+   "people": {
+    "name": "text"
+   },
+   "votes": {
+    "who": "text",
+    "option": "text"
+   },
+   "history": {
+    "q": "text",
+    "winner": "text",
+    "how": "text",
+    "date": "date"
+   }
   }
  },
  "messages": [

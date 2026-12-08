@@ -1,7 +1,7 @@
 // Signed packages: tampering is caught, and updates must come from the same publisher.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { admit, keygen, sign, verify, type Signed } from "../src/utopia/sign";
+import { beforeEach, describe, expect, it } from "vitest";
+import { admit, follows, keygen, learn, moveNote, recoveryNote, ring, sign, stolen, verify, type Signed } from "../src/utopia/sign";
 
 const app = (): Signed => JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
 
@@ -23,5 +23,42 @@ describe("signatures", () => {
     expect(() => admit(app(), pinned)).toThrow(/isn't from the publisher/); // unsigned downgrade
     expect(() => admit({ ...sign(app(), me.secret), name: "x" }, "")).toThrow(/changed after it was signed/);
     expect(admit(app(), "")).toBe(""); // unsigned, never pinned: allowed, shown as unsigned
+  });
+});
+
+describe("moving to a new key, and a stolen one", () => {
+  const recovery = keygen(), thief = keygen();
+  beforeEach(() => ring.write({}));
+
+  it("follows a move signed by the recovery key; the new key's apps update pinned ones", () => {
+    const old = keygen(), next = keygen();
+    const notes = [recoveryNote(old.secret, recovery.key), moveNote(recovery.secret, old.key, next.key, false, 1)];
+    expect(() => admit(sign(app(), next.secret), old.key)).toThrow(/isn't from the publisher/); // no notes: refused
+    expect(admit(sign(app(), next.secret, [...notes].reverse()), old.key)).toBe(next.key); // any order
+    expect(admit(sign(app(), old.secret), old.key)).toBe(old.key); // a planned move: old files stay good
+    expect(follows(old.key, next.key) && !follows(next.key, old.key)).toBe(true);
+  });
+
+  it("a stolen key is refused once revoked; the thief can't move the publisher", () => {
+    const old = keygen(), next = keygen();
+    learn([recoveryNote(old.secret, recovery.key)]);
+    learn([recoveryNote(old.secret, thief.key), moveNote(thief.secret, old.key, thief.key, false, 2)]); // the first recovery key wins
+    expect(follows(old.key, thief.key)).toBe(false);
+    expect(() => admit(sign(app(), thief.secret), old.key)).toThrow(/isn't from the publisher/);
+    const revoke = moveNote(recovery.secret, old.key, next.key, true, 3);
+    expect(admit(sign(app(), next.secret, [revoke]), old.key)).toBe(next.key);
+    expect(stolen(old.key)).toBe(true);
+    expect(() => admit(sign(app(), old.secret), old.key)).toThrow(/reported stolen/);
+    expect(() => admit(sign(app(), old.secret), "")).toThrow(/reported stolen/);
+    learn([{ ...revoke, to: thief.key }]); // a changed note doesn't verify
+    expect(ring.read()[old.key].next).toBe(next.key);
+    expect(follows(old.key, thief.key)).toBe(false);
+  });
+
+  it("signs an index like an app; the notes ride outside the signed body", () => {
+    const me = keygen(), idx = sign({ name: "x", at: 5, apps: [] as unknown[] }, me.secret, [recoveryNote(me.secret, recovery.key)]);
+    expect(verify(idx)).toBe(me.key);
+    expect(verify({ ...idx, at: 4 })).toBe(false);
+    expect(verify({ ...idx, signature: { ...idx.signature, keys: [] } })).toBe(me.key);
   });
 });

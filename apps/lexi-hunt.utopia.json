@@ -6,6 +6,7 @@
   "id": "lexi-hunt",
   "icon": "🔤",
   "color": "#0f766e",
+  "category": "Fun",
   "permissions": [
    "share"
   ],
@@ -633,6 +634,12 @@
      }
     }
    ]
+  },
+  "lists": {
+   "history": {
+    "tries": "number",
+    "date": "date"
+   }
   }
  },
  "messages": [

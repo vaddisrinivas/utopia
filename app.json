@@ -5,11 +5,35 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.utopia.app"
+      "bundleIdentifier": "dev.utopia.app",
+      "buildNumber": "1",
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
+          }
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,11 +44,18 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "dev.utopia.app",
+      "versionCode": 1,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
         "SCHEDULE_EXACT_ALARM",
         "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.NFC"
       ],
       "blockedPermissions": [
@@ -32,6 +63,13 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.WRITE_CONTACTS"
+      ],
+      "intentFilters": [
+        {
+          "action": "android.nfc.action.NDEF_DISCOVERED",
+          "category": ["android.intent.category.DEFAULT"],
+          "data": [{ "scheme": "utopia", "host": "run" }]
+        }
       ]
     },
     "web": {
@@ -52,7 +90,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Apps you open can save where you are when you tap \u201cUse my location\u201d."
+          "locationWhenInUsePermission": "Apps you open can save where you are when you tap \u201cUse my location\u201d.",
+          "locationAlwaysAndWhenInUsePermission": "Workflows can run a place rule, like \u201cwhen I arrive\u201d, while Utopia is closed.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [
@@ -104,6 +145,14 @@
       "expo-video",
       "react-native-health-connect",
       [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Apps you open can read the health data you allow, like sleep, heart rate and workouts.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
@@ -116,8 +165,8 @@
       [
         "react-native-nfc-manager",
         {
-          "nfcPermission": "Apps you open can read NFC tags you hold to the phone.",
-          "includeNdefEntitlement": false
+          "nfcPermission": "Apps you open can read and write NFC tags you hold to the phone.",
+          "includeNdefEntitlement": true
         }
       ],
       [
@@ -136,12 +185,42 @@
             "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
             "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
             "NSExtensionActivationSupportsImageWithMaxCount": 1,
-            "NSExtensionActivationSupportsMovieWithMaxCount": 1
+            "NSExtensionActivationSupportsMovieWithMaxCount": 1,
+            "NSExtensionActivationSupportsFileWithMaxCount": 1
           },
           "androidIntentFilters": [
             "text/*",
             "image/*",
-            "video/*"
+            "video/*",
+            "application/json"
+          ]
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.dev.utopia.app",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "UtopiaPinned",
+              "displayName": "Pinned apps",
+              "description": "Your pinned apps' numbers. Tap one to open it.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            }
           ]
         }
       ]
@@ -149,6 +228,13 @@
     "scheme": "utopia",
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "googleClientId": {
+        "web": "",
+        "ios": "",
+        "android": ""
+      }
     }
   }
 }

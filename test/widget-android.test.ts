@@ -1,0 +1,81 @@
+// P18: the Android home-screen widget draws the SAME widgetSnapshot() payload as iOS and opens the tapped app.
+// We mock the native boundaries (@expo/ui, expo-widgets, react-native) so this stays a pure mapping test:
+//   1. the snapshot + shell colours are written to the widget unchanged (updateSnapshot payload),
+//   2. a tapped Button's interaction target maps back to that app's deep link.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { WidgetSnapshot } from "../src/utopia/home";
+
+const snapshot: WidgetSnapshot = {
+  v: 1,
+  at: 0,
+  apps: [
+    { id: "todo", name: "To-dos", icon: "✅", color: "#4f7cff", url: "utopia://app/todo", stats: [{ label: "left", value: "3" }] },
+    { id: "water_intake", name: "Water", icon: "💧", color: "#00b", url: "utopia://app/water_intake", stats: [{ label: "cups", value: "5", pct: 0.5 }] },
+  ],
+};
+
+const updateSnapshot = vi.fn();
+const openURL = vi.fn();
+let tapHandler: ((e: { source: string; target: string }) => void) | undefined;
+const widgetSnapshotMock = vi.fn(() => snapshot);
+let saveCb: (() => void) | undefined;
+
+vi.mock("@expo/ui/jetpack-compose", () => ({ Button: "Button", Column: "Column", LinearProgressIndicator: "P", Row: "Row", Spacer: "Spacer", Text: "Text" }));
+vi.mock("@expo/ui/jetpack-compose/modifiers", () => ({ background: () => ({}), cornerRadius: () => ({}), fillMaxSize: () => ({}), fillMaxWidth: () => ({}), padding: () => ({}), weight: () => ({}) }));
+vi.mock("expo-widgets", () => ({
+  createWidget: () => ({ updateSnapshot }),
+  addUserInteractionListener: (cb: (e: { source: string; target: string }) => void) => ((tapHandler = cb), { remove: vi.fn() }),
+}));
+vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
+vi.mock("../src/utopia/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
+vi.mock("../src/utopia/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
+vi.mock("../src/renderer/theme", () => ({ palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { md: 12 } } }));
+
+const { appUrlForTarget, startWidget } = await import("../src/shell/widget.android");
+
+describe("Android widget: snapshot -> widget mapping", () => {
+  beforeEach(() => void (updateSnapshot.mockClear(), openURL.mockClear(), widgetSnapshotMock.mockClear()));
+  afterEach(() => void vi.useRealTimers());
+
+  it("writes the snapshot apps plus the light/dark shell colours, unchanged", () => {
+    startWidget();
+    expect(updateSnapshot).toHaveBeenCalledTimes(1);
+    const written = updateSnapshot.mock.calls[0][0];
+    expect(written.apps).toEqual(snapshot.apps); // widgetSnapshot payload shape unchanged from P17
+    expect(written.look).toEqual({ light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } });
+    expect(written.style).toEqual({ size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: 12 });
+  });
+
+  it("does not re-write the widget again when the numbers are unchanged", () => {
+    // The first startWidget already pushed these numbers; a second start with the same snapshot must stay quiet.
+    startWidget();
+    expect(updateSnapshot).not.toHaveBeenCalled();
+    saveCb?.(); // a save gate runs on a debounce, never synchronously
+    expect(updateSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("maps a tapped Button target back to its app deep link", () => {
+    startWidget();
+    tapHandler?.({ source: "UtopiaPinned", target: "__expo_widgets_target_1_water_intake" });
+    expect(openURL).toHaveBeenCalledWith("utopia://app/water_intake");
+  });
+
+  it("ignores interactions from other widgets", () => {
+    startWidget();
+    openURL.mockClear();
+    tapHandler?.({ source: "Other", target: "__expo_widgets_target_0_todo" });
+    expect(openURL).not.toHaveBeenCalled();
+  });
+});
+
+describe("appUrlForTarget", () => {
+  const apps = snapshot.apps;
+  it("resolves the app id embedded in the target", () => {
+    expect(appUrlForTarget("__expo_widgets_target_0_todo", apps)).toBe("utopia://app/todo");
+    expect(appUrlForTarget("__expo_widgets_target_3_water_intake", apps)).toBe("utopia://app/water_intake");
+  });
+  it("falls back to the app home for an unknown or malformed target", () => {
+    expect(appUrlForTarget("__expo_widgets_target_0_gone", apps)).toBe("utopia://");
+    expect(appUrlForTarget("garbage", apps)).toBe("utopia://");
+  });
+});

@@ -1,1 +1,2390 @@
-{"name":"Daily Journal","description":"Short daily entries with a mood score.","utopia":{"v":1,"id":"daily-journal","icon":"🖋️","color":"#6a994e","permissions":["share","notify","calendar","microphone"],"computed":{"/view/list":{"@call":"sort","args":{"by":"date","desc":true,"list":{"@call":"filter","args":{"list":{"@path":"/entries"},"search":{"@path":"/ui/q"}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/entries"}}},"/view/s/total":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/entries"},"field":"mood"}},"digits":2}},"/view/s/avg":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/entries"},"field":"mood"}},"digits":1}},"/view/trend":{"@call":"daily","args":{"list":{"@path":"/entries"},"date":"date","field":"mood","days":14}},"/view/s/week":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@call":"filter","args":{"list":{"@path":"/entries"},"above":{"date":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":-7}}}}},"field":"mood"}},"digits":2}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/headline"}}},"then":[{"toast":"Headline is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/entries","top":true,"item":{"headline":{"@path":"/draft/headline"},"body":{"@path":"/draft/body"},"mood":{"@path":"/draft/mood"},"date":{"@path":"/draft/date"}}}],"else":[{"patch":"/entries","id":{"@path":"/ui/editing"},"with":{"headline":{"@path":"/draft/headline"},"body":{"@path":"/draft/body"},"mood":{"@path":"/draft/mood"},"date":{"@path":"/draft/date"}}}]},{"if":{"@call":"and","args":{"values":[{"@path":"/draft/remind"},{"@call":"gt","args":{"a":{"@call":"daysBetween","args":{"from":{"@call":"today","args":{}},"to":{"@path":"/draft/date"}}},"b":0}}]}},"then":[{"native":"notify","args":{"title":{"@call":"formatString","args":{"value":"🖋️ ${/draft/headline}"}},"body":"Daily Journal reminder","at":{"@path":"/draft/date"}}},{"toast":"🔔 Reminder set"}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Entry saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/entries"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/entries","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Entry deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["🖋️ Daily Journal\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"headline"}},"sep":"\n• "}}]}}}],"dictate":[{"native":"dictate","into":"/ui/heard"},{"set":"/draft/body","to":{"@call":"concat","args":{"values":[{"@path":"/draft/body"},{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/draft/body"}}},"then":"","else":" "}},{"@path":"/ui/heard"}]}}}],"calendar":[{"native":"addEvent","args":{"title":{"@call":"formatString","args":{"value":"🖋️ ${/$event/title}"}},"at":{"@path":"/$event/at"}},"into":"/ui/added"},{"if":{"@path":"/ui/added"},"then":[{"toast":"📅 Added to your calendar"}]}],"new":[{"set":"/draft/date","to":{"@call":"today","args":{}}},{"go":"add"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"entries":[{"id":"s1","headline":"Quiet Sunday","body":"Long walk, read, early bed.","mood":7,"date":"2026-11-01"},{"id":"s2","headline":"Deadline crunch","body":"Shipped late but done.","mood":5,"date":"2026-11-02"},{"id":"s3","headline":"Good call with mum","body":"Caught up for an hour.","mood":9,"date":"2026-11-03"}],"draft":{"headline":"","body":"","mood":1,"date":"","remind":false},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{}},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","trend","search","list","empty"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share entries"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# 🖋️ Daily Journal","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Entry"},{"id":"tip","component":"Text","text":"Three lines is plenty.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_total","st_week"]},{"id":"trend","component":"Chart","variant":"columns","title":"Mood · last 2 weeks","data":{"@path":"/view/trend"}},{"id":"st_count","component":"Stat","label":"Entries","value":{"@path":"/view/s/count"}},{"id":"st_total","component":"Stat","label":"Total Mood","value":{"@path":"/view/s/total"}},{"id":"st_week","component":"Stat","label":"This week","value":{"@path":"/view/s/week"}},{"id":"search","component":"TextField","label":"Search","placeholder":"Find entries…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_info","r_edit"]},{"id":"r_info","component":"Column","weight":1,"children":["r_title","r_meta"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${headline}**"}}},{"id":"r_meta","component":"Text","text":{"@call":"formatString","args":{"value":"${mood} · ${formatDate(value: ${date}, format: 'MMM d')}"}},"variant":"caption"},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit entry"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/entries"}}},"then":"Nothing here yet — tap “+ Entry” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_headline","in_body","f_dict","in_mood","in_date","f_remind","save","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate entry"},{"id":"f_remind","component":"CheckBox","label":"🔔 Remind me on the date","value":{"@path":"/draft/remind"}},{"id":"title","component":"Text","text":"## New entry"},{"id":"in_headline","component":"TextField","label":"Headline","variant":"shortText","value":{"@path":"/draft/headline"},"placeholder":"e.g. Quiet Sunday","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/headline"}}},"message":"Headline is required"}]},{"id":"in_body","component":"TextField","label":"Entry","variant":"longText","value":{"@path":"/draft/body"}},{"id":"in_mood","component":"Slider","label":"Mood","min":1,"max":10,"steps":9,"value":{"@path":"/draft/mood"}},{"id":"in_date","component":"DateTimeInput","label":"Date","enableDate":true,"value":{"@path":"/draft/date"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_headline","in_body","f_dict","in_mood","in_date","f_remind","f_cal","save","del","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate entry"},{"id":"f_cal","component":"Button","child":"f_cal_t","action":{"event":{"name":"calendar","context":{"title":{"@path":"/draft/headline"},"at":{"@path":"/draft/date"}}}}},{"id":"f_cal_t","component":"Text","text":"📅 Add to calendar"},{"id":"f_remind","component":"CheckBox","label":"🔔 Remind me on the date","value":{"@path":"/draft/remind"}},{"id":"title","component":"Text","text":"## Edit entry"},{"id":"in_headline","component":"TextField","label":"Headline","variant":"shortText","value":{"@path":"/draft/headline"},"placeholder":"e.g. Quiet Sunday","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/headline"}}},"message":"Headline is required"}]},{"id":"in_body","component":"TextField","label":"Entry","variant":"longText","value":{"@path":"/draft/body"}},{"id":"in_mood","component":"Slider","label":"Mood","min":1,"max":10,"steps":9,"value":{"@path":"/draft/mood"}},{"id":"in_date","component":"DateTimeInput","label":"Date","enableDate":true,"value":{"@path":"/draft/date"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete entry"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Daily Journal",
+ "description": "A daily journal with prompts, mood, photos, place and weather, a calendar, streaks, reminders and locked entries.",
+ "utopia": {
+  "v": 1,
+  "id": "daily-journal",
+  "icon": "🖋️",
+  "color": "#6a994e",
+  "category": "Health",
+  "permissions": [
+   "share",
+   "notify",
+   "microphone",
+   "camera",
+   "location",
+   "web",
+   "biometrics",
+   "ai"
+  ],
+  "hosts": [
+   "api.open-meteo.com"
+  ],
+  "shares": [
+   "entries"
+  ],
+  "uses": [
+   "mood-journal/entries"
+  ],
+  "widget": [
+   {
+    "label": "Streak",
+    "value": "/view/s/streak",
+    "unit": "days"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   },
+   {
+    "label": "Avg mood",
+    "value": "/view/s/avg",
+    "unit": "of 10"
+   }
+  ],
+  "lists": {
+   "entries": {
+    "headline": "text",
+    "mood": "number",
+    "body": "longtext",
+    "tags": "choice",
+    "photo": "image",
+    "place": "text",
+    "weather": "text",
+    "date": "date",
+    "locked": "bool"
+   },
+   "prompts": {
+    "text": "text"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/entries"
+         },
+         "search": {
+          "@path": "/ui/q"
+         }
+        }
+       },
+       "search": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/tag"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/entry": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "where": {
+      "date": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/yearAgo": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "where": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -365
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "date": "date",
+     "field": "mood",
+     "days": 14
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/entries"
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "field": "mood"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/s/streak": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@call": "daysBetween",
+        "args": {
+         "from": {
+          "@path": "/streak/last"
+         },
+         "to": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       },
+       "b": 2
+      }
+     },
+     "then": {
+      "@path": "/streak/n"
+     },
+     "else": 0
+    }
+   },
+   "/view/mj": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/$apps/mood-journal/entries"
+       },
+       "by": "date",
+       "desc": true
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "from_prompt": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/body",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "_${/ui/prompt}_\n\n"
+      }
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "next_prompt": [
+    {
+     "set": "/ui/prompt",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@call": "shuffle",
+          "args": {
+           "list": {
+            "@path": "/prompts"
+           }
+          }
+         },
+         "field": "text"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "ai_prompt": [
+    {
+     "set": "/ui/prompt",
+     "to": "Thinking…"
+    },
+    {
+     "ask": "Give me one short, specific journaling prompt for today. Reply with the prompt only.",
+     "into": "/ui/prompt"
+    }
+   ],
+   "open": [
+    {
+     "if": {
+      "@path": "/$event/locked"
+     },
+     "then": [
+      {
+       "native": "unlock",
+       "args": {
+        "reason": "Open a locked entry"
+       },
+       "into": "/ui/ok"
+      },
+      {
+       "if": {
+        "@path": "/ui/ok"
+       },
+       "then": [
+        {
+         "set": "/ui/ok",
+         "to": false
+        },
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/$event/id"
+         }
+        },
+        {
+         "set": "/ui/ai",
+         "to": ""
+        },
+        {
+         "go": "entry"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Still locked"
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/open",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/ai",
+       "to": ""
+      },
+      {
+       "go": "entry"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/draft",
+     "to": {
+      "@path": "/view/entry"
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/headline"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Headline is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/entries",
+         "top": true,
+         "item": {
+          "headline": {
+           "@path": "/draft/headline"
+          },
+          "mood": {
+           "@path": "/draft/mood"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "place": {
+           "@path": "/draft/place"
+          },
+          "weather": {
+           "@path": "/draft/weather"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "locked": false
+         }
+        },
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/draft/date"
+           },
+           "b": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         },
+         "then": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/streak/last"
+             },
+             "b": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "days": -1
+              }
+             }
+            }
+           },
+           "then": [
+            {
+             "inc": "/streak/n",
+             "by": 1
+            }
+           ],
+           "else": [
+            {
+             "if": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/streak/last"
+               },
+               "b": {
+                "@call": "today",
+                "args": {}
+               }
+              }
+             },
+             "then": [],
+             "else": [
+              {
+               "set": "/streak/n",
+               "to": 1
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "set": "/streak/last",
+           "to": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "patch": "/entries",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "headline": {
+           "@path": "/draft/headline"
+          },
+          "mood": {
+           "@path": "/draft/mood"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "tags": {
+           "@path": "/draft/tags"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "place": {
+           "@path": "/draft/place"
+          },
+          "weather": {
+           "@path": "/draft/weather"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/view/s/streak"
+           },
+           "b": 1
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Saved · 🔥 ${/view/s/streak}-day streak"
+          }
+         },
+         "else": "Entry saved"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/entries",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Entry deleted"
+    }
+   ],
+   "dictate": [
+    {
+     "set": "/ui/heard",
+     "to": ""
+    },
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/heard"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/body",
+       "to": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/body"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/body"
+              }
+             }
+            },
+            "then": "",
+            "else": " "
+           }
+          },
+          {
+           "@path": "/ui/heard"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "unphoto": [
+    {
+     "set": "/draft/photo",
+     "to": ""
+    }
+   ],
+   "place": [
+    {
+     "native": "location",
+     "into": "/ui/loc"
+    },
+    {
+     "set": "/draft/place",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "📍 ${round(value: ${/ui/loc/lat}, digits: 3)}, ${round(value: ${/ui/loc/lng}, digits: 3)}"
+      }
+     }
+    },
+    {
+     "native": "fetch",
+     "args": {
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://api.open-meteo.com/v1/forecast?latitude=${/ui/loc/lat}&longitude=${/ui/loc/lng}&current=temperature_2m,weather_code"
+       }
+      }
+     },
+     "into": "/ui/wx"
+    },
+    {
+     "set": "/draft/weather",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "/ui/wx/current/weather_code"
+            },
+            "b": 1
+           }
+          },
+          "then": "☀️",
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "lt",
+             "args": {
+              "a": {
+               "@path": "/ui/wx/current/weather_code"
+              },
+              "b": 4
+             }
+            },
+            "then": "⛅",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@path": "/ui/wx/current/weather_code"
+                },
+                "b": 50
+               }
+              },
+              "then": "🌫",
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "lt",
+                 "args": {
+                  "a": {
+                   "@path": "/ui/wx/current/weather_code"
+                  },
+                  "b": 70
+                 }
+                },
+                "then": "🌧",
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "lt",
+                   "args": {
+                    "a": {
+                     "@path": "/ui/wx/current/weather_code"
+                    },
+                    "b": 80
+                   }
+                  },
+                  "then": "❄️",
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "lt",
+                     "args": {
+                      "a": {
+                       "@path": "/ui/wx/current/weather_code"
+                      },
+                      "b": 95
+                     }
+                    },
+                    "then": "🌦",
+                    "else": "⛈"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        " ",
+        {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@path": "/ui/wx/current/temperature_2m"
+          },
+          "digits": 0
+         }
+        },
+        "°C"
+       ]
+      }
+     }
+    }
+   ],
+   "lock": [
+    {
+     "native": "unlock",
+     "args": {
+      "reason": "Lock or unlock this entry"
+     },
+     "into": "/ui/ok"
+    },
+    {
+     "if": {
+      "@path": "/ui/ok"
+     },
+     "then": [
+      {
+       "patch": "/entries",
+       "id": {
+        "@path": "/ui/open"
+       },
+       "with": {
+        "locked": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/view/entry/locked"
+          }
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/ok",
+       "to": false
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/entry/locked"
+         },
+         "then": "🔒 Locked: Face ID or fingerprint opens it",
+         "else": "Unlocked"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "🖋️ ${/view/entry/headline} · ${formatDate(value: ${/view/entry/date}, format: 'EEE, MMM d')}\n\n${/view/entry/body}"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": {
+       "@path": "/view/entry/headline"
+      },
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "_${formatDate(value: ${/view/entry/date}, format: 'EEEE, MMMM d, yyyy')}_\n\n${/view/entry/body}"
+       }
+      }
+     }
+    }
+   ],
+   "reflect": [
+    {
+     "set": "/ui/ai",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Read this journal entry. Reply with two short sentences: one kind reflection, then one question to think about.\n\n${/view/entry/headline}\n${/view/entry/body}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "week_ai": [
+    {
+     "set": "/ui/ai",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Here are my recent journal entries (mood out of 10 in brackets): ${join(list: ${pluck(list: ${take(list: ${/view/list}, n: 7)}, field: 'headline')}, sep: '; ')}. Average mood ${/view/s/avg}. In three short lines: what stands out, one pattern, one gentle suggestion."
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "remind": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/when"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a day and time first"
+      }
+     ],
+     "else": [
+      {
+       "native": "notify",
+       "args": {
+        "title": "🖋️ Time to write",
+        "body": "A few lines in your Daily Journal",
+        "at": {
+         "@path": "/ui/when"
+        }
+       },
+       "into": "/ui/set"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/set"
+           },
+           "b": "past"
+          }
+         },
+         "then": "That time has passed",
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "🔔 I'll remind you ${formatDate(value: ${/ui/when}, format: 'EEE h:mm a')}"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "entries": [
+      {
+       "id": "s1",
+       "headline": "Quiet Sunday",
+       "body": "Long walk by the river, **read for an hour**, early bed.\n\nGrateful for: slow mornings.",
+       "mood": 7,
+       "tags": [
+        "Outdoors",
+        "Gratitude"
+       ],
+       "photo": "",
+       "place": "📍 47.606, -122.332",
+       "weather": "⛅ 8°C",
+       "date": "2026-12-06",
+       "locked": false
+      },
+      {
+       "id": "s2",
+       "headline": "Deadline crunch",
+       "body": "Shipped late but done. Next time: start the write-up on Monday.",
+       "mood": 5,
+       "tags": [
+        "Work"
+       ],
+       "photo": "",
+       "place": "",
+       "weather": "",
+       "date": "2026-12-05",
+       "locked": false
+      },
+      {
+       "id": "s3",
+       "headline": "Good call with mum",
+       "body": "Caught up for an hour. She's planning the garden already.",
+       "mood": 9,
+       "tags": [
+        "Family"
+       ],
+       "photo": "",
+       "place": "",
+       "weather": "",
+       "date": "2026-12-04",
+       "locked": false
+      },
+      {
+       "id": "s4",
+       "headline": "Run in the rain",
+       "body": "5 km, soaked, happy.",
+       "mood": 8,
+       "tags": [
+        "Health",
+        "Outdoors"
+       ],
+       "photo": "",
+       "place": "",
+       "weather": "🌧 6°C",
+       "date": "2026-12-03",
+       "locked": false
+      },
+      {
+       "id": "s5",
+       "headline": "Slow start",
+       "body": "Tired. A short walk at lunch helped more than coffee.",
+       "mood": 4,
+       "tags": [
+        "Health"
+       ],
+       "photo": "",
+       "place": "",
+       "weather": "",
+       "date": "2026-12-01",
+       "locked": false
+      },
+      {
+       "id": "s6",
+       "headline": "First snow",
+       "body": "The street went quiet. Hot chocolate after dinner.",
+       "mood": 8,
+       "tags": [
+        "Family",
+        "Gratitude"
+       ],
+       "photo": "",
+       "place": "",
+       "weather": "❄️ -1°C",
+       "date": "2025-12-07",
+       "locked": false
+      }
+     ],
+     "prompts": [
+      {
+       "id": "q1",
+       "text": "What made today different from yesterday?"
+      },
+      {
+       "id": "q2",
+       "text": "What are you looking forward to this week?"
+      },
+      {
+       "id": "q3",
+       "text": "Who did you enjoy seeing lately, and why?"
+      },
+      {
+       "id": "q4",
+       "text": "What drained you today, and what helped?"
+      },
+      {
+       "id": "q5",
+       "text": "Name three small things that went well."
+      },
+      {
+       "id": "q6",
+       "text": "What would you tell yourself a year ago?"
+      },
+      {
+       "id": "q7",
+       "text": "What's on your mind right now?"
+      },
+      {
+       "id": "q8",
+       "text": "What did you learn today?"
+      }
+     ],
+     "streak": {
+      "n": 4,
+      "last": "2026-12-06"
+     },
+     "draft": {
+      "headline": "",
+      "mood": 6,
+      "body": "",
+      "tags": [],
+      "photo": "",
+      "place": "",
+      "weather": "",
+      "date": "",
+      "locked": false
+     },
+     "ui": {
+      "q": "",
+      "tag": [
+       ""
+      ],
+      "day": "",
+      "open": "",
+      "editing": "",
+      "heard": "",
+      "prompt": "What made today different from yesterday?",
+      "when": "",
+      "ok": false,
+      "set": "",
+      "ai": "",
+      "loc": {},
+      "wx": {}
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Journal",
+        "child": "t_journal"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Insights",
+        "child": "t_ins"
+       }
+      ]
+     },
+     {
+      "id": "t_journal",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "prompt_card",
+       "stats",
+       "tags",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🖋️ Daily Journal",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Entry"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Three lines is plenty. Write from a prompt if you're stuck.",
+      "variant": "caption"
+     },
+     {
+      "id": "prompt_card",
+      "component": "Card",
+      "child": "pr_col"
+     },
+     {
+      "id": "pr_col",
+      "component": "Column",
+      "children": [
+       "pr_h",
+       "pr_text",
+       "pr_row"
+      ]
+     },
+     {
+      "id": "pr_h",
+      "component": "Text",
+      "text": "### 💭 Prompt"
+     },
+     {
+      "id": "pr_text",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "_${/ui/prompt}_"
+       }
+      }
+     },
+     {
+      "id": "pr_row",
+      "component": "Row",
+      "children": [
+       "pr_write",
+       "pr_next",
+       "pr_ai"
+      ]
+     },
+     {
+      "id": "pr_write",
+      "component": "Button",
+      "child": "pr_write_t",
+      "action": {
+       "event": {
+        "name": "from_prompt"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "pr_write_t",
+      "component": "Text",
+      "text": "Write"
+     },
+     {
+      "id": "pr_next",
+      "component": "Button",
+      "child": "pr_next_t",
+      "action": {
+       "event": {
+        "name": "next_prompt"
+       }
+      }
+     },
+     {
+      "id": "pr_next_t",
+      "component": "Text",
+      "text": "Another"
+     },
+     {
+      "id": "pr_ai",
+      "component": "Button",
+      "child": "pr_ai_t",
+      "action": {
+       "event": {
+        "name": "ai_prompt"
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Ask the AI for a prompt"
+      }
+     },
+     {
+      "id": "pr_ai_t",
+      "component": "Text",
+      "text": "✨ AI"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_streak",
+       "st_week",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_streak",
+      "component": "Stat",
+      "label": "Streak",
+      "value": {
+       "@path": "/view/s/streak"
+      },
+      "caption": "days"
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "caption": "entries"
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg mood",
+      "value": {
+       "@path": "/view/s/avg"
+      },
+      "caption": "of 10"
+     },
+     {
+      "id": "tags",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/tag"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Family",
+        "value": "Family"
+       },
+       {
+        "label": "Friends",
+        "value": "Friends"
+       },
+       {
+        "label": "Health",
+        "value": "Health"
+       },
+       {
+        "label": "Outdoors",
+        "value": "Outdoors"
+       },
+       {
+        "label": "Gratitude",
+        "value": "Gratitude"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Find entries…"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_col"
+     },
+     {
+      "id": "r_col",
+      "component": "Column",
+      "children": [
+       "r_head",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_head",
+      "component": "Row",
+      "children": [
+       "r_title",
+       "r_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${headline}**${if(condition: ${locked}, then: ' 🔒', else: '')}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "r_open",
+      "component": "Button",
+      "child": "r_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "locked": {
+          "@path": "locked"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Read entry"
+      }
+     },
+     {
+      "id": "r_open_t",
+      "component": "Text",
+      "text": "Read"
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${date}, format: 'EEE, MMM d')} · mood ${mood}/10${if(condition: ${not(value: ${isEmpty(value: ${weather})})}, then: ' · ', else: '')}${weather}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/entries"
+          }
+         }
+        },
+        "then": "No entries yet. Tap + Entry, or write from today's prompt.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "Nothing matches. Try another search or tag.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_h",
+       "day_list",
+       "day_empty"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/entries"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Tap a day to see what you wrote.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "### ${formatDate(value: ${/ui/day}, format: 'EEEE, MMM d')}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day_list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/day"
+      }
+     },
+     {
+      "id": "day_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/day"
+               }
+              }
+             }
+            }
+           },
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/day"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": "Nothing written on this day.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_ins",
+      "component": "Column",
+      "children": [
+       "trend",
+       "heat",
+       "ago_card",
+       "mj_card",
+       "ai_week",
+       "remind_card"
+      ]
+     },
+     {
+      "id": "trend",
+      "component": "Chart",
+      "variant": "columns",
+      "title": "Mood · last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Writing days",
+      "data": {
+       "@path": "/entries"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "ago_card",
+      "component": "Card",
+      "child": "ago_col"
+     },
+     {
+      "id": "ago_col",
+      "component": "Column",
+      "children": [
+       "ago_h",
+       "ago_list",
+       "ago_empty"
+      ]
+     },
+     {
+      "id": "ago_h",
+      "component": "Text",
+      "text": "### 🕰 On this day last year"
+     },
+     {
+      "id": "ago_list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/yearAgo"
+      }
+     },
+     {
+      "id": "ago_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/yearAgo"
+          }
+         }
+        },
+        "then": "Nothing from this day last year yet. Keep writing: it'll be here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "mj_card",
+      "component": "Card",
+      "child": "mj_col"
+     },
+     {
+      "id": "mj_col",
+      "component": "Column",
+      "children": [
+       "mj_h",
+       "mj_text"
+      ]
+     },
+     {
+      "id": "mj_h",
+      "component": "Text",
+      "text": "### 🙂 From Mood Journal"
+     },
+     {
+      "id": "mj_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/mj"
+          }
+         }
+        },
+        "then": "Your latest Mood Journal check-in shows here once that app is installed and you allow it.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Latest check-in: **${/view/mj/mood}** (${/view/mj/score}/10) on ${formatDate(value: ${/view/mj/date}, format: 'EEE, MMM d')}: ${/view/mj/note}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_week",
+      "component": "Card",
+      "child": "aw_col"
+     },
+     {
+      "id": "aw_col",
+      "component": "Column",
+      "children": [
+       "aw_h",
+       "aw_text",
+       "aw_btn"
+      ]
+     },
+     {
+      "id": "aw_h",
+      "component": "Text",
+      "text": "### ✨ Your week"
+     },
+     {
+      "id": "aw_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ai"
+          }
+         }
+        },
+        "then": "The AI reads your last seven entries and names one pattern.",
+        "else": {
+         "@path": "/ui/ai"
+        }
+       }
+      }
+     },
+     {
+      "id": "aw_btn",
+      "component": "Button",
+      "child": "aw_btn_t",
+      "action": {
+       "event": {
+        "name": "week_ai"
+       }
+      }
+     },
+     {
+      "id": "aw_btn_t",
+      "component": "Text",
+      "text": "Look back"
+     },
+     {
+      "id": "remind_card",
+      "component": "Card",
+      "child": "rm_col"
+     },
+     {
+      "id": "rm_col",
+      "component": "Column",
+      "children": [
+       "rm_h",
+       "rm_when",
+       "rm_btn"
+      ]
+     },
+     {
+      "id": "rm_h",
+      "component": "Text",
+      "text": "### 🔔 Writing reminder"
+     },
+     {
+      "id": "rm_when",
+      "component": "DateTimeInput",
+      "label": "When",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/ui/when"
+      }
+     },
+     {
+      "id": "rm_btn",
+      "component": "Button",
+      "child": "rm_btn_t",
+      "action": {
+       "event": {
+        "name": "remind"
+       }
+      }
+     },
+     {
+      "id": "rm_btn_t",
+      "component": "Text",
+      "text": "Remind me"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "entry",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "v_title",
+       "v_meta",
+       "v_photo",
+       "v_body",
+       "v_actions",
+       "v_ai",
+       "v_more",
+       "v_del",
+       "v_back"
+      ]
+     },
+     {
+      "id": "v_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/entry/headline}"
+       }
+      }
+     },
+     {
+      "id": "v_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${/view/entry/date}, format: 'EEEE, MMM d')} · mood ${/view/entry/mood}/10 · ${join(list: ${/view/entry/tags}, sep: ', ')} ${/view/entry/place} ${/view/entry/weather}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "v_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/view/entry/photo"
+      },
+      "variant": "mediumFeature",
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo from ${/view/entry/headline}"
+       }
+      }
+     },
+     {
+      "id": "v_body",
+      "component": "Card",
+      "child": "v_md"
+     },
+     {
+      "id": "v_md",
+      "component": "Markdown",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/entry/body"
+          }
+         }
+        },
+        "then": "_Nothing more written._",
+        "else": {
+         "@path": "/view/entry/body"
+        }
+       }
+      }
+     },
+     {
+      "id": "v_actions",
+      "component": "Row",
+      "children": [
+       "b_edit",
+       "b_share",
+       "b_pdf"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_edit",
+      "component": "Button",
+      "child": "b_edit_t",
+      "action": {
+       "event": {
+        "name": "edit"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "b_pdf",
+      "component": "Button",
+      "child": "b_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "b_pdf_t",
+      "component": "Text",
+      "text": "📄 PDF"
+     },
+     {
+      "id": "v_ai",
+      "component": "Card",
+      "child": "ai_col"
+     },
+     {
+      "id": "ai_col",
+      "component": "Column",
+      "children": [
+       "ai_h",
+       "ai_text",
+       "ai_btn"
+      ]
+     },
+     {
+      "id": "ai_h",
+      "component": "Text",
+      "text": "### ✨ Reflect"
+     },
+     {
+      "id": "ai_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ai"
+          }
+         }
+        },
+        "then": "A kind reflection and one question, from the AI.",
+        "else": {
+         "@path": "/ui/ai"
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_btn",
+      "component": "Button",
+      "child": "ai_btn_t",
+      "action": {
+       "event": {
+        "name": "reflect"
+       }
+      }
+     },
+     {
+      "id": "ai_btn_t",
+      "component": "Text",
+      "text": "Reflect"
+     },
+     {
+      "id": "v_more",
+      "component": "Row",
+      "children": [
+       "b_lock"
+      ]
+     },
+     {
+      "id": "b_lock",
+      "component": "Button",
+      "child": "b_lock_t",
+      "action": {
+       "event": {
+        "name": "lock"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_lock_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/entry/locked"
+        },
+        "then": "🔓 Unlock",
+        "else": "🔒 Lock"
+       }
+      }
+     },
+     {
+      "id": "v_del",
+      "component": "Button",
+      "child": "v_del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "v_del_t",
+      "component": "Text",
+      "text": "Delete entry"
+     },
+     {
+      "id": "v_back",
+      "component": "Button",
+      "child": "v_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "v_back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "fhead",
+       "fmood",
+       "f_body",
+       "f_dict",
+       "preview",
+       "f_date",
+       "f_tags",
+       "f_photo",
+       "photo_row",
+       "f_place",
+       "place_btn",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New entry",
+        "else": "## Edit entry"
+       }
+      }
+     },
+     {
+      "id": "fhead",
+      "component": "TextField",
+      "label": "Headline",
+      "value": {
+       "@path": "/draft/headline"
+      },
+      "placeholder": "e.g. Quiet Sunday",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/headline"
+          }
+         }
+        },
+        "message": "Headline is required"
+       }
+      ]
+     },
+     {
+      "id": "fmood",
+      "component": "Slider",
+      "label": "Mood (1–10)",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/mood"
+      }
+     },
+     {
+      "id": "f_body",
+      "component": "TextField",
+      "label": "Entry (markdown)",
+      "value": {
+       "@path": "/draft/body"
+      },
+      "variant": "longText",
+      "placeholder": "**bold**, _italic_, - lists…"
+     },
+     {
+      "id": "f_dict",
+      "component": "Button",
+      "child": "f_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_dict_t",
+      "component": "Text",
+      "text": "🎙 Dictate"
+     },
+     {
+      "id": "preview",
+      "component": "Card",
+      "child": "pv_col"
+     },
+     {
+      "id": "pv_col",
+      "component": "Column",
+      "children": [
+       "pv_h",
+       "pv"
+      ]
+     },
+     {
+      "id": "pv_h",
+      "component": "Text",
+      "text": "Preview",
+      "variant": "caption"
+     },
+     {
+      "id": "pv",
+      "component": "Markdown",
+      "text": {
+       "@path": "/draft/body"
+      }
+     },
+     {
+      "id": "f_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "f_tags",
+      "component": "ChoicePicker",
+      "label": "Tags",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "options": [
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Family",
+        "value": "Family"
+       },
+       {
+        "label": "Friends",
+        "value": "Friends"
+       },
+       {
+        "label": "Health",
+        "value": "Health"
+       },
+       {
+        "label": "Outdoors",
+        "value": "Outdoors"
+       },
+       {
+        "label": "Gratitude",
+        "value": "Gratitude"
+       }
+      ]
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "variant": "mediumFeature",
+      "description": "The entry's photo"
+     },
+     {
+      "id": "photo_row",
+      "component": "Row",
+      "children": [
+       "b_photo",
+       "b_unphoto"
+      ]
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "b_unphoto",
+      "component": "Button",
+      "child": "b_unphoto_t",
+      "action": {
+       "event": {
+        "name": "unphoto"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_unphoto_t",
+      "component": "Text",
+      "text": "Remove photo"
+     },
+     {
+      "id": "f_place",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/place"
+          }
+         }
+        },
+        "then": "No place or weather yet.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/draft/place} · ${/draft/weather}"
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "place_btn",
+      "component": "Button",
+      "child": "place_btn_t",
+      "action": {
+       "event": {
+        "name": "place"
+       }
+      }
+     },
+     {
+      "id": "place_btn_t",
+      "component": "Text",
+      "text": "📍 Add place and weather"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

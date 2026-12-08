@@ -1,31 +1,35 @@
 import { formatDistanceToNowStrict } from "date-fns";
 import { Stack, router, useFocusEffect } from "expo-router";
+import { useReduceMotion } from "../renderer/motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
-import { theme } from "../renderer/theme";
-import { Field, Icon, useToast } from "../renderer/ui";
+import { appColor, theme } from "../renderer/theme";
+import { Banner, Btn, Field, held, Icon, IconBtn, Row, Section, Tile } from "../renderer/ui";
+import { useAppMenu } from "../shell/AppMenu";
+import { AppIcon } from "../shell/AppIcon";
+import { Fold, FolderIcon, shelve, type Shelf } from "../shell/Folders";
+import { listen } from "../shell/undo";
 import { catalog } from "../utopia/bundled";
 import { library, type Listing } from "../utopia/device";
-import { comingUp, homeStyle, isToday, when, widget } from "../utopia/home";
+import { bigWidgets, comingUp, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
+import { Image } from "expo-image";
 import type { UtopiaPackage } from "../utopia/package";
+import { soloLive } from "../utopia/solo";
 
-const c = theme.color;
+const { color: c, size: t, round: r, space: s } = theme;
 
 const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
-const small = { color: c.muted, fontSize: 12 } as const;
-const frame: ViewStyle = { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: 20 };
-const dot = (n: number) => <View style={{ position: "absolute", top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.danger, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}><Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{n}</Text></View>;
-const Btn = ({ icon, label, onPress, badge = 0 }: { icon: string; label: string; onPress: () => void; badge?: number }) => (
-  <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={8} style={{ padding: 6 }}>{glyph(icon, 22, c.text)}{badge > 0 && dot(badge)}</Pressable>
-);
+const small = { color: c.muted, fontSize: t.sm } as const;
+const frame: ViewStyle = { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: s(5) };
 
 /** Everything the three layouts show, from your apps. */
 function useHome() {
   const [apps, setApps] = useState<UtopiaPackage[]>([]);
-  const [toast, say] = useToast();
-  const reload = () => setApps(library.all());
+  const reload = () => setApps(installed());
+  useEffect(() => listen(() => setApps(installed())), []); // an Undo while you're here
+  useEffect(() => onHome(() => setApps(installed())), []); // a pin, a folder change
   useFocusEffect(useCallback(() => {
     reload();
     void library.refresh();
@@ -35,43 +39,84 @@ function useHome() {
   const ranked = [...apps].sort((a, b) => (use[b.utopia.id]?.n ?? 0) - (use[a.utopia.id]?.n ?? 0) || (use[b.utopia.id]?.at ?? 0) - (use[a.utopia.id]?.at ?? 0));
   const pins = library.pinned().flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const favorites = pins.length ? pins.slice(0, 4) : ranked.slice(0, 4);
-  const widgets = useMemo(() => [...pins, ...ranked].map(widget).filter((w) => w !== null), [apps]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Widgets only for the apps a layout shows (each also kept until its data changes): an app's, or the first `n`, pinned apps first.
+  const { widgetOf, widgets } = useMemo(() => {
+    const got = new Map<UtopiaPackage, Widget | null>(), order = [...new Set([...pins, ...ranked])];
+    const widgetOf = (a: UtopiaPackage) => (got.has(a) ? got.get(a)! : got.set(a, widget(a)).get(a)!);
+    return { widgetOf, widgets: (n: number) => { const out: Widget[] = []; for (let i = 0; i < order.length && out.length < n; i++) { const w = widgetOf(order[i]); if (w) out.push(w); } return out; } };
+  }, [apps]); // eslint-disable-line react-hooks/exhaustive-deps
   const soon = useMemo(() => comingUp(apps), [apps]);
   const recent = apps.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at);
   const news = library.inbox().filter((n) => n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length;
-  const pin = (a: UtopiaPackage) => { const was = library.pinned().includes(a.utopia.id); library.pin(a.utopia.id); reload(); say(was ? `Unpinned ${a.name}` : `Pinned ${a.name}`); };
-  return { apps, ranked, favorites, widgets, soon, recent, news, pin, use, toast };
+  const { shelves, loose } = shelve(ranked); // apps in a folder (a built-in tool in Tools) show in it
+  return { apps, ranked, favorites, widgets, widgetOf, soon, recent, news, use, shelves, loose, menu: useAppMenu() };
 }
 type Home = ReturnType<typeof useHome>;
 
-const Tile = ({ a, h, w, size = 56 }: { a: UtopiaPackage; h: Home; w: number; size?: number }) => (
-  <Pressable onPress={() => go(a.utopia.id)} onLongPress={() => h.pin(a)} accessibilityLabel={a.name} style={{ width: w, alignItems: "center", gap: 5, paddingVertical: 8 }}>
-    <Icon icon={a.utopia.icon} color={a.utopia.color} size={size} />
-    <Text numberOfLines={1} style={{ color: c.text, fontSize: 11, maxWidth: w - 4 }}>{a.name}</Text>
-  </Pressable>
+/** An icon on a grid without its name under it (labels off): the icon alone, centred in the cell. */
+const Bare = ({ w, label, onPress, onHold, children }: { w: number; label: string; onPress: () => void; onHold: () => void; children: ReactNode }) => (
+  <Pressable onPress={onPress} {...held(onHold)} accessibilityLabel={label} style={{ width: w, alignItems: "center", paddingVertical: s(2) }}>{children}</Pressable>
+);
+const AppTile = ({ a, h, w, size = 56, labels = true }: { a: UtopiaPackage; h: Home; w: number; size?: number; labels?: boolean }) =>
+  labels ? (
+    <Tile label={a.name} width={w} onPress={() => go(a.utopia.id)} onLongPress={() => h.menu.app(a)}><AppIcon app={a} size={size} /></Tile>
+  ) : (
+    <Bare w={w} label={a.name} onPress={() => go(a.utopia.id)} onHold={() => h.menu.app(a)}><AppIcon app={a} size={size} /></Bare>
+  );
+/** A folder on a grid: four of its apps in one icon; opens to its apps, Rename and Delete. */
+const FolderTile = ({ f, h, w, size = 56, labels = true }: { f: Shelf; h: Home; w: number; size?: number; labels?: boolean }) =>
+  labels ? (
+    <Tile label={f.name} accessibilityLabel={`Folder ${f.name}`} width={w} onPress={() => h.menu.folder(f)} onLongPress={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Tile>
+  ) : (
+    <Bare w={w} label={`Folder ${f.name}`} onPress={() => h.menu.folder(f)} onHold={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Bare>
+  );
+const isApp = (x: UtopiaPackage | Shelf): x is UtopiaPackage => "utopia" in x;
+/** The top-right buttons every layout has. */
+const Head = ({ h, ask = true }: { h: Home; ask?: boolean }) => (
+  <>
+    <IconBtn icon="search" label="Search your apps" onPress={() => router.push("/find")} />
+    <IconBtn icon={h.news ? "notifications-active" : "notifications-none"} label="Inbox" badge={h.news} onPress={() => router.push("/inbox")} />
+    {ask && <IconBtn icon="auto-awesome" label="Ask across your apps" onPress={() => router.push("/chat")} />}
+    <IconBtn icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+  </>
 );
 
-/** Search your apps and every app you could get (the built-in tools too). */
+/** Search your apps, your folders (by name) and every app you could get (the built-in tools too). */
 function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void; h: Home; onClose?: () => void }) {
-  const [all, setAll] = useState<Listing[]>([]);
+  const [all, setAll] = useState<Listing[]>([]), [failed, setFailed] = useState({ q: "", msg: "" }); // for the search it happened in
   useEffect(() => void catalog().then(setAll), []);
-  const s = q.trim().toLowerCase(), hit = (p: UtopiaPackage) => `${p.name} ${p.description}`.toLowerCase().includes(s);
-  const mine = s ? h.apps.filter(hit).slice(0, 8) : [], more = s ? all.filter((p) => hit(p) && !library.get(p.utopia.id)).slice(0, 12) : [];
-  const get = async (p: Listing) => { library.install(await library.fetchApp(p)); go(p.utopia.id); };
+  const [dq, setDq] = useState("");
+  useEffect(() => { const id = setTimeout(() => setDq(q), 150); return () => clearTimeout(id); }, [q]); // typing stays smooth
+  const data = useMemo(() => (dq.trim() ? findData(dq, h.apps) : { hits: [], more: false }), [dq, h.apps]);
+  const find = q.trim().toLowerCase(), hit = (p: UtopiaPackage) => `${p.name} ${p.description}`.toLowerCase().includes(find);
+  const mine = find ? h.apps.filter(hit).slice(0, 8) : [], more = find ? all.filter((p) => hit(p) && !library.get(p.utopia.id)).slice(0, 12) : [];
+  const shelf = find ? h.shelves.filter((f) => f.name.toLowerCase().includes(find)) : [];
+  const shown = find && dq.trim() === q.trim() ? data.hits : []; // not the last letters' hits
+  const get = async (p: Listing) => {
+    try {
+      library.install(await library.fetchApp(p));
+      go(p.utopia.id);
+    } catch (e) {
+      setFailed({ q, msg: (e as Error).message.split("\n")[0] }); // a download that doesn't match its listing, a refused publisher, no network
+    }
+  };
   return (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-        <Field style={{ flex: 1 }} value={q} onChangeText={setQ} autoFocus={!!onClose} placeholder="Search apps and tools" returnKeyType="search" onSubmitEditing={() => (mine[0] ? go(mine[0].utopia.id) : more[0] && get(more[0]))} />
-        {onClose && <Pressable onPress={onClose} hitSlop={8}><Text style={{ color: c.accent, fontWeight: "600" }}>Cancel</Text></Pressable>}
-      </View>
-      {[...mine.map((p) => [p, "Open"] as const), ...more.map((p) => [p, "Get"] as const)].map(([p, act]) => (
-        <Pressable key={p.utopia.id} onPress={() => (act === "Open" ? go(p.utopia.id) : get(p))} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 }}>
-          <Icon icon={p.utopia.icon} color={p.utopia.color} size={36} />
-          <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: c.text }}>{p.name}</Text><Text numberOfLines={1} style={small}>{p.description}</Text></View>
-          <Text style={{ color: act === "Get" ? c.accent : c.muted, fontWeight: "600" }}>{act}</Text>
-        </Pressable>
+    <View style={{ gap: s(3) }}>
+      <Row>
+        <Field style={{ flex: 1 }} value={q} onChangeText={setQ} autoFocus={!!onClose} placeholder="Search apps and tools" returnKeyType="search" onSubmitEditing={() => (mine[0] ? go(mine[0].utopia.id) : shelf[0] ? h.menu.folder(shelf[0]) : more[0] ? get(more[0]) : shown[0] && go(shown[0].app.utopia.id))} />
+        {onClose && <Pressable onPress={onClose} hitSlop={s(2)}><Text style={{ color: c.accent, fontSize: t.md, fontWeight: "600" }}>Cancel</Text></Pressable>}
+      </Row>
+      {failed.msg && failed.q === q ? <Banner>{failed.msg}</Banner> : null}
+      {[...mine.map((p) => [p, "Open"] as const), ...shelf.map((f) => [f, "Open"] as const), ...more.map((p) => [p, "Get"] as const)].map(([p, act]) => isApp(p) ? (
+        <Row key={p.utopia.id} onPress={() => (act === "Open" ? go(p.utopia.id) : get(p))} left={<AppIcon app={p} size={36} />} title={p.name}
+          sub={<Text numberOfLines={1} style={small}>{p.description}</Text>} right={<Text style={{ color: act === "Get" ? c.accent : c.muted, fontSize: t.md, fontWeight: "600" }}>{act}</Text>} />
+      ) : (
+        <Row key={`folder:${p.id}`} onPress={() => h.menu.folder(p)} onLongPress={() => h.menu.folder(p)} accessibilityLabel={`Folder ${p.name}`} left={<FolderIcon f={p} size={36} />} title={p.name}
+          sub={<Text numberOfLines={1} style={small}>Folder · {p.list.length === 1 ? "1 app" : `${p.list.length} apps`}</Text>} right={<Text style={{ color: c.muted, fontSize: t.md, fontWeight: "600" }}>{act}</Text>} />
       ))}
-      {s.length > 0 && !mine.length && !more.length && <Text style={small}>Nothing matches “{q.trim()}”.</Text>}
+      {shown.map((x, i) => <Row key={`hit:${i}`} onPress={() => go(x.app.utopia.id)} accessibilityLabel={`${x.text} in ${x.app.name}`} left={<AppIcon app={x.app} size={36} />} title={x.text} sub={<Text numberOfLines={1} style={small}>{x.app.name}</Text>} />)}
+      {shown.length > 0 && data.more && <Text style={small}>more…</Text>}
+      {find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>Nothing matches “{q.trim()}”.</Text>}
     </View>
   );
 }
@@ -82,67 +127,63 @@ const Clock = () => {
   return <Text style={{ color: c.text, fontSize: 44, fontWeight: "300", letterSpacing: -1, fontVariant: ["tabular-nums"] }}>{now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</Text>;
 };
 const today = () => new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-const box: ViewStyle = { flex: 1, backgroundColor: c.surface, borderRadius: 20, padding: 14, gap: 2, minHeight: 104 };
-const Stat = ({ w }: { w: NonNullable<ReturnType<typeof widget>> }) => (
-  <Pressable style={box} onPress={() => go(w.app.utopia.id)}>
+const box: ViewStyle = { flex: 1, backgroundColor: c.surface, borderRadius: r.lg, padding: s(4), gap: s(1), minHeight: 104 };
+/** The widget tile, taller with a bigger number when the home's "larger tiles" is on. */
+const boxOf = (big: boolean): ViewStyle => (big ? { ...box, minHeight: 150, padding: s(5) } : box);
+const Stat = ({ w, big = false }: { w: NonNullable<ReturnType<typeof widget>>; big?: boolean }) => (
+  <Pressable style={boxOf(big)} onPress={() => go(w.app.utopia.id)}>
     <Text style={small}>{w.app.name}</Text>
-    <Text style={{ color: c.text, fontSize: 26, fontWeight: "600" }}>{w.stats[0].value}</Text>
+    <Text style={{ color: c.text, fontSize: big ? 36 : t.xl, fontWeight: "600" }}>{w.stats[0].value}</Text>
     <Text numberOfLines={1} style={small}>{w.stats[0].label}</Text>
-    {w.stats[0].pct !== undefined && <View style={{ height: 4, borderRadius: 2, backgroundColor: c.raised, marginTop: 6 }}><View style={{ width: `${w.stats[0].pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: w.app.utopia.color ?? c.accent }} /></View>}
+    {w.stats[0].pct !== undefined && <View style={{ height: s(1), borderRadius: r.pill, backgroundColor: c.raised, marginTop: s(1) }}><View style={{ width: `${w.stats[0].pct * 100}%`, height: s(1), borderRadius: r.pill, backgroundColor: w.app.utopia.color ? appColor(w.app.utopia.color) : c.accent }} /></View>}
   </Pressable>
 );
 
 /** B · Springboard: clock, two small widgets, pages of icons, a dock. */
 function Springboard({ h }: { h: Home }) {
-  const [w, setW] = useState(0), [page, setPage] = useState(0), [q, setQ] = useState<string | null>(null), pager = useRef<{ scrollTo(o: { x: number }): void }>(null);
-  const fw = Math.min(w, w >= 700 ? 980 : 520), cols = Math.max(4, Math.floor((fw - 40) / 112)), cell = Math.floor((fw - 40) / cols), wide = [frame, { maxWidth: fw }]; // a big screen fits more across
-  const next = h.soon[0], stats = h.widgets.slice(0, (cols > 4 ? 4 : 2) - (next ? 1 : 0));
-  const grid = h.ranked.filter((a) => !h.favorites.includes(a)), first = cols * 3, per = cols * 6;
+  const [w, setW] = useState(0), [page, setPage] = useState(0), [q, setQ] = useState<string | null>(null), still = useReduceMotion(), pager = useRef<{ scrollTo(o: { x: number; animated?: boolean }): void }>(null);
+  const gm = gridMetrics(), labels = showLabels(), big = bigWidgets();
+  const fw = Math.min(w, w >= 700 ? 980 : 520), cols = Math.max(gm.cols, Math.floor((fw - 40) / gm.min)), cell = Math.floor((fw - 40) / cols), wide = [frame, { maxWidth: fw }]; // a big screen fits more across
+  const next = h.soon[0], stats = h.widgets((cols > 4 ? 4 : 2) - (next ? 1 : 0));
+  const grid = [...h.shelves, ...h.loose.filter((a) => !h.favorites.includes(a))], first = cols * 3, per = cols * 6;
   const pages = [grid.slice(0, first), ...Array.from({ length: Math.ceil(Math.max(0, grid.length - first) / per) }, (_, i) => grid.slice(first + i * per, first + (i + 1) * per))];
-  if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: 12 }]} keyboardShouldPersistTaps="handled"><Search q={q} setQ={setQ} h={h} onClose={() => setQ(null)} /></ScrollView>;
+  if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: s(3) }]} keyboardShouldPersistTaps="handled"><Search q={q} setQ={setQ} h={h} onClose={() => setQ(null)} /></ScrollView>;
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <View style={[wide, { flexDirection: "row", alignItems: "flex-end", paddingTop: 8 }]}>
+      <View style={[wide, { flexDirection: "row", alignItems: "flex-end", paddingTop: s(2) }]}>
         <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text></View>
-        <Btn icon={h.news ? "notifications-active" : "notifications-none"} label="Inbox" badge={h.news} onPress={() => router.push("/inbox")} />
-        <Btn icon="auto-awesome" label="Ask across your apps" onPress={() => router.push("/chat")} />
-        <Btn icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+        <Head h={h} />
       </View>
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
           {pages.map((apps, i) => (
-            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: 14, paddingBottom: 130, gap: 10 }]}>
+            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: 130, gap: s(3) }]}>
               {i === 0 && (stats.length > 0 || next) && (
-                <View style={{ flexDirection: "row", gap: 10 }}>
-                  {stats.map((s) => <Stat key={s.app.utopia.id} w={s} />)}
+                <View style={{ flexDirection: "row", gap: s(3) }}>
+                  {stats.map((x) => <Stat key={x.app.utopia.id} w={x} big={big} />)}
                   {next && (
-                    <Pressable style={box} onPress={() => go(next.app.utopia.id)}>
+                    <Pressable style={boxOf(big)} onPress={() => go(next.app.utopia.id)}>
                       <Text style={small}>Next</Text>
-                      <Text numberOfLines={2} style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>{next.text}</Text>
+                      <Text numberOfLines={2} style={{ color: c.text, fontSize: big ? t.xl : t.lg, fontWeight: "600" }}>{next.text}</Text>
                       <Text style={[small, isToday(next.date) && { color: c.accent }]}>{when(next.date)} · {next.app.name}</Text>
                     </Pressable>
                   )}
                 </View>
               )}
               <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-                {apps.map((a) => <Tile key={a.utopia.id} a={a} h={h} w={cell} />)}
-                {i === pages.length - 1 && (
-                  <Pressable onPress={() => router.push("/discover")} accessibilityLabel="Get more apps" style={{ width: cell, alignItems: "center", gap: 5, paddingVertical: 8 }}>
-                    <View style={{ width: 56, height: 56, borderRadius: 16, borderWidth: 1, borderColor: c.border, borderStyle: "dashed", alignItems: "center", justifyContent: "center" }}>{glyph("add", 26, c.muted)}</View>
-                    <Text style={{ color: c.muted, fontSize: 11 }}>Get more</Text>
-                  </Pressable>
-                )}
+                {apps.map((x) => (isApp(x) ? <AppTile key={x.utopia.id} a={x} h={h} w={cell} size={gm.icon} labels={labels} /> : <FolderTile key={x.id} f={x} h={h} w={cell} size={gm.icon} labels={labels} />))}
+                {i === pages.length - 1 && <Tile label="Get more" accessibilityLabel="Get more apps" dim width={cell} onPress={() => router.push("/discover")}><Icon dashed size={gm.icon}>{glyph("add", 26, c.muted)}</Icon></Tile>}
               </View>
             </ScrollView>
           ))}
         </ScrollView>
       )}
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 16, alignItems: "center", gap: 10 }} pointerEvents="box-none">
-        {pages.length > 1 && <View style={{ flexDirection: "row", gap: 6 }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w })} hitSlop={6} accessibilityLabel={`Page ${i + 1}`} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: i === page ? c.text : c.border }} />)}</View>}
-        <View style={{ flexDirection: "row", gap: 12, padding: 10, borderRadius: 26, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
-          {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} onLongPress={() => h.pin(a)} accessibilityLabel={a.name}><Icon icon={a.utopia.icon} color={a.utopia.color} size={48} /></Pressable>)}
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
+        {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(2)} accessibilityLabel={`Page ${i + 1}`} style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} />)}</View>}
+        <View style={{ flexDirection: "row", gap: s(3), padding: s(2), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+          {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
           {([["search", "Search", () => setQ("")], [library.key() ? "add" : "lock-outline", "Create an app", () => router.push("/create")]] as const).map(([icon, label, on]) => (
-            <Pressable key={label} onPress={on} accessibilityLabel={label} style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: c.raised, alignItems: "center", justifyContent: "center" }}>{glyph(icon, 24, c.text)}</Pressable>
+            <Pressable key={label} role="button" onPress={on} accessibilityLabel={label}><Icon size={48}>{glyph(icon, 24, c.text)}</Icon></Pressable>
           ))}
         </View>
       </View>
@@ -150,41 +191,37 @@ function Springboard({ h }: { h: Home }) {
   );
 }
 
-const Row = ({ left, title, right, onPress, onLongPress }: { left: ReactNode; title: string; right?: string; onPress: () => void; onLongPress?: () => void }) => (
-  <Pressable onPress={onPress} onLongPress={onLongPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.border }}>
-    {left}
-    <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, flex: 1 }}>{title}</Text>
-    {right ? <Text style={{ color: c.muted, fontSize: 13, fontWeight: "600" }}>{right}</Text> : null}
-  </Pressable>
-);
-const Label = ({ children }: { children: string }) => <Text style={{ color: c.muted, fontSize: 13, marginTop: 18, marginBottom: 2 }}>{children}</Text>;
-const AppRow = ({ a, h, right }: { a: UtopiaPackage; h: Home; right?: string }) => <Row left={<Icon icon={a.utopia.icon} color={a.utopia.color} size={30} />} title={a.name} right={right} onPress={() => go(a.utopia.id)} onLongPress={() => h.pin(a)} />;
+const AppRow = ({ a, h, right }: { a: UtopiaPackage; h: Home; right?: string }) => <Row line left={<AppIcon app={a} size={32} />} title={a.name} right={right} onPress={() => go(a.utopia.id)} onLongPress={() => h.menu.app(a)} />;
 const ago = (h: Home, a: UtopiaPackage) => (h.use[a.utopia.id] ? formatDistanceToNowStrict(h.use[a.utopia.id].at, { addSuffix: true }) : undefined);
 
 /** A · Index: a quiet page of lists — what's coming up, pinned apps with their numbers, everything else. */
 function IndexPage({ h }: { h: Home }) {
   const [q, setQ] = useState("");
   return (
-    <ScrollView contentContainerStyle={[frame, { paddingTop: 12, paddingBottom: 60 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[frame, { paddingTop: s(3), paddingBottom: s(15) }]} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.text, fontSize: 26, fontWeight: "700" }}>{new Date().toLocaleDateString(undefined, { weekday: "long" })}</Text>
-          <Text style={small}>{h.soon.filter((s) => isToday(s.date)).length} things today{h.news ? ` · ${h.news} new in your inbox` : ""}</Text>
+          <Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700" }}>{new Date().toLocaleDateString(undefined, { weekday: "long" })}</Text>
+          <Text style={small}>{h.soon.filter((x) => isToday(x.date)).length} things today{h.news ? ` · ${h.news} new in your inbox` : ""}</Text>
         </View>
-        <Btn icon="notifications-none" label="Inbox" badge={h.news} onPress={() => router.push("/inbox")} />
-        <Btn icon="auto-awesome" label="Ask across your apps" onPress={() => router.push("/chat")} />
-        <Btn icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+        <Head h={h} />
       </View>
-      <View style={{ marginTop: 14 }}><Search q={q} setQ={setQ} h={h} /></View>
+      <View style={{ marginTop: s(4) }}><Search q={q} setQ={setQ} h={h} /></View>
       {!q && (
         <>
-          {h.soon.length > 0 && <Label>Coming up</Label>}
-          {h.soon.map((s) => <Row key={s.key} left={glyph("radio-button-unchecked", 18, c.muted)} title={s.text} right={`${when(s.date)} · ${s.app.name}`} onPress={() => go(s.app.utopia.id)} />)}
-          <Label>Pinned</Label>
-          {h.favorites.map((a) => { const w = h.widgets.find((x) => x.app === a); return <AppRow key={a.utopia.id} a={a} h={h} right={w ? `${w.stats[0].value} ${w.stats[0].label.toLowerCase()}` : undefined} />; })}
-          <Label>{`All apps · ${h.apps.length}`}</Label>
-          {h.ranked.filter((a) => !h.favorites.includes(a)).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
-          <Row left={glyph("add", 22, c.accent)} title="Get more apps and tools" onPress={() => router.push("/discover")} />
+          {h.soon.length > 0 && (
+            <Section bare title="Coming up">
+              {h.soon.map((x) => <Row line key={x.key} left={glyph("radio-button-unchecked", 18, c.muted)} title={x.text} right={`${when(x.date)} · ${x.app.name}`} onPress={() => go(x.app.utopia.id)} />)}
+            </Section>
+          )}
+          <Section bare title="Pinned">
+            {h.favorites.map((a) => { const w = h.widgetOf(a); return <AppRow key={a.utopia.id} a={a} h={h} right={w ? `${w.stats[0].value} ${w.stats[0].label.toLowerCase()}` : undefined} />; })}
+          </Section>
+          <Section bare title={`All apps · ${h.apps.length}`}>
+            {h.loose.filter((a) => !h.favorites.includes(a)).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
+            {h.shelves.map((f) => <Fold key={f.id} f={f} onHold={() => h.menu.folder(f)} row={(a) => <AppRow a={a} h={h} right={ago(h, a)} />} />)}
+            <Row line left={glyph("add", 22, c.accent)} title="Get more apps and tools" onPress={() => router.push("/discover")} />
+          </Section>
         </>
       )}
     </ScrollView>
@@ -195,42 +232,51 @@ function IndexPage({ h }: { h: Home }) {
 function Command({ h }: { h: Home }) {
   const [q, setQ] = useState("");
   return (
-    <ScrollView contentContainerStyle={[frame, { paddingTop: 12, paddingBottom: 60, gap: 12 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[frame, { paddingTop: s(3), paddingBottom: s(15), gap: s(3) }]} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-        <Btn icon="notifications-none" label="Inbox" badge={h.news} onPress={() => router.push("/inbox")} />
-        <Btn icon="settings" label="Settings" onPress={() => router.push("/settings")} />
+        <Head h={h} ask={false} />
       </View>
-      <Text style={{ color: c.text, fontSize: 22, fontWeight: "700", textAlign: "center", marginTop: 24 }}>What do you want to do?</Text>
+      <Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700", textAlign: "center", marginTop: s(6) }}>What do you want to do?</Text>
       <Search q={q} setQ={setQ} h={h} />
       {!q && (
         <>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
             {([["Ask AI", "auto-awesome", "/chat"], ["Scan", "qr-code-scanner", "/scan"], ["Create an app", "add", "/create"], ["Discover", "apps", "/discover"]] as const).map(([label, icon, to]) => (
-              <Pressable key={to} onPress={() => router.push(to)} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 16, backgroundColor: c.surface }}>
-                {glyph(icon, 16, c.text)}<Text style={{ color: c.text, fontSize: 13 }}>{label}</Text>
-              </Pressable>
+              <Btn key={to} small icon={icon} label={label} onPress={() => router.push(to)} />
             ))}
           </View>
-          {h.recent.length > 0 && <Label>Recent</Label>}
-          {h.recent.slice(0, 6).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
-          <Label>All apps</Label>
-          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{h.ranked.map((a) => <Tile key={a.utopia.id} a={a} h={h} w={70} size={48} />)}</View>
+          {h.recent.length > 0 && (
+            <Section bare title="Recent">
+              {h.recent.slice(0, 6).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
+            </Section>
+          )}
+          <Section bare title="All apps">
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+              {h.shelves.map((f) => <FolderTile key={f.id} f={f} h={h} w={70} size={48} />)}
+              {h.loose.map((a) => <AppTile key={a.utopia.id} a={a} h={h} w={70} size={48} />)}
+            </View>
+          </Section>
         </>
       )}
     </ScrollView>
   );
 }
 
-/** Home: one of three layouts (Settings → Home screen). Long-press any app to pin it. */
+/** Home: one of three layouts (Settings → Home screen). Long-press (or right-click) any app for its menu: Pin, Move to a folder, Share, Remove. */
 export default function Home() {
   const h = useHome(), [style, setStyle] = useState(homeStyle());
   useFocusEffect(useCallback(() => setStyle(homeStyle()), []));
   const Layout = { springboard: Springboard, index: IndexPage, command: Command }[style] ?? Springboard;
+  const one = soloLive(library.get), back = one ? library.get(one) : null; // shown as one app, opened from its menu: the way back
+  const bg = homeBackground(); // your wallpaper: a colour or an image behind every layout
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
+      {bg?.image ? <Image source={{ uri: bg.image }} accessibilityIgnoresInvertColors style={StyleSheet.absoluteFill} contentFit="cover" />
+        : bg?.color ? <View style={[StyleSheet.absoluteFill, { backgroundColor: bg.color }]} /> : null}
       <Stack.Screen options={{ headerShown: false, title: "Utopia" }} />
+      {back && <View style={{ alignItems: "center", paddingTop: s(2) }}><Btn small icon="arrow-back" label={`Back to ${back.name}`} onPress={() => (router.canDismiss() ? router.dismissAll() : router.replace(`/app/${one}`))} /></View>}
       <Layout h={h} />
-      {h.toast}
+      {h.menu.node}
     </SafeAreaView>
   );
 }

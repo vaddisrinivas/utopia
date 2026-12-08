@@ -2,11 +2,13 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { Stack, router } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
+import { theme } from "../renderer/theme";
 import { Btn, Muted, page, useToast } from "../renderer/ui";
-import { fromLink, library, receive } from "../utopia/device";
+import { take } from "../shell/incoming";
+import { fromLink, library } from "../utopia/device";
 import { qrCollector } from "../utopia/qr";
 
-/** One scanner for everything Utopia puts in a QR: an app, an app with its data (many codes in a loop), or a sync pairing. */
+/** One scanner for everything Utopia puts in a QR: an app, an app with its data (many codes in a loop), a sync pairing, or a shared app to join. */
 export default function Scan() {
   const [perm, ask] = useCameraPermissions();
   const [note, setNote] = useState("Point at a Utopia code: an app, shared data, or a sync pairing.");
@@ -22,9 +24,13 @@ export default function Scan() {
       if (r.done.startsWith("utopia-sync:")) {
         library.setSync(JSON.parse(r.done.slice(12)));
         void library.sync().catch(() => undefined);
-        return router.replace("/settings");
+        return router.replace("/settings/storage" as never);
       }
-      if (r.done.includes("/open#")) return router.replace({ pathname: "/app/[id]", params: { id: receive(fromLink(r.done)) } });
+      if (r.done.startsWith("utopia-share:")) {
+        void library.join(r.done).then((c) => router.replace({ pathname: "/app/[id]", params: { id: c.app } })).catch((e: Error) => (say(e.message), (busy.current = false)));
+        return;
+      }
+      if (r.done.includes("/open#")) return take(fromLink(r.done), "replace");
       if (/^https?:\/\//.test(r.done)) return void Linking.openURL(r.done).then(() => router.back());
       setNote(r.done.slice(0, 400));
     } catch (e) {
@@ -43,10 +49,10 @@ export default function Scan() {
       </View>
     );
   return (
-    <View style={{ flex: 1, backgroundColor: "#000" }}>
+    <View style={{ flex: 1, backgroundColor: theme.color.bg }}>
       <Stack.Screen options={{ title: "Scan" }} />
       <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={onScan} />
-      <Text style={{ position: "absolute", bottom: 40, left: 20, right: 20, color: "#fff", textAlign: "center", backgroundColor: "rgba(0,0,0,0.6)", padding: 12, borderRadius: 14, overflow: "hidden" }}>{note}</Text>
+      <Text style={{ position: "absolute", bottom: 40, left: 20, right: 20, color: theme.color.white, fontSize: theme.size.md, textAlign: "center", backgroundColor: theme.color.scrim, padding: 12, borderRadius: theme.round.md, overflow: "hidden" }}>{note}</Text>
       {toast}
     </View>
   );

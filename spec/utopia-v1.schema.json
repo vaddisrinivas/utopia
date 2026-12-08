@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/utopia-v1.schema.json",
+  "title": "Utopia app file (v1)",
+  "description": "One .utopia.json file: an A2UI v1.0 sample-shaped screen file (name, description, messages) plus a utopia block. The schema checks the shape; Utopia's check() (src/utopia/package.ts) also checks what a schema can't: component references, data paths, computed loops, size limits and nesting depth. Keys and enums here are as strict as lint() and the catalog gate; install itself still opens a newer file with keys it doesn't know.",
+  "type": "object",
+  "required": ["name", "description", "messages", "utopia"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "messages": {
+      "description": "A2UI v1.0 server messages (spec/a2ui-v1.0/agent_to_renderer.json). Components use the catalog https://utopia.dev/catalog/v1.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object", "required": ["version"], "properties": { "version": { "const": "1.0" } } }
+    },
+    "utopia": { "$ref": "#/$defs/utopia" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "componentPack": {
+      "description": "A pack of building blocks kept as data (src/renderer/blocks.ts). Each block is a template of built-in components with {\"$prop\"}/{\"$slot\"} holes.",
+      "type": "object",
+      "required": ["id", "name", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string" },
+        "description": { "type": "string" },
+        "blocks": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+          "additionalProperties": { "$ref": "#/$defs/block" }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["root", "components"],
+      "additionalProperties": false,
+      "properties": {
+        "root": { "type": "string" },
+        "components": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "component"] } },
+        "props": { "type": "array", "items": { "type": "string" } },
+        "slots": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "utopia": {
+      "type": "object",
+      "required": ["v", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "id": { "$ref": "#/$defs/id" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "category": { "enum": ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Tools"] },
+        "rev": { "type": "string", "description": "Content hash set by the publisher." },
+        "needs": { "type": "integer", "minimum": 0, "description": "The least format level the app wants (LEVEL, 1 today)." },
+        "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" } },
+        "actions": {
+          "type": "object",
+          "propertyNames": { "not": { "enum": ["go", "back"] } },
+          "additionalProperties": { "$ref": "#/$defs/ops" }
+        },
+        "hosts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$" } },
+        "connectors": {
+          "description": "Outside services the app calls with {\"native\":\"connector\"}: a built-in connector's id, or the app's own connector.",
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/connector" }] }
+        },
+        "blocks": {
+          "description": "Component packs this app uses: a built-in pack's id (\"layout\"), or the app's own pack of blocks inline. A block is a template of built-in components, expanded before render.",
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/componentPack" }] }
+        },
+        "shares": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" } },
+        "uses": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9_]+$" } },
+        "computed": { "type": "object", "propertyNames": { "pattern": "^/." }, "description": "Data path → dynamic value, recomputed after every change." },
+        "widget": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "additionalProperties": false,
+            "properties": { "label": { "type": "string" }, "value": { "type": "string", "pattern": "^/." }, "of": { "type": "string", "pattern": "^/." }, "unit": { "type": "string" } }
+          }
+        },
+        "lists": {
+          "type": "object",
+          "additionalProperties": { "type": "object", "additionalProperties": { "enum": ["text", "longtext", "number", "choice", "bool", "date", "image", "url"] } }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "accepts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "text": { "type": "string", "minLength": 1 }, "url": { "type": "string", "minLength": 1 }, "file": { "type": "string", "minLength": 1 }, "date": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "dataVersion": { "type": "integer", "minimum": 0 },
+        "migrations": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+          "additionalProperties": { "$ref": "#/$defs/dataOps" }
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["run"],
+            "additionalProperties": false,
+            "properties": {
+              "run": { "type": "string" },
+              "every": { "enum": ["hour", "day", "week", "month"] },
+              "at": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" },
+              "days": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(sun|mon|tue|wed|thu|fri|sat)" } }
+            }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "required": ["hosts"], "properties": { "hosts": { "minItems": 1 } } }, "then": { "required": ["permissions"], "properties": { "permissions": { "contains": { "const": "web" } } } } },
+        { "if": { "required": ["connectors"], "properties": { "connectors": { "minItems": 1 } } }, "then": { "required": ["permissions"], "properties": { "permissions": { "contains": { "const": "web" } } } } }
+      ]
+    },
+    "permission": { "enum": ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health"] },
+    "path": { "type": "string", "pattern": "^/|\\$\\{", "description": "An absolute data path like \"/items\"; ${…} parts are filled in when it runs." },
+    "ops": { "type": "array", "items": { "$ref": "#/$defs/op" } },
+    "dataOps": { "type": "array", "items": { "anyOf": [
+      { "$ref": "#/$defs/op/$defs/set" }, { "$ref": "#/$defs/op/$defs/add" }, { "$ref": "#/$defs/op/$defs/remove" }, { "$ref": "#/$defs/op/$defs/patch" }, { "$ref": "#/$defs/op/$defs/toggle" },
+      { "$ref": "#/$defs/op/$defs/inc" }, { "$ref": "#/$defs/op/$defs/move" }, { "$ref": "#/$defs/op/$defs/reset" }, { "$ref": "#/$defs/op/$defs/if" }, { "$ref": "#/$defs/op/$defs/each" }
+    ] } },
+    "op": {
+      "description": "One op: an object with exactly one op key (its target) and that op's own parameters.",
+      "anyOf": [
+        { "$ref": "#/$defs/op/$defs/set" }, { "$ref": "#/$defs/op/$defs/add" }, { "$ref": "#/$defs/op/$defs/remove" }, { "$ref": "#/$defs/op/$defs/patch" }, { "$ref": "#/$defs/op/$defs/toggle" },
+        { "$ref": "#/$defs/op/$defs/inc" }, { "$ref": "#/$defs/op/$defs/move" }, { "$ref": "#/$defs/op/$defs/reset" }, { "$ref": "#/$defs/op/$defs/go" }, { "$ref": "#/$defs/op/$defs/back" },
+        { "$ref": "#/$defs/op/$defs/if" }, { "$ref": "#/$defs/op/$defs/each" }, { "$ref": "#/$defs/op/$defs/toast" }, { "$ref": "#/$defs/op/$defs/ask" }, { "$ref": "#/$defs/op/$defs/native" }
+      ],
+      "$defs": {
+        "set": { "type": "object", "required": ["set"], "additionalProperties": false, "properties": { "set": { "$ref": "#/$defs/path" }, "to": {} } },
+        "add": { "type": "object", "required": ["add"], "additionalProperties": false, "properties": { "add": { "$ref": "#/$defs/path" }, "item": {}, "top": {} } },
+        "remove": { "type": "object", "required": ["remove"], "additionalProperties": false, "properties": { "remove": { "$ref": "#/$defs/path" }, "id": {}, "all": {} } },
+        "patch": { "type": "object", "required": ["patch"], "additionalProperties": false, "properties": { "patch": { "$ref": "#/$defs/path" }, "id": {}, "with": {} } },
+        "toggle": { "type": "object", "required": ["toggle"], "additionalProperties": false, "properties": { "toggle": { "$ref": "#/$defs/path" } } },
+        "inc": { "type": "object", "required": ["inc"], "additionalProperties": false, "properties": { "inc": { "$ref": "#/$defs/path" }, "by": {} } },
+        "move": { "type": "object", "required": ["move"], "additionalProperties": false, "properties": { "move": {}, "id": {}, "by": {} } },
+        "reset": { "type": "object", "required": ["reset"], "additionalProperties": false, "properties": { "reset": { "$ref": "#/$defs/path" } } },
+        "go": { "type": "object", "required": ["go"], "additionalProperties": false, "properties": { "go": { "type": "string", "description": "A surfaceId." } } },
+        "back": { "type": "object", "required": ["back"], "additionalProperties": false, "properties": { "back": {} } },
+        "if": { "type": "object", "required": ["if"], "additionalProperties": false, "properties": { "if": {}, "then": { "$ref": "#/$defs/ops" }, "else": { "$ref": "#/$defs/ops" } } },
+        "each": { "type": "object", "required": ["each", "do"], "additionalProperties": false, "properties": { "each": {}, "do": { "$ref": "#/$defs/ops" } } },
+        "toast": { "type": "object", "required": ["toast"], "additionalProperties": false, "properties": { "toast": {} } },
+        "ask": { "type": "object", "required": ["ask"], "additionalProperties": false, "properties": { "ask": {}, "into": { "type": "string" }, "json": {} } },
+        "native": {
+          "type": "object",
+          "required": ["native"],
+          "additionalProperties": false,
+          "properties": {
+            "native": { "enum": ["share", "haptic", "clipboard", "speak", "battery", "play", "loop", "dropFile", "call", "sms", "email", "pickImage", "scan", "location", "heading", "notify", "openUrl", "steps", "dictate", "record", "pickContact", "addEvent", "unlock", "pickFile", "fetch", "tool", "shareFile", "paste", "print", "pdf", "awake", "brightness", "device", "network", "locale", "navigate", "settings", "motion", "pressure", "events", "address", "badge", "savePhoto", "pickVideo", "nfc", "folder", "smsCode", "connector", "health", "thumbnail", "ocr", "mediaSearch"] },
+            "args": {},
+            "into": { "type": "string" }
+          }
+        }
+      }
+    },
+    "connector": {
+      "description": "An outside service as data (docs/design/connectors.md): base URL, auth, and ops with {arg} placeholders.",
+      "type": "object",
+      "required": ["id", "name", "base", "auth", "ops"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string" },
+        "base": { "type": "string", "pattern": "^(ask|https://[^/?#@]+(/[^?#]*)?|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]+)?(/[^?#]*)?)$" },
+        "auth": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["none", "bearer", "header", "basic", "query", "google"] },
+            "name": { "type": "string" },
+            "label": { "type": "string" },
+            "help": { "type": "string" },
+            "scopes": { "type": "array", "items": { "type": "string" } }
+          },
+          "allOf": [
+            { "if": { "properties": { "type": { "enum": ["header", "query"] } } }, "then": { "required": ["name"], "properties": { "name": { "minLength": 1 } } } },
+            { "if": { "properties": { "type": { "const": "google" } } }, "then": { "required": ["scopes"], "properties": { "scopes": { "minItems": 1, "items": { "pattern": "^https://www\\.googleapis\\.com/auth/" } } } } }
+          ]
+        },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "browser": { "type": "boolean", "description": "false: the service refuses browsers (no CORS), so it works only in the phone and Mac apps." },
+        "ops": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "name": { "type": "string" },
+              "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+              "path": { "type": "string", "pattern": "^/" },
+              "query": { "type": "object" },
+              "body": {},
+              "pick": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

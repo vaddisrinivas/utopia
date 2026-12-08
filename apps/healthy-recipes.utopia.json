@@ -1,1 +1,3149 @@
-{"name":"Healthy Recipes","description":"Keep recipes that are easy and nourishing.","utopia":{"v":1,"id":"healthy-recipes","icon":"🍲","color":"#ef6c00","permissions":["share","camera"],"computed":{"/view/list":{"@call":"sort","args":{"by":"name","desc":false,"list":{"@call":"filter","args":{"list":{"@path":"/recipes"},"search":{"@path":"/ui/q"},"where":{"type":{"@path":"/ui/f/0"}}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/recipes"}}},"/view/s/total":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/recipes"},"field":"min"}},"digits":2}},"/view/s/avg":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/recipes"},"field":"min"}},"digits":1}},"/view/s/done":{"@call":"count","args":{"list":{"@path":"/recipes"},"where":{"tried":true}}},"/view/chart":{"@call":"groupSum","args":{"list":{"@path":"/recipes"},"by":"type","field":"min"}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}},"then":[{"toast":"Recipe is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/recipes","top":true,"item":{"name":{"@path":"/draft/name"},"type":{"@call":"first","args":{"value":{"@path":"/draft/type"}}},"min":{"@path":"/draft/min"},"tried":{"@path":"/draft/tried"},"photo":{"@path":"/draft/photo"}}}],"else":[{"patch":"/recipes","id":{"@path":"/ui/editing"},"with":{"name":{"@path":"/draft/name"},"type":{"@call":"first","args":{"value":{"@path":"/draft/type"}}},"min":{"@path":"/draft/min"},"tried":{"@path":"/draft/tried"},"photo":{"@path":"/draft/photo"}}}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Recipe saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/recipes"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/recipes","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Recipe deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["🍲 Healthy Recipes\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"name"}},"sep":"\n• "}}]}}}],"photo":[{"native":"pickImage","args":{"camera":true},"into":"/draft/photo"}],"new":[{"go":"add"}],"toggle":[{"patch":"/recipes","id":{"@path":"/$event/id"},"with":{"tried":{"@call":"not","args":{"value":{"@path":"/$event/v"}}}}},{"native":"haptic"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"recipes":[{"id":"s1","name":"Overnight oats","type":"Breakfast","min":10,"tried":true},{"id":"s2","name":"Chickpea stew","type":"Dinner","min":40,"tried":true},{"id":"s3","name":"Miso soba salad","type":"Lunch","min":20,"tried":false}],"draft":{"name":"","type":["Breakfast"],"min":5,"tried":false,"photo":""},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{}},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","progress","filters","search","list","empty","chart"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share recipes"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# 🍲 Healthy Recipes","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Recipe"},{"id":"tip","component":"Text","text":"Note prep time and swaps.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_done","st_avg"]},{"id":"st_count","component":"Stat","label":"Recipes","value":{"@path":"/view/s/count"}},{"id":"st_done","component":"Stat","label":"Tried","value":{"@call":"formatString","args":{"value":"${/view/s/done}/${/view/s/count}"}}},{"id":"st_avg","component":"Stat","label":"Avg Time","value":{"@path":"/view/s/avg"},"caption":"min"},{"id":"progress","component":"Progress","value":{"@path":"/view/s/done"},"max":{"@path":"/view/s/count"},"label":{"@call":"formatString","args":{"value":"${/view/s/done} of ${/view/s/count} tried"}}},{"id":"filters","component":"ChoicePicker","displayStyle":"chips","value":{"@path":"/ui/f"},"options":[{"label":"All","value":""},{"label":"Breakfast","value":"Breakfast"},{"label":"Lunch","value":"Lunch"},{"label":"Dinner","value":"Dinner"},{"label":"Snack","value":"Snack"}]},{"id":"search","component":"TextField","label":"Search","placeholder":"Find recipes…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_check","r_photo","r_info","r_edit"]},{"id":"r_check","component":"Button","child":"r_check_t","action":{"event":{"name":"toggle","context":{"id":{"@path":"id"},"v":{"@path":"tried"}}}}},{"id":"r_check_t","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"tried"},"then":"✓","else":"  "}}},{"id":"r_photo","component":"Image","variant":"avatar","url":{"@path":"photo"},"description":{"@call":"formatString","args":{"value":"${name}"}}},{"id":"r_info","component":"Column","weight":1,"children":["r_title","r_meta"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${name}**"}}},{"id":"r_meta","component":"Text","text":{"@call":"formatString","args":{"value":"${type} · ${min} min"}},"variant":"caption"},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit recipe"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"chart","component":"Chart","title":"Time by Meal","data":{"@path":"/view/chart"}},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/recipes"}}},"then":"Nothing here yet — tap “+ Recipe” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","f_photo","f_shot","in_name","in_type","in_min","in_tried","save","cancel"]},{"id":"f_photo","component":"Image","variant":"mediumFeature","url":{"@path":"/draft/photo"},"description":"Photo"},{"id":"f_shot","component":"Button","child":"f_shot_t","action":{"event":{"name":"photo"}}},{"id":"f_shot_t","component":"Text","text":"📷 Photo"},{"id":"title","component":"Text","text":"## New recipe"},{"id":"in_name","component":"TextField","label":"Recipe","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Overnight oats","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Recipe is required"}]},{"id":"in_type","component":"ChoicePicker","label":"Meal","displayStyle":"chips","value":{"@path":"/draft/type"},"options":[{"label":"Breakfast","value":"Breakfast"},{"label":"Lunch","value":"Lunch"},{"label":"Dinner","value":"Dinner"},{"label":"Snack","value":"Snack"}]},{"id":"in_min","component":"TextField","label":"Time (min)","variant":"number","value":{"@path":"/draft/min"}},{"id":"in_tried","component":"CheckBox","label":"Tried","value":{"@path":"/draft/tried"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","f_photo","f_shot","in_name","in_type","in_min","in_tried","save","del","cancel"]},{"id":"f_photo","component":"Image","variant":"mediumFeature","url":{"@path":"/draft/photo"},"description":"Photo"},{"id":"f_shot","component":"Button","child":"f_shot_t","action":{"event":{"name":"photo"}}},{"id":"f_shot_t","component":"Text","text":"📷 Photo"},{"id":"title","component":"Text","text":"## Edit recipe"},{"id":"in_name","component":"TextField","label":"Recipe","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Overnight oats","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Recipe is required"}]},{"id":"in_type","component":"ChoicePicker","label":"Meal","displayStyle":"chips","value":{"@path":"/draft/type"},"options":[{"label":"Breakfast","value":"Breakfast"},{"label":"Lunch","value":"Lunch"},{"label":"Dinner","value":"Dinner"},{"label":"Snack","value":"Snack"}]},{"id":"in_min","component":"TextField","label":"Time (min)","variant":"number","value":{"@path":"/draft/min"}},{"id":"in_tried","component":"CheckBox","label":"Tried","value":{"@path":"/draft/tried"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete recipe"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Healthy Recipes",
+ "description": "Easy, nourishing recipes with ingredients you can scale, calories and protein, a week planner, a shopping list and a cook-mode timer.",
+ "utopia": {
+  "v": 1,
+  "id": "healthy-recipes",
+  "icon": "🍲",
+  "color": "#ef6c00",
+  "category": "Food",
+  "permissions": [
+   "share",
+   "camera",
+   "web",
+   "ai"
+  ],
+  "hosts": [
+   "en.wikibooks.org"
+  ],
+  "shares": [
+   "recipes",
+   "ingredients",
+   "plan",
+   "shopping"
+  ],
+  "uses": [
+   "food/pantry",
+   "grocery-run/items"
+  ],
+  "widget": [
+   {
+    "label": "Recipes",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Planned",
+    "value": "/view/s/planned"
+   },
+   {
+    "label": "To buy",
+    "value": "/view/s/toBuy"
+   }
+  ],
+  "lists": {
+   "recipes": {
+    "name": "text",
+    "type": "choice",
+    "diet": "choice",
+    "minutes": "number",
+    "servings": "number",
+    "kcal": "number",
+    "protein": "number",
+    "photo": "image",
+    "steps": "longtext",
+    "tried": "bool"
+   },
+   "ingredients": {
+    "recipe": "text",
+    "qty": "number",
+    "unit": "text",
+    "name": "text"
+   },
+   "plan": {
+    "day": "choice",
+    "n": "number",
+    "recipe": "text",
+    "kcal": "number"
+   },
+   "shopping": {
+    "name": "text",
+    "done": "bool"
+   }
+  },
+  "accepts": {
+   "recipes": {
+    "text": "name",
+    "file": "photo"
+   },
+   "shopping": {
+    "text": "name"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/recipes"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/type"
+            }
+           }
+          }
+         }
+        }
+       },
+       "search": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/diet"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/r": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/recipes"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/ings": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/ingredients"
+     },
+     "where": {
+      "recipe": {
+       "@path": "/ui/open"
+      }
+     }
+    }
+   },
+   "/view/scale": {
+    "@call": "div",
+    "args": {
+     "a": {
+      "@path": "/ui/serves"
+     },
+     "b": {
+      "@path": "/view/r/servings"
+     }
+    }
+   },
+   "/view/plan": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/plan"
+     },
+     "by": "n"
+    }
+   },
+   "/view/kcalByDay": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/view/plan"
+     },
+     "by": "day",
+     "field": "kcal"
+    }
+   },
+   "/view/toBuy": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/shopping"
+     },
+     "where": {
+      "done": false
+     }
+    }
+   },
+   "/view/pantry": {
+    "@call": "pluck",
+    "args": {
+     "list": {
+      "@path": "/$apps/food/pantry"
+     },
+     "field": "name"
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/recipes"
+     }
+    }
+   },
+   "/view/s/tried": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/recipes"
+     },
+     "where": {
+      "tried": true
+     }
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/recipes"
+       },
+       "field": "kcal"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/s/planned": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/plan"
+     }
+    }
+   },
+   "/view/s/toBuy": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/view/toBuy"
+       }
+      }
+     },
+     "b": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/view/grTodo"
+       }
+      }
+     }
+    }
+   },
+   "/view/s/weekKcal": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/plan"
+     },
+     "field": "kcal"
+    }
+   },
+   "/view/grTodo": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/$apps/grocery-run/items"
+     },
+     "where": {
+      "got": false
+     }
+    }
+   },
+   "/view/grNames": {
+    "@call": "pluck",
+    "args": {
+     "list": {
+      "@path": "/view/grTodo"
+     },
+     "field": "name"
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "open": [
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/ui/serves",
+     "to": {
+      "@path": "/view/r/servings"
+     }
+    },
+    {
+     "set": "/ui/timer",
+     "to": ""
+    },
+    {
+     "go": "recipe"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/draft",
+     "to": {
+      "@path": "/view/r"
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the recipe"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/recipes",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "diet": {
+           "@path": "/draft/diet"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "servings": {
+           "@path": "/draft/servings"
+          },
+          "kcal": {
+           "@path": "/draft/kcal"
+          },
+          "protein": {
+           "@path": "/draft/protein"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "tried": false
+         }
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "back": true
+        },
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/recipes/0/id"
+         }
+        },
+        {
+         "set": "/ui/serves",
+         "to": {
+          "@path": "/view/r/servings"
+         }
+        },
+        {
+         "set": "/ui/timer",
+         "to": ""
+        },
+        {
+         "go": "recipe"
+        },
+        {
+         "toast": "Saved: now add the ingredients"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/recipes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "diet": {
+           "@path": "/draft/diet"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "servings": {
+           "@path": "/draft/servings"
+          },
+          "kcal": {
+           "@path": "/draft/kcal"
+          },
+          "protein": {
+           "@path": "/draft/protein"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          }
+         }
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "set": "/ui/editing",
+         "to": ""
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": "Recipe saved"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/recipes",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Recipe deleted"
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "tried": [
+    {
+     "patch": "/recipes",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "tried": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/r/tried"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "ing_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/ing/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the ingredient"
+      }
+     ],
+     "else": [
+      {
+       "add": "/ingredients",
+       "item": {
+        "recipe": {
+         "@path": "/ui/open"
+        },
+        "qty": {
+         "@path": "/ui/ing/qty"
+        },
+        "unit": {
+         "@path": "/ui/ing/unit"
+        },
+        "name": {
+         "@path": "/ui/ing/name"
+        }
+       }
+      },
+      {
+       "reset": "/ui/ing"
+      }
+     ]
+    }
+   ],
+   "ing_del": [
+    {
+     "remove": "/ingredients",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "serves_less": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/ui/serves"
+       },
+       "b": 1
+      }
+     },
+     "then": [
+      {
+       "inc": "/ui/serves",
+       "by": -1
+      }
+     ]
+    }
+   ],
+   "serves_more": [
+    {
+     "inc": "/ui/serves",
+     "by": 1
+    }
+   ],
+   "to_shop": [
+    {
+     "each": {
+      "@path": "/view/ings"
+     },
+     "do": [
+      {
+       "add": "/shopping",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/item/name"
+        },
+        "done": false
+       }
+      }
+     ]
+    },
+    {
+     "toast": "Ingredients added to your list"
+    }
+   ],
+   "plan_add": [
+    {
+     "add": "/plan",
+     "item": {
+      "day": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/pday"
+        }
+       }
+      },
+      "n": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/pday"
+            }
+           }
+          },
+          "b": "Mon"
+         }
+        },
+        "then": 1,
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/pday"
+              }
+             }
+            },
+            "b": "Tue"
+           }
+          },
+          "then": 2,
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/pday"
+                }
+               }
+              },
+              "b": "Wed"
+             }
+            },
+            "then": 3,
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/pday"
+                  }
+                 }
+                },
+                "b": "Thu"
+               }
+              },
+              "then": 4,
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/pday"
+                    }
+                   }
+                  },
+                  "b": "Fri"
+                 }
+                },
+                "then": 5,
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@path": "/ui/pday"
+                      }
+                     }
+                    },
+                    "b": "Sat"
+                   }
+                  },
+                  "then": 6,
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/ui/pday"
+                        }
+                       }
+                      },
+                      "b": "Sun"
+                     }
+                    },
+                    "then": 7,
+                    "else": 7
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "recipe": {
+       "@path": "/view/r/name"
+      },
+      "kcal": {
+       "@path": "/view/r/kcal"
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Planned for ${first(value: ${/ui/pday})}"
+      }
+     }
+    }
+   ],
+   "plan_del": [
+    {
+     "remove": "/plan",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "shop_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/shop"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "add": "/shopping",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/ui/shop"
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/shop",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "shop_clear": [
+    {
+     "set": "/shopping",
+     "to": {
+      "@path": "/view/toBuy"
+     }
+    },
+    {
+     "toast": "Cleared what you bought"
+    }
+   ],
+   "share_list": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "Shopping list: ${join(list: ${pluck(list: ${/view/toBuy}, field: 'name')}, sep: ', ')}"
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/r/name} (${/view/r/minutes} min, ${/view/r/kcal} kcal a serving)\n\n${join(list: ${pluck(list: ${/view/ings}, field: 'name')}, sep: ', ')}\n\n${/view/r/steps}"
+      }
+     }
+    }
+   ],
+   "cook": [
+    {
+     "native": "awake"
+    },
+    {
+     "set": "/ui/timer",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/view/r/minutes"
+         },
+         "b": 60
+        }
+       }
+      }
+     }
+    },
+    {
+     "toast": "Cook mode: the screen stays on"
+    }
+   ],
+   "cook_stop": [
+    {
+     "native": "awake",
+     "args": false
+    },
+    {
+     "set": "/ui/timer",
+     "to": ""
+    }
+   ],
+   "timer_done": [
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "⏰ ${/view/r/name} should be ready"
+      }
+     }
+    }
+   ],
+   "ai_pantry": [
+    {
+     "set": "/ui/idea",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Suggest 3 healthy meals I can make. In my pantry: ${join(list: ${/view/pantry}, sep: ', ')}. My recipes: ${join(list: ${pluck(list: ${/recipes}, field: 'name')}, sep: ', ')}. One line each with rough kcal, starting with an emoji. No intro."
+      }
+     },
+     "into": "/ui/idea"
+    }
+   ],
+   "ai_week": [
+    {
+     "set": "/ui/idea",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Plan a balanced week of dinners (about 500 kcal each) using these recipes where they fit: ${join(list: ${pluck(list: ${/recipes}, field: 'name')}, sep: ', ')}. One line per day, Mon to Sun. No intro."
+      }
+     },
+     "into": "/ui/idea"
+    }
+   ],
+   "find_recipes": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/cq"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type a dish or an ingredient"
+      }
+     ],
+     "else": [
+      {
+       "native": "fetch",
+       "args": {
+        "url": {
+         "@call": "formatString",
+         "args": {
+          "value": "https://en.wikibooks.org/w/api.php?action=query&list=search&srnamespace=102&srlimit=20&format=json&origin=*&srsearch=${/ui/cq}"
+         }
+        }
+       },
+       "into": "/ui/found"
+      }
+     ]
+    }
+   ],
+   "open_found": [
+    {
+     "native": "openUrl",
+     "args": {
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://en.wikibooks.org/wiki/${/$event/title}"
+       }
+      }
+     }
+    }
+   ],
+   "keep_found": [
+    {
+     "add": "/recipes",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/$event/title"
+      },
+      "type": "Dinner",
+      "diet": [],
+      "minutes": 0,
+      "servings": 2,
+      "kcal": 0,
+      "protein": 0,
+      "photo": "",
+      "tried": false,
+      "steps": {
+       "@call": "formatString",
+       "args": {
+        "value": "From the Wikibooks Cookbook: https://en.wikibooks.org/wiki/${/$event/title}"
+       }
+      }
+     }
+    },
+    {
+     "toast": "Saved to your recipes"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "recipes": [
+      {
+       "id": "r1",
+       "name": "Overnight oats",
+       "type": "Breakfast",
+       "diet": [
+        "Vegetarian",
+        "Quick"
+       ],
+       "minutes": 10,
+       "servings": 1,
+       "kcal": 380,
+       "protein": 15,
+       "photo": "",
+       "steps": "1. Stir oats, milk and chia in a jar.\n2. Leave in the fridge overnight.\n3. Top with berries.",
+       "tried": true
+      },
+      {
+       "id": "r2",
+       "name": "Chickpea and spinach stew",
+       "type": "Dinner",
+       "diet": [
+        "Vegan",
+        "High protein"
+       ],
+       "minutes": 35,
+       "servings": 4,
+       "kcal": 410,
+       "protein": 18,
+       "photo": "",
+       "steps": "1. Soften the onion with cumin.\n2. Add chickpeas and tomatoes; simmer 20 minutes.\n3. Stir in the spinach until it wilts.",
+       "tried": true
+      },
+      {
+       "id": "r3",
+       "name": "Miso soba salad",
+       "type": "Lunch",
+       "diet": [
+        "Vegetarian"
+       ],
+       "minutes": 20,
+       "servings": 2,
+       "kcal": 450,
+       "protein": 16,
+       "photo": "",
+       "steps": "1. Cook the soba; rinse cold.\n2. Whisk miso with a splash of water.\n3. Toss with edamame and cucumber.",
+       "tried": false
+      },
+      {
+       "id": "r4",
+       "name": "Greek yogurt bowl",
+       "type": "Snack",
+       "diet": [
+        "Vegetarian",
+        "High protein",
+        "Quick"
+       ],
+       "minutes": 5,
+       "servings": 1,
+       "kcal": 220,
+       "protein": 20,
+       "photo": "",
+       "steps": "Spoon yogurt into a bowl, drizzle honey, scatter walnuts.",
+       "tried": false
+      },
+      {
+       "id": "r5",
+       "name": "Salmon traybake",
+       "type": "Dinner",
+       "diet": [
+        "High protein",
+        "Gluten free"
+       ],
+       "minutes": 30,
+       "servings": 2,
+       "kcal": 520,
+       "protein": 38,
+       "photo": "",
+       "steps": "1. Roast sweet potato 15 minutes at 200°C.\n2. Add salmon and broccoli with oil.\n3. Roast 12 minutes more.",
+       "tried": false
+      }
+     ],
+     "ingredients": [
+      {
+       "id": "i1",
+       "recipe": "r1",
+       "qty": 50,
+       "unit": "g",
+       "name": "Oats"
+      },
+      {
+       "id": "i2",
+       "recipe": "r1",
+       "qty": 150,
+       "unit": "ml",
+       "name": "Milk"
+      },
+      {
+       "id": "i3",
+       "recipe": "r1",
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "Chia seeds"
+      },
+      {
+       "id": "i4",
+       "recipe": "r1",
+       "qty": 1,
+       "unit": "handful",
+       "name": "Berries"
+      },
+      {
+       "id": "i5",
+       "recipe": "r2",
+       "qty": 2,
+       "unit": "cans",
+       "name": "Chickpeas"
+      },
+      {
+       "id": "i6",
+       "recipe": "r2",
+       "qty": 200,
+       "unit": "g",
+       "name": "Spinach"
+      },
+      {
+       "id": "i7",
+       "recipe": "r2",
+       "qty": 1,
+       "unit": "can",
+       "name": "Tomatoes"
+      },
+      {
+       "id": "i8",
+       "recipe": "r2",
+       "qty": 1,
+       "unit": "",
+       "name": "Onion"
+      },
+      {
+       "id": "i9",
+       "recipe": "r2",
+       "qty": 1,
+       "unit": "tsp",
+       "name": "Cumin"
+      },
+      {
+       "id": "i10",
+       "recipe": "r3",
+       "qty": 180,
+       "unit": "g",
+       "name": "Soba noodles"
+      },
+      {
+       "id": "i11",
+       "recipe": "r3",
+       "qty": 150,
+       "unit": "g",
+       "name": "Edamame"
+      },
+      {
+       "id": "i12",
+       "recipe": "r3",
+       "qty": 1,
+       "unit": "",
+       "name": "Cucumber"
+      },
+      {
+       "id": "i13",
+       "recipe": "r3",
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "Miso"
+      },
+      {
+       "id": "i14",
+       "recipe": "r4",
+       "qty": 200,
+       "unit": "g",
+       "name": "Greek yogurt"
+      },
+      {
+       "id": "i15",
+       "recipe": "r4",
+       "qty": 1,
+       "unit": "tsp",
+       "name": "Honey"
+      },
+      {
+       "id": "i16",
+       "recipe": "r4",
+       "qty": 15,
+       "unit": "g",
+       "name": "Walnuts"
+      },
+      {
+       "id": "i17",
+       "recipe": "r5",
+       "qty": 2,
+       "unit": "",
+       "name": "Salmon fillets"
+      },
+      {
+       "id": "i18",
+       "recipe": "r5",
+       "qty": 2,
+       "unit": "",
+       "name": "Sweet potatoes"
+      },
+      {
+       "id": "i19",
+       "recipe": "r5",
+       "qty": 1,
+       "unit": "head",
+       "name": "Broccoli"
+      },
+      {
+       "id": "i20",
+       "recipe": "r5",
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "Olive oil"
+      }
+     ],
+     "plan": [
+      {
+       "id": "m1",
+       "day": "Mon",
+       "n": 1,
+       "recipe": "Overnight oats",
+       "kcal": 380
+      },
+      {
+       "id": "m2",
+       "day": "Mon",
+       "n": 1,
+       "recipe": "Chickpea and spinach stew",
+       "kcal": 410
+      },
+      {
+       "id": "m3",
+       "day": "Tue",
+       "n": 2,
+       "recipe": "Miso soba salad",
+       "kcal": 450
+      },
+      {
+       "id": "m4",
+       "day": "Wed",
+       "n": 3,
+       "recipe": "Salmon traybake",
+       "kcal": 520
+      }
+     ],
+     "shopping": [
+      {
+       "id": "b1",
+       "name": "Lemons",
+       "done": false
+      },
+      {
+       "id": "b2",
+       "name": "Oats",
+       "done": false
+      },
+      {
+       "id": "b3",
+       "name": "Berries",
+       "done": true
+      }
+     ],
+     "draft": {
+      "name": "",
+      "type": [
+       "Dinner"
+      ],
+      "diet": [],
+      "minutes": 20,
+      "servings": 2,
+      "kcal": 0,
+      "protein": 0,
+      "photo": "",
+      "steps": ""
+     },
+     "ui": {
+      "q": "",
+      "type": [
+       ""
+      ],
+      "diet": [
+       ""
+      ],
+      "open": "",
+      "editing": "",
+      "serves": 1,
+      "timer": "",
+      "pday": [
+       "Mon"
+      ],
+      "ing": {
+       "qty": 1,
+       "unit": "",
+       "name": ""
+      },
+      "shop": "",
+      "idea": "",
+      "cq": "",
+      "found": {}
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Recipes",
+        "child": "t_rec"
+       },
+       {
+        "title": "Plan",
+        "child": "t_plan"
+       },
+       {
+        "title": "Shop",
+        "child": "t_shop"
+       },
+       {
+        "title": "Ideas",
+        "child": "t_ideas"
+       }
+      ]
+     },
+     {
+      "id": "t_rec",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "progress",
+       "types",
+       "diets",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🍲 Healthy Recipes",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Recipe"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Easy, nourishing food: note the time, the calories and your swaps.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_avg",
+       "st_plan"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Recipes",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg kcal",
+      "value": {
+       "@path": "/view/s/avg"
+      },
+      "caption": "a serving"
+     },
+     {
+      "id": "st_plan",
+      "component": "Stat",
+      "label": "Planned",
+      "value": {
+       "@path": "/view/s/planned"
+      },
+      "caption": "meals"
+     },
+     {
+      "id": "progress",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/s/tried"
+      },
+      "max": {
+       "@path": "/view/s/count"
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/tried} of ${/view/s/count} tried"
+       }
+      }
+     },
+     {
+      "id": "types",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/type"
+      },
+      "options": [
+       {
+        "label": "All meals",
+        "value": ""
+       },
+       {
+        "label": "Breakfast",
+        "value": "Breakfast"
+       },
+       {
+        "label": "Lunch",
+        "value": "Lunch"
+       },
+       {
+        "label": "Dinner",
+        "value": "Dinner"
+       },
+       {
+        "label": "Snack",
+        "value": "Snack"
+       }
+      ]
+     },
+     {
+      "id": "diets",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/diet"
+      },
+      "options": [
+       {
+        "label": "Any diet",
+        "value": ""
+       },
+       {
+        "label": "Vegetarian",
+        "value": "Vegetarian"
+       },
+       {
+        "label": "Vegan",
+        "value": "Vegan"
+       },
+       {
+        "label": "High protein",
+        "value": "High protein"
+       },
+       {
+        "label": "Low carb",
+        "value": "Low carb"
+       },
+       {
+        "label": "Gluten free",
+        "value": "Gluten free"
+       },
+       {
+        "label": "Quick",
+        "value": "Quick"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Find recipes or ingredients…"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_photo",
+       "r_info",
+       "r_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_photo",
+      "component": "Image",
+      "variant": "avatar",
+      "url": {
+       "@path": "photo"
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "${name}"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_title",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**${if(condition: ${tried}, then: ' ✓', else: '')}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${type} · ${minutes} min · ${kcal} kcal · ${protein} g protein"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_open",
+      "component": "Button",
+      "child": "r_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Open recipe"
+      }
+     },
+     {
+      "id": "r_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/recipes"
+          }
+         }
+        },
+        "then": "No recipes yet. Tap + Recipe, or find one in Ideas → Cookbook.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "Nothing matches. Try another search or filter.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_plan",
+      "component": "Column",
+      "children": [
+       "plan_h",
+       "plan_kcal",
+       "plan_list",
+       "plan_empty",
+       "plan_chart"
+      ]
+     },
+     {
+      "id": "plan_h",
+      "component": "Text",
+      "text": "## This week"
+     },
+     {
+      "id": "plan_kcal",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/planned} meals · ${/view/s/weekKcal} kcal planned"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "plan_list",
+      "component": "List",
+      "children": {
+       "componentId": "p_row",
+       "path": "/view/plan"
+      }
+     },
+     {
+      "id": "p_row",
+      "component": "Card",
+      "child": "p_body"
+     },
+     {
+      "id": "p_body",
+      "component": "Row",
+      "children": [
+       "p_day",
+       "p_meal",
+       "p_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "p_day",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${day}**"
+       }
+      }
+     },
+     {
+      "id": "p_meal",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${recipe} · ${kcal} kcal"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "p_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "p_del_i",
+      "action": {
+       "event": {
+        "name": "plan_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove from plan"
+      }
+     },
+     {
+      "id": "p_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "plan_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/plan"
+          }
+         }
+        },
+        "then": "Nothing planned. Open a recipe and pick a day.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "plan_chart",
+      "component": "Chart",
+      "variant": "columns",
+      "title": "kcal by day",
+      "data": {
+       "@path": "/view/kcalByDay"
+      }
+     },
+     {
+      "id": "t_shop",
+      "component": "Column",
+      "children": [
+       "shop_new",
+       "shop_list",
+       "shop_empty",
+       "gr_card",
+       "shop_actions"
+      ]
+     },
+     {
+      "id": "shop_new",
+      "component": "Row",
+      "children": [
+       "shop_field",
+       "shop_add"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "shop_field",
+      "component": "TextField",
+      "label": "Need",
+      "value": {
+       "@path": "/ui/shop"
+      },
+      "placeholder": "Add an item",
+      "weight": 1
+     },
+     {
+      "id": "shop_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "shop_add_i",
+      "action": {
+       "event": {
+        "name": "shop_add"
+       }
+      },
+      "@accessibility": {
+       "label": "Add to shopping"
+      }
+     },
+     {
+      "id": "shop_add_i",
+      "component": "Icon",
+      "name": "add"
+     },
+     {
+      "id": "shop_list",
+      "component": "List",
+      "children": {
+       "componentId": "s_row",
+       "path": "/shopping"
+      }
+     },
+     {
+      "id": "s_row",
+      "component": "CheckBox",
+      "label": {
+       "@path": "name"
+      },
+      "value": {
+       "@path": "done"
+      }
+     },
+     {
+      "id": "shop_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/shopping"
+          }
+         }
+        },
+        "then": "Nothing to buy. Send a recipe's ingredients here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "gr_card",
+      "component": "Card",
+      "child": "gr_col"
+     },
+     {
+      "id": "gr_col",
+      "component": "Column",
+      "children": [
+       "gr_h",
+       "gr_text"
+      ]
+     },
+     {
+      "id": "gr_h",
+      "component": "Text",
+      "text": "### 🛒 Still to get on Grocery Run"
+     },
+     {
+      "id": "gr_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$apps/grocery-run/items"
+          }
+         }
+        },
+        "then": "Grocery Run's list shows here once it's installed and you allow it.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/grNames"
+            }
+           }
+          },
+          "then": "Everything on Grocery Run is in the trolley.",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "${join(list: ${/view/grNames}, sep: ', ')}"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "shop_actions",
+      "component": "Row",
+      "children": [
+       "shop_clear",
+       "shop_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "shop_clear",
+      "component": "Button",
+      "child": "shop_clear_t",
+      "action": {
+       "event": {
+        "name": "shop_clear"
+       }
+      }
+     },
+     {
+      "id": "shop_clear_t",
+      "component": "Text",
+      "text": "Clear bought"
+     },
+     {
+      "id": "shop_share",
+      "component": "Button",
+      "child": "shop_share_t",
+      "action": {
+       "event": {
+        "name": "share_list"
+       }
+      }
+     },
+     {
+      "id": "shop_share_t",
+      "component": "Text",
+      "text": "Share list"
+     },
+     {
+      "id": "t_ideas",
+      "component": "Column",
+      "children": [
+       "pantry_card",
+       "ai_card",
+       "book"
+      ]
+     },
+     {
+      "id": "pantry_card",
+      "component": "Card",
+      "child": "pa_col"
+     },
+     {
+      "id": "pa_col",
+      "component": "Column",
+      "children": [
+       "pa_h",
+       "pa_text"
+      ]
+     },
+     {
+      "id": "pa_h",
+      "component": "Text",
+      "text": "### 🥫 In your pantry"
+     },
+     {
+      "id": "pa_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/pantry"
+          }
+         }
+        },
+        "then": "Your Food app's pantry shows here once it's installed and you allow it.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${join(list: ${/view/pantry}, sep: ', ')}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_card",
+      "component": "Card",
+      "child": "ai_col"
+     },
+     {
+      "id": "ai_col",
+      "component": "Column",
+      "children": [
+       "ai_h",
+       "ai_text",
+       "ai_row"
+      ]
+     },
+     {
+      "id": "ai_h",
+      "component": "Text",
+      "text": "### ✨ Ideas"
+     },
+     {
+      "id": "ai_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/idea"
+          }
+         }
+        },
+        "then": "Ask for meals from your pantry, or a week of balanced dinners.",
+        "else": {
+         "@path": "/ui/idea"
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_pantry",
+       "ai_week"
+      ]
+     },
+     {
+      "id": "ai_pantry",
+      "component": "Button",
+      "child": "ai_pantry_t",
+      "action": {
+       "event": {
+        "name": "ai_pantry"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "ai_pantry_t",
+      "component": "Text",
+      "text": "From my pantry"
+     },
+     {
+      "id": "ai_week",
+      "component": "Button",
+      "child": "ai_week_t",
+      "action": {
+       "event": {
+        "name": "ai_week"
+       }
+      }
+     },
+     {
+      "id": "ai_week_t",
+      "component": "Text",
+      "text": "Plan my week"
+     },
+     {
+      "id": "book",
+      "component": "Button",
+      "child": "book_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "cookbook"
+        }
+       }
+      }
+     },
+     {
+      "id": "book_t",
+      "component": "Text",
+      "text": "📖 Browse the cookbook"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "recipe",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "v_photo",
+       "v_name",
+       "v_meta",
+       "v_diet",
+       "serves",
+       "ing_h",
+       "ing_list",
+       "ing_empty",
+       "ing_new",
+       "ing_add",
+       "steps_h",
+       "steps",
+       "v_shop",
+       "plan_card",
+       "cook_card",
+       "v_more",
+       "v_del",
+       "v_back"
+      ]
+     },
+     {
+      "id": "v_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/view/r/photo"
+      },
+      "variant": "mediumFeature",
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/r/name}"
+       }
+      }
+     },
+     {
+      "id": "v_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/r/name}"
+       }
+      }
+     },
+     {
+      "id": "v_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/r/type} · ⏱ ${/view/r/minutes} min · 🔥 ${/view/r/kcal} kcal · 💪 ${/view/r/protein} g protein a serving"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "v_diet",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${join(list: ${/view/r/diet}, sep: ' · ')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "serves",
+      "component": "Row",
+      "children": [
+       "serves_t",
+       "serves_less",
+       "serves_more"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "serves_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**Serves ${/ui/serves}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "serves_less",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "serves_less_i",
+      "action": {
+       "event": {
+        "name": "serves_less"
+       }
+      },
+      "@accessibility": {
+       "label": "Fewer servings"
+      }
+     },
+     {
+      "id": "serves_less_i",
+      "component": "Icon",
+      "name": "remove"
+     },
+     {
+      "id": "serves_more",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "serves_more_i",
+      "action": {
+       "event": {
+        "name": "serves_more"
+       }
+      },
+      "@accessibility": {
+       "label": "More servings"
+      }
+     },
+     {
+      "id": "serves_more_i",
+      "component": "Icon",
+      "name": "add"
+     },
+     {
+      "id": "ing_h",
+      "component": "Text",
+      "text": "### Ingredients"
+     },
+     {
+      "id": "ing_list",
+      "component": "List",
+      "children": {
+       "componentId": "ing_row",
+       "path": "/view/ings"
+      }
+     },
+     {
+      "id": "ing_row",
+      "component": "Row",
+      "children": [
+       "ing_text",
+       "ing_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ing_text",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "• ${round(value: ${mul(a: ${qty}, b: ${/view/scale})}, digits: 1)} ${unit} ${name}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "ing_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "ing_del_i",
+      "action": {
+       "event": {
+        "name": "ing_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove ingredient"
+      }
+     },
+     {
+      "id": "ing_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "ing_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/ings"
+          }
+         }
+        },
+        "then": "No ingredients yet. Add them below, one at a time.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ing_new",
+      "component": "Row",
+      "children": [
+       "ing_qty",
+       "ing_unit",
+       "ing_name"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "ing_qty",
+      "component": "TextField",
+      "label": "Qty",
+      "value": {
+       "@path": "/ui/ing/qty"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "ing_unit",
+      "component": "TextField",
+      "label": "Unit",
+      "value": {
+       "@path": "/ui/ing/unit"
+      },
+      "placeholder": "g, cup…",
+      "weight": 1
+     },
+     {
+      "id": "ing_name",
+      "component": "TextField",
+      "label": "Ingredient",
+      "value": {
+       "@path": "/ui/ing/name"
+      },
+      "placeholder": "Lentils",
+      "weight": 2
+     },
+     {
+      "id": "ing_add",
+      "component": "Button",
+      "child": "ing_add_t",
+      "action": {
+       "event": {
+        "name": "ing_add"
+       }
+      }
+     },
+     {
+      "id": "ing_add_t",
+      "component": "Text",
+      "text": "+ Ingredient"
+     },
+     {
+      "id": "steps_h",
+      "component": "Text",
+      "text": "### Steps"
+     },
+     {
+      "id": "steps",
+      "component": "Markdown",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/r/steps"
+          }
+         }
+        },
+        "then": "_No steps yet: tap Edit to add them._",
+        "else": {
+         "@path": "/view/r/steps"
+        }
+       }
+      }
+     },
+     {
+      "id": "v_shop",
+      "component": "Button",
+      "child": "v_shop_t",
+      "action": {
+       "event": {
+        "name": "to_shop"
+       }
+      }
+     },
+     {
+      "id": "v_shop_t",
+      "component": "Text",
+      "text": "🛒 Add ingredients to shopping"
+     },
+     {
+      "id": "plan_card",
+      "component": "Card",
+      "child": "pl_col"
+     },
+     {
+      "id": "pl_col",
+      "component": "Column",
+      "children": [
+       "pl_h",
+       "pl_days",
+       "pl_btn"
+      ]
+     },
+     {
+      "id": "pl_h",
+      "component": "Text",
+      "text": "### 📅 Plan it"
+     },
+     {
+      "id": "pl_days",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/pday"
+      },
+      "options": [
+       {
+        "label": "Mon",
+        "value": "Mon"
+       },
+       {
+        "label": "Tue",
+        "value": "Tue"
+       },
+       {
+        "label": "Wed",
+        "value": "Wed"
+       },
+       {
+        "label": "Thu",
+        "value": "Thu"
+       },
+       {
+        "label": "Fri",
+        "value": "Fri"
+       },
+       {
+        "label": "Sat",
+        "value": "Sat"
+       },
+       {
+        "label": "Sun",
+        "value": "Sun"
+       }
+      ]
+     },
+     {
+      "id": "pl_btn",
+      "component": "Button",
+      "child": "pl_btn_t",
+      "action": {
+       "event": {
+        "name": "plan_add"
+       }
+      }
+     },
+     {
+      "id": "pl_btn_t",
+      "component": "Text",
+      "text": "Add to plan"
+     },
+     {
+      "id": "cook_card",
+      "component": "Card",
+      "child": "cook_col"
+     },
+     {
+      "id": "cook_col",
+      "component": "Column",
+      "children": [
+       "cook_h",
+       "cook_tip",
+       "cook_timer",
+       "cook_row"
+      ]
+     },
+     {
+      "id": "cook_tip",
+      "component": "Text",
+      "text": "Start runs a timer for the recipe's time and keeps the screen on.",
+      "variant": "caption"
+     },
+     {
+      "id": "cook_h",
+      "component": "Text",
+      "text": "### 👩‍🍳 Cook mode"
+     },
+     {
+      "id": "cook_timer",
+      "component": "Countdown",
+      "to": {
+       "@path": "/ui/timer"
+      },
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/timer"
+          }
+         }
+        },
+        "then": "Timer: not started",
+        "else": "Ready in"
+       }
+      },
+      "action": {
+       "event": {
+        "name": "timer_done"
+       }
+      }
+     },
+     {
+      "id": "cook_row",
+      "component": "Row",
+      "children": [
+       "cook_go",
+       "cook_stop"
+      ]
+     },
+     {
+      "id": "cook_go",
+      "component": "Button",
+      "child": "cook_go_t",
+      "action": {
+       "event": {
+        "name": "cook"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "cook_go_t",
+      "component": "Text",
+      "text": "Start"
+     },
+     {
+      "id": "cook_stop",
+      "component": "Button",
+      "child": "cook_stop_t",
+      "action": {
+       "event": {
+        "name": "cook_stop"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cook_stop_t",
+      "component": "Text",
+      "text": "Stop"
+     },
+     {
+      "id": "v_more",
+      "component": "Row",
+      "children": [
+       "b_edit",
+       "b_tried",
+       "b_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_edit",
+      "component": "Button",
+      "child": "b_edit_t",
+      "action": {
+       "event": {
+        "name": "edit"
+       }
+      }
+     },
+     {
+      "id": "b_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "b_tried",
+      "component": "Button",
+      "child": "b_tried_t",
+      "action": {
+       "event": {
+        "name": "tried"
+       }
+      }
+     },
+     {
+      "id": "b_tried_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/r/tried"
+        },
+        "then": "✓ Tried",
+        "else": "Mark tried"
+       }
+      }
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "v_del",
+      "component": "Button",
+      "child": "v_del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "v_del_t",
+      "component": "Text",
+      "text": "Delete recipe"
+     },
+     {
+      "id": "v_back",
+      "component": "Button",
+      "child": "v_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "v_back_t",
+      "component": "Text",
+      "text": "← Recipes"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_photo",
+       "f_shot",
+       "f_name",
+       "f_type",
+       "f_diet",
+       "f_nums",
+       "f_nut",
+       "f_steps",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New recipe",
+        "else": "## Edit recipe"
+       }
+      }
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "variant": "mediumFeature",
+      "description": "The recipe's photo"
+     },
+     {
+      "id": "f_shot",
+      "component": "Button",
+      "child": "f_shot_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "f_shot_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": "Recipe",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Lentil soup",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name the recipe"
+       }
+      ]
+     },
+     {
+      "id": "f_type",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/type"
+      },
+      "options": [
+       {
+        "label": "Breakfast",
+        "value": "Breakfast"
+       },
+       {
+        "label": "Lunch",
+        "value": "Lunch"
+       },
+       {
+        "label": "Dinner",
+        "value": "Dinner"
+       },
+       {
+        "label": "Snack",
+        "value": "Snack"
+       }
+      ],
+      "label": "Meal"
+     },
+     {
+      "id": "f_diet",
+      "component": "ChoicePicker",
+      "label": "Diet",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/draft/diet"
+      },
+      "options": [
+       {
+        "label": "Vegetarian",
+        "value": "Vegetarian"
+       },
+       {
+        "label": "Vegan",
+        "value": "Vegan"
+       },
+       {
+        "label": "High protein",
+        "value": "High protein"
+       },
+       {
+        "label": "Low carb",
+        "value": "Low carb"
+       },
+       {
+        "label": "Gluten free",
+        "value": "Gluten free"
+       },
+       {
+        "label": "Quick",
+        "value": "Quick"
+       }
+      ]
+     },
+     {
+      "id": "f_nums",
+      "component": "Row",
+      "children": [
+       "f_min",
+       "f_serv"
+      ]
+     },
+     {
+      "id": "f_min",
+      "component": "TextField",
+      "label": "Minutes",
+      "value": {
+       "@path": "/draft/minutes"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "f_serv",
+      "component": "TextField",
+      "label": "Serves",
+      "value": {
+       "@path": "/draft/servings"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "f_nut",
+      "component": "Row",
+      "children": [
+       "f_kcal",
+       "f_prot"
+      ]
+     },
+     {
+      "id": "f_kcal",
+      "component": "TextField",
+      "label": "kcal a serving",
+      "value": {
+       "@path": "/draft/kcal"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "f_prot",
+      "component": "TextField",
+      "label": "Protein (g)",
+      "value": {
+       "@path": "/draft/protein"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "f_steps",
+      "component": "TextField",
+      "label": "Steps (markdown)",
+      "value": {
+       "@path": "/draft/steps"
+      },
+      "variant": "longText",
+      "placeholder": "1. Chop…\n2. Simmer…"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "cookbook",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "about",
+       "q_row",
+       "found",
+       "f_empty",
+       "back"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## 📖 Cookbook"
+     },
+     {
+      "id": "about",
+      "component": "Text",
+      "text": "Search the Wikibooks Cookbook: thousands of free recipes (CC BY-SA). Read one, or keep it in your recipes.",
+      "variant": "caption"
+     },
+     {
+      "id": "q_row",
+      "component": "Row",
+      "children": [
+       "q",
+       "q_go"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "q",
+      "component": "TextField",
+      "label": "Dish or ingredient",
+      "value": {
+       "@path": "/ui/cq"
+      },
+      "placeholder": "e.g. lentil soup",
+      "weight": 1
+     },
+     {
+      "id": "q_go",
+      "component": "Button",
+      "child": "q_go_t",
+      "action": {
+       "event": {
+        "name": "find_recipes"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "q_go_t",
+      "component": "Text",
+      "text": "Search"
+     },
+     {
+      "id": "found",
+      "component": "List",
+      "children": {
+       "componentId": "f_row",
+       "path": "/ui/found/query/search"
+      }
+     },
+     {
+      "id": "f_row",
+      "component": "Card",
+      "child": "f_body"
+     },
+     {
+      "id": "f_body",
+      "component": "Row",
+      "children": [
+       "f_title",
+       "f_open",
+       "f_keep"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "f_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "f_open",
+      "component": "Button",
+      "child": "f_open_t",
+      "action": {
+       "event": {
+        "name": "open_found",
+        "context": {
+         "title": {
+          "@path": "title"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "f_open_t",
+      "component": "Text",
+      "text": "Read"
+     },
+     {
+      "id": "f_keep",
+      "component": "Button",
+      "child": "f_keep_t",
+      "action": {
+       "event": {
+        "name": "keep_found",
+        "context": {
+         "title": {
+          "@path": "title"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_keep_t",
+      "component": "Text",
+      "text": "Keep"
+     },
+     {
+      "id": "f_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/found/query/search"
+          }
+         }
+        },
+        "then": "Results show here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,23 +1,19 @@
 // The describe → app loop, offline: a scripted model replies, the loop validates and asks for fixes.
 import { expect, it } from "vitest";
 import { generate, type AI } from "../src/utopia/ai";
-import { check } from "../src/utopia/package";
-import { toolApps } from "../src/utopia/tools/app";
+import { check, lint } from "../src/utopia/package";
+import { toolApps } from "../packages/tools/app";
 
 /** A fake model: answers with the given replies in order and records what it was sent. */
 function scripted(...replies: string[]) {
   const sent: { system: string; messages: { role: string; content: string }[] }[] = [];
-  const ai = {
-    resource: "test",
-    messages: {
-      stream: (p: { system: { text: string }[]; messages: { role: string; content: string }[] }) => ({
-        finalMessage: async () => {
-          sent.push({ system: p.system[0].text, messages: p.messages });
-          return { stop_reason: "end_turn", content: [{ type: "text", text: replies.shift() ?? "" }] };
-        },
-      }),
+  const ai: AI = {
+    name: "scripted",
+    reply: async (messages, _effort, system) => {
+      sent.push({ system: system ?? "", messages: [...messages] });
+      return replies.shift() ?? "";
     },
-  } as unknown as AI;
+  };
   return { ai, sent };
 }
 
@@ -43,6 +39,50 @@ it("an invalid reply is sent back with its problems, and the fixed reply is used
   expect(statuses).toEqual(["Imagining…", "Fixing 1…"]);
 });
 
+it("lint warnings get one repair round; a valid file stands if the repair breaks it", async () => {
+  const warned = { ...valid, utopia: { ...valid.utopia, actions: { ...valid.utopia.actions, unused: [{ toast: "hi" }] } } };
+  const fixed = scripted(JSON.stringify(warned), JSON.stringify(valid));
+  expect(await generate(fixed.ai, "count words")).toEqual(valid);
+  expect(fixed.sent[1].messages.at(-1)!.content).toContain("warning: action unused: no button triggers it");
+  const broke = scripted(JSON.stringify(warned), "not json", "nope");
+  expect(await generate(broke.ai, "count words")).toEqual(warned);
+  expect(broke.sent).toHaveLength(3);
+});
+
+const filled = { name: "Run Log", icon: "🏃", color: "#22aa66", category: "Fitness", desc: "Log runs.", item: "run", items: "runs", kind: "log", tip: "Log each run.",
+  fields: [{ key: "Route", label: "Route", type: "text", options: [], unit: "" }, { key: "km", label: "Distance", type: "number", options: [], unit: "km" }, { key: "day", label: "Day", type: "date", options: [], unit: "" }, { key: "feel", label: "Feel", type: "choice", options: ["Easy", "Hard"], unit: "" }],
+  seed: [["Park loop", "5.2", "2026-12-01", "Easy"], ["Hills", "8", "not a date", "Brutal"], ["", "1", "2026-12-02", "Easy"]] };
+
+it("a small model builds the guided way: a spec held to its schema, mended, forged", async () => {
+  const seen: (object | undefined)[] = [];
+  const tiny: AI = { name: "tiny", small: true, reply: async (_m, _e, _s, schema) => (seen.push(schema), JSON.stringify(filled)) };
+  const app = await generate(tiny, "track my runs");
+  expect(check(app)).toEqual([]);
+  expect(seen[0]).toMatchObject({ required: expect.arrayContaining(["fields", "seed"]) });
+  expect(app.name).toBe("Run Log");
+  expect(app.utopia.shares).toEqual(["runs"]); // other apps may ask for the list
+  expect(app.utopia.widget?.map((w) => w.value)).toEqual(["/view/s/count", "/view/s/total", "/view/s/week"]); // the stat row, on the home screen
+  expect(lint(app)).toEqual([]);
+  const runs = (app.messages[0] as unknown as { createSurface: { dataModel: { runs: Record<string, unknown>[] } } }).createSurface.dataModel.runs;
+  expect(runs).toHaveLength(2); // the row with no name is dropped
+  expect(runs[0]).toMatchObject({ route: "Park loop", km: 5.2, day: "2026-12-01", feel: "Easy" });
+  expect(runs[1].feel).toBe("Easy"); // not one of the options
+  expect(runs[1].day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await expect(generate(tiny, "x", app)).rejects.toThrow(/not change one/);
+});
+
+it("a spec with no text field gets a Name, and its example rows get names instead of being dropped", async () => {
+  const noText = { ...filled, fields: filled.fields.slice(1, 3), seed: [["5", "2026-12-01"], ["8", "2026-12-03"]] };
+  const app = await generate({ name: "tiny", small: true, reply: async () => JSON.stringify(noText) }, "runs");
+  const runs = (app.messages[0] as unknown as { createSurface: { dataModel: { runs: Record<string, unknown>[] } } }).createSurface.dataModel.runs;
+  expect(runs.map((r) => r.name)).toEqual(["Run on 2026-12-01", "Run on 2026-12-03"]);
+});
+
+it("when the full format fails three times, the guided way still gives an app", async () => {
+  const { ai } = scripted("not json", "still not", "nope", JSON.stringify(filled));
+  expect((await generate(ai, "runs")).name).toBe("Run Log");
+});
+
 it("gives up with the problems after three bad replies", async () => {
   const { ai } = scripted("not json", "still not", "nope");
   await expect(generate(ai, "x")).rejects.toThrow(/Could not build a valid app/);
@@ -51,7 +91,7 @@ it("gives up with the problems after three bad replies", async () => {
 it("the prompt teaches the built-in tools, and its examples are real tools", async () => {
   const { ai, sent } = scripted(JSON.stringify(valid));
   await generate(ai, "x");
-  const { TOOLS } = await import("../src/utopia/tools");
+  const { TOOLS } = await import("../packages/tools");
   const docs = sent[0].system.match(/"native": "tool"[^\n]*/)![0];
   const ids = [...docs.matchAll(/"([a-z0-9.-]+)" \{/g)].map((m) => m[1]);
   expect(ids.length).toBeGreaterThan(5);

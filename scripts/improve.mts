@@ -5,7 +5,7 @@ import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:f
 import { client, generate } from "../src/utopia/ai";
 
 const [dir = "review", max = "18", limit = "500"] = process.argv.slice(2);
-const ai = client(process.env.OPENAI_API_KEY);
+const ai = client(process.env.OPENAI_API_KEY)!;
 const picks = readdirSync(dir)
   .filter((f) => f.endsWith(".json"))
   .map((f) => ({ id: f.slice(0, -5), score: JSON.parse(readFileSync(`${dir}/${f}`, "utf8")).score }))

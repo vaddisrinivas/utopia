@@ -2,36 +2,49 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { AppView } from "../renderer/AppView";
-import { glyph } from "../renderer/kit";
 import { theme } from "../renderer/theme";
-import { Btn, Field, H, Muted, page } from "../renderer/ui";
-import { client, generate, provider } from "../utopia/ai";
+import { Banner, Btn, Empty, Field, H, Muted, page, Row } from "../renderer/ui";
+import { generate } from "../utopia/ai";
+import { Chatbot } from "../shell/create/Chatbot";
+import { take } from "../shell/incoming";
 import { library } from "../utopia/device";
 import type { UtopiaPackage } from "../utopia/package";
 import { AppRuntime } from "../utopia/runtime";
 
-const c = theme.color;
+const { color: c, size: t, round: r } = theme;
 const IDEAS = ["A habit tracker with streaks and a heatmap", "Split trip costs with friends", "A recipe box with photos and a shopping list", "Plant watering reminders", "A reading log with a yearly goal ring"];
 
 /** Make an app by talking: every message builds or refines the draft, shown live; install when it's right. `?base=id` remixes an installed app. */
 export default function Create() {
-  const params = useLocalSearchParams<{ d?: string; base?: string }>();
+  const params = useLocalSearchParams<{ d?: string; base?: string; fix?: string }>();
   const [draft, setDraft] = useState<UtopiaPackage | undefined>(() => (params.base ? library.get(params.base) ?? undefined : undefined));
   const [said, setSaid] = useState<string[]>([]);
-  const [text, setText] = useState(params.d ?? "");
+  const [text, setText] = useState(params.d ?? (params.fix ? `Fix these problems, changing as little as possible:\n${params.fix}` : ""));
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [chat, setChat] = useState(false); // the no-key path: any chatbot
   const preview = useMemo(() => draft && new AppRuntime(draft, undefined, { save: () => undefined, toast: setError }), [draft]);
 
-  if (!library.key())
+  const install = (pkg = draft!) => {
+    take({ pkg, why: params.base ? "Before a remix" : undefined }, "replace", "push"); // an id you already have asks first; Cancel comes back to the draft
+  };
+  const ai = library.ai(); // an on-device model builds the guided way (a simple list, log, checklist or counter)
+  if (!ai || chat)
     return (
-      <View style={[page, { flex: 1, justifyContent: "center", alignItems: "center" }]}>
+      <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }, !chat && { flex: 1, justifyContent: "center" }]}>
         <Stack.Screen options={{ title: "Create" }} />
-        {glyph("lock-outline", 48, c.muted)}
-        <H>Creating apps is locked</H>
-        <Muted>It runs on your own AI key: Claude, Gemini, OpenAI or OpenRouter. The key stays on this device.</Muted>
-        <Btn icon="key" label="Add a key" kind="primary" onPress={() => router.push("/settings")} />
-      </View>
+        {chat ? (
+          <>
+            <Chatbot base={draft} onInstall={install} />
+            {ai ? <Btn label="Back to your key" kind="ghost" onPress={() => setChat(false)} /> : <Btn icon="key" label="Add a key instead" kind="ghost" onPress={() => router.push("/settings/ai" as never)} />}
+          </>
+        ) : (
+          <Empty icon="auto-awesome" title="Create an app" note="Use your own AI (a Claude, Gemini, OpenAI or OpenRouter key, or a server like LiteLLM or Ollama; set in Settings), or any chatbot you already use: copy the prompt, paste its reply here.">
+            <Btn icon="key" label="Add a key" kind="primary" onPress={() => router.push("/settings/ai" as never)} />
+            <Btn icon="chat-bubble-outline" label="Use any chatbot" onPress={() => setChat(true)} />
+          </Empty>
+        )}
+      </ScrollView>
     );
 
   const send = async (msg = text.trim()) => {
@@ -40,43 +53,39 @@ export default function Create() {
     setError("");
     setSaid((s) => [...s, msg]);
     try {
-      setDraft(await generate(client(library.key(), library.model()), msg, draft, setStatus));
+      setDraft(await generate(ai, msg, draft, setStatus));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setStatus("");
     }
   };
-  const install = () => {
-    library.install(draft!);
-    router.replace({ pathname: "/app/[id]", params: { id: draft!.utopia.id } });
-  };
-
   return (
     <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }]}>
       <Stack.Screen options={{ title: draft ? `Making ${draft.name}` : "Create" }} />
       {!said.length && (
         <>
           <H>{draft ? `What should change in ${draft.name}?` : "What should it do?"}</H>
-          <Muted>Describe it, then keep talking to change it. Using {provider(library.key())}.</Muted>
-          {!draft && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{IDEAS.map((i) => <Btn key={i} label={i} kind="ghost" onPress={() => void send(i)} />)}</View>}
+          <Muted>Describe it, then keep talking to change it. Using {ai.name}{ai.small ? ": simple apps only (a list, log, checklist or counter)" : ""}.</Muted>
+          {!draft && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>{IDEAS.map((i) => <Btn key={i} label={i} kind="ghost" onPress={() => void send(i)} />)}</View>}
         </>
       )}
       {said.map((m, i) => (
-        <Text key={i} style={{ alignSelf: "flex-end", maxWidth: "85%", backgroundColor: c.accent, color: c.accentText, padding: 10, borderRadius: 14, overflow: "hidden" }}>{m}</Text>
+        <Text key={i} style={{ alignSelf: "flex-end", maxWidth: "85%", backgroundColor: c.accent, color: c.accentText, fontSize: t.md, padding: theme.space(3), borderRadius: r.md, overflow: "hidden" }}>{m}</Text>
       ))}
-      {status ? <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}><ActivityIndicator color={c.accent} /><Muted>{status}</Muted></View> : null}
-      {error ? <Muted>⚠️ {error}</Muted> : null}
+      {status ? <Row><ActivityIndicator color={c.accent} /><Muted>{status}</Muted></Row> : null}
+      {error ? <Banner>{error}</Banner> : null}
       {preview && (
-        <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: 22, overflow: "hidden", height: 520 }}>
+        <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.lg, overflow: "hidden", height: 520 }}>
           <AppView key={draft!.utopia.id + said.length} runtime={preview} />
         </View>
       )}
-      <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end" }}>
+      <View style={{ flexDirection: "row", gap: theme.space(2), alignItems: "flex-end" }}>
         <Field style={{ flex: 1, minHeight: 48 }} value={text} onChangeText={setText} multiline placeholder={draft ? "“add a weekly chart”, “make it green”…" : "Describe the app"} onSubmitEditing={() => void send()} />
-        <Btn icon="arrow-upward" kind="primary" disabled={!text.trim() || !!status} onPress={() => void send()} />
+        <Btn icon="arrow-upward" a11y="Send" kind="primary" disabled={!text.trim() || !!status} onPress={() => void send()} />
       </View>
-      {draft && !status && <Btn icon="download-done" label={`Install ${draft.name}`} kind="primary" onPress={install} />}
+      {draft && !status && <Btn icon="download-done" label={`Install ${draft.name}`} kind="primary" onPress={() => install()} />}
+      {!status && <Btn label="Use any chatbot instead" kind="ghost" onPress={() => setChat(true)} />}
     </ScrollView>
   );
 }

@@ -9,6 +9,13 @@
   "orientation": "portrait",
   "background_color": "#0b0f17",
   "theme_color": "#0b0f17",
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "name", "text": "text", "url": "url", "files": [{ "name": "file", "accept": ["*/*", ".utopia.json", "application/json"] }] }
+  },
+  "file_handlers": [{ "action": "./share", "accept": { "application/json": [".json"] } }],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

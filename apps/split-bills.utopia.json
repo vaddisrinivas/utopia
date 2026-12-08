@@ -1,1 +1,6536 @@
-{"name":"Split Bills","description":"See shared expenses, due debts, and who owes whom.","utopia":{"v":1,"id":"split-bills","icon":"🍕","color":"#f9844a","permissions":[],"computed":{"/view/openDebts":{"@call":"filter","args":{"list":{"@path":"/debts"},"where":{"settled":false}}},"/view/debtList":{"@call":"sort","args":{"list":{"@path":"/view/openDebts"},"by":"dueDate","desc":false}},"/view/overdue":{"@call":"filter","args":{"list":{"@path":"/view/openDebts"},"below":{"dueDate":{"@call":"today","args":{}}}}},"/view/dueNext":{"@call":"filter","args":{"list":{"@path":"/view/openDebts"},"below":{"dueDate":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":3}}}}},"/view/overdueCount":{"@call":"length","args":{"value":{"@path":"/view/overdue"}}},"/view/dueSoonCount":{"@call":"length","args":{"value":{"@path":"/view/dueNext"}}},"/view/openDebtCount":{"@call":"length","args":{"value":{"@path":"/view/openDebts"}}},"/view/debtCount":{"@call":"length","args":{"value":{"@path":"/debts"}}},"/view/debtProgressMax":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@path":"/view/debtCount"},"b":0}},"then":{"@path":"/view/debtCount"},"else":1}},"/view/openTotal":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/view/openDebts"},"field":"amount"}},"digits":2}},"/view/iOwe":{"@call":"filter","args":{"list":{"@path":"/view/openDebts"},"where":{"debtor":"Me"}}},"/view/iOweTotal":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/view/iOwe"},"field":"amount"}},"digits":2}},"/view/owedToMe":{"@call":"filter","args":{"list":{"@path":"/view/openDebts"},"where":{"creditor":"Me"}}},"/view/owedToMeTotal":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/view/owedToMe"},"field":"amount"}},"digits":2}},"/view/weekExpenses":{"@call":"filter","args":{"list":{"@path":"/expenses"},"above":{"date":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":-7}}}}},"/view/weekTotal":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/view/weekExpenses"},"field":"amount"}},"digits":2}},"/view/expenseCount":{"@call":"length","args":{"value":{"@path":"/expenses"}}},"/view/expenseList":{"@call":"sort","args":{"list":{"@path":"/expenses"},"by":"date","desc":true}},"/view/chart":{"@call":"groupSum","args":{"list":{"@path":"/view/openDebts"},"by":"debtor","field":"amount"}},"/view/draftPeopleCount":{"@call":"length","args":{"value":{"@path":"/draft/participants"}}},"/view/draftShare":{"@call":"round","args":{"value":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@path":"/view/draftPeopleCount"},"b":0}},"then":{"@call":"div","args":{"a":{"@path":"/draft/amount"},"b":{"@path":"/view/draftPeopleCount"}}},"else":0}},"digits":2}},"/view/actionText":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@path":"/view/overdueCount"},"b":0}},"then":{"@call":"formatString","args":{"value":"${/view/overdueCount} overdue debt needs attention first."}},"else":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@path":"/view/dueSoonCount"},"b":0}},"then":{"@call":"formatString","args":{"value":"${/view/dueSoonCount} debt is due soon. Settle or remind the person."}},"else":"No urgent debts. Add a new shared cost when it happens."}}}}},"actions":{"new":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"set":"/draft/key","to":{"@call":"now","args":{}}},{"set":"/draft/dueDate","to":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":3}}},{"go":"add"}],"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}},"then":[{"toast":"Add a short title for the expense."}],"else":[{"if":{"@call":"not","args":{"value":{"@call":"numeric","args":{"value":{"@path":"/draft/amount"},"min":0.01,"max":100000}}}},"then":[{"toast":"Amount must be more than $0."}],"else":[{"if":{"@call":"lt","args":{"a":{"@path":"/view/draftPeopleCount"},"b":2}},"then":[{"toast":"Choose at least 2 people splitting this."}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/payer"}}},"then":[{"toast":"Choose who paid."}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/expenses","top":true,"item":{"expKey":{"@path":"/draft/key"},"what":{"@path":"/draft/what"},"amount":{"@path":"/draft/amount"},"payer":{"@path":"/draft/payer/0"},"participants":{"@path":"/draft/participants"},"splitMethod":{"@path":"/draft/split/0"},"dueDate":{"@path":"/draft/dueDate"},"date":{"@call":"today","args":{}},"settled":{"@path":"/draft/settled"}}},{"each":{"@path":"/draft/participants"},"do":[{"if":{"@call":"neq","args":{"a":{"@path":"/$event/item"},"b":{"@path":"/draft/payer/0"}}},"then":[{"add":"/debts","item":{"expKey":{"@path":"/draft/key"},"what":{"@path":"/draft/what"},"debtor":{"@path":"/$event/item"},"creditor":{"@path":"/draft/payer/0"},"amount":{"@path":"/view/draftShare"},"dueDate":{"@path":"/draft/dueDate"},"settled":{"@path":"/draft/settled"}}}],"else":[]}]}],"else":[{"patch":"/expenses","id":{"@path":"/ui/editing"},"with":{"what":{"@path":"/draft/what"},"amount":{"@path":"/draft/amount"},"payer":{"@path":"/draft/payer/0"},"participants":{"@path":"/draft/participants"},"splitMethod":{"@path":"/draft/split/0"},"dueDate":{"@path":"/draft/dueDate"},"settled":{"@path":"/draft/settled"}}},{"each":{"@path":"/debts"},"do":[{"if":{"@call":"eq","args":{"a":{"@path":"/$event/item/expKey"},"b":{"@path":"/draft/key"}}},"then":[{"remove":"/debts","id":{"@path":"/$event/item/id"}}],"else":[]}]},{"each":{"@path":"/draft/participants"},"do":[{"if":{"@call":"neq","args":{"a":{"@path":"/$event/item"},"b":{"@path":"/draft/payer/0"}}},"then":[{"add":"/debts","item":{"expKey":{"@path":"/draft/key"},"what":{"@path":"/draft/what"},"debtor":{"@path":"/$event/item"},"creditor":{"@path":"/draft/payer/0"},"amount":{"@path":"/view/draftShare"},"dueDate":{"@path":"/draft/dueDate"},"settled":{"@path":"/draft/settled"}}}],"else":[]}]}]},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Expense saved and debts updated."}]}]}]}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft/key","to":{"@path":"/$event/expKey"}},{"set":"/draft/what","to":{"@path":"/$event/what"}},{"set":"/draft/amount","to":{"@path":"/$event/amount"}},{"set":"/draft/payer","to":[{"@path":"/$event/payer"}]},{"set":"/draft/participants","to":{"@path":"/$event/participants"}},{"set":"/draft/split","to":[{"@path":"/$event/splitMethod"}]},{"set":"/draft/dueDate","to":{"@path":"/$event/dueDate"}},{"set":"/draft/settled","to":{"@path":"/$event/settled"}},{"go":"edit"}],"remove":[{"each":{"@path":"/debts"},"do":[{"if":{"@call":"eq","args":{"a":{"@path":"/$event/item/expKey"},"b":{"@path":"/draft/key"}}},"then":[{"remove":"/debts","id":{"@path":"/$event/item/id"}}],"else":[]}]},{"remove":"/expenses","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Expense deleted."}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"toggle_debt":[{"patch":"/debts","id":{"@path":"/$event/id"},"with":{"settled":{"@call":"not","args":{"value":{"@path":"/$event/settled"}}}}},{"toast":"Debt updated."}],"settle_expense":[{"set":"/ui/settleKey","to":{"@path":"/$event/expKey"}},{"set":"/ui/settleValue","to":{"@path":"/$event/settled"}},{"patch":"/expenses","id":{"@path":"/$event/id"},"with":{"settled":{"@call":"not","args":{"value":{"@path":"/$event/settled"}}}}},{"each":{"@path":"/debts"},"do":[{"if":{"@call":"eq","args":{"a":{"@path":"/$event/item/expKey"},"b":{"@path":"/ui/settleKey"}}},"then":[{"patch":"/debts","id":{"@path":"/$event/item/id"},"with":{"settled":{"@call":"not","args":{"value":{"@path":"/ui/settleValue"}}}}}],"else":[]}]},{"set":"/ui/settleKey","to":""},{"toast":"Settlement updated."}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"expenses":[{"id":"e1","expKey":"k-dinner","what":"Friday dinner","amount":126,"payer":"Sam","participants":["Me","Alex","Sam"],"splitMethod":"equal","date":"2026-12-04","dueDate":"2026-12-07","settled":false},{"id":"e2","expKey":"k-groceries","what":"Cabin groceries","amount":88,"payer":"Me","participants":["Me","Jo","Alex"],"splitMethod":"equal","date":"2026-12-03","dueDate":"2026-12-05","settled":false},{"id":"e3","expKey":"k-museum","what":"Museum tickets","amount":54,"payer":"Alex","participants":["Me","Alex","Sam"],"splitMethod":"equal","date":"2026-12-01","dueDate":"2026-12-04","settled":true},{"id":"e4","expKey":"k-taxi","what":"Airport taxi","amount":36,"payer":"Jo","participants":["Me","Jo"],"splitMethod":"equal","date":"2026-12-06","dueDate":"2026-12-08","settled":false}],"debts":[{"id":"d1","expKey":"k-dinner","what":"Friday dinner","debtor":"Me","creditor":"Sam","amount":42,"dueDate":"2026-12-07","settled":false},{"id":"d2","expKey":"k-dinner","what":"Friday dinner","debtor":"Alex","creditor":"Sam","amount":42,"dueDate":"2026-12-07","settled":false},{"id":"d3","expKey":"k-groceries","what":"Cabin groceries","debtor":"Jo","creditor":"Me","amount":29.33,"dueDate":"2026-12-05","settled":false},{"id":"d4","expKey":"k-groceries","what":"Cabin groceries","debtor":"Alex","creditor":"Me","amount":29.33,"dueDate":"2026-12-05","settled":false},{"id":"d5","expKey":"k-museum","what":"Museum tickets","debtor":"Me","creditor":"Alex","amount":18,"dueDate":"2026-12-04","settled":true},{"id":"d6","expKey":"k-museum","what":"Museum tickets","debtor":"Sam","creditor":"Alex","amount":18,"dueDate":"2026-12-04","settled":true},{"id":"d7","expKey":"k-taxi","what":"Airport taxi","debtor":"Me","creditor":"Jo","amount":18,"dueDate":"2026-12-08","settled":false}],"draft":{"key":"","what":"","amount":0,"payer":["Me"],"participants":["Me","Alex"],"split":["equal"],"dueDate":"2026-12-09","settled":false},"ui":{"editing":"","settleKey":"","settleValue":false},"view":{}},"components":[{"id":"root","component":"Column","children":["head","subtitle","stats","action_card","debts_title","debt_list","empty_debts","chart","expenses_title","expense_list","empty_expenses"]},{"id":"head","component":"Row","align":"center","children":["title","add"]},{"id":"title","component":"Text","text":"# 🍕 Split Bills","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Add expense"},{"id":"subtitle","component":"Text","text":"Track shared costs and see exactly who needs to pay whom."},{"id":"stats","component":"Row","children":["st_i_owe","st_owed","st_week"]},{"id":"st_i_owe","component":"Stat","label":"I owe","value":{"@call":"formatCurrency","args":{"value":{"@path":"/view/iOweTotal"},"currency":"USD"}}},{"id":"st_owed","component":"Stat","label":"Owed to me","value":{"@call":"formatCurrency","args":{"value":{"@path":"/view/owedToMeTotal"},"currency":"USD"}}},{"id":"st_week","component":"Stat","label":"This week","value":{"@call":"formatCurrency","args":{"value":{"@path":"/view/weekTotal"},"currency":"USD"}}},{"id":"action_card","component":"Card","child":"action_body"},{"id":"action_body","component":"Column","children":["action_label","action_text","action_progress"]},{"id":"action_label","component":"Text","text":"## What to do now"},{"id":"action_text","component":"Text","text":{"@path":"/view/actionText"}},{"id":"action_progress","component":"Progress","label":{"@call":"formatString","args":{"value":"${/view/openDebtCount} of ${/view/debtCount} debts still open"}},"value":{"@path":"/view/openDebtCount"},"max":{"@path":"/view/debtProgressMax"}},{"id":"debts_title","component":"Text","text":"## Who owes whom"},{"id":"debt_list","component":"List","children":{"componentId":"debt_row","path":"/view/debtList"}},{"id":"debt_row","component":"Card","child":"debt_body"},{"id":"debt_body","component":"Column","children":["debt_top","debt_meta","debt_actions"]},{"id":"debt_top","component":"Row","align":"center","children":["debt_sentence","debt_amount"]},{"id":"debt_sentence","component":"Text","weight":1,"text":{"@call":"formatString","args":{"value":"**${debtor} owes ${creditor}**"}}},{"id":"debt_amount","component":"Text","text":{"@call":"formatCurrency","args":{"value":{"@path":"amount"},"currency":"USD"}}},{"id":"debt_meta","component":"Text","text":{"@call":"formatString","args":{"value":"For ${what} · due ${dueDate}"}}},{"id":"debt_actions","component":"Row","justify":"spaceBetween","align":"center","children":["debt_status","debt_paid"]},{"id":"debt_status","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"lt","args":{"a":{"@path":"dueDate"},"b":{"@call":"today","args":{}}}},"then":"Overdue","else":"Open"}}},{"id":"debt_paid","component":"Button","child":"debt_paid_t","action":{"event":{"name":"toggle_debt","context":{"id":{"@path":"id"},"settled":{"@path":"settled"}}}}},{"id":"debt_paid_t","component":"Text","text":"Mark paid"},{"id":"empty_debts","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/debtList"}}},"then":"All clear — no open debts right now.","else":""}}},{"id":"chart","component":"Chart","title":"Open amount by person who owes","data":{"@path":"/view/chart"},"labelKey":"label","valueKey":"value"},{"id":"expenses_title","component":"Text","text":"## Expenses"},{"id":"expense_list","component":"List","children":{"componentId":"expense_row","path":"/view/expenseList"}},{"id":"expense_row","component":"Card","child":"expense_body"},{"id":"expense_body","component":"Column","children":["expense_top","expense_people","expense_bottom"]},{"id":"expense_top","component":"Row","align":"center","children":["expense_name","expense_total"]},{"id":"expense_name","component":"Text","weight":1,"text":{"@call":"formatString","args":{"value":"**${what}**"}}},{"id":"expense_total","component":"Text","text":{"@call":"formatCurrency","args":{"value":{"@path":"amount"},"currency":"USD"}}},{"id":"expense_people","component":"Text","text":{"@call":"formatString","args":{"value":"Paid by ${payer} · split with ${participants}"}}},{"id":"expense_bottom","component":"Row","justify":"spaceBetween","align":"center","children":["expense_status","expense_settle","expense_edit"]},{"id":"expense_status","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"settled"},"then":"Settled","else":{"@call":"formatString","args":{"value":"Due ${dueDate}"}}}}},{"id":"expense_settle","component":"Button","child":"expense_settle_t","action":{"event":{"name":"settle_expense","context":{"id":{"@path":"id"},"expKey":{"@path":"expKey"},"settled":{"@path":"settled"}}}}},{"id":"expense_settle_t","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"settled"},"then":"Reopen","else":"Settle all"}}},{"id":"expense_edit","component":"Button","variant":"borderless","child":"expense_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"},"expKey":{"@path":"expKey"},"what":{"@path":"what"},"amount":{"@path":"amount"},"payer":{"@path":"payer"},"participants":{"@path":"participants"},"splitMethod":{"@path":"splitMethod"},"dueDate":{"@path":"dueDate"},"settled":{"@path":"settled"}}}}},{"id":"expense_edit_t","component":"Text","text":"Edit"},{"id":"empty_expenses","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/expenses"}}},"then":"No expenses yet. Tap Add expense to create the first split.","else":""}}}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","helper","in_what","in_amount","in_payer","in_people","in_split","in_due","in_settled","preview","save","cancel"]},{"id":"title","component":"Text","text":"## Add expense"},{"id":"helper","component":"Card","child":"helper_text"},{"id":"helper_text","component":"Text","text":"Enter the total cost, who paid, and everyone who shared it. The app will create clear debts like “Alex owes Sam $34.”"},{"id":"in_what","component":"TextField","label":"Expense name","variant":"shortText","value":{"@path":"/draft/what"},"placeholder":"e.g. Pizza after soccer","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/what"}}},"message":"Expense name is required"}]},{"id":"in_amount","component":"TextField","label":"Total amount ($)","variant":"number","value":{"@path":"/draft/amount"},"placeholder":"Must be more than 0","@checks":[{"condition":{"@call":"numeric","args":{"value":{"@path":"/draft/amount"},"min":0.01,"max":100000}},"message":"Enter a positive amount"}]},{"id":"in_payer","component":"ChoicePicker","label":"Who paid?","variant":"mutuallyExclusive","displayStyle":"chips","value":{"@path":"/draft/payer"},"options":[{"label":"Me","value":"Me"},{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"},{"label":"Jo","value":"Jo"}],"@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/payer"}}},"message":"Choose who paid"}]},{"id":"in_people","component":"ChoicePicker","label":"Who shared it?","variant":"multipleSelection","displayStyle":"checkbox","value":{"@path":"/draft/participants"},"options":[{"label":"Me","value":"Me"},{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"},{"label":"Jo","value":"Jo"}],"@checks":[{"condition":{"@call":"gt","args":{"a":{"@call":"length","args":{"value":{"@path":"/draft/participants"}}},"b":1}},"message":"Choose at least two people"}]},{"id":"in_split","component":"ChoicePicker","label":"Split method","variant":"mutuallyExclusive","displayStyle":"chips","value":{"@path":"/draft/split"},"options":[{"label":"Equal split","value":"equal"}]},{"id":"in_due","component":"DateTimeInput","label":"Pay back by","value":{"@path":"/draft/dueDate"},"enableDate":true,"enableTime":false},{"id":"in_settled","component":"CheckBox","label":"Already settled","value":{"@path":"/draft/settled"}},{"id":"preview","component":"Card","child":"preview_body"},{"id":"preview_body","component":"Column","children":["preview_title","preview_share","preview_note"]},{"id":"preview_title","component":"Text","text":"## Split preview"},{"id":"preview_share","component":"Text","text":{"@call":"formatString","args":{"value":"Each selected person’s share is ${/view/draftShare}."}}},{"id":"preview_note","component":"Text","text":"The payer is not charged. Everyone else gets a debt due on the date above."},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save expense"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","helper","in_what","in_amount","in_payer","in_people","in_split","in_due","in_settled","preview","save","del","cancel"]},{"id":"title","component":"Text","text":"## Edit expense"},{"id":"helper","component":"Card","child":"helper_text"},{"id":"helper_text","component":"Text","text":"Changing payer, people, amount, or due date will rebuild the who-owes-whom debts for this expense."},{"id":"in_what","component":"TextField","label":"Expense name","variant":"shortText","value":{"@path":"/draft/what"},"placeholder":"e.g. Pizza after soccer","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/what"}}},"message":"Expense name is required"}]},{"id":"in_amount","component":"TextField","label":"Total amount ($)","variant":"number","value":{"@path":"/draft/amount"},"placeholder":"Must be more than 0","@checks":[{"condition":{"@call":"numeric","args":{"value":{"@path":"/draft/amount"},"min":0.01,"max":100000}},"message":"Enter a positive amount"}]},{"id":"in_payer","component":"ChoicePicker","label":"Who paid?","variant":"mutuallyExclusive","displayStyle":"chips","value":{"@path":"/draft/payer"},"options":[{"label":"Me","value":"Me"},{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"},{"label":"Jo","value":"Jo"}]},{"id":"in_people","component":"ChoicePicker","label":"Who shared it?","variant":"multipleSelection","displayStyle":"checkbox","value":{"@path":"/draft/participants"},"options":[{"label":"Me","value":"Me"},{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"},{"label":"Jo","value":"Jo"}],"@checks":[{"condition":{"@call":"gt","args":{"a":{"@call":"length","args":{"value":{"@path":"/draft/participants"}}},"b":1}},"message":"Choose at least two people"}]},{"id":"in_split","component":"ChoicePicker","label":"Split method","variant":"mutuallyExclusive","displayStyle":"chips","value":{"@path":"/draft/split"},"options":[{"label":"Equal split","value":"equal"}]},{"id":"in_due","component":"DateTimeInput","label":"Pay back by","value":{"@path":"/draft/dueDate"},"enableDate":true,"enableTime":false},{"id":"in_settled","component":"CheckBox","label":"Already settled","value":{"@path":"/draft/settled"}},{"id":"preview","component":"Card","child":"preview_body"},{"id":"preview_body","component":"Column","children":["preview_title","preview_share","preview_note"]},{"id":"preview_title","component":"Text","text":"## Updated split"},{"id":"preview_share","component":"Text","text":{"@call":"formatString","args":{"value":"Each selected person’s share is ${/view/draftShare}."}}},{"id":"preview_note","component":"Text","text":"Saving will replace the old debts for this expense."},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save changes"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete expense"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Split Bills",
+ "description": "Split shared costs equally or by shares, in any currency, then settle up with the fewest payments.",
+ "utopia": {
+  "v": 1,
+  "id": "split-bills",
+  "icon": "🍕",
+  "color": "#e8590c",
+  "category": "Money",
+  "permissions": [
+   "share",
+   "camera"
+  ],
+  "shares": [
+   "debts"
+  ],
+  "widget": [
+   {
+    "label": "I owe",
+    "value": "/view/s/iOwe"
+   },
+   {
+    "label": "Owed to me",
+    "value": "/view/s/owed"
+   },
+   {
+    "label": "Open debts",
+    "value": "/view/s/open"
+   }
+  ],
+  "lists": {
+   "people": {
+    "label": "text",
+    "value": "text"
+   },
+   "groups": {
+    "label": "text",
+    "value": "text"
+   },
+   "expenses": {
+    "expKey": "text",
+    "what": "text",
+    "amount": "number",
+    "currency": "choice",
+    "rate": "number",
+    "base": "number",
+    "payer": "text",
+    "participants": "choice",
+    "splitMethod": "choice",
+    "group": "text",
+    "cat": "choice",
+    "date": "date",
+    "dueDate": "date",
+    "settled": "bool",
+    "photo": "image"
+   },
+   "debts": {
+    "expKey": "text",
+    "what": "text",
+    "debtor": "text",
+    "creditor": "text",
+    "amount": "number",
+    "dueDate": "date",
+    "settled": "bool"
+   },
+   "payments": {
+    "from": "text",
+    "to": "text",
+    "amount": "number",
+    "date": "date",
+    "note": "text"
+   }
+  },
+  "accepts": {
+   "expenses": {
+    "text": "what",
+    "date": "date",
+    "file": "photo"
+   }
+  },
+  "computed": {
+   "/view/openDebts": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/debts"
+     },
+     "where": {
+      "settled": false
+     }
+    }
+   },
+   "/view/debtList": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/view/openDebts"
+     },
+     "by": "dueDate",
+     "desc": false
+    }
+   },
+   "/view/overdue": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/openDebts"
+     },
+     "below": {
+      "dueDate": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/dueNext": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/openDebts"
+     },
+     "below": {
+      "dueDate": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 3
+       }
+      }
+     }
+    }
+   },
+   "/view/overdueCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/overdue"
+     }
+    }
+   },
+   "/view/dueSoonCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/dueNext"
+     }
+    }
+   },
+   "/view/openDebtCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/openDebts"
+     }
+    }
+   },
+   "/view/debtCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/debts"
+     }
+    }
+   },
+   "/view/debtProgressMax": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/debtCount"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/view/debtCount"
+     },
+     "else": 1
+    }
+   },
+   "/view/s/myNet": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@call": "add",
+        "args": {
+         "a": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/openDebts"
+             },
+             "where": {
+              "creditor": "Me"
+             }
+            }
+           },
+           "field": "amount"
+          }
+         },
+         "b": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/payments"
+             },
+             "where": {
+              "from": "Me"
+             }
+            }
+           },
+           "field": "amount"
+          }
+         }
+        }
+       },
+       "b": {
+        "@call": "add",
+        "args": {
+         "a": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/openDebts"
+             },
+             "where": {
+              "debtor": "Me"
+             }
+            }
+           },
+           "field": "amount"
+          }
+         },
+         "b": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/payments"
+             },
+             "where": {
+              "to": "Me"
+             }
+            }
+           },
+           "field": "amount"
+          }
+         }
+        }
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/iOwe": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@path": "/view/s/myNet"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/view/s/myNet"
+         },
+         "b": -1
+        }
+       },
+       "digits": 2
+      }
+     },
+     "else": 0
+    }
+   },
+   "/view/s/owed": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/s/myNet"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/view/s/myNet"
+     },
+     "else": 0
+    }
+   },
+   "/view/s/open": {
+    "@path": "/view/openDebtCount"
+   },
+   "/view/inGroup": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/expenses"
+     },
+     "where": {
+      "group": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/g"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/s/groupTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "field": "base"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/groupCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/inGroup"
+     }
+    }
+   },
+   "/view/byCat": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "by": "cat",
+       "field": "base"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/byPayer": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "by": "payer",
+       "field": "base"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/view/openDebts"
+     },
+     "by": "debtor",
+     "field": "amount"
+    }
+   },
+   "/view/payments": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/payments"
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/draftBase": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/draft/amount"
+       },
+       "b": {
+        "@path": "/draft/rate"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/draftPeopleCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/draft/participants"
+     }
+    }
+   },
+   "/view/draftShare": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/draftPeopleCount"
+         },
+         "b": 0
+        }
+       },
+       "then": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/view/draftBase"
+         },
+         "b": {
+          "@path": "/view/draftPeopleCount"
+         }
+        }
+       },
+       "else": 0
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/draftSharesTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/draft/shares"
+       },
+       "field": "share"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/actionText": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/overdueCount"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "formatString",
+      "args": {
+       "value": "Overdue debts: ${/view/overdueCount}. Settle those first."
+      }
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/dueSoonCount"
+         },
+         "b": 0
+        }
+       },
+       "then": {
+        "@call": "formatString",
+        "args": {
+         "value": "Due within 3 days: ${/view/dueSoonCount}. Settle up or nudge."
+        }
+       },
+       "else": "No urgent debts. Add a new shared cost when it happens."
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/key",
+     "to": {
+      "@call": "now",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/dueDate",
+     "to": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 3
+      }
+     }
+    },
+    {
+     "set": "/draft/currency",
+     "to": [
+      {
+       "@path": "/settings/currency/0"
+      }
+     ]
+    },
+    {
+     "set": "/draft/group",
+     "to": {
+      "@path": "/ui/g"
+     }
+    },
+    {
+     "each": {
+      "@path": "/people"
+     },
+     "do": [
+      {
+       "add": "/draft/shares",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "share": 1
+       }
+      }
+     ]
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/what"
+         }
+        }
+       },
+       "then": "Add a short title for the expense.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "numeric",
+            "args": {
+             "value": {
+              "@path": "/draft/amount"
+             },
+             "min": 0.01,
+             "max": 1000000
+            }
+           }
+          }
+         },
+         "then": "Amount must be more than 0.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@path": "/draft/rate"
+               },
+               "b": 0
+              }
+             }
+            }
+           },
+           "then": "The exchange rate must be more than 0.",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/draft/payer"
+                 }
+                }
+               }
+              }
+             },
+             "then": "Choose who paid.",
+             "else": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "and",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/draft/split"
+                        }
+                       }
+                      },
+                      "b": "shares"
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "@call": "lt",
+                   "args": {
+                    "a": {
+                     "@path": "/view/draftPeopleCount"
+                    },
+                    "b": 2
+                   }
+                  }
+                 ]
+                }
+               },
+               "then": "Choose at least 2 people splitting this.",
+               "else": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "and",
+                  "args": {
+                   "values": [
+                    {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/draft/split"
+                        }
+                       }
+                      },
+                      "b": "shares"
+                     }
+                    },
+                    {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@call": "gt",
+                       "args": {
+                        "a": {
+                         "@call": "sum",
+                         "args": {
+                          "list": {
+                           "@path": "/draft/shares"
+                          },
+                          "field": "share"
+                         }
+                        },
+                        "b": 0
+                       }
+                      }
+                     }
+                    }
+                   ]
+                  }
+                 },
+                 "then": "Give at least one person a share above 0.",
+                 "else": ""
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/base",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/draft/amount"
+           },
+           "b": {
+            "@path": "/draft/rate"
+           }
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "set": "/ui/payer",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/draft/payer"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/tot",
+       "to": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/draft/shares"
+         },
+         "field": "share"
+        }
+       }
+      },
+      {
+       "reset": "/ui/who"
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/split"
+           }
+          }
+         },
+         "b": "shares"
+        }
+       },
+       "then": [
+        {
+         "each": {
+          "@path": "/draft/shares"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/$event/item/share"
+             },
+             "b": 0
+            }
+           },
+           "then": [
+            {
+             "add": "/ui/who",
+             "item": {
+              "@path": "/$event/item/name"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/who",
+         "to": {
+          "@path": "/draft/participants"
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/expenses",
+         "top": true,
+         "item": {
+          "expKey": {
+           "@path": "/draft/key"
+          },
+          "what": {
+           "@path": "/draft/what"
+          },
+          "amount": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/amount"
+            },
+            "digits": 2
+           }
+          },
+          "currency": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/currency"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/currency"
+              }
+             }
+            }
+           }
+          },
+          "rate": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/rate"
+            },
+            "digits": 4
+           }
+          },
+          "base": {
+           "@path": "/ui/base"
+          },
+          "payer": {
+           "@path": "/ui/payer"
+          },
+          "participants": {
+           "@path": "/ui/who"
+          },
+          "splitMethod": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "group": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/group"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/group"
+              }
+             }
+            }
+           }
+          },
+          "cat": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/cat"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/cat"
+              }
+             }
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "dueDate": {
+           "@path": "/draft/dueDate"
+          },
+          "settled": {
+           "@path": "/draft/settled"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/expenses",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "amount": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/amount"
+            },
+            "digits": 2
+           }
+          },
+          "currency": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/currency"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/currency"
+              }
+             }
+            }
+           }
+          },
+          "rate": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/rate"
+            },
+            "digits": 4
+           }
+          },
+          "base": {
+           "@path": "/ui/base"
+          },
+          "payer": {
+           "@path": "/ui/payer"
+          },
+          "participants": {
+           "@path": "/ui/who"
+          },
+          "splitMethod": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "group": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/group"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/group"
+              }
+             }
+            }
+           }
+          },
+          "cat": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/cat"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/cat"
+              }
+             }
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "dueDate": {
+           "@path": "/draft/dueDate"
+          },
+          "settled": {
+           "@path": "/draft/settled"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        },
+        {
+         "each": {
+          "@path": "/debts"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/$event/item/expKey"
+             },
+             "b": {
+              "@path": "/draft/key"
+             }
+            }
+           },
+           "then": [
+            {
+             "remove": "/debts",
+             "id": {
+              "@path": "/$event/item/id"
+             }
+            }
+           ],
+           "else": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/split"
+           }
+          }
+         },
+         "b": "shares"
+        }
+       },
+       "then": [
+        {
+         "each": {
+          "@path": "/draft/shares"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@path": "/$event/item/share"
+                },
+                "b": 0
+               }
+              },
+              {
+               "@call": "neq",
+               "args": {
+                "a": {
+                 "@path": "/$event/item/name"
+                },
+                "b": {
+                 "@path": "/ui/payer"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": [
+            {
+             "add": "/debts",
+             "item": {
+              "expKey": {
+               "@path": "/draft/key"
+              },
+              "what": {
+               "@path": "/draft/what"
+              },
+              "debtor": {
+               "@path": "/$event/item/name"
+              },
+              "creditor": {
+               "@path": "/ui/payer"
+              },
+              "amount": {
+               "@call": "round",
+               "args": {
+                "value": {
+                 "@call": "div",
+                 "args": {
+                  "a": {
+                   "@call": "mul",
+                   "args": {
+                    "a": {
+                     "@path": "/ui/base"
+                    },
+                    "b": {
+                     "@path": "/$event/item/share"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/ui/tot"
+                  }
+                 }
+                },
+                "digits": 2
+               }
+              },
+              "dueDate": {
+               "@path": "/draft/dueDate"
+              },
+              "settled": {
+               "@path": "/draft/settled"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "each": {
+          "@path": "/draft/participants"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "neq",
+            "args": {
+             "a": {
+              "@path": "/$event/item"
+             },
+             "b": {
+              "@path": "/ui/payer"
+             }
+            }
+           },
+           "then": [
+            {
+             "add": "/debts",
+             "item": {
+              "expKey": {
+               "@path": "/draft/key"
+              },
+              "what": {
+               "@path": "/draft/what"
+              },
+              "debtor": {
+               "@path": "/$event/item"
+              },
+              "creditor": {
+               "@path": "/ui/payer"
+              },
+              "amount": {
+               "@call": "round",
+               "args": {
+                "value": {
+                 "@call": "div",
+                 "args": {
+                  "a": {
+                   "@path": "/ui/base"
+                  },
+                  "b": {
+                   "@call": "length",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/participants"
+                    }
+                   }
+                  }
+                 }
+                },
+                "digits": 2
+               }
+              },
+              "dueDate": {
+               "@path": "/draft/dueDate"
+              },
+              "settled": {
+               "@path": "/draft/settled"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Expense saved and debts updated."
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/x",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/x"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That expense is gone."
+      }
+     ],
+     "else": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/xb",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/x/base"
+           }
+          }
+         },
+         "then": {
+          "@path": "/ui/x/amount"
+         },
+         "else": {
+          "@path": "/ui/x/base"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/key",
+       "to": {
+        "@path": "/ui/x/expKey"
+       }
+      },
+      {
+       "set": "/draft/what",
+       "to": {
+        "@path": "/ui/x/what"
+       }
+      },
+      {
+       "set": "/draft/amount",
+       "to": {
+        "@path": "/ui/x/amount"
+       }
+      },
+      {
+       "set": "/draft/currency",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/x/currency"
+            }
+           }
+          },
+          "then": {
+           "@path": "/settings/currency/0"
+          },
+          "else": {
+           "@path": "/ui/x/currency"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/rate",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/x/rate"
+           }
+          }
+         },
+         "then": 1,
+         "else": {
+          "@path": "/ui/x/rate"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/payer",
+       "to": [
+        {
+         "@path": "/ui/x/payer"
+        }
+       ]
+      },
+      {
+       "set": "/draft/participants",
+       "to": {
+        "@path": "/ui/x/participants"
+       }
+      },
+      {
+       "set": "/draft/split",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/x/splitMethod"
+            }
+           }
+          },
+          "then": "equal",
+          "else": {
+           "@path": "/ui/x/splitMethod"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/group",
+       "to": [
+        {
+         "@path": "/ui/x/group"
+        }
+       ]
+      },
+      {
+       "set": "/draft/cat",
+       "to": [
+        {
+         "@path": "/ui/x/cat"
+        }
+       ]
+      },
+      {
+       "set": "/draft/date",
+       "to": {
+        "@path": "/ui/x/date"
+       }
+      },
+      {
+       "set": "/draft/dueDate",
+       "to": {
+        "@path": "/ui/x/dueDate"
+       }
+      },
+      {
+       "set": "/draft/settled",
+       "to": {
+        "@path": "/ui/x/settled"
+       }
+      },
+      {
+       "set": "/draft/photo",
+       "to": {
+        "@path": "/ui/x/photo"
+       }
+      },
+      {
+       "set": "/ui/owed",
+       "to": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/debts"
+           },
+           "where": {
+            "expKey": {
+             "@path": "/ui/x/expKey"
+            }
+           }
+          }
+         },
+         "field": "amount"
+        }
+       }
+      },
+      {
+       "each": {
+        "@path": "/people"
+       },
+       "do": [
+        {
+         "add": "/draft/shares",
+         "item": {
+          "name": {
+           "@path": "/$event/item/value"
+          },
+          "share": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/debts"
+                  },
+                  "where": {
+                   "expKey": {
+                    "@path": "/ui/x/expKey"
+                   },
+                   "debtor": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "/$event/item/value"
+                  },
+                  "b": {
+                   "@path": "/ui/x/payer"
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@path": "/ui/xb"
+                  },
+                  "b": {
+                   "@path": "/ui/owed"
+                  }
+                 }
+                },
+                "else": 0
+               }
+              }
+             }
+            },
+            "digits": 2
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "go": "add"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/editing"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "each": {
+        "@path": "/debts"
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/$event/item/expKey"
+           },
+           "b": {
+            "@path": "/draft/key"
+           }
+          }
+         },
+         "then": [
+          {
+           "remove": "/debts",
+           "id": {
+            "@path": "/$event/item/id"
+           }
+          }
+         ],
+         "else": []
+        }
+       ]
+      },
+      {
+       "remove": "/expenses",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Expense deleted."
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "toggle_debt": [
+    {
+     "patch": "/debts",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "settled": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/settled"
+        }
+       }
+      }
+     }
+    },
+    {
+     "toast": "Debt updated."
+    }
+   ],
+   "settle_expense": [
+    {
+     "set": "/ui/settleKey",
+     "to": {
+      "@path": "/$event/expKey"
+     }
+    },
+    {
+     "set": "/ui/settleValue",
+     "to": {
+      "@path": "/$event/settled"
+     }
+    },
+    {
+     "patch": "/expenses",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "settled": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/settled"
+        }
+       }
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/debts"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/item/expKey"
+         },
+         "b": {
+          "@path": "/ui/settleKey"
+         }
+        }
+       },
+       "then": [
+        {
+         "patch": "/debts",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "settled": {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/ui/settleValue"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": []
+      }
+     ]
+    },
+    {
+     "set": "/ui/settleKey",
+     "to": ""
+    },
+    {
+     "toast": "Settlement updated."
+    }
+   ],
+   "nudge": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/debtor"
+       },
+       "b": "Me"
+      }
+     },
+     "then": [
+      {
+       "toast": "That one is yours to pay: tap Mark paid when it's done."
+      }
+     ],
+     "else": [
+      {
+       "native": "share",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "Hi ${/$event/debtor}, a reminder from Split Bills: ${/$event/amount} for ${/$event/what} to ${/$event/creditor}, due ${/$event/dueDate}."
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "settle_up": [
+    {
+     "reset": "/ui/bal"
+    },
+    {
+     "reset": "/ui/plan"
+    },
+    {
+     "each": {
+      "@path": "/people"
+     },
+     "do": [
+      {
+       "add": "/ui/bal",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "net": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "sub",
+           "args": {
+            "a": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "creditor": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "from": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            },
+            "b": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "debtor": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "to": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            }
+           }
+          },
+          "digits": 2
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "each": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/ui/bal"
+         },
+         "below": {
+          "net": -0.005
+         }
+        }
+       },
+       "by": "net"
+      }
+     },
+     "do": [
+      {
+       "set": "/ui/d",
+       "to": {
+        "@path": "/$event/item"
+       }
+      },
+      {
+       "set": "/ui/left",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/$event/item/net"
+           },
+           "b": -1
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "each": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ui/bal"
+           },
+           "above": {
+            "net": 0.005
+           }
+          }
+         },
+         "by": "net",
+         "desc": true
+        }
+       },
+       "do": [
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ui/bal"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/item/id"
+              }
+             }
+            }
+           },
+           "field": "net"
+          }
+         }
+        },
+        {
+         "set": "/ui/pay",
+         "to": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "lt",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/cur"
+               }
+              }
+             },
+             "then": {
+              "@path": "/ui/left"
+             },
+             "else": {
+              "@path": "/ui/cur"
+             }
+            }
+           },
+           "digits": 2
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/pay"
+           },
+           "b": 0.005
+          }
+         },
+         "then": [
+          {
+           "add": "/ui/plan",
+           "item": {
+            "from": {
+             "@path": "/ui/d/name"
+            },
+            "to": {
+             "@path": "/$event/item/name"
+            },
+            "amount": {
+             "@path": "/ui/pay"
+            }
+           }
+          },
+          {
+           "patch": "/ui/bal",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "net": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@path": "/ui/cur"
+                },
+                "b": {
+                 "@path": "/ui/pay"
+                }
+               }
+              },
+              "digits": 2
+             }
+            }
+           }
+          },
+          {
+           "set": "/ui/left",
+           "to": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/pay"
+               }
+              }
+             },
+             "digits": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "go": "settle"
+    }
+   ],
+   "record": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/from"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing to record."
+      }
+     ],
+     "else": [
+      {
+       "add": "/payments",
+       "top": true,
+       "item": {
+        "from": {
+         "@path": "/$event/from"
+        },
+        "to": {
+         "@path": "/$event/to"
+        },
+        "amount": {
+         "@path": "/$event/amount"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "note": "Settle up"
+       }
+      },
+      {
+       "remove": "/ui/plan",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Recorded: ${/$event/from} paid ${/$event/to} ${/$event/amount}."
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "pay_new": [
+    {
+     "reset": "/pay"
+    },
+    {
+     "set": "/pay/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "pay"
+    }
+   ],
+   "save_payment": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/pay/from"
+           }
+          }
+         }
+        }
+       },
+       "then": "Choose who paid.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/pay/to"
+             }
+            }
+           }
+          }
+         },
+         "then": "Choose who got the money.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/pay/from"
+               }
+              }
+             },
+             "b": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/pay/to"
+               }
+              }
+             }
+            }
+           },
+           "then": "Pick two different people.",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "numeric",
+                "args": {
+                 "value": {
+                  "@path": "/pay/amount"
+                 },
+                 "min": 0.01,
+                 "max": 1000000
+                }
+               }
+              }
+             },
+             "then": "Amount must be more than 0.",
+             "else": ""
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/payments",
+       "top": true,
+       "item": {
+        "from": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/from"
+          }
+         }
+        },
+        "to": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/to"
+          }
+         }
+        },
+        "amount": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@path": "/pay/amount"
+          },
+          "digits": 2
+         }
+        },
+        "date": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/pay/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/pay/date"
+          }
+         }
+        },
+        "note": {
+         "@path": "/pay/note"
+        }
+       }
+      },
+      {
+       "reset": "/pay"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Payment recorded. Balances updated."
+      }
+     ]
+    }
+   ],
+   "del_payment": [
+    {
+     "remove": "/payments",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Payment removed."
+    }
+   ],
+   "share": [
+    {
+     "reset": "/ui/bal"
+    },
+    {
+     "reset": "/ui/plan"
+    },
+    {
+     "each": {
+      "@path": "/people"
+     },
+     "do": [
+      {
+       "add": "/ui/bal",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "net": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "sub",
+           "args": {
+            "a": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "creditor": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "from": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            },
+            "b": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "debtor": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "to": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            }
+           }
+          },
+          "digits": 2
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "each": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/ui/bal"
+         },
+         "below": {
+          "net": -0.005
+         }
+        }
+       },
+       "by": "net"
+      }
+     },
+     "do": [
+      {
+       "set": "/ui/d",
+       "to": {
+        "@path": "/$event/item"
+       }
+      },
+      {
+       "set": "/ui/left",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/$event/item/net"
+           },
+           "b": -1
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "each": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ui/bal"
+           },
+           "above": {
+            "net": 0.005
+           }
+          }
+         },
+         "by": "net",
+         "desc": true
+        }
+       },
+       "do": [
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ui/bal"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/item/id"
+              }
+             }
+            }
+           },
+           "field": "net"
+          }
+         }
+        },
+        {
+         "set": "/ui/pay",
+         "to": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "lt",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/cur"
+               }
+              }
+             },
+             "then": {
+              "@path": "/ui/left"
+             },
+             "else": {
+              "@path": "/ui/cur"
+             }
+            }
+           },
+           "digits": 2
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/pay"
+           },
+           "b": 0.005
+          }
+         },
+         "then": [
+          {
+           "add": "/ui/plan",
+           "item": {
+            "from": {
+             "@path": "/ui/d/name"
+            },
+            "to": {
+             "@path": "/$event/item/name"
+            },
+            "amount": {
+             "@path": "/ui/pay"
+            }
+           }
+          },
+          {
+           "patch": "/ui/bal",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "net": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@path": "/ui/cur"
+                },
+                "b": {
+                 "@path": "/ui/pay"
+                }
+               }
+              },
+              "digits": 2
+             }
+            }
+           }
+          },
+          {
+           "set": "/ui/left",
+           "to": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/pay"
+               }
+              }
+             },
+             "digits": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "reset": "/ui/lines"
+    },
+    {
+     "each": {
+      "@path": "/ui/plan"
+     },
+     "do": [
+      {
+       "add": "/ui/lines",
+       "item": {
+        "@call": "formatString",
+        "args": {
+         "value": "• ${/$event/item/from} pays ${/$event/item/to} ${/$event/item/amount}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍕 Split Bills: settle up\n",
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/lines"
+            }
+           }
+          },
+          "then": "Everyone is square.",
+          "else": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/ui/lines"
+            },
+            "sep": "\n"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "people": [
+    {
+     "set": "/ui/newPerson",
+     "to": ""
+    },
+    {
+     "set": "/ui/newGroup",
+     "to": ""
+    },
+    {
+     "go": "people"
+    }
+   ],
+   "add_person": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/newPerson"
+         }
+        }
+       },
+       "then": "Type a name first.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/people"
+             },
+             "where": {
+              "value": {
+               "@path": "/ui/newPerson"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": "That name is already in the list.",
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/people",
+       "item": {
+        "label": {
+         "@path": "/ui/newPerson"
+        },
+        "value": {
+         "@path": "/ui/newPerson"
+        }
+       }
+      },
+      {
+       "set": "/ui/newPerson",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "del_person": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/value"
+         },
+         "b": "Me"
+        }
+       },
+       "then": "Me stays: that's you.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "sum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/view/openDebts"
+                     },
+                     "where": {
+                      "creditor": {
+                       "@path": "/$event/value"
+                      }
+                     }
+                    }
+                   },
+                   "field": "amount"
+                  }
+                 },
+                 "b": {
+                  "@call": "sum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/payments"
+                     },
+                     "where": {
+                      "from": {
+                       "@path": "/$event/value"
+                      }
+                     }
+                    }
+                   },
+                   "field": "amount"
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@call": "sum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/view/openDebts"
+                     },
+                     "where": {
+                      "debtor": {
+                       "@path": "/$event/value"
+                      }
+                     }
+                    }
+                   },
+                   "field": "amount"
+                  }
+                 },
+                 "b": {
+                  "@call": "sum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/payments"
+                     },
+                     "where": {
+                      "to": {
+                       "@path": "/$event/value"
+                      }
+                     }
+                    }
+                   },
+                   "field": "amount"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "digits": 2
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Settle up with ${/$event/value} first."
+          }
+         },
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "remove": "/people",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "toast": "Removed."
+      }
+     ]
+    }
+   ],
+   "add_group": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/newGroup"
+         }
+        }
+       },
+       "then": "Type a group name first.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/groups"
+             },
+             "where": {
+              "value": {
+               "@path": "/ui/newGroup"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": "That group already exists.",
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/groups",
+       "item": {
+        "label": {
+         "@path": "/ui/newGroup"
+        },
+        "value": {
+         "@path": "/ui/newGroup"
+        }
+       }
+      },
+      {
+       "set": "/ui/newGroup",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "del_group": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/expenses"
+         },
+         "where": {
+          "group": {
+           "@path": "/$event/value"
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Expenses still use ${/$event/value}."
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "remove": "/groups",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/g",
+       "to": [
+        ""
+       ]
+      },
+      {
+       "toast": "Group removed."
+      }
+     ]
+    }
+   ],
+   "all_groups": [
+    {
+     "set": "/ui/g",
+     "to": [
+      ""
+     ]
+    }
+   ],
+   "done": [
+    {
+     "back": true
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "people": [
+      {
+       "id": "p1",
+       "label": "Me",
+       "value": "Me"
+      },
+      {
+       "id": "p2",
+       "label": "Alex",
+       "value": "Alex"
+      },
+      {
+       "id": "p3",
+       "label": "Sam",
+       "value": "Sam"
+      },
+      {
+       "id": "p4",
+       "label": "Jo",
+       "value": "Jo"
+      }
+     ],
+     "groups": [
+      {
+       "id": "g1",
+       "label": "Friday crew",
+       "value": "Friday crew"
+      },
+      {
+       "id": "g2",
+       "label": "Cabin trip",
+       "value": "Cabin trip"
+      }
+     ],
+     "settings": {
+      "currency": [
+       "USD"
+      ]
+     },
+     "expenses": [
+      {
+       "id": "e1",
+       "expKey": "k-dinner",
+       "what": "Friday dinner",
+       "amount": 126,
+       "currency": "USD",
+       "rate": 1,
+       "base": 126,
+       "payer": "Sam",
+       "participants": [
+        "Me",
+        "Alex",
+        "Sam"
+       ],
+       "splitMethod": "equal",
+       "group": "Friday crew",
+       "cat": "Food",
+       "date": "2026-12-04",
+       "dueDate": "2026-12-07",
+       "settled": false,
+       "photo": ""
+      },
+      {
+       "id": "e5",
+       "expKey": "k-skis",
+       "what": "Ski rental",
+       "amount": 120,
+       "currency": "EUR",
+       "rate": 1.08,
+       "base": 129.6,
+       "payer": "Me",
+       "participants": [
+        "Me",
+        "Alex",
+        "Sam"
+       ],
+       "splitMethod": "shares",
+       "group": "Cabin trip",
+       "cat": "Fun",
+       "date": "2026-12-05",
+       "dueDate": "2026-12-12",
+       "settled": false,
+       "photo": ""
+      },
+      {
+       "id": "e2",
+       "expKey": "k-groceries",
+       "what": "Cabin groceries",
+       "amount": 88,
+       "currency": "USD",
+       "rate": 1,
+       "base": 88,
+       "payer": "Me",
+       "participants": [
+        "Me",
+        "Jo",
+        "Alex"
+       ],
+       "splitMethod": "equal",
+       "group": "Cabin trip",
+       "cat": "Groceries",
+       "date": "2026-12-03",
+       "dueDate": "2026-12-05",
+       "settled": false,
+       "photo": ""
+      },
+      {
+       "id": "e3",
+       "expKey": "k-museum",
+       "what": "Museum tickets",
+       "amount": 54,
+       "currency": "USD",
+       "rate": 1,
+       "base": 54,
+       "payer": "Alex",
+       "participants": [
+        "Me",
+        "Alex",
+        "Sam"
+       ],
+       "splitMethod": "equal",
+       "group": "Friday crew",
+       "cat": "Fun",
+       "date": "2026-12-01",
+       "dueDate": "2026-12-04",
+       "settled": true,
+       "photo": ""
+      },
+      {
+       "id": "e4",
+       "expKey": "k-taxi",
+       "what": "Airport taxi",
+       "amount": 36,
+       "currency": "USD",
+       "rate": 1,
+       "base": 36,
+       "payer": "Jo",
+       "participants": [
+        "Me",
+        "Jo"
+       ],
+       "splitMethod": "equal",
+       "group": "Cabin trip",
+       "cat": "Travel",
+       "date": "2026-12-06",
+       "dueDate": "2026-12-08",
+       "settled": false,
+       "photo": ""
+      }
+     ],
+     "debts": [
+      {
+       "id": "d1",
+       "expKey": "k-dinner",
+       "what": "Friday dinner",
+       "debtor": "Me",
+       "creditor": "Sam",
+       "amount": 42,
+       "dueDate": "2026-12-07",
+       "settled": false
+      },
+      {
+       "id": "d2",
+       "expKey": "k-dinner",
+       "what": "Friday dinner",
+       "debtor": "Alex",
+       "creditor": "Sam",
+       "amount": 42,
+       "dueDate": "2026-12-07",
+       "settled": false
+      },
+      {
+       "id": "d3",
+       "expKey": "k-groceries",
+       "what": "Cabin groceries",
+       "debtor": "Jo",
+       "creditor": "Me",
+       "amount": 29.33,
+       "dueDate": "2026-12-05",
+       "settled": false
+      },
+      {
+       "id": "d4",
+       "expKey": "k-groceries",
+       "what": "Cabin groceries",
+       "debtor": "Alex",
+       "creditor": "Me",
+       "amount": 29.33,
+       "dueDate": "2026-12-05",
+       "settled": false
+      },
+      {
+       "id": "d5",
+       "expKey": "k-museum",
+       "what": "Museum tickets",
+       "debtor": "Me",
+       "creditor": "Alex",
+       "amount": 18,
+       "dueDate": "2026-12-04",
+       "settled": true
+      },
+      {
+       "id": "d6",
+       "expKey": "k-museum",
+       "what": "Museum tickets",
+       "debtor": "Sam",
+       "creditor": "Alex",
+       "amount": 18,
+       "dueDate": "2026-12-04",
+       "settled": true
+      },
+      {
+       "id": "d7",
+       "expKey": "k-taxi",
+       "what": "Airport taxi",
+       "debtor": "Me",
+       "creditor": "Jo",
+       "amount": 18,
+       "dueDate": "2026-12-08",
+       "settled": false
+      },
+      {
+       "id": "d8",
+       "expKey": "k-skis",
+       "what": "Ski rental",
+       "debtor": "Alex",
+       "creditor": "Me",
+       "amount": 64.8,
+       "dueDate": "2026-12-12",
+       "settled": false
+      },
+      {
+       "id": "d9",
+       "expKey": "k-skis",
+       "what": "Ski rental",
+       "debtor": "Sam",
+       "creditor": "Me",
+       "amount": 32.4,
+       "dueDate": "2026-12-12",
+       "settled": false
+      }
+     ],
+     "payments": [
+      {
+       "id": "pay1",
+       "from": "Alex",
+       "to": "Me",
+       "amount": 20,
+       "date": "2026-12-06",
+       "note": "Cash at the cabin"
+      }
+     ],
+     "draft": {
+      "key": "",
+      "what": "",
+      "amount": 0,
+      "currency": [
+       "USD"
+      ],
+      "rate": 1,
+      "payer": [
+       "Me"
+      ],
+      "participants": [
+       "Me",
+       "Alex"
+      ],
+      "split": [
+       "equal"
+      ],
+      "shares": [],
+      "group": [
+       ""
+      ],
+      "cat": [
+       "Food"
+      ],
+      "date": "2026-12-07",
+      "dueDate": "2026-12-09",
+      "settled": false,
+      "photo": ""
+     },
+     "pay": {
+      "from": [
+       "Me"
+      ],
+      "to": [],
+      "amount": 0,
+      "date": "2026-12-07",
+      "note": ""
+     },
+     "ui": {
+      "editing": "",
+      "settleKey": "",
+      "settleValue": false,
+      "g": [
+       ""
+      ],
+      "q": "",
+      "newPerson": "",
+      "newGroup": "",
+      "err": "",
+      "x": {},
+      "xb": 0,
+      "owed": 0,
+      "base": 0,
+      "payer": "",
+      "tot": 0,
+      "who": [],
+      "bal": [],
+      "plan": [],
+      "d": {},
+      "left": 0,
+      "cur": 0,
+      "pay": 0,
+      "lines": []
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "action_card",
+       "tabs"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "b_share",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🍕 Split Bills",
+      "weight": 1
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share the settle-up plan"
+      }
+     },
+     {
+      "id": "b_share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Expense"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_owe",
+       "st_owed",
+       "st_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "st_owe",
+      "component": "Stat",
+      "label": "I owe",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/iOwe"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "st_owed",
+      "component": "Stat",
+      "label": "Owed to me",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/owed"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "st_open",
+      "component": "Stat",
+      "label": "Open debts",
+      "value": {
+       "@path": "/view/s/open"
+      }
+     },
+     {
+      "id": "action_card",
+      "component": "Card",
+      "child": "action_body"
+     },
+     {
+      "id": "action_body",
+      "component": "Column",
+      "children": [
+       "action_label",
+       "action_text",
+       "action_progress"
+      ]
+     },
+     {
+      "id": "action_label",
+      "component": "Text",
+      "text": "### What to do now"
+     },
+     {
+      "id": "action_text",
+      "component": "Text",
+      "text": {
+       "@path": "/view/actionText"
+      }
+     },
+     {
+      "id": "action_progress",
+      "component": "Progress",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/openDebtCount} of ${/view/debtCount} debts still open"
+       }
+      },
+      "value": {
+       "@path": "/view/openDebtCount"
+      },
+      "max": {
+       "@path": "/view/debtProgressMax"
+      }
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Balances",
+        "child": "tab_bal"
+       },
+       {
+        "title": "Expenses",
+        "child": "tab_exp"
+       },
+       {
+        "title": "Charts",
+        "child": "tab_ch"
+       }
+      ]
+     },
+     {
+      "id": "tab_bal",
+      "component": "Column",
+      "children": [
+       "bal_h",
+       "bal_list",
+       "bal_note",
+       "b_settle",
+       "debts_h",
+       "debt_list",
+       "empty_debts"
+      ]
+     },
+     {
+      "id": "bal_h",
+      "component": "Row",
+      "children": [
+       "bal_t",
+       "b_people"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "bal_t",
+      "component": "Text",
+      "text": "### Balances",
+      "weight": 1
+     },
+     {
+      "id": "b_people",
+      "component": "Button",
+      "child": "b_people_t",
+      "action": {
+       "event": {
+        "name": "people"
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Edit people and groups"
+      }
+     },
+     {
+      "id": "b_people_t",
+      "component": "Text",
+      "text": "People"
+     },
+     {
+      "id": "bal_list",
+      "component": "List",
+      "children": {
+       "componentId": "p_row",
+       "path": "/people"
+      }
+     },
+     {
+      "id": "p_row",
+      "component": "Row",
+      "children": [
+       "p_av",
+       "p_name",
+       "p_badge"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "p_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "label"
+      },
+      "size": 32
+     },
+     {
+      "id": "p_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${label}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "p_badge",
+      "component": "Badge",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/view/openDebts"
+                },
+                "where": {
+                 "creditor": {
+                  "@path": "value"
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            },
+            "b": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/payments"
+                },
+                "where": {
+                 "from": {
+                  "@path": "value"
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            }
+           }
+          },
+          "b": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/view/openDebts"
+                },
+                "where": {
+                 "debtor": {
+                  "@path": "value"
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            },
+            "b": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/payments"
+                },
+                "where": {
+                 "to": {
+                  "@path": "value"
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            }
+           }
+          }
+         }
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "sub",
+           "args": {
+            "a": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "creditor": {
+                    "@path": "value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "from": {
+                    "@path": "value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            },
+            "b": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/view/openDebts"
+                  },
+                  "where": {
+                   "debtor": {
+                    "@path": "value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/payments"
+                  },
+                  "where": {
+                   "to": {
+                    "@path": "value"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            }
+           }
+          },
+          "b": 0.005
+         }
+        },
+        "then": "good",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@call": "sub",
+             "args": {
+              "a": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/view/openDebts"
+                    },
+                    "where": {
+                     "creditor": {
+                      "@path": "value"
+                     }
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                },
+                "b": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/payments"
+                    },
+                    "where": {
+                     "from": {
+                      "@path": "value"
+                     }
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                }
+               }
+              },
+              "b": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/view/openDebts"
+                    },
+                    "where": {
+                     "debtor": {
+                      "@path": "value"
+                     }
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                },
+                "b": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/payments"
+                    },
+                    "where": {
+                     "to": {
+                      "@path": "value"
+                     }
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "b": -0.005
+           }
+          },
+          "then": "bad",
+          "else": "accent"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "bal_note",
+      "component": "Text",
+      "text": "Plus: owed money back. Minus: owes the group. Counts open debts and payments.",
+      "variant": "caption"
+     },
+     {
+      "id": "b_settle",
+      "component": "Button",
+      "child": "b_settle_t",
+      "action": {
+       "event": {
+        "name": "settle_up"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_settle_t",
+      "component": "Text",
+      "text": "⚖️ Settle up"
+     },
+     {
+      "id": "debts_h",
+      "component": "Text",
+      "text": "### Who owes whom"
+     },
+     {
+      "id": "debt_list",
+      "component": "List",
+      "children": {
+       "componentId": "debt_row",
+       "path": "/view/debtList"
+      }
+     },
+     {
+      "id": "debt_row",
+      "component": "Card",
+      "child": "debt_body"
+     },
+     {
+      "id": "debt_body",
+      "component": "Column",
+      "children": [
+       "debt_top",
+       "debt_meta",
+       "debt_actions"
+      ]
+     },
+     {
+      "id": "debt_top",
+      "component": "Row",
+      "children": [
+       "debt_sentence",
+       "debt_amount"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "debt_sentence",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "debtor"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "debtor"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "debtor"
+             },
+             "b": "Me"
+            }
+           },
+           "then": " owe ",
+           "else": " owes "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "creditor"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "creditor"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "debt_amount",
+      "component": "Text",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "debt_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "For ${what} · due ${formatDate(value: ${dueDate}, format: 'MMM d')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "debt_actions",
+      "component": "Row",
+      "children": [
+       "debt_status",
+       "debt_nudge",
+       "debt_paid"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "debt_status",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@path": "dueDate"
+            },
+            "to": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          "b": 0
+         }
+        },
+        "then": "Overdue",
+        "else": "Open"
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@path": "dueDate"
+            },
+            "to": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          "b": 0
+         }
+        },
+        "then": "bad",
+        "else": "accent"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "debt_nudge",
+      "component": "Button",
+      "child": "debt_nudge_t",
+      "action": {
+       "event": {
+        "name": "nudge",
+        "context": {
+         "debtor": {
+          "@path": "debtor"
+         },
+         "creditor": {
+          "@path": "creditor"
+         },
+         "amount": {
+          "@path": "amount"
+         },
+         "what": {
+          "@path": "what"
+         },
+         "dueDate": {
+          "@path": "dueDate"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "debt_nudge_t",
+      "component": "Text",
+      "text": "Nudge"
+     },
+     {
+      "id": "debt_paid",
+      "component": "Button",
+      "child": "debt_paid_t",
+      "action": {
+       "event": {
+        "name": "toggle_debt",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "settled": {
+          "@path": "settled"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "debt_paid_t",
+      "component": "Text",
+      "text": "Mark paid"
+     },
+     {
+      "id": "empty_debts",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/debtList"
+          }
+         }
+        },
+        "then": "All clear: no open debts right now.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "tab_exp",
+      "component": "Column",
+      "children": [
+       "gf1",
+       "search",
+       "expense_list",
+       "empty_expenses"
+      ]
+     },
+     {
+      "id": "gf1",
+      "component": "Row",
+      "children": [
+       "g_pick1",
+       "g_all1"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "g_pick1",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/g"
+      },
+      "options": {
+       "@path": "/groups"
+      },
+      "weight": 1
+     },
+     {
+      "id": "g_all1",
+      "component": "Button",
+      "child": "g_all1_t",
+      "action": {
+       "event": {
+        "name": "all_groups"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "g_all1_t",
+      "component": "Text",
+      "text": "All"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Find an expense…"
+     },
+     {
+      "id": "expense_list",
+      "component": "List",
+      "children": {
+       "componentId": "expense_row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "expense_row",
+      "component": "Card",
+      "child": "expense_body"
+     },
+     {
+      "id": "expense_body",
+      "component": "Column",
+      "children": [
+       "expense_top",
+       "expense_meta",
+       "expense_bottom"
+      ]
+     },
+     {
+      "id": "expense_top",
+      "component": "Row",
+      "children": [
+       "expense_name",
+       "expense_total"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "expense_name",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "what"
+         },
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "photo"
+             }
+            }
+           },
+           "then": "",
+           "else": " 🧾"
+          }
+         }
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "expense_total",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "base"
+               }
+              }
+             },
+             "then": {
+              "@path": "amount"
+             },
+             "else": {
+              "@path": "base"
+             }
+            }
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "expense_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Paid by ",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "payer"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "payer"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "group"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "group"
+              }
+             ]
+            }
+           }
+          }
+         },
+         " · ",
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "MMM d"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "currency"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "neq",
+               "args": {
+                "a": {
+                 "@path": "currency"
+                },
+                "b": {
+                 "@path": "/settings/currency/0"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@call": "formatNumber",
+               "args": {
+                "value": {
+                 "@path": "amount"
+                },
+                "decimals": 2
+               }
+              },
+              " ",
+              {
+               "@path": "currency"
+              },
+              " at ",
+              {
+               "@path": "rate"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "splitMethod"
+             },
+             "b": "shares"
+            }
+           },
+           "then": " · by shares",
+           "else": ""
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "expense_bottom",
+      "component": "Row",
+      "children": [
+       "expense_cat",
+       "expense_status",
+       "expense_settle",
+       "expense_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "expense_cat",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "cat"
+          }
+         }
+        },
+        "then": "Other",
+        "else": {
+         "@path": "cat"
+        }
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "expense_status",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "settled"
+        },
+        "then": "Settled",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Due ${formatDate(value: ${dueDate}, format: 'MMM d')}"
+         }
+        }
+       }
+      },
+      "variant": "caption",
+      "weight": 1
+     },
+     {
+      "id": "expense_settle",
+      "component": "Button",
+      "child": "expense_settle_t",
+      "action": {
+       "event": {
+        "name": "settle_expense",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "expKey": {
+          "@path": "expKey"
+         },
+         "settled": {
+          "@path": "settled"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "expense_settle_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "settled"
+        },
+        "then": "Reopen",
+        "else": "Settle all"
+       }
+      }
+     },
+     {
+      "id": "expense_edit",
+      "component": "Button",
+      "child": "expense_edit_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Edit expense"
+      }
+     },
+     {
+      "id": "expense_edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "empty_expenses",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/expenses"
+          }
+         }
+        },
+        "then": "No expenses yet. Tap + Expense to split the first one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No expenses match this group or search.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "tab_ch",
+      "component": "Column",
+      "children": [
+       "gf2",
+       "ch_stats",
+       "ch_cat_card",
+       "ch_pay_card",
+       "ch_owe_card",
+       "ch_empty"
+      ]
+     },
+     {
+      "id": "gf2",
+      "component": "Row",
+      "children": [
+       "g_pick2",
+       "g_all2"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "g_pick2",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/g"
+      },
+      "options": {
+       "@path": "/groups"
+      },
+      "weight": 1
+     },
+     {
+      "id": "g_all2",
+      "component": "Button",
+      "child": "g_all2_t",
+      "action": {
+       "event": {
+        "name": "all_groups"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "g_all2_t",
+      "component": "Text",
+      "text": "All"
+     },
+     {
+      "id": "ch_stats",
+      "component": "Row",
+      "children": [
+       "ch_total",
+       "ch_count"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ch_total",
+      "component": "Stat",
+      "label": "Spent",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/groupTotal"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "ch_count",
+      "component": "Stat",
+      "label": "Expenses",
+      "value": {
+       "@path": "/view/s/groupCount"
+      }
+     },
+     {
+      "id": "ch_cat_card",
+      "component": "Card",
+      "child": "ch_cat"
+     },
+     {
+      "id": "ch_cat",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By category",
+      "data": {
+       "@path": "/view/byCat"
+      }
+     },
+     {
+      "id": "ch_pay_card",
+      "component": "Card",
+      "child": "ch_pay"
+     },
+     {
+      "id": "ch_pay",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Who paid",
+      "data": {
+       "@path": "/view/byPayer"
+      }
+     },
+     {
+      "id": "ch_owe_card",
+      "component": "Card",
+      "child": "ch_owe"
+     },
+     {
+      "id": "ch_owe",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Open debts by who owes",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "ch_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/inGroup"
+          }
+         }
+        },
+        "then": "No expenses in this group yet, so nothing to chart.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "in_what",
+       "in_amount",
+       "in_cur",
+       "in_rate",
+       "conv",
+       "in_payer",
+       "in_group",
+       "in_cat",
+       "in_date",
+       "in_due",
+       "in_split",
+       "eq_card",
+       "sh_card",
+       "photo_card",
+       "in_settled",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## Add expense",
+        "else": "## Edit expense"
+       }
+      }
+     },
+     {
+      "id": "in_what",
+      "component": "TextField",
+      "label": "Expense name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/what"
+      },
+      "placeholder": "e.g. Pizza after soccer",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/what"
+          }
+         }
+        },
+        "message": "Expense name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_amount",
+      "component": "TextField",
+      "label": "Total amount",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/amount"
+      },
+      "placeholder": "Must be more than 0",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/amount"
+          },
+          "min": 0.01,
+          "max": 1000000
+         }
+        },
+        "message": "Enter a positive amount"
+       }
+      ]
+     },
+     {
+      "id": "in_cur",
+      "component": "ChoicePicker",
+      "label": "Currency",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/currency"
+      },
+      "options": [
+       {
+        "label": "USD",
+        "value": "USD"
+       },
+       {
+        "label": "EUR",
+        "value": "EUR"
+       },
+       {
+        "label": "GBP",
+        "value": "GBP"
+       },
+       {
+        "label": "INR",
+        "value": "INR"
+       },
+       {
+        "label": "JPY",
+        "value": "JPY"
+       },
+       {
+        "label": "CAD",
+        "value": "CAD"
+       },
+       {
+        "label": "AUD",
+        "value": "AUD"
+       },
+       {
+        "label": "MXN",
+        "value": "MXN"
+       }
+      ]
+     },
+     {
+      "id": "in_rate",
+      "component": "TextField",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Rate: 1 ${/draft/currency/0} in ${/settings/currency/0}"
+       }
+      },
+      "variant": "number",
+      "value": {
+       "@path": "/draft/rate"
+      },
+      "placeholder": "1"
+     },
+     {
+      "id": "conv",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "= ",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@path": "/view/draftBase"
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         " in ",
+         {
+          "@path": "/settings/currency/0"
+         },
+         ". Debts are kept in ",
+         {
+          "@path": "/settings/currency/0"
+         },
+         "."
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "in_payer",
+      "component": "ChoicePicker",
+      "label": "Who paid?",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/payer"
+      },
+      "options": {
+       "@path": "/people"
+      }
+     },
+     {
+      "id": "in_group",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/group"
+      },
+      "options": {
+       "@path": "/groups"
+      }
+     },
+     {
+      "id": "in_cat",
+      "component": "ChoicePicker",
+      "label": "Category",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/cat"
+      },
+      "options": [
+       {
+        "label": "🍽️ Food",
+        "value": "Food"
+       },
+       {
+        "label": "🛒 Groceries",
+        "value": "Groceries"
+       },
+       {
+        "label": "🏠 Stay",
+        "value": "Stay"
+       },
+       {
+        "label": "🚗 Travel",
+        "value": "Travel"
+       },
+       {
+        "label": "🎟️ Fun",
+        "value": "Fun"
+       },
+       {
+        "label": "🧾 Bills",
+        "value": "Bills"
+       },
+       {
+        "label": "📦 Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "/draft/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_due",
+      "component": "DateTimeInput",
+      "label": "Pay back by",
+      "value": {
+       "@path": "/draft/dueDate"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_split",
+      "component": "ChoicePicker",
+      "label": "Split",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/split"
+      },
+      "options": [
+       {
+        "label": "Equally",
+        "value": "equal"
+       },
+       {
+        "label": "By shares or amounts",
+        "value": "shares"
+       }
+      ]
+     },
+     {
+      "id": "eq_card",
+      "component": "Card",
+      "child": "eq_body"
+     },
+     {
+      "id": "eq_body",
+      "component": "Column",
+      "children": [
+       "eq_h",
+       "in_people",
+       "eq_prev"
+      ]
+     },
+     {
+      "id": "eq_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "b": "shares"
+         }
+        },
+        "then": "Equally: not in use (Split is by shares).",
+        "else": "**Equally** ✓ who shared it?"
+       }
+      }
+     },
+     {
+      "id": "in_people",
+      "component": "ChoicePicker",
+      "label": "People",
+      "variant": "multipleSelection",
+      "displayStyle": "checkbox",
+      "value": {
+       "@path": "/draft/participants"
+      },
+      "options": {
+       "@path": "/people"
+      }
+     },
+     {
+      "id": "eq_prev",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Each of ",
+         {
+          "@path": "/view/draftPeopleCount"
+         },
+         " pays ",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@path": "/view/draftShare"
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         ". The payer is not charged."
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "sh_card",
+      "component": "Card",
+      "child": "sh_body"
+     },
+     {
+      "id": "sh_body",
+      "component": "Column",
+      "children": [
+       "sh_h",
+       "sh_list",
+       "sh_tot"
+      ]
+     },
+     {
+      "id": "sh_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "b": "shares"
+         }
+        },
+        "then": "**By shares** ✓ weights (2 = double) or exact amounts. 0 = not in.",
+        "else": "By shares: not in use. Pick “By shares or amounts” above."
+       }
+      }
+     },
+     {
+      "id": "sh_list",
+      "component": "List",
+      "children": {
+       "componentId": "sh_row",
+       "path": "/draft/shares"
+      }
+     },
+     {
+      "id": "sh_row",
+      "component": "Row",
+      "children": [
+       "sh_name",
+       "sh_in"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "sh_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${name}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "sh_in",
+      "component": "TextField",
+      "label": "Share",
+      "variant": "number",
+      "value": {
+       "@path": "share"
+      },
+      "weight": 1
+     },
+     {
+      "id": "sh_tot",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Shares total ${/view/draftSharesTotal}. Each owes total × share ÷ total shares."
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "photo_card",
+      "component": "Card",
+      "child": "photo_body"
+     },
+     {
+      "id": "photo_body",
+      "component": "Column",
+      "children": [
+       "photo_img",
+       "b_photo"
+      ]
+     },
+     {
+      "id": "photo_img",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": "Receipt photo"
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "🧾 Receipt photo"
+     },
+     {
+      "id": "in_settled",
+      "component": "CheckBox",
+      "label": "Already settled",
+      "value": {
+       "@path": "/draft/settled"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save expense"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete expense"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "settle",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "sub",
+       "plan_list",
+       "plan_empty",
+       "b_pay",
+       "pay_h",
+       "pay_list",
+       "pay_empty",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## ⚖️ Settle up"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "The fewest payments that square everyone, from open debts and payments so far. Tap Paid when money changes hands.",
+      "variant": "caption"
+     },
+     {
+      "id": "plan_list",
+      "component": "List",
+      "children": {
+       "componentId": "pl_row",
+       "path": "/ui/plan"
+      }
+     },
+     {
+      "id": "pl_row",
+      "component": "Card",
+      "child": "pl_body"
+     },
+     {
+      "id": "pl_body",
+      "component": "Row",
+      "children": [
+       "pl_text",
+       "pl_amt",
+       "pl_btn"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl_text",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "from"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": " pay ",
+           "else": " pays "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "to"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "to"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "pl_amt",
+      "component": "Text",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "pl_btn",
+      "component": "Button",
+      "child": "pl_btn_t",
+      "action": {
+       "event": {
+        "name": "record",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "from": {
+          "@path": "from"
+         },
+         "to": {
+          "@path": "to"
+         },
+         "amount": {
+          "@path": "amount"
+         }
+        }
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "pl_btn_t",
+      "component": "Text",
+      "text": "Paid"
+     },
+     {
+      "id": "plan_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/plan"
+          }
+         }
+        },
+        "then": "Everyone is square. Nothing to pay.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "b_pay",
+      "component": "Button",
+      "child": "b_pay_t",
+      "action": {
+       "event": {
+        "name": "pay_new"
+       }
+      }
+     },
+     {
+      "id": "b_pay_t",
+      "component": "Text",
+      "text": "+ Record a payment"
+     },
+     {
+      "id": "pay_h",
+      "component": "Text",
+      "text": "### Payments"
+     },
+     {
+      "id": "pay_list",
+      "component": "List",
+      "children": {
+       "componentId": "py_row",
+       "path": "/view/payments"
+      }
+     },
+     {
+      "id": "py_row",
+      "component": "Card",
+      "child": "py_body"
+     },
+     {
+      "id": "py_body",
+      "component": "Row",
+      "children": [
+       "py_info",
+       "py_amt",
+       "py_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "py_info",
+      "component": "Column",
+      "children": [
+       "py_text",
+       "py_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "py_text",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "from"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": " paid ",
+           "else": " paid "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "to"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "to"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "py_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "MMM d"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "note"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "note"
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "py_amt",
+      "component": "Text",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "py_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "py_del_i",
+      "action": {
+       "event": {
+        "name": "del_payment",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete payment"
+      }
+     },
+     {
+      "id": "py_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "pay_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/payments"
+          }
+         }
+        },
+        "then": "No payments yet. Record one when someone pays back.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "pay",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "sub",
+       "in_from",
+       "in_to",
+       "in_amt",
+       "in_date",
+       "in_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Record a payment"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Money paid back outside the plan. It moves both balances.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_from",
+      "component": "ChoicePicker",
+      "label": "Who paid?",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/pay/from"
+      },
+      "options": {
+       "@path": "/people"
+      }
+     },
+     {
+      "id": "in_to",
+      "component": "ChoicePicker",
+      "label": "Who got it?",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/pay/to"
+      },
+      "options": {
+       "@path": "/people"
+      }
+     },
+     {
+      "id": "in_amt",
+      "component": "TextField",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Amount (${/settings/currency/0})"
+       }
+      },
+      "variant": "number",
+      "value": {
+       "@path": "/pay/amount"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/pay/amount"
+          },
+          "min": 0.01,
+          "max": 1000000
+         }
+        },
+        "message": "Enter a positive amount"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "/pay/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "shortText",
+      "value": {
+       "@path": "/pay/note"
+      },
+      "placeholder": "e.g. Bank transfer"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_payment"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save payment"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "people",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "in_base",
+       "base_note",
+       "ppl_h",
+       "ppl_list",
+       "add_p",
+       "grp_h",
+       "grp_list",
+       "grp_empty",
+       "add_g",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## People & groups"
+     },
+     {
+      "id": "in_base",
+      "component": "ChoicePicker",
+      "label": "Debts are kept in",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/settings/currency"
+      },
+      "options": [
+       {
+        "label": "USD",
+        "value": "USD"
+       },
+       {
+        "label": "EUR",
+        "value": "EUR"
+       },
+       {
+        "label": "GBP",
+        "value": "GBP"
+       },
+       {
+        "label": "INR",
+        "value": "INR"
+       },
+       {
+        "label": "JPY",
+        "value": "JPY"
+       },
+       {
+        "label": "CAD",
+        "value": "CAD"
+       },
+       {
+        "label": "AUD",
+        "value": "AUD"
+       },
+       {
+        "label": "MXN",
+        "value": "MXN"
+       }
+      ]
+     },
+     {
+      "id": "base_note",
+      "component": "Text",
+      "text": "Expenses in other currencies are converted with the rate you enter. Saved amounts keep their converted value.",
+      "variant": "caption"
+     },
+     {
+      "id": "ppl_h",
+      "component": "Text",
+      "text": "### People"
+     },
+     {
+      "id": "ppl_list",
+      "component": "List",
+      "children": {
+       "componentId": "pp_row",
+       "path": "/people"
+      }
+     },
+     {
+      "id": "pp_row",
+      "component": "Row",
+      "children": [
+       "pp_av",
+       "pp_name",
+       "pp_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pp_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "label"
+      },
+      "size": 32
+     },
+     {
+      "id": "pp_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${label}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "pp_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "pp_del_i",
+      "action": {
+       "event": {
+        "name": "del_person",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "value": {
+          "@path": "value"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove person"
+      }
+     },
+     {
+      "id": "pp_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "add_p",
+      "component": "Row",
+      "children": [
+       "in_person",
+       "b_add_p"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "in_person",
+      "component": "TextField",
+      "label": "New person",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/newPerson"
+      },
+      "placeholder": "First name",
+      "weight": 1
+     },
+     {
+      "id": "b_add_p",
+      "component": "Button",
+      "child": "b_add_p_t",
+      "action": {
+       "event": {
+        "name": "add_person"
+       }
+      }
+     },
+     {
+      "id": "b_add_p_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "grp_h",
+      "component": "Text",
+      "text": "### Groups and trips"
+     },
+     {
+      "id": "grp_list",
+      "component": "List",
+      "children": {
+       "componentId": "gr_row",
+       "path": "/groups"
+      }
+     },
+     {
+      "id": "gr_row",
+      "component": "Row",
+      "children": [
+       "gr_name",
+       "gr_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "gr_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${label}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "gr_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "gr_del_i",
+      "action": {
+       "event": {
+        "name": "del_group",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "value": {
+          "@path": "value"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove group"
+      }
+     },
+     {
+      "id": "gr_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "grp_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/groups"
+          }
+         }
+        },
+        "then": "No groups yet. Add one for a trip or a flat.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "add_g",
+      "component": "Row",
+      "children": [
+       "in_group",
+       "b_add_g"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "in_group",
+      "component": "TextField",
+      "label": "New group",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/newGroup"
+      },
+      "placeholder": "e.g. Ski trip",
+      "weight": 1
+     },
+     {
+      "id": "b_add_g",
+      "component": "Button",
+      "child": "b_add_g_t",
+      "action": {
+       "event": {
+        "name": "add_group"
+       }
+      }
+     },
+     {
+      "id": "b_add_g_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

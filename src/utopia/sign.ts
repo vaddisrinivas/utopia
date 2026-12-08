@@ -4,15 +4,17 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import type { UtopiaPackage } from "./package";
 
 /**
- * Publisher signatures. A signed package carries {"signature": {"key", "sig"}} over its canonical JSON.
- * The device pins the first key it sees per app id, so an update signed by anyone else is refused.
+ * Publisher signatures. A signed package carries {"signature": {"key", "sig", "keys"?}} over its canonical JSON (signature left out).
+ * The device pins the first key it sees per app id, so an update signed by anyone else is refused, unless the publisher's offline
+ * recovery key moved it to a new key (`keys`: key notes; docs/roadmap/design/publisher-keys.md). An index is signed the same way.
  */
-export type Signed = UtopiaPackage & { signature?: { key: string; sig: string } };
+export type Signature = { key: string; sig: string; keys?: KeyNote[] };
+export type Signed = UtopiaPackage & { signature?: Signature };
 export const canon = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
   : JSON.stringify(v);
-const body = ({ signature: _, ...pkg }: Signed) => new TextEncoder().encode(canon(pkg));
+const body = ({ signature: _, ...v }: { signature?: unknown }) => new TextEncoder().encode(canon(v));
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
 const revs = new WeakMap<object, string>();
 export const rev = (p: Signed) => {
@@ -25,26 +27,62 @@ export const keygen = () => {
   const { secretKey, publicKey } = ed25519.keygen();
   return { secret: bytesToHex(secretKey), key: bytesToHex(publicKey) };
 };
-export const sign = (pkg: Signed, secret: string): Signed => {
-  const sk = hexToBytes(secret);
-  return { ...pkg, signature: { key: bytesToHex(ed25519.getPublicKey(sk)), sig: bytesToHex(ed25519.sign(body(pkg), sk)) } };
-};
+export const keyOf = (secret: string) => bytesToHex(ed25519.getPublicKey(hexToBytes(secret)));
+const sigOver = (v: object, secret: string) => bytesToHex(ed25519.sign(body(v), hexToBytes(secret)));
+const holds = (sig: string, v: object, key: string) => { try { return ed25519.verify(hexToBytes(sig), body(v), hexToBytes(key)); } catch { return false; } };
+/** Signs an app (or an index: any object). `keys` rides along outside the signed body; each note is signed on its own. */
+export const sign = <T extends object>(v: T & { signature?: Signature }, secret: string, keys?: KeyNote[]): T & { signature: Signature } =>
+  ({ ...v, signature: { key: keyOf(secret), sig: sigOver(v, secret), ...(keys?.length && { keys }) } });
 /** The signer's key if the signature holds, null if unsigned, false if it was changed after signing. */
-export function verify(pkg: Signed): string | null | false {
-  if (!pkg.signature) return null;
-  try {
-    return ed25519.verify(hexToBytes(pkg.signature.sig), body(pkg), hexToBytes(pkg.signature.key)) ? pkg.signature.key : false;
-  } catch {
-    return false;
-  }
+export function verify<T extends { signature?: Signature }>(v: T): string | null | false {
+  if (!v.signature) return null;
+  return typeof v.signature.key === "string" && typeof v.signature.sig === "string" && holds(v.signature.sig, v, v.signature.key) ? v.signature.key : false;
 }
 /** Short, readable fingerprint for the UI. */
 export const fingerprint = (key: string) => key.slice(0, 4).toUpperCase() + "·" + key.slice(4, 8).toUpperCase();
 
-/** Install gate: returns the signer to pin (or "" if unsigned), or throws if the app was tampered with or swapped. */
+// --- key notes: "R may move me" signed by a key, and "move K to K2 (stolen or not)" signed by K's recovery key R ---
+export type KeyNote = { recovery: string; key: string; sig: string } | { move: string; to: string; revoke: boolean; at: number; sig: string };
+/** What this device learned about publisher keys; never shrinks. device.ts stores it; on its own it lives in memory. */
+export type Ring = Record<string, { recovery?: string; next?: string; revoked?: boolean }>;
+let mem: Ring = {};
+export const ring: { read: () => Ring; write: (r: Ring) => void } = { read: () => mem, write: (r) => void (mem = r) };
+const note = <T extends object>(v: T, secret: string) => ({ ...v, sig: sigOver(v, secret) });
+export const recoveryNote = (secret: string, recovery: string): KeyNote => note({ recovery, key: keyOf(secret) }, secret);
+export const moveNote = (recoverySecret: string, move: string, to: string, revoke: boolean, at: number): KeyNote => note({ move, to, revoke, at }, recoverySecret);
+/** Takes in the notes that verify, in any order: the first recovery key seen per key wins; a move needs that key's recovery key. */
+export function learn(notes: unknown) {
+  if (!Array.isArray(notes) || !notes.length) return;
+  const was = JSON.stringify(ring.read()), r: Ring = JSON.parse(was);
+  for (let before = "", n = 0; before !== JSON.stringify(r) && n++ <= notes.length;) {
+    before = JSON.stringify(r);
+    for (const k of notes as KeyNote[]) {
+      if (!k || typeof k !== "object" || typeof k.sig !== "string") continue;
+      const { sig, ...v } = k;
+      if ("recovery" in k && typeof k.key === "string" && typeof k.recovery === "string" && !r[k.key]?.recovery && holds(sig, v, k.key)) r[k.key] = { ...r[k.key], recovery: k.recovery };
+      if ("move" in k && typeof k.move === "string" && typeof k.to === "string" && r[k.move]?.recovery && holds(sig, v, r[k.move].recovery!)) {
+        r[k.move] = { ...r[k.move], next: r[k.move].next ?? k.to, ...(k.revoke === true && { revoked: true }) };
+        r[k.to] = { ...r[k.to], recovery: r[k.to]?.recovery ?? r[k.move].recovery };
+      }
+    }
+  }
+  if (JSON.stringify(r) !== was) ring.write(r);
+}
+/** True when `to` is `from`, or a key its publisher moved to (through any number of moves). */
+export function follows(from: string, to: string) {
+  const r = ring.read();
+  for (let k: string | undefined = from, n = 0; k && n < 64; k = r[k]?.next, n++) if (k === to) return true;
+  return false;
+}
+/** Its publisher reported this key stolen. */
+export const stolen = (key: string) => !!key && !!ring.read()[key]?.revoked;
+
+/** Install gate: returns the signer to pin (or "" if unsigned), or throws if the app was tampered with, swapped, or signed with a stolen key. */
 export function admit(pkg: Signed, pinned: string): string {
   const signer = verify(pkg);
   if (signer === false) throw new Error(`${pkg.name} was changed after it was signed, so it wasn't installed`);
-  if (pinned && signer !== pinned) throw new Error(`This ${pkg.name} isn't from the publisher you installed it from`);
+  learn(pkg.signature?.keys);
+  if (signer && stolen(signer)) throw new Error(`${pkg.name} is signed with a key its publisher reported stolen, so it wasn't installed`);
+  if (pinned && !(signer && follows(pinned, signer))) throw new Error(`This ${pkg.name} isn't from the publisher you installed it from`);
   return signer ?? "";
 }

@@ -6,6 +6,7 @@
   "id": "rise-routine",
   "icon": "🌅",
   "color": "#f97316",
+  "category": "Health",
   "permissions": [
    "notify"
   ],
@@ -539,6 +540,18 @@
      }
     }
    ]
+  },
+  "lists": {
+   "steps": {
+    "title": "text",
+    "mins": "number",
+    "icon": "text",
+    "done": "bool"
+   },
+   "log": {
+    "date": "date",
+    "mins": "number"
+   }
   }
  },
  "messages": [

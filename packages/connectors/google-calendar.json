@@ -1,0 +1,9 @@
+{
+  "id": "google-calendar", "name": "Google Calendar", "icon": "📅",
+  "base": "https://www.googleapis.com/calendar/v3",
+  "auth": { "type": "google", "scopes": ["https://www.googleapis.com/auth/calendar.events"] },
+  "ops": {
+    "events": { "name": "Upcoming events", "path": "/calendars/{calendar}/events", "query": { "timeMin": "{from}", "maxResults": "{limit}", "singleEvents": "true", "orderBy": "startTime", "updatedMin": "{since}" }, "pick": "items", "watch": { "id": "id", "since": "since" } },
+    "addEvent": { "name": "Add an event", "method": "POST", "path": "/calendars/{calendar}/events", "body": { "summary": "{title}", "description": "{notes}", "start": { "dateTime": "{start}" }, "end": { "dateTime": "{end}" } } }
+  }
+}

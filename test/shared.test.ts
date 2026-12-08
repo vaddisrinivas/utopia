@@ -1,0 +1,158 @@
+// Live shared data: one app's slice on its own share code, merged like a library; editors sign, viewers only read, removal moves the code.
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ed25519 } from "@noble/curves/ed25519.js";
+import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { can, Closed, joinShare, newShare, rotate, shareText, slice, syncShare, within, type Members, type Share, type Slice } from "../src/utopia/shared";
+import { seal, space } from "../src/utopia/sync";
+
+const pkg = { name: "Groceries", utopia: { id: "groceries" } };
+const lib = (items: { id: string; t: string }[], extra = {}) => ({
+  order: ["groceries", "notes"], apps: { groceries: pkg, notes: { name: "Notes" } },
+  data: { groceries: { items }, notes: { pages: [{ id: "p", t: "private" }] } }, signers: {}, changed: { groceries: 1, notes: 1 }, gone: { "notes/pages/x": 1 }, conflicts: [], ...extra,
+});
+
+describe("slices", () => {
+  it("takes one app out of a library and puts a merged one back, leaving the rest", () => {
+    const s = slice(lib([{ id: "1", t: "Milk" }]), "groceries");
+    expect(s).toMatchObject({ order: ["groceries"], apps: { groceries: pkg }, data: { groceries: { items: [{ id: "1", t: "Milk" }] } }, changed: { groceries: 1 }, gone: {} });
+    expect(JSON.stringify(s)).not.toContain("private");
+    const back = within(lib([]), "groceries", { ...s, data: { groceries: { items: [{ id: "2", t: "Eggs" }] } } });
+    expect(back.data).toEqual({ groceries: { items: [{ id: "2", t: "Eggs" }] }, notes: { pages: [{ id: "p", t: "private" }] } });
+    expect(within(lib([]), "groceries", {})).toEqual(lib([])); // a fresh space changes nothing
+  });
+  it("link text carries the owner's public key, never a signing key; joiners are viewers until added", () => {
+    const c = newShare("http://relay", "groceries"), j = joinShare(shareText(c));
+    expect([c.role, j.role, j.code, j.app, j.owner]).toEqual(["owner", "viewer", c.code, "groceries", c.owner]);
+    expect(shareText(c)).not.toContain(c.key);
+    expect([j.me, j.key]).not.toContain(c.me);
+    expect(() => joinShare("utopia-sync:{}")).toThrow("share link");
+    expect(() => joinShare(`utopia-share:${JSON.stringify({ relay: "r", code: "c", app: "a" })}`)).toThrow("share link"); // no owner key
+    expect([can("owner", "manage"), can("editor", "manage"), can("editor", "write"), can("viewer", "write"), can("viewer", "read")]).toEqual([true, false, true, false, true]);
+  });
+});
+
+describe("through the relay", () => {
+  const dir = mkdtempSync(join(tmpdir(), "relay-share-"));
+  let relay = "";
+  let server: { close(): void };
+  beforeAll(async () => {
+    process.env.RELAY_DIR = dir;
+    // @ts-expect-error tsx-only script path
+    const { relay: r } = await import("../scripts/relay.mts");
+    await new Promise<void>((ok) => r.listen(0, ok));
+    relay = `http://127.0.0.1:${(r.address() as { port: number }).port}`;
+    server = r;
+  });
+  afterAll(() => server.close());
+
+  /** A person's device: its library slice, its share and its last shared base. */
+  type P = { c: Share; base: Slice; mine: Slice };
+  const person = (c: Share, items: { id: string; t: string }[]): P => ({ c, base: {}, mine: slice(lib(items), "groceries") });
+  const round = async (p: P, leave = false, members?: Members) => {
+    p.base = await syncShare(p.c, p.base, { ...p.mine, ...(members && { members }) }, undefined, undefined, leave);
+    p.mine = slice(within(lib([]), "groceries", p.base), "groceries");
+    return p.base;
+  };
+  const items = (s: Slice) => (s.data?.groceries as { items: { t: string }[] }).items.map((i) => i.t);
+  /** Owner adds whoever asked, with that role. */
+  const admit = async (owner: P, who: P, role: "editor" | "viewer") => {
+    await round(owner);
+    const ask = owner.base.asks![who.c.me];
+    expect(ask).toBeTruthy();
+    await round(owner, false, { ...owner.base.members, [who.c.me]: { role, key: ask.key } });
+    await round(who);
+  };
+  const shared = async (...roles: ("editor" | "viewer")[]) => {
+    const owner = person(newShare(relay, "groceries"), [{ id: "1", t: "Milk" }]);
+    await round(owner);
+    const rest: P[] = [];
+    for (const role of roles) {
+      const p = person(joinShare(shareText(owner.c)), []);
+      await round(p); // reads, and asks to be added
+      await admit(owner, p, role);
+      rest.push(p);
+    }
+    return [owner, ...rest];
+  };
+  /** Writes a push straight to the relay, as a device with the code but maybe no right to write would. */
+  const forge = async (c: Share, body: Slice, by = c.me, key = c.key) => {
+    const s = space(c.code), u = `${relay}/s/${s.id}`, { rev } = (await fetch(u).then((r) => r.json())) as { rev: number };
+    const signed = JSON.stringify(body), sig = bytesToHex(ed25519.sign(new TextEncoder().encode(`${s.id}:${rev + 1}:${signed}`), hexToBytes(key)));
+    const put = await fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev, blob: seal(s.key, { signed, by, sig }, s.id, rev + 1) }) });
+    expect(put.ok).toBe(true);
+  };
+  const tamper = (p: P, t: string): Slice => ({ ...p.base, data: { groceries: { items: [{ id: "x", t }] } }, changed: { groceries: 99 } });
+
+  it("an editor the owner added changes the data; the relay holds only ciphertext", async () => {
+    const owner = person(newShare(relay, "groceries"), [{ id: "1", t: "Milk" }]);
+    await round(owner);
+    const guest = person(joinShare(shareText(owner.c)), [{ id: "9", t: "Mine" }]);
+    expect(items(await round(guest))).toEqual(["Milk"]); // the code reads; guest's own data isn't pushed
+    expect(guest.base.members?.[guest.c.me]).toBeUndefined();
+    await admit(owner, guest, "editor");
+    expect(guest.base.members?.[guest.c.me]?.role).toBe("editor");
+    owner.mine.data!.groceries = { items: [{ id: "2", t: "Eggs" }, { id: "1", t: "Milk" }] };
+    guest.mine.data!.groceries = { items: [{ id: "3", t: "Rice" }] }; // guest added Rice and ticked Milk off
+    guest.mine.changed = { groceries: 2 };
+    await round(owner);
+    expect(items(await round(guest))).toEqual(["Eggs", "Rice"]);
+    expect(items(await round(owner))).toEqual(["Eggs", "Rice"]);
+    expect(Object.values(owner.base.members!).map((m) => m.role).sort()).toEqual(["editor", "owner"]);
+    const stored = readdirSync(dir).map((f) => readFileSync(join(dir, f), "utf8")).join("");
+    expect(stored).not.toMatch(/Milk|Eggs|Rice|groceries|private/);
+  });
+
+  it("a viewer's edit is refused, and so is anything the code alone or a forged roster writes", async () => {
+    const [owner, v] = await shared("viewer");
+    v.mine.data!.groceries = { items: [{ id: "9", t: "Viewer" }] };
+    v.mine.changed = { groceries: 50 };
+    await round(v); // a viewer's device only pulls
+    expect(items(await round(owner))).toEqual(["Milk"]);
+    await forge(v.c, tamper(owner, "Signed by a viewer"));
+    expect(items(await round(owner))).toEqual(["Milk"]);
+    await forge(v.c, { ...tamper(owner, "Self-made editor"), members: { ...owner.base.members, [v.c.me]: { role: "editor", key: owner.base.members![v.c.me].key } } });
+    expect(items(await round(owner))).toEqual(["Milk"]); // the roster no longer matches the owner's signature
+    await forge(v.c, tamper(owner, "Owner, says who"), owner.c.me); // claims to be the owner, signed with the viewer's key
+    expect(items(await round(v))).toEqual(["Milk"]);
+    expect(items(await round(owner))).toEqual(["Milk"]);
+  });
+
+  it("a removed editor's changes stop counting; removal moves the rest to a new code without a new link", async () => {
+    const [owner, a, b] = await shared("editor", "editor");
+    // dropped from the roster: a's signed pushes are ignored from then on
+    const { [a.c.me]: _, ...without } = owner.base.members!;
+    await round(owner, false, without);
+    await round(a);
+    await forge(a.c, tamper(owner, "From a"));
+    expect(items(await round(b))).toEqual(["Milk"]);
+    expect(items(await round(owner))).toEqual(["Milk"]);
+    // removed by rotating: b follows on its own, a is told it's over and keeps its copy
+    const moved = await rotate(owner.c, { ...owner.mine, members: owner.base.members }, [a.c.me]);
+    Object.assign(owner, { c: moved.share, base: moved.base });
+    expect(Object.keys(moved.base.members!).sort()).toEqual([owner.c.me, b.c.me].sort());
+    const old = b.c.code;
+    owner.mine.data!.groceries = { items: [{ id: "4", t: "Tea" }, { id: "1", t: "Milk" }] };
+    await round(owner);
+    expect(items(await round(b))).toEqual(["Tea", "Milk"]);
+    expect(b.c.code).toBe(owner.c.code);
+    expect(b.c.code).not.toBe(old);
+    await expect(round(a)).rejects.toBeInstanceOf(Closed);
+    expect(items(a.base)).toEqual(["Milk"]);
+    b.mine.data!.groceries = { items: [{ id: "5", t: "Jam" }, { id: "4", t: "Tea" }, { id: "1", t: "Milk" }] };
+    b.mine.changed = { groceries: 3 };
+    await round(b);
+    expect(items(await round(owner))).toEqual(["Jam", "Tea", "Milk"]); // b still edits on the new code
+  });
+
+  it("someone leaves: the owner drops them on its next round", async () => {
+    const [owner, a] = await shared("editor");
+    await round(a, true);
+    await round(owner);
+    expect(Object.keys(owner.base.members!)).toEqual([owner.c.me]);
+    expect(owner.base.asks).toEqual({});
+    await expect(rotate(a.c, owner.base, [owner.c.me])).rejects.toThrow("Only the owner");
+  });
+});

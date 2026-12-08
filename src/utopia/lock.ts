@@ -1,8 +1,10 @@
+import { pbkdf2 } from "@noble/hashes/pbkdf2.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { requireOptionalNativeModule } from "expo";
 import * as LocalAuth from "expo-local-authentication";
 import { Platform } from "react-native";
+import { renewPasskey, webPasskey, webPasskeyAvailable } from "./webPasskey";
 
 /**
  * One app only: Utopia opens straight into it and shows nothing else; Settings changes it.
@@ -10,9 +12,21 @@ import { Platform } from "react-native";
  * and on Android the screen is pinned too (modules/utopia-pin), so the phone stays in Utopia.
  */
 const KEY = "utopia:lock";
-type Lock = { app: string; pin?: string };
+// pin: the old unsalted sha256 hex, or the salted form (alg names the scheme so a later change can upgrade again)
+type Salted = { alg: "pbkdf2-sha256"; i: number; s: string; h: string };
+type Lock = { app: string; pin?: string | Salted };
+const ROUNDS = 20000; // ~17 ms in Node, so roughly 100 ms on a phone (Hermes has no JIT)
 const pinning = requireOptionalNativeModule<{ start(): boolean; stop(): boolean }>("UtopiaPin");
-const hash = (pin: string) => bytesToHex(sha256(utf8ToBytes(`utopia-lock:${pin}`)));
+const legacy = (pin: string) => bytesToHex(sha256(utf8ToBytes(`utopia-lock:${pin}`)));
+const derive = (pin: string, salt: Uint8Array, i: number) => bytesToHex(pbkdf2(sha256, utf8ToBytes(pin), salt, { c: i, dkLen: 32 }));
+const salted = (pin: string): Salted => {
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return { alg: "pbkdf2-sha256", i: ROUNDS, s: bytesToHex(salt), h: derive(pin, salt, ROUNDS) };
+};
+const same = (a: string, b: string) => a.length === b.length && [...a].reduce((d, c, k) => d | (c.charCodeAt(0) ^ b.charCodeAt(k)), 0) === 0;
+/** Whether the code matches; false for a scheme this build doesn't know. */
+const matches = (pin: string, stored: string | Salted) =>
+  typeof stored === "string" ? same(legacy(pin), stored) : stored.alg === "pbkdf2-sha256" && same(derive(pin, hexToBytes(stored.s), stored.i), stored.h);
 const read = (): Lock | null => {
   try {
     return JSON.parse(globalThis.localStorage.getItem(KEY) ?? "null");
@@ -32,20 +46,25 @@ export const relock = () => void (passed = false);
 /** Shows only this app. An exit code is optional; with none given, the one already set stays. */
 export function lockTo(app: string, pin = "") {
   if (pin && !/^\d{4,12}$/.test(pin)) throw new Error("Pick an exit code of 4 to 12 digits");
-  const code = pin ? hash(pin) : read()?.pin;
+  const code = pin ? salted(pin) : read()?.pin;
   globalThis.localStorage.setItem(KEY, JSON.stringify({ app, ...(code && { pin: code }) } satisfies Lock));
   if (code) pinning?.start();
 }
 
 /** Face ID / fingerprint is set up here (with the phone's passcode as its fallback). */
-export const canUseFace = async () => Platform.OS !== "web" && (await LocalAuth.hasHardwareAsync()) && (await LocalAuth.isEnrolledAsync());
+export const canUseFace = async () => (Platform.OS === "web" ? webPasskeyAvailable() : (await LocalAuth.hasHardwareAsync()) && (await LocalAuth.isEnrolledAsync()));
 
 /** The exit check: the code, or with none given Face ID / fingerprint / passcode. True when Settings may open. */
 export async function pass(pin?: string) {
   const l = read();
   if (!l?.pin) return true;
-  const ok = pin !== undefined ? hash(pin) === l.pin : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Change the app" })).success;
-  if (ok) passed = true;
+  const ok = pin !== undefined ? (await Promise.resolve(), matches(pin, l.pin)) : Platform.OS === "web" ? (await webPasskey()) === "ok" : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Change the app" })).success;
+  if (ok) {
+    if (pin !== undefined && Platform.OS === "web") void renewPasskey(); // a passkey removed from the device is made again after the code
+    passed = true;
+    // old unsalted entry: rewrite it in the new form now the code is known
+    if (pin !== undefined && typeof l.pin === "string") globalThis.localStorage.setItem(KEY, JSON.stringify({ ...l, pin: salted(pin) } satisfies Lock));
+  }
   return ok;
 }
 

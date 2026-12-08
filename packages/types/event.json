@@ -1,0 +1,5 @@
+{
+  "id": "event", "label": "Event",
+  "fields": { "title": "text", "start": "date", "end": "date", "location": "text", "notes": "longtext" },
+  "accepts": { "text": "title", "date": "start" }
+}

@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ start: vi.fn(() => true), stop: vi.fn(() => true), face: true, pass: true, os: { OS: "ios" } }));
@@ -87,5 +89,42 @@ describe("one app only", () => {
     expect(m.start).toHaveBeenCalledTimes(2);
     expect(await pass()).toBe(false); // web: only the code
     expect(await pass("2468")).toBe(true);
+  });
+
+  it("new codes are salted PBKDF2: same code, different entry; wrong codes fail", async () => {
+    lockTo("notes", "2468");
+    const a = JSON.parse(store.get("utopia:lock")!).pin;
+    expect(a).toMatchObject({ alg: "pbkdf2-sha256", i: expect.any(Number) });
+    expect(a.s).toHaveLength(32); // 16 bytes
+    lockTo("notes", "2468");
+    const b = JSON.parse(store.get("utopia:lock")!).pin;
+    expect(b.s).not.toBe(a.s);
+    expect(b.h).not.toBe(a.h);
+    expect(await pass("2468")).toBe(true);
+    relock();
+    expect(await pass("2469")).toBe(false);
+    expect(await pass("")).toBe(false);
+    expect(settingsOpen()).toBe(false);
+  });
+
+  it("an old unsalted code still unlocks, and is rewritten salted; a wrong one changes nothing", async () => {
+    const old = bytesToHex(sha256(utf8ToBytes("utopia-lock:2468")));
+    store.set("utopia:lock", JSON.stringify({ app: "notes", pin: old }));
+    expect(hasCode()).toBe(true);
+    expect(await pass("1111")).toBe(false);
+    expect(JSON.parse(store.get("utopia:lock")!).pin).toBe(old);
+    expect(await pass("2468")).toBe(true);
+    const l = JSON.parse(store.get("utopia:lock")!);
+    expect(l.app).toBe("notes");
+    expect(l.pin).toMatchObject({ alg: "pbkdf2-sha256" });
+    expect(store.get("utopia:lock")).not.toContain(old);
+    relock();
+    expect(await pass("2468")).toBe(true); // the new form works
+    expect(JSON.parse(store.get("utopia:lock")!).pin).toEqual(l.pin); // not rewritten again
+  });
+
+  it("an entry from a scheme this build doesn't know never unlocks", async () => {
+    store.set("utopia:lock", JSON.stringify({ app: "notes", pin: { alg: "future", i: 1, s: "00", h: "00" } }));
+    expect(await pass("2468")).toBe(false);
   });
 });

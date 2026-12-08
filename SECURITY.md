@@ -16,6 +16,8 @@ Please don't open a public issue for a vulnerability. Use GitHub's **private vul
 
 ## Design notes
 
+See the [threat model](docs/THREAT-MODEL.md) for what is protected, from whom, and what is out of scope.
+
 - Apps are data only: A2UI components, a fixed set of actions and pure functions. Nothing is evaluated as code.
 - Every native call is checked against the app's declared permissions (`gate()` in `src/utopia/package.ts`). The consent screen shows the same list.
 - `fetch`, `Embed` and `Lottie` reach only the `https` hosts the app declares.

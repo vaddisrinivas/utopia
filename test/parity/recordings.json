@@ -1,0 +1,179 @@
+{
+  "about": "utopia-parity/1: action sequences for catalog apps that use dates, money, sorting and text formatting; each hash is the replay result per time zone (test/parity/replay.ts).",
+  "at": "2026-03-08T12:30:00Z",
+  "zones": ["America/New_York","Asia/Kolkata","Pacific/Auckland"],
+  "recordings": [
+    { "app": "money", "steps": [
+      "new",
+      {"/draft/name":"Taxi home","/draft/amount":23.456,"/draft/cat":["Transport"],"/draft/note":"Late train"},
+      "save",
+      ["quick",{"cat":"Food","name":"Coffee"}],
+      {"/draft/amount":4.1},
+      "save",
+      ["edit",{"id":"e1","cat":"Food"}],
+      {"/draft/amount":70.05},
+      "save",
+      "budgets",
+      "budgets_done",
+      "more",
+      "share"
+    ], "hash": {"America/New_York":"ac666e508922e2b7","Asia/Kolkata":"ac666e508922e2b7","Pacific/Auckland":"888eddd5e9519344"} },
+    { "app": "split-bills", "steps": [
+      "new",
+      {"/draft/what":"Groceries run","/draft/amount":89.99,"/draft/payer":["Me"],"/draft/participants":["Me","Alex","Sam"]},
+      "save",
+      ["toggle_debt",{"id":"d1","settled":false}],
+      ["settle_expense",{"id":"e1","expKey":"k-dinner","settled":false}]
+    ], "hash": {"America/New_York":"1de330a47ff972d0","Asia/Kolkata":"1de330a47ff972d0","Pacific/Auckland":"33a5bf6089c3ab61"} },
+    { "app": "hourly-rate", "steps": [
+      "new",
+      {"/draft/name":"Weekend workshops","/draft/targetIncome":72000,"/draft/expenses":9500,"/draft/taxPercent":26.5,"/draft/billableHoursWeek":22,"/draft/vacationWeeks":6,"/draft/bufferPercent":12},
+      "save",
+      ["edit",{"id":"s1"}],
+      {"/draft/taxPercent":31},
+      "save",
+      ["delete_card",{"id":"s2"}]
+    ], "hash": {"America/New_York":"b32e34bc5c592a60","Asia/Kolkata":"b32e34bc5c592a60","Pacific/Auckland":"6c282c3114f68179"} },
+    { "app": "fuel-log", "steps": [
+      "new",
+      {"/draft/station":"Harbour Fuel","/draft/litres":41.37,"/draft/odometer":65650,"/draft/tripKm":610,"/draft/pricePerL":1.619},
+      "save",
+      ["edit",{"id":"f1"}],
+      {"/draft/litres":45.1},
+      "save"
+    ], "hash": {"America/New_York":"713edb1994adf66e","Asia/Kolkata":"713edb1994adf66e","Pacific/Auckland":"3fa5c0b4cfd563dd"} },
+    { "app": "pushup-counter", "steps": [
+      ["quick_add",{"reps":10}],
+      "new",
+      ["draft_add",{"by":5}],
+      ["draft_add",{"by":10}],
+      ["draft_add",{"by":-1}],
+      "save",
+      ["bump_set",{"id":"s1","reps":18,"by":5}],
+      ["undo_latest",{"id":"s2"}]
+    ], "hash": {"America/New_York":"03659fd33e81c1f9","Asia/Kolkata":"03659fd33e81c1f9","Pacific/Auckland":"b225d35f58878dab"} },
+    { "app": "recycling-log", "steps": [
+      "new",
+      {"/draft/note":"Glass jars","/draft/material":["Glass"],"/draft/kg":3.75},
+      "save",
+      ["open_detail",{"id":"d1"}],
+      "detail_edit",
+      {"/draft/kg":2.65},
+      "save"
+    ], "hash": {"America/New_York":"f7162e8f2e07750d","Asia/Kolkata":"f7162e8f2e07750d","Pacific/Auckland":"99718f743d673aa7"} },
+    { "app": "book-notes", "steps": [
+      "new",
+      {"/draft/book":"Middlemarch","/draft/note":"Small acts of kindness outlast grand plans.","/draft/page":112},
+      "save",
+      ["delete_note",{"id":"s1"}]
+    ], "hash": {"America/New_York":"d75142867188413d","Asia/Kolkata":"d75142867188413d","Pacific/Auckland":"f37f747e907cc937"} },
+    { "app": "gradebook", "steps": [
+      "new",
+      {"/draft/assignment":"Unit Test","/draft/student":"Leo Park","/draft/score":77.5},
+      "save",
+      ["task_done",{"id":"t1"}],
+      ["edit",{"id":"g1"}],
+      {"/draft/score":95},
+      "save"
+    ], "hash": {"America/New_York":"059635ad240f8943","Asia/Kolkata":"059635ad240f8943","Pacific/Auckland":"e67f5eaf37a3d3a4"} },
+    { "app": "player-stats", "steps": [
+      "new",
+      {"/draft/player":"Maya Johnson","/draft/opponent":"Lakeside","/draft/pts":24,"/draft/min":32,"/draft/reb":7},
+      "save",
+      ["open_player",{"player":"Maya Johnson"}]
+    ], "hash": {"America/New_York":"77bc5da9301e0a5b","Asia/Kolkata":"77bc5da9301e0a5b","Pacific/Auckland":"794bdcd4ada697f7"} },
+    { "app": "fantasy-picks", "steps": [
+      "new",
+      {"/draft/playerChoice":["Dan Kim"],"/draft/team":"Bears"},
+      "save",
+      ["edit",{"id":"p1","player":"Dan Kim","team":"Packers","week":"14","gameDate":"2026-12-07","status":"pending"}],
+      {"/draft/statusChoice":["won"]},
+      "save"
+    ], "hash": {"America/New_York":"ac2acf4ce6acdb44","Asia/Kolkata":"ac2acf4ce6acdb44","Pacific/Auckland":"4443d126396679e3"} },
+    { "app": "tip-and-split", "steps": [
+      ["preset",{"t":20}],
+      {"/bill":123.45,"/people":4},
+      "share"
+    ], "hash": {"America/New_York":"333f9a89490933af","Asia/Kolkata":"333f9a89490933af","Pacific/Auckland":"333f9a89490933af"} },
+    { "app": "trip-split", "steps": [
+      {"/draft/what":"Ferry","/draft/amount":37.5,"/draft/who":["Ana"]},
+      "add",
+      ["remove",{"id":"c1"}],
+      "share"
+    ], "hash": {"America/New_York":"8f21d99504bc2d59","Asia/Kolkata":"8f21d99504bc2d59","Pacific/Auckland":"8f21d99504bc2d59"} },
+    { "app": "trip-pot", "steps": [
+      ["pickPayer",{"name":"Ana"}],
+      {"/draft/what":"Tram","/draft/amount":12.6},
+      "addCost",
+      {"/draft/person":"Rui"},
+      "addPerson",
+      {"/draft/item":"Charger"},
+      "addItem",
+      ["removeCost",{"id":"x0"}],
+      "share"
+    ], "hash": {"America/New_York":"eaf80e75bf87693e","Asia/Kolkata":"1776d60a41d94d18","Pacific/Auckland":"c9d00e058fc12da2"} },
+    { "app": "kid-bank", "steps": [
+      {"/draft/amount":7.5,"/draft/note":"Chores"},
+      ["money",{"dir":1}],
+      "allowance",
+      "interest",
+      "remind",
+      "share"
+    ], "hash": {"America/New_York":"3a21a9df32b3867d","Asia/Kolkata":"3a21a9df32b3867d","Pacific/Auckland":"dde894442832495e"} },
+    { "app": "tap-sprint", "steps": [
+      "sprint",
+      "tap",
+      "tap",
+      "tap",
+      "timeup",
+      "start2",
+      "stop2",
+      "share"
+    ], "hash": {"America/New_York":"4bfbf86ab359d02c","Asia/Kolkata":"4bfbf86ab359d02c","Pacific/Auckland":"ec9d5ff5179bea2a"} },
+    { "app": "family-board", "steps": [
+      ["pickMe",{"name":"Mia"}],
+      {"/draft/title":"Dentist","/draft/date":"2026-03-10","/draft/time":"09:15"},
+      "add",
+      ["claim",{"id":"e0"}],
+      "share"
+    ], "hash": {"America/New_York":"2301e58096413a77","Asia/Kolkata":"f96f71c938ed21ee","Pacific/Auckland":"f100230ae45f9975"} },
+    { "app": "deep-focus", "steps": [
+      "start",
+      "timeup",
+      {"/draft/note":"Draft chapter"},
+      "log",
+      "share"
+    ], "hash": {"America/New_York":"a24a50c10f0b4ee3","Asia/Kolkata":"a24a50c10f0b4ee3","Pacific/Auckland":"cf756611f01e9665"} },
+    { "app": "cold-outreach", "steps": [
+      ["quick_add",{"channel":"Email"}],
+      "new",
+      {"/draft/messages":12,"/draft/channel":["LinkedIn"]},
+      "save",
+      ["edit",{"id":"l1","messages":8,"channel":"Email","date":"2026-12-06","note":"ICP follow-ups"}],
+      {"/draft/messages":9},
+      "save",
+      "set_goal"
+    ], "hash": {"America/New_York":"6470f06667bc419d","Asia/Kolkata":"6470f06667bc419d","Pacific/Auckland":"e2732720a867a563"} },
+    { "app": "notes", "steps": [
+      ["tpl_todo",{"day":{"@call":"today","args":{}}}],
+      "save",
+      ["open",{"id":"p1"}],
+      "pin",
+      "share"
+    ], "hash": {"America/New_York":"ee14115eac5e9a9c","Asia/Kolkata":"ee14115eac5e9a9c","Pacific/Auckland":"7608861fe0955fcc"} },
+    { "app": "habits", "steps": [
+      {"/draft/name":"Read 20 pages"},
+      "add_habit",
+      ["check",{"id":"h1","done":true,"streak":4}],
+      "share"
+    ], "hash": {"America/New_York":"635c184b51862801","Asia/Kolkata":"635c184b51862801","Pacific/Auckland":"c412a812675d62e1"} },
+    { "app": "allowance-bank", "steps": [
+      "new",
+      {"/draft/what":"Car wash","/draft/amt":8.25,"/draft/date":"2026-03-12","/draft/remind":true},
+      "save",
+      ["edit",{"id":"s2"}],
+      "remove",
+      "share"
+    ], "hash": {"America/New_York":"30bfb00d4f040772","Asia/Kolkata":"30bfb00d4f040772","Pacific/Auckland":"ebe60860338ecccc"} }
+  ]
+}

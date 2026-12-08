@@ -1,0 +1,88 @@
+---
+title: Getting Started
+summary: Open Utopia, find your way around, get apps, and set language, shortcuts and install.
+---
+
+# Getting Started
+
+Utopia is a home for small apps: habits, notes, money, timers and more. What you save stays on your device unless you turn on sync or an AI key. This page covers the first run and the screens you will use every day.
+
+
+![The home screen](img/home.png)
+
+![Discover](img/discover.png)
+
+![Settings](img/settings.png)
+
+## First run
+
+The first time Utopia opens, a three-card Welcome appears: your apps in one place, your data stays here, make your own. Tap **Start**.
+
+To see it again: Settings → Welcome → **Show the intro**.
+
+## The home screen
+
+Home shows your apps. Three layouts exist (Settings → Home screen):
+
+- Clock, widgets, pages of icons and a dock.
+- A quiet page of lists: coming up, pinned, all apps.
+- Search first, quick actions, recent apps.
+
+Buttons at the top: Search, Inbox, Ask, Settings. Long-press an app to pin it, move it into a folder, share it, change its icon, or remove it.
+
+## Get apps
+
+1. Tap **Get more** (or **Get more apps and tools**, or **Discover**) on home.
+2. Search, or browse by category. Tap an app to see what it asks for.
+3. Tap **Get**. The app opens when it is installed. Later, the button reads **Open** or **Update**.
+
+In Discover you can also tap **Open file** (an app file), **Paste link**, or **Scan** (a QR code).
+
+More apps can come from a source: Settings → App sources, then paste a link to a list of apps and tap **Save & refresh**.
+
+## Manage and remove apps
+
+Settings → Apps lists every installed app. For each one you can:
+
+- Switch off a device feature it asked for (camera, location, and so on).
+- **Revoke** its consent.
+- **Clear data**: it starts as new. History keeps a copy.
+- **Remove**: the app and its data leave this device. You get an Undo.
+- **Repair with AI**, shown when an app keeps failing.
+
+## Inbox
+
+The bell on home opens the Inbox: reminders your apps set, and what your workflows did. Tap an item to open its app. The clear-all button empties it.
+
+## Ask
+
+The sparkle button on home opens **Ask Utopia**. Ask a question across all your apps ("Which habits am I keeping up?"). It needs an AI key or the browser's built-in AI: see [Making Apps](making-apps.md). Tap a reply to hear it. You can turn a reply into a note, or into an app.
+
+## Language
+
+Settings → Language: **Match device**, English, or Español. Changing it reloads Utopia. Only Utopia's own screens change; apps keep the words they were written in.
+
+## Keyboard shortcuts
+
+On the web and the Mac app (Settings → Keyboard shortcuts). Use Cmd on Mac, Ctrl elsewhere.
+
+| Keys | What it does |
+| --- | --- |
+| Cmd/Ctrl + K | Search |
+| Cmd/Ctrl + , | Settings |
+| Cmd/Ctrl + 1 to 9 | Open the first nine apps in the sidebar |
+| Esc | Go back |
+
+Shortcuts are off while you type in a field. Phones have none.
+
+## Install the web app
+
+Utopia on the web installs like an app and opens offline. Use your browser's **Install** (desktop) or **Add to Home Screen** (phone). Nothing else is needed.
+
+## Where it works
+
+| Web | Mac app | iPhone / iPad | Android |
+| --- | --- | --- | --- |
+| Yes | Yes | Yes | Yes |
+
+Keyboard shortcuts: web and Mac app only. Install to home screen: web only.

@@ -1,1 +1,4318 @@
-{"name":"Book Notes","description":"Capture searchable quotes and thoughts from what you read.","utopia":{"v":1,"id":"book-notes","icon":"📚","color":"#7a6cf0","permissions":[],"computed":{"/view/list":{"@call":"sort","args":{"list":{"@call":"filter","args":{"list":{"@path":"/notes"},"search":{"@path":"/ui/q"}}},"by":"at","desc":true}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/notes"}}},"/view/s/book_count":{"@call":"length","args":{"value":{"@call":"groupCount","args":{"list":{"@path":"/notes"},"field":"book"}}}},"/view/s/week_count":{"@call":"count","args":{"list":{"@path":"/notes"},"above":{"at":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":-7}}}}},"/view/s/total_pages":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/notes"},"field":"page"}},"digits":0}},"/view/s/avg_page":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@call":"count","args":{"list":{"@path":"/notes"}}},"b":0}},"then":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/notes"},"field":"page"}},"digits":1}},"else":0}},"/view/s/review_days":{"@call":"if","args":{"condition":{"@call":"gt","args":{"a":{"@call":"count","args":{"list":{"@path":"/notes"}}},"b":0}},"then":{"@call":"daysBetween","args":{"from":{"@call":"min","args":{"list":{"@path":"/notes"},"field":"at"}},"to":{"@call":"today","args":{}}}},"else":0}},"/view/book_counts":{"@call":"sort","args":{"list":{"@call":"groupCount","args":{"list":{"@path":"/notes"},"field":"book"}},"by":"value","desc":true}},"/view/pages_by_book":{"@call":"sort","args":{"list":{"@call":"groupSum","args":{"list":{"@path":"/notes"},"by":"book","field":"page"}},"by":"value","desc":true}},"/view/review_due":{"@call":"take","args":{"list":{"@call":"sort","args":{"list":{"@path":"/notes"},"by":"at","desc":false}},"n":1}}},"actions":{"new":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"go":"add"}],"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}},"then":[{"toast":"Add the book title first"}],"else":[{"if":{"@call":"not","args":{"value":{"@call":"length","args":{"value":{"@path":"/draft/note"},"min":8,"max":2000}}}},"then":[{"toast":"Add a meaningful quote or thought"}],"else":[{"if":{"@call":"not","args":{"value":{"@call":"numeric","args":{"value":{"@path":"/draft/page"},"min":1,"max":10000}}}},"then":[{"toast":"Enter a real page number"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/notes","top":true,"item":{"book":{"@path":"/draft/book"},"note":{"@path":"/draft/note"},"page":{"@path":"/draft/page"}}}],"else":[{"patch":"/notes","id":{"@path":"/ui/editing"},"with":{"book":{"@path":"/draft/book"},"note":{"@path":"/draft/note"},"page":{"@path":"/draft/page"}}}]},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Saved to your library"}]}]}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/notes"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"delete_note":[{"remove":"/notes","id":{"@path":"/$event/id"}},{"toast":"Note deleted"}],"delete_current":[{"remove":"/notes","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Note deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"notes":[{"id":"s1","book":"Dune","note":"Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.","page":8,"at":"2026-12-05T09:12:00Z"},{"id":"s2","book":"Piranesi","note":"The beauty of the House is immeasurable; its kindness infinite. A reminder to notice places that care for us.","page":34,"at":"2026-12-04T19:35:00Z"},{"id":"s3","book":"The Creative Act","note":"The goal is not to make art. It is to be in that wonderful state which makes art inevitable.","page":112,"at":"2026-12-01T08:20:00Z"},{"id":"s4","book":"Braiding Sweetgrass","note":"Attention is the beginning of devotion. This belongs in my daily walk notes.","page":53,"at":"2026-11-23T17:05:00Z"},{"id":"s5","book":"Dune","note":"A beginning is the time for taking the most delicate care that the balances are correct.","page":188,"at":"2026-11-12T21:40:00Z"}],"draft":{"book":"","note":"","page":""},"ui":{"q":"","editing":""},"view":{}},"components":[{"id":"root","component":"Column","children":["head","guide_card","stats_top","stats_bottom","weekly_goal","search","tabs"]},{"id":"head","component":"Row","align":"center","children":["title","add"]},{"id":"title","component":"Text","text":"# 📚 Book Notes","weight":1},{"id":"add","component":"Button","variant":"primary","child":"add_t","action":{"event":{"name":"new"}}},{"id":"add_t","component":"Text","text":"+ Add"},{"id":"guide_card","component":"Card","child":"guide_body"},{"id":"guide_body","component":"Column","children":["guide_title","guide_text"]},{"id":"guide_title","component":"Text","text":"**Capture the line and why it matters.**"},{"id":"guide_text","component":"Text","variant":"caption","text":"Save quotes, page numbers, and your own thoughts. Search later by book, phrase, or idea."},{"id":"stats_top","component":"Row","children":["st_notes","st_books","st_week"]},{"id":"st_notes","component":"Stat","label":"Notes","value":{"@path":"/view/s/count"},"caption":"saved"},{"id":"st_books","component":"Stat","label":"Books","value":{"@path":"/view/s/book_count"},"caption":"sources"},{"id":"st_week","component":"Stat","label":"This Week","value":{"@path":"/view/s/week_count"},"caption":"new notes"},{"id":"stats_bottom","component":"Row","children":["st_total","st_avg","st_review"]},{"id":"st_total","component":"Stat","label":"Total Pages","value":{"@path":"/view/s/total_pages"},"caption":"captured"},{"id":"st_avg","component":"Stat","label":"Avg. Page","value":{"@path":"/view/s/avg_page"},"caption":"per note"},{"id":"st_review","component":"Stat","label":"Review Age","value":{"@path":"/view/s/review_days"},"caption":"days"},{"id":"weekly_goal","component":"Progress","label":"5 notes/week goal","value":{"@path":"/view/s/week_count"},"max":5},{"id":"search","component":"TextField","label":"Search quotes and thoughts","placeholder":"Try “fear”, “attention”, or a book title…","value":{"@path":"/ui/q"}},{"id":"tabs","component":"Tabs","tabs":[{"title":"Notes","child":"notes_tab"},{"title":"Books","child":"books_tab"},{"title":"Review","child":"review_tab"}]},{"id":"notes_tab","component":"Column","children":["list","empty"]},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Column","children":["r_head","r_note","r_date"]},{"id":"r_head","component":"Row","align":"center","children":["r_book","r_page","r_edit","r_delete"]},{"id":"r_book","component":"Text","weight":1,"text":{"@call":"formatString","args":{"value":"**${book}**"}}},{"id":"r_page","component":"Text","variant":"caption","text":{"@call":"formatString","args":{"value":"p. ${page}"}}},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_i","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}}},{"id":"r_edit_i","component":"Icon","name":"edit"},{"id":"r_delete","component":"Button","variant":"borderless","child":"r_delete_i","action":{"event":{"name":"delete_note","context":{"id":{"@path":"id"}}}}},{"id":"r_delete_i","component":"Icon","name":"delete"},{"id":"r_note","component":"Text","text":{"@call":"formatString","args":{"value":"“${note}”"}}},{"id":"r_date","component":"Text","variant":"caption","text":{"@call":"formatDate","args":{"value":{"@path":"at"},"format":"MMM d"}}},{"id":"empty","component":"Text","variant":"caption","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/notes"}}},"then":"No notes yet. Tap + Add, enter a book title, paste a quote or thought, and record the page so you can find it later.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches. Search looks through book titles, quotes, and your thoughts.","else":""}}}}},{"id":"books_tab","component":"Column","children":["books_title","book_chart","pages_chart","book_groups"]},{"id":"books_title","component":"Text","text":"## By book"},{"id":"book_chart","component":"Chart","title":"Notes per book","data":{"@path":"/view/book_counts"},"labelKey":"label","valueKey":"value"},{"id":"pages_chart","component":"Chart","title":"Pages captured","data":{"@path":"/view/pages_by_book"},"labelKey":"label","valueKey":"value"},{"id":"book_groups","component":"List","children":{"componentId":"group_row","path":"/view/book_counts"}},{"id":"group_row","component":"Card","child":"group_body"},{"id":"group_body","component":"Row","align":"center","children":["group_name","group_count"]},{"id":"group_name","component":"Text","weight":1,"text":{"@path":"label"}},{"id":"group_count","component":"Text","variant":"caption","text":{"@call":"formatString","args":{"value":"${value} notes"}}},{"id":"review_tab","component":"Column","children":["review_title","review_copy","review_list"]},{"id":"review_title","component":"Text","text":"## Worth revisiting"},{"id":"review_copy","component":"Text","variant":"caption","text":"Your oldest saved note appears here so good ideas do not disappear into the archive."},{"id":"review_list","component":"List","children":{"componentId":"review_row","path":"/view/review_due"}},{"id":"review_row","component":"Card","child":"rev_body"},{"id":"rev_body","component":"Column","children":["rev_title","rev_note","rev_page"]},{"id":"rev_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${book}**"}}},{"id":"rev_note","component":"Text","text":{"@call":"formatString","args":{"value":"“${note}”"}}},{"id":"rev_page","component":"Text","variant":"caption","text":{"@call":"formatString","args":{"value":"Page ${page}"}}}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","hint","in_book","in_note","in_page","actions"]},{"id":"title","component":"Text","text":"## Add a note"},{"id":"hint","component":"Text","variant":"caption","text":"Required: book title, a meaningful quote or thought, and a real page number."},{"id":"in_book","component":"TextField","label":"Book title","variant":"shortText","value":{"@path":"/draft/book"},"placeholder":"e.g. Dune","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/book"}}},"message":"Book title is required"}]},{"id":"in_note","component":"TextField","label":"Quote or thought","variant":"longText","value":{"@path":"/draft/note"},"placeholder":"Paste the quote, then add why it stood out…","@checks":[{"condition":{"@call":"length","args":{"value":{"@path":"/draft/note"},"min":8,"max":2000}},"message":"Add at least 8 characters of note text"}]},{"id":"in_page","component":"TextField","label":"Page number","variant":"number","value":{"@path":"/draft/page"},"placeholder":"e.g. 42","@checks":[{"condition":{"@call":"numeric","args":{"value":{"@path":"/draft/page"},"min":1,"max":10000}},"message":"Enter a page number greater than 0"}]},{"id":"actions","component":"Row","children":["save","cancel"]},{"id":"save","component":"Button","variant":"primary","child":"save_t","action":{"event":{"name":"save"}}},{"id":"save_t","component":"Text","text":"Save note"},{"id":"cancel","component":"Button","variant":"borderless","child":"cancel_t","action":{"event":{"name":"cancel"}}},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","hint","in_book","in_note","in_page","save","del","cancel"]},{"id":"title","component":"Text","text":"## Edit note"},{"id":"hint","component":"Text","variant":"caption","text":"Keep the quote, your thought, and the page clear enough to find later."},{"id":"in_book","component":"TextField","label":"Book title","variant":"shortText","value":{"@path":"/draft/book"},"placeholder":"e.g. Dune","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/book"}}},"message":"Book title is required"}]},{"id":"in_note","component":"TextField","label":"Quote or thought","variant":"longText","value":{"@path":"/draft/note"},"@checks":[{"condition":{"@call":"length","args":{"value":{"@path":"/draft/note"},"min":8,"max":2000}},"message":"Add at least 8 characters of note text"}]},{"id":"in_page","component":"TextField","label":"Page number","variant":"number","value":{"@path":"/draft/page"},"@checks":[{"condition":{"@call":"numeric","args":{"value":{"@path":"/draft/page"},"min":1,"max":10000}},"message":"Enter a page number greater than 0"}]},{"id":"save","component":"Button","variant":"primary","child":"save_t","action":{"event":{"name":"save"}}},{"id":"save_t","component":"Text","text":"Save changes"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"delete_current"}}},{"id":"del_t","component":"Text","text":"Delete note"},{"id":"cancel","component":"Button","variant":"borderless","child":"cancel_t","action":{"event":{"name":"cancel"}}},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Book Notes",
+ "description": "Capture searchable quotes and thoughts from what you read, with shelves, page progress, ratings, goals and a daily review.",
+ "utopia": {
+  "v": 1,
+  "id": "book-notes",
+  "icon": "📚",
+  "color": "#7a6cf0",
+  "category": "Hobbies",
+  "permissions": [
+   "share",
+   "notify",
+   "camera",
+   "web",
+   "ai"
+  ],
+  "hosts": [
+   "openlibrary.org"
+  ],
+  "shares": [
+   "notes",
+   "books"
+  ],
+  "uses": [
+   "reading-log/books"
+  ],
+  "widget": [
+   {
+    "label": "Notes this week",
+    "value": "/view/s/week",
+    "of": "/goal/notes"
+   },
+   {
+    "label": "Streak",
+    "value": "/view/s/streak",
+    "unit": "days"
+   },
+   {
+    "label": "Books this year",
+    "value": "/view/s/yearBooks",
+    "of": "/goal/books"
+   }
+  ],
+  "lists": {
+   "notes": {
+    "book": "text",
+    "note": "longtext",
+    "page": "number",
+    "kind": "choice",
+    "tags": "choice",
+    "fav": "bool"
+   },
+   "books": {
+    "title": "text",
+    "author": "text",
+    "shelf": "choice",
+    "pages": "number",
+    "page": "number",
+    "rating": "number",
+    "tags": "choice",
+    "cover": "image",
+    "review": "longtext",
+    "finished": "date"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "at",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/kind"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/favs": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "where": {
+      "fav": true
+     }
+    }
+   },
+   "/view/reading": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/$apps/reading-log/books"
+     },
+     "where": {
+      "shelf": "Reading"
+     }
+    }
+   },
+   "/view/bnotes": {
+    "@call": "sort",
+    "args": {
+     "by": "page",
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "where": {
+        "book": {
+         "@path": "/view/b/title"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/book_counts": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "field": "book"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "date": "at",
+     "days": 14
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/notes"
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "above": {
+      "at": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/s/books": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "field": "book"
+      }
+     }
+    }
+   },
+   "/view/s/streak": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@call": "daysBetween",
+        "args": {
+         "from": {
+          "@path": "/streak/last"
+         },
+         "to": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       },
+       "b": 2
+      }
+     },
+     "then": {
+      "@path": "/streak/n"
+     },
+     "else": 0
+    }
+   },
+   "/view/shelf": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/books"
+         },
+         "search": {
+          "@path": "/ui/bq"
+         },
+         "where": {
+          "shelf": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/shelf"
+            }
+           }
+          }
+         }
+        }
+       },
+       "search": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/btag"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/b": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/books"
+     },
+     "id": {
+      "@path": "/ui/book"
+     }
+    }
+   },
+   "/view/y0": {
+    "@call": "addDays",
+    "args": {
+     "date": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@call": "today",
+           "args": {}
+          },
+          "format": "yyyy"
+         }
+        },
+        "-01-01"
+       ]
+      }
+     },
+     "days": -1
+    }
+   },
+   "/view/yearBooks": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/books"
+     },
+     "where": {
+      "shelf": "Read"
+     },
+     "above": {
+      "finished": {
+       "@path": "/view/y0"
+      }
+     }
+    }
+   },
+   "/view/liked": {
+    "@call": "pluck",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/books"
+       },
+       "above": {
+        "rating": 3
+       }
+      }
+     },
+     "field": "title"
+    }
+   },
+   "/view/byShelf": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/books"
+     },
+     "field": "shelf"
+    }
+   },
+   "/view/s/reading": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/books"
+     },
+     "where": {
+      "shelf": "Reading"
+     }
+    }
+   },
+   "/view/s/yearBooks": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/yearBooks"
+     }
+    }
+   },
+   "/view/s/avgRating": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/books"
+         },
+         "above": {
+          "rating": 0
+         }
+        }
+       },
+       "field": "rating"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/s/yearNotes": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "above": {
+      "at": {
+       "@path": "/view/y0"
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "note_for": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/book",
+     "to": {
+      "@path": "/view/b/title"
+     }
+    },
+    {
+     "set": "/draft/page",
+     "to": {
+      "@path": "/view/b/page"
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "note_reading": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/book",
+     "to": {
+      "@path": "/$event/title"
+     }
+    },
+    {
+     "set": "/draft/page",
+     "to": {
+      "@path": "/$event/page"
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/book"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add the book title first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/draft/note"
+           },
+           "min": 8,
+           "max": 2000
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Add a meaningful quote or thought"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "numeric",
+            "args": {
+             "value": {
+              "@path": "/draft/page"
+             },
+             "min": 1,
+             "max": 10000
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "toast": "Enter a real page number"
+          }
+         ],
+         "else": [
+          {
+           "if": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/editing"
+             }
+            }
+           },
+           "then": [
+            {
+             "add": "/notes",
+             "top": true,
+             "item": {
+              "book": {
+               "@path": "/draft/book"
+              },
+              "note": {
+               "@path": "/draft/note"
+              },
+              "page": {
+               "@path": "/draft/page"
+              },
+              "kind": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/kind"
+                }
+               }
+              },
+              "tags": {
+               "@path": "/draft/tags"
+              },
+              "fav": {
+               "@path": "/draft/fav"
+              }
+             }
+            },
+            {
+             "if": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/streak/last"
+               },
+               "b": {
+                "@call": "addDays",
+                "args": {
+                 "date": {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "days": -1
+                }
+               }
+              }
+             },
+             "then": [
+              {
+               "inc": "/streak/n",
+               "by": 1
+              }
+             ],
+             "else": [
+              {
+               "if": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@path": "/streak/last"
+                 },
+                 "b": {
+                  "@call": "today",
+                  "args": {}
+                 }
+                }
+               },
+               "then": [],
+               "else": [
+                {
+                 "set": "/streak/n",
+                 "to": 1
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "set": "/streak/last",
+             "to": {
+              "@call": "today",
+              "args": {}
+             }
+            }
+           ],
+           "else": [
+            {
+             "patch": "/notes",
+             "id": {
+              "@path": "/ui/editing"
+             },
+             "with": {
+              "book": {
+               "@path": "/draft/book"
+              },
+              "note": {
+               "@path": "/draft/note"
+              },
+              "page": {
+               "@path": "/draft/page"
+              },
+              "kind": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/kind"
+                }
+               }
+              },
+              "tags": {
+               "@path": "/draft/tags"
+              },
+              "fav": {
+               "@path": "/draft/fav"
+              }
+             }
+            }
+           ]
+          },
+          {
+           "reset": "/draft"
+          },
+          {
+           "set": "/ui/editing",
+           "to": ""
+          },
+          {
+           "back": true
+          },
+          {
+           "toast": "Saved to your library"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "delete_note": [
+    {
+     "remove": "/notes",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Note deleted"
+    }
+   ],
+   "delete_current": [
+    {
+     "remove": "/notes",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Note deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "fav": [
+    {
+     "patch": "/notes",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "fav": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/fav"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "shuffle": [
+    {
+     "set": "/ui/rev",
+     "to": {
+      "@call": "pick",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       }
+      }
+     }
+    }
+   ],
+   "share_note": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "“${/$event/note}”\n— ${/$event/book}, p. ${/$event/page}"
+      }
+     }
+    }
+   ],
+   "remind": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/when"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a day and time first"
+      }
+     ],
+     "else": [
+      {
+       "native": "notify",
+       "args": {
+        "title": "📚 Revisit a highlight",
+        "body": "One old note, two minutes",
+        "at": {
+         "@path": "/ui/when"
+        }
+       },
+       "into": "/ui/set"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/set"
+           },
+           "b": "past"
+          }
+         },
+         "then": "That time has passed",
+         "else": "🔔 Reminder set"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "book_new": [
+    {
+     "reset": "/bd"
+    },
+    {
+     "set": "/ui/bedit",
+     "to": ""
+    },
+    {
+     "go": "book_edit"
+    }
+   ],
+   "book_open": [
+    {
+     "set": "/ui/book",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/ui/page",
+     "to": {
+      "@path": "/view/b/page"
+     }
+    },
+    {
+     "go": "book"
+    }
+   ],
+   "book_edit": [
+    {
+     "set": "/bd",
+     "to": {
+      "@path": "/view/b"
+     }
+    },
+    {
+     "set": "/ui/bedit",
+     "to": {
+      "@path": "/ui/book"
+     }
+    },
+    {
+     "go": "book_edit"
+    }
+   ],
+   "book_save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/bd/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add the book's title"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/bedit"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/books",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/bd/title"
+          },
+          "author": {
+           "@path": "/bd/author"
+          },
+          "shelf": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/bd/shelf"
+            }
+           }
+          },
+          "pages": {
+           "@path": "/bd/pages"
+          },
+          "page": {
+           "@path": "/bd/page"
+          },
+          "rating": {
+           "@path": "/bd/rating"
+          },
+          "tags": {
+           "@path": "/bd/tags"
+          },
+          "cover": {
+           "@path": "/bd/cover"
+          },
+          "review": {
+           "@path": "/bd/review"
+          },
+          "finished": {
+           "@path": "/bd/finished"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/books",
+         "id": {
+          "@path": "/ui/bedit"
+         },
+         "with": {
+          "title": {
+           "@path": "/bd/title"
+          },
+          "author": {
+           "@path": "/bd/author"
+          },
+          "shelf": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/bd/shelf"
+            }
+           }
+          },
+          "pages": {
+           "@path": "/bd/pages"
+          },
+          "page": {
+           "@path": "/bd/page"
+          },
+          "rating": {
+           "@path": "/bd/rating"
+          },
+          "tags": {
+           "@path": "/bd/tags"
+          },
+          "cover": {
+           "@path": "/bd/cover"
+          },
+          "review": {
+           "@path": "/bd/review"
+          },
+          "finished": {
+           "@path": "/bd/finished"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/bd"
+      },
+      {
+       "set": "/ui/bedit",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved to your shelves"
+      }
+     ]
+    }
+   ],
+   "book_cancel": [
+    {
+     "reset": "/bd"
+    },
+    {
+     "set": "/ui/bedit",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "book_remove": [
+    {
+     "remove": "/books",
+     "id": {
+      "@path": "/ui/book"
+     }
+    },
+    {
+     "set": "/ui/book",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Book removed"
+    }
+   ],
+   "shelf": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/s"
+       },
+       "b": "Read"
+      }
+     },
+     "then": [
+      {
+       "patch": "/books",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "with": {
+        "shelf": "Read",
+        "finished": {
+         "@call": "today",
+         "args": {}
+        },
+        "page": {
+         "@path": "/view/b/pages"
+        }
+       }
+      },
+      {
+       "toast": "Finished! 🎉"
+      }
+     ],
+     "else": [
+      {
+       "patch": "/books",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "with": {
+        "shelf": {
+         "@path": "/$event/s"
+        }
+       }
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Moved to ${/$event/s}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "rate": [
+    {
+     "patch": "/books",
+     "id": {
+      "@path": "/ui/book"
+     },
+     "with": {
+      "rating": {
+       "@path": "/$event/r"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "set_page": [
+    {
+     "patch": "/books",
+     "id": {
+      "@path": "/ui/book"
+     },
+     "with": {
+      "page": {
+       "@path": "/ui/page"
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/b/pages"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "/ui/page"
+            },
+            "b": {
+             "@path": "/view/b/pages"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/books",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "with": {
+        "shelf": "Read",
+        "finished": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      },
+      {
+       "toast": "Finished! 🎉"
+      }
+     ],
+     "else": [
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "On page ${/ui/page}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "scan_isbn": [
+    {
+     "native": "scan",
+     "into": "/ui/code"
+    },
+    {
+     "native": "fetch",
+     "args": {
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://openlibrary.org/isbn/${/ui/code}.json"
+       }
+      }
+     },
+     "into": "/ui/isbn"
+    },
+    {
+     "set": "/bd/title",
+     "to": {
+      "@path": "/ui/isbn/title"
+     }
+    },
+    {
+     "set": "/bd/pages",
+     "to": {
+      "@path": "/ui/isbn/number_of_pages"
+     }
+    },
+    {
+     "set": "/bd/cover",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "https://covers.openlibrary.org/b/isbn/${/ui/code}-M.jpg"
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/bd/title"
+         }
+        }
+       },
+       "then": "No match for that code: type the title",
+       "else": "Found it"
+      }
+     }
+    }
+   ],
+   "cover_photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/bd/cover"
+    }
+   ],
+   "find": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/fq"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type a title or an author"
+      }
+     ],
+     "else": [
+      {
+       "native": "fetch",
+       "args": {
+        "url": {
+         "@call": "formatString",
+         "args": {
+          "value": "https://openlibrary.org/search.json?limit=15&fields=title,author_name,number_of_pages_median,cover_i,first_publish_year&q=${/ui/fq}"
+         }
+        }
+       },
+       "into": "/ui/found"
+      }
+     ]
+    }
+   ],
+   "add_found": [
+    {
+     "add": "/books",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "author": {
+       "@path": "/$event/author"
+      },
+      "shelf": "Want to read",
+      "pages": {
+       "@path": "/$event/pages"
+      },
+      "page": 0,
+      "rating": 0,
+      "tags": [],
+      "cover": {
+       "@path": "/$event/cover"
+      },
+      "review": "",
+      "finished": ""
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/$event/title}: added to Want to read"
+      }
+     }
+    }
+   ],
+   "recs": [
+    {
+     "set": "/ui/recs",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "I loved these books: ${join(list: ${/view/liked}, sep: '; ')}. Recommend 3 books I haven't listed. One line each: title, author, and why, starting with an emoji. No intro."
+      }
+     },
+     "into": "/ui/recs"
+    }
+   ],
+   "book_share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "📚 ${/view/b/title} by ${/view/b/author}: ${/view/b/rating}/5\n\n${/view/b/review}"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "notes": [
+      {
+       "id": "s1",
+       "book": "Dune",
+       "note": "Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.",
+       "page": 8,
+       "kind": "Quote",
+       "tags": [
+        "Calm"
+       ],
+       "fav": true,
+       "at": "2026-12-05T09:12:00Z"
+      },
+      {
+       "id": "s2",
+       "book": "Piranesi",
+       "note": "The beauty of the House is immeasurable; its kindness infinite. A reminder to notice places that care for us.",
+       "page": 34,
+       "kind": "Quote",
+       "tags": [
+        "Wonder"
+       ],
+       "fav": false,
+       "at": "2026-12-04T19:35:00Z"
+      },
+      {
+       "id": "s3",
+       "book": "The Creative Act",
+       "note": "Make the thing for its own sake, and the work gets easier. Try it on the next draft.",
+       "page": 112,
+       "kind": "Thought",
+       "tags": [
+        "Work"
+       ],
+       "fav": true,
+       "at": "2026-12-01T08:20:00Z"
+      },
+      {
+       "id": "s4",
+       "book": "Braiding Sweetgrass",
+       "note": "Attention is the beginning of devotion. This belongs in my daily walk notes.",
+       "page": 53,
+       "kind": "Quote",
+       "tags": [
+        "Nature"
+       ],
+       "fav": false,
+       "at": "2026-11-23T17:05:00Z"
+      },
+      {
+       "id": "s5",
+       "book": "Dune",
+       "note": "A beginning is the time for taking the most delicate care that the balances are correct.",
+       "page": 188,
+       "kind": "Quote",
+       "tags": [
+        "Work"
+       ],
+       "fav": false,
+       "at": "2026-11-12T21:40:00Z"
+      }
+     ],
+     "books": [
+      {
+       "id": "b1",
+       "title": "Piranesi",
+       "author": "Susanna Clarke",
+       "shelf": "Read",
+       "pages": 272,
+       "page": 272,
+       "rating": 5,
+       "tags": [
+        "Fiction",
+        "Thoughtful"
+       ],
+       "cover": "",
+       "review": "Strange and kind. The House stays with you.",
+       "finished": "2026-11-28"
+      },
+      {
+       "id": "b2",
+       "title": "Dune",
+       "author": "Frank Herbert",
+       "shelf": "Reading",
+       "pages": 612,
+       "page": 188,
+       "rating": 0,
+       "tags": [
+        "Fiction",
+        "Tense"
+       ],
+       "cover": "",
+       "review": "",
+       "finished": ""
+      },
+      {
+       "id": "b3",
+       "title": "The Creative Act",
+       "author": "Rick Rubin",
+       "shelf": "Reading",
+       "pages": 432,
+       "page": 112,
+       "rating": 0,
+       "tags": [
+        "Nonfiction",
+        "Thoughtful"
+       ],
+       "cover": "",
+       "review": "",
+       "finished": ""
+      },
+      {
+       "id": "b4",
+       "title": "Braiding Sweetgrass",
+       "author": "Robin Wall Kimmerer",
+       "shelf": "Want to read",
+       "pages": 408,
+       "page": 0,
+       "rating": 0,
+       "tags": [
+        "Nonfiction",
+        "Hopeful"
+       ],
+       "cover": "",
+       "review": "",
+       "finished": ""
+      },
+      {
+       "id": "b5",
+       "title": "Project Hail Mary",
+       "author": "Andy Weir",
+       "shelf": "Read",
+       "pages": 476,
+       "page": 476,
+       "rating": 4,
+       "tags": [
+        "Fiction",
+        "Funny"
+       ],
+       "cover": "",
+       "review": "Pure fun. **Rocky** is the best character in years.",
+       "finished": "2026-10-12"
+      },
+      {
+       "id": "b6",
+       "title": "A Gentleman in Moscow",
+       "author": "Amor Towles",
+       "shelf": "Did not finish",
+       "pages": 462,
+       "page": 90,
+       "rating": 0,
+       "tags": [
+        "Fiction",
+        "Cozy"
+       ],
+       "cover": "",
+       "review": "",
+       "finished": ""
+      }
+     ],
+     "bd": {
+      "title": "",
+      "author": "",
+      "shelf": [
+       "Want to read"
+      ],
+      "pages": 0,
+      "page": 0,
+      "rating": 0,
+      "tags": [],
+      "cover": "",
+      "review": "",
+      "finished": ""
+     },
+     "goal": {
+      "notes": 5,
+      "books": 24
+     },
+     "streak": {
+      "n": 2,
+      "last": "2026-12-05"
+     },
+     "draft": {
+      "book": "",
+      "note": "",
+      "page": "",
+      "kind": [
+       "Quote"
+      ],
+      "tags": [],
+      "fav": false
+     },
+     "ui": {
+      "shelf": [
+       ""
+      ],
+      "btag": [
+       ""
+      ],
+      "bq": "",
+      "book": "",
+      "bedit": "",
+      "page": 0,
+      "code": "",
+      "isbn": {},
+      "fq": "",
+      "found": {},
+      "recs": "",
+      "q": "",
+      "kind": [
+       ""
+      ],
+      "editing": "",
+      "rev": {},
+      "when": "",
+      "set": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Notes",
+        "child": "t_notes"
+       },
+       {
+        "title": "Books",
+        "child": "t_books"
+       },
+       {
+        "title": "Review",
+        "child": "t_rev"
+       },
+       {
+        "title": "Insights",
+        "child": "t_ins"
+       }
+      ]
+     },
+     {
+      "id": "t_notes",
+      "component": "Column",
+      "children": [
+       "head",
+       "guide",
+       "rd_h",
+       "rd_list",
+       "stats",
+       "weekly",
+       "kinds",
+       "search",
+       "n_list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 📚 Book Notes",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Add"
+     },
+     {
+      "id": "guide",
+      "component": "Text",
+      "text": "Capture the line and why it matters. Search later by book, phrase or idea.",
+      "variant": "caption"
+     },
+     {
+      "id": "rd_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/reading"
+          }
+         }
+        },
+        "then": "",
+        "else": "Reading now in Reading Log:"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "rd_list",
+      "component": "List",
+      "children": {
+       "componentId": "rd",
+       "path": "/view/reading"
+      }
+     },
+     {
+      "id": "rd",
+      "component": "Button",
+      "child": "rd_t",
+      "action": {
+       "event": {
+        "name": "note_reading",
+        "context": {
+         "title": {
+          "@path": "title"
+         },
+         "page": {
+          "@path": "page"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "rd_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "✍️ ${title}"
+       }
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_notes",
+       "st_books",
+       "st_streak"
+      ]
+     },
+     {
+      "id": "st_notes",
+      "component": "Stat",
+      "label": "Notes",
+      "value": {
+       "@path": "/view/s/count"
+      },
+      "caption": "saved"
+     },
+     {
+      "id": "st_books",
+      "component": "Stat",
+      "label": "Books",
+      "value": {
+       "@path": "/view/s/books"
+      },
+      "caption": "sources"
+     },
+     {
+      "id": "st_streak",
+      "component": "Stat",
+      "label": "Streak",
+      "value": {
+       "@path": "/view/s/streak"
+      },
+      "caption": "days"
+     },
+     {
+      "id": "weekly",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "max": {
+       "@path": "/goal/notes"
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/week} of ${/goal/notes} notes this week"
+       }
+      }
+     },
+     {
+      "id": "kinds",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/kind"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Quote",
+        "value": "Quote"
+       },
+       {
+        "label": "Thought",
+        "value": "Thought"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search quotes and thoughts",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Try “fear”, “attention”, or a book title…"
+     },
+     {
+      "id": "n_list",
+      "component": "List",
+      "children": {
+       "componentId": "n_row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "n_row",
+      "component": "Card",
+      "child": "n_body"
+     },
+     {
+      "id": "n_body",
+      "component": "Column",
+      "children": [
+       "n_head",
+       "n_note",
+       "n_date"
+      ]
+     },
+     {
+      "id": "n_head",
+      "component": "Row",
+      "children": [
+       "n_book",
+       "n_fav",
+       "n_edit",
+       "n_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "n_book",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${book}** · p. ${page}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "n_fav",
+      "component": "Button",
+      "child": "n_fav_t",
+      "action": {
+       "event": {
+        "name": "fav",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "fav": {
+          "@path": "fav"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Favourite"
+      }
+     },
+     {
+      "id": "n_fav_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "fav"
+        },
+        "then": "★",
+        "else": "☆"
+       }
+      }
+     },
+     {
+      "id": "n_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "n_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit note"
+      }
+     },
+     {
+      "id": "n_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "n_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "n_del_i",
+      "action": {
+       "event": {
+        "name": "delete_note",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete note"
+      }
+     },
+     {
+      "id": "n_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "n_note",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "“${note}”"
+       }
+      }
+     },
+     {
+      "id": "n_date",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${kind} · ${formatDate(value: ${at}, format: 'MMM d')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/notes"
+          }
+         }
+        },
+        "then": "No notes yet. Tap + Add, enter a book title, paste a quote or thought, and record the page so you can find it later.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches. Search looks through book titles, quotes and your thoughts.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_books",
+      "component": "Column",
+      "children": [
+       "b_head",
+       "b_shelves",
+       "b_tags",
+       "b_search",
+       "b_list",
+       "b_empty"
+      ]
+     },
+     {
+      "id": "b_head",
+      "component": "Row",
+      "children": [
+       "b_h",
+       "b_find",
+       "b_add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "b_h",
+      "component": "Text",
+      "text": "## Shelves",
+      "weight": 1
+     },
+     {
+      "id": "b_find",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_find_i",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "find"
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Find a book"
+      }
+     },
+     {
+      "id": "b_find_i",
+      "component": "Icon",
+      "name": "search"
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "child": "b_add_t",
+      "action": {
+       "event": {
+        "name": "book_new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_add_t",
+      "component": "Text",
+      "text": "+ Book"
+     },
+     {
+      "id": "b_shelves",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/shelf"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Want to read",
+        "value": "Want to read"
+       },
+       {
+        "label": "Reading",
+        "value": "Reading"
+       },
+       {
+        "label": "Read",
+        "value": "Read"
+       },
+       {
+        "label": "Did not finish",
+        "value": "Did not finish"
+       }
+      ]
+     },
+     {
+      "id": "b_tags",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/btag"
+      },
+      "options": [
+       {
+        "label": "Any",
+        "value": ""
+       },
+       {
+        "label": "Fiction",
+        "value": "Fiction"
+       },
+       {
+        "label": "Nonfiction",
+        "value": "Nonfiction"
+       },
+       {
+        "label": "Cozy",
+        "value": "Cozy"
+       },
+       {
+        "label": "Dark",
+        "value": "Dark"
+       },
+       {
+        "label": "Funny",
+        "value": "Funny"
+       },
+       {
+        "label": "Hopeful",
+        "value": "Hopeful"
+       },
+       {
+        "label": "Tense",
+        "value": "Tense"
+       },
+       {
+        "label": "Thoughtful",
+        "value": "Thoughtful"
+       }
+      ]
+     },
+     {
+      "id": "b_search",
+      "component": "TextField",
+      "label": "Search books",
+      "value": {
+       "@path": "/ui/bq"
+      },
+      "placeholder": "Title or author…"
+     },
+     {
+      "id": "b_list",
+      "component": "List",
+      "children": {
+       "componentId": "bk_row",
+       "path": "/view/shelf"
+      }
+     },
+     {
+      "id": "bk_row",
+      "component": "Card",
+      "child": "bk_body"
+     },
+     {
+      "id": "bk_body",
+      "component": "Row",
+      "children": [
+       "bk_av",
+       "bk_info",
+       "bk_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "bk_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "title"
+      },
+      "url": {
+       "@path": "cover"
+      },
+      "size": 44
+     },
+     {
+      "id": "bk_info",
+      "component": "Column",
+      "children": [
+       "bk_title",
+       "bk_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "bk_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "bk_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${author} · ${shelf}${if(condition: ${pages}, then: ' · ', else: '')}${if(condition: ${pages}, then: ${percent(value: ${page}, total: ${pages})}, else: '')}${if(condition: ${pages}, then: '%', else: '')}${if(condition: ${rating}, then: ' · ★', else: '')}${if(condition: ${rating}, then: ${rating}, else: '')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "bk_open",
+      "component": "Button",
+      "child": "bk_open_t",
+      "action": {
+       "event": {
+        "name": "book_open",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Open book"
+      }
+     },
+     {
+      "id": "bk_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "b_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/books"
+          }
+         }
+        },
+        "then": "No books yet. Tap + Book, or search the catalog.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/shelf"
+            }
+           }
+          },
+          "then": "Nothing matches. Try another search or filter.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_rev",
+      "component": "Column",
+      "children": [
+       "rv_h",
+       "rv_card",
+       "rv_btn",
+       "fav_h",
+       "f_list",
+       "fav_empty",
+       "remind_card"
+      ]
+     },
+     {
+      "id": "rv_h",
+      "component": "Text",
+      "text": "## Worth revisiting"
+     },
+     {
+      "id": "rv_card",
+      "component": "Card",
+      "child": "rv_col"
+     },
+     {
+      "id": "rv_col",
+      "component": "Column",
+      "children": [
+       "rv_note",
+       "rv_meta"
+      ]
+     },
+     {
+      "id": "rv_note",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/rev"
+          }
+         }
+        },
+        "then": "Tap Shuffle for a note from your library.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "“${/ui/rev/note}”"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "rv_meta",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/rev"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/rev/book} · p. ${/ui/rev/page}"
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "rv_btn",
+      "component": "Button",
+      "child": "rv_btn_t",
+      "action": {
+       "event": {
+        "name": "shuffle"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "rv_btn_t",
+      "component": "Text",
+      "text": "🔀 Shuffle"
+     },
+     {
+      "id": "fav_h",
+      "component": "Text",
+      "text": "### ★ Favourites"
+     },
+     {
+      "id": "f_list",
+      "component": "List",
+      "children": {
+       "componentId": "fv",
+       "path": "/view/favs"
+      }
+     },
+     {
+      "id": "fv",
+      "component": "Card",
+      "child": "fv_col"
+     },
+     {
+      "id": "fv_col",
+      "component": "Column",
+      "children": [
+       "fv_note",
+       "fv_row"
+      ]
+     },
+     {
+      "id": "fv_note",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "“${note}”"
+       }
+      }
+     },
+     {
+      "id": "fv_row",
+      "component": "Row",
+      "children": [
+       "fv_meta",
+       "fv_share"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "fv_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${book} · p. ${page}"
+       }
+      },
+      "variant": "caption",
+      "weight": 1
+     },
+     {
+      "id": "fv_share",
+      "component": "Button",
+      "child": "fv_share_t",
+      "action": {
+       "event": {
+        "name": "share_note",
+        "context": {
+         "note": {
+          "@path": "note"
+         },
+         "book": {
+          "@path": "book"
+         },
+         "page": {
+          "@path": "page"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "fv_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "fav_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/favs"
+          }
+         }
+        },
+        "then": "Star a note to keep it here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "remind_card",
+      "component": "Card",
+      "child": "rm_col"
+     },
+     {
+      "id": "rm_col",
+      "component": "Column",
+      "children": [
+       "rm_h",
+       "rm_when",
+       "rm_btn"
+      ]
+     },
+     {
+      "id": "rm_h",
+      "component": "Text",
+      "text": "### 🔔 Review reminder"
+     },
+     {
+      "id": "rm_when",
+      "component": "DateTimeInput",
+      "label": "When",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/ui/when"
+      }
+     },
+     {
+      "id": "rm_btn",
+      "component": "Button",
+      "child": "rm_btn_t",
+      "action": {
+       "event": {
+        "name": "remind"
+       }
+      }
+     },
+     {
+      "id": "rm_btn_t",
+      "component": "Text",
+      "text": "Remind me"
+     },
+     {
+      "id": "t_ins",
+      "component": "Column",
+      "children": [
+       "y_card",
+       "g_card",
+       "trend",
+       "book_chart",
+       "recs_card"
+      ]
+     },
+     {
+      "id": "y_card",
+      "component": "Card",
+      "child": "y_col"
+     },
+     {
+      "id": "y_col",
+      "component": "Column",
+      "children": [
+       "y_h",
+       "y_stats"
+      ]
+     },
+     {
+      "id": "y_h",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### 🗓 ${formatDate(value: ${/view/y0}, format: 'yyyy')} so far"
+       }
+      }
+     },
+     {
+      "id": "y_stats",
+      "component": "Row",
+      "children": [
+       "y_notes",
+       "y_books",
+       "y_rating"
+      ]
+     },
+     {
+      "id": "y_notes",
+      "component": "Stat",
+      "label": "Notes",
+      "value": {
+       "@path": "/view/s/yearNotes"
+      },
+      "caption": "saved"
+     },
+     {
+      "id": "y_books",
+      "component": "Stat",
+      "label": "Books",
+      "value": {
+       "@path": "/view/s/yearBooks"
+      },
+      "caption": "finished"
+     },
+     {
+      "id": "y_rating",
+      "component": "Stat",
+      "label": "Avg rating",
+      "value": {
+       "@path": "/view/s/avgRating"
+      },
+      "caption": "of 5"
+     },
+     {
+      "id": "g_card",
+      "component": "Card",
+      "child": "g_col"
+     },
+     {
+      "id": "g_col",
+      "component": "Column",
+      "children": [
+       "g_h",
+       "g_prog",
+       "g_row"
+      ]
+     },
+     {
+      "id": "g_h",
+      "component": "Text",
+      "text": "### 🎯 Goals"
+     },
+     {
+      "id": "g_prog",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/s/yearBooks"
+      },
+      "max": {
+       "@path": "/goal/books"
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/yearBooks} of ${/goal/books} books this year"
+       }
+      }
+     },
+     {
+      "id": "g_row",
+      "component": "Row",
+      "children": [
+       "g_books",
+       "g_notes"
+      ]
+     },
+     {
+      "id": "g_books",
+      "component": "TextField",
+      "label": "Books a year",
+      "value": {
+       "@path": "/goal/books"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "g_notes",
+      "component": "TextField",
+      "label": "Notes a week",
+      "value": {
+       "@path": "/goal/notes"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "trend",
+      "component": "Chart",
+      "variant": "columns",
+      "title": "Notes · last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "book_chart",
+      "component": "Chart",
+      "title": "Notes per book",
+      "data": {
+       "@path": "/view/book_counts"
+      }
+     },
+     {
+      "id": "recs_card",
+      "component": "Card",
+      "child": "rc_col"
+     },
+     {
+      "id": "rc_col",
+      "component": "Column",
+      "children": [
+       "rc_h",
+       "rc_text",
+       "rc_btn"
+      ]
+     },
+     {
+      "id": "rc_h",
+      "component": "Text",
+      "text": "### ✨ What to read next"
+     },
+     {
+      "id": "rc_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/recs"
+          }
+         }
+        },
+        "then": "Picks based on the books you rated 4 or 5.",
+        "else": {
+         "@path": "/ui/recs"
+        }
+       }
+      }
+     },
+     {
+      "id": "rc_btn",
+      "component": "Button",
+      "child": "rc_btn_t",
+      "action": {
+       "event": {
+        "name": "recs"
+       }
+      }
+     },
+     {
+      "id": "rc_btn_t",
+      "component": "Text",
+      "text": "Recommend"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "in_book",
+       "in_note",
+       "in_page",
+       "in_kind",
+       "in_tags",
+       "in_fav",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## Add a note",
+        "else": "## Edit note"
+       }
+      }
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "text": "Required: book title, a quote or thought of 8 characters or more, and the page.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_book",
+      "component": "TextField",
+      "label": "Book title",
+      "value": {
+       "@path": "/draft/book"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. Dune",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/book"
+          }
+         }
+        },
+        "message": "Book title is required"
+       }
+      ]
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Quote or thought",
+      "value": {
+       "@path": "/draft/note"
+      },
+      "variant": "longText",
+      "placeholder": "Paste the quote, then add why it stood out…",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/draft/note"
+          },
+          "min": 8,
+          "max": 2000
+         }
+        },
+        "message": "Add at least 8 characters of note text"
+       }
+      ]
+     },
+     {
+      "id": "in_page",
+      "component": "TextField",
+      "label": "Page number",
+      "value": {
+       "@path": "/draft/page"
+      },
+      "variant": "number",
+      "placeholder": "e.g. 42",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/page"
+          },
+          "min": 1,
+          "max": 10000
+         }
+        },
+        "message": "Enter a page number greater than 0"
+       }
+      ]
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Quote",
+        "value": "Quote"
+       },
+       {
+        "label": "Thought",
+        "value": "Thought"
+       }
+      ],
+      "label": "Kind"
+     },
+     {
+      "id": "in_tags",
+      "component": "ChoicePicker",
+      "label": "Tags",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "options": [
+       {
+        "label": "Calm",
+        "value": "Calm"
+       },
+       {
+        "label": "Wonder",
+        "value": "Wonder"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Nature",
+        "value": "Nature"
+       },
+       {
+        "label": "Love",
+        "value": "Love"
+       },
+       {
+        "label": "Courage",
+        "value": "Courage"
+       }
+      ]
+     },
+     {
+      "id": "in_fav",
+      "component": "CheckBox",
+      "label": "★ Favourite",
+      "value": {
+       "@path": "/draft/fav"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save note"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete_current"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete note"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "in_book",
+       "in_note",
+       "in_page",
+       "in_kind",
+       "in_tags",
+       "in_fav",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## Add a note",
+        "else": "## Edit note"
+       }
+      }
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "text": "Required: book title, a quote or thought of 8 characters or more, and the page.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_book",
+      "component": "TextField",
+      "label": "Book title",
+      "value": {
+       "@path": "/draft/book"
+      },
+      "variant": "shortText",
+      "placeholder": "e.g. Dune",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/book"
+          }
+         }
+        },
+        "message": "Book title is required"
+       }
+      ]
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Quote or thought",
+      "value": {
+       "@path": "/draft/note"
+      },
+      "variant": "longText",
+      "placeholder": "Paste the quote, then add why it stood out…",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/draft/note"
+          },
+          "min": 8,
+          "max": 2000
+         }
+        },
+        "message": "Add at least 8 characters of note text"
+       }
+      ]
+     },
+     {
+      "id": "in_page",
+      "component": "TextField",
+      "label": "Page number",
+      "value": {
+       "@path": "/draft/page"
+      },
+      "variant": "number",
+      "placeholder": "e.g. 42",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/page"
+          },
+          "min": 1,
+          "max": 10000
+         }
+        },
+        "message": "Enter a page number greater than 0"
+       }
+      ]
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Quote",
+        "value": "Quote"
+       },
+       {
+        "label": "Thought",
+        "value": "Thought"
+       }
+      ],
+      "label": "Kind"
+     },
+     {
+      "id": "in_tags",
+      "component": "ChoicePicker",
+      "label": "Tags",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/draft/tags"
+      },
+      "options": [
+       {
+        "label": "Calm",
+        "value": "Calm"
+       },
+       {
+        "label": "Wonder",
+        "value": "Wonder"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Nature",
+        "value": "Nature"
+       },
+       {
+        "label": "Love",
+        "value": "Love"
+       },
+       {
+        "label": "Courage",
+        "value": "Courage"
+       }
+      ]
+     },
+     {
+      "id": "in_fav",
+      "component": "CheckBox",
+      "label": "★ Favourite",
+      "value": {
+       "@path": "/draft/fav"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save note"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete_current"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete note"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "book",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "v_cover",
+       "v_title",
+       "v_author",
+       "v_shelf",
+       "v_prog",
+       "v_page",
+       "v_rate",
+       "v_tags",
+       "v_rev_h",
+       "v_rev",
+       "v_add_note",
+       "v_notes_h",
+       "v_notes",
+       "v_notes_empty",
+       "v_actions",
+       "v_del",
+       "v_back"
+      ]
+     },
+     {
+      "id": "v_cover",
+      "component": "Image",
+      "url": {
+       "@path": "/view/b/cover"
+      },
+      "variant": "mediumFeature",
+      "fit": "scaleDown",
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Cover of ${/view/b/title}"
+       }
+      }
+     },
+     {
+      "id": "v_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/b/title}"
+       }
+      }
+     },
+     {
+      "id": "v_author",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/b/author}${if(condition: ${not(value: ${isEmpty(value: ${/view/b/finished})})}, then: ' · finished ', else: '')}${/view/b/finished}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "v_shelf",
+      "component": "Row",
+      "children": [
+       "sh0",
+       "sh1",
+       "sh2",
+       "sh3"
+      ]
+     },
+     {
+      "id": "sh0",
+      "component": "Button",
+      "child": "sh0_t",
+      "action": {
+       "event": {
+        "name": "shelf",
+        "context": {
+         "s": "Want to read"
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Move to Want to read"
+      }
+     },
+     {
+      "id": "sh0_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/b/shelf"
+          },
+          "b": "Want to read"
+         }
+        },
+        "then": "● Want to read",
+        "else": "Want to read"
+       }
+      }
+     },
+     {
+      "id": "sh1",
+      "component": "Button",
+      "child": "sh1_t",
+      "action": {
+       "event": {
+        "name": "shelf",
+        "context": {
+         "s": "Reading"
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Move to Reading"
+      }
+     },
+     {
+      "id": "sh1_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/b/shelf"
+          },
+          "b": "Reading"
+         }
+        },
+        "then": "● Reading",
+        "else": "Reading"
+       }
+      }
+     },
+     {
+      "id": "sh2",
+      "component": "Button",
+      "child": "sh2_t",
+      "action": {
+       "event": {
+        "name": "shelf",
+        "context": {
+         "s": "Read"
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Move to Read"
+      }
+     },
+     {
+      "id": "sh2_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/b/shelf"
+          },
+          "b": "Read"
+         }
+        },
+        "then": "● Read",
+        "else": "Read"
+       }
+      }
+     },
+     {
+      "id": "sh3",
+      "component": "Button",
+      "child": "sh3_t",
+      "action": {
+       "event": {
+        "name": "shelf",
+        "context": {
+         "s": "Did not finish"
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Move to Did not finish"
+      }
+     },
+     {
+      "id": "sh3_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/b/shelf"
+          },
+          "b": "Did not finish"
+         }
+        },
+        "then": "● DNF",
+        "else": "DNF"
+       }
+      }
+     },
+     {
+      "id": "v_prog",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/b/page"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/b/pages"
+        },
+        "then": {
+         "@path": "/view/b/pages"
+        },
+        "else": 1
+       }
+      },
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Page ${/view/b/page} of ${/view/b/pages} · ${percent(value: ${/view/b/page}, total: ${/view/b/pages})}%"
+       }
+      }
+     },
+     {
+      "id": "v_page",
+      "component": "Row",
+      "children": [
+       "pg_field",
+       "pg_btn"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "pg_field",
+      "component": "TextField",
+      "label": "I'm on page",
+      "value": {
+       "@path": "/ui/page"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "pg_btn",
+      "component": "Button",
+      "child": "pg_btn_t",
+      "action": {
+       "event": {
+        "name": "set_page"
+       }
+      }
+     },
+     {
+      "id": "pg_btn_t",
+      "component": "Text",
+      "text": "Update"
+     },
+     {
+      "id": "v_rate",
+      "component": "Row",
+      "children": [
+       "rate_t",
+       "st1",
+       "st2",
+       "st3",
+       "st4",
+       "st5"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "rate_t",
+      "component": "Text",
+      "text": "Rating",
+      "weight": 1
+     },
+     {
+      "id": "st1",
+      "component": "Button",
+      "child": "st1_t",
+      "action": {
+       "event": {
+        "name": "rate",
+        "context": {
+         "r": 1
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Rate 1 of 5"
+      }
+     },
+     {
+      "id": "st1_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/b/rating"
+          },
+          "b": 1
+         }
+        },
+        "then": "☆",
+        "else": "★"
+       }
+      }
+     },
+     {
+      "id": "st2",
+      "component": "Button",
+      "child": "st2_t",
+      "action": {
+       "event": {
+        "name": "rate",
+        "context": {
+         "r": 2
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Rate 2 of 5"
+      }
+     },
+     {
+      "id": "st2_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/b/rating"
+          },
+          "b": 2
+         }
+        },
+        "then": "☆",
+        "else": "★"
+       }
+      }
+     },
+     {
+      "id": "st3",
+      "component": "Button",
+      "child": "st3_t",
+      "action": {
+       "event": {
+        "name": "rate",
+        "context": {
+         "r": 3
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Rate 3 of 5"
+      }
+     },
+     {
+      "id": "st3_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/b/rating"
+          },
+          "b": 3
+         }
+        },
+        "then": "☆",
+        "else": "★"
+       }
+      }
+     },
+     {
+      "id": "st4",
+      "component": "Button",
+      "child": "st4_t",
+      "action": {
+       "event": {
+        "name": "rate",
+        "context": {
+         "r": 4
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Rate 4 of 5"
+      }
+     },
+     {
+      "id": "st4_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/b/rating"
+          },
+          "b": 4
+         }
+        },
+        "then": "☆",
+        "else": "★"
+       }
+      }
+     },
+     {
+      "id": "st5",
+      "component": "Button",
+      "child": "st5_t",
+      "action": {
+       "event": {
+        "name": "rate",
+        "context": {
+         "r": 5
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Rate 5 of 5"
+      }
+     },
+     {
+      "id": "st5_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/b/rating"
+          },
+          "b": 5
+         }
+        },
+        "then": "☆",
+        "else": "★"
+       }
+      }
+     },
+     {
+      "id": "v_tags",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${join(list: ${/view/b/tags}, sep: ' · ')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "v_rev_h",
+      "component": "Text",
+      "text": "### Review"
+     },
+     {
+      "id": "v_rev",
+      "component": "Markdown",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/b/review"
+          }
+         }
+        },
+        "then": "_No review yet: tap Edit to write one._",
+        "else": {
+         "@path": "/view/b/review"
+        }
+       }
+      }
+     },
+     {
+      "id": "v_add_note",
+      "component": "Button",
+      "child": "v_add_note_t",
+      "action": {
+       "event": {
+        "name": "note_for"
+       }
+      }
+     },
+     {
+      "id": "v_add_note_t",
+      "component": "Text",
+      "text": "✍️ Add a note"
+     },
+     {
+      "id": "v_notes_h",
+      "component": "Text",
+      "text": "### Your notes"
+     },
+     {
+      "id": "v_notes",
+      "component": "List",
+      "children": {
+       "componentId": "vn_row",
+       "path": "/view/bnotes"
+      }
+     },
+     {
+      "id": "vn_row",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "“${note}” · p. ${page}"
+       }
+      }
+     },
+     {
+      "id": "v_notes_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/bnotes"
+          }
+         }
+        },
+        "then": "No notes for this book yet.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "v_actions",
+      "component": "Row",
+      "children": [
+       "v_edit",
+       "v_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "v_edit",
+      "component": "Button",
+      "child": "v_edit_t",
+      "action": {
+       "event": {
+        "name": "book_edit"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "v_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "v_share",
+      "component": "Button",
+      "child": "v_share_t",
+      "action": {
+       "event": {
+        "name": "book_share"
+       }
+      }
+     },
+     {
+      "id": "v_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "v_del",
+      "component": "Button",
+      "child": "v_del_t",
+      "action": {
+       "event": {
+        "name": "book_remove"
+       }
+      }
+     },
+     {
+      "id": "v_del_t",
+      "component": "Text",
+      "text": "Remove book"
+     },
+     {
+      "id": "v_back",
+      "component": "Button",
+      "child": "v_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "v_back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "book_edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "e_cover",
+       "e_row",
+       "e_title",
+       "e_author",
+       "e_nums",
+       "e_shelf",
+       "e_tags",
+       "e_done",
+       "e_rev",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/bedit"
+          }
+         }
+        },
+        "then": "## Add a book",
+        "else": "## Edit book"
+       }
+      }
+     },
+     {
+      "id": "e_cover",
+      "component": "Image",
+      "url": {
+       "@path": "/bd/cover"
+      },
+      "variant": "smallFeature",
+      "fit": "scaleDown",
+      "description": "The book's cover"
+     },
+     {
+      "id": "e_row",
+      "component": "Row",
+      "children": [
+       "e_scan",
+       "e_photo"
+      ]
+     },
+     {
+      "id": "e_scan",
+      "component": "Button",
+      "child": "e_scan_t",
+      "action": {
+       "event": {
+        "name": "scan_isbn"
+       }
+      }
+     },
+     {
+      "id": "e_scan_t",
+      "component": "Text",
+      "text": "▦ Scan ISBN"
+     },
+     {
+      "id": "e_photo",
+      "component": "Button",
+      "child": "e_photo_t",
+      "action": {
+       "event": {
+        "name": "cover_photo"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "e_photo_t",
+      "component": "Text",
+      "text": "📷 Cover photo"
+     },
+     {
+      "id": "e_title",
+      "component": "TextField",
+      "label": "Title",
+      "value": {
+       "@path": "/bd/title"
+      },
+      "placeholder": "e.g. Dune",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/bd/title"
+          }
+         }
+        },
+        "message": "Title is required"
+       }
+      ]
+     },
+     {
+      "id": "e_author",
+      "component": "TextField",
+      "label": "Author",
+      "value": {
+       "@path": "/bd/author"
+      },
+      "placeholder": "e.g. Frank Herbert"
+     },
+     {
+      "id": "e_nums",
+      "component": "Row",
+      "children": [
+       "e_page",
+       "e_pages"
+      ]
+     },
+     {
+      "id": "e_page",
+      "component": "TextField",
+      "label": "On page",
+      "value": {
+       "@path": "/bd/page"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "e_pages",
+      "component": "TextField",
+      "label": "Pages",
+      "value": {
+       "@path": "/bd/pages"
+      },
+      "variant": "number",
+      "weight": 1
+     },
+     {
+      "id": "e_shelf",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/bd/shelf"
+      },
+      "options": [
+       {
+        "label": "Want to read",
+        "value": "Want to read"
+       },
+       {
+        "label": "Reading",
+        "value": "Reading"
+       },
+       {
+        "label": "Read",
+        "value": "Read"
+       },
+       {
+        "label": "Did not finish",
+        "value": "Did not finish"
+       }
+      ],
+      "label": "Shelf"
+     },
+     {
+      "id": "e_tags",
+      "component": "ChoicePicker",
+      "label": "Genre and mood",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "value": {
+       "@path": "/bd/tags"
+      },
+      "options": [
+       {
+        "label": "Fiction",
+        "value": "Fiction"
+       },
+       {
+        "label": "Nonfiction",
+        "value": "Nonfiction"
+       },
+       {
+        "label": "Cozy",
+        "value": "Cozy"
+       },
+       {
+        "label": "Dark",
+        "value": "Dark"
+       },
+       {
+        "label": "Funny",
+        "value": "Funny"
+       },
+       {
+        "label": "Hopeful",
+        "value": "Hopeful"
+       },
+       {
+        "label": "Tense",
+        "value": "Tense"
+       },
+       {
+        "label": "Thoughtful",
+        "value": "Thoughtful"
+       }
+      ]
+     },
+     {
+      "id": "e_done",
+      "component": "DateTimeInput",
+      "label": "Finished on",
+      "enableDate": true,
+      "value": {
+       "@path": "/bd/finished"
+      }
+     },
+     {
+      "id": "e_rev",
+      "component": "TextField",
+      "label": "Review (markdown)",
+      "value": {
+       "@path": "/bd/review"
+      },
+      "variant": "longText",
+      "placeholder": "What stayed with you?"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "book_save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "book_cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "find",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "about",
+       "q_row",
+       "found",
+       "f_empty",
+       "back"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## 🔍 Find a book"
+     },
+     {
+      "id": "about",
+      "component": "Text",
+      "text": "Search Open Library's catalog of millions of books. Add one to Want to read.",
+      "variant": "caption"
+     },
+     {
+      "id": "q_row",
+      "component": "Row",
+      "children": [
+       "q",
+       "q_go"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "q",
+      "component": "TextField",
+      "label": "Title or author",
+      "value": {
+       "@path": "/ui/fq"
+      },
+      "placeholder": "e.g. Ursula Le Guin",
+      "weight": 1
+     },
+     {
+      "id": "q_go",
+      "component": "Button",
+      "child": "q_go_t",
+      "action": {
+       "event": {
+        "name": "find"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "q_go_t",
+      "component": "Text",
+      "text": "Search"
+     },
+     {
+      "id": "found",
+      "component": "List",
+      "children": {
+       "componentId": "f_row",
+       "path": "/ui/found/docs"
+      }
+     },
+     {
+      "id": "f_row",
+      "component": "Card",
+      "child": "f_body"
+     },
+     {
+      "id": "f_body",
+      "component": "Row",
+      "children": [
+       "f_cover",
+       "f_info",
+       "f_add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "f_cover",
+      "component": "Image",
+      "variant": "avatar",
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://covers.openlibrary.org/b/id/${cover_i}-S.jpg"
+       }
+      },
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Cover of ${title}"
+       }
+      }
+     },
+     {
+      "id": "f_info",
+      "component": "Column",
+      "children": [
+       "f_title",
+       "f_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "f_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "f_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${join(list: ${author_name}, sep: ', ')} · ${first_publish_year}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "f_add",
+      "component": "Button",
+      "child": "f_add_t",
+      "action": {
+       "event": {
+        "name": "add_found",
+        "context": {
+         "title": {
+          "@path": "title"
+         },
+         "author": {
+          "@call": "join",
+          "args": {
+           "list": {
+            "@path": "author_name"
+           },
+           "sep": ", "
+          }
+         },
+         "pages": {
+          "@path": "number_of_pages_median"
+         },
+         "cover": {
+          "@call": "formatString",
+          "args": {
+           "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "f_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/found/docs"
+          }
+         }
+        },
+        "then": "Results show here.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  }
+ ]
+}

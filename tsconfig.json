@@ -3,7 +3,26 @@
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": false,
-    "types": ["react-native", "vitest/globals"]
+    "types": [
+      "react-native",
+      "vitest/globals",
+      "node"
+    ]
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".claude",
+    "dist",
+    "dist-mac",
+    "android",
+    "ios",
+    "review",
+    "graphify-out"
+  ]
 }

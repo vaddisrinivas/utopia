@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.utopia'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.utopiasms"
+}
+
+dependencies {
+  implementation 'com.google.android.gms:play-services-auth-api-phone:18.3.1'
+}

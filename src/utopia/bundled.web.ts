@@ -1,6 +1,6 @@
 import type { Listing } from "./device";
 export { STARTERS } from "./starters";
-import { toolApps } from "./tools/app";
+import { toolApps } from "./toolhost";
 
 /** The web build serves the catalog as static files (public/catalog, made by `npm run catalog`); apps download on Get. */
 const BASE = process.env.EXPO_BASE_URL ?? ""; // GitHub Pages serves under /<repo>

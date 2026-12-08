@@ -1,0 +1,5 @@
+{
+  "id": "task", "label": "Task",
+  "fields": { "title": "text", "notes": "longtext", "done": "bool", "due": "date", "priority": "choice" },
+  "accepts": { "text": "title", "date": "due" }
+}

@@ -1,0 +1,81 @@
+---
+title: Home Screen and Widgets
+summary: Pick a home layout, resize the grid, add widgets, set a background, make folders and give apps your own icon.
+---
+
+# Home Screen and Widgets
+
+The home screen is where your apps live. You can change its layout, size, background and icons. Your choices stay on this device, and an app update never undoes them.
+
+
+![Settings → Home screen](img/settings-home.png)
+
+## Pick a layout
+
+Open **Settings → Home screen**. Choose one of three:
+
+- **Springboard:** clock, widgets, pages of icons and a dock.
+- **Index:** a quiet page of lists: coming up, pinned, all apps.
+- **Command:** search first, quick actions, recent apps.
+
+## Customize the grid
+
+In **Settings → Home screen → Customize**:
+
+- **Grid size:** Small, Medium or Large. This sets icon size and how many columns fit.
+- **App names:** On or Off. Off hides the names under icons.
+- **Larger widget tiles:** On makes the widget tiles taller, with a bigger number.
+- **Background:** pick a colour, or **Use an image** to choose a photo. **Remove** goes back to none. A colour background can also tint the accent colour if you use the wallpaper accent in [Appearance](themes-accessibility.md).
+- **Folder covers:** if you have folders, set a photo as a folder's cover. **Clear** removes it.
+
+Changes show at once.
+
+## Pin apps and use the dock
+
+Long-press an app (on the Mac app or web, right-click) and choose **Pin**. Pinned apps sit in the dock and feed the widgets.
+
+## Widgets
+
+A widget shows a number from an app: money spent this month, habits done today, with a progress bar if the app sets a goal. On the Springboard home you see up to two or four number tiles, plus a **Next** tile for the next thing with a date in the coming week. Tap a tile to open its app.
+
+An app decides what its widget shows. It can offer up to three numbers.
+
+### Widgets on your phone's home screen
+
+On iPhone, iPad and Android you can add a **Pinned apps** widget to the phone's own home screen. It shows your pinned apps' numbers:
+
+- Small: one app.
+- Medium: two apps.
+- Large: four apps.
+
+Tap an app in the widget to open it. If nothing is pinned, it says to pin an app in Utopia. The widget only draws numbers Utopia gave it. No app code runs there. It updates when you open or leave Utopia, not live.
+
+## Folders
+
+1. Long-press an app and choose **Move to…**.
+2. Pick a folder, or **New folder** and give it a name.
+3. To take an app out, **Move to… → Out of <folder>**.
+
+Long-press a folder to **Rename folder** or **Delete folder**. Deleting a folder puts its apps back on the home screen, and you can undo it.
+
+The built-in Tools folder can't be renamed or deleted.
+
+## Your own icon for any app
+
+1. Long-press an app and choose **Change icon**.
+2. Pick a mode: a **Glyph** from the icon grid, an **Emoji**, or an **Image** from your photos.
+3. Pick a colour, or keep the app's own.
+4. **Save**. **Reset** goes back to the app's icon.
+
+Your icon shows on the home grid, dock, folders, sidebar, search results, the app's header and the lock screen. It is not stored in the app, so updates keep it.
+
+## Where it works
+
+| Web | Mac app | iPhone / iPad | Android |
+| --- | --- | --- | --- |
+| Yes, in-app widgets only | Yes, in-app widgets only | Yes, plus a phone home-screen widget | Yes, plus a phone home-screen widget |
+
+## Limits
+
+- Icon and home choices stay on this device. They are not in sync or backup yet.
+- OS widgets don't update live, and can't run actions.

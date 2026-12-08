@@ -1,1 +1,2391 @@
-{"name":"Quick Pad","description":"Jot short notes and pin the important ones.","utopia":{"v":1,"id":"notes-quick-pad","icon":"📝","color":"#facc15","permissions":["share","microphone"],"computed":{"/view/list":{"@call":"sort","args":{"by":"title","desc":false,"list":{"@call":"filter","args":{"list":{"@path":"/notes"},"search":{"@path":"/ui/q"}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/notes"}}},"/view/s/done":{"@call":"count","args":{"list":{"@path":"/notes"},"where":{"pinned":true}}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/title"}}},"then":[{"toast":"Title is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/notes","top":true,"item":{"title":{"@path":"/draft/title"},"body":{"@path":"/draft/body"},"pinned":{"@path":"/draft/pinned"}}}],"else":[{"patch":"/notes","id":{"@path":"/ui/editing"},"with":{"title":{"@path":"/draft/title"},"body":{"@path":"/draft/body"},"pinned":{"@path":"/draft/pinned"}}}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Note saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/notes"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/notes","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Note deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["📝 Quick Pad\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"title"}},"sep":"\n• "}}]}}}],"dictate":[{"native":"dictate","into":"/ui/heard"},{"set":"/draft/body","to":{"@call":"concat","args":{"values":[{"@path":"/draft/body"},{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/draft/body"}}},"then":"","else":" "}},{"@path":"/ui/heard"}]}}}],"new":[{"go":"add"}],"toggle":[{"patch":"/notes","id":{"@path":"/$event/id"},"with":{"pinned":{"@call":"not","args":{"value":{"@path":"/$event/v"}}}}},{"native":"haptic"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"notes":[{"id":"s1","title":"Wifi code","body":"Guest network ready","pinned":true},{"id":"s2","title":"Gift idea","body":"Scarf for mum","pinned":false},{"id":"s3","title":"Book rec","body":"Piranesi","pinned":false}],"draft":{"title":"","body":"","pinned":false},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{},"day":""},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","progress","search","list","empty","yay"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share notes"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# 📝 Quick Pad","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Note"},{"id":"tip","component":"Text","text":"Pin what you need daily.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_done"]},{"id":"st_count","component":"Stat","label":"Notes","value":{"@path":"/view/s/count"}},{"id":"st_done","component":"Stat","label":"Pinned","value":{"@call":"formatString","args":{"value":"${/view/s/done}/${/view/s/count}"}}},{"id":"progress","component":"Ring","value":{"@path":"/view/s/done"},"max":{"@call":"if","args":{"condition":{"@path":"/view/s/count"},"then":{"@path":"/view/s/count"},"else":1}},"size":92,"label":{"@call":"formatString","args":{"value":"${/view/s/done} of ${/view/s/count} pinned"}}},{"id":"yay","component":"Confetti","when":{"@call":"and","args":{"values":[{"@path":"/view/s/count"},{"@call":"eq","args":{"a":{"@path":"/view/s/done"},"b":{"@path":"/view/s/count"}}}]}}},{"id":"search","component":"TextField","label":"Search","placeholder":"Find notes…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_check","r_info","r_edit"]},{"id":"r_check","component":"Button","child":"r_check_t","action":{"event":{"name":"toggle","context":{"id":{"@path":"id"},"v":{"@path":"pinned"}}}}},{"id":"r_check_t","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"pinned"},"then":"✓","else":"  "}}},{"id":"r_av","component":"Avatar","name":{"@path":"title"},"size":36},{"id":"r_info","component":"Column","weight":1,"children":["r_title"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${title}**"}}},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit note"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/notes"}}},"then":"Nothing here yet — tap “+ Note” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_title","in_body","f_dict","in_pinned","save","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate note"},{"id":"title","component":"Text","text":"## New note"},{"id":"in_title","component":"TextField","label":"Title","variant":"shortText","value":{"@path":"/draft/title"},"placeholder":"e.g. Wifi code","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/title"}}},"message":"Title is required"}]},{"id":"in_body","component":"TextField","label":"Note","variant":"longText","value":{"@path":"/draft/body"}},{"id":"in_pinned","component":"CheckBox","label":"Pinned","value":{"@path":"/draft/pinned"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_title","in_body","f_dict","in_pinned","save","del","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate note"},{"id":"title","component":"Text","text":"## Edit note"},{"id":"in_title","component":"TextField","label":"Title","variant":"shortText","value":{"@path":"/draft/title"},"placeholder":"e.g. Wifi code","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/title"}}},"message":"Title is required"}]},{"id":"in_body","component":"TextField","label":"Note","variant":"longText","value":{"@path":"/draft/body"}},{"id":"in_pinned","component":"CheckBox","label":"Pinned","value":{"@path":"/draft/pinned"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete note"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Quick Pad",
+ "description": "Jot quick notes with labels, checklists, photos, reminders and locks; pin the ones you need daily.",
+ "utopia": {
+  "v": 1,
+  "id": "notes-quick-pad",
+  "icon": "📝",
+  "color": "#d97706",
+  "category": "Tools",
+  "permissions": [
+   "share",
+   "microphone",
+   "camera",
+   "notify",
+   "biometrics",
+   "ai"
+  ],
+  "shares": [
+   "notes"
+  ],
+  "widget": [
+   {
+    "label": "Notes",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Pinned",
+    "value": "/view/s/pinned"
+   },
+   {
+    "label": "Reminders",
+    "value": "/view/s/soon"
+   }
+  ],
+  "lists": {
+   "notes": {
+    "title": "text",
+    "body": "longtext",
+    "label": "choice",
+    "pinned": "bool",
+    "locked": "bool",
+    "photo": "image",
+    "remind": "date"
+   },
+   "checks": {
+    "note": "text",
+    "text": "text",
+    "done": "bool"
+   }
+  },
+  "accepts": {
+   "notes": {
+    "text": "title",
+    "url": "body"
+   }
+  },
+  "computed": {
+   "/view/pinned": {
+    "@call": "sort",
+    "args": {
+     "by": "at",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "label": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/label"
+          }
+         }
+        },
+        "pinned": true
+       }
+      }
+     }
+    }
+   },
+   "/view/rest": {
+    "@call": "sort",
+    "args": {
+     "by": "at",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "label": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/label"
+          }
+         }
+        },
+        "pinned": false
+       }
+      }
+     }
+    }
+   },
+   "/view/note": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/checks": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/checks"
+     },
+     "where": {
+      "note": {
+       "@path": "/ui/open"
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/notes"
+     }
+    }
+   },
+   "/view/s/pinned": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "where": {
+      "pinned": true
+     }
+    }
+   },
+   "/view/s/soon": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "above": {
+      "remind": {
+       "@call": "now",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/s/ck_done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/checks"
+     },
+     "where": {
+      "note": {
+       "@path": "/ui/open"
+      },
+      "done": true
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type a note first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/notes",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/ui/quick"
+        },
+        "body": "",
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/label"
+              }
+             }
+            }
+           }
+          },
+          "then": "Personal",
+          "else": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/label"
+            }
+           }
+          }
+         }
+        },
+        "pinned": false,
+        "locked": false,
+        "photo": "",
+        "remind": ""
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Noted"
+      }
+     ]
+    }
+   ],
+   "tpl_list": [
+    {
+     "add": "/notes",
+     "top": true,
+     "item": {
+      "title": "Shopping list",
+      "body": "Add items to the checklist below.",
+      "label": "Lists",
+      "pinned": false,
+      "locked": false,
+      "photo": "",
+      "remind": ""
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/notes/0/id"
+     }
+    },
+    {
+     "set": "/ui/ai",
+     "to": ""
+    },
+    {
+     "set": "/ui/when",
+     "to": ""
+    },
+    {
+     "go": "note"
+    }
+   ],
+   "tpl_idea": [
+    {
+     "add": "/notes",
+     "top": true,
+     "item": {
+      "title": "Idea",
+      "body": "**What:** \n\n**Why it matters:** \n\n**First step:** ",
+      "label": "Ideas",
+      "pinned": false,
+      "locked": false,
+      "photo": "",
+      "remind": ""
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/notes/0/id"
+     }
+    },
+    {
+     "set": "/ui/ai",
+     "to": ""
+    },
+    {
+     "set": "/ui/when",
+     "to": ""
+    },
+    {
+     "go": "note"
+    }
+   ],
+   "tpl_call": [
+    {
+     "add": "/notes",
+     "top": true,
+     "item": {
+      "title": "Call",
+      "body": "**Who:** \n\n**About:** \n\n**Outcome:** ",
+      "label": "Personal",
+      "pinned": false,
+      "locked": false,
+      "photo": "",
+      "remind": ""
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/notes/0/id"
+     }
+    },
+    {
+     "set": "/ui/ai",
+     "to": ""
+    },
+    {
+     "set": "/ui/when",
+     "to": ""
+    },
+    {
+     "go": "note"
+    }
+   ],
+   "open": [
+    {
+     "if": {
+      "@path": "/$event/locked"
+     },
+     "then": [
+      {
+       "native": "unlock",
+       "args": {
+        "reason": "Open a locked note"
+       },
+       "into": "/ui/ok"
+      },
+      {
+       "if": {
+        "@path": "/ui/ok"
+       },
+       "then": [
+        {
+         "set": "/ui/ok",
+         "to": false
+        },
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/$event/id"
+         }
+        },
+        {
+         "set": "/ui/ai",
+         "to": ""
+        },
+        {
+         "set": "/ui/when",
+         "to": ""
+        },
+        {
+         "go": "note"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Still locked"
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/open",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/ai",
+       "to": ""
+      },
+      {
+       "set": "/ui/when",
+       "to": ""
+      },
+      {
+       "go": "note"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/draft",
+     "to": {
+      "@path": "/view/note"
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the note a title"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "label": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/label"
+            }
+           }
+          },
+          "pinned": {
+           "@path": "/draft/pinned"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "locked": false,
+          "remind": ""
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "body": {
+           "@path": "/draft/body"
+          },
+          "label": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/label"
+            }
+           }
+          },
+          "pinned": {
+           "@path": "/draft/pinned"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/notes",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Note deleted"
+    }
+   ],
+   "pin": [
+    {
+     "patch": "/notes",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "pinned": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/note/pinned"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/note/pinned"
+       },
+       "then": "📌 Pinned",
+       "else": "Unpinned"
+      }
+     }
+    }
+   ],
+   "share_all": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📝 Quick Pad\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/rest"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/note/title}\n\n${/view/note/body}"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": {
+       "@path": "/view/note/title"
+      },
+      "text": {
+       "@path": "/view/note/body"
+      }
+     }
+    }
+   ],
+   "dictate": [
+    {
+     "set": "/ui/heard",
+     "to": ""
+    },
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/heard"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/body",
+       "to": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/body"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/body"
+              }
+             }
+            },
+            "then": "",
+            "else": "\n"
+           }
+          },
+          {
+           "@path": "/ui/heard"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "unphoto": [
+    {
+     "set": "/draft/photo",
+     "to": ""
+    }
+   ],
+   "check_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/check"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type an item first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/checks",
+       "item": {
+        "note": {
+         "@path": "/ui/open"
+        },
+        "text": {
+         "@path": "/ui/check"
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/check",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "check_toggle": [
+    {
+     "patch": "/checks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/done"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "check_del": [
+    {
+     "remove": "/checks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "remind": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/when"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a day and time first"
+      }
+     ],
+     "else": [
+      {
+       "native": "notify",
+       "args": {
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "📝 ${/view/note/title}"
+         }
+        },
+        "body": "From your Quick Pad",
+        "at": {
+         "@path": "/ui/when"
+        }
+       },
+       "into": "/ui/set"
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/set"
+         },
+         "b": "past"
+        }
+       },
+       "then": [
+        {
+         "toast": "That time has passed"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/open"
+         },
+         "with": {
+          "remind": {
+           "@path": "/ui/when"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "lock": [
+    {
+     "native": "unlock",
+     "args": {
+      "reason": "Lock or unlock this note"
+     },
+     "into": "/ui/ok"
+    },
+    {
+     "if": {
+      "@path": "/ui/ok"
+     },
+     "then": [
+      {
+       "patch": "/notes",
+       "id": {
+        "@path": "/ui/open"
+       },
+       "with": {
+        "locked": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/view/note/locked"
+          }
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/ok",
+       "to": false
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/note/locked"
+         },
+         "then": "🔒 Locked: Face ID or fingerprint opens it",
+         "else": "Unlocked"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tidy": [
+    {
+     "set": "/ui/ai",
+     "to": "Thinking…"
+    },
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Tidy this quick note: fix typos, turn loose items into a short markdown list, and add a one-line summary on top. Reply with the note only.\n\n${/view/note/title}\n${/view/note/body}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "use_ai": [
+    {
+     "patch": "/notes",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "body": {
+       "@path": "/ui/ai"
+      }
+     }
+    },
+    {
+     "set": "/ui/ai",
+     "to": ""
+    },
+    {
+     "toast": "Note updated"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "notes": [
+      {
+       "id": "n1",
+       "title": "Wifi code",
+       "body": "Guest network: **Harbor-Guest**\nPassword is on the fridge.",
+       "label": "Home",
+       "pinned": true,
+       "locked": false,
+       "photo": "",
+       "remind": "",
+       "at": "2026-12-06T08:10:00"
+      },
+      {
+       "id": "n2",
+       "title": "Gift ideas",
+       "body": "- Wool scarf\n- A board game for the family\n- Herb garden kit",
+       "label": "Personal",
+       "pinned": false,
+       "locked": false,
+       "photo": "",
+       "remind": "",
+       "at": "2026-12-05T19:30:00"
+      },
+      {
+       "id": "n3",
+       "title": "Book rec",
+       "body": "*Piranesi* by Susanna Clarke. Short, strange, lovely.",
+       "label": "Ideas",
+       "pinned": false,
+       "locked": false,
+       "photo": "",
+       "remind": "",
+       "at": "2026-12-04T21:00:00"
+      },
+      {
+       "id": "n4",
+       "title": "Weekend jobs",
+       "body": "Spare room first.",
+       "label": "Lists",
+       "pinned": true,
+       "locked": false,
+       "photo": "",
+       "remind": "",
+       "at": "2026-12-03T10:00:00"
+      },
+      {
+       "id": "n5",
+       "title": "Call the dentist",
+       "body": "Ask about a January slot.",
+       "label": "Personal",
+       "pinned": false,
+       "locked": false,
+       "photo": "",
+       "remind": "2026-12-09T09:00",
+       "at": "2026-12-02T12:00:00"
+      }
+     ],
+     "checks": [
+      {
+       "id": "c1",
+       "note": "n4",
+       "text": "Paint",
+       "done": false
+      },
+      {
+       "id": "c2",
+       "note": "n4",
+       "text": "Brushes and tape",
+       "done": true
+      },
+      {
+       "id": "c3",
+       "note": "n4",
+       "text": "Drop cloth",
+       "done": false
+      }
+     ],
+     "draft": {
+      "title": "",
+      "body": "",
+      "label": [
+       "Personal"
+      ],
+      "pinned": false,
+      "photo": ""
+     },
+     "ui": {
+      "q": "",
+      "label": [
+       ""
+      ],
+      "quick": "",
+      "open": "",
+      "editing": "",
+      "heard": "",
+      "check": "",
+      "when": "",
+      "ok": false,
+      "set": "",
+      "ai": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "quick",
+       "tpls",
+       "stats",
+       "labels",
+       "search",
+       "pinned_h",
+       "pinned",
+       "rest_h",
+       "rest",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 📝 Quick Pad",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share_all"
+       }
+      },
+      "@accessibility": {
+       "label": "Share note titles"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Note"
+     },
+     {
+      "id": "quick",
+      "component": "Row",
+      "children": [
+       "q_field",
+       "q_add"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "q_field",
+      "component": "TextField",
+      "label": "Quick note",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "placeholder": "Take a note…",
+      "weight": 1
+     },
+     {
+      "id": "q_add",
+      "component": "Button",
+      "child": "q_add_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "q_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "tpls",
+      "component": "Row",
+      "children": [
+       "t_list",
+       "t_idea",
+       "t_call"
+      ]
+     },
+     {
+      "id": "t_list",
+      "component": "Button",
+      "child": "t_list_t",
+      "action": {
+       "event": {
+        "name": "tpl_list"
+       }
+      }
+     },
+     {
+      "id": "t_list_t",
+      "component": "Text",
+      "text": "🛒 List"
+     },
+     {
+      "id": "t_idea",
+      "component": "Button",
+      "child": "t_idea_t",
+      "action": {
+       "event": {
+        "name": "tpl_idea"
+       }
+      }
+     },
+     {
+      "id": "t_idea_t",
+      "component": "Text",
+      "text": "💡 Idea"
+     },
+     {
+      "id": "t_call",
+      "component": "Button",
+      "child": "t_call_t",
+      "action": {
+       "event": {
+        "name": "tpl_call"
+       }
+      }
+     },
+     {
+      "id": "t_call_t",
+      "component": "Text",
+      "text": "📞 Call"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_pinned",
+       "st_soon"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Notes",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_pinned",
+      "component": "Stat",
+      "label": "Pinned",
+      "value": {
+       "@path": "/view/s/pinned"
+      }
+     },
+     {
+      "id": "st_soon",
+      "component": "Stat",
+      "label": "Reminders",
+      "value": {
+       "@path": "/view/s/soon"
+      },
+      "caption": "coming up"
+     },
+     {
+      "id": "labels",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/label"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Home",
+        "value": "Home"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Ideas",
+        "value": "Ideas"
+       },
+       {
+        "label": "Lists",
+        "value": "Lists"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Find notes…"
+     },
+     {
+      "id": "pinned_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/pinned"
+          }
+         }
+        },
+        "then": "",
+        "else": "### 📌 Pinned"
+       }
+      }
+     },
+     {
+      "id": "pinned",
+      "component": "List",
+      "children": {
+       "componentId": "p_row",
+       "path": "/view/pinned"
+      }
+     },
+     {
+      "id": "rest_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/rest"
+          }
+         }
+        },
+        "then": "",
+        "else": "### Others"
+       }
+      }
+     },
+     {
+      "id": "rest",
+      "component": "List",
+      "children": {
+       "componentId": "o_row",
+       "path": "/view/rest"
+      }
+     },
+     {
+      "id": "p_row",
+      "component": "Card",
+      "child": "p_col"
+     },
+     {
+      "id": "p_col",
+      "component": "Column",
+      "children": [
+       "p_head",
+       "p_body",
+       "p_meta"
+      ]
+     },
+     {
+      "id": "p_head",
+      "component": "Row",
+      "children": [
+       "p_title",
+       "p_badge",
+       "p_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "p_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "p_badge",
+      "component": "Badge",
+      "text": {
+       "@path": "label"
+      },
+      "tone": "muted"
+     },
+     {
+      "id": "p_open",
+      "component": "Button",
+      "child": "p_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "locked": {
+          "@path": "locked"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Open note"
+      }
+     },
+     {
+      "id": "p_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "p_body",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "locked"
+        },
+        "then": "🔒 Locked",
+        "else": {
+         "@path": "body"
+        }
+       }
+      }
+     },
+     {
+      "id": "p_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${at}, format: 'MMM d')}${if(condition: ${not(value: ${isEmpty(value: ${remind})})}, then: ' · 🔔 reminder', else: '')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "o_row",
+      "component": "Card",
+      "child": "o_col"
+     },
+     {
+      "id": "o_col",
+      "component": "Column",
+      "children": [
+       "o_head",
+       "o_body",
+       "o_meta"
+      ]
+     },
+     {
+      "id": "o_head",
+      "component": "Row",
+      "children": [
+       "o_title",
+       "o_badge",
+       "o_open"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "o_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "o_badge",
+      "component": "Badge",
+      "text": {
+       "@path": "label"
+      },
+      "tone": "muted"
+     },
+     {
+      "id": "o_open",
+      "component": "Button",
+      "child": "o_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "locked": {
+          "@path": "locked"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Open note"
+      }
+     },
+     {
+      "id": "o_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "o_body",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "locked"
+        },
+        "then": "🔒 Locked",
+        "else": {
+         "@path": "body"
+        }
+       }
+      }
+     },
+     {
+      "id": "o_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${at}, format: 'MMM d')}${if(condition: ${not(value: ${isEmpty(value: ${remind})})}, then: ' · 🔔 reminder', else: '')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/notes"
+          }
+         }
+        },
+        "then": "Nothing here yet. Type above to jot a note, or start from a template.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/view/pinned"
+               }
+              }
+             },
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/view/rest"
+               }
+              }
+             }
+            ]
+           }
+          },
+          "then": "No notes match. Try another label or search.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "note",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "n_title",
+       "n_meta",
+       "n_photo",
+       "n_body",
+       "n_actions",
+       "n_check",
+       "n_remind",
+       "n_ai",
+       "n_more",
+       "n_del",
+       "n_back"
+      ]
+     },
+     {
+      "id": "n_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/note/title}"
+       }
+      }
+     },
+     {
+      "id": "n_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/note/label} · ${formatDate(value: ${/view/note/at}, format: 'EEE, MMM d')}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "n_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/view/note/photo"
+      },
+      "variant": "mediumFeature",
+      "description": {
+       "@call": "formatString",
+       "args": {
+        "value": "Photo on ${/view/note/title}"
+       }
+      }
+     },
+     {
+      "id": "n_body",
+      "component": "Card",
+      "child": "n_md"
+     },
+     {
+      "id": "n_md",
+      "component": "Markdown",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/note/body"
+          }
+         }
+        },
+        "then": "_No text yet._",
+        "else": {
+         "@path": "/view/note/body"
+        }
+       }
+      }
+     },
+     {
+      "id": "n_actions",
+      "component": "Row",
+      "children": [
+       "b_edit",
+       "b_pin",
+       "b_share"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_edit",
+      "component": "Button",
+      "child": "b_edit_t",
+      "action": {
+       "event": {
+        "name": "edit"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "b_pin",
+      "component": "Button",
+      "child": "b_pin_t",
+      "action": {
+       "event": {
+        "name": "pin"
+       }
+      }
+     },
+     {
+      "id": "b_pin_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/note/pinned"
+        },
+        "then": "Unpin",
+        "else": "📌 Pin"
+       }
+      }
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "child": "b_share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "b_share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "n_check",
+      "component": "Card",
+      "child": "ck_col"
+     },
+     {
+      "id": "ck_col",
+      "component": "Column",
+      "children": [
+       "ck_h",
+       "ck_list",
+       "ck_empty",
+       "ck_new"
+      ]
+     },
+     {
+      "id": "ck_h",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### ☑️ Checklist · ${/view/s/ck_done}/${length(value: ${/view/checks})}"
+       }
+      }
+     },
+     {
+      "id": "ck_list",
+      "component": "List",
+      "children": {
+       "componentId": "ck_row",
+       "path": "/view/checks"
+      }
+     },
+     {
+      "id": "ck_row",
+      "component": "Row",
+      "children": [
+       "ck_tog",
+       "ck_text",
+       "ck_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ck_tog",
+      "component": "Button",
+      "child": "ck_tog_t",
+      "action": {
+       "event": {
+        "name": "check_toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Tick or untick this item"
+      }
+     },
+     {
+      "id": "ck_tog_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "ck_text",
+      "component": "Text",
+      "text": {
+       "@path": "text"
+      },
+      "weight": 1
+     },
+     {
+      "id": "ck_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "ck_del_i",
+      "action": {
+       "event": {
+        "name": "check_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove this item"
+      }
+     },
+     {
+      "id": "ck_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "ck_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/checks"
+          }
+         }
+        },
+        "then": "No items yet. Add the first one below.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "ck_new",
+      "component": "Row",
+      "children": [
+       "ck_field",
+       "ck_add"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "ck_field",
+      "component": "TextField",
+      "label": "New item",
+      "value": {
+       "@path": "/ui/check"
+      },
+      "placeholder": "e.g. Milk",
+      "weight": 1
+     },
+     {
+      "id": "ck_add",
+      "component": "Button",
+      "child": "ck_add_t",
+      "action": {
+       "event": {
+        "name": "check_add"
+       }
+      }
+     },
+     {
+      "id": "ck_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "n_remind",
+      "component": "Card",
+      "child": "rm_col"
+     },
+     {
+      "id": "rm_col",
+      "component": "Column",
+      "children": [
+       "rm_h",
+       "rm_when",
+       "rm_btn",
+       "rm_set"
+      ]
+     },
+     {
+      "id": "rm_h",
+      "component": "Text",
+      "text": "### 🔔 Reminder"
+     },
+     {
+      "id": "rm_when",
+      "component": "DateTimeInput",
+      "label": "When",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/ui/when"
+      }
+     },
+     {
+      "id": "rm_btn",
+      "component": "Button",
+      "child": "rm_btn_t",
+      "action": {
+       "event": {
+        "name": "remind"
+       }
+      }
+     },
+     {
+      "id": "rm_btn_t",
+      "component": "Text",
+      "text": "Remind me"
+     },
+     {
+      "id": "rm_set",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/note/remind"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Set for ${formatDate(value: ${/view/note/remind}, format: 'EEE, MMM d h:mm a')}"
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "n_ai",
+      "component": "Card",
+      "child": "ai_col"
+     },
+     {
+      "id": "ai_col",
+      "component": "Column",
+      "children": [
+       "ai_h",
+       "ai_text",
+       "ai_row"
+      ]
+     },
+     {
+      "id": "ai_h",
+      "component": "Text",
+      "text": "### ✨ Tidy up"
+     },
+     {
+      "id": "ai_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ai"
+          }
+         }
+        },
+        "then": "The AI fixes typos and turns loose lines into a list. You choose whether to keep it.",
+        "else": {
+         "@path": "/ui/ai"
+        }
+       }
+      }
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_btn",
+       "ai_use"
+      ]
+     },
+     {
+      "id": "ai_btn",
+      "component": "Button",
+      "child": "ai_btn_t",
+      "action": {
+       "event": {
+        "name": "tidy"
+       }
+      }
+     },
+     {
+      "id": "ai_btn_t",
+      "component": "Text",
+      "text": "Tidy"
+     },
+     {
+      "id": "ai_use",
+      "component": "Button",
+      "child": "ai_use_t",
+      "action": {
+       "event": {
+        "name": "use_ai"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "ai_use_t",
+      "component": "Text",
+      "text": "Use this"
+     },
+     {
+      "id": "n_more",
+      "component": "Row",
+      "children": [
+       "b_pdf",
+       "b_lock"
+      ]
+     },
+     {
+      "id": "b_pdf",
+      "component": "Button",
+      "child": "b_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_pdf_t",
+      "component": "Text",
+      "text": "📄 PDF"
+     },
+     {
+      "id": "b_lock",
+      "component": "Button",
+      "child": "b_lock_t",
+      "action": {
+       "event": {
+        "name": "lock"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_lock_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/note/locked"
+        },
+        "then": "🔓 Unlock",
+        "else": "🔒 Lock"
+       }
+      }
+     },
+     {
+      "id": "n_del",
+      "component": "Button",
+      "child": "n_del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "n_del_t",
+      "component": "Text",
+      "text": "Delete note"
+     },
+     {
+      "id": "n_back",
+      "component": "Button",
+      "child": "n_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "n_back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_title",
+       "f_body",
+       "f_dict",
+       "f_photo",
+       "photo_row",
+       "f_label",
+       "f_pin",
+       "preview",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New note",
+        "else": "## Edit note"
+       }
+      }
+     },
+     {
+      "id": "f_title",
+      "component": "TextField",
+      "label": "Title",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Wifi code",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Title is required"
+       }
+      ]
+     },
+     {
+      "id": "f_body",
+      "component": "TextField",
+      "label": "Note (markdown)",
+      "value": {
+       "@path": "/draft/body"
+      },
+      "variant": "longText",
+      "placeholder": "**bold**, - lists, > quotes…"
+     },
+     {
+      "id": "f_dict",
+      "component": "Button",
+      "child": "f_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_dict_t",
+      "component": "Text",
+      "text": "🎙 Dictate"
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "variant": "mediumFeature",
+      "description": "The note's photo"
+     },
+     {
+      "id": "photo_row",
+      "component": "Row",
+      "children": [
+       "b_photo",
+       "b_unphoto"
+      ]
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "b_unphoto",
+      "component": "Button",
+      "child": "b_unphoto_t",
+      "action": {
+       "event": {
+        "name": "unphoto"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_unphoto_t",
+      "component": "Text",
+      "text": "Remove photo"
+     },
+     {
+      "id": "f_label",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/label"
+      },
+      "options": [
+       {
+        "label": "Home",
+        "value": "Home"
+       },
+       {
+        "label": "Work",
+        "value": "Work"
+       },
+       {
+        "label": "Personal",
+        "value": "Personal"
+       },
+       {
+        "label": "Ideas",
+        "value": "Ideas"
+       },
+       {
+        "label": "Lists",
+        "value": "Lists"
+       }
+      ],
+      "label": "Label"
+     },
+     {
+      "id": "f_pin",
+      "component": "CheckBox",
+      "label": "📌 Pin to top",
+      "value": {
+       "@path": "/draft/pinned"
+      }
+     },
+     {
+      "id": "preview",
+      "component": "Card",
+      "child": "pv_col"
+     },
+     {
+      "id": "pv_col",
+      "component": "Column",
+      "children": [
+       "pv_h",
+       "pv"
+      ]
+     },
+     {
+      "id": "pv_h",
+      "component": "Text",
+      "text": "Preview",
+      "variant": "caption"
+     },
+     {
+      "id": "pv",
+      "component": "Markdown",
+      "text": {
+       "@path": "/draft/body"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

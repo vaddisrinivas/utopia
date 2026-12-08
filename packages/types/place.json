@@ -1,0 +1,5 @@
+{
+  "id": "place", "label": "Place",
+  "fields": { "name": "text", "address": "text", "lat": "number", "lon": "number", "notes": "longtext" },
+  "accepts": { "text": "name" }
+}

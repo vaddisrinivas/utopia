@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { testTools } from "./toolHarness";
-import { tools } from "../src/utopia/tools/pdf";
-import { PDF } from "../src/utopia/tools/pdf-core";
-import { pageText } from "../src/utopia/tools/pdf-content";
-import { newSecurity } from "../src/utopia/tools/pdf-crypt";
-import { decodeJPEG, decodePNG, encodeJPEG, encodePNG } from "../src/utopia/tools/pdf-image";
-import { markdownBlocks, typeset } from "../src/utopia/tools/pdf-make";
-import { rewrite } from "../src/utopia/tools/pdf-write";
+import { tools } from "../packages/tools/pdf";
+import { PDF } from "../packages/tools/pdf-core";
+import { pageText } from "../packages/tools/pdf-content";
+import { newSecurity } from "../packages/tools/pdf-crypt";
+import { decodeJPEG, decodePNG, encodeJPEG, encodePNG } from "../packages/tools/pdf-image";
+import { markdownBlocks, typeset } from "../packages/tools/pdf-make";
+import { rewrite } from "../packages/tools/pdf-write";
 
 testTools(tools);
 

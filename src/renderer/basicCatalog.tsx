@@ -1,4 +1,5 @@
-import { createContext, createElement, useContext, useState, type ReactNode } from "react";
+import { useReduceMotion } from "./motion";
+import { createContext, createElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Modal as RNModal,
   Platform,
@@ -8,14 +9,16 @@ import {
   Text as RNText,
   TextInput,
   View,
+  type HostInstance,
   type ImageStyle,
+  type StyleProp,
   type ViewStyle,
 } from "react-native";
 import { BASIC_CATALOG_ID, type BasicComponentType } from "../a2ui";
 import type { ComponentRenderer, NodeApi, RendererCatalog } from "./Surface";
 import RNSlider from "@react-native-community/slider";
 import { Image as XImage, type ImageContentFit } from "expo-image";
-import { glyph, KIT, md } from "./kit";
+import { glyph, KIT, md, useLoadable } from "./kit";
 import { theme } from "./theme";
 
 const c = theme.color;
@@ -62,15 +65,18 @@ const Text: ComponentRenderer = ({ def, node }) => {
   return <View style={node.style} {...node.a11y}>{MDISH.test(t) ? md(t, base) : <RNText style={base}>{t}</RNText>}</View>;
 };
 
-const Image: ComponentRenderer = ({ def, node }) => !node.string(def.url) ? null : (
+const Image: ComponentRenderer = ({ def, node }) => {
+  const url = node.string(def.url), ok = useLoadable(); // remote images load only from the app's hosts
+  return !url || !ok(url) ? null : (
   <XImage
-    source={{ uri: node.string(def.url) }}
+    source={{ uri: url }}
     contentFit={def.fit === "scaleDown" ? "scale-down" : ((def.fit as ImageContentFit) ?? "cover")}
     accessibilityLabel={node.string(def.description)}
     style={[s.image, IMAGE_SIZE[String(def.variant)] ?? IMAGE_SIZE.mediumFeature, node.style]}
     {...node.a11y}
   />
-);
+  );
+};
 
 const Icon: ComponentRenderer = ({ def, node }) => {
   const name = node.string(def.name);
@@ -96,18 +102,58 @@ const flex = (direction: "row" | "column"): ComponentRenderer =>
     );
   };
 
+/** The app screen's scroller (AppPage): where it's scrolled to and how tall it is, the view its content sits in, and news of either changing (`true`: a layout). */
+export type Page = { at(): { y: number; h: number }; content(): HostInstance | null; on(f: (layout: boolean) => void): () => void };
+/** Set inside AppPage: a long List there renders only the rows near the screen. */
+export const VirtualPage = createContext<Page | null>(null);
+const LONG = 60, STEP = 20; // up to LONG rows render all at once, as everywhere else; past it, rows come and go STEP at a time
 const List: ComponentRenderer = ({ def, node }) => {
-  const horizontal = def.direction === "horizontal";
+  const horizontal = def.direction === "horizontal", page = useContext(VirtualPage), rows = page && !horizontal ? node.rows(def.children) : null;
+  const align = { alignItems: ALIGN[String(def.align)] ?? (horizontal ? "center" : "stretch") };
+  if (page && rows && rows.length > LONG) return <Rows page={page} rows={rows} style={[s.column, align, node.style]} a11y={node.a11y} />;
   return (
-    <ScrollView
-      horizontal={horizontal}
-      style={node.style}
-      contentContainerStyle={[horizontal ? s.row : s.column, { alignItems: ALIGN[String(def.align)] ?? (horizontal ? "center" : "stretch") }]}
-      {...node.a11y}
-    >
+    <ScrollView horizontal={horizontal} style={node.style} contentContainerStyle={[horizontal ? s.row : s.column, align]} {...node.a11y}>
       {node.children(def.children)}
     </ScrollView>
   );
+};
+
+/**
+ * A long List on the app screen: the rows within a screen of what's shown, between spacers as tall as the rows they stand for
+ * (as measured once seen, the average until then). Placed against the page's content view, not its scroller, so scrolling
+ * doesn't skew the measure on any platform.
+ */
+function Rows({ page, rows, style, a11y }: { page: Page; rows: NonNullable<ReturnType<NodeApi["rows"]>>; style: StyleProp<ViewStyle>; a11y: Record<string, unknown> }) {
+  const box = useRef<HostInstance>(null), [size] = useState<number[]>(() => []), [win, setWin] = useState([0, 30]), n = rows.length;
+  useEffect(() => {
+    let top = 0; // where the list sits in the page's content
+    const fit = () => {
+      const { y, h } = page.at(), o = starts(size, n), row = (v: number) => { const i = o.findIndex((x) => x > v); return i < 0 ? n : i; }; // the first row starting past v
+      if (!h) return; // not laid out yet: the first rows stay
+      const a = Math.floor(Math.max(0, row(y - top - h) - 1) / STEP) * STEP, b = Math.min(n, Math.ceil(row(y - top + 2 * h) / STEP) * STEP);
+      setWin((w) => (w[0] === a && w[1] === b ? w : [a, b]));
+    };
+    const measure = (at = page.content()) => at && box.current?.measureLayout(at, (_x, y) => ((top = y), fit()), () => undefined);
+    measure();
+    return page.on((layout) => (layout ? measure() : fit()));
+  }, [page, size, n]);
+  // a focused row keeps STEP rows either side, so Tab and Shift+Tab reach the next row before the scroll catches up
+  const near = (i: number) => setWin((w) => { const a = Math.max(0, Math.min(w[0], Math.floor((i - STEP) / STEP) * STEP)), b = Math.min(n, Math.max(w[1], Math.ceil((i + STEP + 1) / STEP) * STEP)); return w[0] === a && w[1] === b ? w : [a, b]; });
+  const o = starts(size, n), a = Math.min(win[0], n), b = Math.min(win[1], n);
+  return (
+    <View ref={box} style={style} {...a11y}>
+      {a > 0 && <View style={{ height: o[a] - GAP }} />}
+      {Array.from({ length: b - a }, (_, k) => a + k).map((i) => <View key={i} onFocus={() => near(i)} onLayout={(e) => void (size[i] = e.nativeEvent.layout.height)}>{rows.row(i)}</View>)}
+      {b < n && <View style={{ height: o[n] - o[b] - GAP }} />}
+    </View>
+  );
+}
+const GAP = theme.space(3); // s.column's, between rows
+/** Where each of `n` rows starts in a list, and where the last ends: as measured, the average for rows not seen yet. */
+const starts = (size: number[], n: number) => {
+  const seen = size.filter((x) => x > 0), avg = seen.length ? seen.reduce((a, b) => a + b, 0) / seen.length : 64, o = [0];
+  for (let i = 0; i < n; i++) o.push(o[i] + (size[i] || avg) + GAP);
+  return o;
 };
 
 const Card: ComponentRenderer = ({ def, node }) => <View style={[s.card, node.style]} {...node.a11y}>{node.child(def.child)}</View>;
@@ -135,16 +181,17 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
 };
 
 const Modal: ComponentRenderer = ({ def, node }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), still = useReduceMotion();
   return (
     <View style={node.style} {...node.a11y}>
       <ModalTrigger.Provider value={() => setOpen(true)}>
         <Pressable onPress={() => setOpen(true)}>{node.child(def.trigger)}</Pressable>
       </ModalTrigger.Provider>
-      <RNModal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+      <RNModal visible={open} transparent animationType={still ? "none" : "fade"} onRequestClose={() => setOpen(false)}>
         <View style={s.backdrop}>
           <View style={[s.card, s.modal]}>
-            {node.child(def.content)}
+            {/* over the page, not scrolled by it: its lists render every row */}
+            <VirtualPage.Provider value={null}>{node.child(def.content)}</VirtualPage.Provider>
             <Pressable style={[s.button, s.buttonBorderless]} onPress={() => setOpen(false)} role="button">
               <RNText style={s.buttonTextBorderless}>Close</RNText>
             </Pressable>
@@ -185,6 +232,14 @@ const Button: ComponentRenderer = ({ def, node }) => {
 };
 const ButtonTextColor = createContext<string | null>(null);
 
+// Beyond the A2UI enum (shortText|longText|number|obscured): keyboard and autofill hints. A code asks for the one-time-code autofill: iOS and web call it one-time-code, Android sms-otp. Unknown variants render as plain text (lint warns).
+const hints = (x: Record<string, unknown>) => ({ autoCapitalize: "none", autoCorrect: false, ...x });
+export const FIELD_PROPS: Record<string, Record<string, unknown>> = {
+  email: hints({ keyboardType: "email-address", inputMode: "email", autoComplete: "email", textContentType: "emailAddress" }),
+  phone: hints({ keyboardType: "phone-pad", inputMode: "tel", autoComplete: "tel", textContentType: "telephoneNumber" }),
+  url: hints({ keyboardType: "url", inputMode: "url", autoComplete: "off", textContentType: "URL" }),
+  code: hints({ keyboardType: "number-pad", inputMode: "numeric", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", textContentType: "oneTimeCode" }),
+};
 const TextField: ComponentRenderer = ({ def, node }) => {
   const variant = String(def.variant ?? "shortText");
   const value = node.string(def.value);
@@ -202,6 +257,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         multiline={variant === "longText"}
         secureTextEntry={variant === "obscured"}
         keyboardType={variant === "number" ? "decimal-pad" : "default"}
+        {...(Object.hasOwn(FIELD_PROPS, variant) ? FIELD_PROPS[variant] : {})}
         aria-label={node.string(def.label)}
         style={[s.input, { flex: 1 }, variant === "longText" && { minHeight: 96, textAlignVertical: "top" }]}
         {...node.a11y}
@@ -283,7 +339,7 @@ const Slider: ComponentRenderer = ({ def, node }) => {
             const on = stars ? n <= value : n === value;
             return (
               <Pressable key={n} role="radio" aria-checked={n === value} aria-label={`${label} ${n}`} onPress={() => node.write(def.value, n)} style={stars ? { padding: 4 } : [s.chip, { minWidth: 44, alignItems: "center" }, on && s.chipOn]}>
-                <RNText style={stars ? { fontSize: 32, color: on ? "#ffc947" : c.border } : [s.body, on && { color: c.accentText }]}>{stars ? "★" : n}</RNText>
+                <RNText style={stars ? { fontSize: 32, color: on ? c.warn : c.border } : [s.body, on && { color: c.accentText }]}>{stars ? "★" : n}</RNText>
               </Pressable>
             );
           })}
@@ -314,6 +370,7 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
   const type = date && time ? "datetime-local" : time ? "time" : "date";
   const v = node.string(def.value);
   const [open, setOpen] = useState(false);
+  const [half, setHalf] = useState<Date | null>(null); // Android date-and-time: the picked date, waiting for its time
   const d = !v ? null : new Date(time && !date ? `2000-01-01T${v}` : date && !time ? `${v}T12:00` : v);
   const ok = d && !isNaN(+d);
   const put = (x: Date) => node.write(def.value, type === "date" ? ymd(x) : type === "time" ? hm(x) : `${ymd(x)}T${hm(x)}`);
@@ -324,15 +381,21 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
     <View style={[s.field, node.style]}>
       <Label text={label} />
       {Platform.OS === "web" ? (
-        createElement("input", { type, value: v, "aria-label": label || type, onChange: (e: { target: { value: string } }) => node.write(def.value, e.target.value), style: { color: c.text, background: c.raised, border: `1px solid ${c.border}`, borderRadius: theme.radius - 4, padding: "10px 12px", fontSize: theme.font.body, colorScheme: "dark", fontFamily: "inherit" } })
+        createElement("input", { type, value: v, "aria-label": label || type, onChange: (e: { target: { value: string } }) => node.write(def.value, e.target.value), style: { color: c.text, background: c.raised, border: `1px solid ${c.border}`, borderRadius: theme.radius - 4, padding: "10px 12px", fontSize: theme.font.body, colorScheme: theme.mode, fontFamily: "inherit" } })
       ) : (
         <Pressable role="button" aria-label={label} onPress={() => setOpen(!open)} style={s.input} {...node.a11y}>
           <RNText style={[s.body, !ok && { color: c.muted }]}>{pretty}</RNText>
         </Pressable>
       )}
       {open && Picker ? (
-        <Picker value={ok ? d : new Date()} mode={type === "datetime-local" ? (Platform.OS === "ios" ? "datetime" : "date") : type} display={Platform.OS === "ios" ? (type === "time" ? "spinner" : "inline") : "default"} themeVariant="dark"
-          onChange={(e: { type: string }, x?: Date) => (setOpen(Platform.OS === "ios"), e.type === "set" && x && put(x))} />
+        <Picker key={half ? "time" : "date"} value={half ?? (ok ? d : new Date())} mode={type === "datetime-local" ? (Platform.OS === "ios" ? "datetime" : half ? "time" : "date") : type} display={Platform.OS === "ios" ? (type === "time" ? "spinner" : "inline") : "default"} themeVariant={theme.mode}
+          onChange={(e: { type: string }, x?: Date) => {
+            const next = e.type === "set" && x;
+            if (Platform.OS === "android" && type === "datetime-local" && !half && next) return setHalf(next); // date first, then the time picker; nothing is written until both are set
+            setOpen(Platform.OS === "ios" && !half);
+            setHalf(null);
+            if (next) put(next);
+          }} />
       ) : null}
       {quick.length ? (
         <View style={[s.row, s.wrap]}>
@@ -400,7 +463,7 @@ const s = StyleSheet.create({
   tabBar: { flexDirection: "row", gap: theme.space(1), borderBottomColor: c.border, borderBottomWidth: 1 },
   tab: { paddingVertical: theme.space(2), paddingHorizontal: theme.space(3) },
   tabActive: { borderBottomColor: c.accent, borderBottomWidth: 2 },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: theme.space(6) },
+  backdrop: { flex: 1, backgroundColor: c.scrim, alignItems: "center", justifyContent: "center", padding: theme.space(6) },
   modal: { minWidth: 280, maxWidth: 560, gap: theme.space(3) },
   button: { borderRadius: theme.radius, paddingVertical: theme.space(2.5), paddingHorizontal: theme.space(4), alignItems: "center", justifyContent: "center" },
   buttonDefault: { backgroundColor: c.raised, borderColor: c.border, borderWidth: 1 },

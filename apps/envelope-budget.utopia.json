@@ -1,1 +1,5373 @@
-{"name":"Envelopes","description":"Split income into spending envelopes and watch each one drain.","utopia":{"v":1,"id":"envelope-budget","icon":"✉️","color":"#3d8361","permissions":["share","microphone"],"computed":{"/view/list":{"@call":"sort","args":{"by":"name","desc":false,"list":{"@call":"filter","args":{"list":{"@path":"/envelopes"},"search":{"@path":"/ui/q"},"where":{"type":{"@path":"/ui/f/0"}}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/envelopes"}}},"/view/s/total":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/envelopes"},"field":"budget"}},"digits":2}},"/view/s/avg":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/envelopes"},"field":"budget"}},"digits":1}},"/view/chart":{"@call":"groupSum","args":{"list":{"@path":"/envelopes"},"by":"type","field":"budget"}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}},"then":[{"toast":"Envelope is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/envelopes","top":true,"item":{"name":{"@path":"/draft/name"},"budget":{"@path":"/draft/budget"},"type":{"@call":"first","args":{"value":{"@path":"/draft/type"}}},"notes":{"@path":"/draft/notes"}}}],"else":[{"patch":"/envelopes","id":{"@path":"/ui/editing"},"with":{"name":{"@path":"/draft/name"},"budget":{"@path":"/draft/budget"},"type":{"@call":"first","args":{"value":{"@path":"/draft/type"}}},"notes":{"@path":"/draft/notes"}}}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Envelope saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/envelopes"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/envelopes","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Envelope deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["✉️ Envelopes\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"name"}},"sep":"\n• "}}]}}}],"dictate":[{"native":"dictate","into":"/ui/heard"},{"set":"/draft/notes","to":{"@call":"concat","args":{"values":[{"@path":"/draft/notes"},{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/draft/notes"}}},"then":"","else":" "}},{"@path":"/ui/heard"}]}}}],"new":[{"go":"add"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"envelopes":[{"id":"s1","name":"Groceries","budget":400,"type":"Need","notes":"Weekly shop plus top-ups"},{"id":"s2","name":"Eating out","budget":120,"type":"Want","notes":"Two dinners max"},{"id":"s3","name":"Emergency fund","budget":200,"type":"Saving","notes":"Auto-transfer on payday"}],"draft":{"name":"","budget":0,"type":["Need"],"notes":""},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{}},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","filters","search","list","empty","chart"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share envelopes"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# ✉️ Envelopes","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Envelope"},{"id":"tip","component":"Text","text":"Update spent as you go.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_total","st_avg"]},{"id":"st_count","component":"Stat","label":"Envelopes","value":{"@path":"/view/s/count"}},{"id":"st_total","component":"Stat","label":"Total Budget","value":{"@path":"/view/s/total"},"caption":"$"},{"id":"st_avg","component":"Stat","label":"Avg Budget","value":{"@path":"/view/s/avg"},"caption":"$"},{"id":"filters","component":"ChoicePicker","displayStyle":"chips","value":{"@path":"/ui/f"},"options":[{"label":"All","value":""},{"label":"Need","value":"Need"},{"label":"Want","value":"Want"},{"label":"Saving","value":"Saving"}]},{"id":"search","component":"TextField","label":"Search","placeholder":"Find envelopes…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_info","r_edit"]},{"id":"r_info","component":"Column","weight":1,"children":["r_title","r_meta"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${name}**"}}},{"id":"r_meta","component":"Text","text":{"@call":"formatString","args":{"value":"${budget} $ · ${type}"}},"variant":"caption"},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit envelope"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"chart","component":"Chart","title":"Budget by Type","data":{"@path":"/view/chart"}},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/envelopes"}}},"then":"Nothing here yet — tap “+ Envelope” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_name","in_budget","in_type","in_notes","f_dict","save","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate notes"},{"id":"title","component":"Text","text":"## New envelope"},{"id":"in_name","component":"TextField","label":"Envelope","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Groceries","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Envelope is required"}]},{"id":"in_budget","component":"TextField","label":"Budget ($)","variant":"number","value":{"@path":"/draft/budget"}},{"id":"in_type","component":"ChoicePicker","label":"Type","displayStyle":"chips","value":{"@path":"/draft/type"},"options":[{"label":"Need","value":"Need"},{"label":"Want","value":"Want"},{"label":"Saving","value":"Saving"}]},{"id":"in_notes","component":"TextField","label":"Notes","variant":"longText","value":{"@path":"/draft/notes"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_name","in_budget","in_type","in_notes","f_dict","save","del","cancel"]},{"id":"f_dict","component":"Button","child":"f_dict_t","action":{"event":{"name":"dictate"}}},{"id":"f_dict_t","component":"Text","text":"🎙 Dictate notes"},{"id":"title","component":"Text","text":"## Edit envelope"},{"id":"in_name","component":"TextField","label":"Envelope","variant":"shortText","value":{"@path":"/draft/name"},"placeholder":"e.g. Groceries","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/name"}}},"message":"Envelope is required"}]},{"id":"in_budget","component":"TextField","label":"Budget ($)","variant":"number","value":{"@path":"/draft/budget"}},{"id":"in_type","component":"ChoicePicker","label":"Type","displayStyle":"chips","value":{"@path":"/draft/type"},"options":[{"label":"Need","value":"Need"},{"label":"Want","value":"Want"},{"label":"Saving","value":"Saving"}]},{"id":"in_notes","component":"TextField","label":"Notes","variant":"longText","value":{"@path":"/draft/notes"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete envelope"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Envelopes",
+ "description": "Zero-based envelopes: give income a job, log spending into envelopes, pay bills, grow goals and track net worth.",
+ "utopia": {
+  "v": 1,
+  "id": "envelope-budget",
+  "icon": "✉️",
+  "color": "#3d8361",
+  "category": "Money",
+  "permissions": [
+   "share",
+   "microphone",
+   "camera"
+  ],
+  "shares": [
+   "envelopes"
+  ],
+  "computed": {
+   "/view/month": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/transactions"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@call": "today",
+           "args": {}
+          },
+          "format": "yyyy-MM-01"
+         }
+        },
+        "days": -1
+       }
+      }
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/envelopes"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "name"
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/envelopes"
+     }
+    }
+   },
+   "/view/s/budgeted": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/envelopes"
+       },
+       "field": "budget"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/to_assign": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@path": "/income"
+       },
+       "b": {
+        "@path": "/view/s/budgeted"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/spent": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/view/month"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/left": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@path": "/view/s/budgeted"
+       },
+       "b": {
+        "@path": "/view/s/spent"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/envelopes"
+     },
+     "by": "type",
+     "field": "budget"
+    }
+   },
+   "/view/spent_by": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/view/month"
+       },
+       "by": "envelope",
+       "field": "amount"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/tx": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/transactions"
+       },
+       "search": {
+        "@path": "/ui/tq"
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/goals": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/envelopes"
+     },
+     "where": {
+      "type": "Saving"
+     },
+     "above": {
+      "goal": 0
+     }
+    }
+   },
+   "/view/s/goals": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/goals"
+     }
+    }
+   },
+   "/view/s/goal_total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/view/goals"
+       },
+       "field": "goal"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/bills": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/bills"
+     },
+     "by": "day"
+    }
+   },
+   "/view/s/bills_total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/bills"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/bills_paid": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/bills"
+         },
+         "where": {
+          "paid": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "yyyy-MM"
+           }
+          }
+         }
+        }
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/bills_due": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@path": "/view/s/bills_total"
+       },
+       "b": {
+        "@path": "/view/s/bills_paid"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/bills_open": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/bills"
+       }
+      }
+     },
+     "b": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/bills"
+       },
+       "where": {
+        "paid": {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@call": "today",
+           "args": {}
+          },
+          "format": "yyyy-MM"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/assets": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/accounts"
+         },
+         "where": {
+          "kind": "Asset"
+         }
+        }
+       },
+       "field": "balance"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/debts": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/accounts"
+         },
+         "where": {
+          "kind": "Debt"
+         }
+        }
+       },
+       "field": "balance"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/worth": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@path": "/view/s/assets"
+       },
+       "b": {
+        "@path": "/view/s/debts"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/worth_chart": [
+    {
+     "label": "Assets",
+     "value": {
+      "@path": "/view/s/assets"
+     }
+    },
+    {
+     "label": "Debts",
+     "value": {
+      "@path": "/view/s/debts"
+     }
+    }
+   ],
+   "/view/accounts": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/accounts"
+     },
+     "by": "kind"
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "envelope"
+    }
+   ],
+   "edit": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/envelopes"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That envelope is gone"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/editing",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/draft",
+       "to": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/envelopes"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/type",
+       "to": [
+        {
+         "@path": "/draft/type"
+        }
+       ]
+      },
+      {
+       "go": "envelope"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Envelope is required"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/old",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": {},
+         "else": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/envelopes"
+           },
+           "id": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/envelopes"
+              },
+              "where": {
+               "name": {
+                "@path": "/draft/name"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/editing"
+               }
+              }
+             },
+             {
+              "@call": "neq",
+              "args": {
+               "a": {
+                "@path": "/ui/old/name"
+               },
+               "b": {
+                "@path": "/draft/name"
+               }
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "toast": "There's already an envelope with that name"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": [
+          {
+           "add": "/envelopes",
+           "top": true,
+           "item": {
+            "name": {
+             "@path": "/draft/name"
+            },
+            "budget": {
+             "@path": "/draft/budget"
+            },
+            "type": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/type"
+                  }
+                 }
+                }
+               }
+              },
+              "then": "Need",
+              "else": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/type"
+                }
+               }
+              }
+             }
+            },
+            "goal": {
+             "@path": "/draft/goal"
+            },
+            "notes": {
+             "@path": "/draft/notes"
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "patch": "/envelopes",
+           "id": {
+            "@path": "/ui/editing"
+           },
+           "with": {
+            "name": {
+             "@path": "/draft/name"
+            },
+            "budget": {
+             "@path": "/draft/budget"
+            },
+            "type": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/type"
+                  }
+                 }
+                }
+               }
+              },
+              "then": "Need",
+              "else": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/type"
+                }
+               }
+              }
+             }
+            },
+            "goal": {
+             "@path": "/draft/goal"
+            },
+            "notes": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          {
+           "if": {
+            "@call": "neq",
+            "args": {
+             "a": {
+              "@path": "/ui/old/name"
+             },
+             "b": {
+              "@path": "/draft/name"
+             }
+            }
+           },
+           "then": [
+            {
+             "each": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/transactions"
+               },
+               "where": {
+                "envelope": {
+                 "@path": "/ui/old/name"
+                }
+               }
+              }
+             },
+             "do": [
+              {
+               "patch": "/transactions",
+               "id": {
+                "@path": "/$event/item/id"
+               },
+               "with": {
+                "envelope": {
+                 "@path": "/draft/name"
+                }
+               }
+              }
+             ]
+            },
+            {
+             "each": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/bills"
+               },
+               "where": {
+                "envelope": {
+                 "@path": "/ui/old/name"
+                }
+               }
+              }
+             },
+             "do": [
+              {
+               "patch": "/bills",
+               "id": {
+                "@path": "/$event/item/id"
+               },
+               "with": {
+                "envelope": {
+                 "@path": "/draft/name"
+                }
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "set": "/ui/editing",
+         "to": ""
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": "Envelope saved"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/editing"
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      }
+     ],
+     "else": [
+      {
+       "remove": "/envelopes",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Envelope deleted · its spending stays in Activity"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@call": "formatString",
+         "args": {
+          "value": "✉️ Envelopes · spent ${/view/s/spent} of ${/view/s/budgeted} this month, ${/view/s/to_assign} left to assign\n• "
+         }
+        },
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "spend": [
+    {
+     "reset": "/tx"
+    },
+    {
+     "set": "/ui/etx",
+     "to": ""
+    },
+    {
+     "set": "/tx/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/ui/opts",
+     "to": []
+    },
+    {
+     "each": {
+      "@path": "/envelopes"
+     },
+     "do": [
+      {
+       "add": "/ui/opts",
+       "item": {
+        "label": {
+         "@path": "/$event/item/name"
+        },
+        "value": {
+         "@path": "/$event/item/name"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "go": "spend"
+    }
+   ],
+   "spend_in": [
+    {
+     "reset": "/tx"
+    },
+    {
+     "set": "/ui/etx",
+     "to": ""
+    },
+    {
+     "set": "/tx/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/tx/envelope",
+     "to": [
+      {
+       "@path": "/$event/name"
+      }
+     ]
+    },
+    {
+     "set": "/ui/opts",
+     "to": []
+    },
+    {
+     "each": {
+      "@path": "/envelopes"
+     },
+     "do": [
+      {
+       "add": "/ui/opts",
+       "item": {
+        "label": {
+         "@path": "/$event/item/name"
+        },
+        "value": {
+         "@path": "/$event/item/name"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "go": "spend"
+    }
+   ],
+   "edit_tx": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/transactions"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That entry is gone"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/opts",
+       "to": []
+      },
+      {
+       "each": {
+        "@path": "/envelopes"
+       },
+       "do": [
+        {
+         "add": "/ui/opts",
+         "item": {
+          "label": {
+           "@path": "/$event/item/name"
+          },
+          "value": {
+           "@path": "/$event/item/name"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/ui/etx",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/tx",
+       "to": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/transactions"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      },
+      {
+       "set": "/tx/envelope",
+       "to": [
+        {
+         "@path": "/tx/envelope"
+        }
+       ]
+      },
+      {
+       "go": "spend"
+      }
+     ]
+    }
+   ],
+   "save_tx": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/tx/amount"
+         },
+         "b": 0
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Enter an amount"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/tx/envelope"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/tx/what"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/guess",
+         "to": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/transactions"
+               },
+               "where": {
+                "what": {
+                 "@path": "/tx/what"
+                }
+               }
+              }
+             },
+             "field": "envelope"
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/guess"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/tx/envelope",
+           "to": [
+            {
+             "@path": "/ui/guess"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/tx/envelope"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Pick an envelope"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/tx/what"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/tx/what",
+           "to": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/tx/envelope"
+             }
+            }
+           }
+          }
+         ]
+        },
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/tx/date"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/tx/date",
+           "to": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         ]
+        },
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/etx"
+           }
+          }
+         },
+         "then": [
+          {
+           "add": "/transactions",
+           "top": true,
+           "item": {
+            "what": {
+             "@path": "/tx/what"
+            },
+            "amount": {
+             "@path": "/tx/amount"
+            },
+            "envelope": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/tx/envelope"
+              }
+             }
+            },
+            "date": {
+             "@path": "/tx/date"
+            },
+            "photo": {
+             "@path": "/tx/photo"
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "patch": "/transactions",
+           "id": {
+            "@path": "/ui/etx"
+           },
+           "with": {
+            "what": {
+             "@path": "/tx/what"
+            },
+            "amount": {
+             "@path": "/tx/amount"
+            },
+            "envelope": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/tx/envelope"
+              }
+             }
+            },
+            "date": {
+             "@path": "/tx/date"
+            },
+            "photo": {
+             "@path": "/tx/photo"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "set": "/ui/last",
+         "to": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/tx/envelope"
+           }
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "reset": "/tx"
+        },
+        {
+         "set": "/ui/etx",
+         "to": ""
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "Saved · ",
+            {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/envelopes"
+                      },
+                      "where": {
+                       "name": {
+                        "@path": "/ui/last"
+                       }
+                      }
+                     }
+                    },
+                    "field": "budget"
+                   }
+                  }
+                 }
+                },
+                "b": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/transactions"
+                    },
+                    "where": {
+                     "envelope": {
+                      "@path": "/ui/last"
+                     }
+                    },
+                    "above": {
+                     "date": {
+                      "@call": "addDays",
+                      "args": {
+                       "date": {
+                        "@call": "formatDate",
+                        "args": {
+                         "value": {
+                          "@call": "today",
+                          "args": {}
+                         },
+                         "format": "yyyy-MM-01"
+                        }
+                       },
+                       "days": -1
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                }
+               }
+              },
+              "digits": 2
+             }
+            },
+            " left in ",
+            {
+             "@path": "/ui/last"
+            },
+            " this month"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "del_tx": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/etx"
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/tx"
+      },
+      {
+       "back": true
+      }
+     ],
+     "else": [
+      {
+       "remove": "/transactions",
+       "id": {
+        "@path": "/ui/etx"
+       }
+      },
+      {
+       "reset": "/tx"
+      },
+      {
+       "set": "/ui/etx",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Entry deleted"
+      }
+     ]
+    }
+   ],
+   "cancel_tx": [
+    {
+     "reset": "/tx"
+    },
+    {
+     "set": "/ui/etx",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/tx/photo"
+    }
+   ],
+   "bills": [
+    {
+     "go": "bills"
+    }
+   ],
+   "goals": [
+    {
+     "go": "goals"
+    }
+   ],
+   "worth": [
+    {
+     "go": "worth"
+    }
+   ],
+   "done": [
+    {
+     "back": true
+    }
+   ],
+   "new_bill": [
+    {
+     "reset": "/bdraft"
+    },
+    {
+     "set": "/ui/eb",
+     "to": ""
+    },
+    {
+     "set": "/ui/opts",
+     "to": []
+    },
+    {
+     "each": {
+      "@path": "/envelopes"
+     },
+     "do": [
+      {
+       "add": "/ui/opts",
+       "item": {
+        "label": {
+         "@path": "/$event/item/name"
+        },
+        "value": {
+         "@path": "/$event/item/name"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "go": "bill"
+    }
+   ],
+   "edit_bill": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/bills"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That bill is gone"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/opts",
+       "to": []
+      },
+      {
+       "each": {
+        "@path": "/envelopes"
+       },
+       "do": [
+        {
+         "add": "/ui/opts",
+         "item": {
+          "label": {
+           "@path": "/$event/item/name"
+          },
+          "value": {
+           "@path": "/$event/item/name"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/ui/eb",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/bdraft",
+       "to": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/bills"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      },
+      {
+       "set": "/bdraft/envelope",
+       "to": [
+        {
+         "@path": "/bdraft/envelope"
+        }
+       ]
+      },
+      {
+       "go": "bill"
+      }
+     ]
+    }
+   ],
+   "save_bill": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/bdraft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the bill"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/bdraft/amount"
+           },
+           "b": 0
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Enter an amount"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@path": "/bdraft/day"
+                },
+                "b": 0
+               }
+              },
+              {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@path": "/bdraft/day"
+                },
+                "b": 32
+               }
+              }
+             ]
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "toast": "Pick a day from 1 to 31"
+          }
+         ],
+         "else": [
+          {
+           "if": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/bdraft/envelope"
+               }
+              }
+             }
+            }
+           },
+           "then": [
+            {
+             "toast": "Pick the envelope it's paid from"
+            }
+           ],
+           "else": [
+            {
+             "if": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/eb"
+               }
+              }
+             },
+             "then": [
+              {
+               "add": "/bills",
+               "item": {
+                "name": {
+                 "@path": "/bdraft/name"
+                },
+                "amount": {
+                 "@path": "/bdraft/amount"
+                },
+                "day": {
+                 "@call": "round",
+                 "args": {
+                  "value": {
+                   "@path": "/bdraft/day"
+                  },
+                  "digits": 0
+                 }
+                },
+                "envelope": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/bdraft/envelope"
+                  }
+                 }
+                },
+                "paid": ""
+               }
+              }
+             ],
+             "else": [
+              {
+               "patch": "/bills",
+               "id": {
+                "@path": "/ui/eb"
+               },
+               "with": {
+                "name": {
+                 "@path": "/bdraft/name"
+                },
+                "amount": {
+                 "@path": "/bdraft/amount"
+                },
+                "day": {
+                 "@call": "round",
+                 "args": {
+                  "value": {
+                   "@path": "/bdraft/day"
+                  },
+                  "digits": 0
+                 }
+                },
+                "envelope": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/bdraft/envelope"
+                  }
+                 }
+                }
+               }
+              }
+             ]
+            },
+            {
+             "reset": "/bdraft"
+            },
+            {
+             "set": "/ui/eb",
+             "to": ""
+            },
+            {
+             "back": true
+            },
+            {
+             "toast": "Bill saved"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "del_bill": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/eb"
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/bdraft"
+      },
+      {
+       "back": true
+      }
+     ],
+     "else": [
+      {
+       "remove": "/bills",
+       "id": {
+        "@path": "/ui/eb"
+       }
+      },
+      {
+       "reset": "/bdraft"
+      },
+      {
+       "set": "/ui/eb",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Bill deleted"
+      }
+     ]
+    }
+   ],
+   "cancel_bill": [
+    {
+     "reset": "/bdraft"
+    },
+    {
+     "set": "/ui/eb",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "pay": [
+    {
+     "set": "/ui/bill",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/bills"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/bill"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That bill is gone"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/bill/paid"
+         },
+         "b": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "today",
+            "args": {}
+           },
+           "format": "yyyy-MM"
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/ui/bill/name} is already paid this month"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/bills",
+         "id": {
+          "@path": "/$event/id"
+         },
+         "with": {
+          "paid": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "yyyy-MM"
+           }
+          }
+         }
+        },
+        {
+         "add": "/transactions",
+         "top": true,
+         "item": {
+          "what": {
+           "@path": "/ui/bill/name"
+          },
+          "amount": {
+           "@path": "/ui/bill/amount"
+          },
+          "envelope": {
+           "@path": "/ui/bill/envelope"
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "photo": ""
+         }
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "Paid ${/ui/bill/name} from ${/ui/bill/envelope}"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "new_goal": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/type",
+     "to": [
+      "Saving"
+     ]
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "envelope"
+    }
+   ],
+   "add_money": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a goal"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/topup"
+           },
+           "b": 0
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Enter an amount to add"
+        }
+       ],
+       "else": [
+        {
+         "add": "/transactions",
+         "top": true,
+         "item": {
+          "what": "Added to goal",
+          "amount": {
+           "@path": "/ui/topup"
+          },
+          "envelope": {
+           "@path": "/$event/name"
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "photo": ""
+         }
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "toast": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "Added ",
+            {
+             "@path": "/ui/topup"
+            },
+            " to ",
+            {
+             "@path": "/$event/name"
+            },
+            " · ",
+            {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/transactions"
+                  },
+                  "where": {
+                   "envelope": {
+                    "@path": "/$event/name"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              },
+              "digits": 2
+             }
+            },
+            " saved"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "new_acct": [
+    {
+     "reset": "/adraft"
+    },
+    {
+     "set": "/ui/ea",
+     "to": ""
+    },
+    {
+     "go": "account"
+    }
+   ],
+   "edit_acct": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/accounts"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That account is gone"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/ea",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/adraft",
+       "to": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/accounts"
+         },
+         "id": {
+          "@path": "/$event/id"
+         }
+        }
+       }
+      },
+      {
+       "set": "/adraft/kind",
+       "to": [
+        {
+         "@path": "/adraft/kind"
+        }
+       ]
+      },
+      {
+       "go": "account"
+      }
+     ]
+    }
+   ],
+   "save_acct": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/adraft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the account"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/ea"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/accounts",
+         "item": {
+          "name": {
+           "@path": "/adraft/name"
+          },
+          "kind": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/adraft/kind"
+                }
+               }
+              }
+             }
+            },
+            "then": "Asset",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/adraft/kind"
+              }
+             }
+            }
+           }
+          },
+          "balance": {
+           "@path": "/adraft/balance"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/accounts",
+         "id": {
+          "@path": "/ui/ea"
+         },
+         "with": {
+          "name": {
+           "@path": "/adraft/name"
+          },
+          "kind": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/adraft/kind"
+                }
+               }
+              }
+             }
+            },
+            "then": "Asset",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/adraft/kind"
+              }
+             }
+            }
+           }
+          },
+          "balance": {
+           "@path": "/adraft/balance"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "reset": "/adraft"
+      },
+      {
+       "set": "/ui/ea",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Account saved"
+      }
+     ]
+    }
+   ],
+   "del_acct": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/ea"
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/adraft"
+      },
+      {
+       "back": true
+      }
+     ],
+     "else": [
+      {
+       "remove": "/accounts",
+       "id": {
+        "@path": "/ui/ea"
+       }
+      },
+      {
+       "reset": "/adraft"
+      },
+      {
+       "set": "/ui/ea",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Account deleted"
+      }
+     ]
+    }
+   ],
+   "cancel_acct": [
+    {
+     "reset": "/adraft"
+    },
+    {
+     "set": "/ui/ea",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Spent this month",
+    "value": "/view/s/spent",
+    "of": "/view/s/budgeted"
+   },
+   {
+    "label": "To assign",
+    "value": "/view/s/to_assign"
+   },
+   {
+    "label": "Bills due",
+    "value": "/view/s/bills_due"
+   }
+  ],
+  "lists": {
+   "envelopes": {
+    "name": "text",
+    "budget": "number",
+    "type": "choice",
+    "goal": "number",
+    "notes": "longtext"
+   },
+   "transactions": {
+    "what": "text",
+    "amount": "number",
+    "envelope": "choice",
+    "date": "date",
+    "photo": "image"
+   },
+   "bills": {
+    "name": "text",
+    "amount": "number",
+    "day": "number",
+    "envelope": "choice",
+    "paid": "text"
+   },
+   "accounts": {
+    "name": "text",
+    "kind": "choice",
+    "balance": "number"
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "envelopes": [
+      {
+       "id": "s1",
+       "name": "Groceries",
+       "budget": 400,
+       "type": "Need",
+       "goal": 0,
+       "notes": "Weekly shop plus top-ups"
+      },
+      {
+       "id": "s2",
+       "name": "Rent",
+       "budget": 1200,
+       "type": "Need",
+       "goal": 0,
+       "notes": "Due on the 1st"
+      },
+      {
+       "id": "s3",
+       "name": "Utilities",
+       "budget": 150,
+       "type": "Need",
+       "goal": 0,
+       "notes": "Power, phone and internet"
+      },
+      {
+       "id": "s4",
+       "name": "Transport",
+       "budget": 100,
+       "type": "Need",
+       "goal": 0,
+       "notes": "Bus pass and the odd taxi"
+      },
+      {
+       "id": "s5",
+       "name": "Eating out",
+       "budget": 120,
+       "type": "Want",
+       "goal": 0,
+       "notes": "Two dinners max"
+      },
+      {
+       "id": "s6",
+       "name": "Fun money",
+       "budget": 80,
+       "type": "Want",
+       "goal": 0,
+       "notes": "Movies, games, hobbies"
+      },
+      {
+       "id": "s7",
+       "name": "Emergency fund",
+       "budget": 200,
+       "type": "Saving",
+       "goal": 3000,
+       "notes": "Auto-transfer on payday"
+      },
+      {
+       "id": "s8",
+       "name": "Holiday",
+       "budget": 100,
+       "type": "Saving",
+       "goal": 1200,
+       "notes": "Lisbon in June"
+      }
+     ],
+     "transactions": [
+      {
+       "id": "t1",
+       "what": "Weekly shop",
+       "amount": 86.4,
+       "envelope": "Groceries",
+       "date": "2026-12-06",
+       "photo": ""
+      },
+      {
+       "id": "t2",
+       "what": "Pizza with Sam",
+       "amount": 34,
+       "envelope": "Eating out",
+       "date": "2026-12-05",
+       "photo": ""
+      },
+      {
+       "id": "t3",
+       "what": "Cinema",
+       "amount": 18,
+       "envelope": "Fun money",
+       "date": "2026-12-04",
+       "photo": ""
+      },
+      {
+       "id": "t4",
+       "what": "Farmers market",
+       "amount": 23.1,
+       "envelope": "Groceries",
+       "date": "2026-12-03",
+       "photo": ""
+      },
+      {
+       "id": "t5",
+       "what": "Internet",
+       "amount": 55,
+       "envelope": "Utilities",
+       "date": "2026-12-02",
+       "photo": ""
+      },
+      {
+       "id": "t6",
+       "what": "Rent",
+       "amount": 1200,
+       "envelope": "Rent",
+       "date": "2026-12-01",
+       "photo": ""
+      },
+      {
+       "id": "t7",
+       "what": "Bus pass",
+       "amount": 60,
+       "envelope": "Transport",
+       "date": "2026-12-01",
+       "photo": ""
+      },
+      {
+       "id": "t8",
+       "what": "Payday transfer",
+       "amount": 200,
+       "envelope": "Emergency fund",
+       "date": "2026-12-01",
+       "photo": ""
+      },
+      {
+       "id": "t9",
+       "what": "Holiday fund",
+       "amount": 100,
+       "envelope": "Holiday",
+       "date": "2026-12-01",
+       "photo": ""
+      },
+      {
+       "id": "t10",
+       "what": "Weekly shop",
+       "amount": 92.3,
+       "envelope": "Groceries",
+       "date": "2026-11-29",
+       "photo": ""
+      },
+      {
+       "id": "t11",
+       "what": "Tapas night",
+       "amount": 41,
+       "envelope": "Eating out",
+       "date": "2026-11-27",
+       "photo": ""
+      },
+      {
+       "id": "t12",
+       "what": "Power",
+       "amount": 64,
+       "envelope": "Utilities",
+       "date": "2026-11-24",
+       "photo": ""
+      },
+      {
+       "id": "t13",
+       "what": "Weekly shop",
+       "amount": 78.9,
+       "envelope": "Groceries",
+       "date": "2026-11-22",
+       "photo": ""
+      },
+      {
+       "id": "t14",
+       "what": "Opening balance",
+       "amount": 1600,
+       "envelope": "Emergency fund",
+       "date": "2026-11-20",
+       "photo": ""
+      },
+      {
+       "id": "t15",
+       "what": "Opening balance",
+       "amount": 380,
+       "envelope": "Holiday",
+       "date": "2026-11-20",
+       "photo": ""
+      }
+     ],
+     "income": 2600,
+     "bills": [
+      {
+       "id": "b1",
+       "name": "Rent",
+       "amount": 1200,
+       "day": 1,
+       "envelope": "Rent",
+       "paid": "2026-12"
+      },
+      {
+       "id": "b2",
+       "name": "Internet",
+       "amount": 55,
+       "day": 2,
+       "envelope": "Utilities",
+       "paid": "2026-12"
+      },
+      {
+       "id": "b3",
+       "name": "Phone",
+       "amount": 30,
+       "day": 15,
+       "envelope": "Utilities",
+       "paid": "2026-11"
+      },
+      {
+       "id": "b4",
+       "name": "Streaming",
+       "amount": 12,
+       "day": 18,
+       "envelope": "Fun money",
+       "paid": "2026-11"
+      },
+      {
+       "id": "b5",
+       "name": "Power",
+       "amount": 64,
+       "day": 24,
+       "envelope": "Utilities",
+       "paid": "2026-11"
+      }
+     ],
+     "accounts": [
+      {
+       "id": "a1",
+       "name": "Checking",
+       "kind": "Asset",
+       "balance": 1840.25
+      },
+      {
+       "id": "a2",
+       "name": "Savings",
+       "kind": "Asset",
+       "balance": 2280
+      },
+      {
+       "id": "a3",
+       "name": "Credit card",
+       "kind": "Debt",
+       "balance": 310.4
+      },
+      {
+       "id": "a4",
+       "name": "Car loan",
+       "kind": "Debt",
+       "balance": 3200
+      }
+     ],
+     "draft": {
+      "name": "",
+      "budget": 0,
+      "type": [
+       "Need"
+      ],
+      "goal": 0,
+      "notes": ""
+     },
+     "tx": {
+      "what": "",
+      "amount": 0,
+      "envelope": [],
+      "date": "",
+      "photo": ""
+     },
+     "bdraft": {
+      "name": "",
+      "amount": 0,
+      "day": 1,
+      "envelope": []
+     },
+     "adraft": {
+      "name": "",
+      "kind": [
+       "Asset"
+      ],
+      "balance": 0
+     },
+     "ui": {
+      "q": "",
+      "f": [
+       ""
+      ],
+      "tq": "",
+      "editing": "",
+      "etx": "",
+      "eb": "",
+      "ea": "",
+      "heard": "",
+      "guess": "",
+      "last": "",
+      "topup": 50,
+      "old": {},
+      "bill": {},
+      "opts": [
+       {
+        "label": "Groceries",
+        "value": "Groceries"
+       },
+       {
+        "label": "Rent",
+        "value": "Rent"
+       },
+       {
+        "label": "Utilities",
+        "value": "Utilities"
+       },
+       {
+        "label": "Transport",
+        "value": "Transport"
+       },
+       {
+        "label": "Eating out",
+        "value": "Eating out"
+       },
+       {
+        "label": "Fun money",
+        "value": "Fun money"
+       },
+       {
+        "label": "Emergency fund",
+        "value": "Emergency fund"
+       },
+       {
+        "label": "Holiday",
+        "value": "Holiday"
+       }
+      ]
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "stats2",
+       "nav",
+       "tabs"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# ✉️ Envelopes",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share envelopes"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "spend"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Spend"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Give every dollar of income an envelope, then log spending into it.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_income",
+       "st_budgeted",
+       "st_assign"
+      ]
+     },
+     {
+      "id": "st_income",
+      "component": "Stat",
+      "label": "Income",
+      "value": {
+       "@path": "/income"
+      }
+     },
+     {
+      "id": "st_budgeted",
+      "component": "Stat",
+      "label": "In envelopes",
+      "value": {
+       "@path": "/view/s/budgeted"
+      }
+     },
+     {
+      "id": "st_assign",
+      "component": "Stat",
+      "label": "To assign",
+      "value": {
+       "@path": "/view/s/to_assign"
+      }
+     },
+     {
+      "id": "stats2",
+      "component": "Row",
+      "children": [
+       "st_spent",
+       "st_left",
+       "st_due"
+      ]
+     },
+     {
+      "id": "st_spent",
+      "component": "Stat",
+      "label": "Spent",
+      "value": {
+       "@path": "/view/s/spent"
+      },
+      "caption": "this month"
+     },
+     {
+      "id": "st_left",
+      "component": "Stat",
+      "label": "Left",
+      "value": {
+       "@path": "/view/s/left"
+      },
+      "caption": "this month"
+     },
+     {
+      "id": "st_due",
+      "component": "Stat",
+      "label": "Bills due",
+      "value": {
+       "@path": "/view/s/bills_due"
+      }
+     },
+     {
+      "id": "nav",
+      "component": "Row",
+      "children": [
+       "b_bills",
+       "b_goals",
+       "b_worth"
+      ],
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_bills",
+      "component": "Button",
+      "child": "b_bills_t",
+      "action": {
+       "event": {
+        "name": "bills"
+       }
+      }
+     },
+     {
+      "id": "b_bills_t",
+      "component": "Text",
+      "text": "🧾 Bills"
+     },
+     {
+      "id": "b_goals",
+      "component": "Button",
+      "child": "b_goals_t",
+      "action": {
+       "event": {
+        "name": "goals"
+       }
+      }
+     },
+     {
+      "id": "b_goals_t",
+      "component": "Text",
+      "text": "🎯 Goals"
+     },
+     {
+      "id": "b_worth",
+      "component": "Button",
+      "child": "b_worth_t",
+      "action": {
+       "event": {
+        "name": "worth"
+       }
+      }
+     },
+     {
+      "id": "b_worth_t",
+      "component": "Text",
+      "text": "🏦 Accounts"
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Envelopes",
+        "child": "tab_env"
+       },
+       {
+        "title": "Activity",
+        "child": "tab_act"
+       }
+      ]
+     },
+     {
+      "id": "tab_env",
+      "component": "Column",
+      "children": [
+       "f_income",
+       "assign_msg",
+       "env_h",
+       "filters",
+       "search",
+       "list",
+       "empty",
+       "chart_card"
+      ]
+     },
+     {
+      "id": "f_income",
+      "component": "TextField",
+      "label": "Monthly income",
+      "variant": "number",
+      "value": {
+       "@path": "/income"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/income"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "assign_msg",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/s/to_assign"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "**${formatNumber(value: ${/view/s/to_assign}, decimals: 2)}** left to assign: fill an envelope or start a goal."
+         }
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "/view/s/to_assign"
+            },
+            "b": 0
+           }
+          },
+          "then": "Envelopes hold more than your income: trim one.",
+          "else": "Every dollar has an envelope."
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "env_h",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "env_t",
+       "b_env"
+      ]
+     },
+     {
+      "id": "env_t",
+      "component": "Text",
+      "text": "### Envelopes",
+      "weight": 1
+     },
+     {
+      "id": "b_env",
+      "component": "Button",
+      "child": "b_env_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "b_env_t",
+      "component": "Text",
+      "text": "+ Envelope"
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Need",
+        "value": "Need"
+       },
+       {
+        "label": "Want",
+        "value": "Want"
+       },
+       {
+        "label": "Saving",
+        "value": "Saving"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "variant": "shortText",
+      "placeholder": "Find envelopes…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_col"
+     },
+     {
+      "id": "r_col",
+      "component": "Column",
+      "children": [
+       "r_body",
+       "r_bar"
+      ]
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_left",
+       "r_spend",
+       "r_edit"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "type"
+         },
+         " · ",
+         {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "sum",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/view/month"
+               },
+               "where": {
+                "envelope": {
+                 "@path": "name"
+                }
+               }
+              }
+             },
+             "field": "amount"
+            }
+           },
+           "digits": 2
+          }
+         },
+         " of ",
+         {
+          "@path": "budget"
+         },
+         " spent"
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_left",
+      "component": "Badge",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@path": "budget"
+             },
+             "b": {
+              "@call": "sum",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/view/month"
+                 },
+                 "where": {
+                  "envelope": {
+                   "@path": "name"
+                  }
+                 }
+                }
+               },
+               "field": "amount"
+              }
+             }
+            }
+           },
+           "digits": 2
+          }
+         },
+         " left"
+        ]
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@call": "sum",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/view/month"
+              },
+              "where": {
+               "envelope": {
+                "@path": "name"
+               }
+              }
+             }
+            },
+            "field": "amount"
+           }
+          },
+          "b": {
+           "@path": "budget"
+          }
+         }
+        },
+        "then": "good",
+        "else": "bad"
+       }
+      }
+     },
+     {
+      "id": "r_spend",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_spend_i",
+      "action": {
+       "event": {
+        "name": "spend_in",
+        "context": {
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Spend from this envelope"
+      }
+     },
+     {
+      "id": "r_spend_i",
+      "component": "Icon",
+      "name": "add"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit envelope"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "r_bar",
+      "component": "Progress",
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/month"
+          },
+          "where": {
+           "envelope": {
+            "@path": "name"
+           }
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "max": {
+       "@path": "budget"
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/envelopes"
+          }
+         }
+        },
+        "then": "Nothing here yet — tap “+ Envelope” to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "chart_card",
+      "component": "Card",
+      "child": "chart"
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Budget by type",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "tab_act",
+      "component": "Column",
+      "children": [
+       "spent_card",
+       "tx_search",
+       "tx_list",
+       "tx_empty"
+      ]
+     },
+     {
+      "id": "spent_card",
+      "component": "Card",
+      "child": "spent_chart"
+     },
+     {
+      "id": "spent_chart",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Spent this month by envelope",
+      "data": {
+       "@path": "/view/spent_by"
+      }
+     },
+     {
+      "id": "tx_search",
+      "component": "TextField",
+      "label": "Search",
+      "variant": "shortText",
+      "placeholder": "Find spending…",
+      "value": {
+       "@path": "/ui/tq"
+      }
+     },
+     {
+      "id": "tx_list",
+      "component": "List",
+      "children": {
+       "componentId": "tx",
+       "path": "/view/tx"
+      }
+     },
+     {
+      "id": "tx",
+      "component": "Card",
+      "child": "tx_body"
+     },
+     {
+      "id": "tx_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "tx_info",
+       "tx_amt",
+       "tx_edit"
+      ]
+     },
+     {
+      "id": "tx_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "tx_what",
+       "tx_meta"
+      ]
+     },
+     {
+      "id": "tx_what",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${what}**"
+       }
+      }
+     },
+     {
+      "id": "tx_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${envelope}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "tx_amt",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${formatNumber(value: ${amount}, decimals: 2)}**"
+       }
+      }
+     },
+     {
+      "id": "tx_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "tx_edit_i",
+      "action": {
+       "event": {
+        "name": "edit_tx",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit spending"
+      }
+     },
+     {
+      "id": "tx_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "tx_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/transactions"
+          }
+         }
+        },
+        "then": "No spending yet — tap “+ Spend”.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/tx"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "envelope",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_budget",
+       "in_type",
+       "in_goal",
+       "goal_tip",
+       "in_notes",
+       "f_dict",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New envelope",
+        "else": "## Edit envelope"
+       }
+      }
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Envelope",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Groceries",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Envelope is required"
+       }
+      ]
+     },
+     {
+      "id": "in_budget",
+      "component": "TextField",
+      "label": "Budget per month",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/budget"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/budget"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "in_type",
+      "component": "ChoicePicker",
+      "label": "Type",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/type"
+      },
+      "options": [
+       {
+        "label": "Need",
+        "value": "Need"
+       },
+       {
+        "label": "Want",
+        "value": "Want"
+       },
+       {
+        "label": "Saving",
+        "value": "Saving"
+       }
+      ]
+     },
+     {
+      "id": "in_goal",
+      "component": "TextField",
+      "label": "Savings goal (0 for none)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/goal"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/goal"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "goal_tip",
+      "component": "Text",
+      "text": "A Saving envelope with a goal shows up under Goals; everything logged into it counts as saved.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_dict",
+      "component": "Button",
+      "child": "f_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_dict_t",
+      "component": "Text",
+      "text": "🎙 Dictate notes"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete envelope"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "spend",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_amount",
+       "f_env",
+       "f_what",
+       "f_hint",
+       "f_date",
+       "f_photo",
+       "b_photo",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/etx"
+          }
+         }
+        },
+        "then": "## New spending",
+        "else": "## Edit spending"
+       }
+      }
+     },
+     {
+      "id": "f_amount",
+      "component": "TextField",
+      "label": "Amount",
+      "variant": "number",
+      "value": {
+       "@path": "/tx/amount"
+      },
+      "placeholder": "0.00",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/tx/amount"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "f_env",
+      "component": "ChoicePicker",
+      "label": "Envelope",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/tx/envelope"
+      },
+      "options": {
+       "@path": "/ui/opts"
+      }
+     },
+     {
+      "id": "f_what",
+      "component": "TextField",
+      "label": "What for",
+      "variant": "shortText",
+      "value": {
+       "@path": "/tx/what"
+      },
+      "placeholder": "e.g. Weekly shop"
+     },
+     {
+      "id": "f_hint",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/tx/envelope"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/tx/what"
+            }
+           }
+          },
+          "then": "No envelope picked: type what it was for and the last envelope used for it is reused.",
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/transactions"
+                    },
+                    "where": {
+                     "what": {
+                      "@path": "/tx/what"
+                     }
+                    }
+                   }
+                  },
+                  "field": "envelope"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "then": "Pick an envelope — nothing by that name yet.",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "No envelope picked: goes into **",
+               {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@call": "pluck",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/transactions"
+                     },
+                     "where": {
+                      "what": {
+                       "@path": "/tx/what"
+                      }
+                     }
+                    }
+                   },
+                   "field": "envelope"
+                  }
+                 }
+                }
+               },
+               "**, like last time."
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "f_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/tx/date"
+      }
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/tx/photo"
+      },
+      "description": "Receipt"
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "🧾 Receipt photo"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_tx"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "del_tx"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/etx"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete spending"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel_tx"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "bills",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "sub",
+       "list",
+       "empty",
+       "close"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "t",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## 🧾 Bills",
+      "weight": 1
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new_bill"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Bill"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_total",
+       "st_paid",
+       "st_due"
+      ]
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Per month",
+      "value": {
+       "@path": "/view/s/bills_total"
+      }
+     },
+     {
+      "id": "st_paid",
+      "component": "Stat",
+      "label": "Paid",
+      "value": {
+       "@path": "/view/s/bills_paid"
+      }
+     },
+     {
+      "id": "st_due",
+      "component": "Stat",
+      "label": "Still due",
+      "value": {
+       "@path": "/view/s/bills_due"
+      }
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "today",
+            "args": {}
+           },
+           "format": "MMMM"
+          }
+         },
+         ": ",
+         {
+          "@path": "/view/s/bills_open"
+         },
+         " still to pay. Pay marks a bill paid and logs it in its envelope today."
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "r",
+       "path": "/view/bills"
+      }
+     },
+     {
+      "id": "r",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_info",
+       "r_tag",
+       "r_pay",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_name",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatNumber(value: ${amount}, decimals: 2)} · day ${day} · ${envelope}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_tag",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "paid"
+          },
+          "b": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "yyyy-MM"
+           }
+          }
+         }
+        },
+        "then": "Paid",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "day"
+            },
+            "b": {
+             "@call": "formatDate",
+             "args": {
+              "value": {
+               "@call": "today",
+               "args": {}
+              },
+              "format": "d"
+             }
+            }
+           }
+          },
+          "then": "Late",
+          "else": "Due"
+         }
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "paid"
+          },
+          "b": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "yyyy-MM"
+           }
+          }
+         }
+        },
+        "then": "good",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "day"
+            },
+            "b": {
+             "@call": "formatDate",
+             "args": {
+              "value": {
+               "@call": "today",
+               "args": {}
+              },
+              "format": "d"
+             }
+            }
+           }
+          },
+          "then": "bad",
+          "else": "warn"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_pay",
+      "component": "Button",
+      "child": "r_pay_t",
+      "action": {
+       "event": {
+        "name": "pay",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Pay this bill"
+      }
+     },
+     {
+      "id": "r_pay_t",
+      "component": "Text",
+      "text": "Pay"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit_bill",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit bill"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/bills"
+          }
+         }
+        },
+        "then": "No bills yet — tap “+ Bill” to add rent, phone or a subscription.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "close",
+      "component": "Button",
+      "child": "close_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "close_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "bill",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_name",
+       "f_amount",
+       "f_day",
+       "f_env",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/eb"
+          }
+         }
+        },
+        "then": "## New bill",
+        "else": "## Edit bill"
+       }
+      }
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": "Bill",
+      "variant": "shortText",
+      "value": {
+       "@path": "/bdraft/name"
+      },
+      "placeholder": "e.g. Internet",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/bdraft/name"
+          }
+         }
+        },
+        "message": "Name the bill"
+       }
+      ]
+     },
+     {
+      "id": "f_amount",
+      "component": "TextField",
+      "label": "Amount",
+      "variant": "number",
+      "value": {
+       "@path": "/bdraft/amount"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/bdraft/amount"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "f_day",
+      "component": "TextField",
+      "label": "Due day of the month (1–31)",
+      "variant": "number",
+      "value": {
+       "@path": "/bdraft/day"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/bdraft/day"
+          },
+          "min": 1,
+          "max": 31
+         }
+        },
+        "message": "A day from 1 to 31"
+       }
+      ]
+     },
+     {
+      "id": "f_env",
+      "component": "ChoicePicker",
+      "label": "Paid from",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/bdraft/envelope"
+      },
+      "options": {
+       "@path": "/ui/opts"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_bill"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "del_bill"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/eb"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete bill"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel_bill"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "goals",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "sub",
+       "f_topup",
+       "list",
+       "empty",
+       "close"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "t",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## 🎯 Goals",
+      "weight": 1
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new_goal"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Goal"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_goals",
+       "st_total"
+      ]
+     },
+     {
+      "id": "st_goals",
+      "component": "Stat",
+      "label": "Goals",
+      "value": {
+       "@path": "/view/s/goals"
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Saving toward",
+      "value": {
+       "@path": "/view/s/goal_total"
+      }
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Saving envelopes with a goal. Everything logged into one counts as saved.",
+      "variant": "caption"
+     },
+     {
+      "id": "f_topup",
+      "component": "TextField",
+      "label": "Amount to add",
+      "variant": "number",
+      "value": {
+       "@path": "/ui/topup"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/ui/topup"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "r",
+       "path": "/view/goals"
+      }
+     },
+     {
+      "id": "r",
+      "component": "Card",
+      "child": "r_col"
+     },
+     {
+      "id": "r_col",
+      "component": "Column",
+      "children": [
+       "r_top",
+       "r_bar"
+      ]
+     },
+     {
+      "id": "r_top",
+      "component": "Row",
+      "children": [
+       "r_info",
+       "r_add",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_name",
+       "r_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "sum",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/transactions"
+               },
+               "where": {
+                "envelope": {
+                 "@path": "name"
+                }
+               }
+              }
+             },
+             "field": "amount"
+            }
+           },
+           "digits": 2
+          }
+         },
+         " of ",
+         {
+          "@path": "goal"
+         },
+         " saved · ",
+         {
+          "@call": "percent",
+          "args": {
+           "value": {
+            "@call": "sum",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/transactions"
+               },
+               "where": {
+                "envelope": {
+                 "@path": "name"
+                }
+               }
+              }
+             },
+             "field": "amount"
+            }
+           },
+           "total": {
+            "@path": "goal"
+           }
+          }
+         },
+         "%"
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_add",
+      "component": "Button",
+      "child": "r_add_t",
+      "action": {
+       "event": {
+        "name": "add_money",
+        "context": {
+         "name": {
+          "@path": "name"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Add money to this goal"
+      }
+     },
+     {
+      "id": "r_add_t",
+      "component": "Text",
+      "text": "+ Add"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit goal"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "r_bar",
+      "component": "Progress",
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/transactions"
+          },
+          "where": {
+           "envelope": {
+            "@path": "name"
+           }
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "max": {
+       "@path": "goal"
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/goals"
+          }
+         }
+        },
+        "then": "No goals yet — tap “+ Goal”, or give a Saving envelope a goal.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "close",
+      "component": "Button",
+      "child": "close_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "close_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "worth",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "chart_card",
+       "sub",
+       "list",
+       "empty",
+       "close"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "t",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## 🏦 Net worth",
+      "weight": 1
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new_acct"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Account"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_worth",
+       "st_assets",
+       "st_debts"
+      ]
+     },
+     {
+      "id": "st_worth",
+      "component": "Stat",
+      "label": "Net worth",
+      "value": {
+       "@path": "/view/s/worth"
+      }
+     },
+     {
+      "id": "st_assets",
+      "component": "Stat",
+      "label": "Assets",
+      "value": {
+       "@path": "/view/s/assets"
+      }
+     },
+     {
+      "id": "st_debts",
+      "component": "Stat",
+      "label": "Debts",
+      "value": {
+       "@path": "/view/s/debts"
+      }
+     },
+     {
+      "id": "chart_card",
+      "component": "Card",
+      "child": "chart"
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Assets vs debts",
+      "data": {
+       "@path": "/view/worth_chart"
+      }
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Type a new balance to update an account.",
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "r",
+       "path": "/view/accounts"
+      }
+     },
+     {
+      "id": "r",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "children": [
+       "r_info",
+       "r_bal",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "children": [
+       "r_name",
+       "r_kind"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_kind",
+      "component": "Badge",
+      "text": {
+       "@path": "kind"
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "kind"
+          },
+          "b": "Debt"
+         }
+        },
+        "then": "bad",
+        "else": "good"
+       }
+      }
+     },
+     {
+      "id": "r_bal",
+      "component": "TextField",
+      "label": "Balance",
+      "variant": "number",
+      "value": {
+       "@path": "balance"
+      },
+      "weight": 1
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit_acct",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit account"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/accounts"
+          }
+         }
+        },
+        "then": "No accounts yet — add a bank account, card or loan to see your net worth.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "close",
+      "component": "Button",
+      "child": "close_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "close_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "account",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "f_name",
+       "f_kind",
+       "f_bal",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ea"
+          }
+         }
+        },
+        "then": "## New account",
+        "else": "## Edit account"
+       }
+      }
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": "Account",
+      "variant": "shortText",
+      "value": {
+       "@path": "/adraft/name"
+      },
+      "placeholder": "e.g. Savings",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/adraft/name"
+          }
+         }
+        },
+        "message": "Name the account"
+       }
+      ]
+     },
+     {
+      "id": "f_kind",
+      "component": "ChoicePicker",
+      "label": "Kind",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/adraft/kind"
+      },
+      "options": [
+       {
+        "label": "💰 Asset",
+        "value": "Asset"
+       },
+       {
+        "label": "💳 Debt",
+        "value": "Debt"
+       }
+      ]
+     },
+     {
+      "id": "f_bal",
+      "component": "TextField",
+      "label": "Balance",
+      "variant": "number",
+      "value": {
+       "@path": "/adraft/balance"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/adraft/balance"
+          },
+          "min": 0
+         }
+        },
+        "message": "Enter a number"
+       }
+      ]
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_acct"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "del_acct"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ea"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete account"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel_acct"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

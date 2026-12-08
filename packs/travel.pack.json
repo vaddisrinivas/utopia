@@ -1,0 +1,10 @@
+{
+  "name": "Travel",
+  "icon": "✈️",
+  "description": "An itinerary and a packing list that know about each other, and a car's fuel and services kept in step.",
+  "apps": ["planner-trip-itinerary", "carry-on-check", "fuel-log", "car-care"],
+  "folder": "Travel",
+  "rules": [
+    { "id": "new-stop", "name": "Tell me what's added to the trip", "on": "planner-trip-itinerary/stops", "then": "notify", "text": "Added to the trip: {title} on {date}" }
+  ]
+}

@@ -1,77 +1,275 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Modal, Platform, Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useReduceMotion } from "./motion";
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { qrFrames } from "../utopia/qr";
 import { glyph } from "./kit";
-import { theme } from "./theme";
+import { appColor, palettes, theme } from "./theme";
 
-/** The shell's own tiny kit (apps themselves render through A2UI). */
-const c = theme.color;
+/**
+ * The shell's one kit (apps themselves render through A2UI). Screens build from these and the tokens in theme.ts.
+ * Feedback, one rule: `toast` says something is done (with Undo when it took something away); a field's error is
+ * text under that field; a failure that needs you is a `Banner` where it happened. Destructive actions ask first (`ask`).
+ * Icons are Material, through `glyph`; emoji only ever as app icons.
+ */
+const { color: c, size: t, round: r, space: s, fontFamily: f } = theme;
 
-/** A pill button: optional Material icon (e.g. "settings") and/or label. */
-export const Btn = ({ label = "", icon, onPress, kind = "default", disabled }: { label?: string; icon?: string; onPress: () => void; kind?: "primary" | "default" | "ghost" | "danger"; disabled?: boolean }) => {
+/** A pill button: optional Material icon (e.g. "settings") and/or label. `small` for chips. */
+/** `a11y` names a button that shows only an icon (or an emoji) for screen readers. */
+export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disabled, small, testID }: { label?: string; icon?: string; a11y?: string; onPress: () => void; kind?: "primary" | "default" | "ghost" | "danger"; disabled?: boolean; small?: boolean; testID?: string }) => {
   const color = kind === "primary" ? c.accentText : kind === "danger" ? c.danger : c.text;
   return (
   <Pressable
     role="button"
+    testID={testID}
     onPress={onPress}
     disabled={disabled}
-    accessibilityLabel={label || icon}
+    accessibilityLabel={a11y || label || icon}
     style={({ pressed }) => ({
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      gap: s(2),
       opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
-      paddingVertical: 10,
-      paddingHorizontal: 16,
-      borderRadius: 999,
+      paddingVertical: s(small ? 2 : 3),
+      paddingHorizontal: s(small ? 3 : 4),
+      paddingLeft: s((small ? 3 : 4) - (icon && label ? 1 : 0)), // an icon reads as space: a little less on its side
+      borderRadius: r.pill,
       backgroundColor: kind === "primary" ? c.accent : kind === "ghost" ? "transparent" : c.raised,
       borderWidth: kind === "ghost" ? 1 : 0,
       borderColor: c.border,
     })}
   >
-    {icon ? glyph(icon, 18, color) : null}
-    {label ? <Text style={{ color, fontWeight: "600", textAlign: "center" }}>{label}</Text> : null}
+    {icon ? glyph(icon, small ? 16 : 18, color) : null}
+    {label ? <Text style={{ color, fontFamily: f, fontSize: small ? t.sm : t.md, fontWeight: "600", textAlign: "center" }}>{label}</Text> : null}
   </Pressable>
   );
 };
 
 /** A button in a screen's header (the web header has no side margins of its own). */
-export const HeadBtn = (p: Parameters<typeof Btn>[0]) => <View style={{ marginHorizontal: Platform.OS === "web" ? 12 : 0 }}><Btn kind="ghost" {...p} /></View>;
+export const HeadBtn = (p: Parameters<typeof Btn>[0]) => <View style={{ marginHorizontal: Platform.OS === "web" ? s(3) : 0 }}><Btn kind="ghost" {...p} /></View>;
+
+/** A bare Material icon you can press, with an optional count; `on` marks where you are. */
+export const IconBtn = ({ icon, label, onPress, badge = 0, on, size = 22 }: { icon: string; label: string; onPress: () => void; badge?: number; on?: boolean; size?: number }) => (
+  <Pressable role="button" onPress={onPress} accessibilityLabel={label} hitSlop={s(1)} style={({ pressed }) => ({ padding: s(2), borderRadius: r.sm, opacity: pressed ? 0.7 : 1, backgroundColor: on ? c.raised : "transparent" })}>
+    {glyph(icon, size, c.text)}
+    {badge > 0 && (
+      <View style={{ position: "absolute", top: 0, right: 0, minWidth: s(4), minHeight: s(4), borderRadius: r.pill, backgroundColor: c.danger, alignItems: "center", justifyContent: "center", paddingHorizontal: s(1) }}>
+        <Text style={{ color: c.white, fontFamily: f, fontSize: t.xs, fontWeight: "800" }}>{badge}</Text>
+      </View>
+    )}
+  </Pressable>
+);
 
 export const Field = (p: TextInputProps) => (
   <TextInput
     placeholderTextColor={c.muted}
     {...p}
-    style={[{ color: c.text, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, padding: 14, fontSize: 16 }, p.style]}
+    style={[{ color: c.text, fontFamily: f, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: r.md, paddingVertical: s(3), paddingHorizontal: s(4), fontSize: t.lg }, p.style]}
   />
 );
 
-export const H = ({ children, size = 22 }: { children: ReactNode; size?: number }) => <Text style={{ color: c.text, fontSize: size, fontWeight: "700" }}>{children}</Text>;
-export const Muted = ({ children }: { children: ReactNode }) => <Text style={{ color: c.muted, fontSize: 13, lineHeight: 19 }}>{children}</Text>;
+export const H = ({ children }: { children: ReactNode }) => <Text style={{ color: c.text, fontFamily: f, fontSize: t.xl, fontWeight: "700" }}>{children}</Text>;
+export const Muted = ({ children }: { children: ReactNode }) => <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: 19 }}>{children}</Text>;
 
-export const Icon = ({ icon, color, size = 56 }: { icon?: string; color?: string; size?: number }) => (
-  <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: color ?? c.raised, alignItems: "center", justifyContent: "center" }}>
-    <Text style={{ fontSize: size * 0.5 }}>{icon ?? "✨"}</Text>
+/** An app's icon: its emoji on its colour, in a rounded square that scales with `size`. Children replace the emoji (a Material glyph); `dashed` draws an empty slot. */
+export const Icon = ({ icon, color, size = 56, dashed, children }: { icon?: string; color?: string; size?: number; dashed?: boolean; children?: ReactNode }) => (
+  <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: dashed ? "transparent" : color ? appColor(color) : c.raised, borderWidth: dashed ? 1 : 0, borderColor: c.border, borderStyle: "dashed", alignItems: "center", justifyContent: "center" }}>
+    {children ?? <Text style={{ fontSize: size * 0.5 }}>{icon ?? "✨"}</Text>}
   </View>
 );
 
-export function useToast(): [ReactNode, (m: string) => void] {
-  const [msg, setMsg] = useState("");
-  useEffect(() => {
-    if (!msg) return;
-    const t = setTimeout(() => setMsg(""), 2600);
-    return () => clearTimeout(t);
-  }, [msg]);
-  const node = msg ? (
-    <View pointerEvents="none" style={{ position: "absolute", bottom: 32, left: 0, right: 0, alignItems: "center" }}>
-      <Text role="alert" style={{ backgroundColor: c.text, color: c.bg, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: "hidden", fontWeight: "600" }}>{msg}</Text>
+type Key = { nativeEvent: { key: string; shiftKey: boolean }; preventDefault(): void }; // a DOM KeyboardEvent on the web, RN's KeyEvent elsewhere
+/** Long-press, and on a computer right-click or the menu key (Shift+F10) too: how anything opens its menu. Spread onto a Pressable. */
+export const held = (f?: () => void) => (f ? {
+  onLongPress: f,
+  onContextMenu: (e: { preventDefault(): void }) => (e.preventDefault(), f()),
+  onKeyDown: (e: Key) => void ((e.nativeEvent.key === "ContextMenu" || (e.nativeEvent.shiftKey && e.nativeEvent.key === "F10")) && (e.preventDefault(), f())),
+} : {});
+
+/** An app on a home grid: its icon (the children) with its name under it. `onLongPress` opens its menu (see `held`). */
+export const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLabel, children }: { label: string; width: number; onPress: () => void; onLongPress?: () => void; dim?: boolean; accessibilityLabel?: string; children: ReactNode }) => (
+  <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel ?? label} style={{ width, alignItems: "center", gap: s(1), paddingVertical: s(2) }}>
+    {children}
+    <Text numberOfLines={1} style={{ color: dim ? c.muted : c.text, fontFamily: f, fontSize: t.xs, maxWidth: width - s(1) }}>{label}</Text>
+  </Pressable>
+);
+
+/** A raised group of controls. */
+export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
+  <View style={[{ backgroundColor: c.surface, borderRadius: r.lg, padding: s(4), gap: s(3), borderWidth: 1, borderColor: c.border }, style]}>{children}</View>
+);
+
+/**
+ * One line of a list: something on the left (an Icon), a title with an optional note under it (then the title is bold),
+ * something on the right (a short text or a control); `onLongPress` opens its menu (see `held`). `line` draws a divider under it; `on` makes it a sidebar row
+ * that lights up where you are. With `onPress` it's a button to screen readers; `checked` makes it one choice of several (a radio), `expanded` a header that opens what's under it.
+ * With children instead, it just lines them up.
+ */
+export const Row = ({ left, title, sub, right, onPress, onLongPress, line, on, checked, expanded, accessibilityLabel, children }: { left?: ReactNode; title?: string; sub?: ReactNode; right?: ReactNode; onPress?: () => void; onLongPress?: () => void; line?: boolean; on?: boolean; checked?: boolean; expanded?: boolean; accessibilityLabel?: string; children?: ReactNode }) => {
+  if (children) return <View style={{ flexDirection: "row", alignItems: "center", gap: s(2) }}>{children}</View>;
+  const nav = on !== undefined;
+  const base: ViewStyle = { flexDirection: "row", alignItems: "center", gap: s(3), ...(line && { paddingVertical: s(2), borderBottomWidth: 1, borderBottomColor: c.border }), ...(nav && { padding: s(2), borderRadius: r.sm }) };
+  const body = (
+    <>
+      {left}
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={sub !== undefined ? 2 : 1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: sub !== undefined ? "600" : "400" }}>{title}</Text>
+        {typeof sub === "string" ? (sub ? <Muted>{sub}</Muted> : null) : sub}
+      </View>
+      {typeof right === "string" ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{right}</Text> : right}
+    </>
+  );
+  if (!onPress) return <View style={base}>{body}</View>;
+  return (
+    <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel} aria-expanded={expanded} role={checked === undefined ? "button" : "radio"} accessibilityState={checked === undefined ? (nav ? { selected: on } : undefined) : { checked }} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, nav && { backgroundColor: on ? c.raised : hovered ? c.surface : "transparent" }, !nav && pressed && { opacity: 0.7 }]}>
+      {body}
+    </Pressable>
+  );
+};
+
+/** A titled group: a heading over a Card (Settings), or `bare`: a small label over plain rows (home lists). */
+export const Section = ({ title, bare, children }: { title?: string; bare?: boolean; children: ReactNode }) =>
+  bare ? (
+    <View>
+      {title ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: s(4), marginBottom: s(1) }}>{title}</Text> : null}
+      {children}
     </View>
-  ) : null;
-  return [node, setMsg];
+  ) : (
+    <View style={{ gap: s(3) }}>
+      {title ? <H>{title}</H> : null}
+      <Card>{children}</Card>
+    </View>
+  );
+
+/** A layer over the dimmed screen; tapping outside or Back closes it. `panel` sets the content on a card. */
+export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => <SheetBody open={open} onClose={onClose} panel={panel}>{children}</SheetBody>;
+const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
+  <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
+      <Pressable role="button" onPress={onClose} accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+      {panel ? <Card style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
+    </View>
+  </Modal>
+);
+
+/** What a destructive action asks before it runs: the question, what happens, and the red button's label. */
+export type Ask = { title: string; note?: string; yes: string };
+const Asking = ({ ask, onYes, onNo }: { ask: Ask; onYes: () => void; onNo: () => void }) => (
+  <>
+    <Text style={{ color: c.text, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{ask.title}</Text>
+    {ask.note ? <Muted>{ask.note}</Muted> : null}
+    <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: s(2) }}>
+      <Btn label="Cancel" kind="ghost" onPress={onNo} />
+      <Btn label={ask.yes} kind="danger" onPress={onYes} />
+    </View>
+  </>
+);
+
+/** A name to type before the action runs (New folder, Rename): `value` to start from, the button's label, and what gets the name. */
+export type Naming = { value?: string; yes: string; onName: (name: string) => void };
+/** One row: a Material `icon` (or `left`, e.g. an app's Icon); `ask` confirms first and `name` asks for a name, both on the same sheet; `onLongPress` for a row that has its own menu; `group` heads a run of rows (a folder's tools by kind). */
+export type MenuItem = { label: string; onPress?: () => void; icon?: string; left?: ReactNode; danger?: boolean; ask?: Ask; name?: Naming; onLongPress?: () => void; group?: string };
+const Name = ({ label, name, onDone, onNo }: { label: string; name: Naming; onDone: (n: string) => void; onNo: () => void }) => {
+  const [v, setV] = useState(name.value ?? ""), ok = !!v.trim();
+  return (
+    <>
+      <Text style={{ color: c.text, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{label}</Text>
+      <Field autoFocus value={v} onChangeText={setV} placeholder="Name" accessibilityLabel="Name" maxLength={40} returnKeyType="done" onSubmitEditing={() => ok && onDone(v.trim())} />
+      <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: s(2) }}>
+        <Btn label="Cancel" kind="ghost" onPress={onNo} />
+        <Btn label={name.yes} kind="primary" disabled={!ok} onPress={() => onDone(v.trim())} />
+      </View>
+    </>
+  );
+};
+/** Actions on a sheet, under an optional `title`: one labelled row each with an icon. Destructive ones go last, in red; one with `ask` confirms first, on the same sheet. */
+export function Menu({ open, onClose, items, title }: { open: boolean; onClose: () => void; items: MenuItem[]; title?: string }) {
+  const [step, setStep] = useState<MenuItem | null>(null), close = () => (setStep(null), onClose()), tall = useWindowDimensions().height * 0.7;
+  useEffect(() => void (open || setStep(null)), [open]);
+  const rows = [...items.filter((m) => !m.danger), ...items.filter((m) => m.danger)];
+  return (
+    <Sheet open={open} onClose={close} panel>
+      {step?.ask ? <Asking ask={step.ask} onNo={close} onYes={() => (close(), step.onPress?.())} />
+      : step?.name ? <Name label={step.label} name={step.name} onNo={close} onDone={(n) => (close(), step.name?.onName(n))} />
+      : (
+        <>
+          {title ? <Text numberOfLines={1} style={{ color: c.muted, fontFamily: f, fontSize: t.sm }}>{title}</Text> : null}
+          <ScrollView style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(3) }}>
+            {rows.map((m, i) => [
+              m.group && m.group !== rows[i - 1]?.group ? <Text key={`g${i}`} style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: i ? s(2) : 0 }}>{m.group}</Text> : null,
+              <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}
+                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(3), paddingVertical: s(1), opacity: pressed ? 0.7 : 1, ...(m.danger && i > 0 && !rows[i - 1].danger && { borderTopWidth: 1, borderTopColor: c.border, paddingTop: s(4) }) })}>
+                {m.left ?? (m.icon ? glyph(m.icon, 20, m.danger ? c.danger : c.muted) : null)}
+                <Text numberOfLines={1} style={{ flexShrink: 1, color: m.danger ? c.danger : c.text, fontFamily: f, fontSize: t.lg }}>{m.label}</Text>
+              </Pressable>,
+            ])}
+          </ScrollView>
+        </>
+      )}
+    </Sheet>
+  );
 }
 
-export const page = { padding: 20, gap: 16, maxWidth: 760, width: "100%", alignSelf: "center" } as const;
+/** The same question outside a menu: `ask({ title, note, yes, onYes })` opens it. */
+export function useAsk(): [ReactNode, (a: Ask & { onYes: () => void }) => void] {
+  const [a, setA] = useState<(Ask & { onYes: () => void }) | null>(null);
+  return [<Sheet key="ask" open={!!a} onClose={() => setA(null)} panel>{a ? <Asking ask={a} onNo={() => setA(null)} onYes={() => (setA(null), a.onYes())} /> : null}</Sheet>, setA];
+}
+
+/** Nothing to show (yet): an optional icon and title, a note, and maybe a way forward. */
+export const Empty = ({ icon, title, note, children }: { icon?: string; title?: string; note?: string; children?: ReactNode }) => (
+  <View style={{ alignItems: "center", gap: s(3), paddingVertical: s(8) }}>
+    {icon ? glyph(icon, 48, c.muted) : null}
+    {title ? <H>{title}</H> : null}
+    {note ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: 19, textAlign: "center" }}>{note}</Text> : null}
+    {children}
+  </View>
+);
+
+/** A problem that needs you, shown in place until it's dealt with (a toast is for "done"). */
+export const Banner = ({ children, icon = "error-outline" }: { children: ReactNode; icon?: string }) => (
+  <View role="alert" style={{ flexDirection: "row", alignItems: "center", gap: s(3), padding: s(3), borderRadius: r.md, borderWidth: 1, borderColor: c.danger, backgroundColor: c.surface }}>
+    {glyph(icon, 20, c.danger)}
+    <Text style={{ flex: 1, color: c.text, fontFamily: f, fontSize: t.sm, lineHeight: 19 }}>{children}</Text>
+  </View>
+);
+
+type Said = { msg: string; undo?: () => void };
+let said: Said | null = null;
+const hosts = new Set<(x: Said | null) => void>();
+/** How long Undo stays offered: what it needs is held by the toast (src/shell/undo.ts) and goes with it. */
+export const UNDO_MS = 8000;
+/** Says something is done, from any screen: one note at a time at the bottom, gone after a moment. `undo` adds an Undo button and keeps it up for UNDO_MS. */
+export const toast = (msg: string, undo?: () => void) => ((said = msg ? { msg, undo } : null), hosts.forEach((f) => f(said)));
+
+/** Where toasts show: once, over every screen, in the root layout. */
+export function Toasts() {
+  const [now, setNow] = useState(said);
+  useEffect(() => (hosts.add(setNow), () => void hosts.delete(setNow)), []);
+  useEffect(() => {
+    if (!now) return;
+    const t = setTimeout(() => said === now && toast(""), now.undo ? UNDO_MS : 2600);
+    return () => clearTimeout(t);
+  }, [now]);
+  if (!now) return null;
+  return (
+    <View pointerEvents="box-none" style={{ position: "absolute", bottom: s(24), left: s(4), right: s(4), alignItems: "center" }}>
+      <View role="alert" pointerEvents={now.undo ? "auto" : "none"} style={{ flexDirection: "row", alignItems: "center", gap: s(4), maxWidth: 520, backgroundColor: c.text, borderRadius: r.pill, paddingVertical: s(3), paddingLeft: s(5), paddingRight: s(now.undo ? 3 : 5) }}>
+        <Text style={{ flexShrink: 1, color: c.bg, fontFamily: f, fontSize: t.md, fontWeight: "600" }}>{now.msg}</Text>
+        {now.undo ? (
+          <Pressable role="button" accessibilityLabel="Undo" hitSlop={s(2)} onPress={() => (toast(""), now.undo?.())} style={({ pressed }) => ({ paddingHorizontal: s(2), opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: palettes[theme.mode === "dark" ? "light" : "dark"].accent, fontFamily: f, fontSize: t.md, fontWeight: "800" }}>Undo</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** For screens that place their own: the node is empty now, and `say` is `toast`. */
+export const useToast = (): [ReactNode, (m: string) => void] => [null, toast];
+
+export const page = { padding: s(5), gap: s(4), maxWidth: 760, width: "100%", alignSelf: "center" } as const;
 
 /** Shows any text as QR: one code, or a loop of codes the Utopia scanner stitches back together. */
 export const QRSheet = ({ text, title, onClose }: { text: string; title: string; onClose: () => void }) => {
@@ -83,12 +281,12 @@ export const QRSheet = ({ text, title, onClose }: { text: string; title: string;
     return () => clearInterval(t);
   }, [frames]);
   return (
-    <Modal transparent visible={!!text} animationType="fade" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.8)", alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
-        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{title}</Text>
-        <View style={{ backgroundColor: "#fff", padding: 16, borderRadius: 20 }}>{frames[i] ? <QRCode value={frames[i]} size={270} ecl="L" /> : null}</View>
-        <Text style={{ color: "#ccc", textAlign: "center" }}>{frames.length > 1 ? `${frames.length} codes in a loop: scan with Utopia (top-right ⌗ on home) and hold steady.` : "Scan with Utopia or any camera."} Tap to close.</Text>
+    <Sheet open={!!text} onClose={onClose}>
+      <Pressable onPress={onClose} style={{ alignItems: "center", gap: s(4) }}>
+        <Text style={{ color: c.white, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{title}</Text>
+        <View style={{ backgroundColor: c.white, padding: s(4), borderRadius: r.lg }}>{frames[i] ? <QRCode value={frames[i]} size={270} ecl="L" /> : null}</View>
+        <Text style={{ color: c.white, opacity: 0.8, fontFamily: f, fontSize: t.md, textAlign: "center" }}>{frames.length > 1 ? `${frames.length} codes in a loop: scan with Utopia (Discover › Scan) and hold steady.` : "Scan with Utopia or any camera."} Tap to close.</Text>
       </Pressable>
-    </Modal>
+    </Sheet>
   );
 };

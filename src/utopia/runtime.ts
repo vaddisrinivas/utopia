@@ -1,10 +1,14 @@
 import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type ActionMessage, type EvalContext, type JsonObject } from "../a2ui";
-import { initialData, surfaces, utopiaCatalogSpec, type Op, type UtopiaPackage } from "./package";
+import { blockMap, expandMessages } from "../renderer/blocks";
+import { newId } from "./id";
+import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, migrationsDue, shapeOf, surfaces, type Shape, utopiaCatalogSpec, type Op, type UtopiaPackage } from "./package";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
 export type RuntimeHost = {
   save?(data: JsonObject): void;
   toast?(message: string): void;
+  /** An action or computed value failed (for the device log, which strips values). */
+  failed?(kind: "action" | "computed", message: string): void;
   ask?(prompt: string): Promise<string>;
   native?(kind: string, args: unknown): Promise<unknown>;
   /** Other apps' shared data, mounted read-only at /$apps/<app>/<key> (see `utopia.uses`). */
@@ -15,7 +19,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /** Saved data over the app's defaults at every depth: an update's new settings appear, what you saved wins. */
 const fill = (base: unknown, mine: unknown): unknown =>
   isObj(base) && isObj(mine) ? Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(mine)])].map((k) => [k, k in mine ? fill(base[k], mine[k]) : base[k]])) : mine === undefined ? base : mine;
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/** Stops a runaway loop (nested each) from freezing the app; real actions use a handful of steps. */
+const MAX_STEPS = 5000;
+/** One top-level action, shared by its nested `if` / `each` runs; or a migration, which only changes data and walks every saved item, so it gets more steps. */
+type Act = { awaited: boolean; steps: number; migrating?: boolean };
+/** Waiting on the device or AI lets the person type meanwhile: from here a failure keeps what happened rather than roll back over them. */
+const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p));
 
 /**
  * Runs one package: one shared data store across the app's surfaces, a navigation stack,
@@ -24,16 +33,24 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 export class AppRuntime {
   readonly processor: MessageProcessor;
   readonly errors: A2uiError[] = [];
-  /** op / computed failures (also toasted); the admission gate requires none */
+  /** op failures (also toasted) and computed ones (once per path); the admission gate requires none */
   readonly failures: string[] = [];
   data: JsonObject;
   stack: string[];
   private syncing = false;
+  /** computed values in dependency order, so one that reads another sees its fresh result */
+  private readonly computed: [path: string, seg: string[], expr: unknown][];
+  private readonly failed = new Set<string>();
 
-  constructor(readonly pkg: UtopiaPackage, saved: JsonObject | undefined, private host: RuntimeHost = {}) {
+  /** `bare`: the data only, no screens built (see `values`). */
+  constructor(readonly pkg: UtopiaPackage, saved: JsonObject | undefined, private host: RuntimeHost = {}, private readonly bare = false) {
+    const computed = pkg.utopia.computed ?? {};
+    this.computed = computedOrder(computed).order.flatMap<[string, string[], unknown]>((path) => { const seg = parsePointer(path); return seg?.length ? [[path, seg, computed[path]]] : []; });
     this.processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
-    this.processor.process(pkg.messages);
-    this.data = { ...(fill(initialData(pkg), saved ?? {}) as JsonObject), ...(host.linked ? { $apps: host.linked() } : {}) };
+    if (!bare) this.processor.process(expandMessages(pkg.messages, blockMap(pkg.utopia.blocks))); // custom building blocks → built-in components (renderer/blocks.ts)
+    const mine = saved ? this.migrate(saved) : {}, data = fill(initialData(pkg), mine) as JsonObject;
+    if (saved && !(DATA_VERSION in mine)) delete data[DATA_VERSION]; // unversioned data a migration failed on stays unversioned, so it's tried again
+    this.data = { ...data, ...(host.linked ? { $apps: host.linked() } : {}) };
     this.stack = [surfaces(pkg)[0]];
     this.sync();
     this.processor.subscribe(() => {
@@ -42,6 +59,37 @@ export class AppRuntime {
       this.data = d;
       this.sync();
     });
+  }
+
+  /**
+   * Saved data brought up to the app's dataVersion before defaults fill it: each migration it hasn't had, once, in order.
+   * All or nothing: ops never change what they read (setAt copies), so on a failure `saved` is still as it was and the app opens on it.
+   * The save after it changes $version, so History keeps the data as it was first (library.save).
+   */
+  private migrate(saved: JsonObject): JsonObject {
+    const from = Number(saved[DATA_VERSION]) || 0, to = dataVersionOf(this.pkg), act: Act = { awaited: false, steps: 0, migrating: true };
+    if (to <= from) return saved; // up to date, or saved by a newer version of the app
+    let at = from;
+    try {
+      this.data = saved;
+      for (const [n, ops] of migrationsDue(this.pkg, from)) {
+        at = n;
+        if (!Array.isArray(ops)) throw new Error("it isn't a list of ops");
+        this.steps(ops, {}, act);
+      }
+      return { ...this.data, [DATA_VERSION]: to };
+    } catch (e) {
+      const reason = `Updating the data to version ${at} failed, so the app opened on the data as it was: ${(e as Error).message}`;
+      this.failures.push(reason);
+      this.host.failed?.("action", reason);
+      queueMicrotask(() => this.host.toast?.(`${this.pkg.name} couldn't update your data for this version, so it opened as it was`)); // after the screen that's opening it renders
+      return saved;
+    }
+  }
+
+  /** An app's data as it would open (migrated, defaults filled, computed values) without building its screens: a home widget. */
+  static values(pkg: UtopiaPackage, saved: JsonObject | undefined, linked?: () => JsonObject) {
+    return new AppRuntime(pkg, saved, { linked }, true).data;
   }
 
   /** Another app's shared data changed: remount it and recompute. */
@@ -55,20 +103,29 @@ export class AppRuntime {
     return this.stack[this.stack.length - 1];
   }
 
-  /** Push the store (with fresh computed values) into the visible surface, then persist. */
+  /** A change outside an action (opening, linked data, a field the person typed in): show it and save it. */
   private sync() {
-    for (const [path, expr] of Object.entries(this.pkg.utopia.computed ?? {})) {
-      const value = this.tryEval(expr, {});
-      const seg = parsePointer(path);
+    this.show();
+    this.persist();
+  }
+
+  /** Push the store (with fresh computed values) into the visible surface. */
+  private show() {
+    for (const [path, seg, expr] of this.computed) {
+      const value = this.compute(path, expr);
       try {
-        if (seg?.length && JSON.stringify(getAt(this.data, seg)) !== JSON.stringify(value)) this.data = setAt(this.data, seg, value ?? null);
+        if (JSON.stringify(getAt(this.data, seg)) !== JSON.stringify(value)) this.data = setAt(this.data, seg, value ?? null);
       } catch (e) {
-        this.failures.push(`computed ${path}: ${(e as Error).message}`);
+        this.fail(path, e);
       }
     }
+    if (this.bare) return;
     this.syncing = true;
     this.processor.process({ version: A2UI_VERSION, updateDataModel: { surfaceId: this.current, path: "/", value: this.data } });
     this.syncing = false;
+  }
+
+  private persist() {
     const { $apps: _, ...own } = this.data; // linked data is never saved into this app
     this.host.save?.(own);
   }
@@ -83,16 +140,32 @@ export class AppRuntime {
     await this.run(ops, context);
   }
 
+  /** One top-level action: shown after every step, saved once at the end; a failure before any device or AI call undoes it all. */
   async run(ops: Op[], event: Record<string, unknown>) {
-    for (const op of ops) {
-      try {
-        await this.step(op, event);
-      } catch (e) {
-        this.failures.push((e as Error).message);
-        this.host.toast?.((e as Error).message);
-        break;
+    const act: Act = { awaited: false, steps: 0 }, data = this.data, stack = this.stack;
+    try {
+      await this.steps(ops, event, act);
+    } catch (e) {
+      const reason = (e as Error).message;
+      this.failures.push(reason);
+      this.host.failed?.("action", reason);
+      if (!act.awaited) {
+        this.data = data;
+        this.stack = stack;
+        this.show();
+        return void this.host.toast?.(reason);
       }
-      this.sync();
+      this.host.toast?.(`Stopped halfway: ${reason}`);
+    }
+    this.persist();
+  }
+
+  /** Ops in order, each shown as it lands: at once while they only change data (so a migration runs before the app opens), through a promise from the first that waits on the device or AI. */
+  private steps(ops: Op[], event: Record<string, unknown>, act: Act, from = 0): void | Promise<void> {
+    for (let i = from; i < ops.length; i++) {
+      const wait = this.step(ops[i], event, act);
+      if (wait) return wait.then(() => (this.show(), this.steps(ops, event, act, i + 1)));
+      if (!act.migrating) this.show();
     }
   }
 
@@ -100,12 +173,20 @@ export class AppRuntime {
     return { data: { ...this.data, $event: event }, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions };
   }
   private eval = (v: unknown, event: Record<string, unknown>) => evaluate(v, this.ctx(event));
-  private tryEval(v: unknown, event: Record<string, unknown>) {
+  /** A formula that throws yields empty; it's recorded once, not on every change. */
+  private compute(path: string, expr: unknown) {
     try {
-      return this.eval(v, event);
-    } catch {
+      return this.eval(expr, {});
+    } catch (e) {
+      this.fail(path, e);
       return undefined;
     }
+  }
+  private fail(path: string, e: unknown) {
+    if (this.failed.has(path)) return;
+    this.failed.add(path);
+    this.failures.push(`computed ${path}: ${(e as Error).message}`);
+    this.host.failed?.("computed", `computed ${path}: ${(e as Error).message}`);
   }
   private path(p: unknown, event: Record<string, unknown>) {
     const s = typeof p === "string" && p.includes("${") ? formatString(p, this.ctx(event)) : p;
@@ -116,23 +197,40 @@ export class AppRuntime {
   private get = (seg: string[]) => getAt(this.data, seg);
   private put = (seg: string[], v: unknown) => (this.data = setAt(this.data, seg, v ?? null));
 
-  private async step(op: Op, event: Record<string, unknown>): Promise<void> {
+  /** A JSON answer into a list must fit it, or the action fails and the list stays as it was. */
+  private vet(answer: unknown, seg: string[]) {
+    const shape = seg.length === 1 ? shapeOf(this.pkg, seg[0]) : undefined;
+    if (!Array.isArray(this.get(seg)) && !shape) return answer;
+    const fit = fitList(answer, shape);
+    if (!fit) throw new Error(`The AI's answer didn't fit ${seg.join("/")}`);
+    return fit;
+  }
+
+  private step(op: Op, event: Record<string, unknown>, act: Act): void | Promise<void> {
+    if (++act.steps > MAX_STEPS * (act.migrating ? 100 : 1)) throw new Error("This action is doing too much");
+    if (act.migrating && !DATA_OPS.some((k) => k in op)) throw new Error(`a migration can't ${Object.keys(op)[0]}`);
     const v = (k: string) => this.eval(op[k], event);
     if ("set" in op) return void this.put(this.path(op.set, event), v("to"));
     if ("add" in op) {
       const seg = this.path(op.add, event);
       let item = v("item");
-      if (isObj(item)) item = { id: uid(), at: new Date().toISOString(), ...item };
+      if (isObj(item)) item = { id: newId(), at: new Date().toISOString(), ...item };
       const cur = this.get(seg);
+      if (cur != null && !Array.isArray(cur)) throw new Error(`add needs a list at ${String(op.add)}`);
       const arr = Array.isArray(cur) ? cur : [];
       return void this.put(seg, op.top ? [item, ...arr] : [...arr, item]);
     }
     if ("remove" in op) {
       const seg = this.path(op.remove, event);
-      if (!("id" in op)) return void this.put(seg, null);
-      const id = v("id");
       const cur = this.get(seg);
-      return void this.put(seg, Array.isArray(cur) ? cur.filter((r) => !(isObj(r) && r.id === id)) : cur);
+      if (!("id" in op)) {
+        if (Array.isArray(cur) && op.all !== true) throw new Error(`remove needs an id (or "all": true to empty the list) at ${String(op.remove)}`);
+        return void this.put(seg, null);
+      }
+      const id = v("id");
+      if (cur == null) return; // nothing there yet: nothing to remove
+      if (!Array.isArray(cur)) throw new Error(`remove with an id needs a list at ${String(op.remove)}`);
+      return void this.put(seg, cur.filter((r) => !(isObj(r) && r.id === id)));
     }
     if ("patch" in op) {
       const seg = this.path(op.patch, event);
@@ -140,15 +238,20 @@ export class AppRuntime {
       const cur = this.get(seg);
       if (!isObj(patch)) throw new Error("patch needs a `with` object");
       if (!("id" in op)) return void this.put(seg, { ...(isObj(cur) ? cur : {}), ...patch });
-      return void this.put(seg, Array.isArray(cur) ? cur.map((r) => (isObj(r) && r.id === id ? { ...r, ...patch } : r)) : cur);
+      if (cur == null) return;
+      if (!Array.isArray(cur)) throw new Error(`patch with an id needs a list at ${String(op.patch)}`);
+      return void this.put(seg, cur.map((r) => (isObj(r) && r.id === id ? { ...r, ...patch } : r)));
     }
     if ("toggle" in op) {
       const seg = this.path(op.toggle, event);
-      return void this.put(seg, !toBoolean(this.get(seg)));
+      const cur = this.get(seg);
+      if (cur && typeof cur === "object") throw new Error(`toggle needs a yes/no value at ${String(op.toggle)}`);
+      return void this.put(seg, !toBoolean(cur));
     }
     if ("move" in op) { // reorder: the item with this id goes `by` places up (negative) or down
       const seg = this.path(op.move, event), id = v("id"), cur = this.get(seg);
-      if (!Array.isArray(cur)) return;
+      if (cur == null) return;
+      if (!Array.isArray(cur)) throw new Error(`move needs a list at ${String(op.move)}`);
       const i = cur.findIndex((r) => isObj(r) && r.id === id), j = Math.max(0, Math.min(cur.length - 1, i + Math.trunc(Number(v("by")) || 0)));
       if (i < 0 || i === j) return;
       const next = [...cur];
@@ -157,7 +260,9 @@ export class AppRuntime {
     }
     if ("inc" in op) {
       const seg = this.path(op.inc, event);
-      return void this.put(seg, (Number(this.get(seg)) || 0) + ("by" in op ? Number(v("by")) || 0 : 1));
+      const cur = this.get(seg);
+      if (cur && typeof cur === "object" || typeof cur === "string" && cur.trim() !== "" && Number.isNaN(Number(cur))) throw new Error(`inc needs a number at ${String(op.inc)}`);
+      return void this.put(seg, (Number(cur) || 0) + ("by" in op ? Number(v("by")) || 0 : 1));
     }
     if ("reset" in op) {
       const seg = this.path(op.reset, event);
@@ -171,25 +276,42 @@ export class AppRuntime {
     }
     if ("back" in op) return void (this.stack.length > 1 && (this.stack = this.stack.slice(0, -1)));
     if ("each" in op) {
-      const items = v("each");
-      for (const [index, item] of (Array.isArray(items) ? items : []).entries()) await this.run((op.do as Op[]) ?? [], { ...event, item, index });
-      return;
+      const items = v("each"), list = Array.isArray(items) ? items : [];
+      const from = (i: number): void | Promise<void> => {
+        for (; i < list.length; i++) {
+          const wait = this.steps((op.do as Op[]) ?? [], { ...event, item: list[i], index: i }, act);
+          if (wait) return wait.then(() => from(i + 1));
+        }
+      };
+      return from(0);
     }
-    if ("if" in op) return this.run(((toBoolean(v("if")) ? op.then : op.else) as Op[] | undefined) ?? [], event);
+    if ("if" in op) return this.steps(((toBoolean(v("if")) ? op.then : op.else) as Op[] | undefined) ?? [], event, act);
     if ("toast" in op) return void this.host.toast?.(toDisplayString(v("toast")));
     if ("ask" in op) {
       if (!this.host.ask) throw new Error("AI is not connected — add a key in Utopia settings");
-      const answer = await this.host.ask(toDisplayString(v("ask")));
-      return void (op.into && this.put(this.path(op.into, event), op.json ? safeJson(answer) : answer));
+      return waitOn(act, this.host.ask(toDisplayString(v("ask")))).then((answer) => {
+        if (!op.into) return;
+        const seg = this.path(op.into, event);
+        this.put(seg, op.json ? this.vet(safeJson(answer), seg) : answer);
+      });
     }
     if ("native" in op) {
       if (!this.host.native) throw new Error(`${String(op.native)} is not available here`);
-      const result = await this.host.native(String(op.native), "args" in op ? v("args") : undefined);
-      return void (op.into && result !== undefined && this.put(this.path(op.into, event), result));
+      return waitOn(act, this.host.native(String(op.native), "args" in op ? v("args") : undefined)).then((result) => void (op.into && result !== undefined && this.put(this.path(op.into, event), result)));
     }
     throw new Error(`Unknown op ${Object.keys(op)[0]}`);
   }
 }
+
+/** An answer for a list: a list (or an object whose only field is one), objects only, known fields only (id always kept); with no shape, items stay as they are. */
+const fitList = (answer: unknown, shape: Shape | undefined): Record<string, unknown>[] | undefined => {
+  const keys = isObj(answer) ? Object.keys(answer) : [];
+  const list = Array.isArray(answer) ? answer : keys.length === 1 && Array.isArray((answer as Record<string, unknown>)[keys[0]]) ? (answer as Record<string, unknown[]>)[keys[0]] : undefined;
+  const fit = (o: Record<string, unknown>) => ({ id: newId(), ...(shape ? Object.fromEntries(Object.entries(o).filter(([k]) => k === "id" || Object.hasOwn(shape, k)).map(([k, x]) => [k, coerce(x, shape[k])])) : o) });
+  // with no shape there is nothing to check items against, so a plain list (of names, say) stays
+  const items = shape ? list?.filter(isObj).map(fit) : list?.map((x) => (isObj(x) ? fit(x) : x));
+  return items?.length ? items : undefined;
+};
 
 const safeJson = (s: string) => {
   try {

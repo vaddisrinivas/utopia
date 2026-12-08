@@ -1,0 +1,11 @@
+{
+  "name": "Meetings",
+  "icon": "🤝",
+  "description": "Agendas and notes, the action items they leave, and a log of what you decided and why.",
+  "apps": ["meeting-agenda-notes", "meeting-action-items", "decision-log"],
+  "folder": "Meetings",
+  "rules": [
+    { "id": "share-decisions", "name": "Share each decision", "on": "decision-log/decisions", "then": "meeting-action-items/actions", "item": { "action": "Share decision: {decision}" } },
+    { "id": "new-actions", "name": "Tell me about new action items", "on": "meeting-action-items/actions", "then": "notify", "text": "New action item: {action}" }
+  ]
+}

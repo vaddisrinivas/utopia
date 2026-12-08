@@ -1,10 +1,33 @@
 // Cross-app data: an app reads what another app shares, read-only, and never stores it.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { linkProblems, linked } from "../src/utopia/home";
+import { forget, links } from "../src/utopia/perms";
 import { check, initialData, parsePackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 
+const installed = vi.hoisted(() => new Map<string, unknown>());
+const store = vi.hoisted(() => new Map<string, string>());
+const dev = vi.hoisted(() => ({ grants: new Set<string>(), datas: new Map<string, unknown>(), saved: new Set<(id: string) => void>() }));
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
+vi.mock("../src/utopia/device", () => ({
+  library: {
+    get: (id: string) => installed.get(id) ?? null,
+    granted: (id: string) => dev.grants.has(id),
+    data: (id: string) => dev.datas.get(id),
+    save: (id: string, d: unknown) => (dev.datas.set(id, d), dev.saved.forEach((f) => f(id))),
+    onSave: (f: (id: string) => void) => (dev.saved.add(f), () => void dev.saved.delete(f)),
+  },
+}));
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+
+it("the consent screen says which links would read nothing, and why", () => {
+  const food = load("food");
+  installed.set("food", { ...food, utopia: { ...food.utopia, shares: ["meals", "shopping"] } });
+  expect(linkProblems(load("my-day"))).toEqual({ "habits/habits": "install it to connect", "food/pantry": "Food doesn't share it" });
+  installed.set("food", food).set("habits", load("habits"));
+  expect(linkProblems(load("my-day"))).toEqual({});
+});
 
 describe("My Day reads Food and Habits", () => {
   const food = initialData(load("food")), habits = initialData(load("habits"));
@@ -38,5 +61,47 @@ describe("My Day reads Food and Habits", () => {
     pkg.utopia.actions.share = [{ set: "/$apps/food/meals", to: [] }];
     pkg.utopia.uses.push("Food/meals!");
     expect(check(pkg)).toEqual(expect.arrayContaining([expect.stringMatching(/read-only/), expect.stringMatching(/must look like/)]));
+  });
+});
+
+describe("link consent and live links", () => {
+  const habits = load("habits"), myDay = load("my-day"), HL = "habits/habits";
+  const setup = () => {
+    store.clear(); dev.grants.clear(); dev.datas.clear(); dev.saved.clear();
+    installed.set("habits", { ...habits, utopia: { ...habits.utopia, shares: ["habits"] } }).set("my-day", myDay);
+    dev.datas.set("habits", { habits: [{ id: "h1", name: "Stretch", done: false, streak: 1 }] });
+  };
+  const seen = () => (linked(myDay) as Record<string, Record<string, unknown[]>>).habits?.habits;
+
+  it("shows a link only when the reader is allowed and the link is on", () => {
+    setup();
+    expect(seen()).toBeUndefined(); // reader not allowed
+    dev.grants.add("my-day");
+    expect(seen()).toHaveLength(1);
+    links.set("my-day", HL, false); // switched off
+    expect(linked(myDay)).not.toHaveProperty("habits");
+    links.set("my-day", HL, true);
+    expect(seen()).toHaveLength(1);
+  });
+
+  it("an open reader relinks when the source app saves", () => {
+    setup(); dev.grants.add("my-day");
+    const rt = new AppRuntime(myDay, undefined, { linked: () => linked(myDay) });
+    expect(rt.data.view).toMatchObject({ total: 1, done: 0 });
+    const off = (myDay.utopia.uses ?? []).map((u) => u.split("/")[0]);
+    const un = (dev.saved.add((id) => off.includes(id) && rt.relink()), () => dev.saved.clear());
+    dev.datas.set("habits", { habits: [{ id: "h1", name: "Stretch", done: true, streak: 1 }] });
+    dev.saved.forEach((f) => f("habits"));
+    expect(rt.data.view).toMatchObject({ total: 1, done: 1 });
+    un();
+  });
+
+  it("removing an app forgets its link switches", () => {
+    setup();
+    links.set("my-day", HL, false);
+    expect(links.off("my-day")).toEqual([HL]);
+    forget("my-day");
+    expect(links.off("my-day")).toEqual([]);
+    expect(store.has("utopia:nolink:my-day")).toBe(false);
   });
 });

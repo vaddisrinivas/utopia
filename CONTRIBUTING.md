@@ -27,7 +27,8 @@ Add one line to a file in `specs/` (use a `clones-*.jsonl` file to get kit compo
 
 Then run `npx tsx scripts/forge.mts specs/your-file.jsonl`.
 
-- Field types are `text`, `longtext`, `number`, `choice`, `bool` and `date`.
+- Field types are `text`, `longtext`, `number`, `choice`, `bool` and `date`. Forge declares them in the app's `lists` and refuses seed rows that don't fit them (a date is a real `YYYY-MM-DD`). A field named `photo`, `place` or `contact` turns off the device feature of that name.
+- `category` is one of `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun` or `Tools`. Leave it out and `npx tsx scripts/categorize.mts --write` picks one from the name and description.
 - `kind` is `list`, `counter`, `checklist` or `log`. Leave it out to have it inferred.
 - Forge never overwrites an app that's already committed, so hand-tuned apps are safe.
 
@@ -41,6 +42,8 @@ Start from the example in the [README](README.md#an-app-end-to-end) or from `app
 - `actions`: named lists of operations
 - `computed`: values derived from data
 - `shares` / `uses`: data it offers to, or reads from, other apps
+- `lists`: each list's fields and their types (`text`, `longtext`, `number`, `choice`, `bool`, `date`, `image`, `url`)
+- `category`: where Discover files it (one of the categories above)
 
 ### Check it
 

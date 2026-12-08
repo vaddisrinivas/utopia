@@ -1,1 +1,5882 @@
-{"name":"Group Expenses","description":"Who paid what for the group.","utopia":{"v":1,"id":"group-expenses","icon":"💸","color":"#d6516b","permissions":["share","notify","calendar"],"computed":{"/view/list":{"@call":"sort","args":{"by":"date","desc":true,"list":{"@call":"filter","args":{"list":{"@path":"/expenses"},"search":{"@path":"/ui/q"}}}}},"/view/s/count":{"@call":"length","args":{"value":{"@path":"/expenses"}}},"/view/s/total":{"@call":"round","args":{"value":{"@call":"sum","args":{"list":{"@path":"/expenses"},"field":"amt"}},"digits":2}},"/view/s/avg":{"@call":"round","args":{"value":{"@call":"avg","args":{"list":{"@path":"/expenses"},"field":"amt"}},"digits":1}},"/view/s/done":{"@call":"count","args":{"list":{"@path":"/expenses"},"where":{"settled":true}}},"/view/trend":{"@call":"daily","args":{"list":{"@path":"/expenses"},"date":"date","days":14}},"/view/s/week":{"@call":"count","args":{"list":{"@path":"/expenses"},"above":{"date":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":-7}}}}}},"actions":{"save":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}},"then":[{"toast":"What is required"}],"else":[{"if":{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}},"then":[{"add":"/expenses","top":true,"item":{"what":{"@path":"/draft/what"},"who":{"@path":"/draft/who"},"amt":{"@path":"/draft/amt"},"date":{"@path":"/draft/date"},"settled":{"@path":"/draft/settled"}}}],"else":[{"patch":"/expenses","id":{"@path":"/ui/editing"},"with":{"what":{"@path":"/draft/what"},"who":{"@path":"/draft/who"},"amt":{"@path":"/draft/amt"},"date":{"@path":"/draft/date"},"settled":{"@path":"/draft/settled"}}}]},{"if":{"@call":"and","args":{"values":[{"@path":"/draft/remind"},{"@call":"gt","args":{"a":{"@call":"daysBetween","args":{"from":{"@call":"today","args":{}},"to":{"@path":"/draft/date"}}},"b":0}}]}},"then":[{"native":"notify","args":{"title":{"@call":"formatString","args":{"value":"💸 ${/draft/what}"}},"body":"Group Expenses reminder","at":{"@path":"/draft/date"}}},{"toast":"🔔 Reminder set"}]},{"native":"haptic"},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Expense saved"}]}],"edit":[{"set":"/ui/editing","to":{"@path":"/$event/id"}},{"set":"/draft","to":{"@call":"find","args":{"list":{"@path":"/expenses"},"id":{"@path":"/$event/id"}}}},{"go":"edit"}],"remove":[{"remove":"/expenses","id":{"@path":"/ui/editing"}},{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true},{"toast":"Expense deleted"}],"cancel":[{"reset":"/draft"},{"set":"/ui/editing","to":""},{"back":true}],"share":[{"native":"share","args":{"@call":"concat","args":{"values":["💸 Group Expenses\n• ",{"@call":"join","args":{"list":{"@call":"pluck","args":{"list":{"@path":"/view/list"},"field":"what"}},"sep":"\n• "}}]}}}],"calendar":[{"native":"addEvent","args":{"title":{"@call":"formatString","args":{"value":"💸 ${/$event/title}"}},"at":{"@path":"/$event/at"}},"into":"/ui/added"},{"if":{"@path":"/ui/added"},"then":[{"toast":"📅 Added to your calendar"}]}],"new":[{"set":"/draft/date","to":{"@call":"today","args":{}}},{"go":"add"}],"toggle":[{"patch":"/expenses","id":{"@path":"/$event/id"},"with":{"settled":{"@call":"not","args":{"value":{"@path":"/$event/v"}}}}},{"native":"haptic"}]}},"messages":[{"version":"1.0","createSurface":{"surfaceId":"home","catalogId":"https://utopia.dev/catalog/v1","dataModel":{"expenses":[{"id":"s1","what":"Cabin rental","who":"Alex","amt":420,"date":"2026-11-20","settled":false},{"id":"s2","what":"Groceries","who":"Bri","amt":96,"date":"2026-11-21","settled":true},{"id":"s3","what":"Gas","who":"Chris","amt":58,"date":"2026-11-21","settled":false}],"draft":{"what":"","who":"","amt":0,"date":"","settled":false,"remind":false},"ui":{"q":"","f":[""],"editing":"","heard":"","added":"","found":{}},"view":{}},"components":[{"id":"root","component":"Column","children":["head","tip","stats","trend","progress","search","list","empty"]},{"id":"head","component":"Row","align":"center","children":["title","share","add"]},{"id":"share","component":"Button","variant":"borderless","child":"share_i","action":{"event":{"name":"share"}},"@accessibility":{"label":"Share expenses"}},{"id":"share_i","component":"Icon","name":"share"},{"id":"title","component":"Text","text":"# 💸 Group Expenses","weight":1},{"id":"add","component":"Button","child":"add_t","action":{"event":{"name":"new"}},"variant":"primary"},{"id":"add_t","component":"Text","text":"+ Expense"},{"id":"tip","component":"Text","text":"Settle up at the end of the trip.","variant":"caption"},{"id":"stats","component":"Row","children":["st_count","st_done","st_week"]},{"id":"trend","component":"Chart","variant":"columns","title":"Last 2 weeks","data":{"@path":"/view/trend"}},{"id":"st_count","component":"Stat","label":"Expenses","value":{"@path":"/view/s/count"}},{"id":"st_done","component":"Stat","label":"Settled","value":{"@call":"formatString","args":{"value":"${/view/s/done}/${/view/s/count}"}}},{"id":"st_week","component":"Stat","label":"This week","value":{"@path":"/view/s/week"}},{"id":"progress","component":"Progress","value":{"@path":"/view/s/done"},"max":{"@path":"/view/s/count"},"label":{"@call":"formatString","args":{"value":"${/view/s/done} of ${/view/s/count} settled"}}},{"id":"search","component":"TextField","label":"Search","placeholder":"Find expenses…","value":{"@path":"/ui/q"}},{"id":"list","component":"List","children":{"componentId":"row","path":"/view/list"}},{"id":"row","component":"Card","child":"r_body"},{"id":"r_body","component":"Row","align":"center","children":["r_check","r_info","r_edit"]},{"id":"r_check","component":"Button","child":"r_check_t","action":{"event":{"name":"toggle","context":{"id":{"@path":"id"},"v":{"@path":"settled"}}}}},{"id":"r_check_t","component":"Text","text":{"@call":"if","args":{"condition":{"@path":"settled"},"then":"✓","else":"  "}}},{"id":"r_info","component":"Column","weight":1,"children":["r_title","r_meta"]},{"id":"r_title","component":"Text","text":{"@call":"formatString","args":{"value":"**${what}**"}}},{"id":"r_meta","component":"Text","text":{"@call":"formatString","args":{"value":"${who} · ${amt} $ · ${formatDate(value: ${date}, format: 'MMM d')}"}},"variant":"caption"},{"id":"r_edit","component":"Button","variant":"borderless","child":"r_edit_t","action":{"event":{"name":"edit","context":{"id":{"@path":"id"}}}},"@accessibility":{"label":"Edit expense"}},{"id":"r_edit_t","component":"Text","text":"Edit"},{"id":"empty","component":"Text","text":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/expenses"}}},"then":"Nothing here yet — tap “+ Expense” to add one.","else":{"@call":"if","args":{"condition":{"@call":"isEmpty","args":{"value":{"@path":"/view/list"}}},"then":"No matches.","else":""}}}},"variant":"caption"}]}},{"version":"1.0","createSurface":{"surfaceId":"add","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_what","in_who","in_amt","in_date","in_settled","f_remind","save","cancel"]},{"id":"f_remind","component":"CheckBox","label":"🔔 Remind me on the date","value":{"@path":"/draft/remind"}},{"id":"title","component":"Text","text":"## New expense"},{"id":"in_what","component":"TextField","label":"What","variant":"shortText","value":{"@path":"/draft/what"},"placeholder":"e.g. Cabin rental","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/what"}}},"message":"What is required"}]},{"id":"in_who","component":"TextField","label":"Paid by","variant":"shortText","value":{"@path":"/draft/who"},"placeholder":"e.g. Alex"},{"id":"in_amt","component":"TextField","label":"Amount ($)","variant":"number","value":{"@path":"/draft/amt"}},{"id":"in_date","component":"DateTimeInput","label":"Date","enableDate":true,"value":{"@path":"/draft/date"}},{"id":"in_settled","component":"CheckBox","label":"Settled","value":{"@path":"/draft/settled"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}},{"version":"1.0","createSurface":{"surfaceId":"edit","catalogId":"https://utopia.dev/catalog/v1","components":[{"id":"root","component":"Column","children":["title","in_what","in_who","in_amt","in_date","in_settled","f_remind","f_cal","save","del","cancel"]},{"id":"f_cal","component":"Button","child":"f_cal_t","action":{"event":{"name":"calendar","context":{"title":{"@path":"/draft/what"},"at":{"@path":"/draft/date"}}}}},{"id":"f_cal_t","component":"Text","text":"📅 Add to calendar"},{"id":"f_remind","component":"CheckBox","label":"🔔 Remind me on the date","value":{"@path":"/draft/remind"}},{"id":"title","component":"Text","text":"## Edit expense"},{"id":"in_what","component":"TextField","label":"What","variant":"shortText","value":{"@path":"/draft/what"},"placeholder":"e.g. Cabin rental","@checks":[{"condition":{"@call":"required","args":{"value":{"@path":"/draft/what"}}},"message":"What is required"}]},{"id":"in_who","component":"TextField","label":"Paid by","variant":"shortText","value":{"@path":"/draft/who"},"placeholder":"e.g. Alex"},{"id":"in_amt","component":"TextField","label":"Amount ($)","variant":"number","value":{"@path":"/draft/amt"}},{"id":"in_date","component":"DateTimeInput","label":"Date","enableDate":true,"value":{"@path":"/draft/date"}},{"id":"in_settled","component":"CheckBox","label":"Settled","value":{"@path":"/draft/settled"}},{"id":"save","component":"Button","child":"save_t","action":{"event":{"name":"save"}},"variant":"primary"},{"id":"save_t","component":"Text","text":"Save"},{"id":"del","component":"Button","child":"del_t","action":{"event":{"name":"remove"}}},{"id":"del_t","component":"Text","text":"Delete expense"},{"id":"cancel","component":"Button","child":"cancel_t","action":{"event":{"name":"cancel"}},"variant":"borderless"},{"id":"cancel_t","component":"Text","text":"Cancel"}]}}]}
+{
+ "name": "Group Expenses",
+ "description": "A group ledger: who paid what, split equally or by shares in any currency, balances and the fewest payments to settle up.",
+ "utopia": {
+  "v": 1,
+  "id": "group-expenses",
+  "icon": "💸",
+  "color": "#d6516b",
+  "category": "Money",
+  "permissions": [
+   "share",
+   "camera"
+  ],
+  "shares": [
+   "expenses",
+   "splits"
+  ],
+  "widget": [
+   {
+    "label": "My balance",
+    "value": "/view/s/me"
+   },
+   {
+    "label": "Group spend",
+    "value": "/view/s/total"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   }
+  ],
+  "lists": {
+   "members": {
+    "label": "text",
+    "value": "text"
+   },
+   "groups": {
+    "label": "text",
+    "value": "text"
+   },
+   "expenses": {
+    "what": "text",
+    "payer": "text",
+    "amount": "number",
+    "currency": "choice",
+    "rate": "number",
+    "base": "number",
+    "cat": "choice",
+    "date": "date",
+    "group": "text",
+    "photo": "image",
+    "split": "choice",
+    "people": "choice"
+   },
+   "splits": {
+    "exp": "text",
+    "person": "text",
+    "net": "number"
+   },
+   "payments": {
+    "from": "text",
+    "to": "text",
+    "amount": "number",
+    "date": "date",
+    "note": "text"
+   }
+  },
+  "accepts": {
+   "expenses": {
+    "text": "what",
+    "date": "date",
+    "file": "photo"
+   }
+  },
+  "computed": {
+   "/view/s/me": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/splits"
+         },
+         "where": {
+          "person": "Me"
+         }
+        }
+       },
+       "field": "net"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "field": "base"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/expenses"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "base"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/expenses"
+     }
+    }
+   },
+   "/view/inGroup": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/expenses"
+     },
+     "where": {
+      "group": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/g"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/s/groupTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "field": "base"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/groupCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/inGroup"
+     }
+    }
+   },
+   "/view/byCat": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "by": "cat",
+       "field": "base"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/byPayer": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/view/inGroup"
+       },
+       "by": "payer",
+       "field": "base"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/byGroup": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "by": "group",
+       "field": "base"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/view/inGroup"
+     },
+     "date": "date",
+     "field": "base",
+     "days": 14
+    }
+   },
+   "/view/payments": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/payments"
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/draftBase": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/draft/amount"
+       },
+       "b": {
+        "@path": "/draft/rate"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/draftPeopleCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/draft/people"
+     }
+    }
+   },
+   "/view/draftShare": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/draftPeopleCount"
+         },
+         "b": 0
+        }
+       },
+       "then": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/view/draftBase"
+         },
+         "b": {
+          "@path": "/view/draftPeopleCount"
+         }
+        }
+       },
+       "else": 0
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/draftSharesTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/draft/shares"
+       },
+       "field": "share"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/meText": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@path": "/view/s/me"
+       },
+       "b": -0.005
+      }
+     },
+     "then": "You owe the group. Tap Settle up to see who to pay.",
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/me"
+         },
+         "b": 0.005
+        }
+       },
+       "then": "The group owes you. Settle up when everyone is ready.",
+       "else": "You're all square with the group."
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/currency",
+     "to": [
+      {
+       "@path": "/settings/currency/0"
+      }
+     ]
+    },
+    {
+     "set": "/draft/group",
+     "to": {
+      "@path": "/ui/g"
+     }
+    },
+    {
+     "set": "/draft/people",
+     "to": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/members"
+       },
+       "field": "value"
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/members"
+     },
+     "do": [
+      {
+       "add": "/draft/shares",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "share": 1
+       }
+      }
+     ]
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/what"
+         }
+        }
+       },
+       "then": "Add what it was for.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "numeric",
+            "args": {
+             "value": {
+              "@path": "/draft/amount"
+             },
+             "min": 0.01,
+             "max": 1000000
+            }
+           }
+          }
+         },
+         "then": "Amount must be more than 0.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@path": "/draft/rate"
+               },
+               "b": 0
+              }
+             }
+            }
+           },
+           "then": "The exchange rate must be more than 0.",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/draft/payer"
+                 }
+                }
+               }
+              }
+             },
+             "then": "Choose who paid.",
+             "else": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "and",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "not",
+                   "args": {
+                    "value": {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/draft/split"
+                        }
+                       }
+                      },
+                      "b": "shares"
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "@call": "lt",
+                   "args": {
+                    "a": {
+                     "@path": "/view/draftPeopleCount"
+                    },
+                    "b": 1
+                   }
+                  }
+                 ]
+                }
+               },
+               "then": "Choose who shared it.",
+               "else": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "and",
+                  "args": {
+                   "values": [
+                    {
+                     "@call": "eq",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@path": "/draft/split"
+                        }
+                       }
+                      },
+                      "b": "shares"
+                     }
+                    },
+                    {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@call": "gt",
+                       "args": {
+                        "a": {
+                         "@call": "sum",
+                         "args": {
+                          "list": {
+                           "@path": "/draft/shares"
+                          },
+                          "field": "share"
+                         }
+                        },
+                        "b": 0
+                       }
+                      }
+                     }
+                    }
+                   ]
+                  }
+                 },
+                 "then": "Give at least one person a share above 0.",
+                 "else": ""
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/base",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/draft/amount"
+           },
+           "b": {
+            "@path": "/draft/rate"
+           }
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "set": "/ui/payer",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/draft/payer"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/tot",
+       "to": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/draft/shares"
+         },
+         "field": "share"
+        }
+       }
+      },
+      {
+       "reset": "/ui/who"
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/split"
+           }
+          }
+         },
+         "b": "shares"
+        }
+       },
+       "then": [
+        {
+         "each": {
+          "@path": "/draft/shares"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/$event/item/share"
+             },
+             "b": 0
+            }
+           },
+           "then": [
+            {
+             "add": "/ui/who",
+             "item": {
+              "@path": "/$event/item/name"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/who",
+         "to": {
+          "@path": "/draft/people"
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/expenses",
+         "top": true,
+         "item": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "payer": {
+           "@path": "/ui/payer"
+          },
+          "amount": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/amount"
+            },
+            "digits": 2
+           }
+          },
+          "currency": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/currency"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/currency"
+              }
+             }
+            }
+           }
+          },
+          "rate": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/rate"
+            },
+            "digits": 4
+           }
+          },
+          "base": {
+           "@path": "/ui/base"
+          },
+          "cat": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/cat"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/cat"
+              }
+             }
+            }
+           }
+          },
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "group": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/group"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/group"
+              }
+             }
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "split": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "people": {
+           "@path": "/ui/who"
+          }
+         }
+        },
+        {
+         "set": "/ui/exp",
+         "to": {
+          "@path": "/expenses/0/id"
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/expenses",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "payer": {
+           "@path": "/ui/payer"
+          },
+          "amount": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/amount"
+            },
+            "digits": 2
+           }
+          },
+          "currency": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/currency"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/currency"
+              }
+             }
+            }
+           }
+          },
+          "rate": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@path": "/draft/rate"
+            },
+            "digits": 4
+           }
+          },
+          "base": {
+           "@path": "/ui/base"
+          },
+          "cat": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/cat"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/cat"
+              }
+             }
+            }
+           }
+          },
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "group": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/group"
+                }
+               }
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/group"
+              }
+             }
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "split": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "people": {
+           "@path": "/ui/who"
+          }
+         }
+        },
+        {
+         "set": "/ui/exp",
+         "to": {
+          "@path": "/ui/editing"
+         }
+        },
+        {
+         "each": {
+          "@path": "/splits"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/$event/item/exp"
+             },
+             "b": {
+              "@path": "/ui/exp"
+             }
+            }
+           },
+           "then": [
+            {
+             "remove": "/splits",
+             "id": {
+              "@path": "/$event/item/id"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/split"
+           }
+          }
+         },
+         "b": "shares"
+        }
+       },
+       "then": [
+        {
+         "each": {
+          "@path": "/draft/shares"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/$event/item/share"
+             },
+             "b": 0
+            }
+           },
+           "then": [
+            {
+             "add": "/splits",
+             "item": {
+              "exp": {
+               "@path": "/ui/exp"
+              },
+              "person": {
+               "@path": "/$event/item/name"
+              },
+              "net": {
+               "@call": "round",
+               "args": {
+                "value": {
+                 "@call": "mul",
+                 "args": {
+                  "a": {
+                   "@call": "div",
+                   "args": {
+                    "a": {
+                     "@call": "mul",
+                     "args": {
+                      "a": {
+                       "@path": "/ui/base"
+                      },
+                      "b": {
+                       "@path": "/$event/item/share"
+                      }
+                     }
+                    },
+                    "b": {
+                     "@path": "/ui/tot"
+                    }
+                   }
+                  },
+                  "b": -1
+                 }
+                },
+                "digits": 2
+               }
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "each": {
+          "@path": "/draft/people"
+         },
+         "do": [
+          {
+           "add": "/splits",
+           "item": {
+            "exp": {
+             "@path": "/ui/exp"
+            },
+            "person": {
+             "@path": "/$event/item"
+            },
+            "net": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "mul",
+               "args": {
+                "a": {
+                 "@call": "div",
+                 "args": {
+                  "a": {
+                   "@path": "/ui/base"
+                  },
+                  "b": {
+                   "@call": "length",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/people"
+                    }
+                   }
+                  }
+                 }
+                },
+                "b": -1
+               }
+              },
+              "digits": 2
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "add": "/splits",
+       "item": {
+        "exp": {
+         "@path": "/ui/exp"
+        },
+        "person": {
+         "@path": "/ui/payer"
+        },
+        "net": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "mul",
+           "args": {
+            "a": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/splits"
+                },
+                "where": {
+                 "exp": {
+                  "@path": "/ui/exp"
+                 }
+                }
+               }
+              },
+              "field": "net"
+             }
+            },
+            "b": -1
+           }
+          },
+          "digits": 2
+         }
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Expense saved. Balances updated."
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/x",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/x"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "That expense is gone."
+      }
+     ],
+     "else": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/draft/what",
+       "to": {
+        "@path": "/ui/x/what"
+       }
+      },
+      {
+       "set": "/draft/amount",
+       "to": {
+        "@path": "/ui/x/amount"
+       }
+      },
+      {
+       "set": "/draft/currency",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/x/currency"
+            }
+           }
+          },
+          "then": {
+           "@path": "/settings/currency/0"
+          },
+          "else": {
+           "@path": "/ui/x/currency"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/rate",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/x/rate"
+           }
+          }
+         },
+         "then": 1,
+         "else": {
+          "@path": "/ui/x/rate"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/payer",
+       "to": [
+        {
+         "@path": "/ui/x/payer"
+        }
+       ]
+      },
+      {
+       "set": "/draft/people",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/x/people"
+           }
+          }
+         },
+         "then": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@path": "/members"
+           },
+           "field": "value"
+          }
+         },
+         "else": {
+          "@path": "/ui/x/people"
+         }
+        }
+       }
+      },
+      {
+       "set": "/draft/split",
+       "to": [
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/x/split"
+            }
+           }
+          },
+          "then": "equal",
+          "else": {
+           "@path": "/ui/x/split"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/draft/cat",
+       "to": [
+        {
+         "@path": "/ui/x/cat"
+        }
+       ]
+      },
+      {
+       "set": "/draft/date",
+       "to": {
+        "@path": "/ui/x/date"
+       }
+      },
+      {
+       "set": "/draft/group",
+       "to": [
+        {
+         "@path": "/ui/x/group"
+        }
+       ]
+      },
+      {
+       "set": "/draft/photo",
+       "to": {
+        "@path": "/ui/x/photo"
+       }
+      },
+      {
+       "each": {
+        "@path": "/members"
+       },
+       "do": [
+        {
+         "add": "/draft/shares",
+         "item": {
+          "name": {
+           "@path": "/$event/item/value"
+          },
+          "share": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@call": "mul",
+             "args": {
+              "a": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/splits"
+                  },
+                  "where": {
+                   "exp": {
+                    "@path": "/ui/editing"
+                   },
+                   "person": {
+                    "@path": "/$event/item/value"
+                   }
+                  },
+                  "below": {
+                   "net": 0
+                  }
+                 }
+                },
+                "field": "net"
+               }
+              },
+              "b": -1
+             }
+            },
+            "digits": 2
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "go": "add"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/editing"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "each": {
+        "@path": "/splits"
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/$event/item/exp"
+           },
+           "b": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": [
+          {
+           "remove": "/splits",
+           "id": {
+            "@path": "/$event/item/id"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "remove": "/expenses",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Expense deleted."
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "settle_up": [
+    {
+     "reset": "/ui/bal"
+    },
+    {
+     "reset": "/ui/plan"
+    },
+    {
+     "each": {
+      "@path": "/members"
+     },
+     "do": [
+      {
+       "add": "/ui/bal",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "net": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "sum",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/splits"
+              },
+              "where": {
+               "person": {
+                "@path": "/$event/item/value"
+               }
+              }
+             }
+            },
+            "field": "net"
+           }
+          },
+          "digits": 2
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "each": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/ui/bal"
+         },
+         "below": {
+          "net": -0.005
+         }
+        }
+       },
+       "by": "net"
+      }
+     },
+     "do": [
+      {
+       "set": "/ui/d",
+       "to": {
+        "@path": "/$event/item"
+       }
+      },
+      {
+       "set": "/ui/left",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/$event/item/net"
+           },
+           "b": -1
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "each": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ui/bal"
+           },
+           "above": {
+            "net": 0.005
+           }
+          }
+         },
+         "by": "net",
+         "desc": true
+        }
+       },
+       "do": [
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ui/bal"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/item/id"
+              }
+             }
+            }
+           },
+           "field": "net"
+          }
+         }
+        },
+        {
+         "set": "/ui/pay",
+         "to": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "lt",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/cur"
+               }
+              }
+             },
+             "then": {
+              "@path": "/ui/left"
+             },
+             "else": {
+              "@path": "/ui/cur"
+             }
+            }
+           },
+           "digits": 2
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/pay"
+           },
+           "b": 0.005
+          }
+         },
+         "then": [
+          {
+           "add": "/ui/plan",
+           "item": {
+            "from": {
+             "@path": "/ui/d/name"
+            },
+            "to": {
+             "@path": "/$event/item/name"
+            },
+            "amount": {
+             "@path": "/ui/pay"
+            }
+           }
+          },
+          {
+           "patch": "/ui/bal",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "net": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@path": "/ui/cur"
+                },
+                "b": {
+                 "@path": "/ui/pay"
+                }
+               }
+              },
+              "digits": 2
+             }
+            }
+           }
+          },
+          {
+           "set": "/ui/left",
+           "to": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/pay"
+               }
+              }
+             },
+             "digits": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "go": "settle"
+    }
+   ],
+   "record": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/from"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing to record."
+      }
+     ],
+     "else": [
+      {
+       "add": "/payments",
+       "top": true,
+       "item": {
+        "from": {
+         "@path": "/$event/from"
+        },
+        "to": {
+         "@path": "/$event/to"
+        },
+        "amount": {
+         "@path": "/$event/amount"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "note": "Settle up"
+       }
+      },
+      {
+       "set": "/ui/pid",
+       "to": {
+        "@path": "/payments/0/id"
+       }
+      },
+      {
+       "add": "/splits",
+       "item": {
+        "exp": {
+         "@path": "/ui/pid"
+        },
+        "person": {
+         "@path": "/$event/from"
+        },
+        "net": {
+         "@path": "/$event/amount"
+        }
+       }
+      },
+      {
+       "add": "/splits",
+       "item": {
+        "exp": {
+         "@path": "/ui/pid"
+        },
+        "person": {
+         "@path": "/$event/to"
+        },
+        "net": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@path": "/$event/amount"
+          },
+          "b": -1
+         }
+        }
+       }
+      },
+      {
+       "remove": "/ui/plan",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Recorded: ${/$event/from} paid ${/$event/to} ${/$event/amount}."
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "pay_new": [
+    {
+     "reset": "/pay"
+    },
+    {
+     "set": "/pay/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "pay"
+    }
+   ],
+   "save_payment": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/pay/from"
+           }
+          }
+         }
+        }
+       },
+       "then": "Choose who paid.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/pay/to"
+             }
+            }
+           }
+          }
+         },
+         "then": "Choose who got the money.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/pay/from"
+               }
+              }
+             },
+             "b": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/pay/to"
+               }
+              }
+             }
+            }
+           },
+           "then": "Pick two different people.",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "numeric",
+                "args": {
+                 "value": {
+                  "@path": "/pay/amount"
+                 },
+                 "min": 0.01,
+                 "max": 1000000
+                }
+               }
+              }
+             },
+             "then": "Amount must be more than 0.",
+             "else": ""
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/amt",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@path": "/pay/amount"
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "add": "/payments",
+       "top": true,
+       "item": {
+        "from": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/from"
+          }
+         }
+        },
+        "to": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/to"
+          }
+         }
+        },
+        "amount": {
+         "@path": "/ui/amt"
+        },
+        "date": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/pay/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/pay/date"
+          }
+         }
+        },
+        "note": {
+         "@path": "/pay/note"
+        }
+       }
+      },
+      {
+       "set": "/ui/pid",
+       "to": {
+        "@path": "/payments/0/id"
+       }
+      },
+      {
+       "add": "/splits",
+       "item": {
+        "exp": {
+         "@path": "/ui/pid"
+        },
+        "person": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/from"
+          }
+         }
+        },
+        "net": {
+         "@path": "/ui/amt"
+        }
+       }
+      },
+      {
+       "add": "/splits",
+       "item": {
+        "exp": {
+         "@path": "/ui/pid"
+        },
+        "person": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/pay/to"
+          }
+         }
+        },
+        "net": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@path": "/ui/amt"
+          },
+          "b": -1
+         }
+        }
+       }
+      },
+      {
+       "reset": "/pay"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Payment recorded. Balances updated."
+      }
+     ]
+    }
+   ],
+   "del_payment": [
+    {
+     "each": {
+      "@path": "/splits"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/item/exp"
+         },
+         "b": {
+          "@path": "/$event/id"
+         }
+        }
+       },
+       "then": [
+        {
+         "remove": "/splits",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "remove": "/payments",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Payment removed."
+    }
+   ],
+   "nudge": [
+    {
+     "set": "/ui/amt",
+     "to": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/$event/net"
+         },
+         "b": -1
+        }
+       },
+       "digits": 2
+      }
+     }
+    },
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/name"
+         },
+         "b": "Me"
+        }
+       },
+       "then": "That's you.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/ui/amt"
+             },
+             "b": 0.005
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/$event/name} doesn't owe the group anything."
+          }
+         },
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "native": "share",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "Hi ${/$event/name}, our group ledger says you're down ${/ui/amt}. Open Settle up in Group Expenses to see who to pay."
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "reset": "/ui/bal"
+    },
+    {
+     "reset": "/ui/plan"
+    },
+    {
+     "each": {
+      "@path": "/members"
+     },
+     "do": [
+      {
+       "add": "/ui/bal",
+       "item": {
+        "name": {
+         "@path": "/$event/item/value"
+        },
+        "net": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "sum",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/splits"
+              },
+              "where": {
+               "person": {
+                "@path": "/$event/item/value"
+               }
+              }
+             }
+            },
+            "field": "net"
+           }
+          },
+          "digits": 2
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "each": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/ui/bal"
+         },
+         "below": {
+          "net": -0.005
+         }
+        }
+       },
+       "by": "net"
+      }
+     },
+     "do": [
+      {
+       "set": "/ui/d",
+       "to": {
+        "@path": "/$event/item"
+       }
+      },
+      {
+       "set": "/ui/left",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/$event/item/net"
+           },
+           "b": -1
+          }
+         },
+         "digits": 2
+        }
+       }
+      },
+      {
+       "each": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ui/bal"
+           },
+           "above": {
+            "net": 0.005
+           }
+          }
+         },
+         "by": "net",
+         "desc": true
+        }
+       },
+       "do": [
+        {
+         "set": "/ui/cur",
+         "to": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ui/bal"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/item/id"
+              }
+             }
+            }
+           },
+           "field": "net"
+          }
+         }
+        },
+        {
+         "set": "/ui/pay",
+         "to": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "lt",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/cur"
+               }
+              }
+             },
+             "then": {
+              "@path": "/ui/left"
+             },
+             "else": {
+              "@path": "/ui/cur"
+             }
+            }
+           },
+           "digits": 2
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/pay"
+           },
+           "b": 0.005
+          }
+         },
+         "then": [
+          {
+           "add": "/ui/plan",
+           "item": {
+            "from": {
+             "@path": "/ui/d/name"
+            },
+            "to": {
+             "@path": "/$event/item/name"
+            },
+            "amount": {
+             "@path": "/ui/pay"
+            }
+           }
+          },
+          {
+           "patch": "/ui/bal",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "net": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@path": "/ui/cur"
+                },
+                "b": {
+                 "@path": "/ui/pay"
+                }
+               }
+              },
+              "digits": 2
+             }
+            }
+           }
+          },
+          {
+           "set": "/ui/left",
+           "to": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@path": "/ui/left"
+               },
+               "b": {
+                "@path": "/ui/pay"
+               }
+              }
+             },
+             "digits": 2
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "reset": "/ui/lines"
+    },
+    {
+     "each": {
+      "@path": "/ui/plan"
+     },
+     "do": [
+      {
+       "add": "/ui/lines",
+       "item": {
+        "@call": "formatString",
+        "args": {
+         "value": "• ${/$event/item/from} pays ${/$event/item/to} ${/$event/item/amount}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💸 Group Expenses: settle up\n",
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/lines"
+            }
+           }
+          },
+          "then": "Everyone is square.",
+          "else": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/ui/lines"
+            },
+            "sep": "\n"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "members": [
+    {
+     "set": "/ui/newMember",
+     "to": ""
+    },
+    {
+     "set": "/ui/newGroup",
+     "to": ""
+    },
+    {
+     "go": "members"
+    }
+   ],
+   "add_member": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/newMember"
+         }
+        }
+       },
+       "then": "Type a name first.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/members"
+             },
+             "where": {
+              "value": {
+               "@path": "/ui/newMember"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": "That name is already in the group.",
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/members",
+       "item": {
+        "label": {
+         "@path": "/ui/newMember"
+        },
+        "value": {
+         "@path": "/ui/newMember"
+        }
+       }
+      },
+      {
+       "set": "/ui/newMember",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "del_member": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/value"
+         },
+         "b": "Me"
+        }
+       },
+       "then": "Me stays: that's you.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "sum",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/splits"
+                 },
+                 "where": {
+                  "person": {
+                   "@path": "/$event/value"
+                  }
+                 }
+                }
+               },
+               "field": "net"
+              }
+             },
+             "digits": 2
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Settle up with ${/$event/value} first."
+          }
+         },
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "remove": "/members",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "toast": "Removed from the group."
+      }
+     ]
+    }
+   ],
+   "add_group": [
+    {
+     "set": "/ui/err",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/newGroup"
+         }
+        }
+       },
+       "then": "Type a group name first.",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/groups"
+             },
+             "where": {
+              "value": {
+               "@path": "/ui/newGroup"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": "That group already exists.",
+         "else": ""
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/err"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@path": "/ui/err"
+       }
+      }
+     ],
+     "else": [
+      {
+       "add": "/groups",
+       "item": {
+        "label": {
+         "@path": "/ui/newGroup"
+        },
+        "value": {
+         "@path": "/ui/newGroup"
+        }
+       }
+      },
+      {
+       "set": "/ui/newGroup",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "del_group": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/expenses"
+         },
+         "where": {
+          "group": {
+           "@path": "/$event/value"
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Expenses still use ${/$event/value}."
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "remove": "/groups",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/g",
+       "to": [
+        ""
+       ]
+      },
+      {
+       "toast": "Group removed."
+      }
+     ]
+    }
+   ],
+   "all_groups": [
+    {
+     "set": "/ui/g",
+     "to": [
+      ""
+     ]
+    }
+   ],
+   "done": [
+    {
+     "back": true
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "members": [
+      {
+       "id": "m1",
+       "label": "Me",
+       "value": "Me"
+      },
+      {
+       "id": "m2",
+       "label": "Alex",
+       "value": "Alex"
+      },
+      {
+       "id": "m3",
+       "label": "Bri",
+       "value": "Bri"
+      },
+      {
+       "id": "m4",
+       "label": "Chris",
+       "value": "Chris"
+      }
+     ],
+     "groups": [
+      {
+       "id": "g1",
+       "label": "Cabin trip",
+       "value": "Cabin trip"
+      },
+      {
+       "id": "g2",
+       "label": "Flat",
+       "value": "Flat"
+      }
+     ],
+     "settings": {
+      "currency": [
+       "USD"
+      ]
+     },
+     "expenses": [
+      {
+       "id": "x6",
+       "what": "Pizza night",
+       "payer": "Alex",
+       "amount": 45,
+       "currency": "USD",
+       "rate": 1,
+       "base": 45,
+       "cat": "Food",
+       "date": "2026-12-05",
+       "group": "Flat",
+       "photo": "",
+       "split": "equal",
+       "people": [
+        "Me",
+        "Alex",
+        "Bri"
+       ]
+      },
+      {
+       "id": "x5",
+       "what": "Internet bill",
+       "payer": "Me",
+       "amount": 60,
+       "currency": "USD",
+       "rate": 1,
+       "base": 60,
+       "cat": "Bills",
+       "date": "2026-12-01",
+       "group": "Flat",
+       "photo": "",
+       "split": "equal",
+       "people": [
+        "Me",
+        "Alex"
+       ]
+      },
+      {
+       "id": "x4",
+       "what": "Ski passes",
+       "payer": "Bri",
+       "amount": 150,
+       "currency": "EUR",
+       "rate": 1.08,
+       "base": 162,
+       "cat": "Fun",
+       "date": "2026-11-22",
+       "group": "Cabin trip",
+       "photo": "",
+       "split": "shares",
+       "people": [
+        "Me",
+        "Alex",
+        "Bri"
+       ]
+      },
+      {
+       "id": "x3",
+       "what": "Gas",
+       "payer": "Chris",
+       "amount": 58,
+       "currency": "USD",
+       "rate": 1,
+       "base": 58,
+       "cat": "Travel",
+       "date": "2026-11-21",
+       "group": "Cabin trip",
+       "photo": "",
+       "split": "equal",
+       "people": [
+        "Me",
+        "Alex",
+        "Chris"
+       ]
+      },
+      {
+       "id": "x2",
+       "what": "Groceries",
+       "payer": "Bri",
+       "amount": 96,
+       "currency": "USD",
+       "rate": 1,
+       "base": 96,
+       "cat": "Groceries",
+       "date": "2026-11-21",
+       "group": "Cabin trip",
+       "photo": "",
+       "split": "equal",
+       "people": [
+        "Me",
+        "Alex",
+        "Bri",
+        "Chris"
+       ]
+      },
+      {
+       "id": "x1",
+       "what": "Cabin rental",
+       "payer": "Alex",
+       "amount": 420,
+       "currency": "USD",
+       "rate": 1,
+       "base": 420,
+       "cat": "Stay",
+       "date": "2026-11-20",
+       "group": "Cabin trip",
+       "photo": "",
+       "split": "equal",
+       "people": [
+        "Me",
+        "Alex",
+        "Bri",
+        "Chris"
+       ]
+      }
+     ],
+     "splits": [
+      {
+       "id": "s1",
+       "exp": "x6",
+       "person": "Me",
+       "net": -15
+      },
+      {
+       "id": "s2",
+       "exp": "x6",
+       "person": "Alex",
+       "net": -15
+      },
+      {
+       "id": "s3",
+       "exp": "x6",
+       "person": "Bri",
+       "net": -15
+      },
+      {
+       "id": "s4",
+       "exp": "x6",
+       "person": "Alex",
+       "net": 45
+      },
+      {
+       "id": "s5",
+       "exp": "x5",
+       "person": "Me",
+       "net": -30
+      },
+      {
+       "id": "s6",
+       "exp": "x5",
+       "person": "Alex",
+       "net": -30
+      },
+      {
+       "id": "s7",
+       "exp": "x5",
+       "person": "Me",
+       "net": 60
+      },
+      {
+       "id": "s8",
+       "exp": "x4",
+       "person": "Me",
+       "net": -81
+      },
+      {
+       "id": "s9",
+       "exp": "x4",
+       "person": "Alex",
+       "net": -40.5
+      },
+      {
+       "id": "s10",
+       "exp": "x4",
+       "person": "Bri",
+       "net": -40.5
+      },
+      {
+       "id": "s11",
+       "exp": "x4",
+       "person": "Bri",
+       "net": 162
+      },
+      {
+       "id": "s12",
+       "exp": "x3",
+       "person": "Me",
+       "net": -19.33
+      },
+      {
+       "id": "s13",
+       "exp": "x3",
+       "person": "Alex",
+       "net": -19.33
+      },
+      {
+       "id": "s14",
+       "exp": "x3",
+       "person": "Chris",
+       "net": -19.33
+      },
+      {
+       "id": "s15",
+       "exp": "x3",
+       "person": "Chris",
+       "net": 57.99
+      },
+      {
+       "id": "s16",
+       "exp": "x2",
+       "person": "Me",
+       "net": -24
+      },
+      {
+       "id": "s17",
+       "exp": "x2",
+       "person": "Alex",
+       "net": -24
+      },
+      {
+       "id": "s18",
+       "exp": "x2",
+       "person": "Bri",
+       "net": -24
+      },
+      {
+       "id": "s19",
+       "exp": "x2",
+       "person": "Chris",
+       "net": -24
+      },
+      {
+       "id": "s20",
+       "exp": "x2",
+       "person": "Bri",
+       "net": 96
+      },
+      {
+       "id": "s21",
+       "exp": "x1",
+       "person": "Me",
+       "net": -105
+      },
+      {
+       "id": "s22",
+       "exp": "x1",
+       "person": "Alex",
+       "net": -105
+      },
+      {
+       "id": "s23",
+       "exp": "x1",
+       "person": "Bri",
+       "net": -105
+      },
+      {
+       "id": "s24",
+       "exp": "x1",
+       "person": "Chris",
+       "net": -105
+      },
+      {
+       "id": "s25",
+       "exp": "x1",
+       "person": "Alex",
+       "net": 420
+      },
+      {
+       "id": "s26",
+       "exp": "pay1",
+       "person": "Chris",
+       "net": 50
+      },
+      {
+       "id": "s27",
+       "exp": "pay1",
+       "person": "Alex",
+       "net": -50
+      }
+     ],
+     "payments": [
+      {
+       "id": "pay1",
+       "from": "Chris",
+       "to": "Alex",
+       "amount": 50,
+       "date": "2026-11-28",
+       "note": "Bank transfer"
+      }
+     ],
+     "draft": {
+      "what": "",
+      "amount": 0,
+      "currency": [
+       "USD"
+      ],
+      "rate": 1,
+      "payer": [
+       "Me"
+      ],
+      "people": [
+       "Me",
+       "Alex",
+       "Bri",
+       "Chris"
+      ],
+      "split": [
+       "equal"
+      ],
+      "shares": [],
+      "cat": [
+       "Food"
+      ],
+      "date": "2026-12-07",
+      "group": [
+       ""
+      ],
+      "photo": ""
+     },
+     "pay": {
+      "from": [
+       "Me"
+      ],
+      "to": [],
+      "amount": 0,
+      "date": "2026-12-07",
+      "note": ""
+     },
+     "ui": {
+      "editing": "",
+      "g": [
+       ""
+      ],
+      "q": "",
+      "newMember": "",
+      "newGroup": "",
+      "err": "",
+      "x": {},
+      "exp": "",
+      "pid": "",
+      "amt": 0,
+      "base": 0,
+      "payer": "",
+      "tot": 0,
+      "who": [],
+      "bal": [],
+      "plan": [],
+      "d": {},
+      "left": 0,
+      "cur": 0,
+      "pay": 0,
+      "lines": []
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "me_card",
+       "tabs"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "children": [
+       "title",
+       "b_share",
+       "b_new"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 💸 Group Expenses",
+      "weight": 1
+     },
+     {
+      "id": "b_share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share the settle-up plan"
+      }
+     },
+     {
+      "id": "b_share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "+ Expense"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_me",
+       "st_total",
+       "st_week"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "st_me",
+      "component": "Stat",
+      "label": "My balance",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/me"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        },
+        "decimals": 0
+       }
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Group spend",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/total"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        },
+        "decimals": 0
+       }
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/week"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        },
+        "decimals": 0
+       }
+      }
+     },
+     {
+      "id": "me_card",
+      "component": "Card",
+      "child": "me_body"
+     },
+     {
+      "id": "me_body",
+      "component": "Row",
+      "children": [
+       "me_text",
+       "me_badge"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "me_text",
+      "component": "Text",
+      "text": {
+       "@path": "/view/meText"
+      },
+      "weight": 1
+     },
+     {
+      "id": "me_badge",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/s/me"
+          },
+          "b": -0.005
+         }
+        },
+        "then": "You owe",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/s/me"
+            },
+            "b": 0.005
+           }
+          },
+          "then": "You're owed",
+          "else": "Square"
+         }
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/s/me"
+          },
+          "b": -0.005
+         }
+        },
+        "then": "bad",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/s/me"
+            },
+            "b": 0.005
+           }
+          },
+          "then": "good",
+          "else": "accent"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Balances",
+        "child": "tab_bal"
+       },
+       {
+        "title": "Expenses",
+        "child": "tab_exp"
+       },
+       {
+        "title": "Charts",
+        "child": "tab_ch"
+       }
+      ]
+     },
+     {
+      "id": "tab_bal",
+      "component": "Column",
+      "children": [
+       "bal_h",
+       "bal_list",
+       "bal_note",
+       "b_settle"
+      ]
+     },
+     {
+      "id": "bal_h",
+      "component": "Row",
+      "children": [
+       "bal_t",
+       "b_members"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "bal_t",
+      "component": "Text",
+      "text": "### Balances",
+      "weight": 1
+     },
+     {
+      "id": "b_members",
+      "component": "Button",
+      "child": "b_members_t",
+      "action": {
+       "event": {
+        "name": "members"
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Edit members and groups"
+      }
+     },
+     {
+      "id": "b_members_t",
+      "component": "Text",
+      "text": "Members"
+     },
+     {
+      "id": "bal_list",
+      "component": "List",
+      "children": {
+       "componentId": "m_row",
+       "path": "/members"
+      }
+     },
+     {
+      "id": "m_row",
+      "component": "Row",
+      "children": [
+       "m_av",
+       "m_name",
+       "m_badge",
+       "m_nudge"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "m_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "label"
+      },
+      "size": 32
+     },
+     {
+      "id": "m_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${label}**"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "m_badge",
+      "component": "Badge",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/splits"
+            },
+            "where": {
+             "person": {
+              "@path": "value"
+             }
+            }
+           }
+          },
+          "field": "net"
+         }
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "sum",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/splits"
+              },
+              "where": {
+               "person": {
+                "@path": "value"
+               }
+              }
+             }
+            },
+            "field": "net"
+           }
+          },
+          "b": 0.005
+         }
+        },
+        "then": "good",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/splits"
+                },
+                "where": {
+                 "person": {
+                  "@path": "value"
+                 }
+                }
+               }
+              },
+              "field": "net"
+             }
+            },
+            "b": -0.005
+           }
+          },
+          "then": "bad",
+          "else": "accent"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "m_nudge",
+      "component": "Button",
+      "child": "m_nudge_t",
+      "action": {
+       "event": {
+        "name": "nudge",
+        "context": {
+         "name": {
+          "@path": "value"
+         },
+         "net": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/splits"
+             },
+             "where": {
+              "person": {
+               "@path": "value"
+              }
+             }
+            }
+           },
+           "field": "net"
+          }
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Send a reminder"
+      }
+     },
+     {
+      "id": "m_nudge_t",
+      "component": "Text",
+      "text": "Nudge"
+     },
+     {
+      "id": "bal_note",
+      "component": "Text",
+      "text": "Plus: the group owes them. Minus: they owe the group. Paid shares and payments both count.",
+      "variant": "caption"
+     },
+     {
+      "id": "b_settle",
+      "component": "Button",
+      "child": "b_settle_t",
+      "action": {
+       "event": {
+        "name": "settle_up"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "b_settle_t",
+      "component": "Text",
+      "text": "⚖️ Settle up"
+     },
+     {
+      "id": "tab_exp",
+      "component": "Column",
+      "children": [
+       "gf1",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "gf1",
+      "component": "Row",
+      "children": [
+       "g_pick1",
+       "g_all1"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "g_pick1",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/g"
+      },
+      "options": {
+       "@path": "/groups"
+      },
+      "weight": 1
+     },
+     {
+      "id": "g_all1",
+      "component": "Button",
+      "child": "g_all1_t",
+      "action": {
+       "event": {
+        "name": "all_groups"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "g_all1_t",
+      "component": "Text",
+      "text": "All"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/q"
+      },
+      "placeholder": "Find an expense…"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/view/list"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Card",
+      "child": "r_body"
+     },
+     {
+      "id": "r_body",
+      "component": "Column",
+      "children": [
+       "r_top",
+       "r_meta",
+       "r_bottom"
+      ]
+     },
+     {
+      "id": "r_top",
+      "component": "Row",
+      "children": [
+       "r_title",
+       "r_amt"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@path": "what"
+         },
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "photo"
+             }
+            }
+           },
+           "then": "",
+           "else": " 🧾"
+          }
+         }
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "r_amt",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@path": "base"
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "payer"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "payer"
+           }
+          }
+         },
+         " paid",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "group"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "group"
+              }
+             ]
+            }
+           }
+          }
+         },
+         " · ",
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "MMM d"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "currency"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "neq",
+               "args": {
+                "a": {
+                 "@path": "currency"
+                },
+                "b": {
+                 "@path": "/settings/currency/0"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@call": "formatNumber",
+               "args": {
+                "value": {
+                 "@path": "amount"
+                },
+                "decimals": 2
+               }
+              },
+              " ",
+              {
+               "@path": "currency"
+              },
+              " at ",
+              {
+               "@path": "rate"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_bottom",
+      "component": "Row",
+      "children": [
+       "r_cat",
+       "r_split",
+       "r_edit"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_cat",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "cat"
+          }
+         }
+        },
+        "then": "Other",
+        "else": {
+         "@path": "cat"
+        }
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "r_split",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "split"
+             },
+             "b": "shares"
+            }
+           },
+           "then": "By shares",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "Split ",
+              {
+               "@call": "length",
+               "args": {
+                "value": {
+                 "@path": "people"
+                }
+               }
+              },
+              " ways"
+             ]
+            }
+           }
+          }
+         },
+         " · my part ",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@call": "sum",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/splits"
+                 },
+                 "where": {
+                  "exp": {
+                   "@path": "id"
+                  },
+                  "person": "Me"
+                 },
+                 "below": {
+                  "net": 0
+                 }
+                }
+               },
+               "field": "net"
+              }
+             },
+             "b": -1
+            }
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption",
+      "weight": 1
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "child": "r_edit_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Edit expense"
+      }
+     },
+     {
+      "id": "r_edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/expenses"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Expense to add the first one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No expenses match this group or search.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "tab_ch",
+      "component": "Column",
+      "children": [
+       "gf2",
+       "ch_stats",
+       "ch_cat_card",
+       "ch_pay_card",
+       "ch_trend_card",
+       "ch_grp_card",
+       "ch_empty"
+      ]
+     },
+     {
+      "id": "gf2",
+      "component": "Row",
+      "children": [
+       "g_pick2",
+       "g_all2"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "g_pick2",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/g"
+      },
+      "options": {
+       "@path": "/groups"
+      },
+      "weight": 1
+     },
+     {
+      "id": "g_all2",
+      "component": "Button",
+      "child": "g_all2_t",
+      "action": {
+       "event": {
+        "name": "all_groups"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "g_all2_t",
+      "component": "Text",
+      "text": "All"
+     },
+     {
+      "id": "ch_stats",
+      "component": "Row",
+      "children": [
+       "ch_total",
+       "ch_count"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "ch_total",
+      "component": "Stat",
+      "label": "Spent",
+      "value": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "/view/s/groupTotal"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "ch_count",
+      "component": "Stat",
+      "label": "Expenses",
+      "value": {
+       "@path": "/view/s/groupCount"
+      }
+     },
+     {
+      "id": "ch_cat_card",
+      "component": "Card",
+      "child": "ch_cat"
+     },
+     {
+      "id": "ch_cat",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By category",
+      "data": {
+       "@path": "/view/byCat"
+      }
+     },
+     {
+      "id": "ch_pay_card",
+      "component": "Card",
+      "child": "ch_pay"
+     },
+     {
+      "id": "ch_pay",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Who paid",
+      "data": {
+       "@path": "/view/byPayer"
+      }
+     },
+     {
+      "id": "ch_trend_card",
+      "component": "Card",
+      "child": "ch_trend"
+     },
+     {
+      "id": "ch_trend",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Daily spend · last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "ch_grp_card",
+      "component": "Card",
+      "child": "ch_grp"
+     },
+     {
+      "id": "ch_grp",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "All groups",
+      "data": {
+       "@path": "/view/byGroup"
+      }
+     },
+     {
+      "id": "ch_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/inGroup"
+          }
+         }
+        },
+        "then": "No expenses in this group yet, so nothing to chart.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "in_what",
+       "in_amount",
+       "in_cur",
+       "in_rate",
+       "conv",
+       "in_payer",
+       "in_group",
+       "in_cat",
+       "in_date",
+       "in_split",
+       "eq_card",
+       "sh_card",
+       "photo_card",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New expense",
+        "else": "## Edit expense"
+       }
+      }
+     },
+     {
+      "id": "in_what",
+      "component": "TextField",
+      "label": "What",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/what"
+      },
+      "placeholder": "e.g. Cabin rental",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/what"
+          }
+         }
+        },
+        "message": "What is required"
+       }
+      ]
+     },
+     {
+      "id": "in_amount",
+      "component": "TextField",
+      "label": "Amount",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/amount"
+      },
+      "placeholder": "Must be more than 0",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/amount"
+          },
+          "min": 0.01,
+          "max": 1000000
+         }
+        },
+        "message": "Enter a positive amount"
+       }
+      ]
+     },
+     {
+      "id": "in_cur",
+      "component": "ChoicePicker",
+      "label": "Currency",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/currency"
+      },
+      "options": [
+       {
+        "label": "USD",
+        "value": "USD"
+       },
+       {
+        "label": "EUR",
+        "value": "EUR"
+       },
+       {
+        "label": "GBP",
+        "value": "GBP"
+       },
+       {
+        "label": "INR",
+        "value": "INR"
+       },
+       {
+        "label": "JPY",
+        "value": "JPY"
+       },
+       {
+        "label": "CAD",
+        "value": "CAD"
+       },
+       {
+        "label": "AUD",
+        "value": "AUD"
+       },
+       {
+        "label": "MXN",
+        "value": "MXN"
+       }
+      ]
+     },
+     {
+      "id": "in_rate",
+      "component": "TextField",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Rate: 1 ${/draft/currency/0} in ${/settings/currency/0}"
+       }
+      },
+      "variant": "number",
+      "value": {
+       "@path": "/draft/rate"
+      },
+      "placeholder": "1"
+     },
+     {
+      "id": "conv",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "= ",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@path": "/view/draftBase"
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         " in ",
+         {
+          "@path": "/settings/currency/0"
+         },
+         ". Balances are kept in ",
+         {
+          "@path": "/settings/currency/0"
+         },
+         "."
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "in_payer",
+      "component": "ChoicePicker",
+      "label": "Paid by",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/payer"
+      },
+      "options": {
+       "@path": "/members"
+      }
+     },
+     {
+      "id": "in_group",
+      "component": "ChoicePicker",
+      "label": "Group",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/group"
+      },
+      "options": {
+       "@path": "/groups"
+      }
+     },
+     {
+      "id": "in_cat",
+      "component": "ChoicePicker",
+      "label": "Category",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/cat"
+      },
+      "options": [
+       {
+        "label": "🍽️ Food",
+        "value": "Food"
+       },
+       {
+        "label": "🛒 Groceries",
+        "value": "Groceries"
+       },
+       {
+        "label": "🏠 Stay",
+        "value": "Stay"
+       },
+       {
+        "label": "🚗 Travel",
+        "value": "Travel"
+       },
+       {
+        "label": "🎟️ Fun",
+        "value": "Fun"
+       },
+       {
+        "label": "🧾 Bills",
+        "value": "Bills"
+       },
+       {
+        "label": "📦 Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "/draft/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_split",
+      "component": "ChoicePicker",
+      "label": "Split",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/split"
+      },
+      "options": [
+       {
+        "label": "Equally",
+        "value": "equal"
+       },
+       {
+        "label": "By shares or amounts",
+        "value": "shares"
+       }
+      ]
+     },
+     {
+      "id": "eq_card",
+      "component": "Card",
+      "child": "eq_body"
+     },
+     {
+      "id": "eq_body",
+      "component": "Column",
+      "children": [
+       "eq_h",
+       "in_people",
+       "eq_prev"
+      ]
+     },
+     {
+      "id": "eq_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "b": "shares"
+         }
+        },
+        "then": "Equally: not in use (Split is by shares).",
+        "else": "**Equally** ✓ who shared it?"
+       }
+      }
+     },
+     {
+      "id": "in_people",
+      "component": "ChoicePicker",
+      "label": "Shared by",
+      "variant": "multipleSelection",
+      "displayStyle": "checkbox",
+      "value": {
+       "@path": "/draft/people"
+      },
+      "options": {
+       "@path": "/members"
+      }
+     },
+     {
+      "id": "eq_prev",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Each of ",
+         {
+          "@path": "/view/draftPeopleCount"
+         },
+         " owes ",
+         {
+          "@call": "formatCurrency",
+          "args": {
+           "value": {
+            "@path": "/view/draftShare"
+           },
+           "currency": {
+            "@path": "/settings/currency/0"
+           }
+          }
+         },
+         ". The payer's own part is counted too."
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "sh_card",
+      "component": "Card",
+      "child": "sh_body"
+     },
+     {
+      "id": "sh_body",
+      "component": "Column",
+      "children": [
+       "sh_h",
+       "sh_list",
+       "sh_tot"
+      ]
+     },
+     {
+      "id": "sh_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/split"
+            }
+           }
+          },
+          "b": "shares"
+         }
+        },
+        "then": "**By shares** ✓ weights (2 = double) or exact amounts. 0 = not in.",
+        "else": "By shares: not in use. Pick “By shares or amounts” above."
+       }
+      }
+     },
+     {
+      "id": "sh_list",
+      "component": "List",
+      "children": {
+       "componentId": "sh_row",
+       "path": "/draft/shares"
+      }
+     },
+     {
+      "id": "sh_row",
+      "component": "Row",
+      "children": [
+       "sh_name",
+       "sh_in"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "sh_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${name}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "sh_in",
+      "component": "TextField",
+      "label": "Share",
+      "variant": "number",
+      "value": {
+       "@path": "share"
+      },
+      "weight": 1
+     },
+     {
+      "id": "sh_tot",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Shares total ${/view/draftSharesTotal}. Each owes amount × share ÷ total shares."
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "photo_card",
+      "component": "Card",
+      "child": "photo_body"
+     },
+     {
+      "id": "photo_body",
+      "component": "Column",
+      "children": [
+       "photo_img",
+       "b_photo"
+      ]
+     },
+     {
+      "id": "photo_img",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": "Receipt photo"
+     },
+     {
+      "id": "b_photo",
+      "component": "Button",
+      "child": "b_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "b_photo_t",
+      "component": "Text",
+      "text": "🧾 Receipt photo"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "",
+        "else": "Delete expense"
+       }
+      }
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "settle",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "sub",
+       "plan_list",
+       "plan_empty",
+       "b_pay",
+       "pay_h",
+       "pay_list",
+       "pay_empty",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## ⚖️ Settle up"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "The fewest payments that square the group. Tap Paid when money changes hands.",
+      "variant": "caption"
+     },
+     {
+      "id": "plan_list",
+      "component": "List",
+      "children": {
+       "componentId": "pl_row",
+       "path": "/ui/plan"
+      }
+     },
+     {
+      "id": "pl_row",
+      "component": "Card",
+      "child": "pl_body"
+     },
+     {
+      "id": "pl_body",
+      "component": "Row",
+      "children": [
+       "pl_text",
+       "pl_amt",
+       "pl_btn"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pl_text",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "from"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": " pay ",
+           "else": " pays "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "to"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "to"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "pl_amt",
+      "component": "Text",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "pl_btn",
+      "component": "Button",
+      "child": "pl_btn_t",
+      "action": {
+       "event": {
+        "name": "record",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "from": {
+          "@path": "from"
+         },
+         "to": {
+          "@path": "to"
+         },
+         "amount": {
+          "@path": "amount"
+         }
+        }
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "pl_btn_t",
+      "component": "Text",
+      "text": "Paid"
+     },
+     {
+      "id": "plan_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/plan"
+          }
+         }
+        },
+        "then": "Everyone is square. Nothing to pay.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "b_pay",
+      "component": "Button",
+      "child": "b_pay_t",
+      "action": {
+       "event": {
+        "name": "pay_new"
+       }
+      }
+     },
+     {
+      "id": "b_pay_t",
+      "component": "Text",
+      "text": "+ Record a payment"
+     },
+     {
+      "id": "pay_h",
+      "component": "Text",
+      "text": "### Payments"
+     },
+     {
+      "id": "pay_list",
+      "component": "List",
+      "children": {
+       "componentId": "py_row",
+       "path": "/view/payments"
+      }
+     },
+     {
+      "id": "py_row",
+      "component": "Card",
+      "child": "py_body"
+     },
+     {
+      "id": "py_body",
+      "component": "Row",
+      "children": [
+       "py_info",
+       "py_amt",
+       "py_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "py_info",
+      "component": "Column",
+      "children": [
+       "py_text",
+       "py_meta"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "py_text",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "**",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "You",
+           "else": {
+            "@path": "from"
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "from"
+             },
+             "b": "Me"
+            }
+           },
+           "then": " paid ",
+           "else": " paid "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "to"
+             },
+             "b": "Me"
+            }
+           },
+           "then": "you",
+           "else": {
+            "@path": "to"
+           }
+          }
+         },
+         "**"
+        ]
+       }
+      }
+     },
+     {
+      "id": "py_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "MMM d"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "note"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "note"
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "py_amt",
+      "component": "Text",
+      "text": {
+       "@call": "formatCurrency",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/settings/currency/0"
+        }
+       }
+      }
+     },
+     {
+      "id": "py_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "py_del_i",
+      "action": {
+       "event": {
+        "name": "del_payment",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete payment"
+      }
+     },
+     {
+      "id": "py_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "pay_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/payments"
+          }
+         }
+        },
+        "then": "No payments yet. Record one when someone pays back.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "pay",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "sub",
+       "in_from",
+       "in_to",
+       "in_amt",
+       "in_date",
+       "in_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Record a payment"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Money paid back between members. It moves both balances.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_from",
+      "component": "ChoicePicker",
+      "label": "Who paid?",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/pay/from"
+      },
+      "options": {
+       "@path": "/members"
+      }
+     },
+     {
+      "id": "in_to",
+      "component": "ChoicePicker",
+      "label": "Who got it?",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/pay/to"
+      },
+      "options": {
+       "@path": "/members"
+      }
+     },
+     {
+      "id": "in_amt",
+      "component": "TextField",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "Amount (${/settings/currency/0})"
+       }
+      },
+      "variant": "number",
+      "value": {
+       "@path": "/pay/amount"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/pay/amount"
+          },
+          "min": 0.01,
+          "max": 1000000
+         }
+        },
+        "message": "Enter a positive amount"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "/pay/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "shortText",
+      "value": {
+       "@path": "/pay/note"
+      },
+      "placeholder": "e.g. Bank transfer"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_payment"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save payment"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "members",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "in_base",
+       "base_note",
+       "mem_h",
+       "mem_list",
+       "add_m",
+       "grp_h",
+       "grp_list",
+       "grp_empty",
+       "add_g",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Members & groups"
+     },
+     {
+      "id": "in_base",
+      "component": "ChoicePicker",
+      "label": "Balances are kept in",
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/settings/currency"
+      },
+      "options": [
+       {
+        "label": "USD",
+        "value": "USD"
+       },
+       {
+        "label": "EUR",
+        "value": "EUR"
+       },
+       {
+        "label": "GBP",
+        "value": "GBP"
+       },
+       {
+        "label": "INR",
+        "value": "INR"
+       },
+       {
+        "label": "JPY",
+        "value": "JPY"
+       },
+       {
+        "label": "CAD",
+        "value": "CAD"
+       },
+       {
+        "label": "AUD",
+        "value": "AUD"
+       },
+       {
+        "label": "MXN",
+        "value": "MXN"
+       }
+      ]
+     },
+     {
+      "id": "base_note",
+      "component": "Text",
+      "text": "Expenses in other currencies are converted with the rate you enter. Saved amounts keep their converted value.",
+      "variant": "caption"
+     },
+     {
+      "id": "mem_h",
+      "component": "Text",
+      "text": "### Members"
+     },
+     {
+      "id": "mem_list",
+      "component": "List",
+      "children": {
+       "componentId": "mm_row",
+       "path": "/members"
+      }
+     },
+     {
+      "id": "mm_row",
+      "component": "Row",
+      "children": [
+       "mm_av",
+       "mm_name",
+       "mm_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "mm_av",
+      "component": "Avatar",
+      "name": {
+       "@path": "label"
+      },
+      "size": 32
+     },
+     {
+      "id": "mm_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${label}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "mm_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "mm_del_i",
+      "action": {
+       "event": {
+        "name": "del_member",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "value": {
+          "@path": "value"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove member"
+      }
+     },
+     {
+      "id": "mm_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "add_m",
+      "component": "Row",
+      "children": [
+       "in_member",
+       "b_add_m"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "in_member",
+      "component": "TextField",
+      "label": "New member",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/newMember"
+      },
+      "placeholder": "First name",
+      "weight": 1
+     },
+     {
+      "id": "b_add_m",
+      "component": "Button",
+      "child": "b_add_m_t",
+      "action": {
+       "event": {
+        "name": "add_member"
+       }
+      }
+     },
+     {
+      "id": "b_add_m_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "grp_h",
+      "component": "Text",
+      "text": "### Groups and trips"
+     },
+     {
+      "id": "grp_list",
+      "component": "List",
+      "children": {
+       "componentId": "gr_row",
+       "path": "/groups"
+      }
+     },
+     {
+      "id": "gr_row",
+      "component": "Row",
+      "children": [
+       "gr_name",
+       "gr_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "gr_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${label}"
+       }
+      },
+      "weight": 1
+     },
+     {
+      "id": "gr_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "gr_del_i",
+      "action": {
+       "event": {
+        "name": "del_group",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "value": {
+          "@path": "value"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove group"
+      }
+     },
+     {
+      "id": "gr_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "grp_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/groups"
+          }
+         }
+        },
+        "then": "No groups yet. Add one for a trip or a flat.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "add_g",
+      "component": "Row",
+      "children": [
+       "in_group",
+       "b_add_g"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "in_group",
+      "component": "TextField",
+      "label": "New group",
+      "variant": "shortText",
+      "value": {
+       "@path": "/ui/newGroup"
+      },
+      "placeholder": "e.g. Ski trip",
+      "weight": 1
+     },
+     {
+      "id": "b_add_g",
+      "component": "Button",
+      "child": "b_add_g_t",
+      "action": {
+       "event": {
+        "name": "add_group"
+       }
+      }
+     },
+     {
+      "id": "b_add_g_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "done"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -6,6 +6,7 @@
   "id": "grid-duel",
   "icon": "⭕",
   "color": "#6366f1",
+  "category": "Fun",
   "permissions": [
    "share"
   ],
@@ -748,6 +749,12 @@
      "toast": "Scores cleared"
     }
    ]
+  },
+  "lists": {
+   "rounds": {
+    "winner": "text",
+    "date": "date"
+   }
   }
  },
  "messages": [

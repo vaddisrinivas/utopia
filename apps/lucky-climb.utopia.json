@@ -6,6 +6,7 @@
   "id": "lucky-climb",
   "icon": "🎲",
   "color": "#f59e0b",
+  "category": "Fun",
   "permissions": [
    "motion"
   ],
@@ -439,6 +440,19 @@
      "toast": "Fresh climb!"
     }
    ]
+  },
+  "lists": {
+   "p": {
+    "name": "text",
+    "score": "number"
+   },
+   "rolls": {
+    "v": "number"
+   },
+   "games": {
+    "winner": "text",
+    "date": "date"
+   }
   }
  },
  "messages": [

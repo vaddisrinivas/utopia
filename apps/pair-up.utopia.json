@@ -6,6 +6,7 @@
   "id": "pair-up",
   "icon": "🃏",
   "color": "#f472b6",
+  "category": "Fun",
   "permissions": [],
   "computed": {
    "/view/r0": {
@@ -394,6 +395,18 @@
      "toast": "Shuffled — find the pairs"
     }
    ]
+  },
+  "lists": {
+   "board": {
+    "s": "text",
+    "row": "number",
+    "up": "bool",
+    "done": "bool"
+   },
+   "games": {
+    "moves": "number",
+    "date": "date"
+   }
   }
  },
  "messages": [

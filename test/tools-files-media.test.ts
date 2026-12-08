@@ -5,16 +5,16 @@ import { DatabaseSync } from "node:sqlite";
 import { brotliCompressSync, brotliDecompressSync, constants, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { testTools } from "./toolHarness";
-import { tools } from "../src/utopia/tools/files-media";
-import { brotli, unbrotli } from "../src/utopia/tools/files-media-brotli";
-import { bunzip2 } from "../src/utopia/tools/files-media-bzip2";
-import { loudness, osc } from "../src/utopia/tools/files-media-dsp";
-import { unlz4, unlzma, unxz } from "../src/utopia/tools/files-media-lz";
-import { decodeAudio, encodeAudio, writeWav } from "../src/utopia/tools/files-media-pcm";
-import { probe } from "../src/utopia/tools/files-media-probe";
-import { sqliteCounts, sqliteSchema } from "../src/utopia/tools/files-media-sqlite";
-import { unzstd, zstd } from "../src/utopia/tools/files-media-zstd";
-import { str, unb64, utf8 } from "../src/utopia/tools/kit";
+import { tools } from "../packages/tools/files-media";
+import { brotli, unbrotli } from "../packages/tools/files-media-brotli";
+import { bunzip2 } from "../packages/tools/files-media-bzip2";
+import { loudness, osc } from "../packages/tools/files-media-dsp";
+import { unlz4, unlzma, unxz } from "../packages/tools/files-media-lz";
+import { decodeAudio, encodeAudio, writeWav } from "../packages/tools/files-media-pcm";
+import { probe } from "../packages/tools/files-media-probe";
+import { sqliteCounts, sqliteSchema } from "../packages/tools/files-media-sqlite";
+import { unzstd, zstd } from "../packages/tools/files-media-zstd";
+import { str, unb64, utf8 } from "../packages/tools/kit";
 
 testTools(tools);
 

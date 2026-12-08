@@ -1,10 +1,18 @@
 // Usage: tsx scripts/make.mts "app description" [...more] → apps/<id>.utopia.json (OPENAI_API_KEY, else Microsoft Foundry creds, from env)
 import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
 import { writeFileSync } from "node:fs";
-import type Anthropic from "@anthropic-ai/sdk";
-import { client, generate, type AI } from "../src/utopia/ai";
+import { MODEL, client, generate, type AI } from "../src/utopia/ai";
 
-const ai: AI = process.env.OPENAI_API_KEY ? client(process.env.OPENAI_API_KEY) : (new AnthropicFoundry() as unknown as Anthropic);
+/** Foundry has no browser path, so the script brings its own SDK. */
+const foundry = (f = new AnthropicFoundry()): AI => ({
+  name: "Foundry",
+  reply: async (messages, effort, system) => {
+    const msg = await f.messages.stream({ model: MODEL, max_tokens: 64000, output_config: { effort }, system, messages }).finalMessage();
+    if (msg.stop_reason !== "end_turn") throw new Error(`Stopped: ${msg.stop_reason}`);
+    return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  },
+});
+const ai: AI = process.env.OPENAI_API_KEY ? client(process.env.OPENAI_API_KEY)! : foundry();
 for (const description of process.argv.slice(2)) {
   const t = Date.now();
   const pkg = await generate(ai, description, undefined, (s) => console.error(s));

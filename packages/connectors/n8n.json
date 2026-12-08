@@ -1,0 +1,10 @@
+{
+  "id": "n8n", "name": "n8n", "icon": "🔗",
+  "base": "ask",
+  "auth": { "type": "header", "name": "X-N8N-API-KEY", "label": "n8n API key", "help": "https://docs.n8n.io/api/authentication/" },
+  "ops": {
+    "workflows": { "name": "Your workflows", "path": "/api/v1/workflows", "query": { "active": "{active}", "limit": "{limit}" }, "pick": "data" },
+    "runs": { "name": "Recent runs", "path": "/api/v1/executions", "query": { "workflowId": "{workflow}", "limit": "{limit}" }, "pick": "data", "watch": { "id": "id" } },
+    "trigger": { "name": "Run a webhook workflow", "method": "POST", "path": "/webhook/{hook}", "body": "{data}" }
+  }
+}

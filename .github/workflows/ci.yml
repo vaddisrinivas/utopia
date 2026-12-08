@@ -20,4 +20,36 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
+      # Two high findings (markdown-it via linkify-it) have no fix yet: report them without failing the job until they do. Then drop continue-on-error.
+      - run: npm audit --audit-level=high
+        continue-on-error: true
+      # The web build, as Pages makes it. The catalog is signed with a throwaway key made here (.utopia-key is not in the repo).
+      - run: npm run -s build:web && cp dist/index.html dist/404.html
+      # The parity recordings and replayer exist only in debug builds (src/app/debug.tsx): the Pages build must not carry them.
+      - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi
+      # The same app with the hidden /debug parity screen (docs/design/parity.md), for scripts/parity-web.mts. In review/: ignored by git, lint and tsc.
+      - run: EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug && node scripts/pwa.mjs review/web-debug
+      - run: npx playwright install --with-deps chromium
+      # The browser checks run against the built app (a static server for dist/), the debug build and a sync relay.
+      - name: Browser checks
+        run: |
+          node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
+          for i in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: review
+          path: |
+            review
+            !review/web-debug
+          if-no-files-found: ignore
+      # Screenshot baselines are per OS: until test/baselines/linux is committed, this run writes them here (review/screens/new/linux).
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: review/screens
+          if-no-files-found: ignore

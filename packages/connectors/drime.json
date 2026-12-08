@@ -1,0 +1,58 @@
+{
+  "id": "drime",
+  "name": "Drime",
+  "icon": "☁️",
+  "base": "https://app.drime.cloud/api/v1",
+  "auth": {
+    "type": "bearer"
+  },
+  "ops": {
+    "me": {
+      "name": "Get logged-in user information",
+      "method": "GET",
+      "path": "/users/me"
+    },
+    "usage": {
+      "name": "Get user space usage",
+      "method": "GET",
+      "path": "/user/space-usage",
+      "query": {
+        "workspaceId": "{workspaceId}"
+      }
+    },
+    "files": {
+      "name": "Get file entries",
+      "method": "GET",
+      "path": "/drive/file-entries",
+      "query": {
+        "perPage": "{perPage}",
+        "deletedOnly": "{deletedOnly}",
+        "starredOnly": "{starredOnly}",
+        "recentOnly": "{recentOnly}",
+        "sharedOnly": "{sharedOnly}",
+        "backup": "{backup}",
+        "query": "{query}",
+        "type": "{type}",
+        "parentIds": "{parentIds}",
+        "workspaceId": "{workspaceId}",
+        "pageId": "{pageId}",
+        "folderId": "{folderId}",
+        "page": "{page}",
+        "orderBy": "{orderBy}",
+        "orderDir": "{orderDir}"
+      }
+    },
+    "addFolder": {
+      "name": "Create a new folder",
+      "method": "POST",
+      "path": "/folders",
+      "query": {
+        "workspaceId": "{workspaceId}"
+      },
+      "body": {
+        "name": "{name}",
+        "parentId": "{parentId}"
+      }
+    }
+  }
+}

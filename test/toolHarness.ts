@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { check, parsePackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
-import { toolApp } from "../src/utopia/tools/app";
-import { isBytes, type Out, type Tool } from "../src/utopia/tools/kit";
-import { runTool, show, type FileIO } from "../src/utopia/tools/run";
+import { toolApp } from "../packages/tools/app";
+import { isBytes, type Out, type Tool } from "../packages/tools/kit";
+import { runTool, show, type FileIO } from "../packages/tools/run";
 
 const mem = new Map<string, Uint8Array>();
 const io: FileIO = { read: async (u) => mem.get(u) ?? new Uint8Array(), write: async (f) => (mem.set(`mem:${f.name}`, f.data), `mem:${f.name}`) };

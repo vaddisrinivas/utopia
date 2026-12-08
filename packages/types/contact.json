@@ -1,0 +1,5 @@
+{
+  "id": "contact", "label": "Contact",
+  "fields": { "name": "text", "email": "text", "phone": "text", "notes": "longtext" },
+  "accepts": { "text": "name" }
+}

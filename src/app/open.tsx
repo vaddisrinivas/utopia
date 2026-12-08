@@ -1,24 +1,27 @@
 import * as Linking from "expo-linking";
-import { Redirect } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { Muted } from "../renderer/ui";
-import { fromLink, receive } from "../utopia/device";
+import { Incoming, heldFor } from "../shell/incoming";
+import { fromLink, type Shared } from "../utopia/device";
 
-/** `/open#z…`: a shared link carries the whole app (and maybe its data); nothing is fetched from anywhere. */
+/** `/open#z…`: a shared link carries the whole app (and maybe its data); nothing is fetched from anywhere. `?k=` is one handed over in memory (file, QR, Create). */
 export default function Open() {
-  const [id, setId] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const { k } = useLocalSearchParams<{ k?: string }>();
+  const [got, setGot] = useState<Shared | undefined>(() => (k ? heldFor(k) : undefined));
+  const [error, setError] = useState(k && !got ? "Nothing to open: share it again." : "");
   useEffect(() => {
+    if (k) return;
     (async () => {
       const url = Platform.OS === "web" ? globalThis.location.href : (await Linking.getInitialURL()) ?? "";
       try {
-        setId(receive(fromLink(url)));
+        setGot(fromLink(url));
       } catch (e) {
-        setError(/signed|publisher/.test((e as Error).message) ? (e as Error).message : "This link doesn't contain a valid Utopia app.");
+        setError(/^This link/.test((e as Error).message) ? (e as Error).message : "This link doesn't contain a valid Utopia app.");
       }
     })();
-  }, []);
-  if (id) return <Redirect href={{ pathname: "/app/[id]", params: { id } }} />;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (got) return <Incoming shared={got} />;
   return <Muted>{error || "Opening…"}</Muted>;
 }

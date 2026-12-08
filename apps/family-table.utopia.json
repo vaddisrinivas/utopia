@@ -6,6 +6,7 @@
   "id": "family-table",
   "icon": "🥘",
   "color": "#16a34a",
+  "category": "Food",
   "permissions": [
    "share",
    "ai",
@@ -302,6 +303,23 @@
      "toast": "List copied"
     }
    ]
+  },
+  "lists": {
+   "members": {
+    "name": "text"
+   },
+   "items": {
+    "name": "text",
+    "qty": "text",
+    "aisle": "text",
+    "who": "text",
+    "got": "bool"
+   },
+   "meals": {
+    "day": "text",
+    "dish": "text",
+    "cook": "text"
+   }
   }
  },
  "messages": [

@@ -1,0 +1,5 @@
+{
+  "id": "note", "label": "Note",
+  "fields": { "title": "text", "body": "longtext" },
+  "accepts": { "text": "body" }
+}

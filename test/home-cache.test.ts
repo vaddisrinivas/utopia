@@ -1,0 +1,116 @@
+// What home and the sidebar keep between redraws (E8): app files parsed once, widgets and Coming up kept until their inputs change.
+// Every way an app or its data can change must show at once: install, update, remove, a save, Undo, sync, another tab, a new day.
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { JsonObject } from "../src/a2ui";
+import { initialData, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+
+vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+const store = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
+const { library } = await import("../src/utopia/device");
+const { comingUp, find, installed, widget, widgetSnapshot } = await import("../src/utopia/home");
+const { removeApp } = await import("../src/shell/undo");
+const { AppRuntime } = await import("../src/utopia/runtime");
+
+const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+const ids = () => installed().map((a) => a.utopia.id);
+const today = () => new Date().toLocaleDateString("en-CA");
+beforeEach(() => (store.clear(), ["notes", "money", "habits"].forEach((id) => library.install(load(id)))));
+afterEach(() => vi.useRealTimers());
+
+describe("installed apps", () => {
+  it("parses each file once, and shows an update, a remove and an Undo at once", () => {
+    const [a, b] = [installed(), installed()];
+    expect(b).toEqual(library.all());
+    b.forEach((p, i) => expect(p).toBe(a[i])); // the same objects: nothing parsed again
+    const notes = load("notes");
+    library.install({ ...notes, name: "Notes 2", utopia: { ...notes.utopia, icon: "🗒️", color: "#123456" } });
+    const now = installed(), n = now.find((p) => p.utopia.id === "notes")!;
+    expect([n.name, n.utopia.icon, n.utopia.color]).toEqual(["Notes 2", "🗒️", "#123456"]); // no stale icon after an update
+    expect(now.find((p) => p.utopia.id === "money")).toBe(a.find((p) => p.utopia.id === "money"));
+    const undo = removeApp("money");
+    expect(ids()).not.toContain("money");
+    undo();
+    expect(ids()).toEqual(library.ids());
+    expect(ids()).toContain("money");
+  });
+
+  it("sees what a sync or another tab wrote straight to storage", () => {
+    installed();
+    const habits = load("habits"), s = library.snapshot();
+    library.apply({ ...s, order: s.order.filter((id) => id !== "notes"), apps: { ...s.apps, notes: undefined as never } }); // removed on another device
+    expect(ids()).toEqual(library.ids());
+    store.set("utopia:pkg:habits", JSON.stringify({ ...habits, name: "Habits (other tab)" }));
+    expect(installed().find((p) => p.utopia.id === "habits")?.name).toBe("Habits (other tab)");
+  });
+});
+
+describe("widgets", () => {
+  it("are kept until the app's data changes, and recomputed each minute", () => {
+    vi.useFakeTimers({ now: new Date(`${today()}T10:00:00`), toFake: ["Date"] });
+    const money = installed().find((p) => p.utopia.id === "money")!;
+    library.save("money", initialData(money));
+    const w = widget(money)!;
+    expect(widget(money)).toBe(w);
+    const spent = (library.data("money")!.expenses ?? []) as JsonObject[];
+    library.save("money", { ...library.data("money"), expenses: [{ id: "x", amount: 1000, date: today(), category: "Food", note: "big" }, ...spent] });
+    expect(widget(money)).not.toBe(w);
+    expect(widget(money)!.stats[0].value).not.toBe(w.stats[0].value);
+    const again = widget(money);
+    vi.setSystemTime(Date.now() + 6e4);
+    expect(widget(money)).not.toBe(again); // formulas read today() and now()
+  });
+
+  it("follow the apps they read from", () => {
+    ["my-day", "food"].forEach((id) => library.install(load(id)));
+    library.grant("my-day");
+    const day = installed().find((p) => p.utopia.id === "my-day")!;
+    library.save("my-day", initialData(day));
+    library.save("habits", { habits: [{ id: "h1", name: "Stretch", done: false }] });
+    const habitsDone = () => widget(day)!.stats.find((x) => x.label === "Habits done");
+    expect(habitsDone()).toMatchObject({ value: "0" });
+    library.save("habits", { habits: [{ id: "h1", name: "Stretch", done: true }] });
+    expect(habitsDone()).toMatchObject({ value: "1", pct: 1 });
+    library.revoke("my-day");
+    expect(habitsDone()).toMatchObject({ value: "0" }); // consent withdrawn: it reads nothing
+  });
+
+  it("go to the phone's home-screen widget as plain props: the first 4 pinned apps, as widget() has them", () => {
+    ["my-day", "food"].forEach((id) => library.install(load(id)));
+    expect(widgetSnapshot().apps).toEqual([]); // nothing pinned
+    ["notes", "money", "habits", "my-day", "food"].forEach((id) => library.pin(id)); // newest pin first
+    const apps = installed(), s = widgetSnapshot(apps), want = library.pinned().flatMap((id) => widget(apps.find((p) => p.utopia.id === id)!) ?? []).slice(0, 4);
+    expect(s.apps.map((a) => a.id)).toEqual(want.map((w) => w.app.utopia.id));
+    s.apps.forEach((a, i) => {
+      expect(a).toMatchObject({ name: want[i].app.name, url: `utopia://app/${a.id}` });
+      expect(a.stats).toEqual(want[i].stats.map((x) => (x.pct === undefined ? { label: x.label, value: x.value } : x)));
+    });
+    expect(JSON.parse(JSON.stringify(s))).toEqual(s); // survives the trip to the widget as JSON
+  });
+
+  it("work out the same values as opening the app, without building its screens", () => {
+    for (const p of ["notes", "money", "habits", "my-day"].map(load)) expect(AppRuntime.values(p, initialData(p))).toEqual(new AppRuntime(p, initialData(p)).data);
+  });
+});
+
+describe("Coming up and Search", () => {
+  it("see a save at once, and move with the day", () => {
+    vi.useFakeTimers({ now: new Date(`${today()}T10:00:00`), toFake: ["Date"] });
+    const apps = installed(), d = today();
+    expect(comingUp(apps)).toEqual([]);
+    library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d }] });
+    expect(comingUp(apps).map((x) => x.text)).toEqual(["Dentist"]);
+    library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d, done: true }] });
+    expect(comingUp(apps)).toEqual([]);
+    library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d }] });
+    vi.setSystemTime(Date.now() + 8 * 864e5);
+    expect(comingUp(apps)).toEqual([]); // a week on, it's past
+    library.grant("notes");
+    expect(find("dentist", apps).hits).toHaveLength(1);
+    library.save("notes", { pages: [{ id: "p1", title: "Doctor", updated: d }] });
+    expect(find("dentist", apps).hits).toHaveLength(0);
+    expect(find("doctor", apps).hits).toHaveLength(1);
+  });
+});

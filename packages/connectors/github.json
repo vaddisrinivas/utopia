@@ -1,0 +1,13 @@
+{
+  "id": "github", "name": "GitHub", "icon": "🐙",
+  "base": "https://api.github.com",
+  "auth": { "type": "bearer", "label": "Personal access token", "help": "https://github.com/settings/personal-access-tokens" },
+  "headers": { "X-GitHub-Api-Version": "2022-11-28" },
+  "ops": {
+    "me": { "name": "Your account", "path": "/user" },
+    "repos": { "name": "Your repositories", "path": "/user/repos", "query": { "sort": "updated", "per_page": "{limit}" } },
+    "issues": { "name": "Issues assigned to you", "path": "/issues", "query": { "filter": "assigned", "state": "open", "per_page": "{limit}", "since": "{since}" }, "watch": { "id": "id", "since": "since" } },
+    "search": { "name": "Search repositories", "path": "/search/repositories", "query": { "q": "{query}", "per_page": "{limit}" }, "pick": "items" },
+    "addIssue": { "name": "Open an issue", "method": "POST", "path": "/repos/{owner}/{repo}/issues", "body": { "title": "{title}", "body": "{text}" } }
+  }
+}

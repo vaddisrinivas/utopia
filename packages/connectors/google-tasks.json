@@ -1,0 +1,10 @@
+{
+  "id": "google-tasks", "name": "Google Tasks", "icon": "✅",
+  "base": "https://tasks.googleapis.com/tasks/v1",
+  "auth": { "type": "google", "scopes": ["https://www.googleapis.com/auth/tasks"] },
+  "ops": {
+    "lists": { "name": "Task lists", "path": "/users/@me/lists", "pick": "items" },
+    "tasks": { "name": "Tasks in a list", "path": "/lists/{list}/tasks", "query": { "showCompleted": "{done}", "updatedMin": "{since}" }, "pick": "items", "watch": { "id": "id", "since": "since" } },
+    "addTask": { "name": "Add a task", "method": "POST", "path": "/lists/{list}/tasks", "body": { "title": "{title}", "notes": "{notes}", "due": "{due}" } }
+  }
+}

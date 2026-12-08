@@ -6,9 +6,14 @@
   "id": "family-chores",
   "icon": "🧹",
   "color": "#f59e0b",
+  "category": "Home",
   "permissions": [
    "share",
    "notify"
+  ],
+  "shares": [
+   "chores",
+   "log"
   ],
   "computed": {
    "/view/open": {
@@ -117,6 +122,21 @@
     }
    }
   },
+  "widget": [
+   {
+    "label": "Chores done",
+    "value": "/view/doneN",
+    "of": "/view/total"
+   },
+   {
+    "label": "Points this week",
+    "value": "/view/week"
+   },
+   {
+    "label": "Leader",
+    "value": "/view/leader/label"
+   }
+  ],
   "actions": {
    "pickWho": [
     {
@@ -360,6 +380,28 @@
      }
     }
    ]
+  },
+  "lists": {
+   "members": {
+    "name": "text"
+   },
+   "chores": {
+    "title": "text",
+    "who": "text",
+    "pts": "number",
+    "done": "bool"
+   },
+   "log": {
+    "who": "text",
+    "title": "text",
+    "pts": "number",
+    "date": "date"
+   }
+  },
+  "accepts": {
+   "chores": {
+    "text": "title"
+   }
   }
  },
  "messages": [
@@ -510,6 +552,7 @@
        "me",
        "mine_h",
        "mine",
+       "mine_e",
        "all_h",
        "list",
        "acts",
@@ -658,6 +701,26 @@
        "componentId": "row",
        "path": "/view/mine"
       }
+     },
+     {
+      "id": "mine_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/mine"
+          }
+         }
+        },
+        "then": "No chores for this person yet. Tap ＋ Chore to add one.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
      },
      {
       "id": "all_h",

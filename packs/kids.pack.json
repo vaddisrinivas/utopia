@@ -1,0 +1,10 @@
+{
+  "name": "Kids",
+  "icon": "🧒",
+  "description": "Chores that earn points the kids see in their bank, and a family board with the day's homework and the chores left.",
+  "apps": ["family-chores", "kid-bank", "family-board", "homestretch-tasks"],
+  "folder": "Kids",
+  "rules": [
+    { "id": "chore-done", "name": "Tell me when a chore is done", "on": "family-chores/log", "then": "notify", "text": "{who} finished {title}: +{pts} points" }
+  ]
+}

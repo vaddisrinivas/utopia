@@ -2,19 +2,27 @@
 // The admission gate for every app in apps/: static check, then render every screen and press every button.
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { check, parsePackage, surfaces } from "../src/utopia/package";
+import { check, lint, parsePackage, surfaces } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(cleanup);
 const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();
+const catalog = new Map(files.map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8"))).map((p) => [p.utopia.id, p]));
+const byId = (app: string) => catalog.get(app); // a consumer's provider, among the catalog
 const only = process.env.APPS?.split(",");
+/** lint() warnings don't fail the gate; it prints how many of each kind, with one example. */
+const warned: Record<string, string[]> = {};
+afterAll(() => {
+  const kinds = Object.entries(warned).sort((a, b) => b[1].length - a[1].length);
+  if (kinds.length) console.log(`lint: ${kinds.flatMap((k) => k[1]).length} warnings\n${kinds.map(([k, w]) => `  ${w.length} × ${k} (e.g. ${w[0]})`).join("\n")}`);
+});
 
 export async function smoke(pkg: ReturnType<typeof parsePackage>) {
   const toasts: string[] = [];
-  const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async () => "AI says hi", native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts).native });
+  const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async (p) => (/JSON/.test(p) ? '["AI says hi"]' : "AI says hi"), native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts).native });
   const view = render(<AppView runtime={rt} />);
   let pressed = 0;
   for (const id of surfaces(pkg)) {
@@ -38,8 +46,14 @@ export async function smoke(pkg: ReturnType<typeof parsePackage>) {
   return pressed;
 }
 
-describe.each(files.filter((f) => !only || only.some((o) => f.startsWith(o))))("%s", (file) => {
+describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith(o))))("%s", (file) => {
   const pkg = JSON.parse(readFileSync(`apps/${file}`, "utf8"));
-  it("passes the format check", () => expect(check(pkg)).toEqual([]));
+  it("passes the format check", () => {
+    expect(check(pkg)).toEqual([]);
+    const warnings = lint(pkg, byId);
+    expect(warnings.filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), "no unknown keys or categories in the catalog").toEqual([]);
+    expect(pkg.utopia.category, "every catalog app has a category").toBeDefined();
+    for (const w of warnings) (warned[w.includes(": ") ? w.slice(w.indexOf(": ") + 2) : w.replace(/ at \S+$/, "")] ??= []).push(`${file}: ${w}`);
+  });
   it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(pkg))).toBeGreaterThan(0));
 });

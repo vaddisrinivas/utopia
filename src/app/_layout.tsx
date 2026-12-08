@@ -1,82 +1,134 @@
-import "expo-sqlite/localStorage/install";
+import "../../packages/tools/register"; // the built-in tools; leave this line out for a Utopia without them
+import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved light/dark choice as it loads
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
-import { useEffect, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useEffect, useReducer, useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
-import { Btn, H, HeadBtn, Icon, Muted, page } from "../renderer/ui";
+import { ScanSheet } from "../renderer/ScanSheet";
+import { Btn, H, HeadBtn, IconBtn, Muted, page, Row, toast, Toasts } from "../renderer/ui";
+import { AppIcon } from "../shell/AppIcon";
 import { StatusBar } from "expo-status-bar";
+import { setBackgroundColorAsync } from "expo-system-ui";
 import { theme } from "../renderer/theme";
 import { STARTERS } from "../utopia/bundled";
 import { library } from "../utopia/device";
+import "../utopia/background"; // phones: the task that runs schedules and timed rules while closed, defined before the system calls it
 import { startFlows } from "../utopia/flows";
+import { startReminders } from "../utopia/reminders";
+import { startPushTaps } from "../utopia/pushTaps";
 import { rev } from "../utopia/sign";
 import { ShareRoot } from "../utopia/share";
-import { refreshToolApps } from "../utopia/tools/app";
+import { refreshToolApps } from "../utopia/toolhost";
 import { lockedApp, relock, repin, settingsOpen } from "../utopia/lock";
 import { installable } from "../utopia/pwa";
+import { closeShell, onSolo, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../utopia/solo";
+import { openStorage, takeSecretsLost } from "../utopia/storage";
+import { SaveBanner } from "../shell/SaveBanner";
+import { KeepNote } from "../shell/KeepNote";
+import { useAppMenu } from "../shell/AppMenu";
+import { Fold, ranked, shelve } from "../shell/Folders";
+import { Intro } from "../shell/Intro";
+import { installKeys } from "../shell/keys";
+import { listen } from "../shell/undo";
+import { startWidget } from "../shell/widget";
+import { onHome } from "../utopia/home";
+import type { UtopiaPackage } from "../utopia/package";
 
 // Sync encryption needs secure randomness; Hermes doesn't ship crypto.getRandomValues.
 globalThis.crypto ??= { getRandomValues } as unknown as Crypto;
 if (!globalThis.crypto.getRandomValues) Object.assign(globalThis.crypto, { getRandomValues });
 
-// First run: the starter apps land on the home screen.
-// Every launch: starters you still have get the shipped version (your data is kept; it lives apart from the app).
-const fresh = !globalThis.localStorage.getItem("utopia:apps");
-for (const p of STARTERS) {
-  const have = library.get(p.utopia.id);
-  if (fresh || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
+/** Start-up, once saved data is readable. */
+function start() {
+  // First run: the starter apps land on the home screen.
+  // Every launch: starters you still have get the shipped version (your data is kept; it lives apart from the app).
+  const fresh = !globalThis.localStorage.getItem("utopia:apps");
+  for (const p of STARTERS) {
+    const have = library.get(p.utopia.id);
+    if (fresh || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
+  }
+  refreshToolApps(library); // built-in tools update with the app
+  if (takeSecretsLost()) library.note({ app: "utopia", title: "Saved keys were cleared", body: "This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings." }); // never the values
+  startFlows(); // workflows run on every save, across apps you opted in
+  startWidget(); // the phone's home-screen widget: pinned apps' numbers
+  startReminders(library.note); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
+  startPushTaps((id) => router.push(`/app/${id}` as never), (r) => r.text && toast(r.text)); // a tapped push opens the app, or runs its action link once you've allowed that app's links
 }
-refreshToolApps(library); // built-in tools update with the app
-startFlows(); // workflows run on every save, across apps you opted in
+// The web loads its saved data from IndexedDB first (the plain background shows until then); phones read it right away.
+const boot = openStorage()?.then(start).catch((e) => console.error("Start-up failed", e)) ?? void start();
 installable(); // web: install to the home screen, works offline
+wear(lockedApp() ? null : solo()); // shown as one app: the tab and Install wear it from the first paint
 const c = theme.color;
+void setBackgroundColorAsync(c.bg).catch(() => undefined); // behind the screens: a phone's root view (app.json's is dark), the web page's body
 
-const OPEN = ["/settings", "/data", "/scan"]; // one app only: where Settings can still take you
+const OPEN = ["/settings", "/data", "/scan", "/oauth", "/docs"]; // one app only: where Settings can still take you (and any Help page)
 const WIDE = 900; // from here up there's room for a sidebar (desktop browsers, the Mac app, tablets on their side)
 
-/** Wide screens: every app one click away, like a desktop app's sidebar. */
+/** Wide screens: every app one click away, like a desktop app's sidebar; folders (and Tools) as sections you open and close. Long-press or right-click an app or folder for its menu. */
 function Rail({ path }: { path: string }) {
-  const top = useSafeAreaInsets().top, use = library.usage(), pins = library.pinned(), score = (id: string) => (pins.includes(id) ? 1e9 : 0) + (use[id]?.n ?? 0);
-  const apps = library.all().sort((a, b) => score(b.utopia.id) - score(a.utopia.id));
+  const menu = useAppMenu();
+  const s = theme.space, top = useSafeAreaInsets().top;
+  const { shelves, loose } = shelve(ranked());
   const to = (href: string) => (path.startsWith("/app/") && href.startsWith("/app/") ? router.replace(href as never) : router.push(href as never)); // app to app swaps, so old ones don't pile up
-  const row = (href: string, left: ReactNode, label: string) => (
-    <Pressable key={href} onPress={() => path !== href && to(href)} accessibilityLabel={label} style={({ hovered }: { hovered?: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7, paddingHorizontal: 10, borderRadius: 10, backgroundColor: path === href ? c.raised : hovered ? c.surface : "transparent" })}>
-      {left}<Text numberOfLines={1} style={{ color: c.text, fontSize: 14, flex: 1 }}>{label}</Text>
-    </Pressable>
-  );
+  const row = (href: string, left: ReactNode, label: string, hold?: () => void) => <Row key={href} on={path === href} onPress={() => path !== href && to(href)} onLongPress={hold} accessibilityLabel={label} left={left} title={label} />;
+  const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => menu.app(a));
   return (
-    <View style={{ width: 232, paddingTop: top + 10, paddingHorizontal: 8, paddingBottom: 8, gap: 2, borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
-      {row("/", glyph("home", 20, c.text), "Home")}
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 2, paddingVertical: 6 }}>
-        {apps.map((a) => row(`/app/${a.utopia.id}`, <Icon icon={a.utopia.icon} color={a.utopia.color} size={24} />, a.name))}
+    <View style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
+      {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, "Home")}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: s(2) }}>
+        {loose.map(app)}
+        {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
       </ScrollView>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: 6, borderTopWidth: 1, borderColor: c.border }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
         {([["notifications-none", "Inbox", "/inbox"], ["auto-awesome", "Ask across your apps", "/chat"], ["add", "Create an app", "/create"], ["apps", "Get more apps", "/discover"], ["settings", "Settings", "/settings"]] as const).map(([icon, label, href]) => (
-          <Pressable key={href} onPress={() => path !== href && to(href)} accessibilityLabel={label} hitSlop={4} style={{ padding: 8, borderRadius: 10, backgroundColor: path === href ? c.raised : "transparent" }}>{glyph(icon, 20, c.text)}</Pressable>
+          <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
+      {menu.node}
     </View>
   );
 }
 
 export default function RootLayout() {
+  const [up, setUp] = useState(!boot);
+  useEffect(() => void boot?.then(() => setUp(true)), []);
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && <Shell />}<SaveBanner />{up && <KeepNote />}</View>;
+}
+
+function Shell() {
   // One app only: every other screen (home, links, shares) leads back to it; Settings opens past the exit check.
   const path = usePathname(), ready = !!useRootNavigationState()?.key, wide = useWindowDimensions().width >= WIDE;
-  const id = lockedApp(), here = path === `/app/${id}`, ok = !id || here || (settingsOpen() && OPEN.includes(path));
+  const id = lockedApp(), here = path === `/app/${id}`, ok = !id || here || (settingsOpen() && (OPEN.includes(path) || path.startsWith("/docs/") || path.startsWith("/settings/")));
+  // Shown as one app (solo.ts), not a lock: home leads to it unless its menu opened the shell. The lock above comes first.
+  const one = id ? null : soloLive(library.get), at = !!one && path === `/app/${one}`, to = soloRoute(path, one), rail = wide && !id && (!one || (shellOpen() && !at));
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(repin, []);
+  useEffect(installKeys, []);
+  useEffect(() => listen(redraw), []); // the sidebar lists apps: a remove or an Undo changes them
+  useEffect(() => onHome(redraw), []); // and puts pinned ones first
+  useEffect(() => onSolo(redraw), []);
   useEffect(() => {
     if (here) relock();
-    if (!ready || ok) return;
-    const t = setTimeout(() => router.replace(`/app/${id}`)); // after this screen's first render: the router drops navigation during it
+    if (at && shellOpen()) {
+      closeShell();
+      if (router.canDismiss()) router.dismissAll(); // back in the app: the shell's screens go
+    }
+    if (!ready || (ok && !to)) return;
+    const t = setTimeout(() => router.replace((to ?? `/app/${id}`) as never)); // after this screen's first render: the router drops navigation during it
     return () => clearTimeout(t);
-  }, [path, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [path, ready, to]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // a renamed or recoloured app: the copy follows. The browser bar takes its colour on its screen, where the top bar has it.
+    const p = one ? library.get(one) : undefined;
+    if (p) showAsOne(p);
+    wear(p ? solo() : null, at);
+  }, [one, at]);
   return (
     <ShareRoot>
-      <StatusBar style="light" />
+      <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: c.bg }}>
-        {wide && !id && <Rail path={path} />}
+        {rail && <Rail path={path} />}
         <View style={{ flex: 1 }}>
           <Stack
             screenOptions={({ navigation }) => ({
@@ -84,13 +136,16 @@ export default function RootLayout() {
               headerTintColor: c.text,
               headerShadowVisible: false,
               contentStyle: { backgroundColor: c.bg },
-              // opened from a link, nothing to go back to: a way home (the sidebar has one on wide screens)
-              headerLeft: navigation.canGoBack() || wide ? undefined : () => <HeadBtn icon="home" onPress={() => router.replace("/")} />,
+              // opened from a link, nothing to go back to: a way home (the sidebar has one where it shows)
+              headerLeft: navigation.canGoBack() || rail ? undefined : () => <HeadBtn icon="home" a11y="Home" onPress={() => router.replace("/")} />,
             })}
           />
         </View>
       </View>
-      {!ok && <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />/* covered until the redirect lands, so nothing else shows */}
+      {(!ok || to) && <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />/* covered until the redirect lands, so nothing else shows */}
+      <Intro path={path} ready={ready} locked={!!id} />
+      <Toasts />
+      <ScanSheet />
     </ShareRoot>
   );
 }
@@ -101,10 +156,10 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     <View style={[page, { flex: 1, justifyContent: "center", backgroundColor: c.bg }]}>
       <H>Something went wrong</H>
       <Muted>{error.message}</Muted>
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <Row>
         <Btn label="Try again" kind="primary" onPress={retry} />
         <Btn label="Home" kind="ghost" onPress={() => router.replace("/")} />
-      </View>
+      </Row>
     </View>
   );
 }

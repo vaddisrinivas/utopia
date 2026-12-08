@@ -10,7 +10,13 @@ const files = ["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) =>
 const version = createHash("sha256").update(files.join("\n")).update(readFileSync(join(dist, "index.html"))).digest("hex").slice(0, 12);
 const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // the page loads sw.js?v=<version>: a fresh URL each release, so no CDN or browser cache can hand back an old one
-writeFileSync(html, readFileSync(html, "utf8").replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`));
+// Content policy: scripts and workers only from this site, no plugins, no <base> tricks. Images, media, frames and fetches may use any https host because
+// the renderer already limits them to each app's declared hosts (an app's list is not known at build time); Lottie animations on the web need 'unsafe-eval' (the dotLottie player), which is NOT allowed: they stay blank on web until that player is swapped; style-src needs inline for react-native-web's style tags; connect-src also allows a relay on localhost (plain http), which sync and the e2e checks use.
+// 'wasm-unsafe-eval' compiles WebAssembly only (no eval of strings): the barcode polyfill's wasm, bundled with the build (src/renderer/zxing.web.ts), where the browser has no BarcodeDetector.
+// The one outside script is Google's sign-in (exactly that URL), loaded only when someone connects Google Drive (src/utopia/drive.ts); its window and frames are https, already allowed.
+// manifest-src data:: shown as one app, the page's install manifest is made on the device (src/utopia/solo.ts); without it the browser refuses that manifest.
+const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; frame-src https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* data: blob:; worker-src 'self' blob:; manifest-src 'self' data:";
+writeFileSync(html, readFileSync(html, "utf8").replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`));
 const out = readFileSync(sw, "utf8").replace("const FILES = [];", `const FILES = ${JSON.stringify(files)};`).replace('"utopia-dev"', `"utopia-${version}"`);
 if (!out.includes(version)) throw new Error("sw.js placeholders not found");
 writeFileSync(sw, out);

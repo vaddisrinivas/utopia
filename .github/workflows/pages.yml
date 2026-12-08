@@ -17,7 +17,9 @@ jobs:
         run: test -s public/CNAME || { jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json; }
       - uses: actions/checkout@v7
         with: { ref: apps, path: public/catalog }
-      - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && cp dist/index.html dist/404.html
+      - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
+      # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
+      - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
       - id: d

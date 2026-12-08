@@ -1,22 +1,27 @@
 import { Image } from "expo-image";
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Platform, ScrollView, Text } from "react-native";
 import { glyph } from "../renderer/kit";
 import { theme } from "../renderer/theme";
-import { Field, Icon, Muted, page } from "../renderer/ui";
-import { library } from "../utopia/device";
-import { drop, dropTargets, type Shared } from "../utopia/home";
+import { Card, Empty, Field, Icon, Muted, page, Row } from "../renderer/ui";
+import { take } from "../shell/incoming";
+import { library, readPackage } from "../utopia/device";
+import { drop, dropTargets, isAppFile, type Shared } from "../utopia/home";
 
-const c = theme.color;
+const { color: c, size } = theme;
 
-/** Shared from another app's Share menu (or /share?text=…&url=… on the web): pick which app keeps it. */
+/** Shared from another app's Share menu (or /share?text=…&url=… on the web): pick which app keeps it. An app file goes to install instead. */
 export default function Share() {
   const p = useLocalSearchParams<Record<keyof Shared, string>>();
   const s: Shared = { text: p.text || undefined, url: p.url || undefined, file: p.file || undefined, name: p.name || undefined };
   const [q, setQ] = useState("");
+  const [bad, setBad] = useState("");
+  useEffect(() => {
+    if (isAppFile(s)) readPackage(s.file!).then((pkg) => take({ pkg }, "replace"), (e: Error) => setBad(`Not a Utopia app: ${e.message.split("\n")[0]}`));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const use = library.usage();
-  const targets = useMemo(() => dropTargets(library.all()).sort((a, b) => (use[b.app.utopia.id]?.at ?? 0) - (use[a.app.utopia.id]?.at ?? 0)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const targets = useMemo(() => dropTargets(library.all(), s, (id) => use[id]?.at ?? 0), []); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = targets.filter((t) => `${t.app.name} ${t.key}`.toLowerCase().includes(q.trim().toLowerCase()));
   const save = (t: (typeof targets)[number]) => {
     drop(t.app, t.key, s);
@@ -24,30 +29,26 @@ export default function Share() {
     router.replace({ pathname: "/app/[id]", params: { id: t.app.utopia.id } });
   };
   const image = s.file && /\.(png|jpe?g|gif|webp|heic)$/i.test(s.file);
+  if (isAppFile(s) && !bad) return <Muted>Opening…</Muted>;
 
   return (
     <ScrollView contentContainerStyle={page} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: "Save to…" }} />
-      <View style={{ backgroundColor: c.surface, borderRadius: 18, padding: 14, gap: 8, borderWidth: 1, borderColor: c.border }}>
-        {image && <Image source={{ uri: s.file }} style={{ width: "100%", height: 180, borderRadius: 12 }} contentFit="cover" />}
-        {s.name ? <Text style={{ color: c.text, fontWeight: "700", fontSize: 16 }}>{s.name}</Text> : null}
-        {s.text ? <Text numberOfLines={6} style={{ color: c.text }}>{s.text}</Text> : null}
-        {s.url && s.url !== s.text ? <Text numberOfLines={1} style={{ color: c.accent }}>{s.url}</Text> : null}
-        {s.file && !image ? <Muted>📎 {s.file.split("/").pop()}</Muted> : null}
-        {!s.text && !s.url && !s.file ? <Muted>Nothing was shared.</Muted> : null}
-      </View>
+      <Card>
+        {image && <Image source={{ uri: s.file }} style={{ width: "100%", height: 180, borderRadius: theme.round.md }} contentFit="cover" />}
+        {s.name ? <Text style={{ color: c.text, fontWeight: "700", fontSize: size.lg }}>{s.name}</Text> : null}
+        {s.text ? <Text numberOfLines={6} style={{ color: c.text, fontSize: size.md }}>{s.text}</Text> : null}
+        {s.url && s.url !== s.text ? <Text numberOfLines={1} style={{ color: c.accent, fontSize: size.md }}>{s.url}</Text> : null}
+        {s.file && !image ? <Row>{glyph("attach-file", 16, c.muted)}<Muted>{s.file.split("/").pop()}</Muted></Row> : null}
+        {!s.text && !s.url && !s.file ? <Muted>{Platform.OS === "web" ? "Nothing was shared. Install Utopia from Chrome or Edge to share into it from other apps; Safari can't share into web apps." : "Nothing was shared."}</Muted> : null}
+        {bad ? <Muted>{bad}</Muted> : null}
+      </Card>
       <Field value={q} onChangeText={setQ} placeholder="Which app?" />
       {shown.map((t) => (
-        <Pressable key={`${t.app.utopia.id}/${t.key}`} onPress={() => save(t)} accessibilityLabel={`Save to ${t.app.name} ${t.key}`} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Icon icon={t.app.utopia.icon} color={t.app.utopia.color} size={42} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontWeight: "600" }}>{t.app.name}</Text>
-            <Muted>{t.key} · {t.n} item{t.n === 1 ? "" : "s"}</Muted>
-          </View>
-          {glyph("add-circle-outline", 24, c.accent)}
-        </Pressable>
+        <Row key={`${t.app.utopia.id}/${t.key}`} onPress={() => save(t)} accessibilityLabel={`Save to ${t.app.name} ${t.key}`} left={<Icon icon={t.app.utopia.icon} color={t.app.utopia.color} size={42} />}
+          title={t.app.name} sub={`${t.key} · ${t.n} item${t.n === 1 ? "" : "s"}`} right={glyph("add-circle-outline", 24, c.accent)} />
       ))}
-      {!shown.length && <Muted>No app has a list to keep this in yet.</Muted>}
+      {!shown.length && <Empty note="No app has a list to keep this in yet." />}
     </ScrollView>
   );
 }

@@ -1,0 +1,9 @@
+{
+  "id": "google-books", "name": "Google Books", "icon": "📚",
+  "base": "https://www.googleapis.com/books/v1",
+  "auth": { "type": "query", "name": "key", "label": "Google API key", "help": "https://console.cloud.google.com/apis/credentials" },
+  "ops": {
+    "search": { "name": "Search books", "path": "/volumes", "query": { "q": "{query}", "maxResults": "{limit}" }, "pick": "items" },
+    "book": { "name": "A book", "path": "/volumes/{id}" }
+  }
+}

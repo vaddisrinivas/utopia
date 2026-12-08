@@ -1,0 +1,7 @@
+{
+  "readlater-link-stash": { "links": { "text": "title", "url": "url" } },
+  "readlater-reference-shelf": { "pages": { "text": "title", "url": "url" } },
+  "idea-inbox": { "ideas": { "text": "idea", "url": "detail" } },
+  "todo-inbox-zero": { "tasks": { "text": "title", "date": "due" } },
+  "book-quotes": { "quotes": { "text": "quote", "url": "source" } }
+}

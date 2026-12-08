@@ -1,11 +1,12 @@
 {
  "name": "Habits",
- "description": "Track daily habits and streaks.",
+ "description": "Daily habits with streaks, days of the week, goals you count up to, notes, skip and pause, a history heatmap and levels.",
  "utopia": {
   "v": 1,
   "id": "habits",
   "icon": "🔥",
-  "color": "#ff8a5b",
+  "color": "#e8590c",
+  "category": "Health",
   "permissions": [
    "share"
   ],
@@ -30,6 +31,158 @@
      "value": {
       "@path": "/habits"
      }
+    }
+   },
+   "/view/now": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/best": {
+    "@call": "max",
+    "args": {
+     "list": {
+      "@path": "/habits"
+     },
+     "field": "streak"
+    }
+   },
+   "/view/doneLog": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "where": {
+      "kind": "done"
+     }
+    }
+   },
+   "/view/xp": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@call": "length",
+        "args": {
+         "value": {
+          "@path": "/view/doneLog"
+         }
+        }
+       },
+       "b": 10
+      }
+     },
+     "b": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/habits"
+         },
+         "field": "streak"
+        }
+       },
+       "b": 5
+      }
+     }
+    }
+   },
+   "/view/level": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "sub",
+        "args": {
+         "a": {
+          "@call": "div",
+          "args": {
+           "a": {
+            "@path": "/view/xp"
+           },
+           "b": 100
+          }
+         },
+         "b": 0.4999
+        }
+       },
+       "digits": 0
+      }
+     },
+     "b": 1
+    }
+   },
+   "/view/toNext": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/view/level"
+       },
+       "b": 100
+      }
+     },
+     "b": {
+      "@path": "/view/xp"
+     }
+    }
+   },
+   "/view/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/view/doneLog"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/dayLog": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/log"
+       },
+       "where": {
+        "date": {
+         "@path": "/ui/day"
+        }
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/daily": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/view/doneLog"
+     },
+     "date": "date",
+     "days": 14
     }
    }
   },
@@ -57,63 +210,576 @@
          "@path": "/draft/name"
         },
         "done": false,
-        "streak": 0
+        "streak": 0,
+        "days": {
+         "@path": "/new/days"
+        },
+        "goal": {
+         "@path": "/new/goal"
+        },
+        "unit": {
+         "@path": "/new/unit"
+        },
+        "count": 0,
+        "paused": false,
+        "note": "",
+        "skipped": ""
        }
       },
       {
        "reset": "/draft"
       },
       {
+       "reset": "/new"
+      },
+      {
        "back": true
+      },
+      {
+       "toast": "Habit added"
       }
      ]
     }
    ],
    "check": [
     {
-     "patch": "/habits",
-     "id": {
-      "@path": "/$event/id"
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/do"
+       },
+       "b": "plus"
+      }
      },
-     "with": {
-      "done": {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@path": "/$event/done"
-        }
-       }
-      },
-      "streak": {
-       "@call": "if",
-       "args": {
-        "condition": {
-         "@path": "/$event/done"
-        },
-        "then": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/$event/streak"
-          },
-          "b": 1
-         }
-        },
-        "else": {
+     "then": [
+      {
+       "patch": "/habits",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "count": {
          "@call": "add",
          "args": {
           "a": {
-           "@path": "/$event/streak"
+           "@path": "/$event/count"
           },
           "b": 1
          }
         }
        }
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/$event/done"
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "lt",
+             "args": {
+              "a": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@path": "/$event/count"
+                },
+                "b": 1
+               }
+              },
+              "b": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@path": "/$event/goal"
+                },
+                "then": {
+                 "@path": "/$event/goal"
+                },
+                "else": 1
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "patch": "/habits",
+         "id": {
+          "@path": "/$event/id"
+         },
+         "with": {
+          "done": true,
+          "streak": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@path": "/$event/streak"
+            },
+            "b": 1
+           }
+          }
+         }
+        },
+        {
+         "remove": "/log",
+         "id": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/$event/id"
+            },
+            "-",
+            {
+             "@call": "today",
+             "args": {}
+            }
+           ]
+          }
+         }
+        },
+        {
+         "add": "/log",
+         "item": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@path": "/$event/id"
+             },
+             "-",
+             {
+              "@call": "today",
+              "args": {}
+             }
+            ]
+           }
+          },
+          "habit": {
+           "@path": "/$event/id"
+          },
+          "name": {
+           "@path": "/$event/name"
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "kind": "done",
+          "note": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/$event/note"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@path": "/$event/note"
+            }
+           }
+          }
+         }
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "🎯 Goal reached: ${/$event/name}"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
       }
-     }
-    },
-    {
-     "native": "haptic"
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/$event/do"
+         },
+         "b": "skip"
+        }
+       },
+       "then": [
+        {
+         "if": {
+          "@call": "or",
+          "args": {
+           "values": [
+            {
+             "@path": "/$event/done"
+            },
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/$event/skipped"
+              },
+              "b": {
+               "@call": "today",
+               "args": {}
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "toast": "Already ticked or skipped today"
+          }
+         ],
+         "else": [
+          {
+           "patch": "/habits",
+           "id": {
+            "@path": "/$event/id"
+           },
+           "with": {
+            "skipped": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          {
+           "add": "/log",
+           "item": {
+            "id": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@path": "/$event/id"
+               },
+               "-",
+               {
+                "@call": "today",
+                "args": {}
+               }
+              ]
+             }
+            },
+            "habit": {
+             "@path": "/$event/id"
+            },
+            "name": {
+             "@path": "/$event/name"
+            },
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "kind": "skip",
+            "note": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/$event/note"
+                }
+               }
+              },
+              "then": "",
+              "else": {
+               "@path": "/$event/note"
+              }
+             }
+            }
+           }
+          },
+          {
+           "toast": "Skipped today. The streak is kept."
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/$event/do"
+           },
+           "b": "newday"
+          }
+         },
+         "then": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/ui/lastDay"
+             },
+             "b": {
+              "@call": "today",
+              "args": {}
+             }
+            }
+           },
+           "then": [
+            {
+             "toast": "Today has already started. Tick habits as you go."
+            }
+           ],
+           "else": [
+            {
+             "each": {
+              "@path": "/habits"
+             },
+             "do": [
+              {
+               "patch": "/habits",
+               "id": {
+                "@path": "/$event/item/id"
+               },
+               "with": {
+                "done": false,
+                "count": 0,
+                "streak": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "or",
+                   "args": {
+                    "values": [
+                     {
+                      "@path": "/$event/item/done"
+                     },
+                     {
+                      "@path": "/$event/item/paused"
+                     },
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/$event/item/skipped"
+                       },
+                       "b": {
+                        "@call": "today",
+                        "args": {}
+                       }
+                      }
+                     },
+                     {
+                      "@call": "eq",
+                      "args": {
+                       "a": {
+                        "@path": "/$event/item/skipped"
+                       },
+                       "b": {
+                        "@call": "addDays",
+                        "args": {
+                         "date": {
+                          "@call": "today",
+                          "args": {}
+                         },
+                         "days": -1
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  "then": {
+                   "@path": "/$event/item/streak"
+                  },
+                  "else": 0
+                 }
+                }
+               }
+              }
+             ]
+            },
+            {
+             "set": "/ui/lastDay",
+             "to": {
+              "@call": "today",
+              "args": {}
+             }
+            },
+            {
+             "toast": "New day: ticks cleared. Missed habits start their streak again."
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "patch": "/habits",
+           "id": {
+            "@path": "/$event/id"
+           },
+           "with": {
+            "done": {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@path": "/$event/done"
+              }
+             }
+            },
+            "streak": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/$event/done"
+              },
+              "then": {
+               "@call": "sub",
+               "args": {
+                "a": {
+                 "@path": "/$event/streak"
+                },
+                "b": 1
+               }
+              },
+              "else": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@path": "/$event/streak"
+                },
+                "b": 1
+               }
+              }
+             }
+            }
+           }
+          },
+          {
+           "if": {
+            "@path": "/$event/done"
+           },
+           "then": [
+            {
+             "remove": "/log",
+             "id": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "/$event/id"
+                },
+                "-",
+                {
+                 "@call": "today",
+                 "args": {}
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "else": [
+            {
+             "remove": "/log",
+             "id": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "/$event/id"
+                },
+                "-",
+                {
+                 "@call": "today",
+                 "args": {}
+                }
+               ]
+              }
+             }
+            },
+            {
+             "add": "/log",
+             "item": {
+              "id": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@path": "/$event/id"
+                 },
+                 "-",
+                 {
+                  "@call": "today",
+                  "args": {}
+                 }
+                ]
+               }
+              },
+              "habit": {
+               "@path": "/$event/id"
+              },
+              "name": {
+               "@path": "/$event/name"
+              },
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "kind": "done",
+              "note": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/$event/note"
+                  }
+                 }
+                },
+                "then": "",
+                "else": {
+                 "@path": "/$event/note"
+                }
+               }
+              }
+             }
+            }
+           ]
+          },
+          {
+           "native": "haptic"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ],
    "delete": [
@@ -122,6 +788,29 @@
      "id": {
       "@path": "/$event/id"
      }
+    },
+    {
+     "each": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/log"
+       },
+       "where": {
+        "habit": {
+         "@path": "/$event/id"
+        }
+       }
+      }
+     },
+     "do": [
+      {
+       "remove": "/log",
+       "id": {
+        "@path": "/$event/item/id"
+       }
+      }
+     ]
     }
    ],
    "share": [
@@ -141,6 +830,14 @@
     "label": "Done today",
     "value": "/stats/done",
     "of": "/stats/total"
+   },
+   {
+    "label": "Best streak",
+    "value": "/view/best"
+   },
+   {
+    "label": "Level",
+    "value": "/view/level"
    }
   ]
  },
@@ -154,21 +851,47 @@
      "habits": [
       {
        "id": "h1",
+       "at": "2026-11-20T08:00:00.000Z",
        "name": "Drink water",
        "done": true,
        "streak": 4
       },
       {
        "id": "h2",
+       "at": "2026-11-25T08:00:00.000Z",
        "name": "Read 20 pages",
        "done": false,
-       "streak": 2
+       "streak": 2,
+       "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+       ],
+       "goal": 20,
+       "unit": "pages",
+       "count": 12,
+       "paused": false,
+       "note": "",
+       "skipped": ""
       }
      ],
+     "log": [],
      "draft": {
       "name": ""
      },
-     "stats": {}
+     "new": {
+      "days": [],
+      "goal": 0,
+      "unit": ""
+     },
+     "stats": {},
+     "ui": {
+      "day": "",
+      "lastDay": ""
+     },
+     "view": {}
     },
     "components": [
      {
@@ -176,11 +899,16 @@
       "component": "Column",
       "children": [
        "title",
+       "sub",
        "stats",
+       "level",
        "progress",
        "list",
-       "chart",
-       "actions"
+       "empty",
+       "actions",
+       "day_row",
+       "tabs",
+       "yay"
       ]
      },
      {
@@ -189,11 +917,23 @@
       "text": "# Today"
      },
      {
+      "id": "sub",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${/view/now}, format: 'EEEE d MMMM')} · tick a habit when it's done, or tap +1 for a goal"
+       }
+      },
+      "variant": "caption"
+     },
+     {
       "id": "stats",
       "component": "Row",
       "children": [
        "stat_done",
-       "stat_total"
+       "stat_total",
+       "stat_best"
       ]
      },
      {
@@ -211,6 +951,46 @@
       "value": {
        "@path": "/stats/total"
       }
+     },
+     {
+      "id": "stat_best",
+      "component": "Stat",
+      "label": "Best streak",
+      "value": {
+       "@path": "/view/best"
+      }
+     },
+     {
+      "id": "level",
+      "component": "Row",
+      "children": [
+       "lvl",
+       "lvl_xp"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "lvl",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "⭐ Level ${/view/level}"
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "lvl_xp",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/xp} XP · ${/view/toNext} to the next level"
+       }
+      },
+      "variant": "caption",
+      "weight": 1
      },
      {
       "id": "progress",
@@ -238,13 +1018,22 @@
      {
       "id": "row_body",
       "component": "Row",
-      "align": "center",
       "children": [
        "row_check",
-       "row_name",
+       "row_info"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "row_btns",
+      "component": "Row",
+      "children": [
        "row_streak",
+       "row_plus",
+       "row_skip",
        "row_delete"
-      ]
+      ],
+      "align": "center"
      },
      {
       "id": "row_check",
@@ -263,6 +1052,12 @@
          },
          "streak": {
           "@path": "streak"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "note": {
+          "@path": "note"
          }
         }
        }
@@ -283,12 +1078,112 @@
       }
      },
      {
+      "id": "row_info",
+      "component": "Column",
+      "children": [
+       "row_name",
+       "row_meta",
+       "row_btns"
+      ],
+      "weight": 1
+     },
+     {
       "id": "row_name",
       "component": "Text",
-      "weight": 1,
       "text": {
        "@path": "name"
       }
+     },
+     {
+      "id": "row_meta",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "goal"
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@path": "count"
+              },
+              "/",
+              {
+               "@path": "goal"
+              },
+              " ",
+              {
+               "@path": "unit"
+              },
+              " · "
+             ]
+            }
+           },
+           "else": ""
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "days"
+             }
+            }
+           },
+           "then": "Every day",
+           "else": {
+            "@call": "join",
+            "args": {
+             "list": {
+              "@path": "days"
+             },
+             "sep": " "
+            }
+           }
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "paused"
+           },
+           "then": " · ⏸ Paused",
+           "else": ""
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "skipped"
+             },
+             "b": {
+              "@path": "/view/now"
+             }
+            }
+           },
+           "then": " · ⏭ Skipped today",
+           "else": ""
+          }
+         }
+        ]
+       }
+      },
+      "variant": "caption"
      },
      {
       "id": "row_streak",
@@ -300,6 +1195,89 @@
         "value": "🔥 ${streak}"
        }
       }
+     },
+     {
+      "id": "row_plus",
+      "component": "Button",
+      "child": "row_plus_t",
+      "action": {
+       "event": {
+        "name": "check",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         },
+         "streak": {
+          "@path": "streak"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "note": {
+          "@path": "note"
+         },
+         "do": "plus",
+         "count": {
+          "@path": "count"
+         },
+         "goal": {
+          "@path": "goal"
+         }
+        }
+       }
+      },
+      "variant": "borderless",
+      "@accessibility": {
+       "label": "Add one towards the goal"
+      }
+     },
+     {
+      "id": "row_plus_t",
+      "component": "Text",
+      "text": "+1"
+     },
+     {
+      "id": "row_skip",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_skip_i",
+      "action": {
+       "event": {
+        "name": "check",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         },
+         "streak": {
+          "@path": "streak"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "note": {
+          "@path": "note"
+         },
+         "do": "skip",
+         "skipped": {
+          "@path": "skipped"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Skip today"
+      }
+     },
+     {
+      "id": "row_skip_i",
+      "component": "Icon",
+      "name": "skip-next"
      },
      {
       "id": "row_delete",
@@ -315,6 +1293,9 @@
          }
         }
        }
+      },
+      "@accessibility": {
+       "label": "Delete habit"
       }
      },
      {
@@ -323,14 +1304,24 @@
       "name": "delete"
      },
      {
-      "id": "chart",
-      "component": "Chart",
-      "title": "Streaks",
-      "data": {
-       "@path": "/habits"
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/habits"
+          }
+         }
+        },
+        "then": "No habits yet. Tap the button below to add your first one.",
+        "else": ""
+       }
       },
-      "labelKey": "name",
-      "valueKey": "streak"
+      "variant": "caption"
      },
      {
       "id": "actions",
@@ -338,6 +1329,7 @@
       "justify": "spaceBetween",
       "children": [
        "new_btn",
+       "edit_btn",
        "share_btn"
       ]
      },
@@ -361,6 +1353,24 @@
       "text": "New habit"
      },
      {
+      "id": "edit_btn",
+      "component": "Button",
+      "child": "edit_btn_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "edit"
+        }
+       }
+      }
+     },
+     {
+      "id": "edit_btn_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
       "id": "share_btn",
       "component": "Button",
       "child": "share_label",
@@ -374,6 +1384,247 @@
       "id": "share_label",
       "component": "Text",
       "text": "Share"
+     },
+     {
+      "id": "day_row",
+      "component": "Row",
+      "children": [
+       "newday",
+       "newday_c"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "newday",
+      "component": "Button",
+      "child": "newday_t",
+      "action": {
+       "event": {
+        "name": "check",
+        "context": {
+         "do": "newday"
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "newday_t",
+      "component": "Text",
+      "text": "🌅 New day"
+     },
+     {
+      "id": "newday_c",
+      "component": "Text",
+      "text": "Clears today's ticks. Missed habits lose their streak; skipped and paused ones keep it.",
+      "variant": "caption",
+      "weight": 1
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Streaks",
+        "child": "chart"
+       },
+       {
+        "title": "History",
+        "child": "t_hist"
+       },
+       {
+        "title": "Progress",
+        "child": "t_prog"
+       }
+      ]
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Streaks",
+      "data": {
+       "@path": "/habits"
+      },
+      "labelKey": "name",
+      "valueKey": "streak"
+     },
+     {
+      "id": "t_hist",
+      "component": "Column",
+      "children": [
+       "heat",
+       "cal",
+       "days",
+       "days_e"
+      ]
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Check-ins",
+      "data": {
+       "@path": "/view/doneLog"
+      },
+      "dateKey": "date",
+      "weeks": 17
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/log"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "days",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/dayLog"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Card",
+      "child": "h_body"
+     },
+     {
+      "id": "h_body",
+      "component": "Column",
+      "children": [
+       "h_t",
+       "h_note"
+      ]
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "kind"
+             },
+             "b": "skip"
+            }
+           },
+           "then": "⏭ ",
+           "else": "✅ "
+          }
+         },
+         {
+          "@path": "name"
+         },
+         " · ",
+         {
+          "@path": "date"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "h_note",
+      "component": "Text",
+      "text": {
+       "@path": "note"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "days_e",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/log"
+          }
+         }
+        },
+        "then": "Tick a habit and it shows up here, with its note for the day.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/dayLog"
+            }
+           }
+          },
+          "then": "Nothing logged that day.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "t_prog",
+      "component": "Column",
+      "children": [
+       "daily",
+       "week"
+      ]
+     },
+     {
+      "id": "daily",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Check-ins, last 14 days",
+      "data": {
+       "@path": "/view/daily"
+      }
+     },
+     {
+      "id": "week",
+      "component": "Stat",
+      "label": "Check-ins in the last 7 days",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/stats/total"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/stats/done"
+           },
+           "b": {
+            "@path": "/stats/total"
+           }
+          }
+         }
+        ]
+       }
+      }
      }
     ]
    }
@@ -390,6 +1641,8 @@
       "children": [
        "title",
        "name",
+       "days",
+       "goal_row",
        "save",
        "cancel"
       ]
@@ -407,6 +1660,74 @@
       "value": {
        "@path": "/draft/name"
       }
+     },
+     {
+      "id": "days",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "label": "Repeat on (none = every day)",
+      "value": {
+       "@path": "/new/days"
+      },
+      "options": [
+       {
+        "label": "Mon",
+        "value": "mon"
+       },
+       {
+        "label": "Tue",
+        "value": "tue"
+       },
+       {
+        "label": "Wed",
+        "value": "wed"
+       },
+       {
+        "label": "Thu",
+        "value": "thu"
+       },
+       {
+        "label": "Fri",
+        "value": "fri"
+       },
+       {
+        "label": "Sat",
+        "value": "sat"
+       },
+       {
+        "label": "Sun",
+        "value": "sun"
+       }
+      ]
+     },
+     {
+      "id": "goal_row",
+      "component": "Row",
+      "children": [
+       "goal",
+       "unit"
+      ]
+     },
+     {
+      "id": "goal",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Daily goal (optional)",
+      "value": {
+       "@path": "/new/goal"
+      },
+      "weight": 1
+     },
+     {
+      "id": "unit",
+      "component": "TextField",
+      "label": "Unit",
+      "placeholder": "e.g. glasses",
+      "value": {
+       "@path": "/new/unit"
+      },
+      "weight": 1
      },
      {
       "id": "save",
@@ -439,6 +1760,188 @@
       "id": "cancel_label",
       "component": "Text",
       "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "help",
+       "elist",
+       "e_empty",
+       "back"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit habits"
+     },
+     {
+      "id": "help",
+      "component": "Text",
+      "text": "Changes save as you type. A paused habit keeps its streak when a new day starts.",
+      "variant": "caption"
+     },
+     {
+      "id": "elist",
+      "component": "List",
+      "children": {
+       "componentId": "ecard",
+       "path": "/habits"
+      }
+     },
+     {
+      "id": "ecard",
+      "component": "Card",
+      "child": "ebody"
+     },
+     {
+      "id": "ebody",
+      "component": "Column",
+      "children": [
+       "e_name",
+       "e_days",
+       "e_goalrow",
+       "e_paused",
+       "e_note"
+      ]
+     },
+     {
+      "id": "e_name",
+      "component": "TextField",
+      "label": "Name",
+      "value": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "e_days",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "label": "Repeat on (none = every day)",
+      "value": {
+       "@path": "days"
+      },
+      "options": [
+       {
+        "label": "Mon",
+        "value": "mon"
+       },
+       {
+        "label": "Tue",
+        "value": "tue"
+       },
+       {
+        "label": "Wed",
+        "value": "wed"
+       },
+       {
+        "label": "Thu",
+        "value": "thu"
+       },
+       {
+        "label": "Fri",
+        "value": "fri"
+       },
+       {
+        "label": "Sat",
+        "value": "sat"
+       },
+       {
+        "label": "Sun",
+        "value": "sun"
+       }
+      ]
+     },
+     {
+      "id": "e_goalrow",
+      "component": "Row",
+      "children": [
+       "e_goal",
+       "e_unit"
+      ]
+     },
+     {
+      "id": "e_goal",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Daily goal",
+      "value": {
+       "@path": "goal"
+      },
+      "weight": 1
+     },
+     {
+      "id": "e_unit",
+      "component": "TextField",
+      "label": "Unit",
+      "value": {
+       "@path": "unit"
+      },
+      "weight": 1
+     },
+     {
+      "id": "e_paused",
+      "component": "CheckBox",
+      "label": "Paused (holiday, sick)",
+      "value": {
+       "@path": "paused"
+      }
+     },
+     {
+      "id": "e_note",
+      "component": "TextField",
+      "label": "Note for today (saved with the tick)",
+      "value": {
+       "@path": "note"
+      }
+     },
+     {
+      "id": "e_empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/habits"
+          }
+         }
+        },
+        "then": "No habits to edit yet.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Done"
      }
     ]
    }

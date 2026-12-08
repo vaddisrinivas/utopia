@@ -1,0 +1,10 @@
+{
+  "name": "Home",
+  "icon": "🏡",
+  "description": "Groceries, pantry and recipes that see each other's lists, and plants watered on time.",
+  "apps": ["grocery-run", "food", "healthy-recipes", "plant-watering", "plant-care"],
+  "folder": "Home",
+  "rules": [
+    { "id": "grocery-added", "name": "Tell me what's added to the grocery list", "on": "grocery-run/items", "then": "notify", "text": "Added to the grocery list: {name}" }
+  ]
+}

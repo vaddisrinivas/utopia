@@ -1,11 +1,65 @@
-import { syncFolder, type Snapshot, type Store } from "../src/utopia/folder";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
+import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, syncFolder, type Snapshot, type Store } from "../src/utopia/folder";
 
-const memory = (files: Record<string, string> = {}): Store & { files: Record<string, string> } => ({
-  files, name: "mem",
-  list: async () => Object.keys(files),
+// the phone folder (expo-file-system) and the browser folder (a File System Access handle kept in idb-keyval), in memory
+const disks = vi.hoisted(() => ({ phone: new Map<string, string | Uint8Array>(), web: new Map<string, BlobPart>() }));
+vi.mock("expo-file-system", () => {
+  class File {
+    constructor(readonly name: string) {}
+    get uri() {
+      return `file:///Utopia/${this.name}`;
+    }
+    text = async () => new Blob([disks.phone.get(this.name) ?? ""] as BlobPart[]).text();
+    bytes = async () => new Uint8Array(await new Blob([disks.phone.get(this.name) ?? ""] as BlobPart[]).arrayBuffer());
+    write = (t: string | Uint8Array) => void disks.phone.set(this.name, t);
+    delete = () => void disks.phone.delete(this.name);
+  }
+  class Directory {
+    name = "Utopia";
+    list = () => [...disks.phone.keys()].map((n) => new File(n));
+    createFile = (n: string) => (disks.phone.set(n, ""), new File(n));
+  }
+  return { File, Directory };
+});
+vi.mock("idb-keyval", () => {
+  const web = disks.web, handle = {
+    name: "Utopia",
+    async *entries() {
+      for (const n of web.keys()) yield [n, { kind: "file" }];
+    },
+    getFileHandle: async (n: string, o?: { create: boolean }) => {
+      if (!web.has(n) && !o?.create) throw new Error("NotFoundError");
+      if (!web.has(n)) web.set(n, "");
+      return { getFile: async () => new Blob([web.get(n) ?? ""]), createWritable: async () => ((out: BlobPart[] = []) => ({ write: async (t: BlobPart) => void out.push(t), close: async () => void web.set(n, new Blob(out)) }))() };
+    },
+    removeEntry: async (n: string) => void web.delete(n),
+    queryPermission: async () => "granted",
+    requestPermission: async () => "granted",
+  };
+  return { get: async () => handle, set: async () => {}, del: async () => {} };
+});
+/** A WebDAV server in memory, as `fetch`. */
+const dav = (files = new Map<string, BodyInit>()) => async (url: string | URL, init: RequestInit = {}) => {
+  const n = decodeURIComponent(String(url).split("/").pop() ?? ""), method = init.method ?? "GET";
+  if (method === "PROPFIND") return new Response(`<d:multistatus><d:href>/Utopia/</d:href>${[...files.keys()].map((k) => `<d:href>/Utopia/${encodeURIComponent(k)}</d:href>`).join("")}</d:multistatus>`, { status: 207 });
+  if (method === "PUT") return files.set(n, init.body!), new Response(null, { status: 201 });
+  if (method === "DELETE") return new Response(null, { status: files.delete(n) ? 204 : 404 });
+  return files.has(n) ? new Response(files.get(n)) : new Response(null, { status: 404 });
+};
+const local = new Map([["utopia:folder", "file:///Utopia"]]);
+beforeAll(() => vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) }));
+afterAll(() => vi.unstubAllGlobals());
+const phone = "../src/utopia/store.ts"; // vitest prefers store.web.ts, so name the phone file outright
+
+const memory = (files: Record<string, string> = {}, bytes: Record<string, Uint8Array> = {}): Store & { files: Record<string, string>; bytes: Record<string, Uint8Array> } => ({
+  files, bytes, name: "mem",
+  list: async () => [...Object.keys(files), ...Object.keys(bytes)],
   read: async (n) => files[n] ?? null,
   write: async (n, t) => void (files[n] = t),
-  remove: async (n) => void delete files[n],
+  readBytes: async (n) => bytes[n] ?? null,
+  writeBytes: async (n, b) => void (bytes[n] = b),
+  remove: async (n) => void (delete files[n], delete bytes[n]),
   url: async (n) => `mem:${n}`,
 });
 const app = (id: string) => ({ name: id, description: "", messages: [], utopia: { v: 1, id } }) as unknown as Snapshot["apps"][string];
@@ -30,11 +84,131 @@ describe("folder sync", () => {
     expect(Object.keys(after.apps)).toEqual(["a"]);
     expect(f.files["b.utopia.json"]).toBeUndefined();
   });
+  it("publisher pins travel in the index with their apps", async () => {
+    const f = memory();
+    await syncFolder(f, { ...snap(["a"]), signers: { a: "k1" } }, null);
+    expect(JSON.parse(f.files["utopia.json"]).signers).toEqual({ a: "k1" });
+    expect((await syncFolder(f, snap(["b"]), null)).signers).toEqual({ a: "k1" });
+  });
+  it("a clash keeps the newer change; a device with no base doesn't bring deletions back", async () => {
+    const f = memory();
+    const start = await syncFolder(f, snap(["notes", "habits"], { notes: { pages: [{ id: "1", t: "a" }, { id: "2", t: "b" }] } }), null);
+    // the phone edits page 1 last, deletes page 2 and removes Habits; the laptop edited page 1 earlier, then lost its base
+    await syncFolder(f, { ...snap(["notes"], { notes: { pages: [{ id: "1", t: "phone" }] } }), changed: { notes: 200 } }, start);
+    const laptop = await syncFolder(f, { ...start, data: { notes: { pages: [{ id: "1", t: "laptop" }, { id: "2", t: "b" }] } }, changed: { notes: 100 } }, null);
+    expect(laptop.data.notes).toEqual({ pages: [{ id: "1", t: "phone" }] });
+    expect(Object.keys(laptop.apps)).toEqual(["notes"]);
+    expect(laptop.conflicts).toEqual([{ app: "notes", path: "notes/pages/1/t", other: "laptop", at: expect.any(Number) }]);
+    expect(JSON.parse(f.files["utopia.json"])).toMatchObject({ changed: { notes: 200 }, gone: { habits: expect.any(Number), "notes/pages/2": expect.any(Number) } });
+    expect(f.files["habits.utopia.json"]).toBeUndefined();
+  });
   it("a half-uploaded file stops the round instead of looking like a deletion", async () => {
     const f = memory();
     const base = await syncFolder(f, snap(["a", "b"]), null);
     f.files["b.utopia.json"] = '{"name": "b", "desc';
     await expect(syncFolder(f, base, base)).rejects.toThrow();
     expect(f.files["a.utopia.json"]).toBeDefined();
+  });
+  it("a file cut short, or older than the index, is refused until the new one lands", async () => {
+    const f = memory(), v1 = { pages: [{ id: "1" }, { id: "2" }] };
+    const laptop = await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1" }] } }), null), old = f.files["notes.data.json"];
+    await syncFolder(f, { ...laptop, data: { notes: v1 }, changed: { notes: 100 } }, laptop); // the phone adds page 2
+    const index = f.files["utopia.json"], v1file = f.files["notes.data.json"];
+    // on the laptop the new index came down first; the notes file is still the old one, then half downloaded
+    f.files["notes.data.json"] = old;
+    await expect(syncFolder(f, laptop, laptop)).rejects.toThrow("notes.data.json is still uploading");
+    f.files["notes.data.json"] = v1file.slice(0, v1file.length - 8);
+    await expect(syncFolder(f, laptop, laptop)).rejects.toThrow();
+    expect(f.files["utopia.json"]).toBe(index);
+    f.files["notes.data.json"] = v1file;
+    expect((await syncFolder(f, laptop, laptop)).data.notes).toEqual(v1);
+  });
+  it("an older folder (no hashes, no final newline) loads, gains hashes, and still reads as before", async () => {
+    const notes = { pages: [{ id: "1" }] }, old = (v: unknown) => JSON.stringify(v, null, 1); // how older versions write
+    const f = memory({ "utopia.json": old({ app: "Utopia", order: ["notes"], grants: {} }), "notes.utopia.json": old(app("notes")), "notes.data.json": old(notes) });
+    expect((await syncFolder(f, snap(["notes"], { notes }), null)).data.notes).toEqual(notes);
+    const index = JSON.parse(f.files["utopia.json"]), sum = expect.stringMatching(/^[0-9a-f]{16}$/);
+    expect(index).toMatchObject({ order: ["notes"], grants: {}, sums: { "notes.data.json": sum, "notes.utopia.json": sum } });
+    expect(JSON.parse(f.files["notes.data.json"])).toEqual(notes);
+  });
+  it("a change by an older Utopia, which leaves the hashes alone, is taken rather than refused", async () => {
+    const f = memory(), edited = { pages: [{ id: "1" }, { id: "2" }] };
+    await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1" }] } }), null);
+    f.files["notes.data.json"] = JSON.stringify(edited, null, 1);
+    const fresh = await syncFolder(f, snap([]), null); // even on a device with no last sync to compare with
+    expect(fresh.data.notes).toEqual(edited);
+    await expect(syncFolder(f, snap([]), null)).resolves.toMatchObject({ data: { notes: edited } });
+  });
+  it("a write that doesn't land stops the round before the index, and the next round heals", async () => {
+    const f = memory(), write = f.write;
+    const start = await syncFolder(f, snap(["a", "b"], { a: { n: [] }, b: { n: [] } }), null), index = f.files["utopia.json"];
+    const next = { ...start, data: { a: { n: [{ id: "1" }] }, b: { n: [{ id: "2" }] } } };
+    f.write = async (n, t) => (n === "b.data.json" ? Promise.reject(new Error("offline")) : write(n, t));
+    await expect(syncFolder(f, next, start)).rejects.toThrow("offline");
+    f.write = async (n, t) => void (n === "b.data.json" || (await write(n, t))); // the folder says yes but keeps nothing
+    await expect(syncFolder(f, next, start)).rejects.toThrow("Couldn't save b.data.json");
+    expect(f.files["utopia.json"]).toBe(index); // a.data.json is new, but the index never vouched for it...
+    await expect(syncFolder(f, snap([]), null)).rejects.toThrow("a.data.json is still uploading"); // ...so a device with nothing to compare waits
+    f.write = write;
+    expect((await syncFolder(f, next, start)).data).toEqual(next.data); // the index still says what this device saw last, so it goes on
+    await expect(syncFolder(f, snap([]), null)).resolves.toMatchObject({ data: next.data });
+  });
+  const stores: [string, () => Promise<Store | null>][] = [
+    ["memory", async () => memory()],
+    ["WebDAV", async () => (vi.stubGlobal("fetch", dav()), davStore("https://dav.test/Utopia/"))],
+    ["phone folder", async () => ((await import(phone)) as typeof import("../src/utopia/store")).openFolder()],
+    ["browser folder", async () => (await import("../src/utopia/store.web")).openFolder()],
+  ];
+  it.each(stores)("the %s store keeps a media file's bytes as they are", async (_, open) => {
+    const s = (await open())!, all = Uint8Array.from({ length: 512 }, (_, i) => i % 256), n = fileName("audio-loop", bytesToHex(sha256(all)), "mp3");
+    await s.writeBytes(n, all, "audio/mpeg");
+    expect(await s.readBytes(n)).toEqual(all);
+    expect(await readFile(s, n)).toEqual(all);
+    expect(await s.list()).toContain(n);
+    expect(await s.readBytes("f-x-0000000000000000.mp3")).toBeNull();
+    await s.remove(n);
+    expect(await s.list()).not.toContain(n);
+  });
+  it.each(stores)("a clean round trip through the %s store", async (_, open) => {
+    const s = (await open())!, notes = { pages: [{ id: "1", t: "café ✓" }] }, money = { spent: [{ id: "x" }] };
+    const a = await syncFolder(s, snap(["notes"], { notes }), null);
+    await syncFolder(s, snap(["money"], { money }), null);
+    const again = await syncFolder(s, a, a);
+    expect(again.data).toEqual({ notes, money });
+    expect(Object.keys(again.apps).sort()).toEqual(["money", "notes"]);
+    const sums = JSON.parse((await s.read("utopia.json"))!).sums;
+    expect(Object.keys(sums)).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json"]);
+    for (const n of Object.keys(sums)) expect(await s.read(n)).toMatch(/\}\n$/);
+    expect((await s.list()).sort()).toEqual([...Object.keys(sums), "utopia.json"]);
+  });
+});
+
+describe("media files", () => {
+  const bytes = new TextEncoder().encode("a sound"), n = fileName("audio-loop", bytesToHex(sha256(bytes)), "MP3"), zero = `f-a-${"0".repeat(16)}.png`;
+  it("are named by their bytes, with a safe app id and a known extension only", () => {
+    expect(n).toBe(`f-audio-loop-${sum(bytes)}.mp3`);
+    expect(fileName("Bad App/..", "ABCDEF0123456789ff", "my diary")).toBe("f-utopia-abcdef0123456789.bin"); // never user text
+    expect(fileName("", sum(bytes), "jpeg")).toBe(`f-utopia-${sum(bytes)}.jpeg`);
+  });
+  it("are found wherever data names them, and only there", () => {
+    const phone = `file:///var/mobile/Containers/Data/Application/AB-12/Documents/${n}`;
+    expect([fileOf(`media:${n}`), fileOf(phone)]).toEqual([n, n]);
+    expect(fileOf("media:k2x9abc")).toBeUndefined(); // an older web-only id
+    expect(fileOf(`https://example.org/${n}`)).toBeUndefined();
+    expect([...filesIn({ sounds: [{ uri: `media:${n}` }], notes: `![x](${phone}) and media:${zero}`, other: `x${zero}`, n: 1 })]).toEqual([n, zero]);
+  });
+  it("go up only where the folder lacks them; one not all there reads as missing; apps' files aren't the person's", async () => {
+    const f = memory({}, { [n]: bytes }), other = Uint8Array.of(1, 2, 3), m = fileName("audio-loop", bytesToHex(sha256(other)), "m4a");
+    const get = vi.fn(async (x: string) => (x === m ? { bytes: other, mime: "audio/mp4" } : null)), write = f.writeBytes;
+    f.writeBytes = async () => Promise.reject(new Error("offline"));
+    expect(await putFiles(f, new Set([n, m, zero]), get)).toEqual([m]); // didn't go up: next round, and the data still syncs
+    f.writeBytes = write;
+    get.mockClear();
+    expect(await putFiles(f, new Set([n, m, zero]), get)).toEqual([]);
+    expect(get.mock.calls.map(([x]) => x)).toEqual([m, zero]); // n was there already; zero isn't on this device
+    expect(f.bytes[m]).toEqual(other);
+    f.bytes[m] = other.slice(0, 2); // still uploading
+    expect(await readFile(f, m)).toBeNull();
+    expect(await folderFiles(memory({ "utopia.json": "{}" }, { [n]: bytes, "holiday.jpg": bytes }))).toEqual([{ id: "holiday.jpg", name: "holiday.jpg", url: "mem:holiday.jpg" }]);
   });
 });

@@ -1,0 +1,10 @@
+{
+  "name": "Work",
+  "icon": "💼",
+  "description": "Your day plan shows the calendar's events and the tasks due that day, and both focus timers add up your minutes.",
+  "apps": ["project-task-board", "planner-event-calendar", "planner-day-blocks", "focus-pomo-rounds", "deep-focus"],
+  "folder": "Work",
+  "rules": [
+    { "id": "new-task", "name": "Tell me about new tasks", "on": "project-task-board/tasks", "then": "notify", "text": "New task: {title}, due {due}" }
+  ]
+}

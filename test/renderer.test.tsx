@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import home from "./fixtures/a2ui-home.json";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "../src/a2ui";
+import { AppPage } from "../src/renderer/AppView";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { basicRendererCatalog } from "../src/renderer/basicCatalog";
 
@@ -125,5 +126,47 @@ describe("A2uiSurface", () => {
     fireEvent.click(screen.getByText("Two"));
     fireEvent.click(screen.getByText("B"));
     expect(processor.getSurface("s")!.data.tags).toEqual(["a", "b"]);
+  });
+});
+
+describe("long lists on the app screen (AppPage)", () => {
+  const items = (n: number) => surface(
+    [
+      { id: "root", component: "List", children: { componentId: "r", path: "/items" } },
+      { id: "r", component: "Button", child: "t", action: { event: { name: "pick", context: { id: { "@path": "id" } } } } },
+      { id: "t", component: "Text", text: { "@path": "name" } },
+    ],
+    { items: Array.from({ length: n }, (_, i) => ({ id: `i${i}`, name: `Item ${i}` })) },
+  );
+  const inPage = (messages: unknown) => {
+    const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] }), onAction = vi.fn();
+    processor.process(messages);
+    render(<AppPage><A2uiSurface processor={processor} surfaceId="s" catalogs={CATALOGS} onAction={onAction} /></AppPage>);
+    return { onAction };
+  };
+
+  it("renders only the rows near the screen, each in its own item's scope", () => {
+    const { onAction } = inPage(items(5000));
+    const shown = screen.getAllByRole("button").length;
+    expect(shown).toBeGreaterThan(10);
+    expect(shown).toBeLessThanOrEqual(30);
+    expect(screen.queryByText("Item 4999")).toBeNull();
+    fireEvent.click(screen.getByText("Item 7"));
+    expect(onAction.mock.calls[0][0].action.context).toEqual({ id: "i7" });
+  });
+
+  it("a focused row brings the next rows in, so Tab never jumps past the list", () => {
+    inPage(items(5000));
+    expect(screen.queryByText("Item 40")).toBeNull();
+    act(() => screen.getByText("Item 25").closest<HTMLElement>('[role="button"]')!.focus());
+    expect(screen.getByText("Item 40")).toBeTruthy();
+  });
+
+  it("short lists there, and lists anywhere else, render every row as before (at most 500)", () => {
+    inPage(items(60));
+    expect(screen.getAllByRole("button")).toHaveLength(60);
+    cleanup();
+    mount(items(5000));
+    expect(screen.getAllByRole("button")).toHaveLength(500);
   });
 });

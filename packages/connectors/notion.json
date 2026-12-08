@@ -1,0 +1,15 @@
+{
+  "id": "notion", "name": "Notion", "icon": "📝",
+  "base": "https://api.notion.com/v1",
+  "auth": { "type": "bearer", "label": "Internal integration secret", "help": "https://www.notion.so/my-integrations" },
+  "headers": { "Notion-Version": "2022-06-28" },
+  "browser": false,
+  "ops": {
+    "search": { "name": "Search", "method": "POST", "path": "/search", "body": { "query": "{query}", "page_size": "{limit}", "sort": { "direction": "descending", "timestamp": "last_edited_time" } }, "pick": "results", "watch": { "id": "id" } },
+    "page": { "name": "Get a page", "path": "/pages/{id}" },
+    "rows": { "name": "Rows of a database", "method": "POST", "path": "/databases/{database}/query", "body": { "page_size": "{limit}", "sorts": [{ "timestamp": "created_time", "direction": "descending" }] }, "pick": "results", "watch": { "id": "id" } },
+    "addRow": { "name": "Add a database row", "method": "POST", "path": "/pages", "body": { "parent": { "database_id": "{database}" }, "properties": "{properties}" } },
+    "addPage": { "name": "Add a page under a page", "method": "POST", "path": "/pages", "body": { "parent": { "page_id": "{page}" }, "properties": { "title": { "title": [{ "text": { "content": "{title}" } }] } }, "children": [{ "object": "block", "type": "paragraph", "paragraph": { "rich_text": [{ "text": { "content": "{text}" } }] } }] } },
+    "append": { "name": "Add text to a page", "method": "PATCH", "path": "/blocks/{page}/children", "body": { "children": [{ "object": "block", "type": "paragraph", "paragraph": { "rich_text": [{ "text": { "content": "{text}" } }] } }] } }
+  }
+}

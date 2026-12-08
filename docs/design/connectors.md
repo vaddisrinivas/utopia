@@ -1,0 +1,137 @@
+# Connectors: apps reaching other apps and outside services
+
+Utopia already moves things between apps: `shares`/`uses` (read another app's list, with consent) and Workflows
+(`src/utopia/flows.ts`: when an item lands in one app's list, add to another's, notify or speak). Connectors add the
+outside world to both, the way n8n nodes do, while apps stay JSON: no app code ever runs, and no app ever sees a token.
+
+## A connector is data
+
+```json
+{
+  "id": "notion", "name": "Notion", "icon": "📝",
+  "base": "https://api.notion.com/v1",
+  "auth": { "type": "bearer", "label": "Internal integration secret", "help": "https://www.notion.so/my-integrations" },
+  "headers": { "Notion-Version": "2022-06-28" },
+  "browser": false,
+  "ops": {
+    "search": { "name": "Search pages", "method": "POST", "path": "/search", "body": { "query": "{query}" }, "pick": "results" }
+  }
+}
+```
+
+- `base`: https only (http only for localhost). `"base": "ask"` has the person type it when they connect (n8n, a webhook).
+- `auth.type`: `none`, `bearer`, `header` (`name`: the header), `basic`, `query` (`name`: the parameter, for Google's API
+  keys), `google` (`scopes`: Google's own sign-in on the web, as Drive uses), or `oauth` (sign-in only, see below).
+- `auth.oauth`: the service's own sign-in, OAuth 2 with PKCE (S256) and no client secret:
+  `{ "authorize": "https://…", "token": "https://…", "clientId": "…" | "ask", "scopes": […], "separator": ",", "params": {…} }`.
+  With `auth.type: "oauth"` it is the only way in; on any other type it sits beside the pasted token (Linear: sign in, or
+  paste a personal API key). `clientId: "ask"`: you make your own OAuth app at the service and enter its id in Settings,
+  which shows the redirect address to register: this site's `/oauth` on the web, `utopia://oauth` on phones.
+- An op fills `{arg}` placeholders from its arguments: in `path` (URL-encoded), `query` and `body`. A value that is only
+  `"{arg}"` keeps the argument's type (a number, an object). `pick` is a dotted path into the answer.
+- `browser: false`: the service refuses browsers (CORS). Phones call it straight; the web build and the Mac app call it
+  through your relay once you turn that on (below), else they say so.
+- `watch: { "id": "<field>", "since": "<arg>" }` on an op that lists things: a Workflows rule can watch it for new items.
+  `id` (a dotted path) names each item; `since`, if the service can filter, is the argument that gets the last check's time
+  (ISO). Built in: Notion `search` and `rows`, GitHub `issues` (`since`), Linear `issues`, Google Tasks `tasks` and Google
+  Calendar `events` (`since` → `updatedMin`), n8n `runs`.
+- `transport: "mcp"`: the connector is an **MCP server** (see `docs/design/mcp.md`), not a REST API. `base` is the server's
+  single Streamable-HTTP endpoint; each op names an MCP `tool` instead of a `path` and calls it the same declarative way.
+
+## Where connectors come from
+
+1. **Built in**: `packages/connectors/*.json` (Notion, GitHub, Linear, Google Tasks, Google Calendar, Google Books,
+   n8n, any webhook: Zapier, Make, Pipedream; Drime). Loaded on demand like the tools, never at start-up.
+2. **Brought by an app**: `utopia.connectors: ["notion", { …its own connector… }]`. A string names a built-in one; an
+   object is the app's own, usable by that app only. Install shows each one and its host, as it shows `hosts`.
+3. **Made from an OpenAPI spec**: `npx tsx scripts/connector.mts <spec.yaml> <id> <operationId>…` writes a connector
+   from the operations named (Drime's is made from `packages/drime/openapi.yaml`).
+
+n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webhook, and n8n's 400+ nodes do the rest.
+
+## Using one
+
+- **In an app**: `{"native": "connector", "args": {"use": "notion.search", "query": "${/q}"}, "into": "/found"}`
+  (permission `web`, and the connector listed in `utopia.connectors`).
+- **In Workflows**: a rule's `then` can be `connector:notion.addPage`; its `item` template fills the op's arguments from
+  the new item. So "a new note → a Notion page", "a new task → a Linear issue", "a new expense → an n8n webhook".
+  A rule can also start from a connector (`when: "connector"`) or a webhook: see Triggers from outside.
+
+## Accounts and consent
+
+- Settings → Connections lists every connector the installed apps use. You connect each once (a token, a key, or
+  Google's sign-in); the credential stays on the device in `secrets.ts` (Keychain / Keystore / encrypted IndexedDB) under
+  one secret, `conn`, and is never in a snapshot, a backup, the log, a URL (except `query` keys the service requires)
+  or app data.
+- **Sign in with X** (`auth.oauth`, `src/utopia/oauth.ts`): a fresh PKCE verifier and state, kept in memory only. Web: a
+  popup on the service's page, which comes back to the `/oauth` route (`src/app/oauth.tsx`); that hands the code to the
+  window that opened it over a `BroadcastChannel` (a provider's COOP header can cut `window.opener`) and closes. Phones:
+  the system browser, back through `utopia://oauth` to the same route (no expo-web-browser: no new native module). The
+  code is traded for tokens; the access token, refresh token and expiry go into `conn`. Before a call, an expired token
+  (or one within a minute of it) is refreshed; a 401 refreshes once and retries; a 401 after that, a refused refresh or
+  no refresh token says "Reconnect X in Settings → Connections". One refresh per refresh token at a time (Linear rotates them).
+- Which services allow it without a secret (checked in their docs, 2026-12): **Linear** yes (PKCE makes `client_secret`
+  optional for the code and for refresh), so `linear.json` has an `oauth` block. **GitHub** no: its web flow needs the
+  secret even with PKCE (only the device flow doesn't). **Notion** no: its token call is Basic auth with the secret. Both
+  keep pasted tokens; a relay holding a secret would be the way, and isn't built.
+- Each app (and Workflows) is switched on per connector there; until then its calls fail with a message saying where.
+- A call goes only to the connector's `base` origin: a path can't leave it (no `//`, `..` or scheme), so an app can't
+  send a token anywhere else. Answers over 1 MB or 15 s fail.
+
+## Through your relay (`/fwd`)
+
+Services with `browser: false` (Notion, Drime) refuse calls from a web page. On the web and the Mac app, Settings →
+Connections → **Send through my relay** (per device, off by default; it uses the relay address already set for sync)
+sends those calls through the relay instead: `callConnector(…, via)` posts the same request as JSON
+(`{url, base, method, headers, body}`) to `<relay>/fwd`, and `scripts/relay.mts` sends it on and streams the answer back
+with CORS. Phones and services that answer browsers never use it.
+
+- **What the relay sees**: unlike sync, this is not end-to-end encrypted. The relay sees each call in transit: the token,
+  what is sent and what comes back. It never logs or stores headers or bodies. Settings says so; use a relay you run.
+- **Where it may go**: https only, under the `base` sent with the call (no `..`, no other origin), and either a built-in
+  connector's origin or a public host name (no IP literal, no `localhost`, `.local`, `.internal`, `.lan`, no dotless
+  name), so the relay is no way into its own network. DNS that points a public name at a private address isn't checked.
+  No redirects are followed. `RELAY_FWD=builtin` keeps it to the built-in connectors' services; `RELAY_FWD=off` turns it off.
+  Anyone who knows the relay's address can use `/fwd` as an https forwarder: keep the relay private (e.g. on Tailscale).
+- **Caps**: as a direct call: 15 s, answers over 1 MB are cut off (the device's call fails); requests up to 2 MB.
+  The relay's own refusals come back with an `x-relay-error` header: "Your relay refused it: …".
+
+## Triggers from outside
+
+A Workflows rule can start from outside Utopia as well as from a save (`src/utopia/flows.ts`, through `addWhen`):
+
+- **`when: "connector"`**, `use: "<account>/<op>"` (an op with `watch`), `args: {…}` (its arguments, e.g. a Notion
+  `database`). Checked with the other outside triggers (at start, back in the foreground, each minute, after a sync, and
+  in a background run once there is one), but the service is asked at most every 5 minutes per rule. The first check only
+  notes what is there; after that each item whose id wasn't seen fires the rule once (20 at most per check). The rule
+  remembers the last 200 ids it saw, per device in `utopia:flowWhen`; editing the rule starts again. A failed check
+  changes nothing and goes to the log. Templates get the item's plain fields, plus `{title}`, `{url}` (taken from
+  `summary`, `name`, Notion's title property, `html_url`, `htmlLink`… where the service names them otherwise) and `{json}`.
+- **`when: "webhook"`**: fires once for each JSON posted to this device's address since the last check, from its first
+  check on. `field` and `is` (optional) keep only posts whose field is that value (or has the field at all).
+- Rules sync between your devices but what they saw doesn't: a connector rule fires on each device that runs it. A
+  webhook address belongs to one device, so a webhook rule fires only where its address is.
+
+## Incoming webhooks (`/hook/<id>`)
+
+`src/utopia/webhooks.ts` and `src/utopia/hookbox.ts`. The Workflows editor's **A webhook arrives** shows the address,
+`<relay>/hook/<id>`, with a copy button (none without a sync relay).
+
+- The id is an X25519 public key; its private key and a random drain key stay on the device (secret `hook`). The first
+  time the address is shown the device registers it (`PUT`, sending only the drain key's SHA-256).
+- A service `POST`s up to 16 KB to the address. The relay seals it to the id at once (a fresh X25519 key, HKDF-SHA256,
+  AES-GCM) and queues only the sealed copy, at most 50 per address, each kept at most 3 days. Past that: 413 or 429.
+- **What the relay sees**: what is posted, in transit, as it arrives (the service sends it plain); it stores only the
+  sealed copy, which only the device can open. Anyone with the address can post to it; nobody else can read or empty it.
+- The device drains with `GET` and the drain key (header `x-hook-key`) on each check (so on open, each minute while
+  open, after a sync): the relay hands over the queue and forgets it. A post that isn't JSON arrives as `{text}`. An
+  address the relay doesn't know (a new relay) is registered again on the next drain. Drained items that no rule takes
+  are gone; nothing is drained while there is no webhook rule.
+
+## Not yet
+
+- Background runs (the triggers above are checked while Utopia is open, and on open).
+- Acknowledged drains: a webhook drained just before the app is killed is lost.
+- Importing n8n's own node descriptions. (MCP servers as connectors: done — `transport: "mcp"`, `docs/design/mcp.md`.)
+- OAuth for services that need a client secret (GitHub, Notion), and GitHub's device flow.
+- An in-app sign-in sheet on phones (expo-web-browser's auth session) instead of the system browser.

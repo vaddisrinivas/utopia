@@ -1,0 +1,10 @@
+{
+  "name": "Health",
+  "icon": "❤️",
+  "description": "A meal plan and a calorie log that share targets and meals, sleep and your evening routine side by side, and a pill box filled from your dose list.",
+  "apps": ["calorie-log", "nutri-meal-plan-week", "sleep-log", "sleep-wind-down", "med-daily-doses", "pill-organizer"],
+  "folder": "Health",
+  "rules": [
+    { "id": "dose-logged", "name": "Tell me when a dose is ticked or missed", "on": "med-daily-doses/log", "then": "notify", "text": "{name} {status} for {person}" }
+  ]
+}

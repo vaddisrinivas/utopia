@@ -20,6 +20,7 @@ import {
   type SurfaceState,
   type ValidationResult,
 } from "../a2ui";
+import { theme } from "./theme";
 
 const MAX_DEPTH = 32;
 const MAX_TEMPLATE_ITEMS = 500;
@@ -34,9 +35,12 @@ export type NodeApi = {
   bool(value: unknown): boolean;
   child(id: unknown): ReactNode;
   children(list: unknown): ReactNode[];
+  /** A template's rows (`{componentId, path}`), each rendered only when asked: for a virtual list. Null for a list of child ids. */
+  rows(list: unknown): { length: number; row(index: number): ReactNode } | null;
   /** Two-way binding write: updates the local data model when `binding` is `{"@path"}`. */
   write(binding: unknown, value: unknown): void;
-  dispatch(action: unknown): void;
+  /** `row` runs the action in one item's scope of a bound list (`data` path + index), so its context can read that item. */
+  dispatch(action: unknown, row?: { path: unknown; index: number }): void;
   failures(): ValidationResult[];
   /** Layout style from the envelope (e.g. `weight` inside Row/Column). */
   style?: { flex: number };
@@ -101,7 +105,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
   const catalogId = (def["@catalogId"] as string | undefined) ?? surface.catalogId;
   const Renderer = catalogId ? ctx.catalogs.get(catalogId)?.components[def.component] : undefined;
   if (!Renderer) {
-    return __DEV__ ? <Text style={{ color: "#b00020" }}>[unsupported {def.component}]</Text> : null;
+    return __DEV__ ? <Text style={{ color: theme.color.danger }}>[unsupported {def.component}]</Text> : null;
   }
   const evalCtx: EvalContext = {
     data: surface.data,
@@ -130,24 +134,27 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     child: (childId) => renderChild(childId),
     children(list) {
       if (Array.isArray(list)) return list.map((c, i) => renderChild(c, scope, typeof c === "string" ? c : i));
-      if (!list || typeof list !== "object") return [];
+      const t = node.rows(list);
+      return t ? Array.from({ length: Math.min(t.length, MAX_TEMPLATE_ITEMS) }, (_, i) => t.row(i)) : [];
+    },
+    rows(list) {
+      if (!list || typeof list !== "object" || Array.isArray(list)) return null;
       const { componentId, path } = list as { componentId?: unknown; path?: unknown };
-      if (typeof componentId !== "string" || typeof path !== "string") return [];
+      if (typeof componentId !== "string" || typeof path !== "string") return null;
       const base = resolvePath(path, scope.base);
       const items = base ? getAt(surface.data, base) : undefined;
-      if (!base || !Array.isArray(items)) return [];
-      return items
-        .slice(0, MAX_TEMPLATE_ITEMS)
-        .map((_, index) => renderChild(componentId, { base: [...base, String(index)], index, parent: scope }, `${componentId}:${index}`));
+      if (!base || !Array.isArray(items)) return { length: 0, row: () => null };
+      return { length: items.length, row: (index) => renderChild(componentId, { base: [...base, String(index)], index, parent: scope }, `${componentId}:${index}`) };
     },
     write(binding, value) {
       if (!binding || typeof binding !== "object" || typeof (binding as Record<string, unknown>)["@path"] !== "string") return;
       const segments = resolvePath((binding as Record<string, string>)["@path"], scope.base);
       if (segments) processor.setData(surface.id, toPointer(segments), value);
     },
-    dispatch(action) {
+    dispatch(action, row) {
       try {
-        const result = resolveAction(action, { surface, componentId: id }, evalCtx);
+        const at = typeof (row?.path as { "@path"?: unknown } | undefined)?.["@path"] === "string" ? resolvePath((row!.path as { "@path": string })["@path"], scope.base) : undefined;
+        const result = resolveAction(action, { surface, componentId: id }, at ? { ...evalCtx, scope: { base: [...at, String(row!.index)], index: row!.index, parent: scope } } : evalCtx);
         if (result.kind === "event") ctx.onAction?.(result.message, surface);
       } catch (cause) {
         ctx.onError?.({ code: "EXPRESSION_ERROR", message: (cause as Error).message, surfaceId: surface.id, path: `/components/${id}/action` });

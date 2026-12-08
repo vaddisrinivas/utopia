@@ -1,0 +1,12 @@
+{
+  "id": "linear", "name": "Linear", "icon": "📐",
+  "base": "https://api.linear.app",
+  "auth": { "type": "header", "name": "Authorization", "label": "Personal API key", "help": "https://linear.app/settings/account/security",
+    "oauth": { "authorize": "https://linear.app/oauth/authorize", "token": "https://api.linear.app/oauth/token", "clientId": "ask", "scopes": ["read", "issues:create"], "separator": "," } },
+  "ops": {
+    "me": { "name": "Your account", "method": "POST", "path": "/graphql", "body": { "query": "{ viewer { id name } }" }, "pick": "data.viewer" },
+    "teams": { "name": "Teams", "method": "POST", "path": "/graphql", "body": { "query": "{ teams { nodes { id key name } } }" }, "pick": "data.teams.nodes" },
+    "issues": { "name": "Your open issues", "method": "POST", "path": "/graphql", "body": { "query": "{ viewer { assignedIssues(first: 50, filter: { state: { type: { nin: [\"completed\", \"canceled\"] } } }) { nodes { id identifier title url state { name } } } } }" }, "pick": "data.viewer.assignedIssues.nodes", "watch": { "id": "id" } },
+    "addIssue": { "name": "Add an issue", "method": "POST", "path": "/graphql", "body": { "query": "mutation($input: IssueCreateInput!) { issueCreate(input: $input) { issue { id identifier url } } }", "variables": { "input": { "teamId": "{team}", "title": "{title}", "description": "{text}" } } }, "pick": "data.issueCreate.issue" }
+  }
+}
