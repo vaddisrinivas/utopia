@@ -1,0 +1,190 @@
+# recycling-log — Recycling Log
+
+## data
+start #aa3c100af3 drops:[5] draft:object ui:object settings:object view:object
+computed /view/filterMaterial = ""
+computed /view/list = [{"date":"2026-12-05","id":"d1","intentionalFuture":fa…#afa4518a4b
+computed /view/weekDrops = [{"date":"2026-12-05","id":"d1","intentionalFuture":fa…#afa4518a4b
+computed /view/draftMaterial = "Paper"
+computed /view/draftFutureBad = false
+computed /view/draftBad = true
+computed /view/s/count = 5
+computed /view/s/weekCount = 5
+computed /view/s/weekKg = 8.5
+computed /view/s/totalKg = 8.5
+computed /view/s/avgKg = 1.7
+computed /view/s/lastDate = 0
+computed /view/s/daysSinceLast = 20526
+computed /view/s/pickupDays = 270
+computed /view/s/pickupLabel = "270 d"
+computed /view/s/goalLeft = 0
+computed /view/chart = [{"label":"Paper","value":2.4},{"label":"Compost","val…#60bdfb24ef
+computed /view/allChart = [{"label":"Paper","value":2.4},{"label":"Compost","val…#60bdfb24ef
+computed /view/selected = ∅
+computed /view/selectedAge = 0
+computed /view/advice = "It has been a few days. Log anything waiting by the bins."
+reload same; reopen same
+without /drops: filled
+migrate 0→1: /$golden = 28; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ♻️ Recycling Log" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Add"
+    Card#advice_card
+      Column#advice_col
+        Text#advice_title text="### What to do now"
+        Text#advice_text text="It has been a few days. Log anything waiting by the bins."
+        Text#pickup_text variant="caption" text="Next pickup: 2026-12-09 · last drop 20526 days ago"
+    Row#stats
+      Stat#st_week label="This week" value=8.5 caption="kg"
+      Stat#st_goal label="Goal left" value=0 caption="kg"
+      Stat#st_pickup label="Pickup" value="270 d"
+    Progress#progress label="Weekly goal" value=8.5 max=8
+    ChoicePicker#filters label="Material" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Paper","value":"…#f78ac76133
+    Row#search_row align="center"
+      TextField#search label="Search" placeholder="Search note, material, date, kg…" value="" weight=1
+      Button#clear variant="borderless" action=clear_filters{}
+        Text#clear_t text="Clear"
+    List#list
+      rows /view/list ×5
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cardboard shipping boxes**"
+              Text#r_meta text="Paper · 2.4 kg" variant="caption"
+              Text#r_date text="2026-12-05" variant="caption"
+            Button#r_open variant="borderless" action=open_detail{"id":"d1"}
+              Text#r_open_t text="View"
+            Button#r_edit variant="borderless" action=edit{"date":"2026-12-05","id":"d1","intentionalFut…#5e0342a395
+              Icon#r_edit_t name="edit"
+        … 4 more rows #d3e6e8cdc6
+    Text#empty text="" variant="caption"
+    Chart#chart title="This week by material" data=[{"label":"Paper","value":2.4},{"label":"Compost","val…#60bdfb24ef labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Text#title text="## Add drop"
+    Text#hint variant="caption" text="Save needs a note, material, weight over 0 kg, and a real date."
+    TextField#in_note label="Item or note" placeholder="e.g. cardboard boxes from delivery" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1398be5070
+    ChoicePicker#in_material label="Material" variant="mutuallyExclusive" displayStyle="chips" value=["Paper"] options=[{"label":"Paper","value":"Paper"},{"label":"Glass","v…#94e76227df @checks=[{"condition":{"valid":true},"message":"Choose a material"}]
+    TextField#in_kg label="Weight in kg" placeholder="e.g. 2.5" value="" variant="number" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#60047e8640
+    DateTimeInput#in_date label="Drop date" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f202009c0d
+    CheckBox#in_future label="This is intentionally a future reminder" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save drop"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen detail
+  Column#root
+    Text#title text="## Drop detail"
+    Card#card
+      Column#d_col
+        Text#d_note text="****"
+        Text#d_material text="Material: "
+        Text#d_weight text="Weight:  kg"
+        Text#d_date text="Date: "
+        Text#d_age variant="caption" text="Logged 0 days ago"
+    Row#actions
+      Button#edit_btn variant="primary" action=detail_edit{}
+        Text#edit_t text="Edit"
+      Button#delete_btn action=remove_selected{}
+        Text#delete_t text="Delete"
+    Button#back variant="borderless" action=back{}
+      Text#back_t text="Back"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drop"
+    Text#hint variant="caption" text="Keep the note, weight, and date complete so totals stay trustworthy."
+    TextField#in_note label="Item or note" placeholder="e.g. cardboard boxes from delivery" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1398be5070
+    ChoicePicker#in_material label="Material" variant="mutuallyExclusive" displayStyle="chips" value=["Paper"] options=[{"label":"Paper","value":"Paper"},{"label":"Glass","v…#94e76227df @checks=[{"condition":{"valid":true},"message":"Choose a material"}]
+    TextField#in_kg label="Weight in kg" placeholder="e.g. 2.5" value="" variant="number" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#60047e8640
+    DateTimeInput#in_date label="Drop date" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f202009c0d
+    CheckBox#in_future label="This is intentionally a future reminder" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete drop"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+clear_filters button={}
+  headless ok "Done" unchanged
+detail_edit button={} →edit
+  /draft/date = ∅
+  /draft/futureOk = ∅
+  /draft/kg = ∅
+  /draft/material/0 = ∅
+  /draft/note = ∅
+  /view/draftMaterial = ""
+  headless ok "Done" #fee81b0f3b
+edit button={"date":"2026-12-05","id":"d1","intentionalFuture":false,"kg":…#5e0342a395 →edit
+  /draft/date = "2026-12-05"
+  /draft/kg = 2.4
+  /draft/note = "Cardboard shipping boxes"
+  /ui/editing = "d1"
+  /view/draftBad = false
+  headless ok "Done" #c876d1475d
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+open_detail button={"id":"d1"} →detail
+  /ui/selected = "d1"
+  /view/selected = {"date":"2026-12-05","id":"d1","intentionalFuture":fal…#b581a6cad7
+  /view/selectedAge = -266
+  headless ok "Done" #1720f8d42f
+remove button={} toast=["Drop deleted"]
+  headless ok "Drop deleted" unchanged
+remove_selected button={} →home toast=["Drop deleted"]
+  headless ok "Drop deleted" unchanged
+save button={} toast=["Complete note, material, weight, and date before saving"]
+  headless ok "Complete note, material, weight, and date before saving" unchanged
+
+## expressions ×39
+{"@call":"and","args":{"values":[{"@call":…#ebbd479861 → false
+{"@call":"concat","args":{"values":[{"@pat…#91a4776eb7 → " Paper  kg "
+{"@call":"daysBetween","args":{"from":{"@c…#277616fa12 → 270
+{"@call":"filter","args":{"above":{"date":…#e6b310135a → [{"date":"2026-12-05","id":"d1","intentionalFu…#afa4518a4b
+{"@call":"find","args":{"id":{"@path":"/ui…#cd30cd04c0 → null
+{"@call":"formatString","args":{"value":"$…#1cb0e6d7c4 → " ·  kg"
+{"@call":"formatString","args":{"value":"*…#6c31c5085e → "****"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"D…#1fb783ea12 → "Date: "
+{"@call":"formatString","args":{"value":"L…#511e839581 → "Logged 0 days ago"
+{"@call":"formatString","args":{"value":"M…#decb8c89ff → "Material: "
+{"@call":"formatString","args":{"value":"N…#ae1baf0e73 → "Next pickup: 2026-12-09 · last drop 20526 days ago"
+{"@call":"formatString","args":{"value":"W…#fb1356989a → "Weight:  kg"
+{"@call":"groupSum","args":{"by":"material…#6b052a1838 → [{"label":"Paper","value":2.4},{"label":"Compo…#60bdfb24ef
+{"@call":"groupSum","args":{"by":"material…#d1f6d9995c → [{"label":"Paper","value":2.4},{"label":"Compo…#60bdfb24ef
+{"@call":"if","args":{"condition":{"@call"…#1e7d17125f → 1.7
+{"@call":"if","args":{"condition":{"@call"…#ff34abe04c → "It has been a few days. Log anything waiting by the bins."
+{"@call":"if","args":{"condition":{"@call"…#2f8236a528 → 20526
+{"@call":"if","args":{"condition":{"@call"…#23d4f20f3f → ""
+{"@call":"if","args":{"condition":{"@call"…#f3735d69d9 → 0
+{"@call":"if","args":{"condition":{"@call"…#5674526bad → 0
+{"@call":"if","args":{"condition":{"@call"…#6c7d23cd8c → "270 d"
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"join","args":{"list":{"@path":"/…#1151d1dbf6 → "Paper"
+{"@call":"join","args":{"list":{"@path":"/ui/f"},"sep":""}} → ""
+{"@call":"length","args":{"value":{"@path":"/drops"}}} → 5
+{"@call":"length","args":{"value":{"@path"…#d51e8536fd → 5
+{"@call":"max","args":{"field":"date","lis…#b7c51599e1 → 0
+{"@call":"numeric","args":{"max":200,"min"…#9cad5c9fac → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"or","args":{"values":[{"@call":"…#1d59b9a0ca → true
+{"@call":"or","args":{"values":[{"@call":"…#debf6091e0 → true
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/draft/kg"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#63bd35944c → {"valid":true}
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#855b776f18 → 8.5
+{"@call":"round","args":{"digits":1,"value…#1d128f8fe6 → 8.5
+{"@call":"sort","args":{"by":"date","desc"…#c8f3ba8e83 → [{"date":"2026-12-05","id":"d1","intentionalFu…#afa4518a4b
+{"@call":"today","args":{}} → "2026-03-14"

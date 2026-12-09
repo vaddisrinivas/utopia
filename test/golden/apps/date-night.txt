@@ -1,0 +1,115 @@
+# date-night — Date Night
+
+## data
+start #20c7c99d71 ideas:[3] draft:object ui:object view:object
+computed /view/list = [{"cost":60,"done":false,"id":"s2","idea":"Comedy nigh…#40ac23c889
+computed /view/s/count = 3
+computed /view/s/total = 105
+computed /view/s/avg = 35
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Food","value":45},{"label":"Show","value":6…#081a83c561
+reload same; reopen same
+without /ideas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍷 Date Night" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ideas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Idea"
+    Text#tip text="Book the sitter first." variant="caption"
+    Row#stats
+      Stat#st_count label="Ideas" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Cost" value=35 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#00267a6b74
+    TextField#search label="Search" placeholder="Find ideas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Comedy night**"
+              Text#r_meta text="Show · 60 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit idea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #571043a347
+    Text#empty text="" variant="caption"
+    Chart#chart title="Cost by Type" data=[{"label":"Food","value":45},{"label":"Show","value":6…#081a83c561
+
+## screen add
+  Column#root
+    Text#title text="## New idea"
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. New ramen place" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Show","valu…#91f2d3e242
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit idea"
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. New ramen place" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Show","valu…#91f2d3e242
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete idea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cost = 60
+  /draft/id = "s2"
+  /draft/idea = "Comedy night"
+  /draft/kind = "Show"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Idea deleted"]
+  headless ok "Idea deleted" unchanged
+save button={} toast=["Idea is required"]
+  headless ok "Idea is required" unchanged
+share button={} native=[["share","🍷 Date Night\n• Comedy night\n• New ramen place\n• Stargazing"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /ideas/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🍷 Dat…#93561f662a → "🍷 Date Night\n• Comedy night\n• New ramen place\n• Stargazing"
+{"@call":"count","args":{"list":{"@path":"…#08da835611 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#00cc721da8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Food"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#59d12b9fa0 → " ·  $"
+{"@call":"formatString","args":{"value":"**${idea}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#b9df2ccb73 → [{"label":"Food","value":45},{"label":"Show","…#081a83c561
+{"@call":"if","args":{"condition":{"@call"…#80b7e56c65 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/idea"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ideas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8a644f77ea → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#982293e6ae → 35
+{"@call":"round","args":{"digits":2,"value…#8039b9a35d → 105
+{"@call":"sort","args":{"by":"idea","desc"…#3cc6c50c8a → [{"cost":60,"done":false,"id":"s2","idea":"Com…#40ac23c889

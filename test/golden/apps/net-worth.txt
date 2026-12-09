@@ -1,0 +1,119 @@
+# net-worth — Net Worth
+
+## data
+start #ec9c77c570 accounts:[3] draft:object ui:object view:object
+computed /view/list = [{"balance":3200,"id":"s1","kind":"Cash","name":"Check…#f34f455ce6
+computed /view/s/count = 3
+computed /view/s/total = 31100
+computed /view/s/avg = 10366.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 31100
+computed /view/chart = [{"label":"Cash","value":3200},{"label":"Invest","valu…#f0620422f5
+reload same; reopen same
+without /accounts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏦 Net Worth" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share accounts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Account"
+    Text#tip text="Update monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Accounts" value=3
+      Stat#st_total label="Total Balance" value=31100 caption="$"
+      Stat#st_week label="This week" value=31100 caption="$"
+    Chart#trend variant="columns" title="Balance · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cash","value":"C…#55f33b538a
+    TextField#search label="Search" placeholder="Find accounts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Checking**"
+              Text#r_meta text="3200 $ · Cash · Dec 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit account"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #65dcb5ff30
+    Text#empty text="" variant="caption"
+    Chart#chart title="Balance by Kind" data=[{"label":"Cash","value":3200},{"label":"Invest","valu…#f0620422f5
+
+## screen add
+  Column#root
+    Text#title text="## New account"
+    TextField#in_name label="Account" variant="shortText" value="" placeholder="e.g. Checking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b5c4c871da
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Cash"] options=[{"label":"Cash","value":"Cash"},{"label":"Invest","va…#6981184e23
+    DateTimeInput#in_updated label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit account"
+    TextField#in_name label="Account" variant="shortText" value="" placeholder="e.g. Checking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b5c4c871da
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Cash"] options=[{"label":"Cash","value":"Cash"},{"label":"Invest","va…#6981184e23
+    DateTimeInput#in_updated label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete account"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏦 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/balance = 3200
+  /draft/id = "s1"
+  /draft/kind = "Cash"
+  /draft/name = "Checking"
+  /draft/remind = ∅
+  /draft/updated = "2026-12-01"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/updated = "2026-03-14"
+  headless ok "Done" #6f88d7ffd1
+remove button={} toast=["Account deleted"]
+  headless ok "Account deleted" unchanged
+save button={} toast=["Account is required"]
+  headless ok "Account is required" unchanged
+share button={} native=[["share","🏦 Net Worth\n• Checking\n• Index fund\n• Student loan"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#b9013e6c3c → false
+{"@call":"concat","args":{"values":["🏦 Net…#0a1251d123 → "🏦 Net Worth\n• Checking\n• Index fund\n• Student loan"
+{"@call":"daily","args":{"date":"updated",…#0f98536962 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Cash"
+{"@call":"formatString","args":{"value":"$…#1ccd1c16c0 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏦…#90ad9b7646 → "🏦 "
+{"@call":"formatString","args":{"value":"🏦 ${/draft/name}"}} → "🏦 "
+{"@call":"groupSum","args":{"by":"kind","f…#73f57bcaf4 → [{"label":"Cash","value":3200},{"label":"Inves…#f0620422f5
+{"@call":"if","args":{"condition":{"@call"…#eb2a6557ac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/accounts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2f4dec94f1 → 10366.7
+{"@call":"round","args":{"digits":2,"value…#eb09b277c3 → 31100
+{"@call":"round","args":{"digits":2,"value…#44b5f50024 → 31100
+{"@call":"sort","args":{"by":"updated","de…#69c9760f1f → [{"balance":3200,"id":"s1","kind":"Cash","name…#f34f455ce6
+{"@call":"today","args":{}} → "2026-03-14"

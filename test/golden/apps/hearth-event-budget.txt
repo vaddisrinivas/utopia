@@ -1,0 +1,111 @@
+# hearth-event-budget — Event Budget
+
+## data
+start #9c7967ca5d expenses:[3] draft:object ui:object view:object
+computed /view/list = [{"category":"Decor","cost":18,"id":"s3","item":"Banne…#9c31b63c23
+computed /view/s/count = 3
+computed /view/s/total = 178
+computed /view/s/avg = 59.3
+computed /view/chart = [{"label":"Food","value":120},{"label":"Drinks","value…#fc908a1987
+reload same; reopen same
+without /expenses: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧾 Event Budget" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share expenses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Expense"
+    Text#tip text="Set a cap per guest." variant="caption"
+    Row#stats
+      Stat#st_count label="Expenses" value=3
+      Stat#st_total label="Total Cost" value=178 caption="$"
+      Stat#st_avg label="Avg Cost" value=59.3 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#e0d00236b3
+    TextField#search label="Search" placeholder="Find expenses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Banner"
+            Column#r_info weight=1
+              Text#r_title text="**Banner**"
+              Text#r_meta text="Decor · 18 $" variant="caption"
+            Badge#r_tag text="Decor" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #22e814ab3e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Cost by Category" data=[{"label":"Food","value":120},{"label":"Drinks","value…#fc908a1987
+
+## screen add
+  Column#root
+    Text#title text="## New expense"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Pizza" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_category label="Category" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Drinks","va…#406cfb8b44
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit expense"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Pizza" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_category label="Category" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Drinks","va…#406cfb8b44
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete expense"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/category = "Decor"
+  /draft/cost = 18
+  /draft/id = "s3"
+  /draft/item = "Banner"
+  /draft/photo = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Expense deleted"]
+  headless ok "Expense deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🧾 Event Budget\n• Banner\n• Pizza\n• Soda"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🧾 Eve…#d36c76d178 → "🧾 Event Budget\n• Banner\n• Pizza\n• Soda"
+{"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
+{"@call":"first","args":{"value":{"@path":…#14e304d74d → "Food"
+{"@call":"formatString","args":{"value":"$…#e2c5f87994 → " ·  $"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"category…#a73d1bc881 → [{"label":"Food","value":120},{"label":"Drinks…#fc908a1987
+{"@call":"if","args":{"condition":{"@call"…#4512078e3c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/expenses"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7ba2c8149f → 59.3
+{"@call":"round","args":{"digits":2,"value…#2f673529dd → 178
+{"@call":"sort","args":{"by":"item","desc"…#8d1cdee597 → [{"category":"Decor","cost":18,"id":"s3","item…#9c31b63c23

@@ -1,0 +1,123 @@
+# card-watch — Card Watch
+
+## data
+start #e77b03115b cards:[3] draft:object ui:object view:object
+computed /view/list = [{"bal":640,"due":"2026-12-15","id":"s1","limit":6000,…#8d64d5000c
+computed /view/s/count = 3
+computed /view/s/total = 950
+computed /view/s/avg = 316.7
+computed /view/s/soon = 0
+reload same; reopen same
+without /cards: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💳 Card Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share cards"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Card"
+    Text#tip text="Pay before the due date." variant="caption"
+    Row#stats
+      Stat#st_count label="Cards" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Balance" value=316.7 caption="$"
+    TextField#search label="Search" placeholder="Find cards…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Travel card"
+            Column#r_info weight=1
+              Text#r_title text="**Travel card**"
+              Text#r_meta text="640 $ · 6000 $ · Dec 15" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit card"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2bda1eac88
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"bal":640,"due":"2026-12-15","id":"s1","limit":6000,…#8d64d5000c dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Card" variant="shortText" value="" placeholder="e.g. Travel card" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    TextField#in_limit label="Limit ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Card" variant="shortText" value="" placeholder="e.g. Travel card" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    TextField#in_limit label="Limit ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💳 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bal = 640
+  /draft/due = "2026-12-15"
+  /draft/id = "s1"
+  /draft/limit = 6000
+  /draft/name = "Travel card"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Card deleted"]
+  headless ok "Card deleted" unchanged
+save button={} toast=["Card is required"]
+  headless ok "Card is required" unchanged
+share button={} native=[["share","💳 Card Watch\n• Travel card\n• Cash-back card\n• Store card"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["💳 Car…#095837b00e → "💳 Card Watch\n• Travel card\n• Cash-back card\n• Store card"
+{"@call":"count","args":{"above":{"due":{"…#d434e1682e → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"formatString","args":{"value":"$…#526be33c31 → " $ ·  $ · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"💳…#d953ee9361 → "💳 "
+{"@call":"formatString","args":{"value":"💳 ${/draft/name}"}} → "💳 "
+{"@call":"if","args":{"condition":{"@call"…#03ebf29718 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e1f57cb68e → 316.7
+{"@call":"round","args":{"digits":2,"value…#a9cb3d72d6 → 950
+{"@call":"sort","args":{"by":"due","desc":…#7643fa032f → [{"bal":640,"due":"2026-12-15","id":"s1","limi…#8d64d5000c
+{"@call":"today","args":{}} → "2026-03-14"

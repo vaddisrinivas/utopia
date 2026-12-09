@@ -1,0 +1,130 @@
+# stock-take — Stock Take
+
+## data
+start #c994a8b9f8 products:[3] draft:object ui:object view:object
+computed /view/list = [{"count":40,"id":"s2","low":false,"name":"Chargers","…#801561470f
+computed /view/s/count = 3
+computed /view/s/total = 166
+computed /view/s/avg = 55.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Front","value":6},{"label":"Back","value":4…#69bec09a62
+reload same; reopen same
+without /products: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📊 Stock Take" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share products"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Product"
+    Text#tip text="Set a minimum for each product." variant="caption"
+    Row#stats
+      Stat#st_count label="Products" value=3
+      Stat#st_done label="Low stock" value="1/3"
+      Stat#st_avg label="Avg Count" value=55.3 caption="pcs"
+    Progress#progress value=1 max=3 label="1 of 3 low stock"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Front","value":"…#5ef8527d5a
+    TextField#search label="Search" placeholder="Find products…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Chargers**"
+              Text#r_meta text="40 pcs · Back" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit product"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #46285d22d3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Count by Shelf" data=[{"label":"Front","value":6},{"label":"Back","value":4…#69bec09a62
+
+## screen add
+  Column#root
+    Text#title text="## New product"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Product" variant="shortText" value="" placeholder="e.g. Phone cases" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_count label="Count (pcs)" variant="number" value=0
+    ChoicePicker#in_shelf label="Shelf" displayStyle="chips" value=["Front"] options=[{"label":"Front","value":"Front"},{"label":"Back","va…#522e9e5e9f
+    CheckBox#in_low label="Low stock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit product"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Product" variant="shortText" value="" placeholder="e.g. Phone cases" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_count label="Count (pcs)" variant="number" value=0
+    ChoicePicker#in_shelf label="Shelf" displayStyle="chips" value=["Front"] options=[{"label":"Front","value":"Front"},{"label":"Back","va…#522e9e5e9f
+    CheckBox#in_low label="Low stock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete product"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/count = 40
+  /draft/id = "s2"
+  /draft/name = "Chargers"
+  /draft/shelf = "Back"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Product deleted"]
+  headless ok "Product deleted" unchanged
+save button={} toast=["Product is required"]
+  headless ok "Product is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📊 Stock Take\n• Chargers\n• Phone cases\n• Screen guards"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /products/1/low = true
+  /view/list/0/low = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"concat","args":{"values":["📊 Sto…#d5e7392c5d → "📊 Stock Take\n• Chargers\n• Phone cases\n• Screen guards"
+{"@call":"count","args":{"list":{"@path":"…#9710cb42dd → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2fbf37d0df → null
+{"@call":"first","args":{"value":{"@path":"/draft/shelf"}}} → "Front"
+{"@call":"formatString","args":{"value":"$…#95a7fe9186 → "1 of 3 low stock"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#2a030c1207 → " pcs · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"shelf","…#0c0181f935 → [{"label":"Front","value":6},{"label":"Back","…#69bec09a62
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#2c1536ebfc → ""
+{"@call":"if","args":{"condition":{"@path"…#222cbc8495 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/products"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#62fab785ba → 55.3
+{"@call":"round","args":{"digits":2,"value…#f7287f144a → 166
+{"@call":"sort","args":{"by":"name","desc"…#ea76b0a63b → [{"count":40,"id":"s2","low":false,"name":"Cha…#801561470f

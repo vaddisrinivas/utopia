@@ -1,0 +1,114 @@
+# harvest-log — Harvest Log
+
+## data
+start #ebd7e53528 harvests:[3] draft:object ui:object view:object
+computed /view/list = [{"crop":"Leeks","day":"2026-11-18","id":"s3","kg":4,"…#7f2ebdcf9d
+computed /view/s/count = 3
+computed /view/s/total = 8
+computed /view/s/avg = 2.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 8
+reload same; reopen same
+without /harvests: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥕 Harvest Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share harvests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Harvest"
+    Text#tip text="Great for planning next year." variant="caption"
+    Row#stats
+      Stat#st_count label="Harvests" value=3
+      Stat#st_total label="Total Weight" value=8 caption="kg"
+      Stat#st_week label="This week" value=8 caption="kg"
+    Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find harvests…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Leeks**"
+              Text#r_meta text="4 kg · Nov 18 · Big ones" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit harvest"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a5f9df2e35
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New harvest"
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Carrots" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    Slider#in_kg label="Weight (kg)" min=0 max=50 steps=50 value=0
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Sweet after frost"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit harvest"
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Carrots" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    Slider#in_kg label="Weight (kg)" min=0 max=50 steps=50 value=0
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Sweet after frost"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete harvest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥕 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/crop = "Leeks"
+  /draft/day = "2026-11-18"
+  /draft/id = "s3"
+  /draft/kg = 4
+  /draft/note = "Big ones"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Harvest deleted"]
+  headless ok "Harvest deleted" unchanged
+save button={} toast=["Crop is required"]
+  headless ok "Crop is required" unchanged
+share button={} native=[["share","🥕 Harvest Log\n• Leeks\n• Kale\n• Carrots"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🥕 Har…#7786785f18 → "🥕 Harvest Log\n• Leeks\n• Kale\n• Carrots"
+{"@call":"daily","args":{"date":"day","day…#dc38c855ed → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#0cc9e9fadb → null
+{"@call":"formatString","args":{"value":"$…#d2c9849523 → " kg ·  · "
+{"@call":"formatString","args":{"value":"**${crop}**"}} → "****"
+{"@call":"formatString","args":{"value":"🥕…#de14de54fd → "🥕 "
+{"@call":"formatString","args":{"value":"🥕 ${/draft/crop}"}} → "🥕 "
+{"@call":"if","args":{"condition":{"@call"…#20341022ac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/crop"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/harvests"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d02b6604a8 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#78bed5ae3a → 2.7
+{"@call":"round","args":{"digits":2,"value…#0e3f7284b0 → 8
+{"@call":"round","args":{"digits":2,"value…#f1fd4252e7 → 8
+{"@call":"sort","args":{"by":"day","desc":…#aad615b506 → [{"crop":"Leeks","day":"2026-11-18","id":"s3",…#7f2ebdcf9d
+{"@call":"today","args":{}} → "2026-03-14"

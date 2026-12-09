@@ -13,6 +13,8 @@ import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
 import { theme } from "../renderer/theme";
 import { STARTERS } from "../utopia/bundled";
+import { hiddenRoute, starterIds } from "../utopia/bundle";
+import { firstRun } from "../utopia/firstRun";
 import { library } from "../utopia/device";
 import "../utopia/background"; // phones: the task that runs schedules and timed rules while closed, defined before the system calls it
 import { startFlows } from "../utopia/flows";
@@ -20,7 +22,7 @@ import { startReminders } from "../utopia/reminders";
 import { startPushTaps } from "../utopia/pushTaps";
 import { rev } from "../utopia/sign";
 import { ShareRoot } from "../utopia/share";
-import { refreshToolApps } from "../utopia/toolhost";
+import { refreshToolApps, ToolsView } from "../utopia/toolhost";
 import { lockedApp, relock, repin, settingsOpen } from "../utopia/lock";
 import { installable } from "../utopia/pwa";
 import { closeShell, onSolo, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../utopia/solo";
@@ -47,8 +49,9 @@ function start() {
   const fresh = !globalThis.localStorage.getItem("utopia:apps");
   for (const p of STARTERS) {
     const have = library.get(p.utopia.id);
-    if (fresh || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
+    if ((fresh && starterIds().includes(p.utopia.id)) || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
   }
+  if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
   refreshToolApps(library); // built-in tools update with the app
   if (takeSecretsLost()) library.note({ app: "utopia", title: "Saved keys were cleared", body: "This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings." }); // never the values
   startFlows(); // workflows run on every save, across apps you opted in
@@ -82,7 +85,7 @@ function Rail({ path }: { path: string }) {
         {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
       </ScrollView>
       <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
-        {([["notifications-none", "Inbox", "/inbox"], ["auto-awesome", "Ask across your apps", "/chat"], ["add", "Create an app", "/create"], ["apps", "Get more apps", "/discover"], ["settings", "Settings", "/settings"]] as const).map(([icon, label, href]) => (
+        {([["notifications-none", "Inbox", "/inbox"], ["auto-awesome", "Ask across your apps", "/chat"], ["add", "Create an app", "/create"], ["apps", "Get more apps", "/discover"], ["settings", "Settings", "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
@@ -102,6 +105,7 @@ function Shell() {
   const path = usePathname(), ready = !!useRootNavigationState()?.key, wide = useWindowDimensions().width >= WIDE;
   const id = lockedApp(), here = path === `/app/${id}`, ok = !id || here || (settingsOpen() && (OPEN.includes(path) || path.startsWith("/docs/") || path.startsWith("/settings/")));
   // Shown as one app (solo.ts), not a lock: home leads to it unless its menu opened the shell. The lock above comes first.
+  const gone = hiddenRoute(path); // a feature this build leaves out (brand.json bundle.hide): home instead
   const one = id ? null : soloLive(library.get), at = !!one && path === `/app/${one}`, to = soloRoute(path, one), rail = wide && !id && (!one || (shellOpen() && !at));
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(repin, []);
@@ -115,8 +119,8 @@ function Shell() {
       closeShell();
       if (router.canDismiss()) router.dismissAll(); // back in the app: the shell's screens go
     }
-    if (!ready || (ok && !to)) return;
-    const t = setTimeout(() => router.replace((to ?? `/app/${id}`) as never)); // after this screen's first render: the router drops navigation during it
+    if (!ready || (ok && !to && !gone)) return;
+    const t = setTimeout(() => router.replace((!ok ? `/app/${id}` : (to ?? "/")) as never)); // after this screen's first render: the router drops navigation during it
     return () => clearTimeout(t);
   }, [path, ready, to]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // a renamed or recoloured app: the copy follows. The browser bar takes its colour on its screen, where the top bar has it.
@@ -146,6 +150,7 @@ function Shell() {
       <Intro path={path} ready={ready} locked={!!id} />
       <Toasts />
       <ScanSheet />
+      <ToolsView />
     </ShareRoot>
   );
 }

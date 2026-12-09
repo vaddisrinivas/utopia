@@ -1,0 +1,128 @@
+# hearth-pet-missing — Missing Pet Board
+
+## data
+start #a3e4323eb4 pets:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","pet":"Kiwi","status":…#3ebd248159
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Dog","value":1},{"label":"Cat","value":1},{…#fc0bd8b1f3
+reload same; reopen same
+without /pets: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐕 Missing Pet Board" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pet"
+    Text#tip text="Post at vet clinics." variant="caption"
+    Row#stats
+      Stat#st_count label="Pets" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dog","value":"Do…#348d1819bd
+    TextField#search label="Search" placeholder="Find pets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Kiwi"
+            Column#r_info weight=1
+              Text#r_title text="**Kiwi**"
+              Text#r_meta text="Bird · Dec 5 · Found" variant="caption"
+            Badge#r_tag text="Bird" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pet"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f547de17ca
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Dog","value":1},{"label":"Cat","value":1},{…#fc0bd8b1f3
+    Heatmap#heat title="Pets by day" data=[{"date":"2026-12-03","id":"s1","pet":"Biscuit","statu…#e6cccdceb6 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New pet"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Dog"] options=[{"label":"Dog","value":"Dog"},{"label":"Cat","value":…#aba12acb44
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Missing"] options=[{"label":"Missing","value":"Missing"},{"label":"Found…#0bdbb5e77e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pet"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Dog"] options=[{"label":"Dog","value":"Dog"},{"label":"Cat","value":…#aba12acb44
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Missing"] options=[{"label":"Missing","value":"Missing"},{"label":"Found…#0bdbb5e77e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pet"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐕 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/pet = "Kiwi"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/status = "Found"
+  /draft/type = "Bird"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pet deleted"]
+  headless ok "Pet deleted" unchanged
+save button={} toast=["Pet is required"]
+  headless ok "Pet is required" unchanged
+share button={} native=[["share","🐕 Missing Pet Board\n• Kiwi\n• Biscuit\n• Milo"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🐕 Mis…#d0b48c4dc7 → "🐕 Missing Pet Board\n• Kiwi\n• Biscuit\n• Milo"
+{"@call":"count","args":{"above":{"date":{…#487f150084 → 3
+{"@call":"daily","args":{"date":"date","da…#6be61a4241 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#dd98964610 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Missing"
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Dog"
+{"@call":"formatString","args":{"value":"${pet}"}} → ""
+{"@call":"formatString","args":{"value":"$…#2c3e3298a0 → " ·  · "
+{"@call":"formatString","args":{"value":"**${pet}**"}} → "****"
+{"@call":"formatString","args":{"value":"🐕…#53872d6b90 → "🐕 "
+{"@call":"formatString","args":{"value":"🐕 ${/draft/pet}"}} → "🐕 "
+{"@call":"groupCount","args":{"field":"typ…#b53e1f0146 → [{"label":"Dog","value":1},{"label":"Cat","val…#fc0bd8b1f3
+{"@call":"if","args":{"condition":{"@call"…#4e9250b8ac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pet"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pets"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/pet"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#10785e990b → [{"date":"2026-12-05","id":"s3","pet":"Kiwi","…#3ebd248159
+{"@call":"today","args":{}} → "2026-03-14"

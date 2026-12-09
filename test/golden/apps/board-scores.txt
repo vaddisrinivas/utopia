@@ -1,0 +1,114 @@
+# board-scores — Score Keeper
+
+## data
+start #8f85e2d461 results:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-21","game":"Wingspan","id":"s3","sco…#b1da5a7457
+computed /view/s/count = 3
+computed /view/s/total = 181
+computed /view/s/avg = 60.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 181
+reload same; reopen same
+without /results: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏆 Score Keeper" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share results"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Result"
+    Text#tip text="Add each game after it ends." variant="caption"
+    Row#stats
+      Stat#st_count label="Results" value=3
+      Stat#st_total label="Total Winning score" value=181
+      Stat#st_week label="This week" value=181
+    Chart#trend variant="columns" title="Winning score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find results…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Wingspan**"
+              Text#r_meta text="Priya · 92 · Nov 21" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit result"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d9efbb4178
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New result"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Catan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    TextField#in_winner label="Winner" variant="shortText" value="" placeholder="e.g. Priya"
+    TextField#in_score label="Winning score" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit result"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Catan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    TextField#in_winner label="Winner" variant="shortText" value="" placeholder="e.g. Priya"
+    TextField#in_score label="Winning score" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete result"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏆 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-21"
+  /draft/game = "Wingspan"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/score = 92
+  /draft/winner = "Priya"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Result deleted"]
+  headless ok "Result deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🏆 Score Keeper\n• Wingspan\n• Azul\n• Catan"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏆 Sco…#3aaeb13de0 → "🏆 Score Keeper\n• Wingspan\n• Azul\n• Catan"
+{"@call":"daily","args":{"date":"date","da…#8bcea245df → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5f7c8f3ec3 → null
+{"@call":"formatString","args":{"value":"$…#e4020092a6 → " ·  · "
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏆…#36134fe209 → "🏆 "
+{"@call":"formatString","args":{"value":"🏆 ${/draft/game}"}} → "🏆 "
+{"@call":"if","args":{"condition":{"@call"…#dc631529fd → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/results"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d4978cdcea → 60.3
+{"@call":"round","args":{"digits":2,"value…#b349ad81ba → 181
+{"@call":"round","args":{"digits":2,"value…#1e803cf4b3 → 181
+{"@call":"sort","args":{"by":"date","desc"…#1d2c0707a8 → [{"date":"2026-11-21","game":"Wingspan","id":"…#b1da5a7457
+{"@call":"today","args":{}} → "2026-03-14"

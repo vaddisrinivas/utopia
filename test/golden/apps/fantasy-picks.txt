@@ -1,0 +1,195 @@
+# fantasy-picks — Pick'em League
+
+## data
+start #ae3521b0a5 league:object players:[5] picks:[6] draft:object ui:object view:object
+computed /view/selectedWeek = "14"
+computed /view/list = [{"gameDate":"2026-12-01","id":"p4","player":"Omar Pat…#15fb3a2ee5
+computed /view/selectedWeekList = [{"gameDate":"2026-12-07","id":"p1","player":"Dan Kim"…#6b44e82974
+computed /view/overdue = []
+computed /view/dueSoon = []
+computed /view/s/total = 6
+computed /view/s/weekTotal = 3
+computed /view/s/weekPending = 3
+computed /view/s/correct = 1
+computed /view/s/wrong = 1
+computed /view/s/scored = 2
+computed /view/s/accuracy = 50
+computed /view/s/overdue = 0
+computed /view/s/dueSoon = 0
+computed /view/nextAction = "No urgent picks. Review standings."
+computed /view/standings = [{"label":"Omar Patel","value":1},{"label":"Dan Kim","…#da94df1e96
+computed /view/teamChart = [{"label":"Packers","value":1},{"label":"Chiefs","valu…#373837ab02
+reload same; reopen same
+without /league: filled
+migrate 0→1: /$golden = 34; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#top_bar align="center"
+      Text#title text="# 🎲 Pick'em" weight=1
+      Button#add variant="primary" action=new{}
+        Text#add_t text="+ Pick"
+    Card#league_card
+      Column#league_body
+        Text#league_title text="**Sunday Friends Pick'em**"
+        Text#league_meta text="Week 14 · Picks lock at kickoff. Correct pick = 1 point."
+        Text#rules text="Choose a roster player, team, and week before saving.…#819679a805
+        Text#now text="**Next:** No urgent picks. Review standings."
+    Tabs#tabs tabs=["Overview","Week","Standings"]
+      tab 0:
+        Column#overview_col
+          Row#stats
+            Stat#st_total label="All picks" value=6
+            Stat#st_due label="Due soon" value=0
+            Stat#st_score label="Scored" value=2
+          Progress#accuracy value=1 max=2 label="Accuracy 50% (1/2 scored)"
+          Text#action_title text="## Needs attention"
+          List#overdue_list
+            rows /view/overdue ×0
+          Text#overdue_empty text="No overdue results."
+          List#due_list
+            rows /view/dueSoon ×0
+          Text#due_empty text="No picks due in the next 3 days."
+          TextField#search label="Search player or team" placeholder="e.g. Dan or Packers" value=""
+          List#list
+            rows /view/list ×6
+              Card#pick_row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Omar Patel** picked **Eagles**"
+                    Text#r_meta text="Week 13"
+                    Text#r_date text="Game: 2026-12-01"
+                  Text#r_status text="✅ Correct"
+                  Button#r_edit variant="borderless" action=edit{"gameDate":"2026-12-01","id":"p4","player":"O…#95ac36e32e
+                    Text#r_edit_t text="Edit"
+              … 5 more rows #1133bbccee
+          Text#empty text=""
+      tab 1:
+        Column#week_col
+          ChoicePicker#week_filter label="Week" variant="mutuallyExclusive" displayStyle="chips" value=["14"] options=[{"label":"1","value":"1"},{"label":"2","value":"2"},{…#d2d9ed01d1
+          Row#week_stats
+            Stat#week_total label="Week picks" value=3
+            Stat#week_pending label="Open results" value=3
+          List#week_list
+            rows /view/selectedWeekList ×3
+              Card#pick_row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Dan Kim** picked **Packers**"
+                    Text#r_meta text="Week 14"
+                    Text#r_date text="Game: 2026-12-07"
+                  Text#r_status text="Pending"
+                  Button#r_edit variant="borderless" action=edit{"gameDate":"2026-12-07","id":"p1","player":"D…#bf6e6fbe9f
+                    Text#r_edit_t text="Edit"
+              … 2 more rows #6ba0471b96
+          Text#week_empty text=""
+      tab 2:
+        Column#standings_col
+          Row#standings_stats
+            Stat#st_correct label="Correct" value=1
+            Stat#st_accuracy label="Accuracy" value="50%"
+          Chart#standings_chart title="Points by player" data=[{"label":"Omar Patel","value":1},{"label":"Dan Kim","…#da94df1e96 labelKey="label" valueKey="value"
+          List#standings_list
+            rows /view/standings ×4
+              Card#standing_row
+                Row#standing_body align="center"
+                  Text#standing_name weight=1 text="**Omar Patel**"
+                  Text#standing_points text="1 pts"
+              … 3 more rows #9c648190ee
+          Chart#teams_chart title="Teams picked" data=[{"label":"Packers","value":1},{"label":"Chiefs","valu…#373837ab02 labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Text#title text="## New pick"
+    Text#help text="Add the pick now. Enter the result later after the game."
+    ChoicePicker#in_player label="Player name" variant="mutuallyExclusive" displayStyle="chips" value=[] options=[{"label":"Dan Kim","value":"Dan Kim"},{"label":"Eve T…#5141b3de2c @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1dbf7985e3
+    TextField#in_team label="Team picked" variant="shortText" value="" placeholder="e.g. Packers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f9361184c1
+    ChoicePicker#in_week label="Week 1–18" variant="mutuallyExclusive" displayStyle="chips" value=["14"] options=[{"label":"1","value":"1"},{"label":"2","value":"2"},{…#d2d9ed01d1 @checks=[{"condition":{"valid":true},"message":"Choose a valid week."}]
+    DateTimeInput#in_date label="Game date" value="2026-12-07" enableDate=true enableTime=false @checks=[{"condition":{"valid":true},"message":"Game date is required."}]
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save pick"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pick"
+    Text#help text="Update the pick or record the result after the game."
+    ChoicePicker#in_player label="Player name" variant="mutuallyExclusive" displayStyle="chips" value=[] options=[{"label":"Dan Kim","value":"Dan Kim"},{"label":"Eve T…#5141b3de2c @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1dbf7985e3
+    TextField#in_team label="Team picked" variant="shortText" value="" placeholder="e.g. Packers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f9361184c1
+    ChoicePicker#in_week label="Week 1–18" variant="mutuallyExclusive" displayStyle="chips" value=["14"] options=[{"label":"1","value":"1"},{"label":"2","value":"2"},{…#d2d9ed01d1 @checks=[{"condition":{"valid":true},"message":"Choose a valid week."}]
+    DateTimeInput#in_date label="Game date" value="2026-12-07" enableDate=true enableTime=false @checks=[{"condition":{"valid":true},"message":"Game date is required."}]
+    ChoicePicker#in_status label="Result" variant="mutuallyExclusive" displayStyle="chips" value=["pending"] options=[{"label":"Pending","value":"pending"},{"label":"Corre…#8cf55f77fe @checks=[{"condition":{"valid":true},"message":"Choose a result status."}]
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete pick"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"gameDate":"2026-12-01","id":"p4","player":"Omar Patel","stat…#95ac36e32e →edit
+  /draft/gameDate = "2026-12-01"
+  /draft/playerChoice = ["Omar Patel"]
+  /draft/statusChoice/0 = "correct"
+  /draft/team = "Eagles"
+  /draft/weekChoice/0 = "13"
+  /ui/editing = "p4"
+  headless ok "Done" #6af3d3b87a
+new button={} →add
+  /draft/gameDate = "2026-03-16"
+  headless ok "Done" #40d7c4b7d7
+remove button={} toast=["Pick deleted"]
+  headless ok "Pick deleted" unchanged
+save button={} toast=["Choose a player, team, week, and game date."]
+  headless ok "Choose a player, team, week, and game date." unchanged
+
+## expressions ×45
+{"@call":"add","args":{"a":{"@path":"/view…#4db3dff26b → 2
+{"@call":"addDays","args":{"date":{"@call"…#6d670455b2 → "2026-03-16"
+{"@call":"count","args":{"list":{"@path":"…#dd37f262fc → 1
+{"@call":"count","args":{"list":{"@path":"…#1b4b5367b1 → 1
+{"@call":"count","args":{"list":{"@path":"…#b0d3ab2f94 → 3
+{"@call":"formatString","args":{"value":"$…#4ecb9192ec → "50%"
+{"@call":"formatString","args":{"value":"${value} pts"}} → " pts"
+{"@call":"formatString","args":{"value":"*…#fb79c14de8 → "**Sunday Friends Pick'em**"
+{"@call":"formatString","args":{"value":"**${label}**"}} → "****"
+{"@call":"formatString","args":{"value":"*…#fb2c501622 → "**** picked ****"
+{"@call":"formatString","args":{"value":"*…#55671b2496 → "**Next:** No urgent picks. Review standings."
+{"@call":"formatString","args":{"value":"A…#2ac6992bf6 → "Accuracy 50% (1/2 scored)"
+{"@call":"formatString","args":{"value":"G…#c3ec8c9866 → "Game: "
+{"@call":"formatString","args":{"value":"W…#c45bf70571 → "Week 14 · Picks lock at kickoff. Correct pick = 1 point."
+{"@call":"formatString","args":{"value":"Week ${week}"}} → "Week "
+{"@call":"groupCount","args":{"field":"tea…#7607897cda → [{"label":"Packers","value":1},{"label":"Chief…#373837ab02
+{"@call":"if","args":{"condition":{"@call"…#b5f7ef01da → 0
+{"@call":"if","args":{"condition":{"@call"…#ee2c2c02d1 → 50
+{"@call":"if","args":{"condition":{"@call"…#08fbf787a7 → 2
+{"@call":"if","args":{"condition":{"@call"…#a042948d34 → "Pending"
+{"@call":"if","args":{"condition":{"@call"…#770043386d → "No urgent picks. Review standings."
+{"@call":"if","args":{"condition":{"@call"…#cc4d08a27a → "No picks due in the next 3 days."
+{"@call":"if","args":{"condition":{"@call"…#fe1d665047 → ""
+{"@call":"if","args":{"condition":{"@call"…#819a431841 → "No overdue results."
+{"@call":"if","args":{"condition":{"@call"…#54d3c719a5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"join","args":{"list":{"@path":"/…#868170fa00 → ""
+{"@call":"join","args":{"list":{"@path":"/…#f7c2fb8826 → "pending"
+{"@call":"join","args":{"list":{"@path":"/…#1aa07cd472 → "14"
+{"@call":"join","args":{"list":{"@path":"/…#4ebb028b07 → "14"
+{"@call":"length","args":{"value":{"@path":"/picks"}}} → 6
+{"@call":"length","args":{"value":{"@path"…#abf719d960 → 0
+{"@call":"length","args":{"value":{"@path"…#4547c0267f → 0
+{"@call":"length","args":{"value":{"@path"…#f6761a4523 → 3
+{"@call":"or","args":{"values":[{"@call":"…#b2f472dee0 → true
+{"@call":"required","args":{"value":{"@pat…#da2a01feec → {"valid":true}
+{"@call":"required","args":{"value":{"@pat…#f86f79384e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#5b8c6c874a → {"valid":true}
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#b03f941ba0 → {"valid":true}
+{"@call":"sort","args":{"by":"gameDate","d…#ee3ce1cd83 → []
+{"@call":"sort","args":{"by":"gameDate","d…#e8831aff84 → []
+{"@call":"sort","args":{"by":"gameDate","d…#4851ef83cf → [{"gameDate":"2026-12-01","id":"p4","player":"…#15fb3a2ee5
+{"@call":"sort","args":{"by":"player","des…#f9deed0167 → [{"gameDate":"2026-12-07","id":"p1","player":"…#6b44e82974
+{"@call":"sort","args":{"by":"value","desc…#3993f9f810 → [{"label":"Omar Patel","value":1},{"label":"Da…#da94df1e96

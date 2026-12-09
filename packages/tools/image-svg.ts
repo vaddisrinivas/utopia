@@ -1,5 +1,8 @@
 // SVG rasterizer (paths incl. arcs, basic shapes, transforms, groups, <use>, CSS classes, linear/radial gradients,
 // dashed strokes, embedded raster images, simple text) and a bitmap tracer that turns black-and-white images into paths.
+import { isCDATA, isTag, isText, type ChildNode } from "domhandler";
+import { textContent } from "domutils";
+import { parseDocument } from "htmlparser2";
 import { clamp, newImg, parseColor, type Img, type RGBA } from "./image-core";
 import { applyMask, drawText, measureText, polygonCoverage, segDist, stopAt, type Mask } from "./image-draw";
 import { decodeImage } from "./image-formats";
@@ -9,23 +12,15 @@ import { unb64 } from "./kit";
 // ---- XML
 
 export type El = { tag: string; a: Record<string, string>; kids: El[]; text: string };
-const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const unent = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) => (e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m));
+/** XML via htmlparser2 (entities, CDATA) into a small element tree; `xlink:`/`svg:` prefixes dropped. */
 export function parseXml(src: string): El {
-  const root: El = { tag: "#root", a: {}, kids: [], text: "" }, stack = [root];
-  const re = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/\s*([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
-  for (let m; (m = re.exec(src)); ) {
-    const top = stack[stack.length - 1];
-    if (m[1] !== undefined) top.text += m[1];
-    else if (m[2]) { if (stack.length > 1) stack.pop(); }
-    else if (m[3]) {
-      const el: El = { tag: m[3].replace(/^svg:/, ""), a: {}, kids: [], text: "" };
-      for (const am of m[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) el.a[am[1].replace(/^xlink:/, "")] = unent(am[2] ?? am[3]);
-      top.kids.push(el);
-      if (!m[5]) stack.push(el);
-    } else if (m[6]) top.text += unent(m[6]);
-  }
-  return root;
+  const conv = (ns: ChildNode[], into: El): El => {
+    for (const k of ns)
+      if (isText(k) || isCDATA(k)) into.text += textContent(k);
+      else if (isTag(k)) into.kids.push(conv(k.children, { tag: k.name.replace(/^svg:/, ""), a: Object.fromEntries(Object.entries(k.attribs).map(([n, v]) => [n.replace(/^xlink:/, ""), v])), kids: [], text: "" }));
+    return into;
+  };
+  return conv(parseDocument(src, { xmlMode: true, decodeEntities: true }).children, { tag: "#root", a: {}, kids: [], text: "" });
 }
 const find = (e: El, f: (x: El) => boolean): El | undefined => { if (f(e)) return e; for (const k of e.kids) { const r = find(k, f); if (r) return r; } };
 

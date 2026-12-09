@@ -1,0 +1,124 @@
+# mood-night-reflection — Night Reflection
+
+## data
+start #2f955f6250 reflections:[3] draft:object ui:object view:object
+computed /view/list = [{"answer":"Ask for help sooner","date":"2026-12-03","…#9a64cbcb05
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
+reload same; reopen same
+without /reflections: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌃 Night Reflection" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share reflections"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reflection"
+    Text#tip text="Answer one prompt only." variant="caption"
+    Row#stats
+      Stat#st_count label="Reflections" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#76d4060fac
+    TextField#search label="Search" placeholder="Find reflections…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**What I learned**"
+              Text#r_meta text="Dec 3 · Great" variant="caption"
+            Badge#r_tag text="Great" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reflection"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #dd099d15a7
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Mood" data=[{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
+    Heatmap#heat title="Reflections by day" data=[{"answer":"Finished tasks early","date":"2026-12-01",…#c55efda916 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New reflection"
+    TextField#in_name label="Prompt" variant="shortText" value="" placeholder="e.g. What went well" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2d8d29bfc6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_answer label="Answer" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate answer"
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Okay","value"…#a73772d174
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reflection"
+    TextField#in_name label="Prompt" variant="shortText" value="" placeholder="e.g. What went well" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2d8d29bfc6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_answer label="Answer" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate answer"
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Okay","value"…#a73772d174
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reflection"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌃 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/answer = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/answer = "Ask for help sooner"
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/mood = "Great"
+  /draft/name = "What I learned"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reflection deleted"]
+  headless ok "Reflection deleted" unchanged
+save button={} toast=["Prompt is required"]
+  headless ok "Prompt is required" unchanged
+share button={} native=[["share","🌃 Night Reflection\n• What I learned\n• What drained me\n• What went well"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌃 Nig…#039b3c7470 → "🌃 Night Reflection\n• What I learned\n• What …#7197d05469
+{"@call":"concat","args":{"values":[{"@pat…#c109220a65 → ""
+{"@call":"count","args":{"above":{"date":{…#33ea6b263a → 3
+{"@call":"daily","args":{"date":"date","da…#8b7281af21 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b416c45778 → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#665dcf6d6a → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌃…#51bbf155e4 → "🌃 "
+{"@call":"formatString","args":{"value":"🌃 ${/draft/name}"}} → "🌃 "
+{"@call":"groupCount","args":{"field":"moo…#9a088e9137 → [{"label":"Good","value":1},{"label":"Okay","v…#2b950d4c99
+{"@call":"if","args":{"condition":{"@call"…#5e93c242ee → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/reflections"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#cc6167b7cc → [{"answer":"Ask for help sooner","date":"2026-…#9a64cbcb05
+{"@call":"today","args":{}} → "2026-03-14"

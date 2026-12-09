@@ -4,6 +4,7 @@
 import { library } from "./device";
 import { initialData, shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "./types";
+import { link } from "../brand";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
 const SKIP = ["view", "ui", "draft", "stats", "$apps"];
@@ -22,7 +23,7 @@ export type IndexItem = {
   url: string; // deep link: utopia://app/<id>?item=<itemId>
 };
 
-export const itemUrl = (app: string, id: string) => `utopia://app/${encodeURIComponent(app)}?item=${encodeURIComponent(id)}`;
+export const itemUrl = (app: string, id: string) => link(`app/${encodeURIComponent(app)}?item=${encodeURIComponent(id)}`);
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 

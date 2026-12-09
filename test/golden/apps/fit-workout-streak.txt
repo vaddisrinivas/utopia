@@ -1,0 +1,121 @@
+# fit-workout-streak — Workout Streak
+
+## data
+start #30fe8e5011 workouts:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","id":"s4","mins":60,"name":"Five…#a939dfb558
+computed /view/s/count = 4
+computed /view/s/total = 160
+computed /view/s/avg = 40
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 160
+computed /view/chart = [{"label":"Strength","value":50},{"label":"Cardio","va…#2ccf6c62d6
+reload same; reopen same
+without /workouts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Workout Streak" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share workouts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Workout"
+    Text#tip text="Never miss two days." variant="caption"
+    Row#stats
+      Stat#st_count label="Workouts" value=4
+      Stat#st_total label="Total Minutes" value=160 caption="min"
+      Stat#st_week label="This week" value=160 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cardio","value":…#8df9ee1c54
+    TextField#search label="Search" placeholder="Find workouts…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Five-a-side**"
+              Text#r_meta text="Dec 4 · 60 min · Sport" variant="caption"
+            Badge#r_tag text="Sport" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit workout"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #73a7fc49b9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Type" data=[{"label":"Strength","value":50},{"label":"Cardio","va…#2ccf6c62d6
+    Heatmap#heat title="Workouts by day" data=[{"date":"2026-12-01","id":"s1","mins":50,"name":"Push…#b9ebe9a8b8 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New workout"
+    TextField#in_name label="Workout" variant="shortText" value="" placeholder="e.g. Push day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#544af79272
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Cardio"] options=[{"label":"Cardio","value":"Cardio"},{"label":"Strengt…#a828c20e47
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit workout"
+    TextField#in_name label="Workout" variant="shortText" value="" placeholder="e.g. Push day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#544af79272
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Cardio"] options=[{"label":"Cardio","value":"Cardio"},{"label":"Strengt…#a828c20e47
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete workout"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-04"
+  /draft/id = "s4"
+  /draft/mins = 60
+  /draft/name = "Five-a-side"
+  /draft/remind = ∅
+  /draft/type = "Sport"
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Workout deleted"]
+  headless ok "Workout deleted" unchanged
+save button={} toast=["Workout is required"]
+  headless ok "Workout is required" unchanged
+share button={} native=[["share","🔥 Workout Streak\n• Five-a-side\n• Hip mobility\n• Easy jog\n• Push day"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🔥 Wor…#169860d9ce → "🔥 Workout Streak\n• Five-a-side\n• Hip mobili…#b6fc1838b0
+{"@call":"daily","args":{"date":"date","da…#481502c5f0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#c3c1534a9c → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Cardio"
+{"@call":"formatString","args":{"value":"$…#1bee9bc41c → " ·  min · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔥…#bd2b31b9a9 → "🔥 "
+{"@call":"formatString","args":{"value":"🔥 ${/draft/name}"}} → "🔥 "
+{"@call":"groupSum","args":{"by":"type","f…#f8cc773901 → [{"label":"Strength","value":50},{"label":"Car…#2ccf6c62d6
+{"@call":"if","args":{"condition":{"@call"…#0ad4fd85fb → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/workouts"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f2b63b6b60 → 40
+{"@call":"round","args":{"digits":2,"value…#3e259f2046 → 160
+{"@call":"round","args":{"digits":2,"value…#9cb7f101c9 → 160
+{"@call":"sort","args":{"by":"date","desc"…#48f0fb868c → [{"date":"2026-12-04","id":"s4","mins":60,"nam…#a939dfb558
+{"@call":"today","args":{}} → "2026-03-14"

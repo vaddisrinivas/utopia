@@ -9,6 +9,7 @@ import { sha3_256, sha3_512 } from "@noble/hashes/sha3.js";
 import { b64, file, hex, str, unb64, unhex, utf8, type Bytes, type Tool } from "./kit";
 import { b64u, bool, cat, ch, fil, fils, long, N, nf, pick, rand, randInt, S, sec, shuffle, T, txt, unb64u } from "./devutil-lib";
 import { unbase32 } from "./devutil-encode";
+import { xxhash128, xxhash3, xxhash32, xxhash64 } from "hash-wasm";
 
 type H = (m: Uint8Array) => Uint8Array;
 
@@ -40,135 +41,8 @@ export const HASHES: Record<string, H> = {
 };
 const HM = { sha1, sha256, sha384, sha512, md5 };
 
-// ---- xxHash: XXH32, XXH64, XXH3-64, XXH3-128 (seed 0) ----
-const M64 = (1n << 64n) - 1n, M32 = 0xffffffffn;
-const P32 = [0x9e3779b1n, 0x85ebca77n, 0xc2b2ae3dn, 0x27d4eb2fn, 0x165667b1n];
-const P64 = [0x9e3779b185ebca87n, 0xc2b2ae3d27d4eb4fn, 0x165667b19e3779f9n, 0x85ebca77c2b2ae63n, 0x27d4eb2f165667c5n];
-const MX1 = 0x165667919e3779f9n, MX2 = 0x9fb21c651e98df25n;
-const SECRET = unhex("b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db7240a4a4b7b3671fcb79e64eccc0e578825ad07dccff7221b8084674f743248ee03590e6813a264c3c2852bb91c300cb88d0658b1b532ea371644897a20df94e3819ef46a9deacd8a8fa763fe39c343ff9dcbbc7c70b4f1d8a51e04bcdb45931c89f7ec9d9787364eac5ac8334d3ebc3c581a0fffa1363eb170ddd51b7f0da49d316552629d4689e2b16be587d47a1fc8ff8b8d17ad031ce45cb3a8f95160428afd7fbcabb4b407e");
-const r32 = (b: Uint8Array, o: number) => BigInt((b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0);
-const r64 = (b: Uint8Array, o: number) => r32(b, o) | (r32(b, o + 4) << 32n);
-const mul = (a: bigint, b: bigint) => (a * b) & M64, add = (...a: bigint[]) => a.reduce((x, y) => x + y, 0n) & M64;
-const rotl = (x: bigint, n: bigint, w = 64n) => ((x << n) | (x >> (w - n))) & (w === 64n ? M64 : M32);
-const fold = (a: bigint, b: bigint) => { const p = a * b; return (p & M64) ^ (p >> 64n); };
-const swap = (x: bigint, bytes: number) => { let r = 0n; for (let i = 0; i < bytes; i++) r = (r << 8n) | ((x >> BigInt(8 * i)) & 255n); return r; };
-const xs = (h: bigint, s: bigint) => h ^ (h >> s);
-const av64 = (h: bigint) => xs(mul(xs(mul(xs(h, 33n), P64[1]), 29n), P64[2]), 32n);
-const av3 = (h: bigint) => xs(mul(xs(h, 37n), MX1), 32n);
-
-const xxh32 = (b: Uint8Array) => {
-  const m = (a: bigint, c: bigint) => (a * c) & M32, round = (acc: bigint, x: bigint) => m(rotl((acc + m(x, P32[1])) & M32, 13n, 32n), P32[0]);
-  let i = 0, h: bigint;
-  if (b.length >= 16) {
-    const v = [(P32[0] + P32[1]) & M32, P32[1], 0n, (-P32[0]) & M32];
-    for (; i + 16 <= b.length; i += 16) for (let k = 0; k < 4; k++) v[k] = round(v[k], r32(b, i + 4 * k));
-    h = (rotl(v[0], 1n, 32n) + rotl(v[1], 7n, 32n) + rotl(v[2], 12n, 32n) + rotl(v[3], 18n, 32n)) & M32;
-  } else h = P32[4];
-  h = (h + BigInt(b.length)) & M32;
-  for (; i + 4 <= b.length; i += 4) h = m(rotl((h + m(r32(b, i), P32[2])) & M32, 17n, 32n), P32[3]);
-  for (; i < b.length; i++) h = m(rotl((h + m(BigInt(b[i]), P32[4])) & M32, 11n, 32n), P32[0]);
-  h = m(h ^ (h >> 15n), P32[1]); h = m(h ^ (h >> 13n), P32[2]); return (h ^ (h >> 16n)).toString(16).padStart(8, "0");
-};
-const xxh64 = (b: Uint8Array) => {
-  const round = (acc: bigint, x: bigint) => mul(rotl(add(acc, mul(x, P64[1])), 31n), P64[0]);
-  const merge = (h: bigint, v: bigint) => add(mul(h ^ round(0n, v), P64[0]), P64[3]);
-  let i = 0, h: bigint;
-  if (b.length >= 32) {
-    const v = [add(P64[0], P64[1]), P64[1], 0n, (-P64[0]) & M64];
-    for (; i + 32 <= b.length; i += 32) for (let k = 0; k < 4; k++) v[k] = round(v[k], r64(b, i + 8 * k));
-    h = add(rotl(v[0], 1n), rotl(v[1], 7n), rotl(v[2], 12n), rotl(v[3], 18n));
-    for (const x of v) h = merge(h, x);
-  } else h = P64[4];
-  h = add(h, BigInt(b.length));
-  for (; i + 8 <= b.length; i += 8) h = add(mul(rotl(h ^ round(0n, r64(b, i)), 27n), P64[0]), P64[3]);
-  for (; i + 4 <= b.length; i += 4) h = add(mul(rotl(h ^ mul(r32(b, i), P64[0]), 23n), P64[1]), P64[2]);
-  for (; i < b.length; i++) h = mul(rotl(h ^ mul(BigInt(b[i]), P64[4]), 11n), P64[0]);
-  return av64(h).toString(16).padStart(16, "0");
-};
-const mix16 = (b: Uint8Array, o: number, so: number, seed = 0n) => fold(r64(b, o) ^ add(r64(SECRET, so), seed), r64(b, o + 8) ^ ((r64(SECRET, so + 8) - seed) & M64));
-/** The long-input accumulator shared by XXH3-64 and XXH3-128. */
-const xxh3Long = (b: Uint8Array) => {
-  const acc = [P32[2], P64[0], P64[1], P64[2], P64[3], P32[1], P64[4], P32[0]], S_ = SECRET.length, stripes = (S_ - 64) / 8, block = 64 * stripes;
-  const acc512 = (o: number, so: number) => { for (let i = 0; i < 8; i++) { const d = r64(b, o + 8 * i), k = d ^ r64(SECRET, so + 8 * i); acc[i ^ 1] = add(acc[i ^ 1], d); acc[i] = add(acc[i], (k & M32) * (k >> 32n)); } };
-  const blocks = Math.floor((b.length - 1) / block);
-  for (let n = 0; n < blocks; n++) {
-    for (let s = 0; s < stripes; s++) acc512(n * block + s * 64, s * 8);
-    for (let i = 0; i < 8; i++) { let a = acc[i]; a = xs(a, 47n) ^ r64(SECRET, S_ - 64 + 8 * i); acc[i] = mul(a, P32[0]); }
-  }
-  const last = Math.floor((b.length - 1 - block * blocks) / 64);
-  for (let s = 0; s < last; s++) acc512(blocks * block + s * 64, s * 8);
-  acc512(b.length - 64, S_ - 64 - 7);
-  return (so: number, start: bigint) => { let r = start; for (let i = 0; i < 4; i++) r = add(r, fold(acc[2 * i] ^ r64(SECRET, so + 16 * i), acc[2 * i + 1] ^ r64(SECRET, so + 16 * i + 8))); return av3(r); };
-};
-const xxh3 = (b: Uint8Array) => {
-  const L = BigInt(b.length), n = b.length;
-  let h: bigint;
-  if (n === 0) h = av64(r64(SECRET, 56) ^ r64(SECRET, 64));
-  else if (n <= 3) h = av64(((BigInt(b[0]) << 16n) | (BigInt(b[n >> 1]) << 24n) | BigInt(b[n - 1]) | (L << 8n)) ^ (r32(SECRET, 0) ^ r32(SECRET, 4)));
-  else if (n <= 8) {
-    let x = add(r32(b, n - 4), r32(b, 0) << 32n) ^ (r64(SECRET, 8) ^ r64(SECRET, 16));
-    x ^= rotl(x, 49n) ^ rotl(x, 24n); x = mul(x, MX2); x ^= add(x >> 35n, L); x = mul(x, MX2); h = xs(x, 28n);
-  } else if (n <= 16) {
-    const lo = r64(b, 0) ^ (r64(SECRET, 24) ^ r64(SECRET, 32)), hi = r64(b, n - 8) ^ (r64(SECRET, 40) ^ r64(SECRET, 48));
-    h = av3(add(L, swap(lo, 8), hi, fold(lo, hi)));
-  } else if (n <= 128) {
-    let acc = mul(L, P64[0]);
-    const pairs = n > 96 ? [[48, 96], [n - 64, 112]] : [];
-    if (n > 64) pairs.push([32, 64], [n - 48, 80]);
-    if (n > 32) pairs.push([16, 32], [n - 32, 48]);
-    pairs.push([0, 0], [n - 16, 16]);
-    for (const [o, so] of pairs) acc = add(acc, mix16(b, o, so));
-    h = av3(acc);
-  } else if (n <= 240) {
-    let acc = mul(L, P64[0]);
-    for (let i = 0; i < 8; i++) acc = add(acc, mix16(b, 16 * i, 16 * i));
-    acc = av3(acc);
-    for (let i = 8; i < n >> 4; i++) acc = add(acc, mix16(b, 16 * i, 16 * (i - 8) + 3));
-    h = av3(add(acc, mix16(b, n - 16, 136 - 17)));
-  } else h = xxh3Long(b)(11, mul(L, P64[0]));
-  return h.toString(16).padStart(16, "0");
-};
-const xxh128 = (b: Uint8Array) => {
-  const L = BigInt(b.length), n = b.length;
-  let lo: bigint, hi: bigint;
-  const mix32 = (a: [bigint, bigint], o1: number, o2: number, so: number, seed = 0n): [bigint, bigint] =>
-    [add(a[0], mix16(b, o1, so, seed)) ^ add(r64(b, o2), r64(b, o2 + 8)), add(a[1], mix16(b, o2, so + 16, seed)) ^ add(r64(b, o1), r64(b, o1 + 8))];
-  const fin = (a: [bigint, bigint]) => { lo = av3(add(a[0], a[1])); hi = (-av3(add(mul(a[0], P64[0]), mul(a[1], P64[3]), mul(L, P64[1])))) & M64; };
-  if (n === 0) (lo = av64(r64(SECRET, 64) ^ r64(SECRET, 72))), (hi = av64(r64(SECRET, 80) ^ r64(SECRET, 88)));
-  else if (n <= 3) {
-    const c = (BigInt(b[0]) << 16n) | (BigInt(b[n >> 1]) << 24n) | BigInt(b[n - 1]) | (L << 8n), ch = rotl(swap(c, 4), 13n, 32n);
-    lo = av64(c ^ (r32(SECRET, 0) ^ r32(SECRET, 4))); hi = av64(ch ^ (r32(SECRET, 8) ^ r32(SECRET, 12)));
-  } else if (n <= 8) {
-    const k = add(r32(b, 0), r32(b, n - 4) << 32n) ^ (r64(SECRET, 16) ^ r64(SECRET, 24)), p = k * add(P64[0], L << 2n);
-    let l = p & M64, h = p >> 64n;
-    h = add(h, l << 1n); l ^= h >> 3n; l = xs(l, 35n); l = mul(l, MX2); l = xs(l, 28n);
-    lo = l; hi = av3(h);
-  } else if (n <= 16) {
-    const fl = r64(SECRET, 32) ^ r64(SECRET, 40), fh = r64(SECRET, 48) ^ r64(SECRET, 56);
-    let ih = r64(b, n - 8);
-    const p = (r64(b, 0) ^ ih ^ fl) * P64[0];
-    let l = add(p & M64, (L - 1n) << 54n), h = p >> 64n;
-    ih ^= fh; h = add(h, ih, (ih & M32) * (P32[1] - 1n)); l ^= swap(h, 8);
-    const q = l * P64[1];
-    lo = av3(q & M64); hi = av3(add(q >> 64n, mul(h, P64[1])));
-  } else if (n <= 128) {
-    let a: [bigint, bigint] = [mul(L, P64[0]), 0n];
-    const steps: [number, number, number][] = [];
-    if (n > 96) steps.push([48, n - 64, 96]); if (n > 64) steps.push([32, n - 48, 64]); if (n > 32) steps.push([16, n - 32, 32]);
-    steps.push([0, n - 16, 0]);
-    for (const [o1, o2, so] of steps) a = mix32(a, o1, o2, so);
-    fin(a);
-  } else if (n <= 240) {
-    let a: [bigint, bigint] = [mul(L, P64[0]), 0n];
-    for (let i = 0; i < 4; i++) a = mix32(a, 32 * i, 32 * i + 16, 32 * i);
-    a = [av3(a[0]), av3(a[1])];
-    for (let i = 4; i < n >> 5; i++) a = mix32(a, 32 * i, 32 * i + 16, 3 + 32 * (i - 4));
-    a = mix32(a, n - 16, n - 32, 136 - 17 - 16, 0n);
-    fin(a);
-  } else { const merge = xxh3Long(b); lo = merge(11, mul(L, P64[0])); hi = merge(SECRET.length - 64 - 11, ~mul(L, P64[1]) & M64); }
-  return hi!.toString(16).padStart(16, "0") + lo!.toString(16).padStart(16, "0");
-};
-const XXH: Record<string, [string, (b: Uint8Array) => string]> = { "0": ["XXH32", xxh32], "1": ["XXH64", xxh64], "2": ["XXH128", xxh128], "3": ["XXH3", xxh3] };
+// ---- xxHash (hash-wasm, inline wasm; seed 0) ----
+const XXH: Record<string, [string, (b: Uint8Array) => Promise<string>]> = { "0": ["XXH32", xxhash32], "1": ["XXH64", xxhash64], "2": ["XXH128", xxhash128], "3": ["XXH3", xxhash3] };
 
 // ---- OTP (RFC 4226 / 6238) ----
 export const hotp = (key: Uint8Array, counter: number, digits = 6, algo: keyof typeof HM = "sha1") => {
@@ -226,7 +100,7 @@ export const tools: Tool[] = [
   T("util.blake3", "BLAKE3 Hash", "crypto", "BLAKE3 hash of a file (256-bit).", [fil("input")], (i) => hex(blake3((i.input as Bytes).data)),
     [[{ input: file("a", new Uint8Array()) }, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"], [{ input: file("a", "abc") }, "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"]]),
   T("util.xxhash", "xxHash Checksum", "crypto", "Very fast non-cryptographic checksums: XXH32, XXH64, XXH128, XXH3.", [fils("inputs"), ch("algo", ["3", "0", "1", "2"], "3", { hint: "0=XXH32 1=XXH64 2=XXH128 3=XXH3" })],
-    (i) => { const [nm, f] = XXH[S(i.algo, "3")] ?? XXH["3"]; return (i.inputs as Bytes[]).map((b) => `${nm === "XXH3" ? "XXH3_" : ""}${f(b.data)}  ${b.name}`).join("\n"); },
+    async (i) => { const [nm, f] = XXH[S(i.algo, "3")] ?? XXH["3"]; return (await Promise.all((i.inputs as Bytes[]).map(async (b) => `${nm === "XXH3" ? "XXH3_" : ""}${await f(b.data)}  ${b.name}`))).join("\n"); },
     (() => {
       const ins = ["", "abc", "a".repeat(300), "x".repeat(2000), "hello world, this is a 48b..", "0123456789abcdef".repeat(11) + "0123456789"].map((d, k) => file(`f${k}`, d));
       const want: Record<string, string[]> = { "0": ["02cc5d05", "32d153ff", "6f23babd", "73164a8d", "625f5f11", "9717e58d"], "1": ["ef46db3751d8e999", "44bc2cf5ad770999", "96f84d96b9cfcfc7", "18dbea1a21518b9f", "4525ca21e4728848", "ad0bbf8d11bbbf08"], "2": ["99aa06d3014798d86001c324468d497f", "06b05ab6733a618578af5f94892f3950", "5e563f2cb28d2005c1d17581d8eb7e21", "7ae37b26e8d28a63b500ad12968c7634", "c3d80bc16d429aa018c9a33b41a31c42", "93d0c7b0187d9812d3cbee1dab45b431"], "3": ["XXH3_2d06800538d394c2", "XXH3_78af5f94892f3950", "XXH3_c1d17581d8eb7e21", "XXH3_b500ad12968c7634", "XXH3_e3758db13ef76433", "XXH3_0a2207dcee3e863c"] };

@@ -1,0 +1,119 @@
+# therapy-notes — Therapy Notes
+
+## data
+start #15e9c12e0b sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-18","helpful":7,"id":"s3","insight":…#7319bd3f0d
+computed /view/s/count = 3
+computed /view/s/total = 24
+computed /view/s/avg = 8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 24
+computed /view/chart = [{"label":"Family","value":9},{"label":"Work","value":…#dbcadb11a9
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛋️ Therapy Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Write the main insight in one line." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Helpfulness" value=24
+      Stat#st_week label="This week" value=24
+    Chart#trend variant="columns" title="Helpfulness · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Family","value":…#a9fab68862
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Name the worry early**"
+              Text#r_meta text="Nov 18 · 7 · Anxiety" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cb0a419df3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Helpfulness by Topic" data=[{"label":"Family","value":9},{"label":"Work","value":…#dbcadb11a9
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_insight label="Key insight" variant="shortText" value="" placeholder="e.g. Anger masks fear" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#301e5ec5f9
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_helpful label="Helpfulness" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Family"] options=[{"label":"Family","value":"Family"},{"label":"Work","…#a5b2715885
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_insight label="Key insight" variant="shortText" value="" placeholder="e.g. Anger masks fear" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#301e5ec5f9
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_helpful label="Helpfulness" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Family"] options=[{"label":"Family","value":"Family"},{"label":"Work","…#a5b2715885
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛋️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-18"
+  /draft/helpful = 7
+  /draft/id = "s3"
+  /draft/insight = "Name the worry early"
+  /draft/remind = ∅
+  /draft/topic = "Anxiety"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Key insight is required"]
+  headless ok "Key insight is required" unchanged
+share button={} native=[["share","🛋️ Therapy Notes\n• Name the worry early\n• Set work boundaries\n• Anger masks fear"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🛋️ Th…#37710a0b3d → "🛋️ Therapy Notes\n• Name the worry early\n• S…#500c5fdd62
+{"@call":"daily","args":{"date":"date","da…#6caa778a9b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Family"
+{"@call":"formatString","args":{"value":"$…#743dd96041 → " ·  · "
+{"@call":"formatString","args":{"value":"**${insight}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛋…#03b9ecad24 → "🛋️ "
+{"@call":"formatString","args":{"value":"🛋…#141b71fa11 → "🛋️ "
+{"@call":"groupSum","args":{"by":"topic","…#045a31750a → [{"label":"Family","value":9},{"label":"Work",…#dbcadb11a9
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#e6c6ebbe0a → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d415115375 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#716f262748 → 8
+{"@call":"round","args":{"digits":2,"value…#6031860bef → 24
+{"@call":"round","args":{"digits":2,"value…#62218b7eb0 → 24
+{"@call":"sort","args":{"by":"date","desc"…#b377297d4e → [{"date":"2026-11-18","helpful":7,"id":"s3","i…#7319bd3f0d
+{"@call":"today","args":{}} → "2026-03-14"

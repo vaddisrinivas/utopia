@@ -1,134 +1,49 @@
-// Font file reader: TTF/OTF, TTC collections, WOFF (zlib) and WOFF2 (brotli). Reads tables, never renders.
-import { unzlibSync } from "fflate";
+// Font file reader over fontkit (TTF/OTF, TTC collections, WOFF, WOFF2). Reads tables, never renders.
+import { create } from "fontkit";
 import { file, unb64, type Bytes, type Tool } from "./kit";
 import { fil, N, T } from "./devutil-lib";
-import { unbrotli } from "./files-media-brotli";
 import { blockOf } from "./devutil-text";
 import { FONT_TTC, FONT_TTF, FONT_VAR, FONT_WOFF, FONT_WOFF2 } from "./devutil-fixtures";
 
-type Face = { container: string; tables: Map<string, Uint8Array> };
-const dv = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
-const tag = (b: Uint8Array, o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
-const fixed = (v: DataView, o: number) => Math.round((v.getInt32(o) / 65536) * 1000) / 1000;
-
-function sfnt(b: Uint8Array, at: number, container: string): Face {
-  const v = dv(b), n = v.getUint16(at + 4), tables = new Map<string, Uint8Array>();
-  for (let k = 0; k < n; k++) { const r = at + 12 + k * 16, off = v.getUint32(r + 8), len = v.getUint32(r + 12); if (off + len > b.length) throw new Error("Truncated font file"); tables.set(tag(b, r), b.subarray(off, off + len)); }
-  return { container, tables };
-}
-function woff(b: Uint8Array): Face {
-  const v = dv(b), n = v.getUint16(12), tables = new Map<string, Uint8Array>();
-  for (let k = 0; k < n; k++) {
-    const r = 44 + k * 20, off = v.getUint32(r + 4), comp = v.getUint32(r + 8), orig = v.getUint32(r + 12), raw = b.subarray(off, off + comp);
-    tables.set(tag(b, r), comp < orig ? unzlibSync(raw) : raw);
-  }
-  return { container: "WOFF", tables };
-}
-const W2TAGS = "cmap,head,hhea,hmtx,maxp,name,OS/2,post,cvt ,fpgm,glyf,loca,prep,CFF ,VORG,EBDT,EBLC,gasp,hdmx,kern,LTSH,PCLT,VDMX,vhea,vmtx,BASE,GDEF,GPOS,GSUB,EBSC,JSTF,MATH,CBDT,CBLC,COLR,CPAL,SVG ,sbix,acnt,avar,bdat,bloc,bsln,cvar,fdsc,feat,fmtx,fvar,gvar,hsty,just,lcar,mort,morx,opbd,prop,trak,Zapf,Silf,Glat,Gloc,Feat,Sill".split(",");
-function woff2(b: Uint8Array): Face {
-  const v = dv(b), n = v.getUint16(12);
-  if (tag(b, 4) === "ttcf") throw new Error("WOFF2 font collections are not supported");
-  let p = 48;
-  const u128 = () => { let x = 0; for (let k = 0; k < 5; k++) { const c = b[p++]; x = x * 128 + (c & 127); if (!(c & 128)) return x; } throw new Error("Bad WOFF2 number"); };
-  const dir: { t: string; len: number; transformed: boolean }[] = [];
-  for (let k = 0; k < n; k++) {
-    const fl = b[p++], t = (fl & 63) === 63 ? (p += 4, tag(b, p - 4)) : W2TAGS[fl & 63], ver = fl >> 6, orig = u128();
-    const transformed = t === "glyf" || t === "loca" ? ver !== 3 : ver !== 0;
-    dir.push({ t, len: transformed ? u128() : orig, transformed });
-  }
-  const data = unbrotli(b.subarray(p, p + v.getUint32(20))), tables = new Map<string, Uint8Array>();
-  let o = 0;
-  for (const d of dir) { if (!d.transformed) tables.set(d.t, data.subarray(o, o + d.len)); o += d.len; } // transformed glyf/loca/hmtx are skipped: outlines aren't needed here
-  return { container: "WOFF2", tables };
-}
+type Face = { x: any; container: string };
+const CONTAINER: Record<string, string> = { wOFF: "WOFF", wOF2: "WOFF2", ttcf: "TTC", OTTO: "OTF" };
 function faces(b: Uint8Array): Face[] {
-  const sig = tag(b, 0);
-  if (sig === "wOFF") return [woff(b)];
-  if (sig === "wOF2") return [woff2(b)];
-  if (sig === "ttcf") { const v = dv(b); return Array.from({ length: v.getUint32(8) }, (_, k) => sfnt(b, v.getUint32(12 + k * 4), "TTC")); }
-  if (sig === "OTTO" || sig === "true" || dv(b).getUint32(0) === 0x10000) return [sfnt(b, 0, sig === "OTTO" ? "OTF" : "TTF")];
-  throw new Error("Not a font file (TTF, OTF, TTC, WOFF or WOFF2)");
+  let r: any;
+  try { r = create(b as any); } catch { throw new Error("Not a font file (TTF, OTF, TTC, WOFF or WOFF2)"); }
+  const container = CONTAINER[String.fromCharCode(...b.subarray(0, 4))] ?? "TTF";
+  return (r.fonts ?? [r]).map((x: any) => ({ x, container }));
 }
-
-const MACROMAN = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ";
-function names(t?: Uint8Array): Record<number, string> {
-  if (!t) return {};
-  const v = dv(t), n = v.getUint16(2), store = v.getUint16(4), out: Record<number, [number, string]> = {};
-  for (let k = 0; k < n; k++) {
-    const r = 6 + k * 12, pl = v.getUint16(r), en = v.getUint16(r + 2), lang = v.getUint16(r + 4), id = v.getUint16(r + 6), len = v.getUint16(r + 8), s = t.subarray(store + v.getUint16(r + 10), store + v.getUint16(r + 10) + len);
-    const score = pl === 3 && lang === 0x409 ? 3 : pl === 3 || pl === 0 ? 2 : pl === 1 && en === 0 && lang === 0 ? 1 : 0;
-    if (!score || (out[id] && out[id][0] >= score)) continue;
-    const text = pl === 1 ? Array.from(s, (c) => (c < 128 ? String.fromCharCode(c) : MACROMAN[c - 128])).join("") : Array.from({ length: len >> 1 }, (_, j) => String.fromCharCode((s[j * 2] << 8) | s[j * 2 + 1])).join("");
-    out[id] = [score, text];
-  }
-  return Object.fromEntries(Object.entries(out).map(([k, [, s]]) => [k, s]));
-}
-/** Code points mapped to a real glyph. */
-function cmapCodes(t?: Uint8Array): number[] {
-  if (!t) return [];
-  const v = dv(t), n = v.getUint16(2), subs: { pl: number; en: number; off: number; fmt: number }[] = [];
-  for (let k = 0; k < n; k++) { const off = v.getUint32(8 + k * 8); subs.push({ pl: v.getUint16(4 + k * 8), en: v.getUint16(6 + k * 8), off, fmt: v.getUint16(off) }); }
-  const pick = subs.find((s) => s.fmt === 12 && (s.pl === 3 || s.pl === 0)) ?? subs.find((s) => s.fmt === 4 && (s.pl === 3 || s.pl === 0)) ?? subs.find((s) => s.fmt === 4 || s.fmt === 12);
-  if (!pick) return [];
-  const o = pick.off, out: number[] = [];
-  if (pick.fmt === 12) {
-    for (let g = 0, G = v.getUint32(o + 12); g < G; g++) { const r = o + 16 + g * 12, s = v.getUint32(r), e = v.getUint32(r + 4), gid = v.getUint32(r + 8); for (let c = s; c <= e; c++) if (gid + c - s) out.push(c); }
-  } else {
-    const seg = v.getUint16(o + 6) >> 1, ends = o + 14, starts = ends + seg * 2 + 2, deltas = starts + seg * 2, ranges = deltas + seg * 2;
-    for (let k = 0; k < seg; k++) {
-      const e = v.getUint16(ends + k * 2), s = v.getUint16(starts + k * 2), d = v.getInt16(deltas + k * 2), ro = v.getUint16(ranges + k * 2);
-      for (let c = s; c <= e && c !== 0xffff; c++) {
-        let g = ro ? v.getUint16(ranges + k * 2 + ro + (c - s) * 2) : c;
-        if (ro && g) g += d; else if (!ro) g = c + d;
-        if (g & 0xffff) out.push(c);
-      }
-    }
-  }
-  return out;
-}
-const layoutTags = (t?: Uint8Array) => {
-  if (!t) return { scripts: [] as string[], features: [] as string[] };
-  const v = dv(t), list = (off: number) => { const n = v.getUint16(off); return [...new Set(Array.from({ length: n }, (_, k) => tag(t, off + 2 + k * 6)))]; };
-  return { scripts: list(v.getUint16(4)), features: list(v.getUint16(6)) };
-};
-function fvar(t: Uint8Array | undefined, nm: Record<number, string>) {
-  if (!t) return null;
-  const v = dv(t), ao = v.getUint16(4), n = v.getUint16(8), as = v.getUint16(10), ni = v.getUint16(12), is = v.getUint16(14);
-  const axes = Array.from({ length: n }, (_, k) => { const r = ao + k * as; return { tag: tag(t, r), name: nm[v.getUint16(r + 18)] ?? tag(t, r), min: fixed(v, r + 4), default: fixed(v, r + 8), max: fixed(v, r + 12) }; });
-  const instances = Array.from({ length: ni }, (_, k) => { const r = ao + n * as + k * is; return { name: nm[v.getUint16(r)] ?? `#${k}`, coords: Object.fromEntries(axes.map((a, j) => [a.tag, fixed(v, r + 4 + j * 4)])) }; });
-  return { axes, instances };
-}
+const fixed = (n: number) => Math.round(n * 1000) / 1000;
 const WEIGHT: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 const WIDTH = ["", "UltraCondensed", "ExtraCondensed", "Condensed", "SemiCondensed", "Normal", "SemiExpanded", "Expanded", "ExtraExpanded", "UltraExpanded"];
-const embedding = (fs: number) => [(fs & 0xe) === 0 ? "installable" : fs & 2 ? "restricted (no embedding)" : fs & 4 ? "preview & print" : "editable", ...(fs & 0x100 ? ["no subsetting"] : []), ...(fs & 0x200 ? ["bitmap only"] : [])].join(", ");
+const embedding = (f: Record<string, boolean>) => [f.noEmbedding ? "restricted (no embedding)" : f.viewOnly ? "preview & print" : f.editable ? "editable" : "installable", ...(f.noSubsetting ? ["no subsetting"] : []), ...(f.bitmapOnly ? ["bitmap only"] : [])].join(", ");
+const tags = (t: any) => (t?.scriptList ?? []).map((s: any) => s.tag) as string[], feats = (t: any) => (t?.featureList ?? []).map((f: any) => f.tag) as string[];
 
-function describe(f: Face, deep: boolean) {
-  const T_ = f.tables, nm = names(T_.get("name")), os2 = T_.get("OS/2"), head = T_.get("head"), post = T_.get("post"), hhea = T_.get("hhea"), maxp = T_.get("maxp");
-  const o = os2 && dv(os2), h = head && dv(head), codes = cmapCodes(T_.get("cmap")), fv = fvar(T_.get("fvar"), nm);
-  const weight = o?.getUint16(4) ?? 400, italic = !!(o && o.getUint16(62) & 1) || !!(h && h.getUint16(44) & 2);
-  const outlines = T_.has("CFF2") ? "CFF2" : T_.has("CFF ") ? "CFF (PostScript)" : T_.has("glyf") || f.container === "WOFF2" ? "TrueType" : T_.has("EBDT") || T_.has("CBDT") || T_.has("sbix") ? "bitmap" : "unknown";
-  const color = ["COLR", "CBDT", "sbix", "SVG "].filter((t) => T_.has(t)).map((t) => t.trim());
+function describe({ x, container }: Face, deep: boolean) {
+  const tables: Record<string, { length: number }> = x.directory.tables, os2 = x["OS/2"], head = x.head, nm = (k: string) => x.name?.records?.[k]?.en as string | undefined;
+  const weight = os2?.usWeightClass ?? 400, axes = Object.entries<any>(x.variationAxes ?? {}).map(([tag, a]) => ({ tag, name: a.name, min: a.min, default: a.default, max: a.max }));
+  const outlines = "CFF2" in tables ? "CFF2" : "CFF " in tables ? "CFF (PostScript)" : "glyf" in tables ? "TrueType" : ["EBDT", "CBDT", "sbix"].some((t) => t in tables) ? "bitmap" : "unknown";
+  const color = ["COLR", "CBDT", "sbix", "SVG "].filter((t) => t in tables).map((t) => t.trim()), cps: number[] = x.characterSet;
   const base = {
-    family: nm[16] ?? nm[1] ?? "", style: nm[17] ?? nm[2] ?? "", fullName: nm[4] ?? "", postScriptName: nm[6] ?? "", version: nm[5] ?? (h ? `${fixed(h, 4)}` : ""),
-    format: `${f.container} · ${outlines}`, weight: `${weight}${WEIGHT[weight] ? ` (${WEIGHT[weight]})` : ""}`, width: WIDTH[o?.getUint16(6) ?? 5] ?? "Normal", italic,
-    glyphs: maxp ? dv(maxp).getUint16(4) : 0, characters: codes.length, unitsPerEm: h?.getUint16(18) ?? 0,
-    ...(fv ? { variable: fv.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(", ") } : {}), ...(color.length ? { color: color.join(", ") } : {}),
+    family: nm("preferredFamily") ?? x.familyName ?? "", style: nm("preferredSubfamily") ?? x.subfamilyName ?? "", fullName: x.fullName ?? "", postScriptName: x.postscriptName ?? "", version: x.version ?? `${fixed(head?.fontRevision ?? 0)}`,
+    format: `${container} · ${outlines}`, weight: `${weight}${WEIGHT[weight] ? ` (${WEIGHT[weight]})` : ""}`, width: WIDTH[os2?.usWidthClass ?? 5] ?? "Normal", italic: !!(os2?.fsSelection?.italic || head?.macStyle?.italic),
+    glyphs: x.numGlyphs, characters: cps.length, unitsPerEm: x.unitsPerEm,
+    ...(axes.length ? { variable: axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(", ") } : {}), ...(color.length ? { color: color.join(", ") } : {}),
   };
   if (!deep) return base;
-  const lay = layoutTags(T_.get("GSUB")), pos = layoutTags(T_.get("GPOS")), blocks = new Map<string, number>();
-  for (const c of codes) { const b = blockOf(c); blocks.set(b, (blocks.get(b) ?? 0) + 1); }
-  const date = (off: number) => (h ? new Date((Number(h.getBigInt64(off)) - 2082844800) * 1000).toISOString().slice(0, 10) : null);
+  const blocks = new Map<string, number>(), date = (c?: number[]) => (c ? new Date((c[0] * 2 ** 32 + (c[1] >>> 0) - 2082844800) * 1000).toISOString().slice(0, 10) : null);
+  for (const c of cps) { const b = blockOf(c); blocks.set(b, (blocks.get(b) ?? 0) + 1); }
   return {
-    ...base, ...(fv ? { axes: fv.axes, instances: fv.instances } : {}),
-    designer: nm[9] ?? null, manufacturer: nm[8] ?? null, vendor: os2 ? String.fromCharCode(...os2.subarray(58, 62)).trim() : null, copyright: nm[0] ?? null, license: nm[13] ?? null, licenseUrl: nm[14] ?? null,
-    embedding: o ? embedding(o.getUint16(8)) : null, created: date(20), modified: date(28),
+    ...base, ...(axes.length ? { axes, instances: Object.entries<any>(x.namedVariations).map(([name, coords]) => ({ name, coords })) } : {}),
+    designer: nm("designer") ?? null, manufacturer: nm("manufacturer") ?? null, vendor: os2 ? String(os2.vendorID).trim() : null, copyright: nm("copyright") ?? null, license: nm("license") ?? null, licenseUrl: nm("licenseURL") ?? null,
+    embedding: os2 ? embedding(os2.fsType) : null, created: date(head?.created), modified: date(head?.modified),
     metrics: {
-      ascender: hhea ? dv(hhea).getInt16(4) : null, descender: hhea ? dv(hhea).getInt16(6) : null, lineGap: hhea ? dv(hhea).getInt16(8) : null,
-      ...(o && o.getUint16(0) >= 2 ? { xHeight: o.getInt16(86), capHeight: o.getInt16(88) } : {}), italicAngle: post ? fixed(dv(post), 4) : 0, monospaced: post ? dv(post).getUint32(12) !== 0 : false,
+      ascender: x.hhea ? x.ascent : null, descender: x.hhea ? x.descent : null, lineGap: x.hhea ? x.lineGap : null,
+      ...(os2?.version >= 2 ? { xHeight: x.xHeight, capHeight: x.capHeight } : {}), italicAngle: x.italicAngle ?? 0, monospaced: !!x.post?.isFixedPitch,
     },
-    scripts: [...new Set([...lay.scripts, ...pos.scripts])], features: [...new Set([...lay.features, ...pos.features])].sort(),
+    scripts: [...new Set([...tags(x.GSUB), ...tags(x.GPOS)])], features: [...new Set([...feats(x.GSUB), ...feats(x.GPOS)])].sort(),
     coverage: Object.fromEntries([...blocks].sort((a, b) => b[1] - a[1])),
-    tables: [...T_].map(([t, d]) => `${t.trim()} ${d.length}`),
+    tables: Object.entries(tables).map(([t, d]) => `${t.trim()} ${d.length}`),
   };
 }
 const fontFile = (n: string, b64s: string) => file(n, unb64(b64s), "font/ttf");

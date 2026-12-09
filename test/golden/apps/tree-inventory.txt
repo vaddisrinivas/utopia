@@ -1,0 +1,145 @@
+# tree-inventory — Tree Inventory
+
+## data
+start #00bd4d0d01 trees:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-15","dbh":30,"health":"Poor","id":"s…#5228f07aac
+computed /view/s/count = 3
+computed /view/s/total = 143
+computed /view/s/avg = 47.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 143
+computed /view/chart = [{"label":"Good","value":65},{"label":"Fair","value":4…#88834ac72c
+reload same; reopen same
+without /trees: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌳 Tree Inventory" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share trees"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tree"
+    Text#tip text="Measure trunk at chest height." variant="caption"
+    Row#stats
+      Stat#st_count label="Trees" value=3
+      Stat#st_total label="Total Trunk width" value=143 caption="cm"
+      Stat#st_week label="This week" value=143 caption="cm"
+    Chart#trend variant="columns" title="Trunk width · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Good","value":"G…#d639136afb
+    TextField#search label="Search" placeholder="Find trees…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Elm"
+            Column#r_info weight=1
+              Text#r_title text="**Elm**"
+              Text#r_meta text="30 cm · Poor · Nov 15" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tree"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e29454055d
+    Text#empty text="" variant="caption"
+    Chart#chart title="Trunk width by Health" data=[{"label":"Good","value":65},{"label":"Fair","value":4…#88834ac72c
+
+## screen add
+  Column#root
+    Text#title text="## New tree"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_species label="Species" variant="shortText" value="" placeholder="e.g. Red oak" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b77f63d1f5
+    TextField#in_dbh label="Trunk width (cm)" variant="number" value=1
+    ChoicePicker#in_health label="Health" displayStyle="chips" value=["Good"] options=[{"label":"Good","value":"Good"},{"label":"Fair","valu…#e71b222c5b
+    DateTimeInput#in_date label="Checked" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the checked" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tree"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_species label="Species" variant="shortText" value="" placeholder="e.g. Red oak" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b77f63d1f5
+    TextField#in_dbh label="Trunk width (cm)" variant="number" value=1
+    ChoicePicker#in_health label="Health" displayStyle="chips" value=["Good"] options=[{"label":"Good","value":"Good"},{"label":"Fair","valu…#e71b222c5b
+    DateTimeInput#in_date label="Checked" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the checked" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tree"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌳 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/date = "2026-11-15"
+  /draft/dbh = 30
+  /draft/health = "Poor"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/species = "Elm"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Tree deleted"]
+  headless ok "Tree deleted" unchanged
+save button={} toast=["Species is required"]
+  headless ok "Species is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🌳 Tree Inventory\n• Elm\n• Red oak\n• Sugar maple"]]
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌳 Tre…#ec62d8f99f → "🌳 Tree Inventory\n• Elm\n• Red oak\n• Sugar maple"
+{"@call":"daily","args":{"date":"date","da…#c84c37a30e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2b7722e410 → null
+{"@call":"first","args":{"value":{"@path":"/draft/health"}}} → "Good"
+{"@call":"formatString","args":{"value":"$…#c39027c5fc → " cm ·  · "
+{"@call":"formatString","args":{"value":"${species}"}} → ""
+{"@call":"formatString","args":{"value":"**${species}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🌳…#386fb0a89b → "🌳 "
+{"@call":"formatString","args":{"value":"🌳…#3ab3475371 → "🌳 "
+{"@call":"groupSum","args":{"by":"health",…#f981f621bc → [{"label":"Good","value":65},{"label":"Fair","…#88834ac72c
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#4eb86d6f96 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#ec2b10e751 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/trees"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#2318044d6c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#77d93f161e → 47.7
+{"@call":"round","args":{"digits":2,"value…#01e51a3e04 → 143
+{"@call":"round","args":{"digits":2,"value…#e5ae24f0a7 → 143
+{"@call":"sort","args":{"by":"date","desc"…#45f2e70e49 → [{"date":"2026-11-15","dbh":30,"health":"Poor"…#5228f07aac
+{"@call":"today","args":{}} → "2026-03-14"

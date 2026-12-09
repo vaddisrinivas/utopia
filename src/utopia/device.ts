@@ -44,11 +44,13 @@ import { close, Closed, joinShare, newShare, roleOf, rotate, slice, syncShare, w
 import { forgetReminders, remind, when } from "./reminders";
 import { deflateSync, Inflate, strFromU8, strToU8 } from "fflate";
 import { keepStorage } from "./persist";
-import { b64 as b64std, runTool, unb64 as unb64std, type FileIO, type Shown } from "./toolhost";
+import { b64, unb64 } from "./base64";
+import { runTool, type FileIO, type Shown } from "./toolhost";
 import { runConnector } from "./connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
 import { ocrImage, search as searchMedia, thumbnail, type MediaItem } from "./media";
 import type { Solo } from "./solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
+import { link } from "../brand";
 
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
 const ls = () => globalThis.localStorage;
@@ -453,13 +455,11 @@ function sourceKey(u: string, j: { at?: unknown; signature?: Signature }): strin
 }
 
 // --- sharing: an app (and, if you like, its data) travels as a file, a link or QR codes; no server sees it ---
-const b64 = (u: Uint8Array) => btoa(Array.from(u, (c) => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const origin = () => (Platform.OS === "web" ? globalThis.location.origin + (process.env.EXPO_BASE_URL ?? "") : "utopia:/");
+const origin = () => (Platform.OS === "web" ? globalThis.location.origin + (process.env.EXPO_BASE_URL ?? "") : link().slice(0, -1));
 /** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
 export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string };
 /** `…/open#z<deflated JSON>`: the app, or `{pkg, data}` when sharing data too. */
-export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${origin()}/open#z${b64(deflateSync(strToU8(JSON.stringify(data ? { pkg, data } : pkg)), { level: 9 }))}`;
+export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${origin()}/open#z${b64(deflateSync(strToU8(JSON.stringify(data ? { pkg, data } : pkg)), { level: 9 }), true)}`;
 const tooBig = () => new Error("This link is too big to open");
 /** Inflates a little at a time and stops past 4 MB: a small link can't balloon. */
 const inflateCapped = (z: Uint8Array) => {
@@ -672,9 +672,9 @@ const q = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v)
 
 /** Tool files: data URLs on the web, real files on phones. */
 const toolFiles: FileIO = {
-  read: async (uri) => (uri.startsWith("data:") ? unb64std(uri.slice(uri.indexOf(",") + 1)) : await new File(uri).bytes()),
+  read: async (uri) => (uri.startsWith("data:") ? unb64(uri.slice(uri.indexOf(",") + 1)) : await new File(uri).bytes()),
   write: async (f) => {
-    if (Platform.OS === "web") return `data:${f.mime || "application/octet-stream"};base64,${b64std(f.data)}`;
+    if (Platform.OS === "web") return `data:${f.mime || "application/octet-stream"};base64,${b64(f.data)}`;
     const out = new File(Paths.document, `${Date.now().toString(36)}-${f.name}`);
     out.write(f.data);
     return out.uri;
@@ -1194,7 +1194,7 @@ async function addChildAndroid(s: Solo): Promise<Launch> {
     ? { done: true, title: `Added ${s.name} to your Home Screen`, steps: ["Some launchers add a small Utopia badge — that's Android's rule."] }
     : { done: false, title: "Your launcher didn't add the shortcut", steps: ["Some launchers ask you to confirm it.", "If nothing appeared, your launcher may not allow pinned shortcuts."] };
 }
-const childDeepLink = (id: string) => `utopia://app/${encodeURIComponent(id)}?solo=1`; // same as solo.childLink; inlined so these step builders stay sync and theme-free
+const childDeepLink = (id: string) => link(`app/${encodeURIComponent(id)}?solo=1`); // same as solo.childLink; inlined so these step builders stay sync and theme-free
 const iosSteps = (s: Solo): string[] => [
   `Open ${s.name} in Safari, tap Share, then Add to Home Screen — it gets ${s.name}'s own name and icon.`,
   "iOS gives each Home Screen web app its own storage, so set up sync (a folder or share code) on first open to join this library.",

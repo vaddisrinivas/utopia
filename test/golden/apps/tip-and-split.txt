@@ -1,0 +1,46 @@
+# tip-and-split — Tip & Split
+
+## data
+start #c0c211a74e bill:number tip:number people:number total:number each:number
+computed /total = 99.12
+computed /each = 33.04
+reload same; reopen same
+without /bill: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#t text="# 🧮 Tip & Split"
+    TextField#bill label="Bill" variant="number" value=84
+    Slider#tip label="Tip %" min=0 max=30 steps=30 value=18
+    Row#presets
+      Button#p15 action=preset{"t":15}
+        Text#p15_t text="15%"
+      Button#p18 action=preset{"t":18}
+        Text#p18_t text="18%"
+      Button#p20 action=preset{"t":20}
+        Text#p20_t text="20%"
+      Button#p25 action=preset{"t":25}
+        Text#p25_t text="25%"
+    Slider#people label="People" min=1 max=20 steps=19 value=3
+    Row#res
+      Stat#s1 label="Each pays" value="$33.04"
+      Stat#s2 label="Total" value="$99.12"
+    Button#share variant="primary" action=share{}
+      Text#share_t text="Share with the table"
+
+## actions
+preset button={"t":15} native=[["haptic",null]]
+  /each = 32.2
+  /tip = 15
+  /total = 96.6
+  headless ok "Done" #333d930aac
+share button={} native=[["share","We each owe $33.04 (total $99.12, 18% tip)"]]
+
+## expressions ×5
+{"@call":"formatCurrency","args":{"currenc…#263bb8188f → "$33.04"
+{"@call":"formatCurrency","args":{"currenc…#db4b2f39cd → "$99.12"
+{"@call":"formatString","args":{"value":"W…#7cbfbf7041 → "We each owe $33.04 (total $99.12, 18% tip)"
+{"@call":"round","args":{"digits":2,"value…#34833eac85 → 33.04
+{"@call":"round","args":{"digits":2,"value…#3497893a6a → 99.12

@@ -2,13 +2,13 @@
 // (packages/drime/openapi.yaml) with plain fetch. Loaded only once Drime is in use (src/utopia/drime.ts), so it never
 // weighs on start-up. Your own access token, kept by secrets.ts: never in a URL, the log, a snapshot or the folder.
 import type { Store } from "../../src/utopia/folder";
-import { drime, DrimeError, type FileEntry, type Ops } from "./client";
+import { drime, DrimeError, type FileEntry } from "./client";
 
 const ME = 0; // the personal workspace
 const PAGE = 500;
 
 /** The account a token belongs to: Settings checks a pasted token with it before keeping it. */
-export const drimeUser = async (token: string, f?: typeof fetch) => (await drime(token, { fetch: f })("getLoggedUser")).user;
+export const drimeUser = async (token: string, f?: typeof fetch) => (await drime(token, { fetch: f })<{ user: { id: number; email?: string } }>("GET", "/users/me")).user;
 
 /**
  * The Utopia folder in Drime as a Store. The folder is looked up by name at the top, oldest first (two devices that
@@ -17,10 +17,10 @@ export const drimeUser = async (token: string, f?: typeof fetch) => (await drime
  */
 export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: typeof fetch): Store => {
   const call = drime(token, { fetch: f });
-  const entries = async (query: Ops["indexEntry"]["query"]) => {
+  const entries = async (query: { type?: string; folderId?: string }) => {
     const out: FileEntry[] = [];
     for (let page = 1; ; page++) {
-      const r = await call("indexEntry", { query: { ...query, workspaceId: ME, perPage: PAGE, page } });
+      const r = await call<{ data?: FileEntry[]; current_page?: number; last_page?: number }>("GET", "/drive/file-entries", { query: { ...query, workspaceId: ME, perPage: PAGE, page } });
       if ((r.current_page ?? page) !== page) throw new Error("The Utopia folder in Drime has more files than Drime will list"); // it serves its last page again
       out.push(...(r.data ?? []));
       if (!r.last_page || page >= r.last_page) return out;
@@ -29,8 +29,8 @@ export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: ty
   let dir: Promise<number> | undefined, ids: Map<string, FileEntry> | undefined;
   const folder = () => (dir ??= (async () => {
     if (memo.folder) return memo.folder;
-    const found = (await entries({ type: "folder" })).filter((e) => e.type === "folder" && e.name === "Utopia" && !e.parent_id).sort((a, b) => a.id! - b.id!)[0];
-    return (memo.folder = found?.id ?? (await call("createFolder", { query: { workspaceId: ME }, body: { name: "Utopia", parentId: null } })).folder!.id!);
+    const found = (await entries({ type: "folder" })).filter((e) => e.type === "folder" && e.name === "Utopia" && !e.parent_id).sort((a, b) => a.id - b.id)[0];
+    return (memo.folder = found?.id ?? (await call("POST", "/folders", { query: { workspaceId: ME }, json: { name: "Utopia", parentId: null } })).folder.id);
   })().catch((e) => ((dir = undefined), Promise.reject(e))));
   const scan = async (again = true): Promise<Map<string, FileEntry>> => {
     const id = await folder();
@@ -42,20 +42,20 @@ export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: ty
     });
     if (!all) return scan(false);
     const map = new Map<string, FileEntry>();
-    for (const e of all) if (e.type !== "folder" && e.name && e.parent_id === id && (map.get(e.name)?.id ?? -1) < e.id!) map.set(e.name, e);
+    for (const e of all) if (e.type !== "folder" && e.name && e.parent_id === id && (map.get(e.name)?.id ?? -1) < e.id) map.set(e.name, e);
     return (ids = map);
   };
   const entry = async (n: string) => (ids ?? (await scan())).get(n);
   // gone since the listing: replaced by a newer copy (another device wrote it), so look once more
   const get = async (n: string, again = true): Promise<Response | null> => {
     const e = await entry(n);
-    const r = e?.hash ? await call("downloadFileByHash", { path: { hash: e.hash } }).catch((x) => (x instanceof DrimeError && x.status === 404 ? null : Promise.reject(x))) : null;
+    const r = e?.hash ? await call<Response>("GET", `/file-entries/download/${encodeURIComponent(e.hash)}`, { raw: true }).catch((x) => (x instanceof DrimeError && x.status === 404 ? null : Promise.reject(x))) : null;
     return r || !e || !again ? r : (await scan(), get(n, false));
   };
-  const trash = (e: FileEntry) => call("deleteEntries", { body: { entryIds: [e.id!], deleteForever: false } }); // Drime's trash, not gone
+  const trash = (e: FileEntry) => call("POST", "/file-entries/delete", { json: { entryIds: [e.id], deleteForever: false } }); // Drime's trash, not gone
   const put = async (n: string, data: Uint8Array) => {
     const old = await entry(n);
-    const r = await call("upload", { body: { file: data, parentId: await folder(), relativePath: n, workspaceId: ME } });
+    const r = await call<{ fileEntry?: FileEntry }>("POST", "/uploads", { form: { file: data, parentId: await folder(), relativePath: n, workspaceId: ME } });
     if (!r.fileEntry?.id) throw new Error(`Drime didn't keep ${n}`);
     ids?.set(n, r.fileEntry);
     if (old) await trash(old).catch(() => undefined); // left over, the newer copy still wins everywhere

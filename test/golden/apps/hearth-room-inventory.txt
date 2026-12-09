@@ -1,0 +1,147 @@
+# hearth-room-inventory — Room Inventory
+
+## data
+start #db07ce1d15 items:[3] draft:object ui:object view:object
+computed /view/list = [{"bought":"2025-01-15","id":"s2","item":"Laptop","roo…#9f50fa9282
+computed /view/s/count = 3
+computed /view/s/total = 2350
+computed /view/s/avg = 783.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 0
+computed /view/chart = [{"label":"Living","value":900},{"label":"Bedroom","va…#804d4d6de9
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛋️ Room Inventory" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Update after big purchases." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_week label="This week" value=0
+      Stat#st_avg label="Avg Value" value=783.3 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Laptop"
+            Column#r_info weight=1
+              Text#r_title text="**Laptop**"
+              Text#r_meta text="Bedroom · 1200 $ · Jan 15" variant="caption"
+            Badge#r_tag text="Bedroom" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f16eac98a4
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Value by Room" data=[{"label":"Living","value":900},{"label":"Bedroom","va…#804d4d6de9
+    Heatmap#heat title="Items by day" data=[{"bought":"2023-04-10","id":"s1","item":"Sofa","room"…#cfbe118e6d dateKey="bought" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Sofa" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_bought label="Bought" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Sofa" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_bought label="Bought" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the bought" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛋️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/bought = "2025-01-15"
+  /draft/code = ∅
+  /draft/id = "s2"
+  /draft/item = "Laptop"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/room = "Bedroom"
+  /draft/value = 1200
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/bought = "2026-03-14"
+  headless ok "Done" #9c650ccd13
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🛋️ Room Inventory\n• Laptop\n• Sofa\n• Mixer"]]
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#73ba20849c → false
+{"@call":"concat","args":{"values":["🛋️ Ro…#0c03f97762 → "🛋️ Room Inventory\n• Laptop\n• Sofa\n• Mixer"
+{"@call":"count","args":{"above":{"bought"…#c5762b910c → 0
+{"@call":"daily","args":{"date":"bought","…#34234dc90c → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#7dc95c6e36 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🛋…#03b9ecad24 → "🛋️ "
+{"@call":"formatString","args":{"value":"🛋…#21428125fe → "🛋️ "
+{"@call":"groupSum","args":{"by":"room","f…#7ab38423f1 → [{"label":"Living","value":900},{"label":"Bedr…#804d4d6de9
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#443c77797e → 783.3
+{"@call":"round","args":{"digits":2,"value…#2f4fc12dca → 2350
+{"@call":"sort","args":{"by":"bought","des…#ed4a2c976f → [{"bought":"2025-01-15","id":"s2","item":"Lapt…#9f50fa9282
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,145 @@
+# pantry-stock — Pantry Stock
+
+## data
+start #93131c40bd staples:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","low":true,"name":"Chopped tomatoes","qty"…#0cfbc11414
+computed /view/s/count = 4
+computed /view/s/total = 6
+computed /view/s/avg = 1.5
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Dry goods","value":3},{"label":"Cans","valu…#745518eea1
+reload same; reopen same
+without /staples: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥫 Pantry Stock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share staples"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Staple"
+    Text#tip text="Update qty after each shop." variant="caption"
+    Row#stats
+      Stat#st_count label="Staples" value=4
+      Stat#st_done label="Running low" value="2/4"
+      Stat#st_avg label="Avg Qty" value=1.5
+    Progress#progress value=2 max=4 label="2 of 4 running low"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dry goods","valu…#13335e07c2
+    TextField#search label="Search" placeholder="Find staples…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Chopped tomatoes"
+            Column#r_info weight=1
+              Text#r_title text="**Chopped tomatoes**"
+              Text#r_meta text="Cans · 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit staple"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #caa6bdf092
+    Text#empty text="" variant="caption"
+    Chart#chart title="Qty by Shelf" data=[{"label":"Dry goods","value":3},{"label":"Cans","valu…#745518eea1
+
+## screen add
+  Column#root
+    Text#title text="## New staple"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Staple" variant="shortText" value="" placeholder="e.g. Pasta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b0bd566bfe
+    ChoicePicker#in_shelf label="Shelf" displayStyle="chips" value=["Dry goods"] options=[{"label":"Dry goods","value":"Dry goods"},{"label":"C…#3762d1a181
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    CheckBox#in_low label="Running low" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit staple"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Staple" variant="shortText" value="" placeholder="e.g. Pasta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b0bd566bfe
+    ChoicePicker#in_shelf label="Shelf" displayStyle="chips" value=["Dry goods"] options=[{"label":"Dry goods","value":"Dry goods"},{"label":"C…#3762d1a181
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    CheckBox#in_low label="Running low" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete staple"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/id = "s2"
+  /draft/low = true
+  /draft/name = "Chopped tomatoes"
+  /draft/photo = ∅
+  /draft/qty = 1
+  /draft/shelf = "Cans"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Staple deleted"]
+  headless ok "Staple deleted" unchanged
+save button={} toast=["Staple is required"]
+  headless ok "Staple is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥫 Pantry Stock\n• Chopped tomatoes\n• Cumin\n• Flour\n• Pasta"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /staples/1/low = false
+  /view/list/0/low = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×26
+{"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
+{"@call":"concat","args":{"values":["🥫 Pan…#34bf1c1426 → "🥫 Pantry Stock\n• Chopped tomatoes\n• Cumin\n• Flour\n• Pasta"
+{"@call":"count","args":{"list":{"@path":"…#7137838dea → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#9e9ea98799 → null
+{"@call":"first","args":{"value":{"@path":"/draft/shelf"}}} → "Dry goods"
+{"@call":"formatString","args":{"value":"$…#8c99699162 → "2 of 4 running low"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#729a086626 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"shelf","…#5cdbf614ed → [{"label":"Dry goods","value":3},{"label":"Can…#745518eea1
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#31134506e4 → ""
+{"@call":"if","args":{"condition":{"@path"…#222cbc8495 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/staples"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#842f34af46 → 1.5
+{"@call":"round","args":{"digits":2,"value…#9b6ab1df38 → 6
+{"@call":"sort","args":{"by":"name","desc"…#621e465b5f → [{"id":"s2","low":true,"name":"Chopped tomatoe…#0cfbc11414

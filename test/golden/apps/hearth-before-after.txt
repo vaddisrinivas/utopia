@@ -1,0 +1,135 @@
+# hearth-before-after — Before and After
+
+## data
+start #12eeb74d8b entries:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","id":"s3","notes":"Looks great",…#68581e8bd7
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Before","value":1},{"label":"During","value…#17435f4b48
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📸 Before and After" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Same angle each time." variant="caption"
+    Row#stats
+      Stat#st_count label="Entries" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Before","value":…#802f1ed635
+    TextField#search label="Search" placeholder="Find entries…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Kitchen wall"
+            Column#r_info weight=1
+              Text#r_title text="**Kitchen wall**"
+              Text#r_meta text="Dec 2 · After" variant="caption"
+            Badge#r_tag text="After" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e9b4bbc6dc
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Stage" data=[{"label":"Before","value":1},{"label":"During","value…#17435f4b48
+    Heatmap#heat title="Entries by day" data=[{"date":"2026-11-15","id":"s1","notes":"Old paint","s…#3ce66780b2 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Kitchen wall" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Before"] options=[{"label":"Before","value":"Before"},{"label":"During"…#12b8f1e7cd
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Kitchen wall" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Before"] options=[{"label":"Before","value":"Before"},{"label":"During"…#12b8f1e7cd
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📸 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/notes = "Looks great"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/stage = "After"
+  /draft/title = "Kitchen wall"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","📸 Before and After\n• Kitchen wall\n• Kitchen wall\n• Kitchen wall"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📸 Bef…#6869fbf938 → "📸 Before and After\n• Kitchen wall\n• Kitchen…#5652126470
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 3
+{"@call":"daily","args":{"date":"date","da…#ab86a400c5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Before"
+{"@call":"formatString","args":{"value":"$…#2adf4d9d6c → " · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"📸…#4906b232f0 → "📸 "
+{"@call":"formatString","args":{"value":"📸…#35c333741c → "📸 "
+{"@call":"groupCount","args":{"field":"sta…#dcc8fce0a7 → [{"label":"Before","value":1},{"label":"During…#17435f4b48
+{"@call":"if","args":{"condition":{"@call"…#14abaa8058 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#614839b872 → [{"date":"2026-12-02","id":"s3","notes":"Looks…#68581e8bd7
+{"@call":"today","args":{}} → "2026-03-14"

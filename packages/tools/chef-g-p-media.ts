@@ -1,3 +1,6 @@
+import HeatmapChart from "cyberchef/src/core/operations/HeatmapChart.mjs";
+import HexDensityChart from "cyberchef/src/core/operations/HexDensityChart.mjs";
+import { args } from "./cc";
 import { b64, file, isBytes, str, utf8, type Bytes, type Tool } from "./kit";
 import { decode, mk } from "./chef-g-p-lib";
 import { decodeImage, encodeImage } from "./image-formats";
@@ -8,36 +11,24 @@ import { sniff } from "./files-media-sniff";
 // Charts and media: heatmap and hexbin density charts as SVG, greyscale/sepia image filter, Open Graph card, media preview.
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const hexRgb = (h: string): [number, number, number] => { const m = String(h).trim().replace(/^#/, "").match(/^([0-9a-f]{6}|[0-9a-f]{3})$/i); if (!m) throw new Error(`Colour must be #rrggbb, got ${h}`); const x = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1]; return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)) as [number, number, number]; };
-const mix = (a: string, b: string, t: number) => { const p = hexRgb(a), q = hexRgb(b); return "#" + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
-const fmt = (n: number) => String(+n.toPrecision(4));
-
+// Charts: CyberChef's d3 heatmap / hexbin. It reads the first two columns of comma/line-feed text, so the chosen columns
+// (names or indexes, any row/column delimiter) are picked here first; a header row is one with a non-number cell.
 function points(text: string, rowSep: string, colSep: string, cols: string) {
-  const rs = rowSep === "\\n" ? /\r?\n/ : rowSep, cs = colSep === "\\t" ? "\t" : colSep || ",";
-  const rows = String(text ?? "").split(rs).map((r) => r.split(cs).map((c) => c.trim())).filter((r) => r.length >= 2 && r.some(Boolean));
+  const rs = rowSep === "\\n" || !rowSep ? /\r?\n/ : rowSep === "\\r\\n" ? "\r\n" : rowSep, cs = colSep === "\\t" ? "\t" : colSep || ",";
+  const rows = text.split(rs).map((r) => r.split(cs).map((c) => c.trim())).filter((r) => r.length >= 2 && r.some(Boolean));
   if (!rows.length) throw new Error("Give data as one x,y pair per line");
   const header = rows[0].some((c) => c !== "" && isNaN(Number(c))) ? rows.shift()! : null;
-  const [xi, yi] = cols.split(",").map((c) => { const n = c.trim(); const k = header ? header.indexOf(n) : -1; return k >= 0 ? k : Number(n) || 0; });
-  const pts = rows.map((r) => [Number(r[xi]), Number(r[yi])]).filter(([x, y]) => isFinite(x) && isFinite(y));
+  const [xi, yi] = (cols || "0,1").split(",").map((c) => { const n = c.trim(), k = header ? header.indexOf(n) : -1; return k >= 0 ? k : Number(n) || 0; });
+  const pts = rows.map((r) => [r[xi], r[yi]]).filter(([x, y]) => x !== "" && y !== "" && isFinite(Number(x)) && isFinite(Number(y)));
   if (!pts.length) throw new Error("No numeric x,y values found");
-  return { pts, xName: header?.[xi] ?? "x", yName: header?.[yi] ?? "y" };
+  return { csv: [...(header ? [[header[xi] ?? "x", header[yi] ?? "y"]] : []), ...pts].map((r) => r.join(",")).join("\n"), header: !!header };
 }
-const range = (v: number[]) => { const lo = Math.min(...v), hi = Math.max(...v); return [lo, hi === lo ? lo + 1 : hi]; };
-const W = 640, H = 480, M = { l: 60, r: 90, t: 20, b: 50 }, PW = W - M.l - M.r, PH = H - M.t - M.b;
-function frame(xName: string, yName: string, [x0, x1]: number[], [y0, y1]: number[], minC: string, maxC: string, maxN: number, body: string) {
-  const ticks = (a: number, b: number) => Array.from({ length: 5 }, (_, i) => a + ((b - a) * i) / 4);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="sans-serif" font-size="11">
-<rect width="${W}" height="${H}" fill="#ffffff"/>
-<defs><linearGradient id="legend" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${minC}"/><stop offset="1" stop-color="${maxC}"/></linearGradient></defs>
-${body}
-<g stroke="#333" fill="none"><line x1="${M.l}" y1="${M.t + PH}" x2="${M.l + PW}" y2="${M.t + PH}"/><line x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${M.t + PH}"/></g>
-${ticks(x0, x1).map((v, i) => `<text x="${M.l + (PW * i) / 4}" y="${M.t + PH + 16}" text-anchor="middle">${fmt(v)}</text>`).join("")}
-${ticks(y0, y1).map((v, i) => `<text x="${M.l - 6}" y="${M.t + PH - (PH * i) / 4 + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
-<text x="${M.l + PW / 2}" y="${H - 10}" text-anchor="middle">${esc(xName)}</text>
-<text x="14" y="${M.t + PH / 2}" text-anchor="middle" transform="rotate(-90 14 ${M.t + PH / 2})">${esc(yName)}</text>
-<rect x="${W - 60}" y="${M.t}" width="16" height="${PH}" fill="url(#legend)" stroke="#333"/>
-<text x="${W - 38}" y="${M.t + 10}">${maxN}</text><text x="${W - 38}" y="${M.t + PH}">0</text>
-</svg>`;
+function chart(Op: typeof HeatmapChart, i: Record<string, unknown>, more: Record<string, unknown>, name: string) {
+  const { csv, header } = points(String(i.data ?? "").trim(), String(i.rowDelimiter ?? ""), String(i.colDelimiter ?? ""), String(i.columns ?? "")), op = new Op();
+  let svg: string = op.run(csv, args(op, { "Record delimiter": "Line feed", "Field delimiter": "Comma", "Use column headers as labels": header, "X label": "x", "Y label": "y", "Min colour value": i.minColour, "Max colour value": i.maxColour, ...more }));
+  // Counts written in the cells (CyberChef only puts them in tooltips).
+  if (i.showCounts) svg = svg.replace(/<rect [^>]*? x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*><title[^>]*>Count: (\d+)[^<]*<\/title><\/rect>/g, (m, x, y, w, h, n) => (+n ? `${m}<text x="${+x + +w / 2}" y="${+y + +h / 2 + 4}" text-anchor="middle" font-size="10">${n}</text>` : m));
+  return file(name, svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml");
 }
 const chartIns = [
   { name: "data", label: "Data (x,y per line)", kind: "long" as const },
@@ -48,6 +39,7 @@ const chartIns = [
   { name: "maxColour", label: "Colour for many points", value: "#0b4f9c" },
 ];
 const SAMPLE = "x,y\n1,1\n1,1.2\n2,2\n2.1,2.2\n2.2,2.1\n5,5";
+const counts = (o: unknown) => [...str((o as Bytes).data).matchAll(/fill="(rgb\([^"]+\))"[^>]*><title[^>]*>Count: (\d+)/g)].map((m) => `${m[1]}:${m[2]}`);
 
 // Greyscale and sepia weights (ITU-R BT.709 luma; classic sepia matrix).
 function filter(d: Uint8ClampedArray, kind: string) {
@@ -78,47 +70,21 @@ export const tools: Tool[] = [
   mk({
     id: "heatmap-chart", name: "Heatmap Chart", summary: "Bin x,y points into a grid and draw a heatmap (SVG) where colour shows how many points fall in each cell.", group: "data",
     in: [...chartIns, { name: "xBins", label: "Columns of cells", kind: "number", value: 25 }, { name: "yBins", label: "Rows of cells", kind: "number", value: 25 }, { name: "showCounts", label: "Write counts in cells", kind: "bool", value: false }],
-    run: (i) => {
-      const { pts, xName, yName } = points(String(i.data ?? ""), String(i.rowDelimiter), String(i.colDelimiter), String(i.columns));
-      const nx = Math.max(1, Math.min(200, Number(i.xBins) | 0)), ny = Math.max(1, Math.min(200, Number(i.yBins) | 0));
-      const xr = range(pts.map((p) => p[0])), yr = range(pts.map((p) => p[1])), grid = Array.from({ length: ny }, () => new Array<number>(nx).fill(0));
-      for (const [x, y] of pts) grid[Math.min(ny - 1, Math.floor(((y - yr[0]) / (yr[1] - yr[0])) * ny))][Math.min(nx - 1, Math.floor(((x - xr[0]) / (xr[1] - xr[0])) * nx))]++;
-      const maxN = Math.max(...grid.flat()), cw = PW / nx, ch = PH / ny;
-      const cells = grid.flatMap((row, r) => row.map((n, c) => {
-        const x = M.l + c * cw, y = M.t + PH - (r + 1) * ch, fill = mix(String(i.minColour), String(i.maxColour), maxN ? n / maxN : 0);
-        return `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(cw)}" height="${fmt(ch)}" fill="${fill}" data-count="${n}"><title>${n}</title></rect>${i.showCounts && n ? `<text x="${fmt(x + cw / 2)}" y="${fmt(y + ch / 2 + 4)}" text-anchor="middle">${n}</text>` : ""}`;
-      })).join("\n");
-      return file("heatmap.svg", frame(xName, yName, xr, yr, String(i.minColour), String(i.maxColour), maxN, cells), "image/svg+xml");
-    },
+    run: (i) => chart(HeatmapChart, i, { "Number of vertical bins": Number(i.yBins) || 25, "Number of horizontal bins": Number(i.xBins) || 25 }, "heatmap.svg"),
     tests: [
-      [{ data: "0,0\n0,0\n1,1", xBins: 2, yBins: 2, minColour: "#000000", maxColour: "#ffffff" }, (o) => { const s = str((o as Bytes).data), cells = [...s.matchAll(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="[^"]+" fill="(#[0-9a-f]{6})" data-count="(\d+)"/g)].map((m) => `${m[2]}:${m[3]}`); return cells.join(" ") === "#ffffff:2 #000000:0 #000000:0 #808080:1"; }],
-      [{ data: SAMPLE, xBins: 4, yBins: 4, showCounts: true }, (o) => { const s = str((o as Bytes).data); return (s.match(/data-count=/g) ?? []).length === 16 && s.includes(">x</text>") && s.includes(">y</text>") && (o as Bytes).mime === "image/svg+xml"; }],
+      [{ data: "0,0\n0,0\n1,1", xBins: 2, yBins: 2, minColour: "#000000", maxColour: "#ffffff" }, (o) => counts(o).join(" ") === "rgb(255, 255, 255):2 rgb(0, 0, 0):0 rgb(0, 0, 0):0 rgb(119, 119, 119):1"],
+      [{ data: SAMPLE, xBins: 4, yBins: 4, showCounts: true }, (o) => { const s = str((o as Bytes).data); return counts(o).length === 16 && s.includes(">x</text>") && s.includes(">y</text>") && (o as Bytes).mime === "image/svg+xml"; }],
+      [{ data: "name;t;v|a;0;9|b;0;9|c;1;7", rowDelimiter: "|", colDelimiter: ";", columns: "v,t", xBins: 2, yBins: 2, minColour: "#000000", maxColour: "#ffffff" }, (o) => { const s = str((o as Bytes).data); return counts(o).join(" ") === "rgb(0, 0, 0):0 rgb(255, 255, 255):2 rgb(119, 119, 119):1 rgb(0, 0, 0):0" && s.includes(">v</text>") && s.includes(">t</text>") && !s.includes("text-anchor=\"middle\" font-size=\"10\">"); }],
+      [{ data: "0,0\n0,0\n1,1", xBins: 2, yBins: 2, showCounts: true }, (o) => [...str((o as Bytes).data).matchAll(/<text x="([^"]+)" y="([^"]+)" text-anchor="middle" font-size="10">(\d+)<\/text>/g)].map((m) => m.slice(1).join(",")).join(" ") === "117.5,341.5,2 352.5,116.5,1"],
     ],
   }),
   mk({
     id: "hex-density-chart", name: "Hex Density Chart", summary: "Draw x,y points as a hexagonal-bin density chart (SVG): darker hexagons hold more points.", group: "data",
     in: [...chartIns, { name: "radius", label: "Hexagon radius (px)", kind: "number", value: 20 }, { name: "drawEdges", label: "Draw empty hexagon edges", kind: "bool", value: false }],
-    run: (i) => {
-      const { pts, xName, yName } = points(String(i.data ?? ""), String(i.rowDelimiter), String(i.colDelimiter), String(i.columns));
-      const r = Math.max(3, Number(i.radius) || 20), w = Math.sqrt(3) * r, xr = range(pts.map((p) => p[0])), yr = range(pts.map((p) => p[1]));
-      const bins = new Map<string, number>();
-      for (const [x, y] of pts) {
-        const px = ((x - xr[0]) / (xr[1] - xr[0])) * PW, py = PH - ((y - yr[0]) / (yr[1] - yr[0])) * PH;
-        const q = ((Math.sqrt(3) / 3) * px - py / 3) / r, rr = ((2 / 3) * py) / r;
-        let [cx, cz] = [Math.round(q), Math.round(rr)];
-        const cy = Math.round(-q - rr), dx = Math.abs(cx - q), dy = Math.abs(cy - (-q - rr)), dz = Math.abs(cz - rr);
-        if (dx > dy && dx > dz) cx = -cy - cz; else if (!(dy > dz)) cz = -cx - cy;
-        bins.set(`${cx},${cz}`, (bins.get(`${cx},${cz}`) ?? 0) + 1);
-      }
-      const maxN = Math.max(...bins.values());
-      const hex = (q: number, s: number) => { const cx = M.l + w * (q + s / 2), cy = M.t + 1.5 * r * s; return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 180) * (60 * k - 30); return `${fmt(cx + r * Math.cos(a))},${fmt(cy + r * Math.sin(a))}`; }).join(" "); };
-      const edges = i.drawEdges ? Array.from({ length: Math.ceil(PH / (1.5 * r)) + 1 }, (_, s) => Array.from({ length: Math.ceil(PW / w) + 2 }, (_, k) => { const q = k - Math.floor(s / 2); return bins.has(`${q},${s}`) ? "" : `<polygon points="${hex(q, s)}" fill="none" stroke="#ddd"/>`; }).join("")).join("\n") : "";
-      const cells = [...bins].map(([k, n]) => { const [q, s] = k.split(",").map(Number); return `<polygon points="${hex(q, s)}" fill="${mix(String(i.minColour), String(i.maxColour), n / maxN)}" stroke="#fff" data-count="${n}"><title>${n}</title></polygon>`; }).join("\n");
-      return file("hex-density.svg", frame(xName, yName, xr, yr, String(i.minColour), String(i.maxColour), maxN, `<g clip-path="none">${edges}\n${cells}</g>`), "image/svg+xml");
-    },
+    run: (i) => chart(HexDensityChart, i, { "Pack radius": Number(i.radius) || 20, "Draw radius": Number(i.radius) || 20, "Draw hexagon edges": !!i.drawEdges, "Draw empty hexagons within data boundaries": !!i.drawEdges }, "hex-density.svg"),
     tests: [
-      [{ data: "0,0\n0,0\n0,0\n10,10", radius: 10, minColour: "#000000", maxColour: "#ffffff" }, (o) => { const s = str((o as Bytes).data), counts = [...s.matchAll(/fill="(#[0-9a-f]{6})" stroke="#fff" data-count="(\d+)"/g)].map((m) => `${m[1]}:${m[2]}`).sort(); return counts.join(" ") === "#555555:1 #ffffff:3"; }],
-      [{ data: SAMPLE, drawEdges: true }, (o) => { const s = str((o as Bytes).data); return s.startsWith("<svg") && (s.match(/<polygon/g) ?? []).length > 10 && (s.match(/data-count=/g) ?? []).length === 4; }],
+      [{ data: "0,0\n0,0\n0,0\n10,10", radius: 10, minColour: "#000000", maxColour: "#ffffff" }, (o) => counts(o).sort().join(" ") === "rgb(255, 255, 255):3 rgb(78, 78, 78):1"],
+      [{ data: SAMPLE, drawEdges: true }, (o) => str((o as Bytes).data).startsWith("<svg") && counts(o).length === 2],
     ],
   }),
   mk({

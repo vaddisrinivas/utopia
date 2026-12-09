@@ -1,0 +1,121 @@
+# groove-spins — Spin Log
+
+## data
+start #5a5448b226 spins:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","id":"s3","side":"B","stars":5,"t…#ab6bc4981b
+computed /view/s/count = 3
+computed /view/s/total = 14
+computed /view/s/avg = 4.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 14
+computed /view/chart = [{"label":"Both","value":5},{"label":"A","value":4},{"…#e56febdba4
+reload same; reopen same
+without /spins: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔁 Spin Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share spins"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Spin"
+    Text#tip text="Log after the last track." variant="caption"
+    Row#stats
+      Stat#st_count label="Spins" value=3
+      Stat#st_total label="Total Rating" value=14 caption="★"
+      Stat#st_week label="This week" value=14 caption="★"
+    Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"A","value":"A"},…#041f5dc206
+    TextField#search label="Search" placeholder="Find spins…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Blue**"
+              Text#r_meta text="Dec 5 · 5 ★ · B" variant="caption"
+            Badge#r_tag text="B" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit spin"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3881e1be8d
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Rating by Side" data=[{"label":"Both","value":5},{"label":"A","value":4},{"…#e56febdba4
+    Heatmap#heat title="Spins by day" data=[{"day":"2026-12-01","id":"s1","side":"Both","stars":5…#0ae2e5172a dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New spin"
+    TextField#in_title label="Album" variant="shortText" value="" placeholder="e.g. Kind of Blue" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1812869d51
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_stars label="Rating (★)" min=1 max=5 steps=4 value=1
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["A"] options=[{"label":"A","value":"A"},{"label":"B","value":"B"},{…#89325e7436
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit spin"
+    TextField#in_title label="Album" variant="shortText" value="" placeholder="e.g. Kind of Blue" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1812869d51
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_stars label="Rating (★)" min=1 max=5 steps=4 value=1
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["A"] options=[{"label":"A","value":"A"},{"label":"B","value":"B"},{…#89325e7436
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete spin"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔁 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/side = "B"
+  /draft/stars = 5
+  /draft/title = "Blue"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Spin deleted"]
+  headless ok "Spin deleted" unchanged
+save button={} toast=["Album is required"]
+  headless ok "Album is required" unchanged
+share button={} native=[["share","🔁 Spin Log\n• Blue\n• Rumours\n• Kind of Blue"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🔁 Spi…#b274314b95 → "🔁 Spin Log\n• Blue\n• Rumours\n• Kind of Blue"
+{"@call":"daily","args":{"date":"day","day…#7ee5317ad4 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#1b98956b89 → null
+{"@call":"first","args":{"value":{"@path":"/draft/side"}}} → "A"
+{"@call":"formatString","args":{"value":"$…#fc3b2f5d20 → " ·  ★ · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔁…#937887a2c5 → "🔁 "
+{"@call":"formatString","args":{"value":"🔁…#34e3d6305f → "🔁 "
+{"@call":"groupSum","args":{"by":"side","f…#37ba9c9a90 → [{"label":"Both","value":5},{"label":"A","valu…#e56febdba4
+{"@call":"if","args":{"condition":{"@call"…#f78226df01 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/spins"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2f8d870ae5 → 4.7
+{"@call":"round","args":{"digits":2,"value…#4848b270f9 → 14
+{"@call":"round","args":{"digits":2,"value…#67c295477f → 14
+{"@call":"sort","args":{"by":"day","desc":…#6afd928424 → [{"day":"2026-12-05","id":"s3","side":"B","sta…#ab6bc4981b
+{"@call":"today","args":{}} → "2026-03-14"

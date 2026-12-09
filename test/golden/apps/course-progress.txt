@@ -1,0 +1,116 @@
+# course-progress — Course Tracker
+
+## data
+start #6f821bbb96 courses:[3] draft:object ui:object view:object
+computed /view/list = [{"course":"Figma Basics","due":"2026-11-10","id":"s2"…#b840e0f23c
+computed /view/s/count = 3
+computed /view/s/total = 185
+computed /view/s/avg = 61.7
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Coursera","value":60},{"label":"Udemy","val…#5f4c6d84de
+reload same; reopen same
+without /courses: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎓 Course Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share courses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Course"
+    Text#tip text="Update modules done as you go." variant="caption"
+    Row#stats
+      Stat#st_count label="Courses" value=3
+      Stat#st_total label="Total Progress" value=185 caption="%"
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Coursera","value…#b118e047aa
+    TextField#search label="Search" placeholder="Find courses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Figma Basics**"
+              Text#r_meta text="Udemy · 100 % · Nov 10" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit course"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #640401b176
+    Text#empty text="" variant="caption"
+    Chart#chart title="Progress by Platform" data=[{"label":"Coursera","value":60},{"label":"Udemy","val…#5f4c6d84de
+
+## screen add
+  Column#root
+    Text#title text="## New course"
+    TextField#in_course label="Course" variant="shortText" value="" placeholder="e.g. Intro to ML" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7866da43da
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["Coursera"] options=[{"label":"Coursera","value":"Coursera"},{"label":"Ude…#f8b2e18902
+    Slider#in_progress label="Progress (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_due label="Target date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the target date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit course"
+    TextField#in_course label="Course" variant="shortText" value="" placeholder="e.g. Intro to ML" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7866da43da
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["Coursera"] options=[{"label":"Coursera","value":"Coursera"},{"label":"Ude…#f8b2e18902
+    Slider#in_progress label="Progress (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_due label="Target date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the target date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete course"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎓 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/course = "Figma Basics"
+  /draft/due = "2026-11-10"
+  /draft/id = "s2"
+  /draft/platform = "Udemy"
+  /draft/progress = 100
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Course deleted"]
+  headless ok "Course deleted" unchanged
+save button={} toast=["Course is required"]
+  headless ok "Course is required" unchanged
+share button={} native=[["share","🎓 Course Tracker\n• Figma Basics\n• Intro to ML\n• CS50"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🎓 Cou…#86b5bbbef1 → "🎓 Course Tracker\n• Figma Basics\n• Intro to ML\n• CS50"
+{"@call":"count","args":{"above":{"due":{"…#7610d3596b → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#46696d29d6 → null
+{"@call":"first","args":{"value":{"@path":…#d8c9f1612e → "Coursera"
+{"@call":"formatString","args":{"value":"$…#76b953a9e4 → " ·  % · "
+{"@call":"formatString","args":{"value":"**${course}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎓…#545e923939 → "🎓 "
+{"@call":"formatString","args":{"value":"🎓…#2041fcffce → "🎓 "
+{"@call":"groupSum","args":{"by":"platform…#ddd72134d9 → [{"label":"Coursera","value":60},{"label":"Ude…#5f4c6d84de
+{"@call":"if","args":{"condition":{"@call"…#42b194f0c7 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#fc66b2b60c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/courses"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#fa7f1630e0 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e9a4e7bbed → 61.7
+{"@call":"round","args":{"digits":2,"value…#96ac143cb2 → 185
+{"@call":"sort","args":{"by":"due","desc":…#507ec26275 → [{"course":"Figma Basics","due":"2026-11-10","…#b840e0f23c
+{"@call":"today","args":{}} → "2026-03-14"

@@ -64,7 +64,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   let built = Bundle.main.infoDictionary?["UtopiaWebBuild"] as? String
   lazy var hostedURL = Site.hostedURL(args: CommandLine.arguments, automated: automated)
   lazy var useHosted = !automated || CommandLine.arguments.contains("--hosted")
-  lazy var caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(Bundle.main.bundleIdentifier ?? "dev.utopia.mac")
+  lazy var caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(Bundle.main.bundleIdentifier ?? Brand.name)
   var cache: URL { caches.appendingPathComponent("web") }
   var versionItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
@@ -85,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     bridge.web = web
 
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-    window.title = "Utopia"
+    window.title = Brand.name
     // The system's light or dark until the page names its colour (theme-color, from the palette Utopia picked); then the title bar matches it.
     window.backgroundColor = NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(red: 0.04, green: 0.06, blue: 0.09, alpha: 1) : NSColor(red: 0.96, green: 0.96, blue: 0.98, alpha: 1) }
     look = web.observe(\.themeColor) { [weak self] web, _ in
@@ -266,7 +266,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   @objc func create() {
     web?.evaluateJavaScript("localStorage.getItem('utopia:lock')") { locked, _ in if locked == nil || locked is NSNull { self.show("create") } }
   }
-  @objc func help() { NSWorkspace.shared.open(URL(string: "https://github.com/vaddisrinivas/utopia#readme")!) }
+  @objc func help() { NSWorkspace.shared.open(URL(string: Brand.repo + "#readme")!) }
 
   /// App, File, Edit, View, Window and Help menus: ⌘Q, ⌘C/⌘V/⌘A, ⌘Z, ⌘W, ⌘R, zoom, ⌘, and ⌘N work.
   /// Shortcuts: WebKit offers a key to the page first and to the menu only if the page leaves it. keys.web.ts claims ⌘K, ⌘, and ⌘1-9 (not while typing),
@@ -290,7 +290,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     let sized = { (t: String, k: String, tag: Int) -> NSMenuItem in let i = item(t, #selector(self.zoom(_:)), k); i.tag = tag; return i }
     let alt = sized("Zoom In", "=", 1); alt.isHidden = true // ⌘= too: ⌘+ needs Shift on most keyboards
     versionItem.title = Site.label(files.stamp, version: version, built: built)
-    _ = add("Utopia", [versionItem, .separator(), item("Settings…", #selector(settings), ","), .separator(), item("Hide Utopia", #selector(NSApplication.hide(_:)), "h"), .separator(), item("Quit Utopia", #selector(NSApplication.terminate(_:)), "q")])
+    _ = add(Brand.name, [versionItem, .separator(), item("Settings…", #selector(settings), ","), .separator(), item("Hide \(Brand.name)", #selector(NSApplication.hide(_:)), "h"), .separator(), item("Quit Utopia", #selector(NSApplication.terminate(_:)), "q")])
     _ = add("File", [item("Create an App", #selector(create), "n"), .separator(), item("Close", #selector(NSWindow.performClose(_:)), "w")])
     _ = add("Edit", [
       item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "Z"), .separator(),
@@ -299,7 +299,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     ])
     _ = add("View", [item("Reload", #selector(reload), "r"), .separator(), sized("Actual Size", "0", 0), sized("Zoom In", "+", 1), alt, sized("Zoom Out", "-", -1)])
     let window = add("Window", [item("Minimize", #selector(NSWindow.miniaturize(_:)), "m"), item("Zoom", #selector(NSWindow.zoom(_:)), ""), .separator(), item("Bring All to Front", #selector(NSApplication.arrangeInFront(_:)), "")])
-    let help = add("Help", [item("Utopia on the Web", #selector(help), "")])
+    let help = add("Help", [item("\(Brand.name) on the Web", #selector(help), "")])
     NSApp.windowsMenu = window
     NSApp.helpMenu = help
     return bar

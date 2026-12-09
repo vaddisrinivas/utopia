@@ -1,0 +1,121 @@
+# hearth-project-steps — Project Steps
+
+## data
+start #04bd245c09 steps:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"est":3,"id":"s2","step":"Assemble fram…#6737841f07
+computed /view/s/count = 3
+computed /view/s/total = 7
+computed /view/s/avg = 2.3
+computed /view/s/done = 1
+reload same; reopen same
+without /steps: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📐 Project Steps" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share steps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Step"
+    Text#tip text="One step per session." variant="caption"
+    Row#stats
+      Stat#st_count label="Steps" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Est" value=2.3 caption="hrs"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    TextField#search label="Search" placeholder="Find steps…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Assemble frame"
+            Column#r_info weight=1
+              Text#r_title text="**Assemble frame**"
+              Text#r_meta text="3 hrs" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit step"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7c789e6f8a
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New step"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Sand wood" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    Slider#in_est label="Est (hrs)" min=0 max=20 steps=20 value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit step"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Sand wood" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    Slider#in_est label="Est (hrs)" min=0 max=20 steps=20 value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete step"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/est = 3
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/step = "Assemble frame"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Step deleted"]
+  headless ok "Step deleted" unchanged
+save button={} toast=["Step is required"]
+  headless ok "Step is required" unchanged
+share button={} native=[["share","📐 Project Steps\n• Assemble frame\n• Finish and seal\n• Sand wood"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /steps/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📐 Pro…#f30130829b → "📐 Project Steps\n• Assemble frame\n• Finish a…#d0b8c7700e
+{"@call":"count","args":{"list":{"@path":"…#4e90d61a8b → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7dce87f634 → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${est} hrs"}} → " hrs"
+{"@call":"formatString","args":{"value":"${step}"}} → ""
+{"@call":"formatString","args":{"value":"**${step}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#4b31296449 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/step"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/steps"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#66f9eb6e0b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3d71641f3d → 2.3
+{"@call":"round","args":{"digits":2,"value…#8d0ed9ded1 → 7
+{"@call":"sort","args":{"by":"step","desc"…#4a8f9b1b11 → [{"done":false,"est":3,"id":"s2","step":"Assem…#6737841f07

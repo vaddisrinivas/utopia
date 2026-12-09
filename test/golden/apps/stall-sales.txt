@@ -1,0 +1,129 @@
+# stall-sales — Stall Sales
+
+## data
+start #8c5ecc7c84 sales:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-06","id":"s1","price":"Mid","product"…#7db10a6735
+computed /view/s/count = 3
+computed /view/s/total = 41
+computed /view/s/avg = 13.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Mid","value":14},{"label":"Cheap","value":2…#be6a221003
+reload same; reopen same
+without /sales: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛍️ Stall Sales" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sales"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sale"
+    Text#tip text="Press +1 per item sold." variant="caption"
+    Row#stats
+      Stat#st_count label="Sales" value=3
+      Stat#st_total label="Total Sold" value=41 caption="pcs"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cheap","value":"…#eacaaade31
+    TextField#search label="Search" placeholder="Find sales…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Candles**"
+              Text#r_meta text="14 pcs · Mid · Dec 6" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":14}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit sale"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #52803fb6bf
+    Text#empty text="" variant="caption"
+    Chart#chart title="Sold by Type" data=[{"label":"Mid","value":14},{"label":"Cheap","value":2…#be6a221003
+
+## screen add
+  Column#root
+    Text#title text="## New sale"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Candles" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_sold label="Sold (pcs)" variant="number" value=0
+    ChoicePicker#in_price label="Type" displayStyle="chips" value=["Cheap"] options=[{"label":"Cheap","value":"Cheap"},{"label":"Mid","val…#744f4775a4
+    DateTimeInput#in_day label="Market day" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the market day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sale"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Candles" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_sold label="Sold (pcs)" variant="number" value=0
+    ChoicePicker#in_price label="Type" displayStyle="chips" value=["Cheap"] options=[{"label":"Cheap","value":"Cheap"},{"label":"Mid","val…#744f4775a4
+    DateTimeInput#in_day label="Market day" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the market day" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sale"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":14} native=[["haptic",null]]
+  /sales/0/sold = 15
+  /view/chart/0/value = 15
+  /view/list/0/sold = 15
+  /view/s/avg = 14
+  /view/s/total = 42
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛍️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "2026-12-06"
+  /draft/id = "s1"
+  /draft/price = "Mid"
+  /draft/product = "Candles"
+  /draft/remind = ∅
+  /draft/sold = 14
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Sale deleted"]
+  headless ok "Sale deleted" unchanged
+save button={} toast=["Product is required"]
+  headless ok "Product is required" unchanged
+share button={} native=[["share","🛍️ Stall Sales\n• Candles\n• Soap bars\n• Gift sets"]]
+
+## expressions ×21
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🛍️ St…#394889db3c → "🛍️ Stall Sales\n• Candles\n• Soap bars\n• Gift sets"
+{"@call":"count","args":{"above":{"day":{"…#1931497b6c → 3
+{"@call":"daily","args":{"date":"day","day…#6056daa0db → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#1bd6d99663 → null
+{"@call":"first","args":{"value":{"@path":"/draft/price"}}} → "Cheap"
+{"@call":"formatString","args":{"value":"$…#938146bcbc → " pcs ·  · "
+{"@call":"formatString","args":{"value":"**${product}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛍…#9b2d8a65c0 → "🛍️ "
+{"@call":"formatString","args":{"value":"🛍…#308d70206a → "🛍️ "
+{"@call":"groupSum","args":{"by":"price","…#1e80b2e370 → [{"label":"Mid","value":14},{"label":"Cheap","…#be6a221003
+{"@call":"if","args":{"condition":{"@call"…#9cf22af44f → ""
+{"@call":"isEmpty","args":{"value":{"@path…#07acb4e117 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sales"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0762f7af76 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e11d9aa46a → 13.7
+{"@call":"round","args":{"digits":2,"value…#5823ca34c7 → 41
+{"@call":"sort","args":{"by":"day","desc":…#4ea003e5ad → [{"day":"2026-12-06","id":"s1","price":"Mid","…#7db10a6735
+{"@call":"today","args":{}} → "2026-03-14"

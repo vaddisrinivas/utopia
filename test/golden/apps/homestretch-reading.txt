@@ -1,0 +1,121 @@
+# homestretch-reading — Class Reading Log
+
+## data
+start #a6be64bf70 entrys:[3] draft:object ui:object view:object
+computed /view/list = [{"book":"Wonder","day":"2026-12-05","id":"s3","mins":…#f2bd537575
+computed /view/s/count = 3
+computed /view/s/total = 75
+computed /view/s/avg = 25
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 75
+computed /view/chart = [{"label":"Yes","value":45},{"label":"No","value":30}]
+reload same; reopen same
+without /entrys: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📖 Class Reading Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entrys"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Get a parent to sign." variant="caption"
+    Row#stats
+      Stat#st_count label="Entrys" value=3
+      Stat#st_total label="Total Minutes" value=75 caption="min"
+      Stat#st_week label="This week" value=75 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Yes","value":"Ye…#9181b3bd30
+    TextField#search label="Search" placeholder="Find entrys…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Wonder**"
+              Text#r_meta text="Dec 5 · 30 min · No" variant="caption"
+            Badge#r_tag text="No" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ade3fb56ae
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Parent signed" data=[{"label":"Yes","value":45},{"label":"No","value":30}]
+    Heatmap#heat title="Entrys by day" data=[{"book":"Matilda","day":"2026-12-02","id":"s1","mins"…#1de13a3010 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. Matilda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_signed label="Parent signed" displayStyle="chips" value=["Yes"] options=[{"label":"Yes","value":"Yes"},{"label":"No","value":"No"}]
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. Matilda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_signed label="Parent signed" displayStyle="chips" value=["Yes"] options=[{"label":"Yes","value":"Yes"},{"label":"No","value":"No"}]
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📖 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/book = "Wonder"
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/mins = 30
+  /draft/remind = ∅
+  /draft/signed = "No"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["Book is required"]
+  headless ok "Book is required" unchanged
+share button={} native=[["share","📖 Class Reading Log\n• Wonder\n• Matilda\n• Matilda"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["📖 Cla…#68bac58a4d → "📖 Class Reading Log\n• Wonder\n• Matilda\n• Matilda"
+{"@call":"daily","args":{"date":"day","day…#1aa36ded73 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fccfe693 → null
+{"@call":"first","args":{"value":{"@path":"/draft/signed"}}} → "Yes"
+{"@call":"formatString","args":{"value":"$…#95067eb3a4 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${book}**"}} → "****"
+{"@call":"formatString","args":{"value":"📖…#e5fcb23d43 → "📖 "
+{"@call":"formatString","args":{"value":"📖 ${/draft/book}"}} → "📖 "
+{"@call":"groupSum","args":{"by":"signed",…#7ff207d894 → [{"label":"Yes","value":45},{"label":"No","value":30}]
+{"@call":"if","args":{"condition":{"@call"…#8ce5cdfede → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entrys"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#22e4e3354c → 25
+{"@call":"round","args":{"digits":2,"value…#1757a95a09 → 75
+{"@call":"round","args":{"digits":2,"value…#9892f418d5 → 75
+{"@call":"sort","args":{"by":"day","desc":…#0cb78bc2a2 → [{"book":"Wonder","day":"2026-12-05","id":"s3"…#f2bd537575
+{"@call":"today","args":{}} → "2026-03-14"

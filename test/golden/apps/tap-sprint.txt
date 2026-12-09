@@ -1,0 +1,87 @@
+# tap-sprint — Tap Sprint
+
+## data
+start #34382c6d14 runs:[5] best:object ui:object view:object
+computed /view/sprints = [{"date":"2026-12-01","id":"r0","mode":"sprint","score…#881e7388b8
+computed /view/stops = [{"date":"2026-12-01","id":"r1","mode":"stop","score":…#c26cbe46fc
+computed /view/rate = 0
+reload same; reopen same
+without /runs: filled
+migrate 0→1: /$golden = 17; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#22c55e","#0ea5e9"]
+      Row#hero_row justify="spaceBetween"
+        Stat#hr_a label="Record taps" value=61 caption="in 10 s"
+        Stat#hr_b label="Closest stop" value=0.18 caption="s off"
+    Card#sp_card
+      Column#sp_col
+        Text#sp_t text="### ⚡ 10-second sprint"
+        Countdown#sp_clock label="Last sprint ended" to="" action=timeup{}
+        Row#sp_row align="center"
+          Ring#sp_ring value=0 max=61 label="of record" size=84
+          Column#sp_info weight=1
+            Text#sp_taps text="## 0 taps"
+            Text#sp_rate text="0 per second" variant="caption"
+        Button#sp_big action=tap{} variant="primary" @accessibility={"label":"Tap"}
+          Text#sp_big_t text="### 👆 TAP TAP TAP"
+        Button#sp_go action=sprint{}
+          Text#sp_go_t text="Start sprint"
+    Card#st_card
+      Column#st_col
+        Text#st_t text="### ⏱ Stop at exactly 5.00 s"
+        Text#st_s text="No peeking at a clock: count it in your head." variant="caption"
+        Row#st_row justify="spaceBetween"
+          Button#st_start action=start2{}
+            Text#st_start_t text="Start the clock"
+          Button#st_stop action=stop2{} variant="primary"
+            Text#st_stop_t text="Stop!"
+        Text#st_res text=""
+    Confetti#party when=0
+    Plot#trend variant="line" title="Sprint taps" data=[{"date":"2026-12-01","id":"r0","mode":"sprint","score…#881e7388b8 labelKey="date" valueKey="score"
+    Plot#trend2 variant="bar" title="Seconds off on the 5 s stop" data=[{"date":"2026-12-01","id":"r1","mode":"stop","score":…#c26cbe46fc labelKey="date" valueKey="score"
+    Heatmap#heat title="Practice days" data=[{"date":"2026-12-01","id":"r0","mode":"sprint","score…#0a93ba7b55 dateKey="date" weeks=8
+    Button#b_share action=share{} variant="borderless"
+      Text#b_share_t text="Challenge a friend"
+
+## actions
+share button={} native=[["share","Tap Sprint: 61 taps in 10 s, stopped within 0.18 s of 5.00. Your turn!"]]
+sprint button={} toast=["GO! Tap the big button until the clock hits zero"] native=[["haptic",null]]
+  /ui/end = "2026-03-14T15:09:36.000Z"
+  /ui/run = true
+  headless ok "GO! Tap the big button until the clock hits zero" #8ed6c06bac
+start2 button={} native=[["haptic",null]]
+  /ui/run2 = true
+  /ui/s0 = "2026-03-14T15:09:26.000Z"
+  headless ok "Done" #24c20bde59
+stop2 button={} toast=["Tap Start the clock first"]
+  headless ok "Tap Start the clock first" unchanged
+tap button={} toast=["Tap Start sprint first"]
+  headless ok "Tap Start sprint first" unchanged
+timeup button={}
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"addSeconds","args":{"seconds":10}} → "2026-03-14T15:09:36.000Z"
+{"@call":"filter","args":{"list":{"@path":…#9f0dba12fa → [{"date":"2026-12-01","id":"r0","mode":"sprint…#881e7388b8
+{"@call":"filter","args":{"list":{"@path":…#68014710e4 → [{"date":"2026-12-01","id":"r1","mode":"stop",…#c26cbe46fc
+{"@call":"formatString","args":{"value":"#…#d765c3d2ad → "## 0 taps"
+{"@call":"formatString","args":{"value":"$…#c8c08bc91a → "0 s — new closest!"
+{"@call":"formatString","args":{"value":"$…#7e71ce09e2 → "0 s — off by "
+{"@call":"formatString","args":{"value":"$…#e028e1b68b → "0 per second"
+{"@call":"formatString","args":{"value":"N…#45eb7b8f14 → "New record, 0 taps"
+{"@call":"formatString","args":{"value":"T…#64bc7b6275 → "Tap Sprint: 61 taps in 10 s, stopped within 0…#522b1b3a5f
+{"@call":"formatString","args":{"value":"T…#670ac5aea5 → "Time! 0 taps"
+{"@call":"gt","args":{"a":{"@path":"/ui/ta…#508ee2ac4d → false
+{"@call":"if","args":{"condition":{"@call"…#2e2bdfe182 → 61
+{"@call":"if","args":{"condition":{"@call"…#f34c81b4c8 → ""
+{"@call":"if","args":{"condition":{"@path"…#252d87102e → "Last sprint ended"
+{"@call":"lt","args":{"a":{"@path":"/ui/of…#db9987c795 → true
+{"@call":"not","args":{"value":{"@path":"/ui/run2"}}} → true
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"round","args":{"digits":1,"value…#95ba334b00 → 0
+{"@call":"round","args":{"digits":2,"value…#04ffd9f44d → 0
+{"@call":"round","args":{"digits":2,"value…#1e95cc8a9f → 5
+{"@call":"today","args":{}} → "2026-03-14"

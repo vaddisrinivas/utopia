@@ -1,3 +1,5 @@
+import { CronExpressionParser } from "cron-parser";
+import { addMonths, getDayOfYear, getDaysInMonth, getISODay, getISOWeek, getISOWeekYear, isLeapYear } from "date-fns";
 import type { Tool } from "./kit";
 import { ch, long, N, nf, S, T, txt } from "./devutil-lib";
 
@@ -52,20 +54,16 @@ export const parseWhen = (v: unknown, tz = "UTC", now = Date.now()): number => {
 const dateOnly = (v: unknown) => { const s = S(v).trim(), m = s.match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!m) { const t = parseWhen(s); const d = new Date(t); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate() }; } return { y: +m[1], mo: +m[2], d: +m[3] }; };
 const dayNum = (x: { y: number; mo: number; d: number }) => Date.UTC(x.y, x.mo - 1, x.d) / 864e5;
 const fromDay = (n: number) => { const d = new Date(n * 864e5); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: d.getUTCDay() }; };
-const isoWeek = (x: { y: number; mo: number; d: number }) => {
-  const n = dayNum(x), wd = (fromDay(n).wd + 6) % 7, thu = n - wd + 3, ty = fromDay(thu).y;
-  return { year: ty, week: Math.floor((thu - dayNum({ y: ty, mo: 1, d: 1 })) / 7) + 1, weekday: wd + 1 };
-};
-const leap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-const dim = (y: number, mo: number) => [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
-const ymdDiff = (a: { y: number; mo: number; d: number }, b: { y: number; mo: number; d: number }) => {
-  const neg = dayNum(b) < dayNum(a); if (neg) [a, b] = [b, a];
-  let months = (b.y - a.y) * 12 + b.mo - a.mo;
-  if (b.d < a.d) months--;
-  const anchor = { y: a.y + Math.floor((a.mo - 1 + months) / 12), mo: ((a.mo - 1 + months) % 12) + 1, d: 0 };
-  anchor.d = Math.min(a.d, dim(anchor.y, anchor.mo));
-  const days = dayNum(b) - dayNum(anchor), sign = neg ? -1 : 1;
-  return { years: sign * Math.floor(months / 12), months: sign * (months % 12), days: sign * days };
+type YMD = { y: number; mo: number; d: number };
+const dt = ({ y, mo, d }: YMD) => { const x = new Date(2000, mo - 1, d); x.setFullYear(y); return x; }; // local calendar date (date-fns works in local fields)
+const isoWeek = (x: YMD) => ({ year: getISOWeekYear(dt(x)), week: getISOWeek(dt(x)), weekday: getISODay(dt(x)) });
+const dim = (y: number, mo: number) => getDaysInMonth(dt({ y, mo, d: 1 }));
+const doyOf = (x: YMD) => getDayOfYear(dt(x));
+const addMo = (x: YMD, n: number): YMD => { const r = addMonths(dt(x), n); return { y: r.getFullYear(), mo: r.getMonth() + 1, d: r.getDate() }; }; // clamps to month end
+const ymdDiff = (a: YMD, b: YMD) => { // whole months first (end-of-month clamped), then days: date-fns' intervalToDuration gives "25 years, 12 months" for 2000-02-29 → 2026-02-28
+  const neg = dayNum(b) < dayNum(a), [x, y] = neg ? [b, a] : [a, b], sign = neg ? -1 : 1;
+  const months = (y.y - x.y) * 12 + y.mo - x.mo - (y.d < x.d ? 1 : 0), anchor = addMo(x, months);
+  return { years: sign * Math.floor(months / 12), months: sign * (months % 12), days: sign * (dayNum(y) - dayNum(anchor)) };
 };
 
 // ---- Durations ----
@@ -98,42 +96,17 @@ const relative = (ms: number, from: number) => {
 };
 
 // ---- Cron ----
-const CRON_NAMES = [[], [], [], ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]];
-const CRON_RANGE: [number, number][] = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]];
 const MACRO: Record<string, string> = { "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *" };
 export const parseCron = (expr: string) => {
   const f = (MACRO[expr.trim().toLowerCase()] ?? expr).trim().split(/\s+/);
   if (f.length !== 5) throw new Error("A cron expression has 5 fields: minute hour day-of-month month day-of-week");
-  const sets = f.map((field, i) => {
-    const [lo, hi] = CRON_RANGE[i], out = new Set<number>();
-    const val = (t: string) => { const k = CRON_NAMES[i].indexOf(t.toUpperCase()); const n = k >= 0 ? k + (i === 3 ? 1 : 0) : Number(t); if (!Number.isInteger(n) || n < lo || n > hi) throw new Error(`"${t}" is out of range in field ${i + 1} (${lo}-${hi})`); return n; };
-    for (const part of field.split(",")) {
-      const [rng, stepS] = part.split("/"), step = stepS === undefined ? 1 : Number(stepS);
-      if (!Number.isInteger(step) || step < 1) throw new Error(`Bad step in "${part}"`);
-      const [a, b] = rng === "*" ? [lo, hi] : rng.includes("-") ? rng.split("-").map(val) : [val(rng), stepS === undefined ? val(rng) : hi];
-      if (a > b) throw new Error(`Backwards range "${rng}"`);
-      for (let x = a; x <= b; x += step) out.add(i === 4 ? x % 7 : x);
-    }
-    return out;
-  });
+  const p = CronExpressionParser.parse(f.join(" "), { tz: "UTC" }).fields, sets = [p.minute, p.hour, p.dayOfMonth, p.month, p.dayOfWeek].map((x, i) => new Set((x.values as number[]).map((v) => (i === 4 ? v % 7 : v))));
   return { sets, domStar: f[2] === "*" || f[2] === "?", dowStar: f[4] === "*" || f[4] === "?", fields: f };
 };
+/** cron-parser walks a naive wall clock (UTC fields standing for local time); zone-gap times are dropped, the earlier fall-back instant wins. */
 const cronNext = (expr: string, from: number, count: number, tz: string) => {
-  const c = parseCron(expr), [M, H, D, Mo, W] = c.sets, out: number[] = [];
-  const dayOk = (y: number, mo: number, d: number) => { const wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay(); return c.domStar && c.dowStar ? true : c.domStar ? W.has(wd) : c.dowStar ? D.has(d) : D.has(d) || W.has(wd); };
-  const w0 = wall(from, tz);
-  let t = Date.UTC(w0.y, w0.mo - 1, w0.d, w0.h, w0.mi) + 60000; // naive UTC used as a wall clock
-  const stop = t + 6 * 366 * 864e5;
-  while (out.length < count && t < stop) {
-    const d = new Date(t), y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, dd = d.getUTCDate(), h = d.getUTCHours(), mi = d.getUTCMinutes();
-    if (!Mo.has(mo)) { t = Date.UTC(y, mo, 1); continue; }
-    if (!dayOk(y, mo, dd)) { t = Date.UTC(y, mo - 1, dd + 1); continue; }
-    if (!H.has(h)) { t = Date.UTC(y, mo - 1, dd, h + 1); continue; }
-    if (!M.has(mi)) { t += 60000; continue; }
-    const real = fromWall(y, mo, dd, h, mi, 0, tz);
-    if (real !== null && real > from && !out.includes(real)) out.push(real);
-    t += 60000;
-  }
+  const w = wall(from, tz), it = CronExpressionParser.parse(parseCron(expr).fields.join(" "), { tz: "UTC", currentDate: new Date(Date.UTC(w.y, w.mo - 1, w.d, w.h, w.mi)), endDate: new Date(Date.UTC(w.y + 6, w.mo - 1, w.d)) }), out: number[] = [];
+  while (out.length < count && it.hasNext()) { const d = it.next().toDate(), real = fromWall(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), 0, tz); if (real !== null && real > from && !out.includes(real)) out.push(real); }
   return out;
 };
 const listText = (s: Set<number>, names?: string[]) => { const a = [...s].sort((x, y) => x - y); return a.map((x) => (names ? names[x] : String(x))).join(", "); };
@@ -186,7 +159,7 @@ export const tools: Tool[] = [
     (i) => {
       const d = dateOnly(i.date), n = N(i.days, 0) * (S(i.sign, "+") === "-" ? -1 : 1), u = S(i.unit, "days");
       let r: { y: number; mo: number; d: number };
-      if (u === "months" || u === "years") { const m = d.mo - 1 + n * (u === "years" ? 12 : 1), y = d.y + Math.floor(m / 12), mo = (((m % 12) + 12) % 12) + 1; r = { y, mo, d: Math.min(d.d, dim(y, mo)) }; }
+      if (u === "months" || u === "years") r = addMo(d, n * (u === "years" ? 12 : 1));
       else if (u === "business days") { let x = dayNum(d), left = Math.abs(n); while (left) { x += Math.sign(n); if (fromDay(x).wd % 6) left--; } r = fromDay(x); }
       else r = fromDay(dayNum(d) + n * (u === "weeks" ? 7 : 1));
       return `${ymd(r)} (${WDL[fromDay(dayNum(r)).wd]})`;
@@ -203,7 +176,7 @@ export const tools: Tool[] = [
     [[{ start: "2026-01-01", end: "2026-12-25" }, { days: 358, weeks: 51.14, businessDays: 256, calendar: "0 years, 11 months, 24 days" }],
       [{ start: "2000-02-29", end: "2026-02-28" }, { days: 9496, weeks: 1356.57, businessDays: 6784, calendar: "25 years, 11 months, 30 days" }]]),
   T("time.date-info", "Weekday & Week Number", "time", "Weekday, ISO week, day of year, quarter and more for a date.", [txt("date", "2026-12-06")],
-    (i) => { const d = dateOnly(i.date), w = isoWeek(d), doy = dayNum(d) - dayNum({ y: d.y, mo: 1, d: 1 }) + 1; return { date: ymd(d), weekday: WDL[fromDay(dayNum(d)).wd], isoWeek: `${w.year}-W${p2(w.week)}-${w.weekday}`, dayOfYear: doy, daysLeftInYear: (leap(d.y) ? 366 : 365) - doy, quarter: Math.ceil(d.mo / 3), daysInMonth: dim(d.y, d.mo), leapYear: leap(d.y) }; },
+    (i) => { const d = dateOnly(i.date), w = isoWeek(d), doy = doyOf(d); return { date: ymd(d), weekday: WDL[fromDay(dayNum(d)).wd], isoWeek: `${w.year}-W${p2(w.week)}-${w.weekday}`, dayOfYear: doy, daysLeftInYear: (isLeapYear(dt(d)) ? 366 : 365) - doy, quarter: Math.ceil(d.mo / 3), daysInMonth: dim(d.y, d.mo), leapYear: isLeapYear(dt(d)) }; },
     [[{ date: "2026-12-06" }, { date: "2026-12-06", weekday: "Sunday", isoWeek: "2026-W49-7", dayOfYear: 340, daysLeftInYear: 25, quarter: 4, daysInMonth: 31, leapYear: false }],
       [{ date: "2027-01-01" }, { date: "2027-01-01", weekday: "Friday", isoWeek: "2026-W53-5", dayOfYear: 1, daysLeftInYear: 364, quarter: 1, daysInMonth: 31, leapYear: false }],
       [{ date: "2024-12-30" }, { date: "2024-12-30", weekday: "Monday", isoWeek: "2025-W01-1", dayOfYear: 365, daysLeftInYear: 1, quarter: 4, daysInMonth: 31, leapYear: true }]]),
@@ -216,7 +189,7 @@ export const tools: Tool[] = [
     [[{ date: "2026-12-01T00:00Z", from: "2026-12-06T12:00Z" }, "6 days ago (5 days, 12 hours before)"], [{ date: "2027-03-01", from: "2026-12-06" }, "in 3 months (85 days after)"], [{ date: "2026-12-06T12:00:30Z", from: "2026-12-06T12:00Z" }, "just now (30 seconds after)"]]),
   T("iso-8601-formatter", "ISO 8601 Formatter", "time", "One moment in every common standard format: ISO 8601 (extended, basic, week, ordinal), RFC 3339, RFC 2822, Unix.", [txt("value", "now"), txt("tz", "UTC", { label: "Time zone" })],
     (i) => {
-      const tz = tzOf(i.tz), ms = parseWhen(i.value, tz), w = wall(ms, tz), off = offsetMin(ms, tz), o = offStr(off), wk = isoWeek(w), doy = dayNum(w) - dayNum({ y: w.y, mo: 1, d: 1 }) + 1;
+      const tz = tzOf(i.tz), ms = parseWhen(i.value, tz), w = wall(ms, tz), off = offsetMin(ms, tz), o = offStr(off), wk = isoWeek(w), doy = doyOf(w);
       const o2 = off === 0 ? "+0000" : o.replace(":", "");
       return { extended: `${ymd(w)}T${hms(w)}${o}`, basic: `${ymd(w).replace(/-/g, "")}T${hms(w).replace(/:/g, "")}${o.replace(":", "")}`, utc: new Date(ms).toISOString(), date: ymd(w), week: `${wk.year}-W${p2(wk.week)}-${wk.weekday}`, ordinal: `${w.y}-${String(doy).padStart(3, "0")}`,
         rfc3339: `${ymd(w)} ${hms(w)}${o === "Z" ? "+00:00" : o}`, rfc2822: `${WD[w.wd]}, ${p2(w.d)} ${MON[w.mo - 1].slice(0, 3)} ${w.y} ${hms(w)} ${o2}`, unix: Math.floor(ms / 1000) };
@@ -271,7 +244,7 @@ export const tools: Tool[] = [
       let ms = parseWhen(m[1], tz);
       for (const [, op, term] of (m[2] ?? "").matchAll(/([+-])\s+([^+-]+?)(?=\s+[+-]\s+|$)/g)) {
         const mo = term.trim().match(/^(\d+)\s*(months?|mo|years?|y)$/i);
-        if (mo) { const w = wall(ms, tz), k = +mo[1] * (/^y/i.test(mo[2]) ? 12 : 1) * (op === "-" ? -1 : 1), mm = w.mo - 1 + k, y = w.y + Math.floor(mm / 12), mn = ((mm % 12) + 12) % 12 + 1; ms = fromWall(y, mn, Math.min(w.d, dim(y, mn)), w.h, w.mi, w.s, tz) ?? ms; }
+        if (mo) { const w = wall(ms, tz), r = addMo(w, +mo[1] * (/^y/i.test(mo[2]) ? 12 : 1) * (op === "-" ? -1 : 1)); ms = fromWall(r.y, r.mo, r.d, w.h, w.mi, w.s, tz) ?? ms; }
         else ms += (op === "-" ? -1 : 1) * parseDur(term) * 1000;
       }
       const w = wall(ms, tz);

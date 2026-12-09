@@ -1,0 +1,133 @@
+# recipe-experiments — Cooking Experiments
+
+## data
+start #5d0a666bc4 experiments:[3] draft:object ui:object view:object
+computed /view/list = [{"change":"Browned butter","date":"2026-11-21","dish"…#07d2d17ea3
+computed /view/s/count = 3
+computed /view/s/total = 24
+computed /view/s/avg = 8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 24
+reload same; reopen same
+without /experiments: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧪 Cooking Experiments" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share experiments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Experiment"
+    Text#tip text="Note the single change you made." variant="caption"
+    Row#stats
+      Stat#st_count label="Experiments" value=3
+      Stat#st_total label="Total Rating" value=24
+      Stat#st_week label="This week" value=24
+    Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find experiments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Brownies"
+            Column#r_info weight=1
+              Text#r_title text="**Brownies**"
+              Text#r_meta text="7 · Nov 21" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit experiment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3ea62768cb
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New experiment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Sourdough" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    TextField#in_change label="What I changed" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate what i changed"
+    Slider#in_rating label="Rating" min=1 max=10 steps=9 value=1
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit experiment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Sourdough" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    TextField#in_change label="What I changed" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate what i changed"
+    Slider#in_rating label="Rating" min=1 max=10 steps=9 value=1
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete experiment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/change = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/change = "Browned butter"
+  /draft/date = "2026-11-21"
+  /draft/dish = "Brownies"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/rating = 7
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Experiment deleted"]
+  headless ok "Experiment deleted" unchanged
+save button={} toast=["Dish is required"]
+  headless ok "Dish is required" unchanged
+share button={} native=[["share","🧪 Cooking Experiments\n• Brownies\n• Ramen broth\n• Sourdough"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧪 Coo…#65da6c9566 → "🧪 Cooking Experiments\n• Brownies\n• Ramen broth\n• Sourdough"
+{"@call":"concat","args":{"values":[{"@pat…#5cb8fd6ffa → ""
+{"@call":"daily","args":{"date":"date","da…#ad81c71348 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4ebb2ac7c8 → null
+{"@call":"formatString","args":{"value":"${dish}"}} → ""
+{"@call":"formatString","args":{"value":"$…#25cdf19f1d → " · "
+{"@call":"formatString","args":{"value":"**${dish}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧪…#d304dde2a5 → "🧪 "
+{"@call":"formatString","args":{"value":"🧪 ${/draft/dish}"}} → "🧪 "
+{"@call":"if","args":{"condition":{"@call"…#1ceaa1c76d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/dish"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/experiments"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#26a04d5035 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a0f13e7b2d → 8
+{"@call":"round","args":{"digits":2,"value…#c1eb6e367b → 24
+{"@call":"round","args":{"digits":2,"value…#f4eaab3149 → 24
+{"@call":"sort","args":{"by":"date","desc"…#ec6dc57d0e → [{"change":"Browned butter","date":"2026-11-21…#07d2d17ea3
+{"@call":"today","args":{}} → "2026-03-14"

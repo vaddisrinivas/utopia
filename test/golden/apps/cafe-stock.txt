@@ -1,0 +1,146 @@
+# cafe-stock — Cafe Stock
+
+## data
+start #ee5a27f282 ingredients:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","name":"Croissants","qty":20,"reorder":fal…#9629a37b45
+computed /view/s/count = 3
+computed /view/s/total = 35
+computed /view/s/avg = 11.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Roaster","value":3},{"label":"Wholesale","v…#b11cc9ad88
+reload same; reopen same
+without /ingredients: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☕ Cafe Stock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ingredients"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Ingredient"
+    Text#tip text="Count at close, tick when reordered." variant="caption"
+    Row#stats
+      Stat#st_count label="Ingredients" value=3
+      Stat#st_done label="Reorder" value="1/3"
+      Stat#st_avg label="Avg On hand" value=11.7 caption="units"
+    Progress#progress value=1 max=3 label="1 of 3 reorder"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Roaster","value"…#d3113051b9
+    TextField#search label="Search" placeholder="Find ingredients…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Croissants**"
+              Text#r_meta text="20 units · Bakery" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit ingredient"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #df6f933425
+    Text#empty text="" variant="caption"
+    Chart#chart title="On hand by Supplier" data=[{"label":"Roaster","value":3},{"label":"Wholesale","v…#b11cc9ad88
+
+## screen add
+  Column#root
+    Text#title text="## New ingredient"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Espresso beans 1kg" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="On hand (units)" variant="number" value=0
+    ChoicePicker#in_supplier label="Supplier" displayStyle="chips" value=["Roaster"] options=[{"label":"Roaster","value":"Roaster"},{"label":"Dairy…#206f672d90
+    CheckBox#in_reorder label="Reorder" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit ingredient"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Espresso beans 1kg" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="On hand (units)" variant="number" value=0
+    ChoicePicker#in_supplier label="Supplier" displayStyle="chips" value=["Roaster"] options=[{"label":"Roaster","value":"Roaster"},{"label":"Dairy…#206f672d90
+    CheckBox#in_reorder label="Reorder" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete ingredient"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/name = "Croissants"
+  /draft/place = ∅
+  /draft/qty = 20
+  /draft/supplier = "Bakery"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+look button={"code":""} toast=["Scan a code first"]
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Ingredient deleted"]
+  headless ok "Ingredient deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","☕ Cafe Stock\n• Croissants\n• Espresso beans 1kg\n• Oat milk"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /ingredients/2/reorder = true
+  /view/list/0/reorder = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"concat","args":{"values":["☕ Caf…#1603ecd861 → "☕ Cafe Stock\n• Croissants\n• Espresso beans 1kg\n• Oat milk"
+{"@call":"count","args":{"list":{"@path":"…#9a6922f369 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#cabf59a973 → null
+{"@call":"first","args":{"value":{"@path":…#96b9f42915 → "Roaster"
+{"@call":"formatString","args":{"value":"$…#0769fc881a → "1 of 3 reorder"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#25b36c2de0 → " units · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"supplier…#29a06ee7b8 → [{"label":"Roaster","value":3},{"label":"Whole…#b11cc9ad88
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#c58b596630 → ""
+{"@call":"if","args":{"condition":{"@path"…#0b4c6712ce → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ingredients"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#442d2c4a64 → 11.7
+{"@call":"round","args":{"digits":2,"value…#a424a15cdc → 35
+{"@call":"sort","args":{"by":"name","desc"…#a5e749e8d1 → [{"id":"s3","name":"Croissants","qty":20,"reor…#9629a37b45

@@ -1,0 +1,144 @@
+# audiobooks — Audiobooks
+
+## data
+start #4c7732df0b audiobooks:[3] draft:object ui:object view:object
+computed /view/list = [{"credit":false,"hours":12,"id":"s3","status":"Queued…#bbe68a2eaa
+computed /view/s/count = 3
+computed /view/s/total = 43
+computed /view/s/avg = 14.3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Finished","value":16},{"label":"Listening",…#eaa871cc6f
+reload same; reopen same
+without /audiobooks: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎧 Audiobooks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share audiobooks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Audiobook"
+    Text#tip text="Speed up to 1.3x." variant="caption"
+    Row#stats
+      Stat#st_count label="Audiobooks" value=3
+      Stat#st_done label="Used credit" value="2/3"
+      Stat#st_avg label="Avg Hours" value=14.3 caption="h"
+    Progress#progress value=2 max=3 label="2 of 3 used credit"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Queued","value":…#0e0d72f1f5
+    TextField#search label="Search" placeholder="Find audiobooks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Educated"
+            Column#r_info weight=1
+              Text#r_title text="**Educated**"
+              Text#r_meta text="12 h · Queued" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit audiobook"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #51abe075c4
+    Text#empty text="" variant="caption"
+    Chart#chart title="Hours by Status" data=[{"label":"Finished","value":16},{"label":"Listening",…#eaa871cc6f
+
+## screen add
+  Column#root
+    Text#title text="## New audiobook"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Project Hail Mary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    Slider#in_hours label="Hours (h)" min=1 max=60 steps=59 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queued"] options=[{"label":"Queued","value":"Queued"},{"label":"Listeni…#c8729ee567
+    CheckBox#in_credit label="Used credit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit audiobook"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Project Hail Mary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    Slider#in_hours label="Hours (h)" min=1 max=60 steps=59 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queued"] options=[{"label":"Queued","value":"Queued"},{"label":"Listeni…#c8729ee567
+    CheckBox#in_credit label="Used credit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete audiobook"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/hours = 12
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/status = "Queued"
+  /draft/title = "Educated"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Audiobook deleted"]
+  headless ok "Audiobook deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🎧 Audiobooks\n• Educated\n• Project Hail Mary\n• Sapiens"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /audiobooks/2/credit = true
+  /view/list/0/credit = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×26
+{"@call":"and","args":{"values":[{"@call":…#b53654816a → false
+{"@call":"concat","args":{"values":["🎧 Aud…#c83f8d18e7 → "🎧 Audiobooks\n• Educated\n• Project Hail Mary\n• Sapiens"
+{"@call":"count","args":{"list":{"@path":"…#499b99de97 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#da0bfdde21 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Queued"
+{"@call":"formatString","args":{"value":"$…#274451e5ba → "2 of 3 used credit"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#e6a31d4380 → " h · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#d67d270101 → "Found "
+{"@call":"formatString","args":{"value":"h…#02b6d2a1e1 → "https://openlibrary.org/isbn/.json"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"status",…#4bff47d1e3 → [{"label":"Finished","value":16},{"label":"Lis…#eaa871cc6f
+{"@call":"if","args":{"condition":{"@call"…#e550d1fa5a → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@path"…#407f30b3c4 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/audiobooks"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2bcd4e80a3 → 14.3
+{"@call":"round","args":{"digits":2,"value…#5181b51b95 → 43
+{"@call":"sort","args":{"by":"title","desc…#22e43f9552 → [{"credit":false,"hours":12,"id":"s3","status"…#bbe68a2eaa

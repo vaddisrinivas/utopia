@@ -1,0 +1,134 @@
+# family-events — Family Events
+
+## data
+start #876caccbd0 events:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-10","event":"School concert","id":"s1…#f696372225
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Everyone","value":1},{"label":"Parents","va…#3ed73722c0
+reload same; reopen same
+without /events: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗓️ Family Events" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share events"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Event"
+    Text#tip text="Add the time in the note." variant="caption"
+    Row#stats
+      Stat#st_count label="Events" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Everyone","value…#2dcc2c5f05
+    TextField#search label="Search" placeholder="Find events…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**School concert**"
+              Text#r_meta text="Everyone · Dec 10 · 6pm hall" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit event"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d00fa70be8
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Who" data=[{"label":"Everyone","value":1},{"label":"Parents","va…#3ed73722c0
+
+## screen add
+  Column#root
+    Text#title text="## New event"
+    TextField#in_event label="Event" variant="shortText" value="" placeholder="e.g. School concert" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b3a1001dc5
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_who label="Who" displayStyle="chips" value=["Everyone"] options=[{"label":"Everyone","value":"Everyone"},{"label":"Par…#d3e9dbfae2
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. 6pm hall"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit event"
+    TextField#in_event label="Event" variant="shortText" value="" placeholder="e.g. School concert" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b3a1001dc5
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_who label="Who" displayStyle="chips" value=["Everyone"] options=[{"label":"Everyone","value":"Everyone"},{"label":"Par…#d3e9dbfae2
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. 6pm hall"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete event"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗓️ "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/day = "2026-12-10"
+  /draft/event = "School concert"
+  /draft/id = "s1"
+  /draft/note = "6pm hall"
+  /draft/remind = ∅
+  /draft/who = "Everyone"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Event deleted"]
+  headless ok "Event deleted" unchanged
+save button={} toast=["Event is required"]
+  headless ok "Event is required" unchanged
+share button={} native=[["share","🗓️ Family Events\n• School concert\n• Swim gala\n• Parents' evening"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/event = "Ada Lovelace"
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#0170b89346 → false
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🗓️ Fa…#61281167c2 → "🗓️ Family Events\n• School concert\n• Swim ga…#264264bd2d
+{"@call":"count","args":{"above":{"day":{"…#3994e3155e → 3
+{"@call":"daily","args":{"date":"day","day…#6300aadf30 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
+{"@call":"first","args":{"value":{"@path":"/draft/who"}}} → "Everyone"
+{"@call":"formatString","args":{"value":"$…#c2584b48f5 → " ·  · "
+{"@call":"formatString","args":{"value":"**${event}**"}} → "****"
+{"@call":"formatString","args":{"value":"🗓…#bb204c6eff → "🗓️ "
+{"@call":"formatString","args":{"value":"🗓…#fd6a3cc111 → "🗓️ "
+{"@call":"groupCount","args":{"field":"who…#837c99421c → [{"label":"Everyone","value":1},{"label":"Pare…#3ed73722c0
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#19bbdfb991 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#44829456a7 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/events"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#029e3ad44e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"day","desc":…#8e62b69c29 → [{"day":"2026-12-10","event":"School concert",…#f696372225
+{"@call":"today","args":{}} → "2026-03-14"

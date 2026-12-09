@@ -1,0 +1,156 @@
+# thought-records — Thought Records
+
+## data
+start #b846bc888e thoughts:[3] draft:object ui:object view:object
+computed /view/list = [{"belief":70,"date":"2026-11-12","distortion":"Should…#f6a69c9de7
+computed /view/s/count = 3
+computed /view/s/total = 210
+computed /view/s/avg = 70
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 210
+computed /view/chart = [{"label":"Catastrophizing","value":80},{"label":"Mind…#d401334fe6
+reload same; reopen same
+without /thoughts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💭 Thought Records" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share thoughts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Thought"
+    Text#tip text="Rate belief before and after." variant="caption"
+    Row#stats
+      Stat#st_count label="Thoughts" value=3
+      Stat#st_total label="Total Belief" value=210 caption="%"
+      Stat#st_week label="This week" value=210 caption="%"
+    Chart#trend variant="columns" title="Belief · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Catastrophizing"…#68c4825cf9
+    TextField#search label="Search" placeholder="Find thoughts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Must be perfect"
+            Column#r_info weight=1
+              Text#r_title text="**Must be perfect**"
+              Text#r_meta text="Nov 12 · 70 % · Should" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit thought"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bd0bbb5a40
+    Text#empty text="" variant="caption"
+    Chart#chart title="Belief by Distortion" data=[{"label":"Catastrophizing","value":80},{"label":"Mind…#d401334fe6
+
+## screen add
+  Column#root
+    Text#title text="## New thought"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_thought label="Automatic thought" variant="shortText" value="" placeholder="e.g. I will fail the pitch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b55a85fcec
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_belief label="Belief (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_distortion label="Distortion" displayStyle="chips" value=["Catastrophizing"] options=[{"label":"Catastrophizing","value":"Catastrophizing"}…#1f69d915d1
+    TextField#in_reframe label="Balanced thought" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate balanced thought"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit thought"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_thought label="Automatic thought" variant="shortText" value="" placeholder="e.g. I will fail the pitch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b55a85fcec
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_belief label="Belief (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_distortion label="Distortion" displayStyle="chips" value=["Catastrophizing"] options=[{"label":"Catastrophizing","value":"Catastrophizing"}…#1f69d915d1
+    TextField#in_reframe label="Balanced thought" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate balanced thought"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete thought"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💭 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/reframe = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/belief = 70
+  /draft/code = ∅
+  /draft/date = "2026-11-12"
+  /draft/distortion = "Should"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/reframe = "Good enough is fine"
+  /draft/remind = ∅
+  /draft/thought = "Must be perfect"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Thought deleted"]
+  headless ok "Thought deleted" unchanged
+save button={} toast=["Automatic thought is required"]
+  headless ok "Automatic thought is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","💭 Thought Records\n• Must be perfect\n• They think I'm lazy\n• I will fail the pitch"]]
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💭 Tho…#107dede9a5 → "💭 Thought Records\n• Must be perfect\n• They …#a263a79ff3
+{"@call":"concat","args":{"values":[{"@pat…#862c082c08 → ""
+{"@call":"daily","args":{"date":"date","da…#5e0f37b32a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#e4a87f5dea → null
+{"@call":"first","args":{"value":{"@path":…#14ff9c63fa → "Catastrophizing"
+{"@call":"formatString","args":{"value":"$…#6371ac3df1 → " ·  % · "
+{"@call":"formatString","args":{"value":"${thought}"}} → ""
+{"@call":"formatString","args":{"value":"**${thought}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"💭…#18f6dd63a3 → "💭 "
+{"@call":"formatString","args":{"value":"💭…#2f17d384ae → "💭 "
+{"@call":"groupSum","args":{"by":"distorti…#3af26c4788 → [{"label":"Catastrophizing","value":80},{"labe…#d401334fe6
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#0eb26693c8 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#e8735331b1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/thoughts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#007d7ba3c6 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#93b7991b8b → 70
+{"@call":"round","args":{"digits":2,"value…#7dc37f0fc8 → 210
+{"@call":"round","args":{"digits":2,"value…#e99402ec98 → 210
+{"@call":"sort","args":{"by":"date","desc"…#ab8266d487 → [{"belief":70,"date":"2026-11-12","distortion"…#f6a69c9de7
+{"@call":"today","args":{}} → "2026-03-14"

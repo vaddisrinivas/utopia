@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import { contrast, theme } from "../renderer/theme";
 import type { UtopiaPackage } from "./package";
+import { BRAND, link } from "../brand";
 
 /**
  * Shown as one app: Utopia opens straight into one app and wears its name, colour and icon (the tab, the browser bar, Install, the app's top bar).
@@ -112,7 +113,7 @@ export function setChild(id: string, on: boolean) {
 }
 
 /** The link a child app opens: straight into the app, solo (?solo=1). Native and the Mac app use the utopia:// scheme; it routes to /app/<id>. */
-export const childLink = (id: string) => `utopia://app/${encodeURIComponent(id)}?solo=1`;
+export const childLink = (id: string) => link(`app/${encodeURIComponent(id)}?solo=1`);
 /** A child app's own PWA scope on the web: `/app/<id>/`, a path of its own so it installs beside Utopia rather than replacing it. */
 export const childScope = (root: string, id: string) => `${root}app/${encodeURIComponent(id)}/`;
 export const childStart = (root: string, id: string) => `${childScope(root, id)}?solo=1`;
@@ -134,7 +135,7 @@ export const childManifest = (s: Solo, root: string, icons: ManifestIcon[]) => {
 export const androidShortcut = (s: Solo) => ({ id: s.app, label: s.name, url: childLink(s.app) });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "app";
 /** A tiny Mac app per child (scripts/mac-child.sh writes it to ~/Applications): its name, a bundle id of its own, and the link it opens. */
-export const macChild = (s: Solo) => ({ name: s.name, bundleId: `dev.utopia.child.${slug(s.app)}`, url: childLink(s.app) });
+export const macChild = (s: Solo) => ({ name: s.name, bundleId: `${BRAND.macId.replace(/\.[^.]+$/, "")}.child.${slug(s.app)}`, url: childLink(s.app) });
 
 /** A child-launch carries ?solo=1 on /app/<id>: whether to show Utopia as that app. */
 export const wantsSolo = (v: unknown) => v === "1" || v === "true" || v === 1 || v === true;

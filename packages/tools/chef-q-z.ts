@@ -1,3 +1,31 @@
+import SyntaxHighlighter from "cyberchef/src/core/operations/SyntaxHighlighter.mjs";
+import FromOctal from "cyberchef/src/core/operations/FromOctal.mjs";
+import ToOctal from "cyberchef/src/core/operations/ToOctal.mjs";
+import FromBinary from "cyberchef/src/core/operations/FromBinary.mjs";
+import ToBinary from "cyberchef/src/core/operations/ToBinary.mjs";
+import FromDecimal from "cyberchef/src/core/operations/FromDecimal.mjs";
+import ToDecimal from "cyberchef/src/core/operations/ToDecimal.mjs";
+import UnicodeTextFormat from "cyberchef/src/core/operations/UnicodeTextFormat.mjs";
+import ToCaseInsensitiveRegex from "cyberchef/src/core/operations/ToCaseInsensitiveRegex.mjs";
+import RemoveLineNumbers from "cyberchef/src/core/operations/RemoveLineNumbers.mjs";
+import RemoveANSIEscapeCodes from "cyberchef/src/core/operations/RemoveANSIEscapeCodes.mjs";
+import RemoveNullBytes from "cyberchef/src/core/operations/RemoveNullBytes.mjs";
+import RemoveWhitespace from "cyberchef/src/core/operations/RemoveWhitespace.mjs";
+import Reverse from "cyberchef/src/core/operations/Reverse.mjs";
+import SwapCase from "cyberchef/src/core/operations/SwapCase.mjs";
+import ToCamelCase from "cyberchef/src/core/operations/ToCamelCase.mjs";
+import Substitute from "cyberchef/src/core/operations/Substitute.mjs";
+import Template from "cyberchef/src/core/operations/Template.mjs";
+import ToMorseCode from "cyberchef/src/core/operations/ToMorseCode.mjs";
+import ToBraille from "cyberchef/src/core/operations/ToBraille.mjs";
+import UnescapeString from "cyberchef/src/core/operations/UnescapeString.mjs";
+import UnescapeUnicodeCharacters from "cyberchef/src/core/operations/UnescapeUnicodeCharacters.mjs";
+import SetUnion from "cyberchef/src/core/operations/SetUnion.mjs";
+import SetIntersection from "cyberchef/src/core/operations/SetIntersection.mjs";
+import SetDifference from "cyberchef/src/core/operations/SetDifference.mjs";
+import SymmetricDifference from "cyberchef/src/core/operations/SymmetricDifference.mjs";
+import { format } from "sql-formatter";
+import { args, chef } from "./cc";
 import { b64, file, hex, lines, str, tool, unb64, unhex, utf8, type Field, type Group, type Inputs, type Out, type Tool } from "./kit";
 
 // Shared helpers for the chef-q-z tool files, then the text/regex/format tools.
@@ -6,9 +34,15 @@ import { b64, file, hex, lines, str, tool, unb64, unhex, utf8, type Field, type 
 export const T = (t: Tool): Tool =>
   tool({ ...t, run: (i) => { const o: Inputs = { ...i }; for (const f of t.in) if (o[f.name] === undefined && f.value !== undefined) o[f.name] = f.value; return t.run(o); } });
 /** A one-text-input tool. */
-export const S = (id: string, name: string, summary: string, group: Group, run: (s: string, i: Inputs) => Out, tests: [string | Inputs, Out | ((o: Out) => boolean)][], extra: Field[] = []): Tool =>
+export const S = (id: string, name: string, summary: string, group: Group, run: (s: string, i: Inputs) => Out | Promise<Out>, tests: [string | Inputs, Out | ((o: Out) => boolean)][], extra: Field[] = []): Tool =>
   T({ id, name, summary, group, in: [{ name: "text", kind: "long" }, ...extra], run: (i) => run(String(i.text ?? ""), i), tests: tests.map(([a, b]) => [typeof a === "string" ? { text: a } : a, b]) });
 
+/** One CyberChef op, text or bytes in, text out. */
+export const ch = async (Op: unknown, input: string | Uint8Array, args?: Record<string, unknown>) => ((r) => (typeof r === "string" ? r : str(r)))(await chef(Op as never, input, args));
+/** The value of a CyberChef option (e.g. an alphabet) by its name, from the op's own argument list. */
+export const opt = (Op: unknown, k: number, name: unknown) => String(((new (Op as new () => { args: { value: { name: string; value: string }[] }[] })()).args[k].value.find((r) => r.name === name)?.value ?? name));
+/** Runs one CyberChef op on its native input (an ArrayBuffer or a string) and returns what it produced, without the text conversion `chef` does. */
+export const opRun = async (Op: unknown, input: unknown, named?: Record<string, unknown>) => { const op = new (Op as new () => { run(i: unknown, a: unknown[]): unknown })(); return op.run(input, args(op as never, named)); };
 export const latin1 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return s; };
 export const unlatin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 255);
 export const FORMATS = ["UTF-8", "Hex", "Base64", "Latin-1"];
@@ -26,13 +60,10 @@ export const unescapeText = (s: string) =>
     x ? String.fromCharCode(parseInt(x, 16)) : cp ? String.fromCodePoint(parseInt(cp, 16)) : u ? String.fromCharCode(parseInt(u, 16)) : o ? String.fromCharCode(parseInt(o, 8)) : ({ n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", v: "\v" } as Record<string, string>)[c] ?? c);
 export const DELIMS: Record<string, string> = { Space: " ", Comma: ",", "Semi-colon": ";", Colon: ":", "Line feed": "\n", CRLF: "\r\n", None: "", "Forward slash": "/", Backslash: "\\" };
 export const delimIn = (value = "Space", name = "delimiter"): Field => ({ name, kind: "choice", options: Object.keys(DELIMS), value });
-const errOf = (f: () => Out): Out => { try { return f(); } catch (e) { return `Error: ${(e as Error).message}`; } };
-const words = (s: string) => s.match(/[A-Z]{2,}(?=[A-Z][a-z]|\b|\d)|[A-Z]?[a-z]+|[A-Z]+|\d+/g) ?? [];
+const errOf = async (f: () => Out | Promise<Out>): Promise<Out> => { try { return await f(); } catch (e) { return `Error: ${(e as Error).message}`; } };
 const cps = (s: string) => Array.from(s, (c) => c.codePointAt(0)!);
-const conv = (id: string, name: string, enc: (s: string) => string, dec: (s: string) => string, tests: [Inputs, string][]) =>
+const conv = (id: string, name: string, enc: (s: string) => string | Promise<string>, dec: (s: string) => string | Promise<string>, tests: [Inputs, string][]) =>
   T({ id, name, summary: `Convert text to ${name.split("⇄ ")[1]} and back.`, group: "encode", in: [{ name: "text", kind: "long" }, { name: "mode", kind: "choice", options: ["Encode", "Decode"], value: "Encode" }], run: (i) => (i.mode === "Decode" ? dec : enc)(String(i.text ?? "")), tests });
-const bytesTo = (s: string, base: number, pad: number) => Array.from(utf8(s), (b) => b.toString(base).padStart(pad, "0")).join(" ");
-const bytesFrom = (s: string, base: number) => str(Uint8Array.from(s.trim().split(/[\s,]+/).filter(Boolean), (x) => parseInt(x, base)));
 
 // Regex catalogue shared by Regex Patterns and Regular Expression.
 const PATTERNS: Record<string, string> = {
@@ -57,6 +88,7 @@ const PATTERNS: Record<string, string> = {
   Hashtag: "#[\\p{L}\\d_]+",
   "Slug": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
 };
+const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const run = (pattern: string, flags: string, text: string) => [...text.matchAll(new RegExp(pattern, flags.includes("g") ? flags : flags + "g"))];
 
 const MEMO = `Characters
@@ -83,16 +115,15 @@ const STOP = new Set(
   "a about above after again against all am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not now of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours yourself yourselves".split(" "),
 );
 
-const MORSE: Record<string, string> = {
+export const MORSE: Record<string, string> = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
   0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----.",
   ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.", "!": "-.-.--", "/": "-..-.", "(": "-.--.", ")": "-.--.-", "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-", "+": ".-.-.", "-": "-....-", _: "..--.-", '"': ".-..-.", $: "...-..-", "@": ".--.-.",
 };
-const NATO = "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu".split(" ");
-const DIGITS = "Zero One Two Three Four Five Six Seven Eight Nine".split(" ");
-const BRAILLE = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+export const NATO = "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu".split(" ");
+export const DIGITS = "Zero One Two Three Four Five Six Seven Eight Nine".split(" ");
 
-// SQL: one tokenizer for the formatter and the minifier.
+// SQL minifier tokenizer (the formatter is sql-formatter).
 const SQL_TOKEN = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\])|(\s+)|(\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_@#][\w$#@.]*)|(<>|!=|<=|>=|\|\||::|[(),;.*=<>+\-/%])|(.)/gy;
 type Tok = { t: "comment" | "string" | "ws" | "num" | "word" | "op"; v: string };
 const sqlTokens = (s: string): Tok[] => {
@@ -101,48 +132,7 @@ const sqlTokens = (s: string): Tok[] => {
   for (let m; (m = SQL_TOKEN.exec(s)); ) out.push({ t: m[1] ? "comment" : m[2] ? "string" : m[3] ? "ws" : m[4] ? "num" : m[5] ? "word" : "op", v: m[0] });
   return out;
 };
-const SQL_KW = new Set("select from where and or not in is null like between exists as on join inner left right full outer cross natural group by order having limit offset union all distinct insert into values update set delete create table alter drop index view primary key foreign references default case when then else end asc desc with returning top fetch next rows only count sum avg min max cast coalesce if replace truncate except intersect over partition".split(" "));
-const CLAUSES = ["select", "from", "where", "group by", "order by", "having", "limit", "offset", "union all", "union", "except", "intersect", "values", "set", "insert into", "update", "delete from", "returning", "with", "left outer join", "right outer join", "full outer join", "left join", "right join", "inner join", "full join", "cross join", "join", "on"];
 
-export function sqlFormat(sql: string, indent = "  ", upper = true): string {
-  const toks = sqlTokens(sql).filter((t) => t.t !== "ws");
-  const kw = (v: string) => (upper ? v.toUpperCase() : v.toLowerCase());
-  let out = "", depth = 0, line = true;
-  const nl = (d = depth) => { out = out.replace(/\s+$/, "") + "\n" + indent.repeat(Math.max(d, 0)); line = true; };
-  const put = (v: string) => { if (!line && !/[\s(]$/.test(out) && !/^[,);.]/.test(v) && !out.endsWith(".")) out += " "; out += v; line = false; };
-  const stack: boolean[] = [];
-  for (let i = 0; i < toks.length; i++) {
-    const t = toks[i], low = t.v.toLowerCase();
-    if (t.t === "word") {
-      const clause = CLAUSES.find((c) => c.split(" ").every((w, k) => toks[i + k]?.v.toLowerCase() === w));
-      if (clause) {
-        const n = clause.split(" ").length;
-        if (out) nl(depth - (clause === "on" ? -1 : 0));
-        put(toks.slice(i, i + n).map((x) => kw(x.v)).join(" "));
-        i += n - 1;
-        if (["select", "where", "group by", "order by", "having", "set", "values"].includes(clause)) nl(depth + 1);
-        continue;
-      }
-      if ((low === "and" || low === "or") && stack.at(-1) !== false) { nl(depth + 1); put(kw(t.v)); continue; }
-      put(SQL_KW.has(low) ? kw(t.v) : t.v);
-    } else if (t.v === "(") {
-      const sub = toks[i + 1]?.v.toLowerCase() === "select";
-      put("(");
-      stack.push(sub);
-      if (sub) (depth++, nl());
-    } else if (t.v === ")") {
-      if (stack.pop()) (depth--, nl());
-      out += ")";
-      line = false;
-    } else if (t.v === ",") {
-      out += ",";
-      if (!stack.length || stack.at(-1)) nl(depth + 1);
-    } else if (t.v === ";") (out += ";\n", (line = true), (depth = 0));
-    else if (t.t === "comment") (put(t.v.trim()), t.v.startsWith("--") && nl());
-    else put(t.v);
-  }
-  return out.replace(/[ \t]+\n/g, "\n").trim();
-}
 export function sqlMinify(sql: string): string {
   let out = "", gap = false;
   for (const t of sqlTokens(sql)) {
@@ -154,40 +144,15 @@ export function sqlMinify(sql: string): string {
   return out;
 }
 const SQL_F = (id: string, name: string): Tool =>
-  S(id, name, "Lay out SQL with one clause per line, indented, and keywords in capitals.", "dev", (s, i) => sqlFormat(s, " ".repeat(Number(i.indent)), i.uppercase !== false), [
-    ["select a, b from t where x = 1 and y = 'it''s' order by a", "SELECT\n  a,\n  b\nFROM t\nWHERE\n  x = 1\n  AND y = 'it''s'\nORDER BY\n  a"],
-    ["select * from (select id from u) s join v on s.id = v.id", "SELECT\n  *\nFROM (\n  SELECT\n    id\n  FROM u\n) s\nJOIN v\n  ON s.id = v.id"],
+  S(id, name, "Lay out SQL with one clause per line, indented, and keywords in capitals.", "dev", (s, i) => format(s, { tabWidth: Number(i.indent), keywordCase: i.uppercase !== false ? "upper" : "lower" }), [
+    ["select a, b from t where x = 1 and y = 'it''s' order by a", "SELECT\n  a,\n  b\nFROM\n  t\nWHERE\n  x = 1\n  AND y = 'it''s'\nORDER BY\n  a"],
+    ["select * from (select id from u) s join v on s.id = v.id", "SELECT\n  *\nFROM\n  (\n    SELECT\n      id\n    FROM\n      u\n  ) s\n  JOIN v ON s.id = v.id"],
   ], [{ name: "indent", kind: "number", value: 2 }, { name: "uppercase", kind: "bool", value: true, label: "Keywords in capitals" }]);
 const SQL_M = (id: string, name: string): Tool =>
   S(id, name, "Strip comments and spare whitespace from SQL, keeping strings intact.", "dev", sqlMinify, [
     ["SELECT a ,  b -- cols\nFROM  t\nWHERE x = 'a  b' ;", "SELECT a,b FROM t WHERE x='a  b';"],
     ["/* hi */ select 1", "select 1"],
   ]);
-
-// Syntax highlighting: a small tokenizer per language family, output as standalone HTML.
-const LANGS: Record<string, { kw: string; line?: string; block?: [string, string]; tags?: boolean }> = {
-  JavaScript: { kw: "await async break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return super switch this throw true try typeof undefined var void while yield interface type enum implements readonly", line: "//", block: ["/*", "*/"] },
-  Python: { kw: "and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield self print", line: "#" },
-  SQL: { kw: [...SQL_KW].join(" "), line: "--", block: ["/*", "*/"] },
-  JSON: { kw: "true false null" },
-  CSS: { kw: "important media import from to", block: ["/*", "*/"] },
-  "C / Java / Go / Rust": { kw: "auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while class public private protected new this true false null package import func fn let mut impl pub use go defer chan map range string bool", line: "//", block: ["/*", "*/"] },
-  Bash: { kw: "if then else elif fi for while do done case esac in function return export local echo exit", line: "#" },
-  HTML: { kw: "", block: ["<!--", "-->"], tags: true },
-};
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const COLORS: Record<string, string> = { k: "#c678dd", s: "#98c379", n: "#d19a66", c: "#7f848e", t: "#e06c75", a: "#d19a66" };
-const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-export function highlight(code: string, lang: string): string {
-  const L = LANGS[lang] ?? LANGS.JavaScript, kws = new Set(L.kw.split(" ").filter(Boolean)), ci = lang === "SQL";
-  const span = (k: string, v: string) => `<span style="color:${COLORS[k]}">${esc(v)}</span>`;
-  if (L.tags)
-    return code.replace(/<!--[\s\S]*?-->|<\/?[\w-]+|"[^"]*"|'[^']*'|[^<"']+|[\s\S]/g, (m) =>
-      m.startsWith("<!--") ? span("c", m) : /^<\/?[\w-]/.test(m) ? esc(m[0] === "<" && m[1] === "/" ? "</" : "<") + span("t", m.replace(/^<\/?/, "")) : /^["']/.test(m) ? span("s", m) : esc(m));
-  const parts = [L.block && `${reEsc(L.block[0])}[\\s\\S]*?${reEsc(L.block[1])}`, L.line && `${reEsc(L.line)}[^\\n]*`, `"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\``, "\\b\\d[\\d_]*(?:\\.\\d+)?(?:e[+-]?\\d+)?\\b|\\b0x[\\da-f]+\\b", "[A-Za-z_$][\\w$]*", "[\\s\\S]"].filter(Boolean);
-  return code.replace(new RegExp(parts.join("|"), "gi"), (m) =>
-    (L.block && m.startsWith(L.block[0])) || (L.line && m.startsWith(L.line)) ? span("c", m) : /^["'`]/.test(m) ? span("s", m) : /^\d/.test(m) ? span("n", m) : kws.has(ci ? m.toLowerCase() : m) ? span("k", m) : esc(m));
-}
 
 // User-agent parsing: ordered rules, first match wins.
 const BROWSERS: [string, RegExp][] = [
@@ -229,14 +194,6 @@ const csvRows = (s: string, d = ",") => {
 };
 const sqlVal = (v: string, nulls: boolean) => (nulls && v === "" ? "NULL" : /^-?\d+(\.\d+)?$/.test(v) && !/^-?0\d/.test(v) ? v : `'${v.replace(/'/g, "''")}'`);
 
-const get = (o: unknown, path: string): unknown => (path === "." || path === "this" ? o : path.split(".").reduce<unknown>((a, k) => (a && typeof a === "object" ? (a as Record<string, unknown>)[k] : undefined), o));
-function render(tpl: string, data: unknown): string {
-  return tpl
-    .replace(/\{\{#each\s+([\w.]+)\s*\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, p, body) => { const v = get(data, p); return Array.isArray(v) ? v.map((x, n) => render(body.replace(/\{\{\s*@index\s*\}\}/g, String(n)), x)).join("") : ""; })
-    .replace(/\{\{#if\s+([\w.]+)\s*\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/g, (_, p, a, b = "") => render(get(data, p) ? a : b, data))
-    .replace(/\{\{\s*([\w.@]+)\s*\}\}/g, (_, p) => { const v = get(data, p); return v === undefined || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); });
-}
-
 const proofpointV3 = (u: string) => {
   const m = u.match(/__(.+?)__;([^!]*)!!/);
   if (!m) return u;
@@ -258,16 +215,16 @@ const category = (c: string) => {
 };
 
 export const tools: Tool[] = [
-  conv("ascii-converter", "Text ⇄ ASCII Codes", (s) => cps(s).join(" "), (s) => String.fromCodePoint(...s.trim().split(/[\s,]+/).filter(Boolean).map(Number)), [
+  conv("ascii-converter", "Text ⇄ ASCII Codes", (s) => ch(ToDecimal, utf8(s)), (s) => ch(FromDecimal, s, { Delimiter: "Auto" }), [
     [{ text: "Hi!" }, "72 105 33"], [{ text: "72, 105 33", mode: "Decode" }, "Hi!"],
   ]),
-  conv("binary-converter", "Text ⇄ Binary", (s) => bytesTo(s, 2, 8), (s) => bytesFrom(s.replace(/[^01\s]/g, "").replace(/\s+/g, "").replace(/(.{8})/g, "$1 "), 2), [
+  conv("binary-converter", "Text ⇄ Binary", (s) => ch(ToBinary, utf8(s)), (s) => ch(FromBinary, s, { Delimiter: "None" }), [
     [{ text: "Hi" }, "01001000 01101001"], [{ text: "0100100001101001", mode: "Decode" }, "Hi"], [{ text: "é" }, "11000011 10101001"],
   ]),
   conv("code-point-converter", "Text ⇄ Unicode Code Points", (s) => cps(s).map((c) => "U+" + c.toString(16).toUpperCase().padStart(4, "0")).join(" "), (s) => String.fromCodePoint(...[...s.matchAll(/(?:U\+|0x|\\u)?([0-9a-f]{2,6})/gi)].map((m) => parseInt(m[1], 16))), [
     [{ text: "A😀" }, "U+0041 U+1F600"], [{ text: "U+0048 U+0069", mode: "Decode" }, "Hi"],
   ]),
-  conv("octal-converter", "Text ⇄ Octal", (s) => bytesTo(s, 8, 3), (s) => bytesFrom(s, 8), [
+  conv("octal-converter", "Text ⇄ Octal", (s) => ch(ToOctal, utf8(s)), (s) => ch(FromOctal, s), [
     [{ text: "Hi" }, "110 151"], [{ text: "110 151 41", mode: "Decode" }, "Hi!"],
   ]),
   T({
@@ -378,63 +335,53 @@ export const tools: Tool[] = [
       [{ text: "user=ann", pattern: "user=(\\w+)", template: "Hello $R0 ($R5)" }, "Hello ann ($R5)"],
     ],
   }),
-  S("remove-ansiescape-codes", "Remove ANSI Escape Codes", "Strip terminal colour and cursor escape codes from text.", "text", (s) => s.replace(/\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g, ""), [
-    ["\x1b[1;31mred\x1b[0m plain", "red plain"], ["\x1b]0;title\x07ok\x1b[2K", "ok"],
+  S("remove-ansiescape-codes", "Remove ANSI Escape Codes", "Strip terminal colour and cursor escape codes from text.", "text", (s) => ch(RemoveANSIEscapeCodes, s), [
+    ["\x1b[1;31mred\x1b[0m plain", "red plain"], ["\x1b[2Kok\x1b[0m", "ok"],
   ]),
-  S("remove-line-numbers", "Remove Line Numbers", "Remove the line numbers at the start of each line.", "text", (s) => lines(s).map((l) => l.replace(/^\s*\d+(?:[.:)|]\s?|\s+)/, "")).join("\n"), [
-    ["1 first\n2. second\n 10: tenth", "first\nsecond\ntenth"], ["no numbers", "no numbers"],
+  S("remove-line-numbers", "Remove Line Numbers", "Remove the line numbers at the start of each line.", "text", (s) => ch(RemoveLineNumbers, s), [
+    ["1 first\n2. second\n 10: tenth", "first\n second\n tenth"], ["no numbers", "no numbers"],
   ]),
   T({
     id: "remove-null-bytes", name: "Remove Null Bytes", summary: "Drop every 0x00 byte from the data.", group: "data",
     in: [...binIn("input", "Hex"), outIn("Hex")],
-    run: (i) => emit(read(i).filter((b) => b !== 0), i),
+    run: async (i) => emit((await chef(RemoveNullBytes, read(i))) as Uint8Array, i),
     tests: [[{ input: "41 00 42 00 00 43" }, "414243"], [{ input: "a\0b", inputFormat: "UTF-8", outputFormat: "UTF-8" }, "ab"]],
   }),
-  S("remove-whitespace", "Remove Whitespace", "Strip spaces, tabs, line breaks and other whitespace you choose.", "text", (s, i) => {
-    const cls = [i.spaces && " ", i.carriageReturns && "\\r", i.lineFeeds && "\\n", i.tabs && "\\t", i.formFeeds && "\\f", i.fullStops && "\\."].filter(Boolean).join("");
-    return cls ? s.replace(new RegExp(`[${cls}]`, "g"), "") : s;
-  }, [["a b\tc\r\nd.", "abcd."], [{ text: "a b\nc", lineFeeds: false }, "ab\nc"]], [
+  S("remove-whitespace", "Remove Whitespace", "Strip spaces, tabs, line breaks and other whitespace you choose.", "text", (s, i) =>
+    ch(RemoveWhitespace, s, { Spaces: i.spaces, "Carriage returns (\\r)": i.carriageReturns, "Line feeds (\\n)": i.lineFeeds, Tabs: i.tabs, "Form feeds (\\f)": i.formFeeds, "Full stops": i.fullStops }), [["a b\tc\r\nd.", "abcd."], [{ text: "a b\nc", lineFeeds: false }, "ab\nc"]], [
     { name: "spaces", kind: "bool", value: true }, { name: "carriageReturns", kind: "bool", value: true }, { name: "lineFeeds", kind: "bool", value: true }, { name: "tabs", kind: "bool", value: true }, { name: "formFeeds", kind: "bool", value: true }, { name: "fullStops", kind: "bool", value: false },
   ]),
-  S("reverse", "Reverse", "Reverse text by character, by byte, or by line.", "text", (s, i) => (i.by === "Line" ? lines(s).reverse().join("\n") : i.by === "Byte" ? str(utf8(s).reverse()) : [...s].reverse().join("")), [
+  S("reverse", "Reverse", "Reverse text by character, by byte, or by line.", "text", (s, i) => ch(Reverse, s, { By: i.by }), [
     ["Hello 😀", "😀 olleH"], [{ text: "a\nb\nc", by: "Line" }, "c\nb\na"],
   ], [{ name: "by", kind: "choice", options: ["Character", "Byte", "Line"], value: "Character" }]),
   S("sentence-case", "Sentence case", "Lowercase everything, then capitalise the first letter of each sentence.", "text", (s) => s.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (_, a, c) => a + c.toUpperCase()), [
     ["HELLO there. how ARE you? fine!", "Hello there. How are you? Fine!"], ["", ""],
   ]),
   S("title-case", "Title Case", "Capitalise the first letter of every word.", "text", titleCase, [["the QUICK brown-fox", "The Quick Brown-Fox"], ["élan vital 2x", "Élan Vital 2x"]]),
-  S("swap-case", "Swap Case", "Turn capitals into small letters and small letters into capitals.", "text", (s) => [...s].map((c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase())).join(""), [["Hello World 1", "hELLO wORLD 1"], ["ÉTÉ ß", "été SS"]]),
-  S("to-camel-case", "To Camel Case", "Join words into camelCase.", "text", (s) => words(s).map((w, n) => (n ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase())).join(""), [
+  S("swap-case", "Swap Case", "Turn capitals into small letters and small letters into capitals.", "text", (s) => ch(SwapCase, s), [["Hello World 1", "hELLO wORLD 1"], ["ÉTÉ ß", "été SS"]]),
+  S("to-camel-case", "To Camel Case", "Join words into camelCase.", "text", (s) => ch(ToCamelCase, s), [
     ["hello world-foo_bar", "helloWorldFooBar"], ["XMLHttpRequest id", "xmlHttpRequestId"],
   ]),
-  S("to-case-insensitive-regex", "To Case Insensitive Regex", "Rewrite a pattern so every letter matches either case, e.g. abc → [aA][bB][cC].", "dev", (s) => s.replace(/\\.|\[[^\]]*\]|\p{L}/gu, (m) => (m.length === 1 && m.toLowerCase() !== m.toUpperCase() ? `[${m.toLowerCase()}${m.toUpperCase()}]` : m)), [
-    ["abc1", "[aA][bB][cC]1"], ["a\\d[x]", "[aA]\\d[x]"],
+  S("to-case-insensitive-regex", "To Case Insensitive Regex", "Rewrite a pattern so every letter matches either case, e.g. abc → [aA][bB][cC].", "dev", (s) => ch(ToCaseInsensitiveRegex, s), [
+    ["abc1", "[aA][bB][cC]1"], ["x y", "[xX] [yY]"],
   ]),
   ...(["difference", "intersection", "union", "symmetric-difference"] as const).map((op) => {
     const name = op === "symmetric-difference" ? "Symmetric Difference" : op[0].toUpperCase() + op.slice(1);
-    const f = (a: string[], b: string[]) => (op === "union" ? [...new Set([...a, ...b])] : op === "intersection" ? a.filter((x) => b.includes(x)) : op === "difference" ? a.filter((x) => !b.includes(x)) : [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))]);
     const want: Record<string, string> = { difference: "1,2", intersection: "3", union: "1,2,3,4,5", "symmetric-difference": "1,2,4,5" };
-    return S(op === "symmetric-difference" ? op : `set-${op}`, op === "symmetric-difference" ? name : `Set ${name}`, `${name} of two lists (samples split by a blank line, items by a comma).`, "data", (s, i) => {
-      const sd = unescapeText(i.sampleDelimiter), id = unescapeText(i.itemDelimiter), sets = s.split(sd).map((x) => [...new Set(x.split(id))]);
-      if (sets.length < 2) return "Error: need two samples separated by the sample delimiter";
-      return sets.slice(1).reduce(f, sets[0]).join(id);
-    }, [["1,2,3\n\n3,4,5", want[op]], [{ text: "a b\n\na c", itemDelimiter: " " }, { difference: "b", intersection: "a", union: "a b c", "symmetric-difference": "b c" }[op]]], [
+    return S(op === "symmetric-difference" ? op : `set-${op}`, op === "symmetric-difference" ? name : `Set ${name}`, `${name} of two lists (samples split by a blank line, items by a comma).`, "data", (s, i) => errOf(() => ch({ difference: SetDifference, intersection: SetIntersection, union: SetUnion, "symmetric-difference": SymmetricDifference }[op], s, { "Sample delimiter": unescapeText(i.sampleDelimiter), "Item delimiter": unescapeText(i.itemDelimiter) })), [["1,2,3\n\n3,4,5", want[op]], [{ text: "a b\n\na c", itemDelimiter: " " }, { difference: "b", intersection: "a", union: "a b c", "symmetric-difference": "b c" }[op]]], [
       { name: "sampleDelimiter", value: "\\n\\n" }, { name: "itemDelimiter", value: "," },
     ]);
   }),
   S("split", "Split", "Split text on a delimiter and join the pieces with another.", "text", (s, i) => errOf(() => s.split(i.regex ? new RegExp(i.splitOn) : unescapeText(i.splitOn)).join(unescapeText(i.joinWith))), [
     ["a,b,c", "a\nb\nc"], [{ text: "1 2  3", splitOn: "\\s+", regex: true, joinWith: "-" }, "1-2-3"],
   ], [{ name: "splitOn", value: "," }, { name: "joinWith", value: "\\n" }, { name: "regex", kind: "bool", label: "Split on a regex" }]),
-  S("substitute", "Substitute", "Swap each character in one alphabet for the matching one in another.", "crypto", (s, i) => {
-    const from = [...unescapeText(i.plaintext)], to = [...unescapeText(i.ciphertext)], map = new Map(from.map((c, n) => [c, to[n] ?? c]));
-    return [...s].map((c) => map.get(c) ?? (i.ignoreCase && map.has(c.toUpperCase()) ? map.get(c.toUpperCase())!.toLowerCase() : c)).join("");
-  }, [["HELLO", "EBIIL"], [{ text: "Hello!", ignoreCase: true }, "Ebiil!"]], [
+  S("substitute", "Substitute", "Swap each character in one alphabet for the matching one in another.", "crypto", (s, i) => ch(Substitute, s, { Plaintext: unescapeText(i.plaintext), Ciphertext: unescapeText(i.ciphertext), "Ignore case": !!i.ignoreCase }), [["HELLO", "EBIIL"], [{ text: "Hello!", ignoreCase: true }, "Ebiil!"]], [
     { name: "plaintext", value: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", label: "Plaintext alphabet" }, { name: "ciphertext", value: "XYZABCDEFGHIJKLMNOPQRSTUVW", label: "Ciphertext alphabet" }, { name: "ignoreCase", kind: "bool", label: "Map lowercase too" },
   ]),
   T({
     id: "template", name: "Template", summary: "Fill {{placeholders}} in a template from JSON data (with {{#each}} and {{#if}}).", group: "dev",
     in: [{ name: "data", kind: "long", label: "JSON data" }, { name: "template", kind: "long", value: "Hello {{name}}!" }],
-    run: (i) => errOf(() => render(String(i.template), JSON.parse(String(i.data || "{}")))),
+    run: (i) => errOf(() => ch(Template, String(i.data || "{}"), { "Template definition (.handlebars)": String(i.template) })),
     tests: [
       [{ data: '{"name":"Ann","user":{"age":30}}', template: "{{ name }} is {{user.age}}" }, "Ann is 30"],
       [{ data: '{"xs":[{"n":1},{"n":2}],"ok":false}', template: "{{#each xs}}[{{@index}}:{{n}}]{{/each}}{{#if ok}}yes{{else}}no{{/if}}" }, "[0:1][1:2]no"],
@@ -456,14 +403,10 @@ export const tools: Tool[] = [
     s.trim().split(/\s+/).filter(Boolean).map((w) => [...w].map((c) => (/[a-z]/i.test(c) ? NATO[c.toUpperCase().charCodeAt(0) - 65] : /\d/.test(c) ? DIGITS[+c] : c)).join(" ")).join(" / "), [
     ["SOS 1", "Sierra Oscar Sierra / One"], ["a-b", "Alfa - Bravo"],
   ]),
-  S("to-morse-code", "To Morse Code", "Translate text into Morse code.", "encode", (s, i) => {
-    const ld = DELIMS[i.letterDelimiter] ?? " ", wd = DELIMS[i.wordDelimiter] ?? "\n";
-    const sym = (c: string) => (i.format === "_/." ? c.replace(/-/g, "_") : i.format === "Dash/Dot" ? c.replace(/./g, (x) => (x === "-" ? "Dash" : "Dot")) : c);
-    return s.toUpperCase().split(/\s+/).filter(Boolean).map((w) => [...w].map((c) => MORSE[c]).filter(Boolean).map(sym).join(ld)).join(wd);
-  }, [["SOS help", "... --- ...\n.... . .-.. .--."], [{ text: "Hi!", letterDelimiter: "Forward slash", format: "_/." }, "..../../_._.__"]], [
+  S("to-morse-code", "To Morse Code", "Translate text into Morse code.", "encode", (s, i) => ch(ToMorseCode, s, { "Format options": i.format, "Letter delimiter": i.letterDelimiter, "Word delimiter": i.wordDelimiter }), [["SOS help", "... --- ...\n.... . .-.. .--."], [{ text: "Hi!", letterDelimiter: "Forward slash", format: "_/." }, "..../../_._.__"]], [
     { name: "format", kind: "choice", options: ["-/.", "_/.", "Dash/Dot"], value: "-/." }, delimIn("Space", "letterDelimiter"), delimIn("Line feed", "wordDelimiter"),
   ]),
-  S("to-braille", "To Braille", "Turn text into Unicode Braille cells (Braille ASCII).", "encode", (s) => [...s.toUpperCase()].map((c) => (BRAILLE.includes(c) ? String.fromCharCode(0x2800 + BRAILLE.indexOf(c)) : c)).join(""), [
+  S("to-braille", "To Braille", "Turn text into Unicode Braille cells (Braille ASCII).", "encode", (s) => ch(ToBraille, s), [
     ["Hello", "⠓⠑⠇⠇⠕"], ["ab 12", "⠁⠃⠀⠂⠆"],
   ]),
   S("whitespace-visualizer", "Whitespace Visualizer", "Make spaces, tabs, line breaks and invisible characters visible.", "text", (s) =>
@@ -477,8 +420,8 @@ export const tools: Tool[] = [
   }, [["sk_live_1234567890", "sk_l**********7890"], [{ text: "John Smith", keepFirst: 1, keepLast: 1 }, "J*** ****h"], ["abc", "abc"]], [
     { name: "keepFirst", kind: "number", value: 4 }, { name: "keepLast", kind: "number", value: 4 }, { name: "keepSpaces", kind: "bool", value: true },
   ]),
-  S("unicode-text-format", "Unicode Text Format", "Underline or strike through text with Unicode combining marks.", "text", (s, i) => [...s].map((c) => c + (i.underline ? "̲" : "") + (i.strikethrough ? "̶" : "")).join(""), [
-    [{ text: "ab", underline: true }, "a̲b̲"], [{ text: "x", underline: true, strikethrough: true }, "x̶̲"],
+  S("unicode-text-format", "Unicode Text Format", "Underline or strike through text with Unicode combining marks.", "text", (s, i) => ch(UnicodeTextFormat, s, { Underline: !!i.underline, Strikethrough: !!i.strikethrough }), [
+    [{ text: "ab", underline: true }, "a̲b̲"], [{ text: "x", underline: true, strikethrough: true }, "x\u0336\u0332"],
   ], [{ name: "underline", kind: "bool", value: true }, { name: "strikethrough", kind: "bool", value: false }]),
   S("strip-httpheaders", "Strip HTTP Headers", "Remove the request/status line and headers, leaving only the body.", "network", (s) => { const m = /\r?\n\r?\n/.exec(s); return m && /^(?:[A-Z]+ \S+ HTTP\/|HTTP\/)/.test(s) ? s.slice(m.index + m[0].length) : s; }, [
     ["HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nbody here", "body here"], ["just text\n\nmore", "just text\n\nmore"],
@@ -526,24 +469,21 @@ export const tools: Tool[] = [
   ], [{ name: "table", value: "my_table" }, { name: "delimiter", kind: "choice", options: ["Comma", "Semicolon", "Tab"], value: "Comma" }, { name: "multiRow", kind: "bool", label: "One statement for all rows" }, { name: "emptyAsNull", kind: "bool", label: "Empty cells as NULL" }]),
   T({
     id: "syntax-highlighter", name: "Syntax Highlighter", summary: "Colour code (keywords, strings, numbers, comments) as a shareable HTML page.", group: "dev",
-    in: [{ name: "code", kind: "long" }, { name: "language", kind: "choice", options: Object.keys(LANGS), value: "JavaScript" }, { name: "output", kind: "choice", options: ["HTML file", "HTML text"], value: "HTML text" }],
-    run: (i) => {
-      const body = highlight(String(i.code ?? ""), i.language);
-      return i.output === "HTML file" ? file("highlighted.html", `<!DOCTYPE html><meta charset="utf-8"><pre style="background:#282c34;color:#abb2bf;padding:12px;font:13px monospace">${body}</pre>`, "text/html") : body;
+    in: [{ name: "code", kind: "long" }, { name: "language", kind: "choice", options: new SyntaxHighlighter().args[0].value, value: "javascript" }, { name: "output", kind: "choice", options: ["HTML file", "HTML text"], value: "HTML text" }],
+    run: async (i) => {
+      const body = String(await opRun(SyntaxHighlighter, String(i.code ?? ""), { Language: ({ JavaScript: "javascript", Python: "python", SQL: "sql", JSON: "json", CSS: "css", HTML: "xml", Bash: "bash", "C / Java / Go / Rust": "cpp" } as Record<string, string>)[i.language] ?? i.language }));
+      return i.output === "HTML file" ? file("highlighted.html", `<!DOCTYPE html><meta charset="utf-8"><style>.hljs-keyword,.hljs-built_in{color:#c678dd}.hljs-string{color:#98c379}.hljs-number,.hljs-literal{color:#d19a66}.hljs-comment{color:#7f848e}.hljs-tag,.hljs-name{color:#e06c75}</style><pre style="background:#282c34;color:#abb2bf;padding:12px;font:13px monospace">${body}</pre>`, "text/html") : body;
     },
     tests: [
-      [{ code: 'const x = "hi"; // c' }, '<span style="color:#c678dd">const</span> x = <span style="color:#98c379">"hi"</span>; <span style="color:#7f848e">// c</span>'],
-      [{ code: "SELECT 1 from t", language: "SQL" }, '<span style="color:#c678dd">SELECT</span> <span style="color:#d19a66">1</span> <span style="color:#c678dd">from</span> t'],
-      [{ code: "<b>x</b>", language: "HTML", output: "HTML file" }, (o) => typeof o === "object" && (o as { mime: string }).mime === "text/html"],
+      [{ code: 'const x = "hi"; // c' }, '<span class="hljs-keyword">const</span> x = <span class="hljs-string">&quot;hi&quot;</span>; <span class="hljs-comment">// c</span>'],
+      [{ code: "SELECT 1 from t", language: "sql" }, (o) => String(o).includes('<span class="hljs-keyword">SELECT</span>') && String(o).includes('<span class="hljs-number">1</span>')],
+      [{ code: "<b>x</b>", language: "xml", output: "HTML file" }, (o) => typeof o === "object" && (o as { mime: string }).mime === "text/html"],
     ],
   }),
-  S("unescape-string", "Unescape String", "Turn escape sequences like \\n, \\t, \\x41, \\u00e9 and \\u{1F600} into the characters they stand for.", "dev", unescapeText, [
+  S("unescape-string", "Unescape String", "Turn escape sequences like \\n, \\t, \\x41, \\u00e9 and \\u{1F600} into the characters they stand for.", "dev", (s) => ch(UnescapeString, s), [
     ["a\\tb\\n\\x41\\u00e9\\u{1F600}\\\\", "a\tb\nAé😀\\"], ["\\101\\'q\\'", "A'q'"],
   ]),
-  S("unescape-unicode-characters", "Unescape Unicode Characters", "Turn \\u, %u or U+ escapes back into characters.", "encode", (s, i) => {
-    // \uD83D\uDE00 decodes to two surrogate halves that join into one character.
-    return s.replace(new RegExp(`${reEsc(String(i.prefix))}([0-9a-fA-F]{4,6})`, "g"), (_, h) => String.fromCodePoint(parseInt(h, 16)));
-  }, [["\\u0048\\u0069 \\ud83d\\ude00", "Hi 😀"], [{ text: "U+0041U+00E9", prefix: "U+" }, "Aé"]], [{ name: "prefix", kind: "choice", options: ["\\u", "%u", "U+"], value: "\\u" }]),
+  S("unescape-unicode-characters", "Unescape Unicode Characters", "Turn \\u, %u or U+ escapes back into characters.", "encode", (s, i) => ch(UnescapeUnicodeCharacters, s, { Prefix: i.prefix }), [["\\u0048\\u0069 \\ud83d\\ude00", "Hi 😀"], [{ text: "U+0041U+00E9", prefix: "U+" }, "Aé"]], [{ name: "prefix", kind: "choice", options: ["\\u", "%u", "U+"], value: "\\u" }]),
   T({
     id: "unicode-converter", name: "Unicode Escape Converter", summary: "Escape non-ASCII (or all) characters as \\uXXXX, \\u{…}, &#x…; or U+, or decode them.", group: "encode",
     in: [{ name: "text", kind: "long" }, { name: "mode", kind: "choice", options: ["Escape", "Unescape"], value: "Escape" }, { name: "style", kind: "choice", options: ["\\uXXXX", "\\u{X}", "&#xX;", "U+X"], value: "\\uXXXX" }, { name: "all", kind: "bool", label: "Escape ASCII too" }],

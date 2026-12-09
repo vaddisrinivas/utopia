@@ -1,0 +1,592 @@
+# homestretch-tasks — Homework Hub
+
+## data
+start #9b2a174479 assignments:[6] steps:[5] draft:object ui:object view:object
+computed /view/now = "2026-03-14"
+computed /view/all = [{"done":true,"due":"2026-12-07","id":"s3","notes":"",…#eec637b009
+computed /view/open = [{"done":false,"due":"2026-12-07","id":"s4","notes":""…#d4f1d3694a
+computed /view/today = []
+computed /view/upcoming = [{"done":false,"due":"2026-12-07","id":"s4","notes":""…#d4f1d3694a
+computed /view/doneList = [{"done":true,"due":"2026-12-07","id":"s3","notes":"",…#907b6304c3
+computed /view/day = [{"done":false,"due":"2026-12-08","id":"s1","notes":""…#d3ffde86aa
+computed /view/steps = [{"done":true,"id":"p1","name":"Pick a volcano","paren…#7c8262c285
+computed /view/s/steps = 5
+computed /view/s/stepsDone = 2
+computed /view/s/open = 5
+computed /view/s/today = 0
+computed /view/s/overdue = 0
+computed /view/s/done = 1
+computed /view/s/count = 6
+computed /view/chart/groups = [{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
+reload same; reopen same
+without /assignments: filled
+migrate 0→1: /$golden = 31; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="## 📚 Homework Hub" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share homework"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Assignment"
+    Row#quick_row align="end"
+      TextField#quick_in label="Quick add" placeholder="maths worksheet due Friday, high" value="" weight=1
+      Button#quick_b action=quick{}
+        Text#quick_b_t text="✨ Add"
+    Row#stats
+      Stat#st_today label="Due today" value=0
+      Stat#st_over label="Overdue" value=0
+      Stat#st_done label="Done" value="1/6"
+    Ring#progress value=1 max=6 size=88 label="1 of 6 done"
+    Tabs#tabs tabs=["Today","All","Calendar","Done"]
+      tab 0:
+        Column#t_today
+          List#today
+            rows /view/today ×0
+          Text#today_e text="Nothing due today. 🎉" variant="caption"
+      tab 1:
+        Column#t_all
+          ChoicePicker#groups displayStyle="chips" value=[] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22
+          Row#f_row align="center"
+            ChoicePicker#prio displayStyle="chips" value=[] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
+            ChoicePicker#sort displayStyle="chips" value=["due"] options=[{"label":"By due date","value":"due"},{"label":"My or…#51f38661ba
+            Button#g_all action=all_groups{} variant="borderless"
+              Text#g_all_t text="All"
+          TextField#search label="Search" placeholder="Search names, tags, notes…" value=""
+          List#open
+            rows /view/open ×5
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"done":false,"due":"2026-12-07","id":"s4","na…#453cc46897 variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_check_t text="⬜️"
+                  Column#r_info weight=1
+                    Text#r_title text="**Spelling practice** ↻"
+                    Text#r_meta text="English · due 2026-12-07 17:00 " variant="caption"
+                  Badge#r_pri text="Low" tone="muted"
+                  Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Open assignment"}
+                    Icon#r_edit_i name="edit"
+              … 4 more rows #758b76876c
+          Text#open_e text="" variant="caption"
+          Plot#chart variant="donut" title="Open by subject" data=[{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
+      tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"done":false,"due":"2026-12-08","id":"s1","notes":""…#d3ffde86aa dateKey="due" value=""
+          List#day
+            rows /view/day ×6
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"done":false,"due":"2026-12-08","id":"s1","na…#54e3e59eed variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_check_t text="⬜️"
+                  Column#r_info weight=1
+                    Text#r_title text="**Fractions worksheet**"
+                    Text#r_meta text="Maths · due 2026-12-08 08:00 #worksheet" variant="caption"
+                  Badge#r_pri text="High" tone="bad"
+                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Open assignment"}
+                    Icon#r_edit_i name="edit"
+              … 5 more rows #01db2ed555
+          Text#day_e text="" variant="caption"
+      tab 3:
+        Column#t_done
+          List#done
+            rows /view/doneList ×1
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"done":true,"due":"2026-12-07","id":"s3","nam…#72458ef1d6 variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_check_t text="✅"
+                  Column#r_info weight=1
+                    Text#r_title text="~~Plant diagram~~"
+                    Text#r_meta text="Science · due 2026-12-07  #drawing" variant="caption"
+                  Badge#r_pri text="Medium" tone="warn"
+                  Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open assignment"}
+                    Icon#r_edit_i name="edit"
+          Text#done_e text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New assignment"
+    TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
+    DateTimeInput#in_due label="Due" value="" enableDate=true
+    DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
+    ChoicePicker#in_priority displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1 label="Priority"
+    TextField#in_tags label="Tags" value="" variant="shortText" placeholder="e.g. #group #library"
+    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#38a6bea085 label="Repeats"
+    CheckBox#in_remind label="Remind me when it's due" value=true
+    Image#in_photo_img url="" description="Photo for "
+    Button#in_photo action=photo_photo{}
+      Text#in_photo_t text="📷 Photo"
+    TextField#in_notes label="Notes" value="" variant="longText"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit assignment"
+    TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
+    DateTimeInput#in_due label="Due" value="" enableDate=true
+    DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
+    ChoicePicker#in_priority displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1 label="Priority"
+    TextField#in_tags label="Tags" value="" variant="shortText" placeholder="e.g. #group #library"
+    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#38a6bea085 label="Repeats"
+    CheckBox#in_remind label="Remind me when it's due" value=true
+    Image#in_photo_img url="" description="Photo for "
+    Button#in_photo action=photo_photo{}
+      Text#in_photo_t text="📷 Photo"
+    TextField#in_notes label="Notes" value="" variant="longText"
+    Card#st_card
+      Column#st_body
+        Text#st_t text="### Steps (2/5)"
+        List#st_list
+          rows /view/steps ×5
+            Row#st_r align="center"
+              Button#st_chk action=step_toggle{"done":true,"id":"p1"} variant="borderless" @accessibility={"label":"Step done"}
+                Text#st_chk_t text="✅"
+              Text#st_name text="Pick a volcano" weight=1
+              Button#st_del variant="borderless" action=step_del{"id":"p1"} @accessibility={"label":"Remove step"}
+                Icon#st_del_i name="delete"
+            … 4 more rows #1f5e33ba9e
+        Text#st_e text="" variant="caption"
+        Row#st_row align="end"
+          TextField#st_new label="New step" value="" weight=1
+          Button#st_add action=step_add{}
+            Text#st_add_t text="Add"
+    Row#mv
+      Button#mv_up action=move_up{} variant="borderless"
+        Text#mv_up_t text="↑ Move up"
+      Button#mv_down action=move_down{} variant="borderless"
+        Text#mv_down_t text="↓ Move down"
+    Button#f_cal action=calendar{} variant="borderless"
+      Text#f_cal_t text="📅 Add to phone calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete assignment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+all_groups button={}
+  headless ok "Done" unchanged
+calendar button={} toast=["Pick a due date first"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/due = "2026-12-07"
+  /draft/id = "s4"
+  /draft/priority/0 = "Low"
+  /draft/repeat/0 = "Weekdays"
+  /draft/subject/0 = "English"
+  /draft/task = "Spelling practice"
+  /draft/time = "17:00"
+  /ui/editing = "s4"
+  /view/s/steps = 0
+  /view/s/stepsDone = 0
+  /view/steps = []
+  headless ok "Done" #3cb10704f2
+move_down button={} toast=["Moved down (My order)"]
+  /ui/sort/0 = "mine"
+  /view/all/0/done = false
+  /view/all/0/due = "2026-12-08"
+  /view/all/0/id = "s1"
+  /view/all/0/priority = "High"
+  /view/all/0/subject = "Maths"
+  /view/all/0/tags = "#worksheet"
+  /view/all/0/task = "Fractions worksheet"
+  /view/all/0/time = "08:00"
+  /view/all/1/due = "2026-12-12"
+  /view/all/1/id = "s2"
+  /view/all/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/all/1/priority = "Medium"
+  /view/all/1/repeat = ""
+  /view/all/1/tags = "#reading"
+  /view/all/1/task = "Book report"
+  /view/all/1/time = ""
+  /view/all/2/done = true
+  /view/all/2/due = "2026-12-07"
+  /view/all/2/id = "s3"
+  /view/all/2/priority = "Medium"
+  /view/all/2/subject = "Science"
+  /view/all/2/tags = "#drawing"
+  /view/all/2/task = "Plant diagram"
+  /view/all/2/time = ""
+  /view/all/3/due = "2026-12-07"
+  /view/all/3/id = "s4"
+  /view/all/3/priority = "Low"
+  /view/all/3/repeat = "Weekdays"
+  /view/all/3/subject = "English"
+  /view/all/3/tags = ""
+  /view/all/3/task = "Spelling practice"
+  /view/all/3/time = "17:00"
+  /view/all/4/due = "2026-12-18"
+  /view/all/4/id = "s5"
+  /view/all/4/notes = "Meet at the library on Saturday."
+  /view/all/4/priority = "High"
+  /view/all/4/subject = "Science"
+  /view/all/4/tags = "#group"
+  /view/all/4/task = "Volcano project"
+  /view/all/5/due = "2026-12-10"
+  /view/all/5/id = "s6"
+  /view/all/5/notes = ""
+  /view/all/5/priority = "Medium"
+  /view/all/5/repeat = "Weekly"
+  /view/all/5/subject = "Languages"
+  /view/all/5/tags = "#quiz"
+  /view/all/5/task = "French vocab quiz"
+  /view/open/0/due = "2026-12-08"
+  /view/open/0/id = "s1"
+  /view/open/0/priority = "High"
+  /view/open/0/repeat = ""
+  /view/open/0/subject = "Maths"
+  /view/open/0/tags = "#worksheet"
+  /view/open/0/task = "Fractions worksheet"
+  /view/open/0/time = "08:00"
+  /view/open/1/due = "2026-12-12"
+  /view/open/1/id = "s2"
+  /view/open/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/open/1/priority = "Medium"
+  /view/open/1/subject = "English"
+  /view/open/1/tags = "#reading"
+  /view/open/1/task = "Book report"
+  /view/open/1/time = ""
+  /view/open/2/due = "2026-12-07"
+  /view/open/2/id = "s4"
+  /view/open/2/priority = "Low"
+  /view/open/2/repeat = "Weekdays"
+  /view/open/2/subject = "English"
+  /view/open/2/tags = ""
+  /view/open/2/task = "Spelling practice"
+  /view/open/2/time = "17:00"
+  /view/open/3/due = "2026-12-18"
+  /view/open/3/id = "s5"
+  /view/open/3/notes = "Meet at the library on Saturday."
+  /view/open/3/priority = "High"
+  /view/open/3/subject = "Science"
+  /view/open/3/tags = "#group"
+  /view/open/3/task = "Volcano project"
+  /view/open/4/due = "2026-12-10"
+  /view/open/4/id = "s6"
+  /view/open/4/notes = ""
+  /view/open/4/priority = "Medium"
+  /view/open/4/repeat = "Weekly"
+  /view/open/4/subject = "Languages"
+  /view/open/4/tags = "#quiz"
+  /view/open/4/task = "French vocab quiz"
+  /view/upcoming/0/due = "2026-12-08"
+  /view/upcoming/0/id = "s1"
+  /view/upcoming/0/priority = "High"
+  /view/upcoming/0/repeat = ""
+  /view/upcoming/0/subject = "Maths"
+  /view/upcoming/0/tags = "#worksheet"
+  /view/upcoming/0/task = "Fractions worksheet"
+  /view/upcoming/0/time = "08:00"
+  /view/upcoming/1/due = "2026-12-12"
+  /view/upcoming/1/id = "s2"
+  /view/upcoming/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/upcoming/1/priority = "Medium"
+  /view/upcoming/1/subject = "English"
+  /view/upcoming/1/tags = "#reading"
+  /view/upcoming/1/task = "Book report"
+  /view/upcoming/1/time = ""
+  /view/upcoming/2/due = "2026-12-07"
+  /view/upcoming/2/id = "s4"
+  /view/upcoming/2/priority = "Low"
+  /view/upcoming/2/repeat = "Weekdays"
+  /view/upcoming/2/subject = "English"
+  /view/upcoming/2/tags = ""
+  /view/upcoming/2/task = "Spelling practice"
+  /view/upcoming/2/time = "17:00"
+  /view/upcoming/3/due = "2026-12-18"
+  /view/upcoming/3/id = "s5"
+  /view/upcoming/3/notes = "Meet at the library on Saturday."
+  /view/upcoming/3/priority = "High"
+  /view/upcoming/3/subject = "Science"
+  /view/upcoming/3/tags = "#group"
+  /view/upcoming/3/task = "Volcano project"
+  /view/upcoming/4/due = "2026-12-10"
+  /view/upcoming/4/id = "s6"
+  /view/upcoming/4/notes = ""
+  /view/upcoming/4/priority = "Medium"
+  /view/upcoming/4/repeat = "Weekly"
+  /view/upcoming/4/subject = "Languages"
+  /view/upcoming/4/tags = "#quiz"
+  /view/upcoming/4/task = "French vocab quiz"
+  headless ok "Moved down (My order)" #9be601bdd6
+move_up button={} toast=["Moved up (My order)"]
+  /ui/sort/0 = "mine"
+  /view/all/0/done = false
+  /view/all/0/due = "2026-12-08"
+  /view/all/0/id = "s1"
+  /view/all/0/priority = "High"
+  /view/all/0/subject = "Maths"
+  /view/all/0/tags = "#worksheet"
+  /view/all/0/task = "Fractions worksheet"
+  /view/all/0/time = "08:00"
+  /view/all/1/due = "2026-12-12"
+  /view/all/1/id = "s2"
+  /view/all/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/all/1/priority = "Medium"
+  /view/all/1/repeat = ""
+  /view/all/1/tags = "#reading"
+  /view/all/1/task = "Book report"
+  /view/all/1/time = ""
+  /view/all/2/done = true
+  /view/all/2/due = "2026-12-07"
+  /view/all/2/id = "s3"
+  /view/all/2/priority = "Medium"
+  /view/all/2/subject = "Science"
+  /view/all/2/tags = "#drawing"
+  /view/all/2/task = "Plant diagram"
+  /view/all/2/time = ""
+  /view/all/3/due = "2026-12-07"
+  /view/all/3/id = "s4"
+  /view/all/3/priority = "Low"
+  /view/all/3/repeat = "Weekdays"
+  /view/all/3/subject = "English"
+  /view/all/3/tags = ""
+  /view/all/3/task = "Spelling practice"
+  /view/all/3/time = "17:00"
+  /view/all/4/due = "2026-12-18"
+  /view/all/4/id = "s5"
+  /view/all/4/notes = "Meet at the library on Saturday."
+  /view/all/4/priority = "High"
+  /view/all/4/subject = "Science"
+  /view/all/4/tags = "#group"
+  /view/all/4/task = "Volcano project"
+  /view/all/5/due = "2026-12-10"
+  /view/all/5/id = "s6"
+  /view/all/5/notes = ""
+  /view/all/5/priority = "Medium"
+  /view/all/5/repeat = "Weekly"
+  /view/all/5/subject = "Languages"
+  /view/all/5/tags = "#quiz"
+  /view/all/5/task = "French vocab quiz"
+  /view/open/0/due = "2026-12-08"
+  /view/open/0/id = "s1"
+  /view/open/0/priority = "High"
+  /view/open/0/repeat = ""
+  /view/open/0/subject = "Maths"
+  /view/open/0/tags = "#worksheet"
+  /view/open/0/task = "Fractions worksheet"
+  /view/open/0/time = "08:00"
+  /view/open/1/due = "2026-12-12"
+  /view/open/1/id = "s2"
+  /view/open/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/open/1/priority = "Medium"
+  /view/open/1/subject = "English"
+  /view/open/1/tags = "#reading"
+  /view/open/1/task = "Book report"
+  /view/open/1/time = ""
+  /view/open/2/due = "2026-12-07"
+  /view/open/2/id = "s4"
+  /view/open/2/priority = "Low"
+  /view/open/2/repeat = "Weekdays"
+  /view/open/2/subject = "English"
+  /view/open/2/tags = ""
+  /view/open/2/task = "Spelling practice"
+  /view/open/2/time = "17:00"
+  /view/open/3/due = "2026-12-18"
+  /view/open/3/id = "s5"
+  /view/open/3/notes = "Meet at the library on Saturday."
+  /view/open/3/priority = "High"
+  /view/open/3/subject = "Science"
+  /view/open/3/tags = "#group"
+  /view/open/3/task = "Volcano project"
+  /view/open/4/due = "2026-12-10"
+  /view/open/4/id = "s6"
+  /view/open/4/notes = ""
+  /view/open/4/priority = "Medium"
+  /view/open/4/repeat = "Weekly"
+  /view/open/4/subject = "Languages"
+  /view/open/4/tags = "#quiz"
+  /view/open/4/task = "French vocab quiz"
+  /view/upcoming/0/due = "2026-12-08"
+  /view/upcoming/0/id = "s1"
+  /view/upcoming/0/priority = "High"
+  /view/upcoming/0/repeat = ""
+  /view/upcoming/0/subject = "Maths"
+  /view/upcoming/0/tags = "#worksheet"
+  /view/upcoming/0/task = "Fractions worksheet"
+  /view/upcoming/0/time = "08:00"
+  /view/upcoming/1/due = "2026-12-12"
+  /view/upcoming/1/id = "s2"
+  /view/upcoming/1/notes = "Chapters 1 to 6 of the class novel."
+  /view/upcoming/1/priority = "Medium"
+  /view/upcoming/1/subject = "English"
+  /view/upcoming/1/tags = "#reading"
+  /view/upcoming/1/task = "Book report"
+  /view/upcoming/1/time = ""
+  /view/upcoming/2/due = "2026-12-07"
+  /view/upcoming/2/id = "s4"
+  /view/upcoming/2/priority = "Low"
+  /view/upcoming/2/repeat = "Weekdays"
+  /view/upcoming/2/subject = "English"
+  /view/upcoming/2/tags = ""
+  /view/upcoming/2/task = "Spelling practice"
+  /view/upcoming/2/time = "17:00"
+  /view/upcoming/3/due = "2026-12-18"
+  /view/upcoming/3/id = "s5"
+  /view/upcoming/3/notes = "Meet at the library on Saturday."
+  /view/upcoming/3/priority = "High"
+  /view/upcoming/3/subject = "Science"
+  /view/upcoming/3/tags = "#group"
+  /view/upcoming/3/task = "Volcano project"
+  /view/upcoming/4/due = "2026-12-10"
+  /view/upcoming/4/id = "s6"
+  /view/upcoming/4/notes = ""
+  /view/upcoming/4/priority = "Medium"
+  /view/upcoming/4/repeat = "Weekly"
+  /view/upcoming/4/subject = "Languages"
+  /view/upcoming/4/tags = "#quiz"
+  /view/upcoming/4/task = "French vocab quiz"
+  headless ok "Moved up (My order)" #9be601bdd6
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo_photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+quick button={} toast=["Type it like: maths worksheet due Friday, high"]
+  headless ok "Type it like: maths worksheet due Friday, high" unchanged
+remove button={} toast=["Assignment deleted"] native=[["notify",{"cancel":"hw-"}]]
+  /steps = []
+  /view/s/steps = 0
+  /view/s/stepsDone = 0
+  /view/steps = []
+  headless ok "Assignment deleted" #5500e55dd1
+save button={} toast=["Give it a name"]
+  headless ok "Give it a name" unchanged
+share button={} native=[["share","📚 Homework: 5 to do, 0 overdue.\n• Spelling practice\n• Fractions worksheet\n• French vocab quiz\n• Book report\n• Volcano project"]]
+step_add button={} toast=["Type a step"]
+  headless ok "Type a step" unchanged
+step_del button={"id":"p1"}
+  /steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
+  /view/s/steps = 4
+  /view/s/stepsDone = 1
+  /view/steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
+  headless ok "Done" unchanged
+step_toggle button={"done":true,"id":"p1"}
+  /steps/0/done = false
+  /view/s/stepsDone = 1
+  /view/steps/0/done = false
+  headless ok "Done" unchanged
+toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#453cc46897 toast=["Done. Next one due 2026-12-08"] native=[["notify",{"at":"2026-12-08T17:00","body":"Due today","id":"hw-s4","title":"📌 Spelling practice"}],["haptic",null]]
+  /assignments/3/due = "2026-12-08"
+  /ui/next = "2026-12-08"
+  /view/all/1/due = "2026-12-08"
+  /view/all/1/id = "s1"
+  /view/all/1/priority = "High"
+  /view/all/1/repeat = ""
+  /view/all/1/subject = "Maths"
+  /view/all/1/tags = "#worksheet"
+  /view/all/1/task = "Fractions worksheet"
+  /view/all/1/time = "08:00"
+  /view/all/2/id = "s4"
+  /view/all/2/priority = "Low"
+  /view/all/2/repeat = "Weekdays"
+  /view/all/2/subject = "English"
+  /view/all/2/tags = ""
+  /view/all/2/task = "Spelling practice"
+  /view/all/2/time = "17:00"
+  /view/day/3/due = "2026-12-08"
+  /view/open/0/due = "2026-12-08"
+  /view/open/0/id = "s1"
+  /view/open/0/priority = "High"
+  /view/open/0/repeat = ""
+  /view/open/0/subject = "Maths"
+  /view/open/0/tags = "#worksheet"
+  /view/open/0/task = "Fractions worksheet"
+  /view/open/0/time = "08:00"
+  /view/open/1/id = "s4"
+  /view/open/1/priority = "Low"
+  /view/open/1/repeat = "Weekdays"
+  /view/open/1/subject = "English"
+  /view/open/1/tags = ""
+  /view/open/1/task = "Spelling practice"
+  /view/open/1/time = "17:00"
+  /view/upcoming/0/due = "2026-12-08"
+  /view/upcoming/0/id = "s1"
+  /view/upcoming/0/priority = "High"
+  /view/upcoming/0/repeat = ""
+  /view/upcoming/0/subject = "Maths"
+  /view/upcoming/0/tags = "#worksheet"
+  /view/upcoming/0/task = "Fractions worksheet"
+  /view/upcoming/0/time = "08:00"
+  /view/upcoming/1/id = "s4"
+  /view/upcoming/1/priority = "Low"
+  /view/upcoming/1/repeat = "Weekdays"
+  /view/upcoming/1/subject = "English"
+  /view/upcoming/1/tags = ""
+  /view/upcoming/1/task = "Spelling practice"
+  /view/upcoming/1/time = "17:00"
+  headless ok "Done" unchanged
+
+## expressions ×64
+{"@call":"and","args":{"values":[{"@call":…#3c4cc22761 → false
+{"@call":"and","args":{"values":[{"@path":…#eeeb4afcf0 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["t",{"…#d795410ff1 → "t2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#c969e36955 → "📚 Homework: 5 to do, 0 overdue.\n• Spelling p…#67eeb29dce
+{"@call":"count","args":{"above":{"due":""…#44ff86056d → 0
+{"@call":"count","args":{"list":{"@path":"…#3a0a2a5f9e → 5
+{"@call":"count","args":{"list":{"@path":"…#dcb380e938 → 1
+{"@call":"count","args":{"list":{"@path":"…#016903894a → 2
+{"@call":"filter","args":{"above":{"due":{…#532cc1ec08 → [{"done":false,"due":"2026-12-07","id":"s4","n…#d4f1d3694a
+{"@call":"filter","args":{"list":{"@path":…#319c9f0c50 → [{"done":false,"due":"2026-12-08","id":"s1","n…#d3ffde86aa
+{"@call":"filter","args":{"list":{"@path":…#f7a61b3e72 → [{"done":true,"id":"p1","name":"Pick a volcano…#7c8262c285
+{"@call":"filter","args":{"list":{"@path":…#62588d8359 → [{"done":false,"due":"2026-12-07","id":"s4","n…#d4f1d3694a
+{"@call":"filter","args":{"list":{"@path":…#56fda2737b → [{"done":true,"due":"2026-12-07","id":"s3","no…#907b6304c3
+{"@call":"find","args":{"id":{"@path":"/$e…#1e09a6dea9 → null
+{"@call":"first","args":{"value":{"@path":…#41752816f8 → "Medium"
+{"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
+{"@call":"first","args":{"value":{"@path":…#d076c749e7 → "Maths"
+{"@call":"formatString","args":{"value":"#…#83fe72a461 → "### Steps (2/5)"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 6 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/6"
+{"@call":"formatString","args":{"value":"$…#2cfd0d5a59 → "Maths · due  "
+{"@call":"formatString","args":{"value":"$…#e91961bafa → "****"
+{"@call":"formatString","args":{"value":"$…#32f18e9abd → " · due   "
+{"@call":"formatString","args":{"value":"D…#1557bb6325 → "Done. Next one due "
+{"@call":"formatString","args":{"value":"P…#7da6571dd2 → "Photo for "
+{"@call":"formatString","args":{"value":"T…#da2710c434 → "Today is 2026-03-14 (Saturday). Turn this int…#ae58c279a3
+{"@call":"formatString","args":{"value":"hw-${/$event/id}"}} → "hw-"
+{"@call":"formatString","args":{"value":"h…#018058c7d7 → "hw-"
+{"@call":"formatString","args":{"value":"📌…#3bb034f9a5 → "📌 "
+{"@call":"formatString","args":{"value":"📌 ${/draft/task}"}} → "📌 "
+{"@call":"formatString","args":{"value":"📚 ${/draft/task}"}} → "📚 "
+{"@call":"groupCount","args":{"field":"sub…#3c68319d89 → [{"label":"Maths","value":1},{"label":"English…#b35fe94b79
+{"@call":"if","args":{"condition":{"@call"…#eceaf35f8e → [{"done":true,"due":"2026-12-07","id":"s3","no…#eec637b009
+{"@call":"if","args":{"condition":{"@call"…#bc13bf9faa → "2026-03-15"
+{"@call":"if","args":{"condition":{"@call"…#6223b73d97 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#619f6bc960 → ""
+{"@call":"if","args":{"condition":{"@call"…#1c6880d709 → ""
+{"@call":"if","args":{"condition":{"@call"…#0e826c21a7 → "Nothing due today. 🎉"
+{"@call":"if","args":{"condition":{"@call"…#d748d3ac48 → ""
+{"@call":"if","args":{"condition":{"@call"…#e46c796bf1 → ["Maths"]
+{"@call":"if","args":{"condition":{"@call"…#6117bcf0ba → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#a1971a43d8 → "Medium"
+{"@call":"if","args":{"condition":{"@call"…#e371705ec3 → "Maths"
+{"@call":"if","args":{"condition":{"@call"…#ae78fe434d → ""
+{"@call":"if","args":{"condition":{"@call"…#4e6b7ff9ee → ""
+{"@call":"if","args":{"condition":{"@call"…#a835cb67e9 → ""
+{"@call":"if","args":{"condition":{"@call"…#3482fcf1a7 → ""
+{"@call":"if","args":{"condition":{"@call"…#d6f91f3741 → ""
+{"@call":"if","args":{"condition":{"@call"…#88d9d2489b → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 6
+{"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/due"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/task"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/step"}}} → true
+{"@call":"length","args":{"value":{"@path":"/assignments"}}} → 6
+{"@call":"length","args":{"value":{"@path":"/view/steps"}}} → 5
+{"@call":"length","args":{"value":{"@path":"/view/today"}}} → 0
+{"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4a36b2a1c1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"time","list"…#bd6337a775 → []
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,147 @@
+# tool-library — Tool Library
+
+## data
+start #ad0b808e1e loans:[3] draft:object ui:object view:object
+computed /view/list = [{"back":true,"due":"2026-11-28","id":"s2","tool":"Dri…#7317b512b7
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/s/soon = 0
+reload same; reopen same
+without /loans: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔨 Tool Library" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share loans"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Loan"
+    Text#tip text="Tick when returned." variant="caption"
+    Row#stats
+      Stat#st_count label="Loans" value=3
+      Stat#st_done label="Returned" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=1 max=3 label="1 of 3 returned"
+    TextField#search label="Search" placeholder="Find loans…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Drill"
+            Column#r_info weight=1
+              Text#r_title text="**Drill**"
+              Text#r_meta text="Beth A. · Nov 28" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit loan"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e53c5daa7a
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New loan"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_tool label="Tool" variant="shortText" value="" placeholder="e.g. Ladder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#419fac2a96
+    TextField#in_who label="Borrower" variant="shortText" value="" placeholder="e.g. Mr. Cho"
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#in_back label="Returned" value=false
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit loan"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_tool label="Tool" variant="shortText" value="" placeholder="e.g. Ladder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#419fac2a96
+    TextField#in_who label="Borrower" variant="shortText" value="" placeholder="e.g. Mr. Cho"
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#in_back label="Returned" value=false
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete loan"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔨 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/back = true
+  /draft/code = ∅
+  /draft/due = "2026-11-28"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/tool = "Drill"
+  /draft/who = "Beth A."
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Loan deleted"]
+  headless ok "Loan deleted" unchanged
+save button={} toast=["Tool is required"]
+  headless ok "Tool is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🔨 Tool Library\n• Drill\n• Ladder\n• Wheelbarrow"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /loans/1/back = false
+  /view/list/0/back = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🔨 Too…#aae5320614 → "🔨 Tool Library\n• Drill\n• Ladder\n• Wheelbarrow"
+{"@call":"count","args":{"above":{"due":{"…#a6376118cd → 0
+{"@call":"count","args":{"list":{"@path":"…#1a2323d8ac → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#76e0c813e7 → null
+{"@call":"formatString","args":{"value":"$…#0280c21089 → "1 of 3 returned"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${tool}"}} → ""
+{"@call":"formatString","args":{"value":"$…#7d3eb5e837 → " · "
+{"@call":"formatString","args":{"value":"**${tool}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🔨…#91f9334b87 → "🔨 "
+{"@call":"formatString","args":{"value":"🔨 ${/draft/tool}"}} → "🔨 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#c2ccb8d35b → ""
+{"@call":"if","args":{"condition":{"@path"…#6b5849a81d → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/tool"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/loans"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#2ac0e4fbfd → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#36042060c6 → [{"back":true,"due":"2026-11-28","id":"s2","to…#7317b512b7
+{"@call":"today","args":{}} → "2026-03-14"

@@ -2,7 +2,7 @@
 // extraction, muting, audio replacement, keyframe trims and splits, and rotate/flip via the display matrix.
 import { human } from "./files-media-files";
 import { buildMp4, chapterTracks, editOffset, element, isMkv, isMp4, mkvWithout, mp4Chapters, mp4Cues, mp4aEntry, readMkv, readMovie, cut, tx3gEntry, tx3gSample, videoEntry, writeMovie, type Movie, type Out, type Track } from "./files-media-mp4";
-import { AAC_RATES, adtsFrames, isAdts, mp3Frames, opusSamples, probe, writeOgg, type Probe } from "./files-media-probe";
+import { AAC_RATES, adtsFrames, isAdts, mp3Frames, opusSamples, probe, probeTags, writeOgg, type Probe } from "./files-media-probe";
 import { parseSubs, writeSubs, assText, type Cue, type SubFormat } from "./files-media-subs";
 import { file, stem, str, tool, utf8, type Bytes, type Field, type Tool } from "./kit";
 
@@ -189,7 +189,7 @@ const movie = (o: unknown) => readMovie((o as Bytes).data);
 export const tools: Tool[] = [
   tool({
     id: "media.info", name: "Media Info", summary: "Streams, codecs, duration, bitrates, tags and chapters of a media file as JSON.", group: "files", in: [MEDIA],
-    run: (i) => probe(i.file.data, i.file.name) as unknown as Record<string, unknown>,
+    run: async (i) => (await probeTags(i.file.data, i.file.name)) as unknown as Record<string, unknown>,
     tests: [
       [{ file: mp4() }, (o) => { const p = o as Probe, [v, a, s] = p.streams; return p.duration === 4 && v.codec === "H.264" && v.profile === "High@L3.1" && v.fps === 10 && v.width === 320 && a.codec === "AAC" && a.profile === "AAC LC" && a.channels === 1 && a.rate === 8000 && s.type === "subtitle" && p.chapters.length === 2; }],
       [{ file: mkv() }, (o) => { const p = o as Probe; return p.format === "WebM" && p.duration === 3 && p.streams.map((s) => s.codec).join() === "VP9,Opus,SubRip (SRT)" && p.streams[0].fps === 25 && p.streams[2].language === "fre" && p.tags.title === "Sample"; }],
@@ -200,7 +200,7 @@ export const tools: Tool[] = [
   tool({
     id: "media.mediainfo", name: "Media Info (MediaInfo)", summary: "MediaInfo-style technical report: general, video, audio and text sections; Text, JSON or XML.", group: "files",
     in: [MEDIA, { name: "format", kind: "choice", options: ["Text", "JSON", "XML"], value: "Text" }],
-    run: (i) => mediaInfo(probe(i.file.data, i.file.name), String(i.format ?? "Text")) as string,
+    run: async (i) => mediaInfo(await probeTags(i.file.data, i.file.name), String(i.format ?? "Text")) as string,
     tests: [
       [{ file: mp4(), format: "Text" }, (o) => /^General\nFormat\s+: MPEG-4 \(isom\)/.test(String(o)) && /Video #1\nFormat\s+: H\.264\nFormat Profile\s+: High@L3\.1/.test(String(o)) && /Sampling Rate\s+: 8 kHz/.test(String(o)) && /Chapters\s+: 0 s 0 ms: Intro; 2 s 0 ms: Main/.test(String(o))],
       [{ file: mkv(), format: "JSON" }, (o) => JSON.stringify(o).includes('"@type":"Audio","ID":2,"Format":"Opus"')],

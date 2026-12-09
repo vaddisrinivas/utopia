@@ -1,0 +1,115 @@
+# foam-rolling — Foam Rolling
+
+## data
+start #e0f0792d31 muscles:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s2","name":"IT band","sec":45,"si…#647955f48c
+computed /view/s/count = 3
+computed /view/s/total = 165
+computed /view/s/avg = 55
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Both","value":120},{"label":"Left","value":45}]
+reload same; reopen same
+without /muscles: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧱 Foam Rolling" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share muscles"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Muscle"
+    Text#tip text="Spend extra time on sore spots." variant="caption"
+    Row#stats
+      Stat#st_count label="Muscles" value=3
+      Stat#st_done label="Rolled" value="1/3"
+      Stat#st_avg label="Avg Time" value=55 caption="sec"
+    Progress#progress value=1 max=3 label="1 of 3 rolled"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Left","value":"L…#5ec83d53c4
+    TextField#search label="Search" placeholder="Find muscles…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**IT band**"
+              Text#r_meta text="Left · 45 sec" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit muscle"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a28139f7a4
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Side" data=[{"label":"Both","value":120},{"label":"Left","value":45}]
+
+## screen add
+  Column#root
+    Text#title text="## New muscle"
+    TextField#in_name label="Muscle group" variant="shortText" value="" placeholder="e.g. Quads" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4b7876b1f2
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["Left"] options=[{"label":"Left","value":"Left"},{"label":"Right","val…#870c0c9ad9
+    TextField#in_sec label="Time (sec)" variant="number" value=15
+    CheckBox#in_done label="Rolled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit muscle"
+    TextField#in_name label="Muscle group" variant="shortText" value="" placeholder="e.g. Quads" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4b7876b1f2
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["Left"] options=[{"label":"Left","value":"Left"},{"label":"Right","val…#870c0c9ad9
+    TextField#in_sec label="Time (sec)" variant="number" value=15
+    CheckBox#in_done label="Rolled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete muscle"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/name = "IT band"
+  /draft/sec = 45
+  /draft/side = "Left"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Muscle deleted"]
+  headless ok "Muscle deleted" unchanged
+save button={} toast=["Muscle group is required"]
+  headless ok "Muscle group is required" unchanged
+share button={} native=[["share","🧱 Foam Rolling\n• IT band\n• Quads\n• Upper back"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /muscles/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🧱 Foa…#e5c44b6648 → "🧱 Foam Rolling\n• IT band\n• Quads\n• Upper back"
+{"@call":"count","args":{"list":{"@path":"…#c189106184 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#694b8007f5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/side"}}} → "Left"
+{"@call":"formatString","args":{"value":"$…#f680350982 → "1 of 3 rolled"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#ffd5adf7ed → " ·  sec"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"side","f…#ea4d8844cb → [{"label":"Both","value":120},{"label":"Left","value":45}]
+{"@call":"if","args":{"condition":{"@call"…#0f4cef220b → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/muscles"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e90b71916d → 55
+{"@call":"round","args":{"digits":2,"value…#034dc2d500 → 165
+{"@call":"sort","args":{"by":"name","desc"…#6b4f62f2b3 → [{"done":false,"id":"s2","name":"IT band","sec…#647955f48c

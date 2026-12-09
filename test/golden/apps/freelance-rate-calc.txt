@@ -1,0 +1,115 @@
+# freelance-rate-calc — Rate Notes
+
+## data
+start #6488940e45 projects:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","fee":1500,"hours":20,"id":"s3",…#ccb33e2fde
+computed /view/s/count = 3
+computed /view/s/total = 72
+computed /view/s/avg = 24
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 72
+reload same; reopen same
+without /projects: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💲 Rate Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share projects"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Project"
+    Text#tip text="Compare to hourly." variant="caption"
+    Row#stats
+      Stat#st_count label="Projects" value=3
+      Stat#st_total label="Total Hours" value=72 caption="h"
+      Stat#st_week label="This week" value=72 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find projects…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Logo**"
+              Text#r_meta text="20 h · 1500 $ · Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit project"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e02dae0b90
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Projects by day" data=[{"date":"2026-12-01","fee":3200,"hours":40,"id":"s1",…#89f74de306 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New project"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Site" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    TextField#in_hours label="Hours (h)" variant="number" value=0
+    TextField#in_fee label="Fee ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit project"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Site" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    TextField#in_hours label="Hours (h)" variant="number" value=0
+    TextField#in_fee label="Fee ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete project"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💲 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/fee = 1500
+  /draft/hours = 20
+  /draft/id = "s3"
+  /draft/project = "Logo"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Project deleted"]
+  headless ok "Project deleted" unchanged
+save button={} toast=["Project is required"]
+  headless ok "Project is required" unchanged
+share button={} native=[["share","💲 Rate Notes\n• Logo\n• Copy\n• Site"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💲 Rat…#895a0b0adf → "💲 Rate Notes\n• Logo\n• Copy\n• Site"
+{"@call":"daily","args":{"date":"date","da…#82a05df322 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#6c58926da9 → null
+{"@call":"formatString","args":{"value":"$…#94c5ecd071 → " h ·  $ · "
+{"@call":"formatString","args":{"value":"**${project}**"}} → "****"
+{"@call":"formatString","args":{"value":"💲…#40e768afea → "💲 "
+{"@call":"formatString","args":{"value":"💲…#85e88fd346 → "💲 "
+{"@call":"if","args":{"condition":{"@call"…#8bacc35a03 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#2b76b53095 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/projects"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#3fb963b0f9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f522061590 → 24
+{"@call":"round","args":{"digits":2,"value…#dfbcfb09ce → 72
+{"@call":"round","args":{"digits":2,"value…#6bfb51d29d → 72
+{"@call":"sort","args":{"by":"date","desc"…#17bc927749 → [{"date":"2026-12-05","fee":1500,"hours":20,"i…#ccb33e2fde
+{"@call":"today","args":{}} → "2026-03-14"

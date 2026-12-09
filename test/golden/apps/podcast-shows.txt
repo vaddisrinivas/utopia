@@ -1,0 +1,116 @@
+# podcast-shows — Podcast Shows
+
+## data
+start #4da1dde6fe shows:[3] draft:object ui:object view:object
+computed /view/list = [{"active":true,"id":"s1","rating":5,"show":"Radiolab"…#a88284563c
+computed /view/s/count = 3
+computed /view/s/total = 14
+computed /view/s/avg = 4.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Science","value":5},{"label":"Tech","value"…#2c28e89d6d
+reload same; reopen same
+without /shows: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📻 Podcast Shows" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shows"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Show"
+    Text#tip text="Prune low-rated ones." variant="caption"
+    Row#stats
+      Stat#st_count label="Shows" value=3
+      Stat#st_done label="Still listening" value="2/3"
+      Stat#st_avg label="Avg Rating" value=4.7
+    Progress#progress value=2 max=3 label="2 of 3 still listening"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"News","value":"N…#17a2cff5c3
+    TextField#search label="Search" placeholder="Find shows…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Radiolab**"
+              Text#r_meta text="Science · 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit show"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #315ed82533
+    Text#empty text="" variant="caption"
+    Chart#chart title="Rating by Topic" data=[{"label":"Science","value":5},{"label":"Tech","value"…#2c28e89d6d
+
+## screen add
+  Column#root
+    Text#title text="## New show"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Radiolab" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["News"] options=[{"label":"News","value":"News"},{"label":"Tech","valu…#1ec313cbd4
+    Slider#in_rating label="Rating" min=1 max=5 steps=4 value=1
+    CheckBox#in_active label="Still listening" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit show"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Radiolab" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["News"] options=[{"label":"News","value":"News"},{"label":"Tech","valu…#1ec313cbd4
+    Slider#in_rating label="Rating" min=1 max=5 steps=4 value=1
+    CheckBox#in_active label="Still listening" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete show"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/active = true
+  /draft/id = "s1"
+  /draft/rating = 5
+  /draft/show = "Radiolab"
+  /draft/topic = "Science"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Show deleted"]
+  headless ok "Show deleted" unchanged
+save button={} toast=["Show is required"]
+  headless ok "Show is required" unchanged
+share button={} native=[["share","📻 Podcast Shows\n• Radiolab\n• Reply All\n• The Rest Is History"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /shows/0/active = false
+  /view/list/0/active = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["📻 Pod…#89f7a1fd20 → "📻 Podcast Shows\n• Radiolab\n• Reply All\n• T…#867a4337a4
+{"@call":"count","args":{"list":{"@path":"…#7b8a9d2aa5 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#5fe1689257 → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "News"
+{"@call":"formatString","args":{"value":"$…#a75329811f → "2 of 3 still listening"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#4bf571c93f → " · "
+{"@call":"formatString","args":{"value":"**${show}**"}} → "****"
+{"@call":"groupSum","args":{"by":"topic","…#e38d33281c → [{"label":"Science","value":5},{"label":"Tech"…#2c28e89d6d
+{"@call":"if","args":{"condition":{"@call"…#e41917f376 → ""
+{"@call":"if","args":{"condition":{"@path"…#b527b7ac06 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/show"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shows"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#0450d0eff4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c8f0ca41af → 4.7
+{"@call":"round","args":{"digits":2,"value…#1df7db33ad → 14
+{"@call":"sort","args":{"by":"show","desc"…#b5101a452c → [{"active":true,"id":"s1","rating":5,"show":"R…#a88284563c

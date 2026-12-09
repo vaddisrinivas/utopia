@@ -1,0 +1,113 @@
+# homestretch-projects — Project Planner
+
+## data
+start #00634258c1 milestones:[3] draft:object ui:object view:object
+computed /view/list = [{"due":"2026-12-04","id":"s1","project":"Volcano mode…#0888df7a7c
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Done","value":1},{"label":"Doing","value":1…#4a8400d96d
+reload same; reopen same
+without /milestones: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Project Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share milestones"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Milestone"
+    Text#tip text="Set dates for each step." variant="caption"
+    Row#stats
+      Stat#st_count label="Milestones" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"To do","value":"…#a94fad940c
+    TextField#search label="Search" placeholder="Find milestones…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Research**"
+              Text#r_meta text="Volcano model · Dec 4 · Done" variant="caption"
+            Badge#r_tag text="Done" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit milestone"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f7e6946dda
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Done","value":1},{"label":"Doing","value":1…#4a8400d96d
+    Calendar#cal data=[{"due":"2026-12-04","id":"s1","project":"Volcano mode…#0888df7a7c dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New milestone"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Research" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Volcano model"
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To do"] options=[{"label":"To do","value":"To do"},{"label":"Doing","v…#bfdd41c5a9
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit milestone"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Research" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Volcano model"
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To do"] options=[{"label":"To do","value":"To do"},{"label":"Doing","v…#bfdd41c5a9
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete milestone"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧩 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/due = "2026-12-04"
+  /draft/id = "s1"
+  /draft/project = "Volcano model"
+  /draft/remind = ∅
+  /draft/status = "Done"
+  /draft/step = "Research"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Milestone deleted"]
+  headless ok "Milestone deleted" unchanged
+save button={} toast=["Step is required"]
+  headless ok "Step is required" unchanged
+share button={} native=[["share","🧩 Project Planner\n• Research\n• Build\n• Poster"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🧩 Pro…#d448aa9a83 → "🧩 Project Planner\n• Research\n• Build\n• Poster"
+{"@call":"count","args":{"above":{"due":{"…#08b1f473f5 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#e2b660dce5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "To do"
+{"@call":"formatString","args":{"value":"$…#118fa619f0 → " ·  · "
+{"@call":"formatString","args":{"value":"**${step}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧩…#d297f57a95 → "🧩 "
+{"@call":"formatString","args":{"value":"🧩 ${/draft/step}"}} → "🧩 "
+{"@call":"groupCount","args":{"field":"sta…#6f39384f1b → [{"label":"Done","value":1},{"label":"Doing","…#4a8400d96d
+{"@call":"if","args":{"condition":{"@call"…#7014647eba → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/step"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/milestones"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#66f9eb6e0b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#06608af2c2 → [{"due":"2026-12-04","id":"s1","project":"Volc…#0888df7a7c
+{"@call":"today","args":{}} → "2026-03-14"

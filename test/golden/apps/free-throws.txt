@@ -1,0 +1,109 @@
+# free-throws — Free Throws
+
+## data
+start #212bc97c37 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","made":14,"note":"Pressure set","spot":"Li…#a41c8d4f6e
+computed /view/s/count = 3
+computed /view/s/total = 41
+computed /view/s/avg = 13.7
+computed /view/chart = [{"label":"Line","value":32},{"label":"Three","value":9}]
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏀 Free Throws" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Tap + for each make." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Made" value=41 caption="makes"
+      Stat#st_avg label="Avg Made" value=13.7 caption="makes"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Line","value":"L…#416a0ad3f1
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Pressure set**"
+              Text#r_meta text="Line · 14 makes" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":14}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7497417b18
+    Text#empty text="" variant="caption"
+    Chart#chart title="Made by Spot" data=[{"label":"Line","value":32},{"label":"Three","value":9}]
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_note label="Session" variant="shortText" value="" placeholder="e.g. Warm-up round" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#71dc0e9226
+    ChoicePicker#in_spot label="Spot" displayStyle="chips" value=["Line"] options=[{"label":"Line","value":"Line"},{"label":"Elbow","val…#bdde5b600a
+    TextField#in_made label="Made (makes)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_note label="Session" variant="shortText" value="" placeholder="e.g. Warm-up round" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#71dc0e9226
+    ChoicePicker#in_spot label="Spot" displayStyle="chips" value=["Line"] options=[{"label":"Line","value":"Line"},{"label":"Elbow","val…#bdde5b600a
+    TextField#in_made label="Made (makes)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":14} native=[["haptic",null]]
+  /sessions/1/made = 15
+  /view/chart/0/value = 33
+  /view/list/0/made = 15
+  /view/s/avg = 14
+  /view/s/total = 42
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/made = 14
+  /draft/note = "Pressure set"
+  /draft/spot = "Line"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Session is required"]
+  headless ok "Session is required" unchanged
+share button={} native=[["share","🏀 Free Throws\n• Pressure set\n• Three-point practice\n• Warm-up round"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🏀 Fre…#07d5daf778 → "🏀 Free Throws\n• Pressure set\n• Three-point …#09c527593b
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/spot"}}} → "Line"
+{"@call":"formatString","args":{"value":"$…#77269a2094 → " ·  makes"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"groupSum","args":{"by":"spot","f…#890d11d7cf → [{"label":"Line","value":32},{"label":"Three","value":9}]
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#cfb64235f8 → 13.7
+{"@call":"round","args":{"digits":2,"value…#ede7bdce95 → 41
+{"@call":"sort","args":{"by":"note","desc"…#8a0e18d1ec → [{"id":"s2","made":14,"note":"Pressure set","s…#a41c8d4f6e

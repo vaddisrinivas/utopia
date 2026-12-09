@@ -1,0 +1,9 @@
+# The shell screens in MODE, each shot once it stops moving. The first open of an app asks for consent: allowed once for Showcase (never on a phone, whose owner gives it).
+appId: ${APP}
+---
+- runFlow: {when: {true: '${!PHONE}'}, commands: [{runFlow: {file: link.yaml, env: {TO: app/showcase}}}, {tapOn: {text: "Allow & open", optional: true}}]}
+- runFlow: {file: shot.yaml, env: {NAME: home, TO: ""}}
+- runFlow: {file: shot.yaml, env: {NAME: create, TO: create}}
+- runFlow: {file: shot.yaml, env: {NAME: settings, TO: settings}}
+- runFlow: {file: shot.yaml, env: {NAME: inbox, TO: inbox}}
+- runFlow: {file: shot.yaml, env: {NAME: showcase, TO: app/showcase}}

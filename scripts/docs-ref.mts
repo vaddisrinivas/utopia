@@ -2,9 +2,10 @@
 //   npx tsx scripts/docs-ref.mts          write both
 //   npx tsx scripts/docs-ref.mts --check  exit 1 if either is out of date (test/docs.test.ts runs the same check)
 // Runs in `npm run catalog`, so the web build never ships a stale reference. A new native op, component, op, permission, trigger,
-// connector, shared type or app-file field with no line below makes this script throw: describe it here and run it again.
+// connector, shared type or app-file field with no line in docs/reference-text.yaml makes this script throw: describe it there and run it again.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import yaml from "js-yaml";
 import { fileURLToPath } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
 import { CONNECTORS } from "../packages/connectors/index";
@@ -14,9 +15,11 @@ import { TYPES } from "../src/utopia/types";
 import type { Connector } from "../src/utopia/connector";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const need = <T,>(what: string, keys: readonly string[], map: Record<string, T>): Record<string, T> => {
-  const missing = keys.filter((k) => !(k in map)), extra = Object.keys(map).filter((k) => !keys.includes(k));
-  if (missing.length) throw new Error(`docs-ref: no description for ${what}: ${missing.join(", ")} (add it in scripts/docs-ref.mts)`);
+const fill = { LEVEL, ROLES: ROLES.join(", "), EVERY: EVERY.join(", ") } as Record<string, unknown>;
+const TEXT = yaml.load(readFileSync(join(root, "docs/reference-text.yaml"), "utf8").replace(/\$\{(\w+)\}/g, (_, k: string) => String(fill[k]))) as Record<string, Record<string, string>>;
+const need = <T = string,>(what: string, keys: readonly string[], key: string): Record<string, T> => {
+  const map = TEXT[key] as Record<string, T>, missing = keys.filter((k) => !(k in map)), extra = Object.keys(map).filter((k) => !keys.includes(k));
+  if (missing.length) throw new Error(`docs-ref: no description for ${what}: ${missing.join(", ")} (add it in docs/reference-text.yaml)`);
   if (extra.length) throw new Error(`docs-ref: ${what} described but gone from the code: ${extra.join(", ")}`);
   return map;
 };
@@ -26,30 +29,7 @@ const page = (title: string, summary: string, body: string) => `---\ntitle: ${ti
 const code = (s: string) => `\`${s}\``;
 
 // ── App file ───────────────────────────────────────────────────────────────
-const FIELDS = need("utopia fields", KEYS.utopia, {
-  v: "Format version. Always 1.",
-  id: "The app's id: lowercase letters, digits and `-`. Data, links and sync are keyed by it.",
-  icon: "One emoji, or an icon name, shown on the home screen.",
-  color: "The app's colour, `#rrggbb`.",
-  category: "Where Discover files it.",
-  rev: "Content hash, set by the publisher when it signs the file.",
-  permissions: "What the app may use on the device. See [Native ops and permissions](native.md).",
-  actions: "Event name → list of ops the app runs. See [Actions](actions.md).",
-  hosts: "Web hosts `fetch`, `Embed`, `Lottie` and `Media` may reach (https only).",
-  connectors: "Outside services it calls with the `connector` native: a built-in id or its own connector. See [Connectors](connectors.md).",
-  blocks: "Component packs it uses: a built-in pack id (`layout`) or its own pack inline.",
-  shares: "Top-level lists other apps may read, with your consent.",
-  uses: "Other apps' shared lists it reads (`app/list`), mounted read-only at `/$apps/app/list`.",
-  computed: "Data path → value worked out from other data, recomputed after every change.",
-  widget: "1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`.",
-  lists: "Each top-level list's fields and their types.",
-  types: "List → shared data type it speaks. See [Shared data types](types.md).",
-  needs: `The lowest format level the app needs (this build: ${LEVEL}). Newer apps are refused with one clear message.`,
-  accepts: `List → which field takes each thing shared in or sent by a workflow (${ROLES.join(", ")}).`,
-  dataVersion: "Whole number that goes up when saved data must be reshaped.",
-  migrations: "Version → data-only ops that turn the version before's data into it.",
-  schedule: `Actions that run on their own: \`run\`, \`every\` (${EVERY.join(", ")}), \`at\` (HH:MM), \`days\`.`,
-});
+const FIELDS = need("utopia fields", KEYS.utopia, "fields");
 const schema = JSON.parse(readFileSync(join(root, "spec/utopia-v1.schema.json"), "utf8"));
 const kind = (v: Record<string, unknown>): string => (v.const !== undefined ? `${JSON.stringify(v.const)}` : v.enum ? "one of a list" : v.$ref ? String(v.$ref).split("/").pop()! : String(v.type ?? "any"));
 const appFile = page("App file", "Every field of a .utopia.json app file, from spec/utopia-v1.schema.json.", `
@@ -80,47 +60,7 @@ ${table(["Limit", "Value"], [["File size", `${LIMITS.fileKB} KB`], ["Starting da
 `);
 
 // ── Components ─────────────────────────────────────────────────────────────
-const COMPONENTS = need("components", [...BASIC_COMPONENT_TYPES, ...UTOPIA_COMPONENTS, ...KIT_COMPONENTS], {
-  Text: "Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text.",
-  Image: "A picture from a URL; `description` for screen readers; variants icon, avatar, feature sizes, header.",
-  Icon: "One of the A2UI icon names (add, check, delete, star…).",
-  Video: "A video from a URL.",
-  AudioPlayer: "Plays audio from a URL.",
-  Row: "Children side by side; `justify`, `align`; a child's `weight` flexes it.",
-  Column: "Children stacked.",
-  List: "Repeats a template for each item of a list.",
-  Card: "A raised box around one child.",
-  Tabs: "Tabs, each with a title and a child.",
-  Modal: "A trigger that opens content over the screen.",
-  Divider: "A line.",
-  Button: "Runs an action when tapped.",
-  TextField: "Text input; variants shortText, longText, number, obscured, email, phone, url, code.",
-  CheckBox: "Yes/no input.",
-  ChoicePicker: "Pick one or several options, as chips or checkboxes.",
-  Slider: "A number between min and max.",
-  DateTimeInput: "Date and/or time.",
-  Stat: "A big number tile with label and caption.",
-  Chart: "Bar chart of a list.",
-  Progress: "A progress bar: value of max.",
-  Glyph: "Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…).",
-  Plot: "Line, area, bar, stacked, pie, donut, radar or pyramid chart.",
-  Calendar: "Month view with dots on dated items; pick a day.",
-  Heatmap: "Contribution grid of dated items.",
-  QR: "A QR code of a value.",
-  Markdown: "Rich text from Markdown.",
-  Lottie: "An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.",
-  Embed: "A web widget in a frame (host in `hosts`, permission web).",
-  Media: "Shows any URL as what it is: YouTube, video, audio, image, else a link card.",
-  Map: "A map with one pin, or one pin per list item.",
-  Gradient: "A gradient card around a child.",
-  Glass: "A frosted card around a child.",
-  Confetti: "Bursts each time `when` turns true.",
-  Countdown: "Live days/hours/minutes/seconds to a time; runs an action at zero.",
-  Carousel: "Swipeable cards from a list.",
-  Avatar: "Initials or a picture.",
-  Badge: "A small pill with a tone and icon.",
-  Ring: "A progress ring.",
-});
+const COMPONENTS = need("components", [...BASIC_COMPONENT_TYPES, ...UTOPIA_COMPONENTS, ...KIT_COMPONENTS], "components");
 const fns = utopiaCatalogSpec.functions;
 const components = page("Components", "Every component an app screen can use, and the functions its values can call.", `
 Apps draw screens from these components only. The catalog id is \`${utopiaCatalogSpec.id}\`. Component packs (\`utopia.blocks\`) are templates made of these; they add no new kinds.
@@ -145,23 +85,7 @@ ${table(["Function", "Returns"], Object.keys(fns).sort().map((k) => [code(k), fn
 `);
 
 // ── Ops and the action registry ────────────────────────────────────────────
-const OP_TEXT = need("ops", OPS, {
-  set: "Set a value: `{\"set\": \"/path\", \"to\": v}`.",
-  add: "Add an item to a list (gets `id` and `at`); `top` puts it first.",
-  remove: "Remove an item by `id`, a plain value, or `all` of a list.",
-  patch: "Merge fields into an item (`id`) or an object (`with`).",
-  toggle: "Flip a yes/no value.",
-  inc: "Add `by` (default 1) to a number.",
-  move: "Move an item up (negative `by`) or down in its list.",
-  reset: "Put a value back to its starting data.",
-  go: "Open another screen of the app.",
-  back: "Go back a screen.",
-  if: "Run `then` or `else` ops on a condition.",
-  each: "Run `do` ops once per item of a list (`/$event/item`, `/$event/index`).",
-  toast: "Show a short message.",
-  ask: "Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai.",
-  native: "Use the device or an outside service. See [Native ops and permissions](native.md).",
-});
+const OP_TEXT = need("ops", OPS, "ops");
 const callableOf = (p: (typeof STARTERS)[number]) => Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => Array.isArray(ops) && !JSON.stringify(ops).match(new RegExp(`"native"\\s*:\\s*"(${SCREEN.join("|")})"`)))
   .map(([action, ops]) => { const j = JSON.stringify(ops), each = /"each"\s*:/.test(j); return [action, [...new Set([...j.matchAll(/\$event\/(\w+)/g)].map((m) => m[1]))].filter((a) => !(each && (a === "item" || a === "index")))] as const; });
 const actions = page("Actions", "The ops an app's actions run, and which actions outside callers can run.", `
@@ -185,78 +109,8 @@ ${table(["App", "Action", "Arguments"], STARTERS.flatMap((p) => callableOf(p).ma
 `);
 
 // ── Native ops and permissions ─────────────────────────────────────────────
-const NATIVES = need("native ops", Object.keys(NATIVE), {
-  share: "Share text with another app.",
-  haptic: "A short vibration.",
-  clipboard: "Copy text.",
-  speak: "Read text aloud.",
-  battery: "Battery percent.",
-  play: "Play an audio URL.",
-  loop: "Repeat audio or a playlist (screen off too) for a count, a length or until a time.",
-  dropFile: "Free a picked file kept with `keep: false`.",
-  call: "Start a phone call.",
-  sms: "Open a text message.",
-  email: "Open an email.",
-  pickImage: "Take or pick a photo.",
-  scan: "Scan a QR code or barcode.",
-  location: "Where you are: `{lat, lng}`.",
-  heading: "Compass heading in degrees.",
-  notify: "Schedule a reminder (also lands in the inbox), or cancel one.",
-  openUrl: "Open a web address.",
-  steps: "Today's step count. Phones only.",
-  dictate: "Spoken words as text.",
-  record: "Record a voice note; call again to stop.",
-  pickContact: "Pick a contact: `{name, phone, email}`.",
-  addEvent: "Add an event to the device calendar.",
-  unlock: "Face ID, Touch ID or fingerprint check.",
-  pickFile: "Pick a file: `{name, size, uri}`.",
-  fetch: "GET JSON from a host listed in `hosts`.",
-  tool: "Run one of Utopia's built-in offline tools.",
-  shareFile: "Share a file.",
-  paste: "Clipboard text.",
-  print: "Print Markdown text.",
-  pdf: "Make and share a PDF.",
-  awake: "Keep the screen on (or off again).",
-  brightness: "Set screen brightness 0–100.",
-  device: "Device model and OS.",
-  network: "`{online, type}`.",
-  locale: "Language, region, currency, time zone, 24-hour clock.",
-  navigate: "Open directions to a place.",
-  settings: "Open the system settings.",
-  motion: "Tilt, or wait for a shake.",
-  pressure: "Air pressure and altitude.",
-  events: "Upcoming calendar events.",
-  address: "Street address from GPS.",
-  badge: "Number on the app icon.",
-  savePhoto: "Save a photo to the library.",
-  pickVideo: "Record or pick a video.",
-  nfc: "Read an NFC tag: `{id, text}`.",
-  folder: "Your files in your synced Utopia folder.",
-  smsCode: "The code from the next text you approve. Android only.",
-  connector: "Call an outside service on your account. See [Connectors](connectors.md).",
-  health: "Daily health numbers or workouts. iPhone, iPad and Android only.",
-  thumbnail: "A small image of a photo or file.",
-  ocr: "Text read from a photo, on the device.",
-  mediaSearch: "Rank items by how well their text matches a query, on the device.",
-});
-const PERMS = need("permissions", PERMISSIONS, {
-  ai: "Ask the AI model you set up.",
-  share: "Share text, files and PDFs.",
-  camera: "Photos, videos, scanning.",
-  location: "Where you are, compass, address.",
-  notify: "Reminders and the icon badge.",
-  web: "Reach listed web hosts and connectors; open links.",
-  motion: "Steps, tilt, shake, air pressure.",
-  microphone: "Dictation and voice notes.",
-  contacts: "Pick a contact.",
-  calendar: "Read and add calendar events.",
-  biometrics: "Face ID / fingerprint check.",
-  files: "Pick files; your Utopia folder.",
-  nfc: "Read NFC tags.",
-  flows: "Take part in workflows.",
-  sms: "Read a texted code (Android).",
-  health: "Read health data.",
-});
+const NATIVES = need("native ops", Object.keys(NATIVE), "natives");
+const PERMS = need("permissions", PERMISSIONS, "permissions");
 const native = page("Native ops and permissions", "Every device feature an app can ask for, the permission each needs, and which need the screen.", `
 An app uses the device through \`{"native": "<op>", "args": …, "into": "/path"}\`. Each op needs the permission listed, declared in \`utopia.permissions\`; install shows them and you can turn any off in Settings. Ops marked **screen** need you at the screen, so schedules, workflows, links and MCP can't run them.
 
@@ -270,7 +124,7 @@ ${table(["Permission", "Lets an app", "Native ops"], PERMISSIONS.map((p) => [cod
 `);
 
 // ── Connectors ─────────────────────────────────────────────────────────────
-const AUTH: Record<string, string> = { none: "Nothing", bearer: "Token", header: "Key in a header", basic: "User name and password", query: "API key", google: "Google sign-in", oauth: "Sign in" };
+const AUTH = TEXT.auth;
 const authOf = (c: Connector) => [AUTH[c.auth.type] ?? c.auth.type, c.auth.oauth && c.auth.type !== "oauth" ? "or Sign in" : ""].filter(Boolean).join(" ");
 const list = Object.values(CONNECTORS);
 const connectors = page("Connectors", "Every built-in connector: how you sign in, where it works and what it can do.", `
@@ -287,17 +141,7 @@ ${list.map((c) => `## ${c.name}\n\n${table(["Op", "Name", "Kind", "Watchable"], 
 const flowsSrc = readFileSync(join(root, "src/utopia/flows.ts"), "utf8");
 const ON = JSON.parse((/\bON = (\[[^\]]+\])/.exec(flowsSrc)?.[1] ?? "[]").replace(/'/g, '"')) as string[];
 const TRIGGER_IDS = [...ON, ...[...flowsSrc.matchAll(/addWhen\("(\w+)"/g)].map((m) => m[1])];
-const TRIGGERS = need("workflow triggers", TRIGGER_IDS, {
-  added: ["An item is added to a list (`on`). The default.", "on", "All"],
-  changed: ["An item in a list changes; only `field`, and only to `is`, when given.", "on, field, is", "All"],
-  removed: ["An item is removed from a list.", "on", "All"],
-  time: ["A time comes due: `every` hour/day/week/month, `at` HH:MM, `days`. Never a backlog.", "every, at, days", "All"],
-  battery: ["Battery goes `below` or `above` a percent, or `charging` turns true or false.", "below, above, charging", "Phones, and Chrome or Edge (not Safari)"],
-  network: ["You go `online`, `offline` or onto `wifi` (`is`).", "is", "All (wifi: phones, and browsers that report the connection type)"],
-  connector: ["A connector op with `watch` lists a new item. Asked at most every 5 minutes.", "use, args", "All (browser-refusing services need the relay on web and Mac)"],
-  webhook: ["A JSON post arrives at this device's address on your relay; `field`/`is` filter.", "field, is", "All, with a sync relay"],
-  place: ["You `arrive` at or `leave` a circle (`lat`, `lng`, `radius` m).", "lat, lng, radius, on", "Phones only"],
-});
+const TRIGGERS = need<string[]>("workflow triggers", TRIGGER_IDS, "triggers");
 const triggers = page("Workflow triggers", "Every `when` a workflow rule can start from, its settings and where it works.", `
 A rule in the Workflows app has a \`when\`. List triggers fire on a save; the others are checked at start, back in the foreground, each minute, when what they watch changes, and in a background run. They fire on crossing into a state, not on every reading. See the [guide](../guide/workflows.md).
 

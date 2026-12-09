@@ -1,0 +1,106 @@
+# potluck-signup — Potluck Signup
+
+## data
+start #483d507c7a dishes:[3] draft:object ui:object view:object
+computed /view/list = [{"cook":"Dad","course":"Dessert","dish":"Apple pie","…#9b926989d7
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Main","value":1},{"label":"Dessert","value"…#90db113603
+reload same; reopen same
+without /dishes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍲 Potluck Signup" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share dishes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Dish"
+    Text#tip text="Add allergens in the note." variant="caption"
+    Row#stats
+      Stat#st_count label="Dishes" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Starter","value"…#facbc5e60f
+    TextField#search label="Search" placeholder="Find dishes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Apple pie"
+            Column#r_info weight=1
+              Text#r_title text="**Apple pie**"
+              Text#r_meta text="Dad · Dessert · " variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit dish"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c95d7ab7e7
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Course" data=[{"label":"Main","value":1},{"label":"Dessert","value"…#90db113603
+
+## screen add
+  Column#root
+    Text#title text="## New dish"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Lasagne" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    TextField#in_cook label="Who brings" variant="shortText" value="" placeholder="e.g. Aunt Meera"
+    ChoicePicker#in_course label="Course" displayStyle="chips" value=["Starter"] options=[{"label":"Starter","value":"Starter"},{"label":"Main"…#8ca27c9d4c
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Contains dairy"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit dish"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Lasagne" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    TextField#in_cook label="Who brings" variant="shortText" value="" placeholder="e.g. Aunt Meera"
+    ChoicePicker#in_course label="Course" displayStyle="chips" value=["Starter"] options=[{"label":"Starter","value":"Starter"},{"label":"Main"…#8ca27c9d4c
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Contains dairy"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete dish"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cook = "Dad"
+  /draft/course = "Dessert"
+  /draft/dish = "Apple pie"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Dish deleted"]
+  headless ok "Dish deleted" unchanged
+save button={} toast=["Dish is required"]
+  headless ok "Dish is required" unchanged
+share button={} native=[["share","🍲 Potluck Signup\n• Apple pie\n• Green salad\n• Lasagne"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["🍲 Pot…#8587a89af8 → "🍲 Potluck Signup\n• Apple pie\n• Green salad\n• Lasagne"
+{"@call":"find","args":{"id":{"@path":"/$e…#acc0ed4bba → null
+{"@call":"first","args":{"value":{"@path":"/draft/course"}}} → "Starter"
+{"@call":"formatString","args":{"value":"$…#ccd3ab6a4d → " ·  · "
+{"@call":"formatString","args":{"value":"${dish}"}} → ""
+{"@call":"formatString","args":{"value":"**${dish}**"}} → "****"
+{"@call":"groupCount","args":{"field":"cou…#b4f1f912ca → [{"label":"Main","value":1},{"label":"Dessert"…#90db113603
+{"@call":"if","args":{"condition":{"@call"…#77d29b0593 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/dish"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/dishes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#26a04d5035 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"dish","desc"…#fb362ee549 → [{"cook":"Dad","course":"Dessert","dish":"Appl…#9b926989d7

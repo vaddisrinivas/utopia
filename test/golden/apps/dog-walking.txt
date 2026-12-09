@@ -1,0 +1,160 @@
+# dog-walking — Dog Walking
+
+## data
+start #d0f893ca62 clients:[3] draft:object ui:object view:object
+computed /view/list = [{"dog":"Biscuit","fee":20,"id":"s1","notes":"Pulls on…#8010830f80
+computed /view/s/count = 3
+computed /view/s/total = 60
+computed /view/s/avg = 20
+computed /view/chart = [{"label":"Noon","value":20},{"label":"Morning","value…#ccc926b673
+reload same; reopen same
+without /clients: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐕 Dog Walking" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share clients"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Client"
+    Text#tip text="Note gate codes in details." variant="caption"
+    Row#stats
+      Stat#st_count label="Clients" value=3
+      Stat#st_total label="Total Per walk" value=60 caption="$"
+      Stat#st_avg label="Avg Per walk" value=20 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#709aa4ecb3
+    TextField#search label="Search" placeholder="Find clients…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Biscuit"
+            Column#r_info weight=1
+              Text#r_title text="**Biscuit**"
+              Text#r_meta text="Ms. Tran · Noon · 20 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit client"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #95e2a8e89a
+    Text#empty text="" variant="caption"
+    Chart#chart title="Per walk by Slot" data=[{"label":"Noon","value":20},{"label":"Morning","value…#ccc926b673
+
+## screen add
+  Column#root
+    Text#title text="## New client"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dog label="Dog" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5126a531fc
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ms. Tran"
+    ChoicePicker#in_slot label="Slot" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#750d2703f9
+    Slider#in_fee label="Per walk ($)" min=5 max=60 steps=55 value=5
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit client"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dog label="Dog" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5126a531fc
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ms. Tran"
+    ChoicePicker#in_slot label="Slot" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#750d2703f9
+    Slider#in_fee label="Per walk ($)" min=5 max=60 steps=55 value=5
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete client"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/dog = "Biscuit"
+  /draft/fee = 20
+  /draft/id = "s1"
+  /draft/notes = "Pulls on leash"
+  /draft/owner = "Ms. Tran"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/slot = "Noon"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Client deleted"]
+  headless ok "Client deleted" unchanged
+save button={} toast=["Dog is required"]
+  headless ok "Dog is required" unchanged
+share button={} native=[["share","🐕 Dog Walking\n• Biscuit\n• Luna\n• Rex"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/dog = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#35ffb2082c → false
+{"@call":"concat","args":{"values":["🐕 Dog…#7f8a1511c0 → "🐕 Dog Walking\n• Biscuit\n• Luna\n• Rex"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#4c226ec75c → null
+{"@call":"first","args":{"value":{"@path":"/draft/slot"}}} → "Morning"
+{"@call":"formatString","args":{"value":"${dog}"}} → ""
+{"@call":"formatString","args":{"value":"$…#f43ebbb8ee → " ·  ·  $"
+{"@call":"formatString","args":{"value":"**${dog}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"slot","f…#6d6affbfff → [{"label":"Noon","value":20},{"label":"Morning…#ccc926b673
+{"@call":"if","args":{"condition":{"@call"…#de9e2cc1a7 → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/dog"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/clients"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/dog"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#11e88b8825 → 20
+{"@call":"round","args":{"digits":2,"value…#5f8b8fb863 → 60
+{"@call":"sort","args":{"by":"dog","desc":…#8ca93e6e64 → [{"dog":"Biscuit","fee":20,"id":"s1","notes":"…#8010830f80

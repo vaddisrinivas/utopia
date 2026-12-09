@@ -1,0 +1,119 @@
+# hobby-budget — Hobby Budget
+
+## data
+start #b50220a370 expenses:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":38,"date":"2026-11-19","hobby":"Craft","id"…#dcf33056a4
+computed /view/s/count = 3
+computed /view/s/total = 97
+computed /view/s/avg = 32.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 97
+computed /view/chart = [{"label":"Music","value":14},{"label":"Photo","value"…#d7f4fe69e9
+reload same; reopen same
+without /expenses: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💰 Hobby Budget" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share expenses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Expense"
+    Text#tip text="Log purchases to see the real cost." variant="caption"
+    Row#stats
+      Stat#st_count label="Expenses" value=3
+      Stat#st_total label="Total Amount" value=97 caption="$"
+      Stat#st_week label="This week" value=97 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Music","value":"…#2d84bf2369
+    TextField#search label="Search" placeholder="Find expenses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Yarn bundle**"
+              Text#r_meta text="Craft · 38 $ · Nov 19" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #907bcc3d0e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Amount by Hobby" data=[{"label":"Music","value":14},{"label":"Photo","value"…#d7f4fe69e9
+
+## screen add
+  Column#root
+    Text#title text="## New expense"
+    TextField#in_what label="What" variant="shortText" value="" placeholder="e.g. Guitar strings" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    ChoicePicker#in_hobby label="Hobby" displayStyle="chips" value=["Music"] options=[{"label":"Music","value":"Music"},{"label":"Photo","v…#d67b21ca73
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit expense"
+    TextField#in_what label="What" variant="shortText" value="" placeholder="e.g. Guitar strings" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    ChoicePicker#in_hobby label="Hobby" displayStyle="chips" value=["Music"] options=[{"label":"Music","value":"Music"},{"label":"Photo","v…#d67b21ca73
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete expense"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💰 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amount = 38
+  /draft/date = "2026-11-19"
+  /draft/hobby = "Craft"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/what = "Yarn bundle"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Expense deleted"]
+  headless ok "Expense deleted" unchanged
+save button={} toast=["What is required"]
+  headless ok "What is required" unchanged
+share button={} native=[["share","💰 Hobby Budget\n• Yarn bundle\n• ND filter\n• Guitar strings"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💰 Hob…#f3d70b5943 → "💰 Hobby Budget\n• Yarn bundle\n• ND filter\n• Guitar strings"
+{"@call":"daily","args":{"date":"date","da…#8a2aec86bb → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
+{"@call":"first","args":{"value":{"@path":"/draft/hobby"}}} → "Music"
+{"@call":"formatString","args":{"value":"$…#c74694803d → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"💰…#5c8f7bb5f8 → "💰 "
+{"@call":"formatString","args":{"value":"💰 ${/draft/what}"}} → "💰 "
+{"@call":"groupSum","args":{"by":"hobby","…#e038bb09fd → [{"label":"Music","value":14},{"label":"Photo"…#d7f4fe69e9
+{"@call":"if","args":{"condition":{"@call"…#4512078e3c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/expenses"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a360440c22 → 32.3
+{"@call":"round","args":{"digits":2,"value…#c936b52d03 → 97
+{"@call":"round","args":{"digits":2,"value…#71e6a70f1d → 97
+{"@call":"sort","args":{"by":"date","desc"…#16a294531b → [{"amount":38,"date":"2026-11-19","hobby":"Cra…#dcf33056a4
+{"@call":"today","args":{}} → "2026-03-14"

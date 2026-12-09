@@ -1,0 +1,110 @@
+# reelnote-nightpicks — Movie Night Picks
+
+## data
+start #ef829767cb picks:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","mood":"Epic","title":"Dune","votes":2},{"…#9a41a96e29
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/chart = [{"label":"Cozy","value":4},{"label":"Epic","value":2}…#2221daf1f3
+reload same; reopen same
+without /picks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍕 Movie Night Picks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share picks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pick"
+    Text#tip text="Highest votes wins." variant="caption"
+    Row#stats
+      Stat#st_count label="Picks" value=3
+      Stat#st_total label="Total Votes" value=9 caption="votes"
+      Stat#st_avg label="Avg Votes" value=3 caption="votes"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cozy","value":"C…#c0ad880ccb
+    TextField#search label="Search" placeholder="Find picks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Dune**"
+              Text#r_meta text="2 votes · Epic" variant="caption"
+            Badge#r_tag text="Epic" tone="accent"
+            Button#r_inc action=bump{"id":"s2","v":2}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pick"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #509ea10b96
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Votes by Mood" data=[{"label":"Cozy","value":4},{"label":"Epic","value":2}…#2221daf1f3
+
+## screen add
+  Column#root
+    Text#title text="## New pick"
+    TextField#in_title label="Film" variant="shortText" value="" placeholder="e.g. Paddington 2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f3965a66f
+    Slider#in_votes label="Votes (votes)" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Cozy"] options=[{"label":"Cozy","value":"Cozy"},{"label":"Funny","val…#1bd37486e6
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pick"
+    TextField#in_title label="Film" variant="shortText" value="" placeholder="e.g. Paddington 2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f3965a66f
+    Slider#in_votes label="Votes (votes)" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Cozy"] options=[{"label":"Cozy","value":"Cozy"},{"label":"Funny","val…#1bd37486e6
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pick"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":2} native=[["haptic",null]]
+  /picks/1/votes = 3
+  /view/chart/1/value = 3
+  /view/list/0/votes = 3
+  /view/s/avg = 3.3
+  /view/s/total = 10
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/mood = "Epic"
+  /draft/title = "Dune"
+  /draft/votes = 2
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Pick deleted"]
+  headless ok "Pick deleted" unchanged
+save button={} toast=["Film is required"]
+  headless ok "Film is required" unchanged
+share button={} native=[["share","🍕 Movie Night Picks\n• Dune\n• Paddington 2\n• Shaun of the Dead"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🍕 Mov…#7eb21703d8 → "🍕 Movie Night Picks\n• Dune\n• Paddington 2\n…#935167a637
+{"@call":"find","args":{"id":{"@path":"/$e…#df194d892f → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Cozy"
+{"@call":"formatString","args":{"value":"$…#0ff43b5540 → " votes · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"mood","f…#382a376813 → [{"label":"Cozy","value":4},{"label":"Epic","v…#2221daf1f3
+{"@call":"if","args":{"condition":{"@call"…#23a3fe7c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/picks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#78a7d71504 → 3
+{"@call":"round","args":{"digits":2,"value…#b606c98667 → 9
+{"@call":"sort","args":{"by":"title","desc…#3cec3795d8 → [{"id":"s2","mood":"Epic","title":"Dune","vote…#9a41a96e29

@@ -4,8 +4,15 @@ import { md5, sha1 } from "@noble/hashes/legacy.js";
 import { sha224, sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
 import { b64, hex, isBytes, str, unb64, unhex, type Bytes, type Tool } from "./kit";
 import { big, bigBytes, concat, mk, modpow } from "./chef-g-p-lib";
+import { chef } from "./cc";
+import ParseX509CertificateBundles from "cyberchef/src/core/operations/ParseX509CertificateBundles.mjs";
+import JWKToPem from "cyberchef/src/core/operations/JWKToPem.mjs";
+import PEMToJWK from "cyberchef/src/core/operations/PEMToJWK.mjs";
+import ParseX509CRL from "cyberchef/src/core/operations/ParseX509CRL.mjs";
 
-// ASN.1 / DER: parsing, OIDs, PEM, JWK, X.509 certificates and CRLs, PDF signatures.
+// ASN.1 / DER: parsing, OIDs, PEM, JWK, PDF signatures; X.509 certificates and CRLs via CyberChef (jsrsasign).
+
+const cc = async (Op: Parameters<typeof chef>[0], s: string) => String(await chef(Op, s)).trimEnd();
 
 // ---------- DER parsing ----------
 export type Node = { cls: number; cons: boolean; tag: number; start: number; hl: number; len: number; v: Uint8Array; der: Uint8Array; kids?: Node[] };
@@ -114,7 +121,6 @@ export const tlv = (tag: number, ...c: Uint8Array[]) => { const v = concat(...c)
 export const seq = (...c: Uint8Array[]) => tlv(0x30, ...c);
 export const derInt = (b: Uint8Array) => { let i = 0; while (i < b.length - 1 && b[i] === 0) i++; const v = b.subarray(i); return tlv(2, v[0] & 0x80 ? concat(Uint8Array.of(0), v) : v); };
 export const derOid = (s: string) => tlv(6, oidEncode(s));
-const NULL = Uint8Array.of(5, 0);
 const bitStr = (b: Uint8Array) => tlv(3, Uint8Array.of(0), b);
 const octet = (b: Uint8Array) => tlv(4, b);
 
@@ -131,128 +137,31 @@ const derFrom = (s: string, fmt: string): Uint8Array[] => {
 // ---------- JWK ----------
 const b64u = (b: Uint8Array) => b64(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = (s: string) => unb64(String(s ?? "").replace(/-/g, "+").replace(/_/g, "/"));
-const CRV: Record<string, [string, number]> = { "P-256": ["1.2.840.10045.3.1.7", 32], "P-384": ["1.3.132.0.34", 48], "P-521": ["1.3.132.0.35", 66], secp256k1: ["1.3.132.0.10", 32] };
 const OKP: Record<string, string> = { Ed25519: "1.3.101.112", X25519: "1.3.101.110", Ed448: "1.3.101.113", X448: "1.3.101.111" };
-const fixed = (b: Uint8Array, n: number) => bigBytes(big(b), n);
-export function jwkToPem(j: Record<string, string>) {
-  const B = (k: string) => { if (!j[k]) throw new Error(`JWK is missing "${k}"`); return unb64u(j[k]); };
-  if (j.kty === "RSA") {
-    const alg = seq(derOid("1.2.840.113549.1.1.1"), NULL);
-    if (j.d) return toPem("PRIVATE KEY", seq(derInt(Uint8Array.of(0)), alg, octet(seq(...[Uint8Array.of(0), ...["n", "e", "d", "p", "q", "dp", "dq", "qi"].map(B)].map(derInt)))));
-    return toPem("PUBLIC KEY", seq(alg, bitStr(seq(derInt(B("n")), derInt(B("e"))))));
-  }
-  if (j.kty === "EC") {
-    const c = CRV[j.crv]; if (!c) throw new Error(`Unsupported curve ${j.crv}`);
-    const pub = concat(Uint8Array.of(4), fixed(B("x"), c[1]), fixed(B("y"), c[1])), alg = seq(derOid("1.2.840.10045.2.1"), derOid(c[0]));
-    if (j.d) return toPem("PRIVATE KEY", seq(derInt(Uint8Array.of(0)), alg, octet(seq(derInt(Uint8Array.of(1)), octet(fixed(B("d"), c[1])), tlv(0xa1, bitStr(pub))))));
-    return toPem("PUBLIC KEY", seq(alg, bitStr(pub)));
-  }
-  if (j.kty === "OKP") {
-    const o = OKP[j.crv]; if (!o) throw new Error(`Unsupported curve ${j.crv}`);
-    if (j.d) return toPem("PRIVATE KEY", seq(derInt(Uint8Array.of(0)), seq(derOid(o)), octet(octet(B("d")))));
-    return toPem("PUBLIC KEY", seq(seq(derOid(o)), bitStr(B("x"))));
-  }
-  throw new Error(`Unsupported key type ${j.kty}`);
+const okpOf = (oid: string) => Object.entries(OKP).find(([, o]) => o === oid)?.[0];
+/** RSA and EC keys go through CyberChef (jsrsasign); OKP keys (Ed25519/X25519/…), which it lacks, are a fixed DER shape. */
+async function jwkToPem(j: Record<string, string>) {
+  if (j.kty !== "OKP") return (await cc(JWKToPem, JSON.stringify(j))).replace(/\r/g, "");
+  const o = OKP[j.crv]; if (!o) throw new Error(`Unsupported curve ${j.crv}`);
+  if (j.d) return toPem("PRIVATE KEY", seq(derInt(Uint8Array.of(0)), seq(derOid(o)), octet(octet(unb64u(j.d)))));
+  return toPem("PUBLIC KEY", seq(seq(derOid(o)), bitStr(unb64u(j.x))));
 }
-const ints = (n: Node) => n.kids!.filter((k) => isU(k, 2)).map((k) => { let v = k.v; while (v.length > 1 && v[0] === 0) v = v.subarray(1); return v; });
-const curveName = (oid: string) => Object.entries(CRV).find(([, [o]]) => o === oid)?.[0];
-const spkiJwk = (spki: Node): Record<string, string> => {
-  const algo = oidDecode(spki.kids![0].kids![0].v), key = spki.kids![1].v.subarray(1);
-  if (algo === "1.2.840.113549.1.1.1") { const [n, e] = ints(der1(key)); return { kty: "RSA", n: b64u(n), e: b64u(e) }; }
-  if (algo === "1.2.840.10045.2.1") { const crv = curveName(oidDecode(spki.kids![0].kids![1].v)); if (!crv) throw new Error("Unsupported EC curve"); const l = (key.length - 1) / 2; return { kty: "EC", crv, x: b64u(key.subarray(1, 1 + l)), y: b64u(key.subarray(1 + l)) }; }
-  const okp = Object.entries(OKP).find(([, o]) => o === algo)?.[0]; if (okp) return { kty: "OKP", crv: okp, x: b64u(key) };
-  throw new Error(`Unsupported key algorithm ${oidName(algo)}`);
-};
-const rsaPriv = (n: Node) => { const [, nn, e, d, p, q, dp, dq, qi] = ints(n); return { kty: "RSA", n: b64u(nn), e: b64u(e), d: b64u(d), p: b64u(p), q: b64u(q), dp: b64u(dp), dq: b64u(dq), qi: b64u(qi) }; };
-const ecPriv = (n: Node, crvOid?: string) => {
-  const d = n.kids![1].v, params = n.kids!.find((k) => ctx(k, 0)), pub = n.kids!.find((k) => ctx(k, 1));
-  const crv = curveName(crvOid ?? oidDecode(params!.kids![0].v)); if (!crv) throw new Error("Unsupported EC curve");
-  const l = CRV[crv][1], o: Record<string, string> = { kty: "EC", crv };
-  if (pub) { const p = pub.kids![0].v.subarray(1); o.x = b64u(p.subarray(1, 1 + l)); o.y = b64u(p.subarray(1 + l)); }
-  o.d = b64u(fixed(d, l));
-  return o;
-};
-export function pemToJwk(label: string, d: Uint8Array): Record<string, string> {
-  const n = der1(d);
-  if (label === "CERTIFICATE") return spkiJwk(n.kids![0].kids!.find((k, i) => i > 0 && isU(k, 16) && isU(k.kids?.[0], 16) && isU(k.kids?.[1], 3))!);
-  if (label === "PUBLIC KEY") return spkiJwk(n);
-  if (label === "RSA PUBLIC KEY") { const [nn, e] = ints(n); return { kty: "RSA", n: b64u(nn), e: b64u(e) }; }
-  if (label === "RSA PRIVATE KEY") return rsaPriv(n);
-  if (label === "EC PRIVATE KEY") return ecPriv(n);
-  if (label === "PRIVATE KEY") {
-    const algo = oidDecode(n.kids![1].kids![0].v), inner = der1(n.kids![2].v);
-    if (algo === "1.2.840.113549.1.1.1") return rsaPriv(inner);
-    if (algo === "1.2.840.10045.2.1") return ecPriv(inner, oidDecode(n.kids![1].kids![1].v));
-    const okp = Object.entries(OKP).find(([, o]) => o === algo)?.[0];
-    if (okp) { const j: Record<string, string> = { kty: "OKP", crv: okp, d: b64u(inner.v) }; if (okp === "Ed25519") j.x = b64u(ed25519.getPublicKey(inner.v)); return j; }
-    throw new Error(`Unsupported key algorithm ${oidName(algo)}`);
-  }
-  throw new Error(`Unsupported PEM type "${label}"`);
+async function pemToJwk(label: string, d: Uint8Array): Promise<Record<string, string>> {
+  const n = der1(d), algo = label === "PUBLIC KEY" ? oidDecode(n.kids![0].kids![0].v) : label === "PRIVATE KEY" ? oidDecode(n.kids![1].kids![0].v) : "", okp = okpOf(algo);
+  if (!okp) return JSON.parse(await cc(PEMToJWK, toPem(label, d)));
+  if (label === "PUBLIC KEY") return { kty: "OKP", crv: okp, x: b64u(n.kids![1].v.subarray(1)) };
+  const k = der1(n.kids![2].v).v, j: Record<string, string> = { kty: "OKP", crv: okp, d: b64u(k) };
+  if (okp === "Ed25519") j.x = b64u(ed25519.getPublicKey(k));
+  return j;
 }
 
 // ---------- X.509 ----------
 const dn = (n: Node) => n.kids!.map((set) => set.kids!.map((a) => `${OIDS[oidDecode(a.kids![0].v)] ?? oidDecode(a.kids![0].v)}=${strVal(a.kids![1])}`).join("+")).join(", ");
-const algOf = (n: Node) => OIDS[oidDecode(n.kids![0].v)] ?? oidDecode(n.kids![0].v);
-const colon = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(":").toUpperCase();
-const KU = ["digitalSignature", "nonRepudiation", "keyEncipherment", "dataEncipherment", "keyAgreement", "keyCertSign", "cRLSign", "encipherOnly", "decipherOnly"];
-const REASONS = ["unspecified", "keyCompromise", "cACompromise", "affiliationChanged", "superseded", "cessationOfOperation", "certificateHold", "", "removeFromCRL", "privilegeWithdrawn", "aACompromise"];
-const generalName = (g: Node) => g.tag === 2 ? `DNS:${str(g.v)}` : g.tag === 1 ? `email:${str(g.v)}` : g.tag === 6 ? `URI:${str(g.v)}` : g.tag === 7 ? `IP:${g.v.length === 4 ? Array.from(g.v).join(".") : colon(g.v)}` : g.tag === 4 ? `DirName:${dn(g.kids![0])}` : `[${g.tag}] ${hex(g.v)}`;
-function extension(e: Node) {
-  const oid = oidDecode(e.kids![0].v), crit = isU(e.kids![1], 1) && e.kids![1].v[0] !== 0, val = e.kids![e.kids!.length - 1].v;
-  let text: string;
-  try {
-    const v = der1(val);
-    switch (oid) {
-      case "2.5.29.17": case "2.5.29.18": text = v.kids!.map(generalName).join(", "); break;
-      case "2.5.29.15": { const bits = v.v.subarray(1); text = KU.filter((_, i) => (bits[i >> 3] >> (7 - (i & 7))) & 1).join(", "); break; }
-      case "2.5.29.19": text = `CA:${v.kids?.[0] && isU(v.kids[0], 1) && v.kids[0].v[0] ? "TRUE" : "FALSE"}${v.kids?.find((k) => isU(k, 2)) ? `, pathlen:${intStr(v.kids.find((k) => isU(k, 2))!.v)}` : ""}`; break;
-      case "2.5.29.37": text = v.kids!.map((k) => OIDS[oidDecode(k.v)] ?? oidDecode(k.v)).join(", "); break;
-      case "2.5.29.14": text = colon(v.v); break;
-      case "2.5.29.35": text = v.kids!.filter((k) => ctx(k, 0)).map((k) => `keyid:${colon(k.v)}`).join(", ") || "(issuer/serial form)"; break;
-      case "2.5.29.20": text = intStr(v.v); break;
-      case "2.5.29.21": text = REASONS[v.v[0]] ?? String(v.v[0]); break;
-      case "2.5.29.31": text = v.kids!.flatMap((dp) => dp.kids?.[0]?.kids?.[0]?.kids?.map(generalName) ?? []).join(", "); break;
-      case "1.3.6.1.5.5.7.1.1": text = v.kids!.map((a) => `${OIDS[oidDecode(a.kids![0].v)] ?? oidDecode(a.kids![0].v)} - ${generalName(a.kids![1])}`).join(", "); break;
-      case "2.5.29.32": text = v.kids!.map((p) => oidName(oidDecode(p.kids![0].v))).join(", "); break;
-      default: text = hex(val);
-    }
-  } catch { text = hex(val); }
-  return `${OIDS[oid] ?? oid}${crit ? " (critical)" : ""}: ${text}`;
-}
-function pubKeyInfo(spki: Node) {
-  const a = oidDecode(spki.kids![0].kids![0].v), key = spki.kids![1].v.subarray(1);
-  if (a === "1.2.840.113549.1.1.1") { const [n, e] = ints(der1(key)); return `RSA ${n.length * 8 - Math.clz32(n[0]) + 24} bit, exponent ${big(e)}\nModulus: ${hex(n)}`; }
-  if (a === "1.2.840.10045.2.1") return `EC ${OIDS[oidDecode(spki.kids![0].kids![1].v)] ?? oidDecode(spki.kids![0].kids![1].v)}\nPoint: ${hex(key)}`;
-  return `${OIDS[a] ?? a}: ${hex(key)}`;
-}
-export function certInfo(d: Uint8Array) {
-  const c = der1(d), tbs = c.kids![0], k = tbs.kids!;
-  let i = 0; const version = ctx(k[0], 0) ? Number(big(k[i++].kids![0].v)) + 1 : 1;
-  const serial = k[i++], sig = k[i++], issuer = k[i++], validity = k[i++], subject = k[i++], spki = k[i++];
-  const exts = k.find((x) => ctx(x, 3))?.kids?.[0]?.kids ?? [];
-  return [
-    `Version: ${version}`, `Serial number: ${colon(serial.v)} (${intStr(serial.v)})`, `Signature algorithm: ${algOf(sig)}`, `Issuer: ${dn(issuer)}`,
-    `Not before: ${time(validity.kids![0])}`, `Not after: ${time(validity.kids![1])}`, `Subject: ${dn(subject)}`, `Public key: ${pubKeyInfo(spki)}`,
-    ...(exts.length ? ["Extensions:", ...exts.map((e) => "  " + extension(e))] : []),
-    `Signature: ${hex(c.kids![2].v.subarray(1))}`, `SHA-1 fingerprint: ${colon(sha1(d))}`, `SHA-256 fingerprint: ${colon(sha256(d))}`,
-  ].join("\n");
-}
-export function crlInfo(d: Uint8Array) {
-  const c = der1(d), k = c.kids![0].kids!;
-  let i = 0; const version = isU(k[0], 2) ? Number(big(k[i++].v)) + 1 : 1;
-  const sig = k[i++], issuer = k[i++], thisUpdate = k[i++], nextUpdate = isU(k[i], 23) || isU(k[i], 24) ? k[i++] : undefined;
-  const revoked = isU(k[i], 16) ? k[i++].kids! : [], exts = k.find((x) => ctx(x, 0))?.kids?.[0]?.kids ?? [];
-  return [
-    `Version: ${version}`, `Signature algorithm: ${algOf(sig)}`, `Issuer: ${dn(issuer)}`, `This update: ${time(thisUpdate)}`, ...(nextUpdate ? [`Next update: ${time(nextUpdate)}`] : []),
-    ...(exts.length ? ["Extensions:", ...exts.map((e) => "  " + extension(e))] : []),
-    `Revoked certificates: ${revoked.length}`, ...revoked.map((r) => `  Serial ${colon(r.kids![0].v)} revoked ${time(r.kids![1])}${r.kids![2] ? "; " + r.kids![2].kids!.map(extension).join("; ") : ""}`),
-    `Signature: ${hex(c.kids![2].v.subarray(1))}`,
-  ].join("\n");
-}
 
 // ---------- Signatures (for PDF/CMS) ----------
 const DIGESTS: Record<string, (b: Uint8Array) => Uint8Array> = { "1.3.14.3.2.26": sha1, "2.16.840.1.101.3.4.2.1": sha256, "2.16.840.1.101.3.4.2.2": sha384, "2.16.840.1.101.3.4.2.3": sha512, "2.16.840.1.101.3.4.2.4": sha224, "1.2.840.113549.2.5": md5 };
 const SIG_HASH: Record<string, string> = { "1.2.840.113549.1.1.5": "1.3.14.3.2.26", "1.2.840.113549.1.1.11": "2.16.840.1.101.3.4.2.1", "1.2.840.113549.1.1.12": "2.16.840.1.101.3.4.2.2", "1.2.840.113549.1.1.13": "2.16.840.1.101.3.4.2.3", "1.2.840.10045.4.1": "1.3.14.3.2.26", "1.2.840.10045.4.3.2": "2.16.840.1.101.3.4.2.1", "1.2.840.10045.4.3.3": "2.16.840.1.101.3.4.2.2", "1.2.840.10045.4.3.4": "2.16.840.1.101.3.4.2.3" };
+const ints = (n: Node) => n.kids!.filter((k) => isU(k, 2)).map((k) => bigBytes(big(k.v)));
 /** Verify a signature over data with an X.509 SubjectPublicKeyInfo. */
 export function verifyWith(spki: Node, sigAlg: string, digestOid: string, data: Uint8Array, sig: Uint8Array) {
   const algo = oidDecode(spki.kids![0].kids![0].v), key = spki.kids![1].v.subarray(1), h = DIGESTS[SIG_HASH[sigAlg] ?? digestOid];
@@ -406,7 +315,7 @@ export const tools: Tool[] = [
   mk({
     id: "jwkto-pem", name: "JWK to PEM", summary: "Convert RSA, EC or OKP JSON Web Keys (public or private) to PEM.", group: "crypto",
     in: [{ name: "input", label: "JWK or JWK set (JSON)", kind: "long" }],
-    run: (i) => { const j = JSON.parse(String(i.input)); return (Array.isArray(j.keys) ? j.keys : Array.isArray(j) ? j : [j]).map(jwkToPem).join("\n"); },
+    run: async (i) => { const j = JSON.parse(String(i.input)); return (await Promise.all((Array.isArray(j.keys) ? j.keys : Array.isArray(j) ? j : [j]).map(jwkToPem))).map((p) => p.trim()).join("\n"); },
     tests: [
       [{ input: '{"kty":"EC","x":"4-0MZhzF_f4Dh6IaSiBcTQtzTKRzWeESGBCcTz6xxz4","y":"FYKnupHUVaasnG7j294KDk-wt9Zd1ZoVAIuHnKxaBNQ","crv":"P-256"}' }, EC_PUB],
       [{ input: '{"kty":"OKP","crv":"Ed25519","x":"JRgElhGfngxgyYfmjPemhAefvRGMkap5Vw6EBNkJ9Os","d":"HbhY7lkGL-XH-O15FWiqstkotUp4UQy8zzKGUASeypQ"}' }, ED_KEY],
@@ -416,7 +325,7 @@ export const tools: Tool[] = [
   mk({
     id: "pemto-jwk", name: "PEM to JWK", summary: "Convert PEM keys (SPKI, PKCS#8, PKCS#1, SEC1) or a certificate's key to JSON Web Keys.", group: "crypto",
     in: [{ name: "input", label: "PEM", kind: "long" }],
-    run: (i) => { const keys = pemBlocks(String(i.input)).map((b) => pemToJwk(b.label, b.der)); if (!keys.length) throw new Error("No PEM block found"); return keys.length === 1 ? keys[0] : { keys }; },
+    run: async (i) => { const keys = await Promise.all(pemBlocks(String(i.input)).map((b) => pemToJwk(b.label, b.der))); if (!keys.length) throw new Error("No PEM block found"); return keys.length === 1 ? keys[0] : { keys }; },
     tests: [
       [{ input: EC_SEC1 }, { kty: "EC", crv: "P-256", x: "4-0MZhzF_f4Dh6IaSiBcTQtzTKRzWeESGBCcTz6xxz4", y: "FYKnupHUVaasnG7j294KDk-wt9Zd1ZoVAIuHnKxaBNQ", d: "MShf7qO7AG062euUe3wScOCfAsI66JWmDkckvhCiQdA" }],
       [{ input: ED_KEY }, { kty: "OKP", crv: "Ed25519", d: "HbhY7lkGL-XH-O15FWiqstkotUp4UQy8zzKGUASeypQ", x: "JRgElhGfngxgyYfmjPemhAefvRGMkap5Vw6EBNkJ9Os" }],
@@ -426,19 +335,19 @@ export const tools: Tool[] = [
   mk({
     id: "parse-x509-certificate-bundles", name: "Parse X.509 Certificate Bundles", summary: "Decode every certificate in a PEM bundle (or one DER certificate): names, validity, key, extensions, fingerprints.", group: "crypto",
     in: pemOrDerIn,
-    run: (i) => { const certs = derFrom(String(i.input), String(i.inputFormat)); return certs.map((d, k) => (certs.length > 1 ? `Certificate ${k + 1}\n` : "") + certInfo(d)).join("\n\n"); },
+    run: (i) => cc(ParseX509CertificateBundles, derFrom(String(i.input), String(i.inputFormat)).map((d) => toPem("CERTIFICATE", d)).join("\n")),
     tests: [
-      [{ input: EC_CERT }, (o) => ["Version: 3", "Serial number: 12:34 (4660)", "Signature algorithm: ecdsa-with-SHA256", "Subject: C=GB, O=Utopia Test, CN=Utopia Test CA", "subjectAltName: DNS:example.com, DNS:www.example.com", "keyUsage (critical): digitalSignature, keyCertSign, cRLSign", "basicConstraints (critical): CA:TRUE", "Not after: 2036-12-03 22:44:41 UTC", "SHA-256 fingerprint: 45:22:AB:98:8B:22:F2:22:5D:D4:8D:89:78:38:0D:2A:58:7B:9F:15:7F:7B:FA:23:B2:AD:16:E7:8B:19:54:7B"].every((s) => String(o).includes(s))],
-      [{ input: EC_CERT + "\n" + RSA_CERT }, (o) => String(o).includes("Certificate 2") && String(o).includes("Public key: RSA 1024 bit, exponent 65537") && String(o).includes("Subject: CN=RSA Leaf, O=Utopia")],
+      [{ input: EC_CERT }, (o) => ["Version:          3", "Serial number:    4660 (0x1234)", "Algorithm ID:     SHA256withECDSA", "Subject\n  C  = GB\n  O  = Utopia Test\n  CN = Utopia Test CA", "dns: example.com\n    dns: www.example.com", "keyUsage CRITICAL:\n    digitalSignature,keyCertSign,cRLSign", "basicConstraints CRITICAL:\n    cA=true", "Not After:      03/12/2036 22:44:41", "SHA256:         4522ab988b22f2225dd48d8978380d2a587b9f157f7bfa23b2ad16e78b19547b"].every((s) => String(o).includes(s))],
+      [{ input: EC_CERT + "\n" + RSA_CERT }, (o) => String(o).includes("Certificate 2:") && String(o).includes("Length:         1024 bits") && String(o).includes("Exponent:       65537") && String(o).includes("Subject\n  CN = RSA Leaf\n  O  = Utopia")],
     ],
   }),
   mk({
     id: "parse-x509-crl", name: "Parse X.509 CRL", summary: "Decode a certificate revocation list: issuer, update times, revoked serials and reasons.", group: "crypto",
     in: pemOrDerIn,
-    run: (i) => derFrom(String(i.input), String(i.inputFormat)).map(crlInfo).join("\n\n"),
+    run: async (i) => (await Promise.all(derFrom(String(i.input), String(i.inputFormat)).map((d) => cc(ParseX509CRL, toPem("X509 CRL", d))))).join("\n\n"),
     tests: [
-      [{ input: EC_CRL }, (o) => ["Version: 2", "Issuer: C=GB, O=Utopia Test, CN=Utopia Test CA", "cRLNumber: 4096", "Revoked certificates: 1", "Serial 0A:0B revoked 2024-01-01 00:00:00 UTC; cRLReason: keyCompromise"].every((s) => String(o).includes(s))],
-      [{ input: hex(pemBlocks(EC_CRL)[0].der), inputFormat: "Hex" }, (o) => String(o).includes("Next update: 2027-01-05 22:44:41 UTC")],
+      [{ input: EC_CRL }, (o) => ["Version: 2", "CN = Utopia Test CA", "X509v3 CRL Number:\n        \t1000", "Serial Number: 0A0B\n        Revocation Date: Mon, 01 Jan 2024 00:00:00 GMT", "Key Compromise"].every((s) => String(o).includes(s))],
+      [{ input: hex(pemBlocks(EC_CRL)[0].der), inputFormat: "Hex" }, (o) => String(o).includes("Next Update: Tue, 05 Jan 2027 22:44:41 GMT")],
     ],
   }),
   mk({

@@ -1,0 +1,119 @@
+# meter-readings — Meter Readings
+
+## data
+start #fb0e7f0a4c readings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-01","id":"s1","meter":"Electric","no…#144e2e5ac4
+computed /view/s/count = 3
+computed /view/s/total = 57942
+computed /view/s/avg = 19314
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 57942
+computed /view/chart = [{"label":"Electric","value":48210},{"label":"Gas","va…#fe9f96a428
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚡ Meter Readings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Take it on the same day monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Reading" value=57942 caption="units"
+      Stat#st_week label="This week" value=57942 caption="units"
+    Chart#trend variant="columns" title="Reading · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Electric","value…#eca242e01b
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Before heating on**"
+              Text#r_meta text="Electric · 48210 units · Nov 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8ffca7c5f2
+    Text#empty text="" variant="caption"
+    Chart#chart title="Reading by Meter" data=[{"label":"Electric","value":48210},{"label":"Gas","va…#fe9f96a428
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Before heating on" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    ChoicePicker#in_meter label="Meter" displayStyle="chips" value=["Electric"] options=[{"label":"Electric","value":"Electric"},{"label":"Gas…#aaa3f7dc62
+    TextField#in_value label="Reading (units)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Before heating on" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    ChoicePicker#in_meter label="Meter" displayStyle="chips" value=["Electric"] options=[{"label":"Electric","value":"Electric"},{"label":"Gas…#aaa3f7dc62
+    TextField#in_value label="Reading (units)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚡ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-11-01"
+  /draft/id = "s1"
+  /draft/meter = "Electric"
+  /draft/note = "Before heating on"
+  /draft/remind = ∅
+  /draft/value = 48210
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","⚡ Meter Readings\n• Before heating on\n• Monthly\n• Monthly"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚡ Met…#9fa52f9d43 → "⚡ Meter Readings\n• Before heating on\n• Monthly\n• Monthly"
+{"@call":"daily","args":{"date":"date","da…#8b6388efe3 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"first","args":{"value":{"@path":"/draft/meter"}}} → "Electric"
+{"@call":"formatString","args":{"value":"$…#73dbaf3e6c → " ·  units · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚡…#926cb26664 → "⚡ "
+{"@call":"formatString","args":{"value":"⚡ ${/draft/note}"}} → "⚡ "
+{"@call":"groupSum","args":{"by":"meter","…#8a5f3582d2 → [{"label":"Electric","value":48210},{"label":"…#fe9f96a428
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bab88e3d2d → 19314
+{"@call":"round","args":{"digits":2,"value…#8998afe9ba → 57942
+{"@call":"round","args":{"digits":2,"value…#15ba07ccf6 → 57942
+{"@call":"sort","args":{"by":"date","desc"…#e6546945ac → [{"date":"2026-11-01","id":"s1","meter":"Elect…#144e2e5ac4
+{"@call":"today","args":{}} → "2026-03-14"

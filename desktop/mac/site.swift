@@ -7,7 +7,7 @@ import Foundation
 enum Site {
   struct Stamp: Codable { var build: String, fetched: Date, app: String, host: String, files: [String: Int] }
 
-  static let hosted = URL(string: "https://apps.thetechcruise.com/")!
+  static let hosted = Brand.hosted
   static let stampName = "stamp.json"
 
   /// The hosted address to use: the default, or `--hosted <url>` from a check copy (`--screen`) or an automated run. A real launch never reads it.

@@ -1,0 +1,119 @@
+# athlete-times — Athlete Times
+
+## data
+start #f5b6b148da times:[3] draft:object ui:object view:object
+computed /view/list = [{"athlete":"Omar","date":"2026-11-16","event":"800m",…#a6ebfd4c83
+computed /view/s/count = 3
+computed /view/s/total = 207
+computed /view/s/avg = 69
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 207
+computed /view/chart = [{"label":"100m","value":12},{"label":"400m","value":6…#ad6acab24b
+reload same; reopen same
+without /times: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏲️ Athlete Times" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share times"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Time"
+    Text#tip text="Record seconds per run." variant="caption"
+    Row#stats
+      Stat#st_count label="Times" value=3
+      Stat#st_total label="Total Time" value=207 caption="s"
+      Stat#st_week label="This week" value=207 caption="s"
+    Chart#trend variant="columns" title="Time · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"100m","value":"1…#f820ba1bdc
+    TextField#search label="Search" placeholder="Find times…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Omar**"
+              Text#r_meta text="800m · 134 s · Nov 16" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit time"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6ca5359982
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Event" data=[{"label":"100m","value":12},{"label":"400m","value":6…#ad6acab24b
+
+## screen add
+  Column#root
+    Text#title text="## New time"
+    TextField#in_athlete label="Athlete" variant="shortText" value="" placeholder="e.g. Kai" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#40348993cd
+    ChoicePicker#in_event label="Event" displayStyle="chips" value=["100m"] options=[{"label":"100m","value":"100m"},{"label":"200m","valu…#9614d90ace
+    TextField#in_secs label="Time (s)" variant="number" value=10
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit time"
+    TextField#in_athlete label="Athlete" variant="shortText" value="" placeholder="e.g. Kai" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#40348993cd
+    ChoicePicker#in_event label="Event" displayStyle="chips" value=["100m"] options=[{"label":"100m","value":"100m"},{"label":"200m","valu…#9614d90ace
+    TextField#in_secs label="Time (s)" variant="number" value=10
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete time"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏲️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/athlete = "Omar"
+  /draft/date = "2026-11-16"
+  /draft/event = "800m"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/secs = 134
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Time deleted"]
+  headless ok "Time deleted" unchanged
+save button={} toast=["Athlete is required"]
+  headless ok "Athlete is required" unchanged
+share button={} native=[["share","⏲️ Athlete Times\n• Omar\n• Kai\n• Nia"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⏲️ At…#58f8935bc6 → "⏲️ Athlete Times\n• Omar\n• Kai\n• Nia"
+{"@call":"daily","args":{"date":"date","da…#9f564439aa → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2be574cb0a → null
+{"@call":"first","args":{"value":{"@path":"/draft/event"}}} → "100m"
+{"@call":"formatString","args":{"value":"$…#72a473e1a1 → " ·  s · "
+{"@call":"formatString","args":{"value":"**${athlete}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏲…#5f2e2636ed → "⏲️ "
+{"@call":"formatString","args":{"value":"⏲…#8cc2b0d492 → "⏲️ "
+{"@call":"groupSum","args":{"by":"event","…#8f9e9ba717 → [{"label":"100m","value":12},{"label":"400m","…#ad6acab24b
+{"@call":"if","args":{"condition":{"@call"…#36c0eb6bc0 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#206cc75b19 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/times"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#64e223c378 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0cff2e245b → 69
+{"@call":"round","args":{"digits":2,"value…#9d4160043e → 207
+{"@call":"round","args":{"digits":2,"value…#39d075f2f2 → 207
+{"@call":"sort","args":{"by":"date","desc"…#cc083190fc → [{"athlete":"Omar","date":"2026-11-16","event"…#a6ebfd4c83
+{"@call":"today","args":{}} → "2026-03-14"

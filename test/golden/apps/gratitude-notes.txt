@@ -1,0 +1,122 @@
+# gratitude-notes — Gratitude Notes
+
+## data
+start #1fbe61ab02 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-09","id":"s3","thing":"Working knees…#c23f04484b
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Person","value":1},{"label":"Moment","value…#ac2e0d262e
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🙏 Gratitude Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Three small things beats one big one." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Person","value":…#b0f4b88956
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Working knees**"
+              Text#r_meta text="Nov 9 · Health" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #303b70b395
+    Text#empty text="" variant="caption"
+    Chart#chart title="By About" data=[{"label":"Person","value":1},{"label":"Moment","value…#ac2e0d262e
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Neighbor's soup" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_who label="About" displayStyle="chips" value=["Person"] options=[{"label":"Person","value":"Person"},{"label":"Place",…#5ed3ef214b
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Neighbor's soup" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_who label="About" displayStyle="chips" value=["Person"] options=[{"label":"Person","value":"Person"},{"label":"Place",…#5ed3ef214b
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙏 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-09"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/thing = "Working knees"
+  /draft/who = "Health"
+  /draft/why = "Hiked without pain"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Grateful for is required"]
+  headless ok "Grateful for is required" unchanged
+share button={} native=[["share","🙏 Gratitude Notes\n• Working knees\n• Clear sky\n• Neighbor's soup"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🙏 Gra…#44786acfef → "🙏 Gratitude Notes\n• Working knees\n• Clear s…#fe9b6b27e0
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"count","args":{"above":{"date":{…#7798f9151d → 3
+{"@call":"daily","args":{"date":"date","da…#f4e95e3195 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/who"}}} → "Person"
+{"@call":"formatString","args":{"value":"$…#5085b81384 → " · "
+{"@call":"formatString","args":{"value":"**${thing}**"}} → "****"
+{"@call":"formatString","args":{"value":"🙏…#76db071e58 → "🙏 "
+{"@call":"formatString","args":{"value":"🙏…#ed3accbd89 → "🙏 "
+{"@call":"groupCount","args":{"field":"who…#29eb67ff98 → [{"label":"Person","value":1},{"label":"Moment…#ac2e0d262e
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#0f16278ee9 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#39e57434b1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#641fd3b433 → [{"date":"2026-11-09","id":"s3","thing":"Worki…#c23f04484b
+{"@call":"today","args":{}} → "2026-03-14"

@@ -82,7 +82,7 @@ export const basicFunctions: Record<string, A2uiFunction> = {
     returnType: "string",
     run: (args, ctx) => numberFormat(args, ctx.locale, { style: "currency", currency: str(args.currency) }).format(num(args.value)),
   },
-  formatDate: { returnType: "string", run: ({ value, format }, ctx) => formatDate(value, str(format)) },
+  formatDate: { returnType: "string", run: ({ value, format }) => formatDate(value, str(format)) },
   pluralize: {
     returnType: "string",
     run: (args, ctx) => {

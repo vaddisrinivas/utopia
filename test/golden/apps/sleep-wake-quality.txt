@@ -1,0 +1,121 @@
+# sleep-wake-quality — Wake-up Rating
+
+## data
+start #e98a20851c mornings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","name":"Weekend","rest…#a9a9c65af3
+computed /view/s/count = 3
+computed /view/s/total = 21
+computed /view/s/avg = 7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 21
+computed /view/chart = [{"label":"Before alarm","value":17},{"label":"Snoozed","value":4}]
+reload same; reopen same
+without /mornings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☀️ Wake-up Rating" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share mornings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Morning"
+    Text#tip text="Rate before caffeine." variant="caption"
+    Row#stats
+      Stat#st_count label="Mornings" value=3
+      Stat#st_total label="Total Rested" value=21 caption="/10"
+      Stat#st_week label="This week" value=21 caption="/10"
+    Chart#trend variant="columns" title="Rested · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Before alarm","v…#4b1d0ffa14
+    TextField#search label="Search" placeholder="Find mornings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Weekend**"
+              Text#r_meta text="Dec 5 · 9 /10 · Before alarm" variant="caption"
+            Badge#r_tag text="Before alarm" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit morning"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #92b483e251
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Rested by Wake time" data=[{"label":"Before alarm","value":17},{"label":"Snoozed","value":4}]
+    Heatmap#heat title="Mornings by day" data=[{"date":"2026-12-01","id":"s1","name":"Good night","r…#164cf567da dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New morning"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Good night" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rest label="Rested (/10)" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_wake label="Wake time" displayStyle="chips" value=["Before alarm"] options=[{"label":"Before alarm","value":"Before alarm"},{"lab…#f6da38221f
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit morning"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Good night" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rest label="Rested (/10)" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_wake label="Wake time" displayStyle="chips" value=["Before alarm"] options=[{"label":"Before alarm","value":"Before alarm"},{"lab…#f6da38221f
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete morning"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☀️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/name = "Weekend"
+  /draft/remind = ∅
+  /draft/rest = 9
+  /draft/wake = "Before alarm"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Morning deleted"]
+  headless ok "Morning deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","☀️ Wake-up Rating\n• Weekend\n• Late work\n• Good night"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["☀️ Wa…#7326497bfd → "☀️ Wake-up Rating\n• Weekend\n• Late work\n• Good night"
+{"@call":"daily","args":{"date":"date","da…#982a6b341a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b5c75308e5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/wake"}}} → "Before alarm"
+{"@call":"formatString","args":{"value":"$…#de3d1763fa → " ·  /10 · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"☀…#f5ab3f09a1 → "☀️ "
+{"@call":"formatString","args":{"value":"☀…#b0b74d9f0e → "☀️ "
+{"@call":"groupSum","args":{"by":"wake","f…#42f32f696c → [{"label":"Before alarm","value":17},{"label":…#17191ab2c2
+{"@call":"if","args":{"condition":{"@call"…#4fd63d71cc → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/mornings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#8541de096f → 7
+{"@call":"round","args":{"digits":2,"value…#89ef5646a5 → 21
+{"@call":"round","args":{"digits":2,"value…#d4cae06f23 → 21
+{"@call":"sort","args":{"by":"date","desc"…#e30d6d1299 → [{"date":"2026-12-05","id":"s3","name":"Weeken…#a9a9c65af3
+{"@call":"today","args":{}} → "2026-03-14"

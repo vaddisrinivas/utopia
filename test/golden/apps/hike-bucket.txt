@@ -1,0 +1,131 @@
+# hike-bucket — Trail Bucket List
+
+## data
+start #3cd7d7a379 trails:[3] draft:object ui:object view:object
+computed /view/list = [{"difficulty":"Easy","distance":6,"done":false,"id":"…#f4d9286d75
+computed /view/s/count = 3
+computed /view/s/total = 39
+computed /view/s/avg = 13
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Medium","value":12},{"label":"Easy","value"…#aa2cca2980
+reload same; reopen same
+without /trails: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥾 Trail Bucket List" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share trails"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Trail"
+    Text#tip text="Check season and daylight." variant="caption"
+    Row#stats
+      Stat#st_count label="Trails" value=3
+      Stat#st_done label="Hiked" value="1/3"
+      Stat#st_avg label="Avg Distance" value=13 caption="km"
+    Progress#progress value=1 max=3 label="1 of 3 hiked"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
+    TextField#search label="Search" placeholder="Find trails…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Falls trail**"
+              Text#r_meta text="6 km · Easy" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit trail"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #59ca2aee96
+    Text#empty text="" variant="caption"
+    Chart#chart title="Distance by Difficulty" data=[{"label":"Medium","value":12},{"label":"Easy","value"…#aa2cca2980
+
+## screen add
+  Column#root
+    Text#title text="## New trail"
+    TextField#in_trail label="Trail" variant="shortText" value="" placeholder="e.g. Ridge loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#93565bf37e
+    Slider#in_distance label="Distance (km)" min=1 max=100 steps=99 value=1
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    CheckBox#in_done label="Hiked" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit trail"
+    TextField#in_trail label="Trail" variant="shortText" value="" placeholder="e.g. Ridge loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#93565bf37e
+    Slider#in_distance label="Distance (km)" min=1 max=100 steps=99 value=1
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    CheckBox#in_done label="Hiked" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete trail"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/difficulty = "Easy"
+  /draft/distance = 6
+  /draft/id = "s2"
+  /draft/place = ∅
+  /draft/trail = "Falls trail"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Trail deleted"]
+  headless ok "Trail deleted" unchanged
+save button={} toast=["Trail is required"]
+  headless ok "Trail is required" unchanged
+share button={} native=[["share","🥾 Trail Bucket List\n• Falls trail\n• Ridge loop\n• Summit traverse"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /trails/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"concat","args":{"values":["🥾 Tra…#26ba5c6c46 → "🥾 Trail Bucket List\n• Falls trail\n• Ridge l…#9364a88a2d
+{"@call":"count","args":{"list":{"@path":"…#715701491d → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#3564fde7b3 → null
+{"@call":"first","args":{"value":{"@path":…#0415169a02 → "Easy"
+{"@call":"formatString","args":{"value":"$…#3dcabe2f91 → "1 of 3 hiked"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#21a96f18ed → " km · "
+{"@call":"formatString","args":{"value":"**${trail}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"difficul…#49c6019d7e → [{"label":"Medium","value":12},{"label":"Easy"…#aa2cca2980
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#8b6d459a99 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#42c962a96a → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/trails"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#0e5adca8d8 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#59fad408df → 13
+{"@call":"round","args":{"digits":2,"value…#3aa4b907c6 → 39
+{"@call":"sort","args":{"by":"trail","desc…#021355d53d → [{"difficulty":"Easy","distance":6,"done":fals…#f4d9286d75

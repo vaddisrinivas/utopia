@@ -1,0 +1,145 @@
+# coaching-sessions — Coaching Sessions
+
+## data
+start #f4e607f061 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"client":"Tomas","date":"2026-11-24","focus":"Time m…#1ca2210e20
+computed /view/s/count = 3
+computed /view/s/total = 135
+computed /view/s/avg = 45
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 135
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎯 Coaching Sessions" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Write one action for next time." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Length" value=135 caption="min"
+      Stat#st_week label="This week" value=135 caption="min"
+    Chart#trend variant="columns" title="Length · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Tomas**"
+              Text#r_meta text="Time mgmt · Nov 24 · 30 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #05e91c451e
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Jordan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Public speaking"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Length (min)" variant="number" value=15
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Jordan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Public speaking"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Length (min)" variant="number" value=15
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎯 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/client = "Tomas"
+  /draft/contact = ∅
+  /draft/date = "2026-11-24"
+  /draft/focus = "Time mgmt"
+  /draft/id = "s3"
+  /draft/mins = 30
+  /draft/notes = "Block mornings"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Client is required"]
+  headless ok "Client is required" unchanged
+share button={} native=[["share","🎯 Coaching Sessions\n• Tomas\n• Priya\n• Jordan"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/client = "Ada Lovelace"
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#3091c2e955 → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🎯 Coa…#6f9e0fc2f8 → "🎯 Coaching Sessions\n• Tomas\n• Priya\n• Jordan"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"daily","args":{"date":"date","da…#674ac9fdae → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"formatString","args":{"value":"$…#8fc1eff48d → " ·  ·  min"
+{"@call":"formatString","args":{"value":"**${client}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎯…#9202bed7b5 → "🎯 "
+{"@call":"formatString","args":{"value":"🎯…#48c07af793 → "🎯 "
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#430c719b56 → 45
+{"@call":"round","args":{"digits":2,"value…#81e11a2482 → 135
+{"@call":"round","args":{"digits":2,"value…#b4c13b4356 → 135
+{"@call":"sort","args":{"by":"date","desc"…#77e38c90ea → [{"client":"Tomas","date":"2026-11-24","focus"…#1ca2210e20
+{"@call":"today","args":{}} → "2026-03-14"

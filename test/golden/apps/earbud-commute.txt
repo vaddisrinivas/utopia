@@ -1,0 +1,121 @@
+# earbud-commute — Commute Fit
+
+## data
+start #a538475138 commute picks:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-03","id":"s3","mins":42,"route":"Bus"…#6dd56a2d0d
+computed /view/s/count = 3
+computed /view/s/total = 115
+computed /view/s/avg = 38.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 115
+computed /view/chart = [{"label":"Train","value":55},{"label":"Walk","value":…#278004af83
+reload same; reopen same
+without /commute picks: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚌 Commute Fit" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share commute picks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Commute pick"
+    Text#tip text="Pick an episode shorter than the trip." variant="caption"
+    Row#stats
+      Stat#st_count label="Commute picks" value=3
+      Stat#st_total label="Total Minutes" value=115 caption="min"
+      Stat#st_week label="This week" value=115 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bus","value":"Bu…#9f9a898bb0
+    TextField#search label="Search" placeholder="Find commute picks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**The Deep Sea**"
+              Text#r_meta text="Dec 3 · 42 min · Bus" variant="caption"
+            Badge#r_tag text="Bus" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit commute pick"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e6f24b541e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Trip" data=[{"label":"Train","value":55},{"label":"Walk","value":…#278004af83
+    Heatmap#heat title="Commute picks by day" data=[{"day":"2026-12-01","id":"s1","mins":55,"route":"Trai…#b1f2b8f63a dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New commute pick"
+    TextField#in_title label="Episode" variant="shortText" value="" placeholder="e.g. Lost Tapes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_route label="Trip" displayStyle="chips" value=["Bus"] options=[{"label":"Bus","value":"Bus"},{"label":"Train","value…#915cc6d6df
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit commute pick"
+    TextField#in_title label="Episode" variant="shortText" value="" placeholder="e.g. Lost Tapes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_route label="Trip" displayStyle="chips" value=["Bus"] options=[{"label":"Bus","value":"Bus"},{"label":"Train","value…#915cc6d6df
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete commute pick"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚌 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-03"
+  /draft/id = "s3"
+  /draft/mins = 42
+  /draft/remind = ∅
+  /draft/route = "Bus"
+  /draft/title = "The Deep Sea"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Commute pick deleted"]
+  headless ok "Commute pick deleted" unchanged
+save button={} toast=["Episode is required"]
+  headless ok "Episode is required" unchanged
+share button={} native=[["share","🚌 Commute Fit\n• The Deep Sea\n• Market Moves\n• Lost Tapes"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🚌 Com…#daf35b1564 → "🚌 Commute Fit\n• The Deep Sea\n• Market Moves\n• Lost Tapes"
+{"@call":"daily","args":{"date":"day","day…#fd251b6075 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#bb65be4c6c → null
+{"@call":"first","args":{"value":{"@path":"/draft/route"}}} → "Bus"
+{"@call":"formatString","args":{"value":"$…#42f4e959a6 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"🚌…#1f67c1f2c2 → "🚌 "
+{"@call":"formatString","args":{"value":"🚌…#90587e4c0a → "🚌 "
+{"@call":"groupSum","args":{"by":"route","…#e67ffdda97 → [{"label":"Train","value":55},{"label":"Walk",…#278004af83
+{"@call":"if","args":{"condition":{"@call"…#874bbcb0a6 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#bf5e83501b → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e300e37ad3 → 38.3
+{"@call":"round","args":{"digits":2,"value…#71fe5b22cc → 115
+{"@call":"round","args":{"digits":2,"value…#4e42658de9 → 115
+{"@call":"sort","args":{"by":"day","desc":…#3b94a42efd → [{"day":"2026-12-03","id":"s3","mins":42,"rout…#6dd56a2d0d
+{"@call":"today","args":{}} → "2026-03-14"

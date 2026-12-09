@@ -1,0 +1,102 @@
+# grinder-dial — Grinder Dial
+
+## data
+start #61d532feac settings:[3] draft:object ui:object view:object
+computed /view/list = [{"bean":"Espresso roast","grind":8,"id":"s2","method"…#e34e4a4dbe
+computed /view/s/count = 3
+computed /view/s/total = 54
+computed /view/s/avg = 18
+computed /view/chart = [{"label":"Pour over","value":18},{"label":"Espresso",…#a749c51145
+reload same; reopen same
+without /settings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚙️ Grinder Dial" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share settings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Setting"
+    Text#tip text="Tighten for sour shots." variant="caption"
+    Row#stats
+      Stat#st_count label="Settings" value=3
+      Stat#st_avg label="Avg Grind" value=18
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Espresso","value…#8fff9bdeb5
+    TextField#search label="Search" placeholder="Find settings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Espresso roast**"
+              Text#r_meta text="Espresso · 8 · Chocolatey" variant="caption"
+            Badge#r_tag text="Espresso" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit setting"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #90d35b4358
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Grind by Method" data=[{"label":"Pour over","value":18},{"label":"Espresso",…#a749c51145
+
+## screen add
+  Column#root
+    Text#title text="## New setting"
+    TextField#in_bean label="Bean" variant="shortText" value="" placeholder="e.g. Morning blend" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ff477e13
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["Espresso"] options=[{"label":"Espresso","value":"Espresso"},{"label":"Pou…#340a3c8227
+    Slider#in_grind label="Grind" min=0 max=40 steps=40 value=0
+    TextField#in_note label="Result" variant="shortText" value="" placeholder="e.g. Clean"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit setting"
+    TextField#in_bean label="Bean" variant="shortText" value="" placeholder="e.g. Morning blend" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ff477e13
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["Espresso"] options=[{"label":"Espresso","value":"Espresso"},{"label":"Pou…#340a3c8227
+    Slider#in_grind label="Grind" min=0 max=40 steps=40 value=0
+    TextField#in_note label="Result" variant="shortText" value="" placeholder="e.g. Clean"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete setting"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/bean = "Espresso roast"
+  /draft/grind = 8
+  /draft/id = "s2"
+  /draft/method = "Espresso"
+  /draft/note = "Chocolatey"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Setting deleted"]
+  headless ok "Setting deleted" unchanged
+save button={} toast=["Bean is required"]
+  headless ok "Bean is required" unchanged
+share button={} native=[["share","⚙️ Grinder Dial\n• Espresso roast\n• Morning blend\n• Single origin"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["⚙️ Gr…#70d3957799 → "⚙️ Grinder Dial\n• Espresso roast\n• Morning …#d82b3493a9
+{"@call":"find","args":{"id":{"@path":"/$e…#54a09160c8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/method"}}} → "Espresso"
+{"@call":"formatString","args":{"value":"$…#141afbfd15 → " ·  · "
+{"@call":"formatString","args":{"value":"**${bean}**"}} → "****"
+{"@call":"groupSum","args":{"by":"method",…#5c1088c554 → [{"label":"Pour over","value":18},{"label":"Es…#a749c51145
+{"@call":"if","args":{"condition":{"@call"…#33cd07f0a0 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/bean"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/settings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f9a1c15b68 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d8a88cfdcd → 18
+{"@call":"round","args":{"digits":2,"value…#2152d3e56c → 54
+{"@call":"sort","args":{"by":"bean","desc"…#b7bba0beec → [{"bean":"Espresso roast","grind":8,"id":"s2",…#e34e4a4dbe

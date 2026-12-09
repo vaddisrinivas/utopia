@@ -1,0 +1,119 @@
+# science-experiments — Home Experiments
+
+## data
+start #bdf370e988 experiments:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"experiment":"Baking soda volcano","fiel…#945e5936f7
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Chem","value":1},{"label":"Physics","value"…#6386fcdcfc
+reload same; reopen same
+without /experiments: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚗️ Home Experiments" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share experiments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Experiment"
+    Text#tip text="Write your hypothesis first." variant="caption"
+    Row#stats
+      Stat#st_count label="Experiments" value=3
+      Stat#st_done label="Done" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Chem","value":"C…#2d5059c023
+    TextField#search label="Search" placeholder="Find experiments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Baking soda volcano**"
+              Text#r_meta text="Chem" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit experiment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #aaf79cd382
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Field" data=[{"label":"Chem","value":1},{"label":"Physics","value"…#6386fcdcfc
+
+## screen add
+  Column#root
+    Text#title text="## New experiment"
+    TextField#in_experiment label="Experiment" variant="shortText" value="" placeholder="e.g. Baking soda volcano" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#50f877b8e3
+    TextField#in_hypothesis label="Hypothesis" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate hypothesis"
+    ChoicePicker#in_field label="Field" displayStyle="chips" value=["Chem"] options=[{"label":"Chem","value":"Chem"},{"label":"Physics","v…#a7d49711cc
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit experiment"
+    TextField#in_experiment label="Experiment" variant="shortText" value="" placeholder="e.g. Baking soda volcano" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#50f877b8e3
+    TextField#in_hypothesis label="Hypothesis" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate hypothesis"
+    ChoicePicker#in_field label="Field" displayStyle="chips" value=["Chem"] options=[{"label":"Chem","value":"Chem"},{"label":"Physics","v…#a7d49711cc
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete experiment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/hypothesis = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/done = true
+  /draft/experiment = "Baking soda volcano"
+  /draft/field = "Chem"
+  /draft/hypothesis = "Gas pressure shows reaction"
+  /draft/id = "s1"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Experiment deleted"]
+  headless ok "Experiment deleted" unchanged
+save button={} toast=["Experiment is required"]
+  headless ok "Experiment is required" unchanged
+share button={} native=[["share","⚗️ Home Experiments\n• Baking soda volcano\n• Pendulum period\n• Seed germination"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /experiments/0/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["⚗️ Ho…#3bcdd67b5b → "⚗️ Home Experiments\n• Baking soda volcano\n•…#abfb6bb6ab
+{"@call":"concat","args":{"values":[{"@pat…#a40776d1c1 → ""
+{"@call":"count","args":{"list":{"@path":"…#1c2c17077b → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4ebb2ac7c8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/field"}}} → "Chem"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${field}"}} → ""
+{"@call":"formatString","args":{"value":"*…#ce02943b9d → "****"
+{"@call":"groupCount","args":{"field":"fie…#d91e8d6923 → [{"label":"Chem","value":1},{"label":"Physics"…#6386fcdcfc
+{"@call":"if","args":{"condition":{"@call"…#1ceaa1c76d → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#fb4b630e28 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/experiments"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#11394ee7b9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"experiment",…#03bc41b9a3 → [{"done":true,"experiment":"Baking soda volcan…#945e5936f7

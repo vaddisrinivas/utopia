@@ -1,0 +1,115 @@
+# timetrack-shift-log — Shift Log
+
+## data
+start #b2cb7d5282 shifts:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","hours":5,"id":"s3","place":"Caf…#4812ea8539
+computed /view/s/count = 3
+computed /view/s/total = 19
+computed /view/s/avg = 6.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 19
+reload same; reopen same
+without /shifts: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧑‍🍳 Shift Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shifts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Shift"
+    Text#tip text="Log before you leave." variant="caption"
+    Row#stats
+      Stat#st_count label="Shifts" value=3
+      Stat#st_total label="Total Hours" value=19 caption="h"
+      Stat#st_week label="This week" value=19 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find shifts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cafe**"
+              Text#r_meta text="Dec 5 · 5 h · 30 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit shift"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3832d8858b
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Shifts by day" data=[{"date":"2026-12-01","hours":6,"id":"s1","place":"Caf…#c8f64f0e60 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New shift"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Cafe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=14 steps=14 value=0
+    TextField#in_tips label="Tips ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit shift"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Cafe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=14 steps=14 value=0
+    TextField#in_tips label="Tips ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete shift"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧑‍🍳 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/hours = 5
+  /draft/id = "s3"
+  /draft/place = "Cafe"
+  /draft/remind = ∅
+  /draft/tips = 30
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Shift deleted"]
+  headless ok "Shift deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🧑‍🍳 Shift Log\n• Cafe\n• Bistro\n• Cafe"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧑‍🍳 S…#6a4240e616 → "🧑‍🍳 Shift Log\n• Cafe\n• Bistro\n• Cafe"
+{"@call":"daily","args":{"date":"date","da…#ac58205ff2 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f6e4c2ce40 → null
+{"@call":"formatString","args":{"value":"$…#300b71d015 → " ·  h ·  $"
+{"@call":"formatString","args":{"value":"**${place}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧑…#3e1f1cd742 → "🧑‍🍳 "
+{"@call":"formatString","args":{"value":"🧑…#d10b0a78eb → "🧑‍🍳 "
+{"@call":"if","args":{"condition":{"@call"…#24ee8aa581 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shifts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#034c7fe84b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#35e5039228 → 6.3
+{"@call":"round","args":{"digits":2,"value…#e9380e7f29 → 19
+{"@call":"round","args":{"digits":2,"value…#ad3a42bab9 → 19
+{"@call":"sort","args":{"by":"date","desc"…#a7070525a7 → [{"date":"2026-12-05","hours":5,"id":"s3","pla…#4812ea8539
+{"@call":"today","args":{}} → "2026-03-14"

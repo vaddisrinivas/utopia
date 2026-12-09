@@ -1,0 +1,119 @@
+# list-share — List Share
+
+## data
+start #a2be1d4afe requests:[3] draft:object ui:object view:object
+computed /view/list = [{"by":"Kid","done":false,"id":"s1","name":"Cereal","q…#4bdbe544bd
+computed /view/s/count = 3
+computed /view/s/total = 4
+computed /view/s/avg = 1.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Kid","value":2},{"label":"Dad","value":1},{…#a97750d5a6
+reload same; reopen same
+without /requests: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👨‍👩‍👧 List Share" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share requests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Request"
+    Text#tip text="Tag who asked." variant="caption"
+    Row#stats
+      Stat#st_count label="Requests" value=3
+      Stat#st_done label="Bought" value="1/3"
+      Stat#st_avg label="Avg Qty" value=1.3
+    Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mom","value":"Mo…#67c02f694d
+    TextField#search label="Search" placeholder="Find requests…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Cereal**"
+              Text#r_meta text="Kid · 2" variant="caption"
+            Badge#r_tag text="Kid" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit request"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5817ce305b
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Qty by Requested by" data=[{"label":"Kid","value":2},{"label":"Dad","value":1},{…#a97750d5a6
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New request"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Cereal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_by label="Requested by" displayStyle="chips" value=["Mom"] options=[{"label":"Mom","value":"Mom"},{"label":"Dad","value":…#86ee2a5f9c
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    CheckBox#in_done label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit request"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Cereal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_by label="Requested by" displayStyle="chips" value=["Mom"] options=[{"label":"Mom","value":"Mom"},{"label":"Dad","value":…#86ee2a5f9c
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    CheckBox#in_done label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete request"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/by = "Kid"
+  /draft/id = "s1"
+  /draft/name = "Cereal"
+  /draft/qty = 2
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Request deleted"]
+  headless ok "Request deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","👨‍👩‍👧 List Share\n• Cereal\n• Coffee\n• Flowers"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /requests/0/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👨‍👩‍👧…#9e3d1c7e8a → "👨‍👩‍👧 List Share\n• Cereal\n• Coffee\n• Flowers"
+{"@call":"count","args":{"list":{"@path":"…#0fcab3feee → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#e88b65f80a → null
+{"@call":"first","args":{"value":{"@path":"/draft/by"}}} → "Mom"
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 3 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${by} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"by","fie…#3ebb16b051 → [{"label":"Kid","value":2},{"label":"Dad","val…#a97750d5a6
+{"@call":"if","args":{"condition":{"@call"…#7737f84a71 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/requests"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#05c9412096 → 1.3
+{"@call":"round","args":{"digits":2,"value…#a7c66f350c → 4
+{"@call":"sort","args":{"by":"name","desc"…#82f0726b42 → [{"by":"Kid","done":false,"id":"s1","name":"Ce…#4bdbe544bd

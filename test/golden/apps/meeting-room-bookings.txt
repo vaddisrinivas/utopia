@@ -1,0 +1,127 @@
+# meeting-room-bookings — Room Bookings
+
+## data
+start #8392fabf21 bookings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-08","id":"s3","room":"Atlas","slot":…#e0ebc2bab2
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Morning","value":1},{"label":"Afternoon","value":2}]
+reload same; reopen same
+without /bookings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚪 Room Bookings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bookings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Booking"
+    Text#tip text="Release rooms early." variant="caption"
+    Row#stats
+      Stat#st_count label="Bookings" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#4c035575d7
+    TextField#search label="Search" placeholder="Find bookings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Atlas"
+            Column#r_info weight=1
+              Text#r_title text="**Atlas**"
+              Text#r_meta text="Dec 8 · Afternoon · Eng" variant="caption"
+            Badge#r_tag text="Afternoon" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit booking"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #35a87b0540
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Slot" data=[{"label":"Morning","value":1},{"label":"Afternoon","value":2}]
+    Heatmap#heat title="Bookings by day" data=[{"date":"2026-12-07","id":"s1","room":"Atlas","slot":…#6ba6da5f00 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_room label="Room" variant="shortText" value="" placeholder="e.g. Atlas" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#678aa8c2ab
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_slot label="Slot" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"After…#ce35f00557
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Design"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_room label="Room" variant="shortText" value="" placeholder="e.g. Atlas" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#678aa8c2ab
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_slot label="Slot" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"After…#ce35f00557
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Design"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete booking"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚪 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-08"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/room = "Atlas"
+  /draft/slot = "Afternoon"
+  /draft/team = "Eng"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Booking deleted"]
+  headless ok "Booking deleted" unchanged
+save button={} toast=["Room is required"]
+  headless ok "Room is required" unchanged
+share button={} native=[["share","🚪 Room Bookings\n• Atlas\n• Atlas\n• Birch"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🚪 Roo…#c5439061b3 → "🚪 Room Bookings\n• Atlas\n• Atlas\n• Birch"
+{"@call":"count","args":{"above":{"date":{…#3dfca936f4 → 3
+{"@call":"daily","args":{"date":"date","da…#7129332468 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7447e051ba → null
+{"@call":"first","args":{"value":{"@path":"/draft/slot"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#6f8674c3c1 → " ·  · "
+{"@call":"formatString","args":{"value":"${room}"}} → ""
+{"@call":"formatString","args":{"value":"**${room}**"}} → "****"
+{"@call":"formatString","args":{"value":"🚪…#c173fbb5bc → "🚪 "
+{"@call":"formatString","args":{"value":"🚪 ${/draft/room}"}} → "🚪 "
+{"@call":"groupCount","args":{"field":"slo…#3ca1fe6775 → [{"label":"Morning","value":1},{"label":"Afternoon","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#2775417a99 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/room"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bookings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1ceffceace → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#f8d2ccc1a1 → [{"date":"2026-12-08","id":"s3","room":"Atlas"…#e0ebc2bab2
+{"@call":"today","args":{}} → "2026-03-14"

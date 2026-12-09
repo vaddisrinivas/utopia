@@ -1,0 +1,115 @@
+# worry-time — Worry Time
+
+## data
+start #5c3d12c115 worries:[3] draft:object ui:object view:object
+computed /view/list = [{"chance":20,"id":"s1","solved":false,"type":"Work","…#e91579914f
+computed /view/s/count = 3
+computed /view/s/total = 95
+computed /view/s/avg = 31.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Work","value":20},{"label":"Money","value":…#01b24bca5c
+reload same; reopen same
+without /worries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🕰️ Worry Time" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share worries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Worry"
+    Text#tip text="Write it down, deal with it at 6pm." variant="caption"
+    Row#stats
+      Stat#st_count label="Worries" value=3
+      Stat#st_done label="Resolved" value="1/3"
+      Stat#st_avg label="Avg Likelihood" value=31.7 caption="%"
+    Progress#progress value=1 max=3 label="1 of 3 resolved"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#7959925dbb
+    TextField#search label="Search" placeholder="Find worries…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Layoffs rumor**"
+              Text#r_meta text="Work · 20 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit worry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #924a2dd6e3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Likelihood by Type" data=[{"label":"Work","value":20},{"label":"Money","value":…#01b24bca5c
+
+## screen add
+  Column#root
+    Text#title text="## New worry"
+    TextField#in_worry label="Worry" variant="shortText" value="" placeholder="e.g. Layoffs rumor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91aa58ff7a
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Money","val…#67c8ee4722
+    Slider#in_chance label="Likelihood (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_solved label="Resolved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit worry"
+    TextField#in_worry label="Worry" variant="shortText" value="" placeholder="e.g. Layoffs rumor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91aa58ff7a
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Money","val…#67c8ee4722
+    Slider#in_chance label="Likelihood (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_solved label="Resolved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete worry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/chance = 20
+  /draft/id = "s1"
+  /draft/type = "Work"
+  /draft/worry = "Layoffs rumor"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Worry deleted"]
+  headless ok "Worry deleted" unchanged
+save button={} toast=["Worry is required"]
+  headless ok "Worry is required" unchanged
+share button={} native=[["share","🕰️ Worry Time\n• Layoffs rumor\n• Odd mole\n• Rent increase"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /view/list/0/solved = true
+  /view/s/done = 2
+  /worries/0/solved = true
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🕰️ Wo…#ed42ef0a34 → "🕰️ Worry Time\n• Layoffs rumor\n• Odd mole\n• Rent increase"
+{"@call":"count","args":{"list":{"@path":"…#5a3571c520 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#b46057933f → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Work"
+{"@call":"formatString","args":{"value":"$…#c325d6fa5b → "1 of 3 resolved"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#87404e8a4b → " ·  %"
+{"@call":"formatString","args":{"value":"**${worry}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#b0fa731ec2 → [{"label":"Work","value":20},{"label":"Money",…#01b24bca5c
+{"@call":"if","args":{"condition":{"@call"…#a78e753c91 → ""
+{"@call":"if","args":{"condition":{"@path"…#b381f2c536 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#7d521d858d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/worries"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#85767fbd8a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1d1e284227 → 31.7
+{"@call":"round","args":{"digits":2,"value…#76df9cc754 → 95
+{"@call":"sort","args":{"by":"worry","desc…#2b46e988b5 → [{"chance":20,"id":"s1","solved":false,"type":…#e91579914f

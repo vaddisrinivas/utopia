@@ -1,15 +1,15 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { b64, hex, str, utf8, type Tool } from "./kit";
+import { hex, str, unb64, utf8, type Tool } from "./kit";
 import { rng } from "./image-core";
-import { concat, decode, encode, FORMATS, mk, OUTS } from "./chef-g-p-lib";
-import { jq, toJson } from "./chef-g-p-jq";
-import { jsonata, stringify } from "./chef-g-p-jsonata";
+import { decode, encode, FORMATS, mk, OUTS } from "./chef-g-p-lib";
+import PB from "cyberchef/src/core/lib/Protobuf.mjs";
+import { chef } from "./cc";
+import jsonata from "jsonata";
+import { jsonPath } from "./dataJson";
 
 // JSON tools: beautify, CSV, JSONPath, jq, JSONata, mock data, PHP serialization, Protocol Buffers.
 
 type V = any;
 const parseJson = (s: unknown) => { try { return JSON.parse(String(s ?? "")); } catch (e) { throw new Error(`Invalid JSON: ${(e as Error).message}`); } };
-const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
 // ---------- JSON reformatting that keeps number text and duplicate keys ----------
 type J = { t: "o"; e: [string, J][] } | { t: "a"; e: J[] } | { t: "v"; raw: string };
@@ -45,136 +45,6 @@ const flatten = (v: V, pre = "", out: Record<string, V> = {}) => {
   return out;
 };
 const cell = (v: V, d: string) => { const s = v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return /["\r\n]/.test(s) || s.includes(d) ? `"${s.replace(/"/g, '""')}"` : s; };
-
-// ---------- JSONPath ----------
-type Sel = { k: "name"; n: string } | { k: "wild" } | { k: "idx"; i: number } | { k: "slice"; s: number | null; e: number | null; st: number } | { k: "filter"; f: (v: V, root: V) => boolean };
-type Seg = { desc: boolean; sels: Sel[] };
-function closeAt(s: string, i: number, open: string, close: string) { // index of the matching close bracket
-  for (let d = 0; i < s.length; i++) {
-    const c = s[i];
-    if (c === "'" || c === '"') { i++; while (i < s.length && s[i] !== c) i += s[i] === "\\" ? 2 : 1; continue; }
-    if (c === "/" && /[~=(,!&|]\s*$/.test(s.slice(0, i))) { i++; while (i < s.length && s[i] !== "/") i += s[i] === "\\" ? 2 : 1; continue; }
-    if (c === open || c === "(") d++;
-    else if (c === close || c === ")") { d--; if (!d) return i; }
-  }
-  throw new Error(`Unbalanced ${open} in path`);
-}
-function splitTop(s: string) { const out: string[] = []; let d = 0, q = "", last = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === "\\") i++; else if (c === q) q = ""; } else if (c === "'" || c === '"') q = c; else if ("([".includes(c)) d++; else if (")]".includes(c)) d--; else if (c === "," && !d) { out.push(s.slice(last, i)); last = i + 1; } } out.push(s.slice(last)); return out.map((x) => x.trim()); }
-const unquote = (q: string) => (q[0] === '"' ? JSON.parse(q) : JSON.parse(`"${q.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"')}"`));
-function parsePath(p: string): Seg[] {
-  const s = p.trim().startsWith("$") ? p.trim() : `$${/^[.[]/.test(p.trim()) ? "" : "."}${p.trim()}`, segs: Seg[] = [];
-  let i = 1;
-  while (i < s.length) {
-    let desc = false;
-    if (s.startsWith("..", i)) { desc = true; i += 2; } else if (s[i] === ".") i++; else if (s[i] !== "[") throw new Error(`Unexpected "${s[i]}" at position ${i} of the path`);
-    if (s[i] === "[") {
-      const e = closeAt(s, i, "[", "]");
-      segs.push({ desc, sels: splitTop(s.slice(i + 1, e)).map(selector) }); i = e + 1;
-    } else {
-      const m = s.slice(i).match(/^(\*|[^.[\]\s()]+)/);
-      if (!m) throw new Error(`Expected a name at position ${i} of the path`);
-      segs.push({ desc, sels: [m[0] === "*" ? { k: "wild" } : { k: "name", n: m[0] }] }); i += m[0].length;
-    }
-  }
-  return segs;
-}
-function selector(t: string): Sel {
-  let m: RegExpMatchArray | null;
-  if (t === "*") return { k: "wild" };
-  if (/^-?\d+$/.test(t)) return { k: "idx", i: +t };
-  if ((m = t.match(/^(-?\d*)\s*:\s*(-?\d*)(?:\s*:\s*(-?\d*))?$/))) return { k: "slice", s: m[1] ? +m[1] : null, e: m[2] ? +m[2] : null, st: m[3] ? +m[3] : 1 };
-  if (/^('.*'|".*")$/s.test(t)) return { k: "name", n: unquote(t) };
-  if (t[0] === "?") return { k: "filter", f: filterExpr(t.slice(1).trim().replace(/^\((.*)\)$/s, "$1")) };
-  return { k: "name", n: t };
-}
-const kids = (v: V): V[] => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : []);
-const allDesc = (v: V, out: V[] = []) => { out.push(v); for (const c of kids(v)) allDesc(c, out); return out; };
-export function jsonPath(root: V, path: string, start: V = root): V[] {
-  let nodes = [start];
-  for (const seg of parsePath(path)) {
-    const next: V[] = [];
-    for (const n0 of nodes) for (const n of seg.desc ? allDesc(n0) : [n0]) for (const sel of seg.sels) {
-      if (sel.k === "name") { if (n && typeof n === "object" && !Array.isArray(n) && own(n, sel.n)) next.push(n[sel.n]); }
-      else if (sel.k === "wild") next.push(...kids(n));
-      else if (sel.k === "filter") next.push(...kids(n).filter((c) => sel.f(c, root)));
-      else if (Array.isArray(n)) {
-        if (sel.k === "idx") { const j = sel.i < 0 ? n.length + sel.i : sel.i; if (j >= 0 && j < n.length) next.push(n[j]); continue; }
-        const len = n.length, st = sel.st, norm = (x: number) => (x < 0 ? Math.max(len + x, st > 0 ? 0 : -1) : Math.min(x, st > 0 ? len : len - 1));
-        if (!st) continue;
-        const a = sel.s === null ? (st > 0 ? 0 : len - 1) : norm(sel.s), b = sel.e === null ? (st > 0 ? len : -1) : norm(sel.e);
-        for (let j = a; st > 0 ? j < b : j > b; j += st) next.push(n[j]);
-      }
-    }
-    nodes = next;
-  }
-  return nodes;
-}
-// Filter expressions: || && ! comparisons, =~ /regex/, paths (@ and $), literals, length() count() match() search() value().
-function filterExpr(src: string): (v: V, root: V) => boolean {
-  type Tok = { t: string; v?: any };
-  const ts: Tok[] = [];
-  for (let i = 0; i < src.length; ) {
-    const r = src.slice(i);
-    let m: RegExpMatchArray | null;
-    if ((m = r.match(/^\s+/))) { i += m[0].length; continue; }
-    if (r[0] === "@" || r[0] === "$") { let j = i + 1; for (;;) { if (src.startsWith("..", j)) j += 2; else if (src[j] === ".") j++; else if (src[j] === "[") { j = closeAt(src, j, "[", "]") + 1; continue; } else break; const n = src.slice(j).match(/^(\*|[A-Za-z0-9_$\-\u0080-￿]+)/); if (n) j += n[0].length; } ts.push({ t: "path", v: { rel: r[0] === "@", p: "$" + src.slice(i + 1, j) } }); i = j; continue; }
-    if ((m = r.match(/^(-?\d+(\.\d+)?([eE][+-]?\d+)?)/))) { ts.push({ t: "lit", v: +m[0] }); i += m[0].length; continue; }
-    if ((m = r.match(/^('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/))) { ts.push({ t: "lit", v: unquote(m[0]) }); i += m[0].length; continue; }
-    if (r[0] === "/" && ts[ts.length - 1]?.v === "=~") { const mm = r.match(/^\/((?:[^/\\]|\\.)*)\/([a-z]*)/)!; ts.push({ t: "lit", v: new RegExp(mm[1], mm[2]) }); i += mm[0].length; continue; }
-    if ((m = r.match(/^(true|false|null)\b/))) { ts.push({ t: "lit", v: JSON.parse(m[0]) }); i += m[0].length; continue; }
-    if ((m = r.match(/^(length|count|match|search|value)\s*\(/))) { ts.push({ t: "fn", v: m[1] }); i += m[0].length; continue; }
-    if ((m = r.match(/^(\|\||&&|==|!=|<=|>=|=~|[<>!(),])/))) { ts.push({ t: m[0], v: m[0] }); i += m[0].length; continue; }
-    throw new Error(`Cannot read filter expression near "${r}"`);
-  }
-  let k = 0;
-  type E = (v: V, root: V) => V;
-  const NOTHING = Symbol("nothing");
-  const single = (x: V) => (x && typeof x === "object" && "nodes" in x ? (x.nodes.length === 1 ? x.nodes[0] : NOTHING) : x);
-  const truthy = (x: V) => (x && typeof x === "object" && "nodes" in x ? x.nodes.length > 0 : x !== NOTHING && x !== false && x !== null && x !== undefined);
-  const eq = (a: V, b: V) => a === b || (a !== NOTHING && b !== NOTHING && typeof a === "object" && typeof b === "object" && JSON.stringify(a) === JSON.stringify(b));
-  const or = (): E => { let l = and(); while (ts[k]?.t === "||") { k++; const a = l, b = and(); l = (v, r) => truthy(a(v, r)) || truthy(b(v, r)); } return l; };
-  const and = (): E => { let l = not(); while (ts[k]?.t === "&&") { k++; const a = l, b = not(); l = (v, r) => truthy(a(v, r)) && truthy(b(v, r)); } return l; };
-  const not = (): E => { if (ts[k]?.t === "!") { k++; const a = not(); return (v, r) => !truthy(a(v, r)); } return cmp(); };
-  const cmp = (): E => {
-    const l = prim(), op = ts[k]?.t;
-    if (!["==", "!=", "<", "<=", ">", ">=", "=~"].includes(op)) return l;
-    k++; const r = prim();
-    return (v, root) => {
-      const a = single(l(v, root)), b = single(r(v, root));
-      if (op === "=~") return typeof a === "string" && b instanceof RegExp && b.test(a);
-      if (op === "==") return eq(a, b);
-      if (op === "!=") return !eq(a, b);
-      if (op.length === 2 && eq(a, b) && a !== NOTHING) return true;
-      if (!((typeof a === "number" && typeof b === "number") || (typeof a === "string" && typeof b === "string"))) return false;
-      return op[0] === "<" ? a < b : a > b;
-    };
-  };
-  const prim = (): E => {
-    const t = ts[k++];
-    if (!t) throw new Error("Filter expression ended early");
-    if (t.t === "lit") return () => t.v;
-    if (t.t === "path") return (v, root) => ({ nodes: jsonPath(root, t.v.p, t.v.rel ? v : root) });
-    if (t.t === "(") { const e = or(); if (ts[k++]?.t !== ")") throw new Error("Missing ) in filter"); return e; }
-    if (t.t === "fn") {
-      const args: E[] = [];
-      if (ts[k]?.t !== ")") do args.push(or()); while (ts[k]?.t === "," && ++k);
-      if (ts[k++]?.t !== ")") throw new Error("Missing ) after function arguments");
-      return (v, root) => {
-        const a = args.map((f) => f(v, root));
-        if (t.v === "count") return a[0]?.nodes?.length ?? NOTHING;
-        const x = single(a[0]);
-        if (t.v === "value") return x;
-        if (t.v === "length") return typeof x === "string" ? [...x].length : Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : NOTHING;
-        const re = single(a[1]);
-        return typeof x === "string" && typeof re === "string" && new RegExp(t.v === "match" ? `^(?:${re})$` : re, "u").test(x);
-      };
-    }
-    throw new Error(`Unexpected "${t.v ?? t.t}" in filter`);
-  };
-  const e = or();
-  if (k < ts.length) throw new Error(`Unexpected "${ts[k].v ?? ts[k].t}" in filter`);
-  return (v, root) => truthy(e(v, root));
-}
 
 // ---------- mock data ----------
 const FIRST = "James Mary Robert Patricia John Jennifer Michael Linda David Elizabeth William Barbara Richard Susan Joseph Jessica Thomas Sarah Charles Karen Priya Wei Aisha Mateo Yuki Olga Kwame Sofia Ahmed Lucia".split(" ");
@@ -272,179 +142,46 @@ function phpSerialize(v: V, objAsClass: boolean): string {
   return objAsClass ? `O:${utf8(String(v.__class ?? "stdClass")).length}:"${v.__class ?? "stdClass"}":${e.length}:{${body}}` : `a:${e.length}:{${body}}`;
 }
 
-// ---------- Protocol Buffers ----------
-const readVarint = (b: Uint8Array, p: { i: number }) => { let r = 0n, s = 0n; for (;;) { if (p.i >= b.length || s > 63n) throw new Error("Truncated varint"); const x = b[p.i++]; r |= BigInt(x & 127) << s; s += 7n; if (!(x & 128)) return r; } };
-const varint = (n: bigint) => { const o: number[] = []; let v = BigInt.asUintN(64, n); do { const x = Number(v & 127n); v >>= 7n; o.push(v ? x | 128 : x); } while (v); return Uint8Array.from(o); };
-const num = (n: bigint) => (n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n.toString());
-type Raw = { f: number; w: number; v: bigint | Uint8Array };
-function rawFields(b: Uint8Array): Raw[] {
-  const p = { i: 0 }, out: Raw[] = [];
-  while (p.i < b.length) {
-    const tag = readVarint(b, p), f = Number(tag >> 3n), w = Number(tag & 7n);
-    if (f < 1 || f > 536870911) throw new Error("Invalid field number");
-    if (w === 0) out.push({ f, w, v: readVarint(b, p) });
-    else if (w === 1 || w === 5) { const n = w === 1 ? 8 : 4; if (p.i + n > b.length) throw new Error("Truncated fixed field"); out.push({ f, w, v: b.slice(p.i, (p.i += n)) }); }
-    else if (w === 2) { const n = Number(readVarint(b, p)); if (p.i + n > b.length) throw new Error("Truncated length-delimited field"); out.push({ f, w, v: b.slice(p.i, (p.i += n)) }); }
-    else throw new Error(`Unsupported wire type ${w}`);
-  }
-  return out;
-}
-const fixedInt = (b: Uint8Array) => { let r = 0n; for (let k = b.length - 1; k >= 0; k--) r = (r << 8n) | BigInt(b[k]); return r; };
-const printable = (b: Uint8Array) => { try { const s = new TextDecoder("utf-8", { fatal: true }).decode(b); return /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]*$/.test(s) ? s : null; } catch { return null; } };
-const addField = (o: Record<string, V>, k: string, v: V, repeated = false) => { if (own(o, k)) o[k] = Array.isArray(o[k]) && (repeated || (o[k] as any).rep) ? [...o[k], v] : Object.assign([o[k], v], { rep: true }); else o[k] = repeated ? [v] : v; };
-function schemaless(b: Uint8Array): Record<string, V> {
-  const o: Record<string, V> = {};
-  for (const { f, w, v } of rawFields(b)) {
-    let val: V;
-    if (w === 0) val = num(v as bigint);
-    else if (w === 1 || w === 5) val = num(fixedInt(v as Uint8Array));
-    else { const bytes = v as Uint8Array, s = printable(bytes); if (s !== null && bytes.length) val = s; else { try { val = bytes.length ? schemaless(bytes) : ""; } catch { val = hex(bytes); } } }
-    addField(o, String(f), val);
-  }
-  return JSON.parse(JSON.stringify(o));
-}
-type PField = { name: string; num: number; type: string; label: string; packed?: boolean; map?: [string, string] };
-type Proto = { syntax: string; messages: Map<string, PField[]>; enums: Map<string, Record<string, number>>; order: string[] };
-export function parseProto(src: string): Proto {
-  const ts = src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ").match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_][\w.]*|-?\d+|[{}=;[\]<>,()]/g) ?? [];
-  const P: Proto = { syntax: "proto2", messages: new Map(), enums: new Map(), order: [] };
-  let k = 0;
-  const next = () => ts[k++] ?? (() => { throw new Error("Unexpected end of .proto"); })(), expect = (t: string) => { if (next() !== t) throw new Error(`Expected "${t}" in .proto near "${ts[k - 1]}"`); };
-  const skipStmt = () => { let d = 0; for (;;) { const t = next(); if (t === "{") d++; else if (t === "}") { if (!--d) return; } else if (t === ";" && !d) return; } };
-  const opts = () => { const o: Record<string, string> = {}; if (ts[k] === "[") { k++; while (ts[k] !== "]") { const n = next().replace(/[()]/g, ""); if (n === ",") continue; expect("="); o[n] = next(); } k++; } return o; };
-  function enumBody(name: string) { expect("{"); const e: Record<string, number> = {}; while (ts[k] !== "}") { const n = next(); if (n === "option" || n === "reserved") { k--; skipStmt(); continue; } expect("="); e[n] = +next(); opts(); expect(";"); } k++; P.enums.set(name, e); }
-  function message(name: string) {
-    const fields: PField[] = [];
-    P.messages.set(name, fields); P.order.push(name);
-    expect("{");
-    while (ts[k] !== "}") {
-      const t = next();
-      if (t === ";") continue;
-      if (t === "message") { message(`${name}.${next()}`); continue; }
-      if (t === "enum") { enumBody(`${name}.${next()}`); continue; }
-      if (t === "oneof") { next(); expect("{"); while (ts[k] !== "}") { if (ts[k] === "option") { skipStmt(); continue; } const type = next(), fn = next(); expect("="); fields.push({ name: fn, num: +next(), type, label: "optional" }); opts(); expect(";"); } k++; continue; }
-      if (["option", "reserved", "extensions", "extend"].includes(t)) { k--; skipStmt(); continue; }
-      if (t === "map") { expect("<"); const kt = next(); expect(","); const vt = next(); expect(">"); const fn = next(); expect("="); fields.push({ name: fn, num: +next(), type: "map", label: "repeated", map: [kt, vt] }); opts(); expect(";"); continue; }
-      const label = ["repeated", "optional", "required"].includes(t) ? t : "", type = label ? next() : t, fn = next();
-      if (fn === "=" || !fn) throw new Error(`Cannot read field near "${type}"`);
-      expect("="); const n = +next(), o = opts(); expect(";");
-      fields.push({ name: fn, num: n, type, label: label || "optional", packed: o.packed ? o.packed === "true" : label === "repeated" && P.syntax === "proto3" ? true : undefined });
-    }
-    k++;
-  }
-  while (k < ts.length) {
-    const t = next();
-    if (t === "syntax" || t === "edition") { expect("="); P.syntax = next().slice(1, -1); expect(";"); }
-    else if (t === "message") message(next());
-    else if (t === "enum") enumBody(next());
-    else if (t === ";") continue;
-    else { k--; skipStmt(); }
-  }
-  if (!P.order.length) throw new Error("No message definitions found in the .proto schema");
-  return P;
-}
-const resolve = (P: Proto, scope: string, type: string, kind: "messages" | "enums") => {
-  const t = type.replace(/^\./, ""), parts = scope.split(".");
-  for (let i = parts.length; i >= 0; i--) { const n = [...parts.slice(0, i), t].join("."); if (P[kind].has(n)) return n; }
-  return [...P[kind].keys()].find((n) => n.endsWith("." + t)) ?? null;
+// ---------- Protocol Buffers: CyberChef's schemaless decoder, protobufjs (through CyberChef's Protobuf lib) for schemas ----------
+const pbType = (schema: unknown, name: unknown) => {
+  PB.updateProtoRoot(String(schema));
+  const n = String(name ?? "").trim() || PB.mainMessageName;
+  if (!n) throw new Error("No message definitions found in the .proto schema");
+  return PB.parsedProto.root.lookupType(n);
 };
-const SCALAR_WIRE: Record<string, number> = { int32: 0, int64: 0, uint32: 0, uint64: 0, sint32: 0, sint64: 0, bool: 0, enum: 0, fixed64: 1, sfixed64: 1, double: 1, fixed32: 5, sfixed32: 5, float: 5, string: 2, bytes: 2 };
-function scalarOut(type: string, w: number, v: bigint | Uint8Array, P: Proto, scope: string): V {
-  const dv = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
-  switch (type) {
-    case "int32": return Number(BigInt.asIntN(32, v as bigint));
-    case "int64": return num(BigInt.asIntN(64, v as bigint));
-    case "uint32": return Number(BigInt.asUintN(32, v as bigint));
-    case "uint64": return num(v as bigint);
-    case "sint32": case "sint64": { const n = v as bigint; return num((n >> 1n) ^ -(n & 1n)); }
-    case "bool": return v !== 0n;
-    case "fixed32": return dv(v as Uint8Array).getUint32(0, true);
-    case "sfixed32": return dv(v as Uint8Array).getInt32(0, true);
-    case "float": return dv(v as Uint8Array).getFloat32(0, true);
-    case "fixed64": return num(dv(v as Uint8Array).getBigUint64(0, true));
-    case "sfixed64": return num(dv(v as Uint8Array).getBigInt64(0, true));
-    case "double": return dv(v as Uint8Array).getFloat64(0, true);
-    case "string": return str(v as Uint8Array);
-    case "bytes": return b64(v as Uint8Array);
+// 64-bit integers: exact (a number when safe, else a decimal string), not rounded through Number.
+const num = (n: bigint) => (n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n.toString());
+/** CyberChef's schemaless decoder, its varint / fixed64 readers swapped for BigInt ones for the (synchronous) call. */
+const schemaless = (b: Uint8Array) => {
+  const P = PB.prototype, [v0, u0] = [P._varInt, P._uint64];
+  P._varInt = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { let r = 0n, s = 0n, x; do { if (this.offset >= this.LENGTH) throw new Error("Exhausted Buffer"); x = this.data[this.offset++]; r |= BigInt(x & 127) << s; s += 7n; } while (x & 128); return num(BigInt.asUintN(64, r)); };
+  P._uint64 = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { if (this.offset + 8 > this.LENGTH) throw new Error("Exhausted Buffer"); let r = 0n; for (let k = 7; k >= 0; k--) r = (r << 8n) | BigInt(this.data[this.offset + k]); this.offset += 8; return num(r); };
+  try { return PB.decode(Array.from(b), ["", false, false]); } finally { [P._varInt, P._uint64] = [v0, u0]; }
+};
+const LONGS = new Set(["int64", "uint64", "sint64", "fixed64", "sfixed64"]);
+type PbType = { fieldsArray: { name: string; type: string; map?: boolean; resolvedType?: unknown }[] };
+/** protobufjs gives longs as strings: numbers again when safe, nested messages and maps too. */
+function longs(T: PbType, o: Record<string, unknown>) {
+  for (const f of T.fieldsArray) {
+    if (!(f.name in o)) continue;
+    const one = (v: unknown): unknown => (LONGS.has(f.type) ? num(BigInt(v as string)) : f.resolvedType && (f.resolvedType as PbType).fieldsArray && v && typeof v === "object" ? longs(f.resolvedType as PbType, v as Record<string, unknown>) : v);
+    const v = o[f.name];
+    o[f.name] = Array.isArray(v) ? v.map(one) : f.map ? Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, one(x)])) : one(v);
   }
-  const en = resolve(P, scope, type, "enums");
-  if (en && w === 0) { const n = Number(BigInt.asIntN(32, v as bigint)); return Object.keys(P.enums.get(en)!).find((key) => P.enums.get(en)![key] === n) ?? n; }
-  const msg = resolve(P, scope, type, "messages");
-  if (msg && w === 2) return decodeWith(v as Uint8Array, P, msg);
-  throw new Error(`Field type ${type} does not match wire type ${w}`);
+  return o;
 }
-function unpack(type: string, b: Uint8Array): (bigint | Uint8Array)[] {
-  const w = SCALAR_WIRE[type] ?? 0, out: (bigint | Uint8Array)[] = [], p = { i: 0 };
-  while (p.i < b.length) out.push(w === 0 ? readVarint(b, p) : b.slice(p.i, (p.i += w === 1 ? 8 : 4)));
-  return out;
+async function pbDecode(b: Uint8Array, schema: unknown, name: unknown) {
+  const T = pbType(schema, name), raw = schemaless(b), o = longs(T, T.toObject(T.decode(b), { bytes: String, longs: String, enums: String }));
+  return { ...Object.fromEntries(Object.entries(raw).filter(([k]) => !T.fieldsById[k])), ...o };
 }
-function decodeWith(b: Uint8Array, P: Proto, msg: string): Record<string, V> {
-  const fields = P.messages.get(msg)!, o: Record<string, V> = {};
-  for (const { f, w, v } of rawFields(b)) {
-    const fd = fields.find((x) => x.num === f);
-    if (!fd) { addField(o, String(f), w === 0 ? num(v as bigint) : w === 2 ? (printable(v as Uint8Array) ?? hex(v as Uint8Array)) : num(fixedInt(v as Uint8Array))); continue; }
-    if (fd.map) {
-      const e: Record<number, V> = {};
-      for (const r of rawFields(v as Uint8Array)) e[r.f] = scalarOut(r.f === 1 ? fd.map[0] : fd.map[1], r.w, r.v, P, msg);
-      o[fd.name] = { ...(o[fd.name] ?? {}), [String(e[1] ?? "")]: e[2] ?? null };
-      continue;
-    }
-    const isPacked = w === 2 && fd.label === "repeated" && (SCALAR_WIRE[fd.type] ?? (resolve(P, msg, fd.type, "enums") ? 0 : 2)) !== 2;
-    for (const item of isPacked ? unpack(fd.type, v as Uint8Array) : [v]) addField(o, fd.name, scalarOut(fd.type, isPacked ? SCALAR_WIRE[fd.type] ?? 0 : w, item, P, msg), fd.label === "repeated");
-  }
-  return JSON.parse(JSON.stringify(o));
-}
-function encodeWith(obj: V, P: Proto, msg: string): Uint8Array {
-  const fields = P.messages.get(msg) ?? (() => { throw new Error(`Unknown message ${msg}`); })(), parts: Uint8Array[] = [];
-  const tag = (n: number, w: number) => varint(BigInt((n << 3) | w));
-  const camel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
-  const scalar = (type: string, v: V): [number, Uint8Array] => {
-    const fixed = (n: number, set: (d: DataView) => void) => { const b = new Uint8Array(n); set(new DataView(b.buffer)); return b; };
-    const int = () => { if (typeof v === "boolean") return BigInt(v); if (typeof v === "number" && !Number.isInteger(v)) throw new Error(`${type} needs an integer, got ${v}`); return BigInt(v); };
-    switch (type) {
-      case "int32": case "int64": case "uint32": case "uint64": return [0, varint(int())];
-      case "sint32": case "sint64": { const n = int(); return [0, varint(n >= 0n ? n << 1n : (-n << 1n) - 1n)]; }
-      case "bool": return [0, varint(v ? 1n : 0n)];
-      case "fixed32": return [5, fixed(4, (d) => d.setUint32(0, Number(v), true))];
-      case "sfixed32": return [5, fixed(4, (d) => d.setInt32(0, Number(v), true))];
-      case "float": return [5, fixed(4, (d) => d.setFloat32(0, Number(v), true))];
-      case "fixed64": return [1, fixed(8, (d) => d.setBigUint64(0, BigInt(v), true))];
-      case "sfixed64": return [1, fixed(8, (d) => d.setBigInt64(0, BigInt(v), true))];
-      case "double": return [1, fixed(8, (d) => d.setFloat64(0, Number(v), true))];
-      case "string": { const b = utf8(String(v)); return [2, concat(varint(BigInt(b.length)), b)]; }
-      case "bytes": { const b = decode(String(v), "Base64"); return [2, concat(varint(BigInt(b.length)), b)]; }
-    }
-    const en = resolve(P, msg, type, "enums");
-    if (en) { const e = P.enums.get(en)!, n = typeof v === "string" ? e[v] : Number(v); if (n === undefined) throw new Error(`Unknown ${type} value ${v}`); return [0, varint(BigInt(n))]; }
-    const m = resolve(P, msg, type, "messages");
-    if (!m) throw new Error(`Unknown type ${type}`);
-    const b = encodeWith(v, P, m); return [2, concat(varint(BigInt(b.length)), b)];
-  };
-  for (const fd of [...fields].sort((a, b) => a.num - b.num)) {
-    const v = own(obj, fd.name) ? obj[fd.name] : own(obj, camel(fd.name)) ? obj[camel(fd.name)] : undefined;
-    if (v === undefined || v === null) continue;
-    if (fd.map) {
-      for (const [mk2, mv] of Object.entries(v)) { const [, kb] = scalar(fd.map[0], fd.map[0] === "string" ? mk2 : fd.map[0] === "bool" ? mk2 === "true" : Number(mk2)), [vw, vb] = scalar(fd.map[1], mv), e = concat(tag(1, SCALAR_WIRE[fd.map[0]]), kb, tag(2, vw), vb); parts.push(tag(fd.num, 2), varint(BigInt(e.length)), e); }
-      continue;
-    }
-    if (fd.label === "repeated") {
-      if (!Array.isArray(v)) throw new Error(`${fd.name} is repeated: give an array`);
-      const wire = SCALAR_WIRE[fd.type] ?? (resolve(P, msg, fd.type, "enums") ? 0 : 2);
-      if (fd.packed && wire !== 2) { if (v.length) { const body = concat(...v.map((x) => scalar(fd.type, x)[1])); parts.push(tag(fd.num, 2), varint(BigInt(body.length)), body); } continue; }
-      for (const x of v) { const [w, b] = scalar(fd.type, x); parts.push(tag(fd.num, w), b); }
-      continue;
-    }
-    const [w, b] = scalar(fd.type, v); parts.push(tag(fd.num, w), b);
-  }
-  return concat(...parts);
-}
-const pickMsg = (P: Proto, name: unknown) => { const n = String(name ?? "").trim(); if (!n) return P.order[0]; const r = resolve(P, "", n, "messages"); if (!r) throw new Error(`No message named ${n}. Found: ${P.order.join(", ")}`); return r; };
+const pbEncode = (obj: V, schema: unknown, name: unknown): Uint8Array => { const T = pbType(schema, name); return T.encode(T.fromObject(obj)).finish(); };
 
 // ---------- fixtures ----------
 const STORE = { store: { book: [{ category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 }, { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 }, { category: "fiction", author: "Herman Melville", title: "Moby Dick", isbn: "0-553-21311-3", price: 8.99 }, { category: "fiction", author: "J. R. R. Tolkien", title: "The Lord of the Rings", isbn: "0-395-19395-8", price: 22.99 }], bicycle: { color: "red", price: 19.95 } } };
 const STORE_JSON = JSON.stringify(STORE);
 const INVOICE = JSON.stringify({ Account: { "Account Name": "Firefly", Order: [{ OrderID: "order103", Product: [{ "Product Name": "Bowler Hat", Price: 34.45, Quantity: 2 }, { "Product Name": "Trilby hat", Price: 21.67, Quantity: 1 }] }, { OrderID: "order104", Product: [{ "Product Name": "Bowler Hat", Price: 34.45, Quantity: 4 }, { "Product Name": "Cloak", Price: 107.99, Quantity: 1 }] }] } });
 const PROTO = 'syntax = "proto3";\nmessage Test1 { int32 a = 1; }\nmessage Test2 { string b = 2; }\nmessage Test3 { Test1 c = 3; }\nmessage Test4 { repeated int32 d = 4; }';
+const PROTO64 = 'syntax = "proto3";\nmessage L { int64 a = 1; int64 b = 2; fixed64 c = 3; uint64 d = 4; }';
 const PROTO2 = 'syntax = "proto3";\nmessage Person {\n  string name = 1;\n  sint32 delta = 2;\n  repeated string tags = 3;\n  Kind kind = 4;\n  map<string, int32> scores = 5;\n  double ratio = 6;\n  bytes blob = 7;\n  enum Kind { UNKNOWN = 0; ADMIN = 1; USER = 2; }\n}';
 
 const outFmt = { name: "outputFormat", label: "Output format", kind: "choice" as const, options: OUTS.filter((o) => o !== "UTF-8"), value: "Hex" };
@@ -474,7 +211,7 @@ export const tools: Tool[] = [
   mk({
     id: "jpath-expression", name: "JSONPath Expression", summary: "Query JSON with JSONPath ($.store.book[?(@.price < 10)].title) and get the matches.", group: "data",
     in: [{ name: "json", kind: "long" }, { name: "path", label: "JSONPath", value: "$..*" }],
-    run: (i) => JSON.stringify(jsonPath(parseJson(i.json), String(i.path)), null, 2),
+    run: (i) => { const p = String(i.path).trim(); return JSON.stringify(jsonPath(parseJson(i.json), p.startsWith("$") ? p : `$${/^[.[]/.test(p) ? "" : "."}${p}`).map((h) => h.value), null, 2); },
     tests: [
       [{ json: STORE_JSON, path: "$.store.book[*].author" }, '[\n  "Nigel Rees",\n  "Evelyn Waugh",\n  "Herman Melville",\n  "J. R. R. Tolkien"\n]'],
       [{ json: STORE_JSON, path: "$..book[?(@.price<10)].title" }, (o) => JSON.stringify(JSON.parse(String(o))) === '["Sayings of the Century","Moby Dick"]'],
@@ -488,7 +225,13 @@ export const tools: Tool[] = [
   mk({
     id: "jq", name: "jq", summary: "Run a jq program on JSON: filters, pipes, map/select, paths, assignment, regex, reduce and user functions.", group: "data",
     in: [{ name: "json", kind: "long" }, { name: "program", label: "jq program", kind: "long", value: "." }, { name: "raw", label: "Raw string output (-r)", kind: "bool", value: false }, { name: "compact", label: "Compact output (-c)", kind: "bool", value: false }],
-    run: (i) => jq(String(i.program || "."), parseJson(i.json)).map((v) => (i.raw && typeof v === "string" ? v : toJson(v, i.compact ? 0 : 2))).join("\n"),
+    run: async (i) => {
+      parseJson(i.json);
+      (Uint8Array as any).fromBase64 ??= unb64; // jq-wasm/inline decodes its wasm with this (missing on Android WebView)
+      const r = await (await import("jq-wasm/inline")).raw(String(i.json), String(i.program || "."), [...(i.raw ? ["-r"] : []), ...(i.compact ? ["-c"] : [])]);
+      if (r.exitCode) throw new Error(r.stderr.trim() || `jq exited with ${r.exitCode}`);
+      return r.stdout;
+    },
     tests: [
       [{ json: STORE_JSON, program: '[.store.book[] | select(.price < 10) | .title]', compact: true }, '["Sayings of the Century","Moby Dick"]'],
       [{ json: STORE_JSON, program: '.store.book | map(.price) | add | . * 100 | round', }, "5392"],
@@ -503,7 +246,12 @@ export const tools: Tool[] = [
   mk({
     id: "jsonata", name: "JSONata", summary: "Query and transform JSON with JSONata expressions: paths, predicates, grouping, ordering, functions and lambdas.", group: "data",
     in: [{ name: "json", kind: "long" }, { name: "expression", kind: "long", value: "$" }],
-    run: (i) => stringify(jsonata(String(i.expression || "$"), parseJson(i.json)), true) || "(no match)",
+    run: async (i) => {
+      const r = await jsonata(String(i.expression || "$")).evaluate(parseJson(i.json));
+      const fn = (x: V) => typeof x === "function" || !!x?._jsonata_lambda || !!x?._jsonata_function;
+      const num = (x: V) => (typeof x === "number" && !Number.isInteger(x) ? Number(x.toPrecision(15)) : x);
+      return (typeof r === "string" ? r : r === undefined || fn(r) ? "" : JSON.stringify(num(r), (_, x) => (fn(x) ? "" : num(x)), 2)) || "(no match)";
+    },
     tests: [
       [{ json: INVOICE, expression: "$sum(Account.Order.Product.(Price * Quantity))" }, "336.36"],
       [{ json: INVOICE, expression: "Account.Order.Product{`Product Name`: $sum($.(Price * Quantity))}" }, '{\n  "Bowler Hat": 206.7,\n  "Trilby hat": 21.67,\n  "Cloak": 107.99\n}'],
@@ -545,26 +293,27 @@ export const tools: Tool[] = [
   mk({
     id: "protobuf-decode", name: "Protobuf Decode", summary: "Decode Protocol Buffers bytes to JSON, by field number or with field names and types from a .proto schema.", group: "data",
     in: [{ name: "input", kind: "long" }, { name: "inputFormat", label: "Input format", kind: "choice", options: FORMATS.filter((f) => f !== "UTF-8"), value: "Hex" }, { name: "schema", label: ".proto schema (optional)", kind: "long" }, { name: "message", label: "Message type (default: first)" }],
-    run: (i) => {
+    run: async (i) => {
       const b = decode(i.input, String(i.inputFormat));
-      if (!String(i.schema ?? "").trim()) return JSON.stringify(schemaless(b), null, 2);
-      const P = parseProto(String(i.schema));
-      return JSON.stringify(decodeWith(b, P, pickMsg(P, i.message)), null, 2);
+      return JSON.stringify(String(i.schema ?? "").trim() ? await pbDecode(b, i.schema, i.message) : schemaless(b), null, 2);
     },
     tests: [
       [{ input: "08 96 01" }, '{\n  "1": 150\n}'],
       [{ input: "1a03089601120774657374696e67" }, '{\n  "2": "testing",\n  "3": {\n    "1": 150\n  }\n}'],
       [{ input: "2206038e029ea705", schema: PROTO, message: "Test4" }, '{\n  "d": [\n    3,\n    270,\n    86942\n  ]\n}'],
+      [{ input: "08ffffffffffffffff7f10ffffffffffffffffff0119ffffffffffffff7f" }, '{\n  "1": "9223372036854775807",\n  "2": "18446744073709551615",\n  "3": "9223372036854775807"\n}'],
+      [{ input: "08ffffffffffffffff7f10ffffffffffffffffff0119ffffffffffffff7f2009", schema: PROTO64 }, '{\n  "a": "9223372036854775807",\n  "b": -1,\n  "c": "9223372036854775807",\n  "d": 9\n}'],
+      [{ input: "0a0a08ffffffffffffffff7f", schema: 'syntax = "proto3";\nmessage W { V v = 1; }\nmessage V { int64 a = 1; }', message: "W" }, '{\n  "v": {\n    "a": "9223372036854775807"\n  }\n}'],
       [{ input: "0a03416e6e10031a01781a017920022a050a0161100a31000000000000e03f3a020102c00101", schema: PROTO2 }, (o) => JSON.stringify(JSON.parse(String(o))) === '{"24":1,"name":"Ann","delta":-2,"tags":["x","y"],"kind":"USER","scores":{"a":10},"ratio":0.5,"blob":"AQI="}'],
     ],
   }),
   mk({
     id: "protobuf-encode", name: "Protobuf Encode", summary: "Encode JSON as Protocol Buffers bytes using a .proto schema.", group: "data",
     in: [{ name: "json", kind: "long" }, { name: "schema", label: ".proto schema", kind: "long", value: PROTO }, { name: "message", label: "Message type (default: first)" }, outFmt],
-    run: (i) => { const P = parseProto(String(i.schema)); return encode(encodeWith(parseJson(i.json), P, pickMsg(P, i.message)), String(i.outputFormat)); },
+    run: (i) => encode(pbEncode(parseJson(i.json), i.schema, i.message), String(i.outputFormat)),
     tests: [
       [{ json: '{"a":150}' }, "089601"], [{ json: '{"b":"testing"}', message: "Test2" }, "120774657374696e67"], [{ json: '{"c":{"a":150}}', message: "Test3" }, "1a03089601"],
-      [{ json: '{"d":[3,270,86942]}', message: "Test4" }, "2206038e029ea705"], [{ json: '{"a":-1}' }, "08ffffffffffffffffff01"],
+      [{ json: '{"d":[3,270,86942]}', message: "Test4" }, "2206038e029ea705"], [{ json: '{"a":"9223372036854775807","b":"-1","c":"9223372036854775807","d":9}', schema: PROTO64 }, "08ffffffffffffffff7f10ffffffffffffffffff0119ffffffffffffff7f2009"], [{ json: '{"a":-1}' }, "08ffffffffffffffffff01"],
       [{ json: '{"name":"Ann","delta":-2,"tags":["x","y"],"kind":"USER","scores":{"a":10},"ratio":0.5,"blob":"AQI="}', schema: PROTO2 }, "0a03416e6e10031a01781a017920022a050a0161100a31000000000000e03f3a020102"],
     ],
   }),

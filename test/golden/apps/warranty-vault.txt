@@ -1,0 +1,155 @@
+# warranty-vault — Warranty Vault
+
+## data
+start #e2c9859d83 warranties:[3] draft:object ui:object view:object
+computed /view/list = [{"claimed":true,"expires":"2026-11-30","id":"s3","not…#ea58fd3bd9
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/s/soon = 0
+reload same; reopen same
+without /warranties: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔧 Warranty Vault" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share warranties"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Warranty"
+    Text#tip text="Store the serial number in notes." variant="caption"
+    Row#stats
+      Stat#st_count label="Warranties" value=3
+      Stat#st_done label="Claimed" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=1 max=3 label="1 of 3 claimed"
+    TextField#search label="Search" placeholder="Find warranties…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Headphones"
+            Column#r_info weight=1
+              Text#r_title text="**Headphones**"
+              Text#r_meta text="Nov 30" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit warranty"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0349233213
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New warranty"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Washing machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    DateTimeInput#in_expires label="Expires" enableDate=true value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#in_claimed label="Claimed" value=false
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit warranty"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Washing machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    DateTimeInput#in_expires label="Expires" enableDate=true value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#in_claimed label="Claimed" value=false
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete warranty"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔧 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/claimed = true
+  /draft/code = ∅
+  /draft/expires = "2026-11-30"
+  /draft/id = "s3"
+  /draft/notes = "Left cup crackles."
+  /draft/photo = ∅
+  /draft/product = "Headphones"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/expires = "2026-03-14"
+  headless ok "Done" #8bc829d113
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Warranty deleted"]
+  headless ok "Warranty deleted" unchanged
+save button={} toast=["Product is required"]
+  headless ok "Product is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🔧 Warranty Vault\n• Headphones\n• Washing machine\n• Laptop"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /view/list/0/claimed = false
+  /view/s/done = 0
+  /warranties/2/claimed = false
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#119ce6f416 → false
+{"@call":"concat","args":{"values":["🔧 War…#c1db48e081 → "🔧 Warranty Vault\n• Headphones\n• Washing machine\n• Laptop"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"above":{"expires…#9e8af6a3e2 → 0
+{"@call":"count","args":{"list":{"@path":"…#489a2d0131 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#aefb597d48 → null
+{"@call":"formatString","args":{"value":"$…#4e59f260dd → "1 of 3 claimed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#475b91eef0 → ""
+{"@call":"formatString","args":{"value":"${product}"}} → ""
+{"@call":"formatString","args":{"value":"**${product}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🔧…#8b3066c5d0 → "🔧 "
+{"@call":"formatString","args":{"value":"🔧…#6e085ed688 → "🔧 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#45f6080fb0 → ""
+{"@call":"if","args":{"condition":{"@path"…#26b54f28d9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#07acb4e117 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/warranties"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#0762f7af76 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"expires","de…#ca827766bb → [{"claimed":true,"expires":"2026-11-30","id":"…#ea58fd3bd9
+{"@call":"today","args":{}} → "2026-03-14"

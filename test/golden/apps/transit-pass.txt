@@ -1,0 +1,117 @@
+# transit-pass — Transit Pass
+
+## data
+start #7ae1afd5b5 passes:[3] draft:object ui:object view:object
+computed /view/list = [{"bal":0,"exp":"2026-12-15","id":"s2","kind":"Monthly…#09d7df0d82
+computed /view/s/count = 3
+computed /view/s/total = 31
+computed /view/s/avg = 10.3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Stored value","value":24},{"label":"Monthly…#1f15ceb70b
+reload same; reopen same
+without /passes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎫 Transit Pass" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share passes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pass"
+    Text#tip text="Top up before it hits zero." variant="caption"
+    Row#stats
+      Stat#st_count label="Passes" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Balance" value=10.3 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Monthly","value"…#f8d44c5b6b
+    TextField#search label="Search" placeholder="Find passes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Bus pass**"
+              Text#r_meta text="0 $ · Dec 15 · Monthly" variant="caption"
+            Badge#r_tag text="Monthly" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pass"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4fb0ec869f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Balance by Type" data=[{"label":"Stored value","value":24},{"label":"Monthly…#1f15ceb70b
+    Calendar#cal data=[{"bal":24,"exp":"2026-12-31","id":"s1","kind":"Stored…#d458bf494a dateKey="exp" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New pass"
+    TextField#in_name label="Pass" variant="shortText" value="" placeholder="e.g. City metro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ec54a7651
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_exp label="Expires" enableDate=true value=""
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Monthly"] options=[{"label":"Monthly","value":"Monthly"},{"label":"Trips…#5aed682e6e
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pass"
+    TextField#in_name label="Pass" variant="shortText" value="" placeholder="e.g. City metro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ec54a7651
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_exp label="Expires" enableDate=true value=""
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Monthly"] options=[{"label":"Monthly","value":"Monthly"},{"label":"Trips…#5aed682e6e
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pass"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎫 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/exp = "2026-12-15"
+  /draft/id = "s2"
+  /draft/kind = "Monthly"
+  /draft/name = "Bus pass"
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/exp = "2026-03-14"
+  headless ok "Done" #0f47671ef5
+remove button={} toast=["Pass deleted"]
+  headless ok "Pass deleted" unchanged
+save button={} toast=["Pass is required"]
+  headless ok "Pass is required" unchanged
+share button={} native=[["share","🎫 Transit Pass\n• Bus pass\n• Ferry 10-trip\n• City metro"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#baba7d9bf2 → false
+{"@call":"concat","args":{"values":["🎫 Tra…#7cd0ab99d1 → "🎫 Transit Pass\n• Bus pass\n• Ferry 10-trip\n• City metro"
+{"@call":"count","args":{"above":{"exp":{"…#65b77318f6 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#258631c19f → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Monthly"
+{"@call":"formatString","args":{"value":"$…#ab509905a8 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎫…#939eadc4ce → "🎫 "
+{"@call":"formatString","args":{"value":"🎫 ${/draft/name}"}} → "🎫 "
+{"@call":"groupSum","args":{"by":"kind","f…#538793a342 → [{"label":"Stored value","value":24},{"label":…#1f15ceb70b
+{"@call":"if","args":{"condition":{"@call"…#0adcbb99b0 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/passes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1b63a3da89 → 10.3
+{"@call":"round","args":{"digits":2,"value…#e707734c9a → 31
+{"@call":"sort","args":{"by":"exp","desc":…#acc79ab6b9 → [{"bal":0,"exp":"2026-12-15","id":"s2","kind":…#09d7df0d82
+{"@call":"today","args":{}} → "2026-03-14"

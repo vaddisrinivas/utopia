@@ -1,0 +1,123 @@
+# hearth-gas-meter — Gas Meter
+
+## data
+start #57b370a9a2 readings:[3] draft:object ui:object view:object
+computed /view/list = [{"bill":95,"date":"2026-12-01","id":"s3","reading":96…#3a2a75ff24
+computed /view/s/count = 3
+computed /view/s/total = 2745
+computed /view/s/avg = 915
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 2745
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Gas Meter" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Compare to last year." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Reading" value=2745 caption="ccf"
+      Stat#st_week label="This week" value=2745 caption="ccf"
+    Chart#trend variant="columns" title="Reading · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="2026-12-01"
+            Column#r_info weight=1
+              Text#r_title text="**2026-12-01**"
+              Text#r_meta text="960 ccf · 95 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ff66ff051e
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Readings by day" data=[{"bill":40,"date":"2026-10-01","id":"s1","reading":88…#ef795841d1 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_date label="Date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    TextField#in_reading label="Reading (ccf)" variant="number" value=0
+    TextField#in_bill label="Bill ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_date label="Date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    TextField#in_reading label="Reading (ccf)" variant="number" value=0
+    TextField#in_bill label="Bill ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/bill = 95
+  /draft/date = "2026-12-01"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/reading = 960
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Date is required"]
+  headless ok "Date is required" unchanged
+share button={} native=[["share","🔥 Gas Meter\n• 2026-12-01\n• 2026-11-01\n• 2026-10-01"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🔥 Gas…#3b87d6c448 → "🔥 Gas Meter\n• 2026-12-01\n• 2026-11-01\n• 2026-10-01"
+{"@call":"daily","args":{"date":"date","da…#17a8db40f9 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"formatString","args":{"value":"${date}"}} → ""
+{"@call":"formatString","args":{"value":"$…#824c412c10 → " ccf ·  $"
+{"@call":"formatString","args":{"value":"**${date}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔥…#bd2b31b9a9 → "🔥 "
+{"@call":"formatString","args":{"value":"🔥 ${/draft/date}"}} → "🔥 "
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0f20ae02f0 → 915
+{"@call":"round","args":{"digits":2,"value…#49e0277b17 → 2745
+{"@call":"round","args":{"digits":2,"value…#e898a49108 → 2745
+{"@call":"sort","args":{"by":"date","desc"…#a96c4a4bab → [{"bill":95,"date":"2026-12-01","id":"s3","rea…#3a2a75ff24
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,4 +1,5 @@
 import { file, lines, str, tool, utf8, type Bytes, type Field, type Inputs, type Tool } from "./kit";
+import { xe } from "./text-business-doc";
 import { misspellings } from "./text-business-write";
 
 // Social posting helpers: captions, hashtags, threads, pre-publish review, post images and content calendars.
@@ -64,7 +65,6 @@ const fold = (l: string) => { const out: string[] = []; let cur = ""; for (const
 
 // Post images are SVG: crisp at any size, tiny, and drawn without a raster engine.
 const PRESETS: Record<string, [number, number]> = { "instagram square": [1080, 1080], "instagram portrait": [1080, 1350], story: [1080, 1920], "x / twitter": [1600, 900], linkedin: [1200, 627], facebook: [1200, 630], "youtube thumbnail": [1280, 720], pinterest: [1000, 1500] };
-const xmlEsc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const hex = (s: string, d: string) => (/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s.trim()) ? `#${s.trim().replace(/^#/, "")}` : d);
 const wrapChars = (s: string, max: number) => s.split("\n").flatMap((p) => { const out: string[] = []; let cur = ""; for (const w of p.split(/\s+/).filter(Boolean)) { if (cur && (cur + " " + w).length > max) (out.push(cur), (cur = w)); else cur = cur ? `${cur} ${w}` : w; } return [...out, cur]; });
 function socialSvg(title: string, sub: string, preset: string, bg: string, fg: string, gradient: boolean) {
@@ -73,9 +73,9 @@ function socialSvg(title: string, sub: string, preset: string, bg: string, fg: s
   for (; size > 18; size = Math.round(size * 0.9)) { ls = wrapChars(title, Math.max(4, Math.floor(avail / (size * 0.56)))); if (ls.length * size * 1.2 <= H * 0.55 && ls.every((l) => l.length * size * 0.56 <= avail)) break; }
   const sub2 = sub ? wrapChars(sub, Math.floor(avail / (size * 0.45 * 0.56))) : [], ss = Math.round(size * 0.45), block = ls.length * size * 1.2 + (sub2.length ? 24 + sub2.length * ss * 1.3 : 0);
   let y = (H - block) / 2 + size;
-  const text = [`<text x="${W / 2}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${fg}">${ls.map((l, k) => `<tspan x="${W / 2}" y="${Math.round(y + k * size * 1.2)}">${xmlEsc(l)}</tspan>`).join("")}</text>`];
+  const text = [`<text x="${W / 2}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${fg}">${ls.map((l, k) => `<tspan x="${W / 2}" y="${Math.round(y + k * size * 1.2)}">${xe(l)}</tspan>`).join("")}</text>`];
   y += ls.length * size * 1.2 + 24 - size + ss;
-  if (sub2.length) text.push(`<text x="${W / 2}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${ss}" fill="${fg}" fill-opacity="0.85">${sub2.map((l, k) => `<tspan x="${W / 2}" y="${Math.round(y + k * ss * 1.3)}">${xmlEsc(l)}</tspan>`).join("")}</text>`);
+  if (sub2.length) text.push(`<text x="${W / 2}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${ss}" fill="${fg}" fill-opacity="0.85">${sub2.map((l, k) => `<tspan x="${W / 2}" y="${Math.round(y + k * ss * 1.3)}">${xe(l)}</tspan>`).join("")}</text>`);
   const fill = gradient ? "url(#g)" : bg, defs = gradient ? `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${bg}" stop-opacity="0.6"/></linearGradient></defs>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}<rect width="${W}" height="${H}" fill="${gradient ? "#000" : bg}"/>${gradient ? `<rect width="${W}" height="${H}" fill="${fill}"/>` : ""}${text.join("")}</svg>\n`;
 }

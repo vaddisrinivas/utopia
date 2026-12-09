@@ -1,0 +1,255 @@
+# daily-journal — Daily Journal
+
+## data
+start #01bc9e2f17 entries:[6] prompts:[8] streak:object draft:object ui:object view:object
+computed /view/list = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
+computed /view/entry = ∅
+computed /view/day = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
+computed /view/yearAgo = []
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/count = 6
+computed /view/s/week = 5
+computed /view/s/avg = 6.8
+computed /view/s/streak = 4
+computed /view/mj = {"body":"Laughed a lot. Should do this **every month**…#2db938c8c2
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 36; /$version = 1
+newer data kept: 2
+
+## screen home
+  Tabs#root tabs=["Journal","Calendar","Insights"]
+    tab 0:
+      Column#t_journal
+        Row#head align="center"
+          Text#title text="# 🖋️ Daily Journal" weight=1
+          Button#add action=new{} variant="primary"
+            Text#add_t text="+ Entry"
+        Text#tip text="Three lines is plenty. Write from a prompt if you're stuck." variant="caption"
+        Card#prompt_card
+          Column#pr_col
+            Text#pr_h text="### 💭 Prompt"
+            Text#pr_text text="_What made today different from yesterday?_"
+            Row#pr_row
+              Button#pr_write action=from_prompt{} variant="primary"
+                Text#pr_write_t text="Write"
+              Button#pr_next action=next_prompt{}
+                Text#pr_next_t text="Another"
+              Button#pr_ai action=ai_prompt{} variant="borderless" @accessibility={"label":"Ask the AI for a prompt"}
+                Text#pr_ai_t text="✨ AI"
+        Row#stats
+          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_week label="This week" value=5 caption="entries"
+          Stat#st_avg label="Avg mood" value=6.8 caption="of 10"
+        ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#8dc959a303
+        TextField#search label="Search" value="" placeholder="Find entries…"
+        List#list
+          rows /view/list ×6
+            Card#row
+              Column#r_col
+                Row#r_head align="center"
+                  Text#r_title text="**Quiet Sunday**" weight=1
+                  Button#r_open action=open{"id":"s1","locked":false} variant="borderless" @accessibility={"label":"Read entry"}
+                    Text#r_open_t text="Read"
+                Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
+            … 5 more rows #88cb090f30
+        Text#empty text="" variant="caption"
+    tab 1:
+      Column#t_cal
+        Calendar#cal data=[{"body":"Long walk by the river, **read for an hour**…#ef52694d4e dateKey="date" value=""
+        Text#day_h text="Tap a day to see what you wrote."
+        List#day_list
+          rows /view/day ×6
+            Card#row
+              Column#r_col
+                Row#r_head align="center"
+                  Text#r_title text="**Quiet Sunday**" weight=1
+                  Button#r_open action=open{"id":"s1","locked":false} variant="borderless" @accessibility={"label":"Read entry"}
+                    Text#r_open_t text="Read"
+                Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
+            … 5 more rows #88cb090f30
+        Text#day_empty text="" variant="caption"
+    tab 2:
+      Column#t_ins
+        Chart#trend variant="columns" title="Mood · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+        Heatmap#heat title="Writing days" data=[{"body":"Long walk by the river, **read for an hour**…#ef52694d4e dateKey="date" weeks=12
+        Card#ago_card
+          Column#ago_col
+            Text#ago_h text="### 🕰 On this day last year"
+            List#ago_list
+              rows /view/yearAgo ×0
+            Text#ago_empty text="Nothing from this day last year yet. Keep writing: it'll be here." variant="caption"
+        Card#mj_card
+          Column#mj_col
+            Text#mj_h text="### 🙂 From Mood Journal"
+            Text#mj_text text="Latest check-in: **Good** (7/10) on Sun, Dec 6: Dinner with friends"
+        Card#ai_week
+          Column#aw_col
+            Text#aw_h text="### ✨ Your week"
+            Text#aw_text text="The AI reads your last seven entries and names one pattern."
+            Button#aw_btn action=week_ai{}
+              Text#aw_btn_t text="Look back"
+        Card#remind_card
+          Column#rm_col
+            Text#rm_h text="### 🔔 Writing reminder"
+            DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
+            Button#rm_btn action=remind{}
+              Text#rm_btn_t text="Remind me"
+
+## screen entry
+  Column#root
+    Text#v_title text="# "
+    Text#v_meta text=" · mood /10 ·   " variant="caption"
+    Image#v_photo url=∅ variant="mediumFeature" description="Photo from "
+    Card#v_body
+      Markdown#v_md text="_Nothing more written._"
+    Row#v_actions justify="spaceBetween"
+      Button#b_edit action=edit{} variant="primary"
+        Text#b_edit_t text="✏️ Edit"
+      Button#b_share action=share{}
+        Text#b_share_t text="Share"
+      Button#b_pdf action=pdf{}
+        Text#b_pdf_t text="📄 PDF"
+    Card#v_ai
+      Column#ai_col
+        Text#ai_h text="### ✨ Reflect"
+        Text#ai_text text="A kind reflection and one question, from the AI."
+        Button#ai_btn action=reflect{}
+          Text#ai_btn_t text="Reflect"
+    Row#v_more
+      Button#b_lock action=lock{} variant="borderless"
+        Text#b_lock_t text="🔒 Lock"
+    Button#v_del action=remove{}
+      Text#v_del_t text="Delete entry"
+    Button#v_back action=back{} variant="borderless"
+      Text#v_back_t text="Back"
+
+## screen edit
+  Column#root
+    Text#t text="## New entry"
+    TextField#fhead label="Headline" value="" placeholder="e.g. Quiet Sunday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2c8f23a070
+    Slider#fmood label="Mood (1–10)" min=1 max=10 steps=9 value=6
+    TextField#f_body label="Entry (markdown)" value="" variant="longText" placeholder="**bold**, _italic_, - lists…"
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate"
+    Card#preview
+      Column#pv_col
+        Text#pv_h text="Preview" variant="caption"
+        Markdown#pv text=""
+    DateTimeInput#f_date label="Date" enableDate=true value=""
+    ChoicePicker#f_tags label="Tags" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#3f77ca1d9c
+    Image#f_photo url="" variant="mediumFeature" description="The entry's photo"
+    Row#photo_row
+      Button#b_photo action=photo{}
+        Text#b_photo_t text="📷 Photo"
+      Button#b_unphoto action=unphoto{} variant="borderless"
+        Text#b_unphoto_t text="Remove photo"
+    Text#f_place text="No place or weather yet." variant="caption"
+    Button#place_btn action=place{}
+      Text#place_btn_t text="📍 Add place and weather"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+ai_prompt button={}
+  /ui/prompt = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+cancel button={}
+  headless ok "Done" #239689341b
+dictate button={} native=[["dictate",null]]
+  /draft/body = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={} →edit
+  /draft = ∅
+  headless ok "Done" #869285c54e
+from_prompt button={} →edit
+  /draft/body = "_What made today different from yesterday?_\n\n"
+  /draft/date = "2026-03-14"
+  headless ok "Done" #218d84c92d
+lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this entry"}]]
+new button={} →edit
+  /draft/date = "2026-03-14"
+  headless ok "Done" #f922265682
+next_prompt button={}
+  headless ok "Done" #672a29aeec
+open button={"id":"s1","locked":false} →entry
+  /ui/open = "s1"
+  /view/entry = {"body":"Long walk by the river, **read for an hour**,…#ad22778ad7
+pdf button={} native=[["pdf",{"text":"__\n\n"}]]
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+place button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&current=temperature_2m,weather_code"}]]
+  /draft/place = "📍 47.606, -122.332"
+  /draft/weather = "☀️ 0°C"
+  /ui/loc/lat = 47.6062
+  /ui/loc/lng = -122.3321
+  headless ok "Done" #39a07543cc
+reflect button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+remind button={} toast=["Pick a day and time first"]
+  headless ok "Pick a day and time first" #239689341b
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" #239689341b
+save button={} toast=["Headline is required"]
+  headless ok "Headline is required" #239689341b
+share button={} native=[["share","🖋️  · \n\n"]]
+unphoto button={}
+  headless ok "Done" #239689341b
+week_ai button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+
+## expressions ×50
+{"@call":"concat","args":{"values":[{"@cal…#ec542fdf8e → "☀️ 0°C"
+{"@call":"concat","args":{"values":[{"@pat…#d2b5589e39 → ""
+{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 5
+{"@call":"daily","args":{"date":"date","da…#ec68135068 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/draft…#60ec446cae → false
+{"@call":"eq","args":{"a":{"@path":"/strea…#bb9202f704 → false
+{"@call":"eq","args":{"a":{"@path":"/strea…#1fa10f3a86 → false
+{"@call":"filter","args":{"list":{"@path":…#1fb4b0c7c6 → []
+{"@call":"filter","args":{"list":{"@path":…#cf50ad1a27 → [{"body":"Long walk by the river, **read for a…#ef52694d4e
+{"@call":"find","args":{"id":{"@path":"/ui…#017b02a39a → null
+{"@call":"first","args":{"value":{"@call":…#58d36a871d → "What did you learn today?"
+{"@call":"first","args":{"value":{"@call":…#d929555d45 → {"body":"Laughed a lot. Should do this **every…#2db938c8c2
+{"@call":"formatString","args":{"value":"#…#1259b79737 → "# "
+{"@call":"formatString","args":{"value":"$…#4b933ee081 → " · mood /10 ·   "
+{"@call":"formatString","args":{"value":"$…#3425efcea4 → " · mood /10"
+{"@call":"formatString","args":{"value":"*…#78414a90f5 → "****"
+{"@call":"formatString","args":{"value":"H…#cbbdbd86f7 → "Here are my recent journal entries (mood out …#d2e526ae4e
+{"@call":"formatString","args":{"value":"P…#d75911c504 → "Photo from "
+{"@call":"formatString","args":{"value":"R…#6c64f0148f → "Read this journal entry. Reply with two short…#38d614f076
+{"@call":"formatString","args":{"value":"_${/ui/prompt}_"}} → "_What made today different from yesterday?_"
+{"@call":"formatString","args":{"value":"_…#87e9d2b20a → "_What made today different from yesterday?_\n\n"
+{"@call":"formatString","args":{"value":"_…#2b7082a068 → "__\n\n"
+{"@call":"formatString","args":{"value":"h…#1f788f7c8a → "https://api.open-meteo.com/v1/forecast?latitu…#be072b297c
+{"@call":"formatString","args":{"value":"📍…#af34b31017 → "📍 0, 0"
+{"@call":"formatString","args":{"value":"🖋…#8be916072d → "🖋️  · \n\n"
+{"@call":"if","args":{"condition":{"@call"…#4738e9b367 → ""
+{"@call":"if","args":{"condition":{"@call"…#04f9a10694 → "🔔 I'll remind you "
+{"@call":"if","args":{"condition":{"@call"…#e49b306291 → "Saved · 🔥 4-day streak"
+{"@call":"if","args":{"condition":{"@call"…#0b5944676a → "No place or weather yet."
+{"@call":"if","args":{"condition":{"@call"…#83f31a380b → ""
+{"@call":"if","args":{"condition":{"@call"…#96cf9d2af1 → "A kind reflection and one question, from the AI."
+{"@call":"if","args":{"condition":{"@call"…#619ad72771 → "The AI reads your last seven entries and names one pattern."
+{"@call":"if","args":{"condition":{"@call"…#fd89ccb10a → "Tap a day to see what you wrote."
+{"@call":"if","args":{"condition":{"@call"…#44dff34b1e → "## New entry"
+{"@call":"if","args":{"condition":{"@call"…#125bacfed4 → "_Nothing more written._"
+{"@call":"if","args":{"condition":{"@call"…#201f65da4e → "Latest check-in: **Good** (7/10) on Sun, Dec …#163376bfb5
+{"@call":"if","args":{"condition":{"@call"…#17ac84f595 → "Nothing from this day last year yet. Keep wri…#3497a9e0d4
+{"@call":"if","args":{"condition":{"@call"…#02f245f645 → 4
+{"@call":"if","args":{"condition":{"@path"…#4ae1873917 → "Unlocked"
+{"@call":"if","args":{"condition":{"@path"…#05fb915764 → "🔒 Lock"
+{"@call":"isEmpty","args":{"value":{"@path…#4b6d80687e → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 6
+{"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
+{"@call":"not","args":{"value":{"@path":"/…#b7f3c02c3f → true
+{"@call":"required","args":{"value":{"@pat…#b3147f2888 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#eec5aaae08 → 6.8
+{"@call":"sort","args":{"by":"date","desc"…#7817da8094 → [{"body":"Long walk by the river, **read for a…#ef52694d4e
+{"@call":"today","args":{}} → "2026-03-14"

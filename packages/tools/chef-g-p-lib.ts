@@ -1,3 +1,4 @@
+import ipaddr from "ipaddr.js";
 import { b64, hex, tool, unb64, unhex, utf8, str, type Field, type Inputs, type Tool } from "./kit";
 
 // Shared helpers for the chef-g-p tool files.
@@ -27,8 +28,6 @@ export const encode = (b: Uint8Array, fmt: string): string => (fmt === "Base64" 
 export const inBytes = (i: Inputs, name = "input") => decode(i[name], i[`${name}Format`] ?? "UTF-8");
 
 export const concat = (...a: Uint8Array[]) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) (o.set(x, p), (p += x.length)); return o; };
-export const be32 = (n: number) => Uint8Array.of(n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
-export const rotl = (x: number, n: number) => ((x << n) | (x >>> (32 - n))) >>> 0;
 export const rand = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 
 // BigInt helpers.
@@ -44,36 +43,12 @@ export const modinv = (a: bigint, m: bigint) => {
 };
 export const parseBig = (s: unknown) => { const t = String(s ?? "").trim().replace(/_/g, ""); if (!/^-?(0x[0-9a-f]+|0b[01]+|0o[0-7]+|\d+)$/i.test(t)) throw new Error(`Not an integer: ${t}`); return t.startsWith("-") ? -BigInt(t.slice(1)) : BigInt(t); };
 
-// IPv4 / IPv6.
-export const ip4 = (s: string) => {
-  const p = s.trim().split(".");
-  if (p.length !== 4 || p.some((x) => !/^\d{1,3}$/.test(x) || +x > 255)) throw new Error(`Not an IPv4 address: ${s}`);
-  return p.reduce((n, x) => n * 256 + +x, 0);
-};
+// IPv4 / IPv6 (ipaddr.js), as numbers.
+const bad = (v: string, s: string) => new Error(`Not an ${v} address: ${s}`);
+export const ip4 = (s: string) => { if (!ipaddr.IPv4.isValidFourPartDecimal(s.trim())) throw bad("IPv4", s); return ipaddr.IPv4.parse(s.trim()).octets.reduce((n, x) => n * 256 + x, 0); };
 export const ip4s = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
-export const ip6 = (s: string): bigint => {
-  let t = s.trim().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
-  const v4 = t.match(/(\d+\.\d+\.\d+\.\d+)$/);
-  if (v4) { const n = ip4(v4[1]); t = t.slice(0, -v4[1].length) + ((n >>> 16).toString(16) + ":" + (n & 0xffff).toString(16)); }
-  const halves = t.split("::");
-  if (halves.length > 2) throw new Error(`Not an IPv6 address: ${s}`);
-  const part = (x: string) => (x ? x.split(":") : []);
-  const a = part(halves[0]), b = halves.length === 2 ? part(halves[1]) : [];
-  const fill = halves.length === 2 ? 8 - a.length - b.length : 0;
-  const all = [...a, ...Array(Math.max(0, fill)).fill("0"), ...b];
-  if (all.length !== 8 || (halves.length === 2 && fill < 1) || all.some((x) => !/^[0-9a-f]{1,4}$/i.test(x))) throw new Error(`Not an IPv6 address: ${s}`);
-  return all.reduce((n, x) => (n << 16n) | BigInt(parseInt(x, 16)), 0n);
-};
-export const ip6words = (n: bigint) => Array.from({ length: 8 }, (_, i) => Number((n >> BigInt(112 - 16 * i)) & 0xffffn));
-export const ip6full = (n: bigint) => ip6words(n).map((w) => w.toString(16).padStart(4, "0")).join(":");
+export const ip6 = (s: string): bigint => { const t = s.trim().replace(/^\[|\]$/g, "").replace(/%.*$/, ""); if (!ipaddr.IPv6.isValid(t)) throw bad("IPv6", s); return big(Uint8Array.from(ipaddr.IPv6.parse(t).toByteArray())); };
+const v6 = (n: bigint) => ipaddr.fromByteArray(Array.from(bigBytes(n, 16))) as ipaddr.IPv6;
+export const ip6full = (n: bigint) => n.toString(16).padStart(32, "0").match(/.{4}/g)!.join(":");
 /** RFC 5952 short form. */
-export const ip6s = (n: bigint) => {
-  const w = ip6words(n);
-  let best = -1, len = 0;
-  for (let i = 0; i < 8; ) { if (w[i]) { i++; continue; } let j = i; while (j < 8 && !w[j]) j++; if (j - i > len && j - i > 1) (best = i), (len = j - i); i = j; }
-  const h = w.map((x) => x.toString(16));
-  return best < 0 ? h.join(":") : `${h.slice(0, best).join(":")}::${h.slice(best + len).join(":")}`;
-};
-
-/** key: value lines, skipping empties. */
-export const kv = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${k}: ${v}`).join("\n");
+export const ip6s = (n: bigint) => v6(n).toRFC5952String();

@@ -1,0 +1,119 @@
+# tai-chi-forms — Tai Chi Forms
+
+## data
+start #5182d6bdb2 forms:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-10","form":"Full 24 form","id":"s3",…#dfdc718128
+computed /view/s/count = 3
+computed /view/s/total = 65
+computed /view/s/avg = 21.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 65
+computed /view/chart = [{"label":"Smooth","value":15},{"label":"Learning","value":50}]
+reload same; reopen same
+without /forms: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☯️ Tai Chi Forms" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share forms"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Form"
+    Text#tip text="Slow down more than you think." variant="caption"
+    Row#stats
+      Stat#st_count label="Forms" value=3
+      Stat#st_total label="Total Time" value=65 caption="min"
+      Stat#st_week label="This week" value=65 caption="min"
+    Chart#trend variant="columns" title="Time · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#dfefe23afc
+    TextField#search label="Search" placeholder="Find forms…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Full 24 form**"
+              Text#r_meta text="Nov 10 · 30 min · Learning" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit form"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #03fa8b2af4
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Confidence" data=[{"label":"Smooth","value":15},{"label":"Learning","value":50}]
+
+## screen add
+  Column#root
+    Text#title text="## New form"
+    TextField#in_form label="Form" variant="shortText" value="" placeholder="e.g. Opening sequence" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ee45385a03
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_min label="Time (min)" min=5 max=90 steps=85 value=5
+    ChoicePicker#in_level label="Confidence" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Learning","va…#cf4431c495
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit form"
+    TextField#in_form label="Form" variant="shortText" value="" placeholder="e.g. Opening sequence" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ee45385a03
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_min label="Time (min)" min=5 max=90 steps=85 value=5
+    ChoicePicker#in_level label="Confidence" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Learning","va…#cf4431c495
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete form"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☯️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-10"
+  /draft/form = "Full 24 form"
+  /draft/id = "s3"
+  /draft/level = "Learning"
+  /draft/min = 30
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Form deleted"]
+  headless ok "Form deleted" unchanged
+save button={} toast=["Form is required"]
+  headless ok "Form is required" unchanged
+share button={} native=[["share","☯️ Tai Chi Forms\n• Full 24 form\n• Cloud hands\n• Opening sequence"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["☯️ Ta…#37605da079 → "☯️ Tai Chi Forms\n• Full 24 form\n• Cloud han…#3f397ab157
+{"@call":"daily","args":{"date":"date","da…#b498ff4c54 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5e3581b0c0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "New"
+{"@call":"formatString","args":{"value":"$…#260030fc86 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${form}**"}} → "****"
+{"@call":"formatString","args":{"value":"☯…#3bc1eb1396 → "☯️ "
+{"@call":"formatString","args":{"value":"☯…#46aaf17f69 → "☯️ "
+{"@call":"groupSum","args":{"by":"level","…#414272c50b → [{"label":"Smooth","value":15},{"label":"Learning","value":50}]
+{"@call":"if","args":{"condition":{"@call"…#a0e680ca5a → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/form"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/forms"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#ceed1f394d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e7e96502f1 → 21.7
+{"@call":"round","args":{"digits":2,"value…#57ad68c262 → 65
+{"@call":"round","args":{"digits":2,"value…#ce5311c1e9 → 65
+{"@call":"sort","args":{"by":"date","desc"…#b645f0762b → [{"date":"2026-11-10","form":"Full 24 form","i…#dfdc718128
+{"@call":"today","args":{}} → "2026-03-14"

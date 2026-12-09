@@ -1,0 +1,124 @@
+# hearth-gift-ideas — Gift Ideas
+
+## data
+start #75dd8291e6 ideas:[3] draft:object ui:object view:object
+computed /view/list = [{"bought":false,"for":"Sis","id":"s3","idea":"Board g…#279da8fa53
+computed /view/s/count = 3
+computed /view/s/total = 140
+computed /view/s/avg = 46.7
+computed /view/s/done = 1
+reload same; reopen same
+without /ideas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎁 Gift Ideas" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ideas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Idea"
+    Text#tip text="Note it when they mention it." variant="caption"
+    Row#stats
+      Stat#st_count label="Ideas" value=3
+      Stat#st_done label="Bought" value="1/3"
+      Stat#st_avg label="Avg Price" value=46.7 caption="$"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
+    TextField#search label="Search" placeholder="Find ideas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Board game"
+            Column#r_info weight=1
+              Text#r_title text="**Board game**"
+              Text#r_meta text="Sis · 35 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit idea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8724b89ab3
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New idea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Cookbook" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mom"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit idea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Cookbook" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mom"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete idea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/for = "Sis"
+  /draft/id = "s3"
+  /draft/idea = "Board game"
+  /draft/photo = ∅
+  /draft/price = 35
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Idea deleted"]
+  headless ok "Idea deleted" unchanged
+save button={} toast=["Idea is required"]
+  headless ok "Idea is required" unchanged
+share button={} native=[["share","🎁 Gift Ideas\n• Board game\n• Cookbook\n• Headphones"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /ideas/2/bought = true
+  /view/list/0/bought = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🎁 Gif…#318afe0cca → "🎁 Gift Ideas\n• Board game\n• Cookbook\n• Headphones"
+{"@call":"count","args":{"list":{"@path":"…#f69fc6ca27 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#00cc721da8 → null
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 3 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#5c26ff5895 → " ·  $"
+{"@call":"formatString","args":{"value":"${idea}"}} → ""
+{"@call":"formatString","args":{"value":"**${idea}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#80b7e56c65 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#a90180b0a7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/idea"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ideas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8a644f77ea → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f3ff55be49 → 46.7
+{"@call":"round","args":{"digits":2,"value…#94e442a553 → 140
+{"@call":"sort","args":{"by":"idea","desc"…#07be8563d7 → [{"bought":false,"for":"Sis","id":"s3","idea":…#279da8fa53

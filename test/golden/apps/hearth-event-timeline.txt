@@ -1,0 +1,119 @@
+# hearth-event-timeline — Event Timeline
+
+## data
+start #ae8d0bf0d0 slots:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s2","owner":"Jo","slot":"Dinner",…#5f6c2547bc
+computed /view/s/count = 3
+computed /view/s/done = 0
+reload same; reopen same
+without /slots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏱️ Event Timeline" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share slots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Slot"
+    Text#tip text="Share with helpers." variant="caption"
+    Row#stats
+      Stat#st_count label="Slots" value=3
+      Stat#st_done label="Done" value="0/3"
+    Ring#progress value=0 max=3 size=92 label="0 of 3 done"
+    TextField#search label="Search" placeholder="Find slots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Dinner"
+            Column#r_info weight=1
+              Text#r_title text="**Dinner**"
+              Text#r_meta text="7:00 pm · Jo" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit slot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #55156f4d76
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New slot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_slot label="Slot" variant="shortText" value="" placeholder="e.g. Doors open" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c0f5a15d3a
+    TextField#in_time label="Time" variant="shortText" value="" placeholder="e.g. 6:00 pm"
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Sam"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit slot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_slot label="Slot" variant="shortText" value="" placeholder="e.g. Doors open" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c0f5a15d3a
+    TextField#in_time label="Time" variant="shortText" value="" placeholder="e.g. 6:00 pm"
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Sam"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete slot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/owner = "Jo"
+  /draft/photo = ∅
+  /draft/slot = "Dinner"
+  /draft/time = "7:00 pm"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Slot deleted"]
+  headless ok "Slot deleted" unchanged
+save button={} toast=["Slot is required"]
+  headless ok "Slot is required" unchanged
+share button={} native=[["share","⏱️ Event Timeline\n• Dinner\n• Doors open\n• Toast"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /slots/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["⏱️ Ev…#77f078009e → "⏱️ Event Timeline\n• Dinner\n• Doors open\n• Toast"
+{"@call":"count","args":{"list":{"@path":"…#0ecb3a7450 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#3bf76624b4 → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "0 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "0/3"
+{"@call":"formatString","args":{"value":"${slot}"}} → ""
+{"@call":"formatString","args":{"value":"$…#26f70c5137 → " · "
+{"@call":"formatString","args":{"value":"**${slot}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#00a3132e26 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/slot"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/slots"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8ad9df1219 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"slot","desc"…#9cf3293402 → [{"done":false,"id":"s2","owner":"Jo","slot":"…#5f6c2547bc

@@ -1,0 +1,109 @@
+# yarn-stash — Yarn Stash
+
+## data
+start #ea30926051 yarns:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","skeins":2,"weight":"Worsted","yarn":"Alpa…#4b4346bc74
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/chart = [{"label":"DK","value":4},{"label":"Worsted","value":2…#eca259cebe
+reload same; reopen same
+without /yarns: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧵 Yarn Stash" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share yarns"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Yarn"
+    Text#tip text="Note weight and colour." variant="caption"
+    Row#stats
+      Stat#st_count label="Yarns" value=3
+      Stat#st_total label="Total Skeins" value=9 caption="skeins"
+      Stat#st_avg label="Avg Skeins" value=3 caption="skeins"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Lace","value":"L…#3c80c00f75
+    TextField#search label="Search" placeholder="Find yarns…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Alpaca cream**"
+              Text#r_meta text="Worsted · 2 skeins" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":2}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit yarn"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2715ece1cd
+    Text#empty text="" variant="caption"
+    Chart#chart title="Skeins by Weight" data=[{"label":"DK","value":4},{"label":"Worsted","value":2…#eca259cebe
+
+## screen add
+  Column#root
+    Text#title text="## New yarn"
+    TextField#in_yarn label="Yarn" variant="shortText" value="" placeholder="e.g. Merino sage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a0bb8e817
+    ChoicePicker#in_weight label="Weight" displayStyle="chips" value=["Lace"] options=[{"label":"Lace","value":"Lace"},{"label":"Fingering",…#2c3cf7c6d1
+    Slider#in_skeins label="Skeins (skeins)" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit yarn"
+    TextField#in_yarn label="Yarn" variant="shortText" value="" placeholder="e.g. Merino sage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a0bb8e817
+    ChoicePicker#in_weight label="Weight" displayStyle="chips" value=["Lace"] options=[{"label":"Lace","value":"Lace"},{"label":"Fingering",…#2c3cf7c6d1
+    Slider#in_skeins label="Skeins (skeins)" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete yarn"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":2} native=[["haptic",null]]
+  /view/chart/1/value = 3
+  /view/list/0/skeins = 3
+  /view/s/avg = 3.3
+  /view/s/total = 10
+  /yarns/1/skeins = 3
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/skeins = 2
+  /draft/weight = "Worsted"
+  /draft/yarn = "Alpaca cream"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Yarn deleted"]
+  headless ok "Yarn deleted" unchanged
+save button={} toast=["Yarn is required"]
+  headless ok "Yarn is required" unchanged
+share button={} native=[["share","🧵 Yarn Stash\n• Alpaca cream\n• Merino sage\n• Sock blend teal"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🧵 Yar…#503019dc31 → "🧵 Yarn Stash\n• Alpaca cream\n• Merino sage\n• Sock blend teal"
+{"@call":"find","args":{"id":{"@path":"/$e…#c05dcdab8c → null
+{"@call":"first","args":{"value":{"@path":"/draft/weight"}}} → "Lace"
+{"@call":"formatString","args":{"value":"$…#2e7dd371f6 → " ·  skeins"
+{"@call":"formatString","args":{"value":"**${yarn}**"}} → "****"
+{"@call":"groupSum","args":{"by":"weight",…#383b70f1e3 → [{"label":"DK","value":4},{"label":"Worsted","…#eca259cebe
+{"@call":"if","args":{"condition":{"@call"…#565e7abe77 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/yarn"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/yarns"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#ba51942fda → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e42df1a72c → 3
+{"@call":"round","args":{"digits":2,"value…#e975099107 → 9
+{"@call":"sort","args":{"by":"yarn","desc"…#4c7c83d6e5 → [{"id":"s2","skeins":2,"weight":"Worsted","yar…#4b4346bc74

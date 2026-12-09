@@ -1,5 +1,6 @@
 // A connector: an outside service as data (docs/design/connectors.md), and one call to it. Pure: no device, no storage,
 // so scripts (scripts/connector.mts) and the package lint use it too. Accounts and consent: connectors.ts.
+import { b64 } from "./base64";
 
 export type Auth = { type: "none" | "bearer" | "header" | "basic" | "query" | "google" | "oauth"; name?: string; label?: string; help?: string; scopes?: string[]; oauth?: OAuth };
 /** Sign-in with OAuth 2 and PKCE, no client secret (a public client). `clientId: "ask"`: you enter your own app's id in Settings. `separator`: how scopes join (" ", or "," for Linear). */
@@ -221,12 +222,11 @@ export async function mcpTools(c: Connector, cred: Cred, f: typeof fetch = (...a
 }
 
 // OAuth 2 sign-in with PKCE (RFC 7636): no client secret anywhere, so only services that take a public client work.
-const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const sha256 = (d: Uint8Array) => globalThis.crypto.subtle.digest("SHA-256", d as Uint8Array<ArrayBuffer>);
 /** A fresh verifier (43 url-safe characters from 32 random bytes) and its S256 challenge. `hash`: SHA-256 where crypto.subtle is missing (phones). */
 export async function pkce(hash: (d: Uint8Array) => Promise<ArrayBuffer> = sha256) {
-  const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
-  return { verifier, challenge: b64url(await hash(new TextEncoder().encode(verifier))) };
+  const verifier = b64(globalThis.crypto.getRandomValues(new Uint8Array(32)), true);
+  return { verifier, challenge: b64(await hash(new TextEncoder().encode(verifier)), true) };
 }
 /** Where sign-in starts: the service's own page, which comes back to `redirect` with ?code and ?state. */
 export function authorizeUrl(c: Connector, clientId: string, redirect: string, state: string, challenge: string) {

@@ -1,0 +1,115 @@
+# bulk-bins — Bulk Bin Prices
+
+## data
+start #c985aec711 bins:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","name":"Lentils","price":4,"seen":"2026-12…#77e0649bad
+computed /view/s/count = 3
+computed /view/s/total = 21
+computed /view/s/avg = 7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /bins: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪙 Bulk Bin Prices" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bins"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bin"
+    Text#tip text="Compare per kilo." variant="caption"
+    Row#stats
+      Stat#st_count label="Bins" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Price per kg" value=7 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find bins…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Lentils**"
+              Text#r_meta text="4 $ · Market · Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bin"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1db9443c2c
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Bins by day" data=[{"id":"s1","name":"Almonds","price":14,"seen":"2026-1…#00e067d697 dateKey="seen" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New bin"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Almonds" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_price label="Price per kg ($)" variant="number" value=0
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Co-op"
+    DateTimeInput#in_seen label="Seen" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the seen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bin"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Almonds" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_price label="Price per kg ($)" variant="number" value=0
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Co-op"
+    DateTimeInput#in_seen label="Seen" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the seen" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bin"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪙 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/name = "Lentils"
+  /draft/price = 4
+  /draft/remind = ∅
+  /draft/seen = "2026-12-05"
+  /draft/store = "Market"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/seen = "2026-03-14"
+  headless ok "Done" #50f9a87291
+remove button={} toast=["Bin deleted"]
+  headless ok "Bin deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🪙 Bulk Bin Prices\n• Lentils\n• Almonds\n• Oats"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#3cbe3dad88 → false
+{"@call":"concat","args":{"values":["🪙 Bul…#8227beaf5e → "🪙 Bulk Bin Prices\n• Lentils\n• Almonds\n• Oats"
+{"@call":"count","args":{"above":{"seen":{…#ffde06a7c4 → 3
+{"@call":"daily","args":{"date":"seen","da…#dcc97ff5d4 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#62b4812d84 → null
+{"@call":"formatString","args":{"value":"$…#1b6f5a99cb → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🪙…#822d509892 → "🪙 "
+{"@call":"formatString","args":{"value":"🪙 ${/draft/name}"}} → "🪙 "
+{"@call":"if","args":{"condition":{"@call"…#fa109a14d9 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bins"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2205ef3bfa → 7
+{"@call":"round","args":{"digits":2,"value…#49e770e0f3 → 21
+{"@call":"sort","args":{"by":"seen","desc"…#0310afbae2 → [{"id":"s3","name":"Lentils","price":4,"seen":…#77e0649bad
+{"@call":"today","args":{}} → "2026-03-14"

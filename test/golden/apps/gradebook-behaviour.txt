@@ -1,0 +1,150 @@
+# gradebook-behaviour — Behaviour Notes
+
+## data
+start #6a2e975e7b notes:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-04","detail":"Great presentation","id…#b729634f48
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Positive","value":2},{"label":"Concern","value":1}]
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📋 Behaviour Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Log both good and bad." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Positive","value…#96c43059a3
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Cleo Dang"
+            Column#r_info weight=1
+              Text#r_title text="**Cleo Dang**"
+              Text#r_meta text="Dec 4 · Positive" variant="caption"
+            Badge#r_tag text="Positive" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c0558872b4
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Positive","value":2},{"label":"Concern","value":1}]
+    Heatmap#heat title="Notes by day" data=[{"day":"2026-12-01","detail":"Helped a classmate","id…#d8bac69f9d dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Positive"] options=[{"label":"Positive","value":"Positive"},{"label":"Con…#de9d48d49e
+    TextField#in_detail label="Detail" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate detail"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Positive"] options=[{"label":"Positive","value":"Positive"},{"label":"Con…#de9d48d49e
+    TextField#in_detail label="Detail" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate detail"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📋 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/detail = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/day = "2026-12-04"
+  /draft/detail = "Great presentation"
+  /draft/id = "s3"
+  /draft/kind = "Positive"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/student = "Cleo Dang"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Student is required"]
+  headless ok "Student is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📋 Behaviour Notes\n• Cleo Dang\n• Ben Cruz\n• Ava Lee"]]
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["📋 Beh…#9585b594de → "📋 Behaviour Notes\n• Cleo Dang\n• Ben Cruz\n• Ava Lee"
+{"@call":"concat","args":{"values":[{"@pat…#704429c6bd → ""
+{"@call":"count","args":{"above":{"day":{"…#30921b871d → 3
+{"@call":"daily","args":{"date":"day","day…#fec68986f0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Positive"
+{"@call":"formatString","args":{"value":"$…#d882a6d62f → " · "
+{"@call":"formatString","args":{"value":"${student}"}} → ""
+{"@call":"formatString","args":{"value":"**${student}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"📋…#4b3d79e391 → "📋 "
+{"@call":"formatString","args":{"value":"📋…#44bc778189 → "📋 "
+{"@call":"groupCount","args":{"field":"kin…#b7a3d8fab2 → [{"label":"Positive","value":2},{"label":"Concern","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#7eb4c3c7ea → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"day","desc":…#0eab6ead25 → [{"day":"2026-12-04","detail":"Great presentat…#b729634f48
+{"@call":"today","args":{}} → "2026-03-14"

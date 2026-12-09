@@ -1,0 +1,320 @@
+# crm-contact-book — Contact Book
+
+## data
+start #32c7a6f943 contacts:[4] touches:[4] draft:object ui:object view:object
+computed /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#7f34eb3787
+computed /view/due = []
+computed /view/p = ∅
+computed /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#e4609a8ac8
+computed /view/s/count = 4
+computed /view/s/due = 0
+computed /view/s/week = 4
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/groups = [{"label":"Client","value":1},{"label":"Lead","value":…#212b3e96d8
+computed /view/my_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a
+computed /view/my_sig = "Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913
+reload same; reopen same
+without /contacts: filled
+migrate 0→1: /$golden = 30; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📇 Contact Book" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share who to reach out to"}
+        Glyph#share_i name="mdi:share-variant" size=20
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Contact"
+    Row#stats align="center"
+      Stat#st_count label="Contacts" value=4
+      Stat#st_due label="Reach out" value=0
+      Stat#st_week label="Touches · 7 days" value=4
+    Card#due_card
+      Column#due_col
+        Text#due_t text="### Reach out"
+        List#due_list
+          rows /view/due ×0
+        Text#due_empty text="All caught up. 🎉" variant="caption"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Client","value":…#5e1f72ea20
+    TextField#search label="Search" placeholder="Name, company, note…" value=""
+    List#list
+      rows /view/list ×4
+        Card#r
+          Row#r_b align="center"
+            Avatar#r_av name="Ana Ruiz" url="" size=40
+            Column#r_info weight=1
+              Text#r_name text="**Ana Ruiz**"
+              Text#r_meta text="Nova · Design lead · last Dec 2" variant="caption"
+            Badge#r_xtag text="Client" tone="accent"
+            Button#r_open action=open{"id":"s1"} variant="borderless" @accessibility={"label":"Open Ana Ruiz"}
+              Text#r_open_t text="Open"
+        … 3 more rows #509a9893ae
+    Text#empty text="" variant="caption"
+    Card#bc_card
+      Column#bc_col
+        Text#bc_t text="### Cards from Business Card"
+        List#bc_list
+          rows /$apps/business-card/cards ×4
+            Row#bc_row align="center"
+              Column#bc_info weight=1
+                Text#bc_name text="**Grace Hopper**"
+                Text#bc_meta text="Navy Labs · met Dec 3" variant="caption"
+              Button#bc_add action=from_card{"company":"Navy Labs","email":"grace@example.…#abcd750943 variant="borderless" @accessibility={"label":"Add Grace Hopper to contacts"}
+                Text#bc_add_t text="+ Add"
+            … 3 more rows #eae64d9b1c
+        Text#bc_empty text="" variant="caption"
+    Card#me_card
+      Column#me_col align="center"
+        Text#me_t text="### My card"
+        QR#me_qr value="BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a size=160
+        Text#me_name text="Ada Lovelace · scan to save" variant="caption"
+        Button#me_sig action=copy_sig{} variant="borderless"
+          Text#me_sig_t text="Copy my email signature"
+    Column#charts
+      Chart#trend variant="columns" title="Touches · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+      Heatmap#heat title="Touches by day" data=[{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#989e401484 dateKey="date" weeks=12
+      Plot#groups variant="donut" title="By group" data=[{"label":"Client","value":1},{"label":"Lead","value":…#212b3e96d8
+
+## screen person
+  Column#root
+    Card#hero
+      Column#hero_col align="center"
+        Avatar#av name=∅ url=∅ size=72
+        Text#name text="## "
+        Text#role text=" · \n · " variant="caption"
+        Badge#grp text=∅ tone="accent"
+    Row#reach align="center" justify="spaceBetween"
+      Button#b_call action=call{} variant="primary"
+        Text#b_call_t text="📞 Call"
+      Button#b_text action=text{}
+        Text#b_text_t text="💬 Text"
+      Button#b_mail action=mail{}
+        Text#b_mail_t text="✉️ Email"
+    Card#fu_card
+      Column#fu_col
+        Text#fu_t text="### Follow-up"
+        Text#fu_when text="No follow-up day. Edit to set one, or pick a cadence." variant="caption"
+        Row#fu_row align="center"
+          Button#b_remind action=remind{}
+            Text#b_remind_t text="🔔 Remind me"
+          Button#b_cal action=calendar{}
+            Text#b_cal_t text="📅 Calendar"
+    Card#log_card
+      Column#log_col
+        Text#log_t text="### Log a touch"
+        ChoicePicker#log_kind displayStyle="chips" value=["Call"] options=[{"label":"Call","value":"Call"},{"label":"Meeting","v…#e09a69c2d7
+        DateTimeInput#log_date label="When (empty: today)" enableDate=true value=""
+        TextField#log_note label="What happened" variant="longText" value=""
+        Button#log_dict action=dictate_log{} variant="borderless"
+          Text#log_dict_t text="🎙 Dictate"
+        Button#log_go action=log{} variant="primary"
+          Text#log_go_t text="Log it"
+    Card#hist_card
+      Column#hist_col
+        Text#hist_t text="### History"
+        List#hist
+          rows /view/hist ×4
+            Row#h_row align="center"
+              Column#h_info weight=1
+                Text#h_when text="Fri Dec 4 2026 · Email" variant="caption"
+                Text#h_text text="Sent pricing sheet."
+              Button#h_del variant="borderless" action=log_del{"id":"t2"} @accessibility={"label":"Remove this entry"}
+                Glyph#h_del_i name="mdi:close" size=20
+            … 3 more rows #fb862831ec
+        Text#hist_empty text="" variant="caption"
+    Card#note_card
+      Column#note_col
+        Text#note_t text="### Notes"
+        Text#note text="No notes yet."
+    Button#b_edit action=edit{}
+      Text#b_edit_t text="Edit contact"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Back"
+
+## screen add
+  Column#root
+    Text#title text="## New contact"
+    Image#f_photo variant="avatar" url="" description="Contact photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Ana Ruiz" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d251faa16a
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Fill from my contacts"
+    TextField#in_company label="Company" variant="shortText" value=""
+    TextField#in_role label="Role" variant="shortText" value=""
+    TextField#in_phone label="Phone" variant="shortText" value=""
+    TextField#in_email label="Email" variant="shortText" value="" @checks=[{"condition":true,"message":"That email doesn't look right"}]
+    ChoicePicker#in_group label="Group" displayStyle="chips" value=["Client"] options=[{"label":"Client","value":"Client"},{"label":"Lead","…#55b8baf552
+    DateTimeInput#in_last label="Last in touch" enableDate=true value=""
+    DateTimeInput#in_next label="Follow up on" enableDate=true value=""
+    ChoicePicker#in_every label="Keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
+    TextField#in_note label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the follow-up day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit contact"
+    Image#f_photo variant="avatar" url="" description="Contact photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Ana Ruiz" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d251faa16a
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Fill from my contacts"
+    TextField#in_company label="Company" variant="shortText" value=""
+    TextField#in_role label="Role" variant="shortText" value=""
+    TextField#in_phone label="Phone" variant="shortText" value=""
+    TextField#in_email label="Email" variant="shortText" value="" @checks=[{"condition":true,"message":"That email doesn't look right"}]
+    ChoicePicker#in_group label="Group" displayStyle="chips" value=["Client"] options=[{"label":"Client","value":"Client"},{"label":"Lead","…#55b8baf552
+    DateTimeInput#in_last label="Last in touch" enableDate=true value=""
+    DateTimeInput#in_next label="Follow up on" enableDate=true value=""
+    ChoicePicker#in_every label="Keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
+    TextField#in_note label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the follow-up day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete contact"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={} native=[["addEvent",{"title":"📇 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved"]
+cancel button={}
+  headless ok "Done" #0b51474f6d
+copy_sig button={} toast=["Signature copied"] native=[["clipboard","Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 555 0100 · ada@example.com\nhttps://example.com"]]
+dictate button={} native=[["dictate",null]]
+  /draft/note = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+dictate_log button={} native=[["dictate",null]]
+  /ui/heard = "two lattes and a croissant"
+  /ui/note = "two lattes and a croissant"
+edit button={} →edit
+  /draft/company = ∅
+  /draft/contact = ∅
+  /draft/email = ∅
+  /draft/every/0 = ""
+  /draft/group = ∅
+  /draft/last = ∅
+  /draft/name = ∅
+  /draft/next = ∅
+  /draft/note = ∅
+  /draft/phone = ∅
+  /draft/photo = ∅
+  /draft/role = ∅
+  headless ok "Done" #362d2a6fcc
+from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026…#abcd750943 toast=["Added Grace Hopper"] native=[["haptic",null]]
+  /contacts = [{"at":"2026-03-14T15:09:26.000Z","company":"Navy Labs…#6ae956b321
+  /view/groups/0/label = "Lead"
+  /view/groups/0/value = 2
+  /view/groups/1/label = "Client"
+  /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#77ab04d59a
+  /view/s/count = 5
+  headless ok "Added Sample" #e4529e4633
+log button={} toast=["Logged"] native=[["haptic",null]]
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#aea1cd4b55
+  /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#b26ffb8453
+  /view/s/week = 5
+  /view/trend/13/value = 1
+  headless ok "Logged" #768c8e5498
+log_del button={"id":"t2"}
+  /touches = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
+  /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
+  /view/s/week = 3
+  headless ok "Done" #0b51474f6d
+mail button={} toast=["No email saved"]
+new button={} →add
+  /draft/last = "2026-03-14"
+  headless ok "Done" #8b55f52d95
+open button={"id":"s1"} →person
+  /ui/open = "s1"
+  /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#f03d3f9767
+  /view/p = {"company":"Nova","email":"ana@example.com","every":14…#d878eae3bd
+  headless ok "Done" #6192ee61fc
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remind button={} toast=["🔔 Reminder set"] native=[["notify",{"title":"📇 Reach out to "}]]
+  headless ok "🔔 Reminder set" #0b51474f6d
+remove button={} toast=["Contact deleted"]
+  /touches = []
+  /view/hist = []
+  /view/s/week = 0
+  headless ok "Contact deleted" #03722006fd
+save button={} toast=["Add a name first"]
+  headless ok "Add a name first" #0b51474f6d
+share button={} native=[["share","📇 Contacts to reach out to\n• "]]
+snooze args={} toast=["Moved a week out"]
+  headless ok "Moved a week out" #0b51474f6d
+text button={} toast=["No phone number saved"]
+who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/email = "ada@example.com"
+  /draft/name = "Ada Lovelace"
+  /draft/phone = "+15550100"
+
+## expressions ×55
+{"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
+{"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
+{"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
+{"@call":"concat","args":{"values":["📇 Con…#f092c9c76b → "📇 Contacts to reach out to\n• "
+{"@call":"concat","args":{"values":[{"@pat…#f367c67c19 → ""
+{"@call":"concat","args":{"values":[{"@pat…#74bbf7d04f → ""
+{"@call":"concat","args":{"values":[{"@pat…#224c2a780f → ""
+{"@call":"count","args":{"above":{"date":{…#71c26e9de4 → 4
+{"@call":"daily","args":{"date":"date","da…#0c96e6ea39 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/ui…#3256779705 → null
+{"@call":"first","args":{"value":{"@path":"/draft/group"}}} → "Client"
+{"@call":"first","args":{"value":{"@path":"/ui/kind"}}} → "Call"
+{"@call":"formatString","args":{"value":"#…#d5f36697b1 → "## "
+{"@call":"formatString","args":{"value":"$…#64b520655a → "Ada Lovelace\nFounder & CEO · Analytical Engi…#0a41494913
+{"@call":"formatString","args":{"value":"$…#5369503327 → " is already here"
+{"@call":"formatString","args":{"value":"$…#f33c90920b → " · \n · "
+{"@call":"formatString","args":{"value":"$…#d57eaed3c3 → " ·  · last "
+{"@call":"formatString","args":{"value":"$…#c047e2eb9b → " · due "
+{"@call":"formatString","args":{"value":"$…#1847268a71 → " · met "
+{"@call":"formatString","args":{"value":"$…#65bc796cb9 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#c22306ce67 → "Add  to contacts"
+{"@call":"formatString","args":{"value":"A…#fbaee81fdf → "Added "
+{"@call":"formatString","args":{"value":"B…#a64488eac0 → "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nOR…#83722e746a
+{"@call":"formatString","args":{"value":"H…#573b40e18d → "Hi ,\n\n"
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
+{"@call":"formatString","args":{"value":"📇…#94e0621dd2 → "📇 "
+{"@call":"formatString","args":{"value":"📇…#63194ea83e → "📇 Reach out to "
+{"@call":"formatString","args":{"value":"📇…#9d9ffdd688 → "📇 Reach out to "
+{"@call":"groupCount","args":{"field":"gro…#fcf70f72a3 → [{"label":"Client","value":1},{"label":"Lead",…#212b3e96d8
+{"@call":"gt","args":{"a":{"@call":"count"…#a131b3419e → true
+{"@call":"gt","args":{"a":{"@call":"daysBe…#a9a7bbd0d3 → true
+{"@call":"if","args":{"condition":{"@call"…#50cd0d0a97 → "Logged"
+{"@call":"if","args":{"condition":{"@call"…#994f126ea1 → null
+{"@call":"if","args":{"condition":{"@call"…#b80bb1411d → ""
+{"@call":"if","args":{"condition":{"@call"…#bc1ee23e0c → "Ada Lovelace · scan to save"
+{"@call":"if","args":{"condition":{"@call"…#0f2767232e → ""
+{"@call":"if","args":{"condition":{"@call"…#e2f3bbbec3 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#921faddc4f → "All caught up. 🎉"
+{"@call":"if","args":{"condition":{"@call"…#5e5417ed88 → ""
+{"@call":"if","args":{"condition":{"@call"…#3d58372945 → "No follow-up day. Edit to set one, or pick a cadence."
+{"@call":"if","args":{"condition":{"@call"…#cfdb93a72e → "No notes yet."
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#438647cf11 → true
+{"@call":"isEmpty","args":{"value":{"@path…#7607a1d9d2 → true
+{"@call":"length","args":{"value":{"@path":"/contacts"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/view/due"}}} → 0
+{"@call":"not","args":{"value":{"@call":"i…#85792eae15 → false
+{"@call":"or","args":{"values":[{"@call":"…#bda6b04486 → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#03db9d8afd → [{"contact":"s2","date":"2026-12-04","id":"t2"…#e4609a8ac8
+{"@call":"sort","args":{"by":"name","desc"…#3f91246825 → [{"company":"Nova","email":"ana@example.com","…#7f34eb3787
+{"@call":"sort","args":{"by":"next","desc"…#c656efbf32 → []
+{"@call":"today","args":{}} → "2026-03-14"

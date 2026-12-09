@@ -1,4 +1,4 @@
-// Shared plumbing for the hand-written codecs: growable output, bit readers/writers, CRCs, xxHash32, Huffman code lengths.
+// Shared plumbing for the hand-written codecs: growable output, bit readers/writers, CRCs, Huffman code lengths.
 
 /** Growable byte output; also the LZ77 window (copy refers back into what was written). */
 export class Buf {
@@ -25,24 +25,6 @@ export class Buf {
     for (let e = this.n + len; this.n < e; ) a[this.n++] = a[s++];
   }
   done() { return this.a.slice(0, this.n); }
-}
-
-/** LSB-first bit reader (deflate, brotli, zstd headers). Reading past the end yields zeros; check `over`. */
-export class BitR {
-  pos: number;
-  constructor(public d: Uint8Array, byte = 0) { this.pos = byte * 8; }
-  get over() { return this.pos > this.d.length * 8; }
-  bits(k: number): number {
-    if (k > 24) { const lo = this.bits(16); return lo + this.bits(k - 16) * 65536; }
-    if (!k) return 0;
-    const i = this.pos >>> 3, d = this.d, s = this.pos & 7;
-    const w = (d[i] ?? 0) | ((d[i + 1] ?? 0) << 8) | ((d[i + 2] ?? 0) << 16) | ((d[i + 3] ?? 0) << 24);
-    this.pos += k;
-    return (w >>> s) & ((1 << k) - 1);
-  }
-  peek(k: number) { const p = this.pos, v = this.bits(k); this.pos = p; return v; }
-  align() { this.pos = (this.pos + 7) & ~7; }
-  get byte() { return this.pos >>> 3; }
 }
 
 /** MSB-first bit reader (bzip2). */
@@ -138,26 +120,6 @@ export function crc64(d: Uint8Array) {
   const o = new Uint8Array(8), v = new DataView(o.buffer);
   v.setUint32(0, ~l >>> 0, true); v.setUint32(4, ~h >>> 0, true);
   return o;
-}
-
-/** xxHash32 (LZ4 frames). */
-export function xxh32(d: Uint8Array, seed = 0) {
-  const P1 = 2654435761, P2 = 2246822519, P3 = 3266489917, P4 = 668265263, P5 = 374761393;
-  const r32 = (i: number) => d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24);
-  const rotl = (x: number, r: number) => (x << r) | (x >>> (32 - r));
-  const round = (a: number, v: number) => Math.imul(rotl((a + Math.imul(v, P2)) | 0, 13), P1);
-  const n = d.length;
-  let i = 0, h: number;
-  if (n >= 16) {
-    let v1 = (seed + P1 + P2) | 0, v2 = (seed + P2) | 0, v3 = seed | 0, v4 = (seed - P1) | 0;
-    for (; i <= n - 16; i += 16) { v1 = round(v1, r32(i)); v2 = round(v2, r32(i + 4)); v3 = round(v3, r32(i + 8)); v4 = round(v4, r32(i + 12)); }
-    h = (rotl(v1, 1) + rotl(v2, 7) + rotl(v3, 12) + rotl(v4, 18)) | 0;
-  } else h = (seed + P5) | 0;
-  h = (h + n) | 0;
-  for (; i <= n - 4; i += 4) h = Math.imul(rotl((h + Math.imul(r32(i), P3)) | 0, 17), P4);
-  for (; i < n; i++) h = Math.imul(rotl((h + Math.imul(d[i], P5)) | 0, 11), P1);
-  h ^= h >>> 15; h = Math.imul(h, P2); h ^= h >>> 13; h = Math.imul(h, P3); h ^= h >>> 16;
-  return h >>> 0;
 }
 
 /** Huffman code lengths no longer than maxLen (frequencies are flattened until they fit). */

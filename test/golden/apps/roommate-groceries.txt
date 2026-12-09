@@ -1,0 +1,133 @@
+# roommate-groceries — Shared Groceries
+
+## data
+start #3d307c4f30 purchases:[3] draft:object ui:object view:object
+computed /view/list = [{"buyer":"Kim","cost":4,"id":"s3","item":"Oat milk","…#b47fec9b67
+computed /view/s/count = 3
+computed /view/s/total = 21
+computed /view/s/avg = 7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Jo","value":3},{"label":"Alex","value":14},…#f6637b657d
+reload same; reopen same
+without /purchases: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥛 Shared Groceries" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share purchases"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Purchase"
+    Text#tip text="Snap receipts for big shops." variant="caption"
+    Row#stats
+      Stat#st_count label="Purchases" value=3
+      Stat#st_done label="Split" value="1/3"
+      Stat#st_avg label="Avg Cost" value=7 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 split"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Alex","value":"A…#89a554d7d7
+    TextField#search label="Search" placeholder="Find purchases…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Oat milk**"
+              Text#r_meta text="Kim · 4 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit purchase"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #492ec7d797
+    Text#empty text="" variant="caption"
+    Chart#chart title="Cost by Bought by" data=[{"label":"Jo","value":3},{"label":"Alex","value":14},…#f6637b657d
+
+## screen add
+  Column#root
+    Text#title text="## New purchase"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Washing-up liquid" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_buyer label="Bought by" displayStyle="chips" value=["Alex"] options=[{"label":"Alex","value":"Alex"},{"label":"Sam","value…#06416ef503
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_split label="Split" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit purchase"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Washing-up liquid" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_buyer label="Bought by" displayStyle="chips" value=["Alex"] options=[{"label":"Alex","value":"Alex"},{"label":"Sam","value…#06416ef503
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_split label="Split" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete purchase"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/buyer = "Kim"
+  /draft/code = ∅
+  /draft/cost = 4
+  /draft/id = "s3"
+  /draft/item = "Oat milk"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Purchase deleted"]
+  headless ok "Purchase deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥛 Shared Groceries\n• Oat milk\n• Toilet roll 24\n• Washing-up liquid"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /purchases/2/split = true
+  /view/list/0/split = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@call":…#7c94c86b2a → false
+{"@call":"concat","args":{"values":["🥛 Sha…#60fac4b3d8 → "🥛 Shared Groceries\n• Oat milk\n• Toilet roll…#fff9e6dce9
+{"@call":"count","args":{"list":{"@path":"…#bf2d4a9b97 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#1a02300d30 → null
+{"@call":"first","args":{"value":{"@path":"/draft/buyer"}}} → "Alex"
+{"@call":"formatString","args":{"value":"$…#7c8ee02578 → "1 of 3 split"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#37fcda1f6e → " ·  $"
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"buyer","…#0bcf567a0d → [{"label":"Jo","value":3},{"label":"Alex","val…#f6637b657d
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#3a7a169d0c → ""
+{"@call":"if","args":{"condition":{"@path"…#c728018255 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/purchases"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0b63e37d9a → 7
+{"@call":"round","args":{"digits":2,"value…#722f2f512c → 21
+{"@call":"sort","args":{"by":"item","desc"…#5e1ae862d3 → [{"buyer":"Kim","cost":4,"id":"s3","item":"Oat…#b47fec9b67

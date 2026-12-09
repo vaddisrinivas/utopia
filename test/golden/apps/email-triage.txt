@@ -1,0 +1,125 @@
+# email-triage — Email Triage
+
+## data
+start #7a3babb51f emails:[3] draft:object ui:object view:object
+computed /view/list = [{"due":"2026-12-07","id":"s1","priority":"High","repl…#a914fa5ca3
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"High","value":1},{"label":"Medium","value":…#4e85696b79
+reload same; reopen same
+without /emails: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📥 Email Triage" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share emails"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Email"
+    Text#tip text="Handle high priority first." variant="caption"
+    Row#stats
+      Stat#st_count label="Emails" value=3
+      Stat#st_done label="Replied" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=1 max=3 label="1 of 3 replied"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"High","value":"H…#7c15cd6f4f
+    TextField#search label="Search" placeholder="Find emails…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Contract questions**"
+              Text#r_meta text="High · Dec 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit email"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #df602b7211
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Priority" data=[{"label":"High","value":1},{"label":"Medium","value":…#4e85696b79
+
+## screen add
+  Column#root
+    Text#title text="## New email"
+    TextField#in_subject label="Subject" variant="shortText" value="" placeholder="e.g. Contract questions" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a38caf5be1
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["High"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
+    DateTimeInput#in_due label="Reply by" enableDate=true value=""
+    CheckBox#in_replied label="Replied" value=false
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit email"
+    TextField#in_subject label="Subject" variant="shortText" value="" placeholder="e.g. Contract questions" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a38caf5be1
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["High"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
+    DateTimeInput#in_due label="Reply by" enableDate=true value=""
+    CheckBox#in_replied label="Replied" value=false
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete email"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/due = "2026-12-07"
+  /draft/id = "s1"
+  /draft/priority = "High"
+  /draft/remind = ∅
+  /draft/subject = "Contract questions"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Email deleted"]
+  headless ok "Email deleted" unchanged
+save button={} toast=["Subject is required"]
+  headless ok "Subject is required" unchanged
+share button={} native=[["share","📥 Email Triage\n• Contract questions\n• Invoice query\n• Newsletter collab"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /emails/0/replied = true
+  /view/list/0/replied = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["📥 Ema…#0be5e4a0cb → "📥 Email Triage\n• Contract questions\n• Invoi…#4be4f62a26
+{"@call":"count","args":{"above":{"due":{"…#6d64ecb41b → 0
+{"@call":"count","args":{"list":{"@path":"…#872410bec8 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#e868b4991e → null
+{"@call":"first","args":{"value":{"@path":…#41752816f8 → "High"
+{"@call":"formatString","args":{"value":"$…#ab2261991c → "1 of 3 replied"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#ae6acb04c8 → " · "
+{"@call":"formatString","args":{"value":"**${subject}**"}} → "****"
+{"@call":"formatString","args":{"value":"📥…#6ed222177e → "📥 "
+{"@call":"formatString","args":{"value":"📥…#a1924de6fe → "📥 "
+{"@call":"groupCount","args":{"field":"pri…#d272759f1d → [{"label":"High","value":1},{"label":"Medium",…#4e85696b79
+{"@call":"if","args":{"condition":{"@call"…#891d675874 → ""
+{"@call":"if","args":{"condition":{"@path"…#94f1f1cca0 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#96e6a6c55d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/emails"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#7e6a6aaa1b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#e500292f43 → [{"due":"2026-12-07","id":"s1","priority":"Hig…#a914fa5ca3
+{"@call":"today","args":{}} → "2026-03-14"

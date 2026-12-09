@@ -1,0 +1,127 @@
+# grid-duel — Grid Duel
+
+## data
+start #e759e002ef cells:[9] players:object score:object rounds:[6] ui:object view:object
+computed /view/winner = ""
+computed /view/full = false
+computed /view/winnerName = "Ben"
+computed /view/turnName = "Ana"
+computed /view/status = "Ana's move · X"
+computed /view/tally = [{"label":"Ana","value":3},{"label":"Ben","value":2},{…#f70720e4da
+computed /view/games = 6
+reload same; reopen same
+without /cells: filled
+migrate 0→1: /$golden = 34; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#0ea5e9","#6366f1"]
+      Column#hero_col
+        Text#status text="## Ana's move · X"
+        Row#players align="center" justify="spaceBetween"
+          Column#px align="center"
+            Avatar#px_av name="Ana" size=52
+            Text#px_n text="**Ana** · X"
+            Badge#px_s text="3 wins" tone="accent" icon="mdi:trophy"
+          Text#vs text="### 1 draws"
+          Column#po align="center"
+            Avatar#po_av name="Ben" size=52
+            Text#po_n text="**Ben** · O"
+            Badge#po_s text="2 wins" tone="muted" icon="mdi:trophy"
+    Card#board_card
+      Column#board
+        Row#br0 justify="spaceBetween"
+          Button#c0 action=play{"i":0,"v":""} weight=1 @accessibility={"label":"Square 1"}
+            Text#c0_t text="## ·"
+          Button#c1 action=play{"i":1,"v":""} weight=1 @accessibility={"label":"Square 2"}
+            Text#c1_t text="## ·"
+          Button#c2 action=play{"i":2,"v":""} weight=1 @accessibility={"label":"Square 3"}
+            Text#c2_t text="## ·"
+        Row#br1 justify="spaceBetween"
+          Button#c3 action=play{"i":3,"v":""} weight=1 @accessibility={"label":"Square 4"}
+            Text#c3_t text="## ·"
+          Button#c4 action=play{"i":4,"v":""} weight=1 @accessibility={"label":"Square 5"}
+            Text#c4_t text="## ·"
+          Button#c5 action=play{"i":5,"v":""} weight=1 @accessibility={"label":"Square 6"}
+            Text#c5_t text="## ·"
+        Row#br2 justify="spaceBetween"
+          Button#c6 action=play{"i":6,"v":""} weight=1 @accessibility={"label":"Square 7"}
+            Text#c6_t text="## ·"
+          Button#c7 action=play{"i":7,"v":""} weight=1 @accessibility={"label":"Square 8"}
+            Text#c7_t text="## ·"
+          Button#c8 action=play{"i":8,"v":""} weight=1 @accessibility={"label":"Square 9"}
+            Text#c8_t text="## ·"
+    Row#actions justify="spaceBetween"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="New round"
+      Button#b_share action=share{}
+        Text#b_share_t text="Share score"
+      Button#b_names action=go{"to":"players"} variant="borderless"
+        Text#b_names_t text="Players"
+    Confetti#party when=0
+    Text#tally_h text="### All-time · 6 rounds"
+    Plot#tally variant="donut" data=[{"label":"Ana","value":3},{"label":"Ben","value":2},{…#f70720e4da labelKey="label" valueKey="value"
+    Heatmap#heat title="Game days" data=[{"date":"2026-12-01","id":"r0","winner":"Ana"},{"date…#11489a0346 dateKey="date" weeks=10
+
+## screen players
+  Column#root
+    Text#t text="## Players"
+    Text#sub text="Pass the phone between turns. X and O swap who starts each round." variant="caption"
+    TextField#fx label="Player X" variant="shortText" value="Ana"
+    TextField#fo label="Player O" variant="shortText" value="Ben"
+    Button#zero action=zero{} variant="borderless"
+      Text#zero_t text="Clear scores"
+    Button#done action=back{} variant="primary"
+      Text#done_t text="Done"
+
+## actions
+new button={} toast=["Ben starts"]
+  /ui/starter = "O"
+  /ui/turn = "O"
+  /view/status = "Ben's move · O"
+  /view/turnName = "Ben"
+  headless ok "Ben starts" #29163d922e
+play button={"i":0,"v":""} native=[["haptic",null]]
+  /cells/0 = "X"
+  /ui/turn = "O"
+  /view/status = "Ben's move · O"
+  /view/turnName = "Ben"
+  headless ok "Done" unchanged
+share button={} native=[["share","Grid Duel: Ana 3 – 2 Ben (1 draws)"]]
+zero button={} toast=["Scores cleared"]
+  headless ok "Scores cleared" unchanged
+
+## expressions ×32
+{"@call":"and","args":{"values":[{"@call":…#0bd8141a83 → true
+{"@call":"concat","args":{"values":["## ",…#c204c86740 → "## ·"
+{"@call":"concat","args":{"values":["## ",…#c62ecf8dde → "## ·"
+{"@call":"concat","args":{"values":["## ",…#49698bb15f → "## ·"
+{"@call":"concat","args":{"values":["## ",…#25ff947437 → "## ·"
+{"@call":"concat","args":{"values":["## ",…#866aa6fc6c → "## ·"
+{"@call":"concat","args":{"values":["## ",…#2d841e4418 → "## ·"
+{"@call":"concat","args":{"values":["## ",…#7268e670bf → "## ·"
+{"@call":"concat","args":{"values":["## ",…#ae9b470181 → "## ·"
+{"@call":"concat","args":{"values":["## ",…#16fdc268a8 → "## ·"
+{"@call":"concat","args":{"values":["## ",…#b116f2f3c5 → "## Ana's move · X"
+{"@call":"eq","args":{"a":{"@call":"length…#96132557eb → false
+{"@call":"formatString","args":{"value":"#…#439464bc7d → "### 1 draws"
+{"@call":"formatString","args":{"value":"#…#3fcd0da4c4 → "### All-time · 6 rounds"
+{"@call":"formatString","args":{"value":"${/score/O} wins"}} → "2 wins"
+{"@call":"formatString","args":{"value":"${/score/X} wins"}} → "3 wins"
+{"@call":"formatString","args":{"value":"$…#4f84395c09 → "Ana starts"
+{"@call":"formatString","args":{"value":"*…#6b4a886c93 → "**Ben** · O"
+{"@call":"formatString","args":{"value":"*…#6872c19dc6 → "**Ana** · X"
+{"@call":"formatString","args":{"value":"G…#041165bb80 → "Grid Duel: Ana 3 – 2 Ben (1 draws)"
+{"@call":"groupCount","args":{"field":"win…#3b39061c17 → [{"label":"Ana","value":3},{"label":"Ben","val…#f70720e4da
+{"@call":"if","args":{"condition":{"@call"…#2ba172a978 → ""
+{"@call":"if","args":{"condition":{"@call"…#c0e1e695b2 → "O"
+{"@call":"if","args":{"condition":{"@call"…#ae96f558ac → "muted"
+{"@call":"if","args":{"condition":{"@call"…#199a65120e → "O"
+{"@call":"if","args":{"condition":{"@call"…#6aa1a45b87 → "accent"
+{"@call":"if","args":{"condition":{"@call"…#d093772b6c → "Ana"
+{"@call":"if","args":{"condition":{"@call"…#e715163349 → "Ben"
+{"@call":"if","args":{"condition":{"@call"…#5151209803 → "Ana's move · X"
+{"@call":"length","args":{"value":{"@path":"/rounds"}}} → 6
+{"@call":"not","args":{"value":{"@call":"i…#9e8c144608 → false
+{"@call":"today","args":{}} → "2026-03-14"

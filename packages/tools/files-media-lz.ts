@@ -1,110 +1,53 @@
-// LZ4 (frame format) and LZMA (.lzma, and LZMA2 inside .xz): compressors and decompressors written from the format specs.
+// LZ4 frames (lz4js), and LZMA (.lzma, and LZMA2 inside .xz): our compressors and decompressors, written from the
+// format specs, as no permissive pure-JS LZMA encoder exists and xz-decompress (async wasm) reads neither .lzma nor zip's LZMA.
 import { sha256 } from "@noble/hashes/sha2.js";
-import { Buf, crc32, crc64, xxh32 } from "./files-media-codec";
+import { compress, decompress, decompressBlock } from "lz4js";
+import { hash as xxh32 } from "lz4js/xxh32.js";
+import { Buf, crc32, crc64 } from "./files-media-codec";
 
 const rd32 = (d: Uint8Array, i: number) => (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24)) >>> 0;
 const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-// ---------- LZ4 ----------
+// ---------- LZ4 (lz4js) ----------
 
-/** One LZ4 block: greedy matches found with a 64K-entry hash of 4-byte sequences. */
-function lz4Block(src: Uint8Array, out: Buf) {
-  const n = src.length, head = new Int32Array(1 << 16).fill(-1), lastMatch = n - 12, mfLimit = n - 5;
-  const h = (i: number) => (Math.imul(src[i] | (src[i + 1] << 8) | (src[i + 2] << 16) | (src[i + 3] << 24), 2654435761) >>> 16);
-  const lits = (from: number, to: number, match: number) => {
-    const L = to - from, M = match - 4;
-    out.byte((Math.min(L, 15) << 4) | (match ? Math.min(M, 15) : 0));
-    if (L >= 15) { let r = L - 15; for (; r >= 255; r -= 255) out.byte(255); out.byte(r); }
-    out.bytes(src.subarray(from, to));
-  };
-  let anchor = 0, i = 0;
-  while (i < lastMatch) {
-    const k = h(i), c = head[k];
-    head[k] = i;
-    if (c >= 0 && i - c < 65536 && src[c] === src[i] && src[c + 1] === src[i + 1] && src[c + 2] === src[i + 2] && src[c + 3] === src[i + 3]) {
-      let len = 4;
-      while (i + len < mfLimit && src[c + len] === src[i + len]) len++;
-      lits(anchor, i, len);
-      out.u16(i - c);
-      if (len - 4 >= 15) { let r = len - 19; for (; r >= 255; r -= 255) out.byte(255); out.byte(r); }
-      i += len;
-      anchor = i;
-    } else i++;
-  }
-  lits(anchor, n, 0);
-}
-
-function lz4DecodeBlock(d: Uint8Array, from: number, to: number, out: Buf) {
-  let i = from;
-  while (i < to) {
-    const t = d[i++];
-    let L = t >> 4;
-    if (L === 15) for (let b = 255; b === 255; ) { b = d[i++]; L += b; }
-    out.bytes(d.subarray(i, i + L));
-    i += L;
-    if (i >= to) break;
-    const off = d[i] | (d[i + 1] << 8);
-    i += 2;
-    let M = (t & 15) + 4;
-    if ((t & 15) === 15) for (let b = 255; b === 255; ) { b = d[i++]; M += b; }
-    out.copy(off, M);
-  }
-}
-
-/** LZ4 frame with independent 4 MB blocks and a content checksum (what `lz4` writes). */
-export function lz4(src: Uint8Array) {
-  const out = new Buf(src.length / 2 + 64), BS = 4 << 20;
-  out.u32(0x184d2204);
-  const desc = Uint8Array.of(0x64, 0x70);
-  out.bytes(desc);
-  out.byte((xxh32(desc) >>> 8) & 255);
-  for (let p = 0; p < src.length; p += BS) {
-    const part = src.subarray(p, p + BS), blk = new Buf(part.length + 16);
-    lz4Block(part, blk);
-    if (blk.n < part.length) { out.u32(blk.n); out.bytes(blk.a.subarray(0, blk.n)); }
-    else { out.u32((part.length | 0x80000000) >>> 0); out.bytes(part); }
-  }
-  out.u32(0);
-  out.u32(xxh32(src));
-  return out.done();
-}
-
-/** Decodes LZ4 frames (also legacy frames, skippable frames, linked blocks), checking checksums. */
+/** LZ4 frame with independent 4 MB blocks. */
+export const lz4 = (src: Uint8Array) => compress(src);
+/** Decodes LZ4: concatenated frames, skippable frames and legacy frames (`lz4 -l`), checking header and content checksums; lz4js decodes. */
 export function unlz4(d: Uint8Array) {
   const out = new Buf(d.length * 3);
-  let i = 0;
-  while (i + 4 <= d.length) {
-    const magic = rd32(d, i);
+  for (let i = 0; i + 4 <= d.length; ) {
+    const magic = rd32(d, i), start = i;
     i += 4;
-    if (magic >>> 4 === 0x184d2a5) { i += 4 + rd32(d, i); continue; }
-    if (magic === 0x184c2102) { // legacy: compressed blocks until EOF or the next frame
+    if (magic >>> 4 === 0x184d2a5) { i += 4 + rd32(d, i); continue; } // skippable
+    if (magic === 0x184c2102) { // legacy: blocks (each up to 8 MB out) until EOF or the next frame
+      const dst = new Uint8Array(8 << 20);
       while (i + 4 <= d.length) {
         const sz = rd32(d, i);
-        if (sz === 0x184c2102 || sz === 0x184d2204) break;
-        lz4DecodeBlock(d, i + 4, i + 4 + sz, out);
+        if (sz === 0x184c2102 || sz === 0x184d2204 || sz >>> 4 === 0x184d2a5) break;
+        if (i + 4 + sz > d.length) throw new Error("LZ4 data is truncated");
+        out.bytes(dst.subarray(0, decompressBlock(d, dst, i + 4, sz, 0)));
         i += 4 + sz;
       }
       continue;
     }
     if (magic !== 0x184d2204) throw new Error("Not an LZ4 file");
-    const flg = d[i], hasSize = flg & 8, blockSum = flg & 16, contentSum = flg & 4, dict = flg & 1, start = out.n;
-    const hdr = 2 + (hasSize ? 8 : 0) + (dict ? 4 : 0);
-    if ((xxh32(d.subarray(i, i + hdr)) >>> 8 & 255) !== d[i + hdr]) throw new Error("LZ4 header checksum mismatch");
+    const flg = d[i], hdr = 2 + (flg & 8 ? 8 : 0) + (flg & 1 ? 4 : 0); // FLG, BD, [size], [dict id]; then HC
+    if (((xxh32(0, d, i, hdr) >>> 8) & 255) !== d[i + hdr]) throw new Error("LZ4 header checksum mismatch");
     i += hdr + 1;
     for (;;) {
-      const sz = rd32(d, i);
+      if (i + 4 > d.length) throw new Error("LZ4 data is truncated");
+      const sz = rd32(d, i) & 0x7fffffff;
       i += 4;
-      if (sz === 0) break;
-      const len = sz & 0x7fffffff;
-      if (i + len > d.length) throw new Error("LZ4 data is truncated");
-      if (sz & 0x80000000) out.bytes(d.subarray(i, i + len));
-      else lz4DecodeBlock(d, i, i + len, out);
-      i += len + (blockSum ? 4 : 0);
+      if (!sz) break;
+      i += sz + (flg & 16 ? 4 : 0);
     }
-    if (contentSum) {
-      if (xxh32(out.a.subarray(start, out.n)) !== rd32(d, i)) throw new Error("LZ4 content checksum mismatch");
+    const plain = decompress(d.subarray(start, i + (flg & 4 ? 4 : 0)));
+    if (flg & 4) {
+      if (i + 4 > d.length) throw new Error("LZ4 data is truncated");
+      if (xxh32(0, plain, 0, plain.length) !== rd32(d, i)) throw new Error("LZ4 content checksum mismatch");
       i += 4;
     }
+    out.bytes(plain);
   }
   return out.done();
 }

@@ -1,0 +1,110 @@
+# yoga-sequence-builder — Flow Sequences
+
+## data
+start #a17991b1d8 sequences:[3] draft:object ui:object view:object
+computed /view/list = [{"focus":"Flexibility","id":"s2","mins":30,"name":"Hi…#77cb184937
+computed /view/s/count = 3
+computed /view/s/total = 65
+computed /view/s/avg = 21.7
+computed /view/chart = [{"label":"Energy","value":20},{"label":"Flexibility",…#96c32eb704
+reload same; reopen same
+without /sequences: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌀 Flow Sequences" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sequences"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sequence"
+    Text#tip text="Start and end in stillness." variant="caption"
+    Row#stats
+      Stat#st_count label="Sequences" value=3
+      Stat#st_avg label="Avg Length" value=21.7 caption="min"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Energy","value":…#e9f83ae931
+    TextField#search label="Search" placeholder="Find sequences…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Hip opener**"
+              Text#r_meta text="30 min · Flexibility" variant="caption"
+            Badge#r_tag text="Flexibility" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit sequence"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #475de8ac41
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Length by Focus" data=[{"label":"Energy","value":20},{"label":"Flexibility",…#96c32eb704
+
+## screen add
+  Column#root
+    Text#title text="## New sequence"
+    TextField#in_name label="Sequence" variant="shortText" value="" placeholder="e.g. Wake-up flow" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f528bd6d7b
+    Slider#in_mins label="Length (min)" min=5 max=90 steps=85 value=5
+    ChoicePicker#in_focus label="Focus" displayStyle="chips" value=["Energy"] options=[{"label":"Energy","value":"Energy"},{"label":"Calm","…#7c95cfffc8
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sequence"
+    TextField#in_name label="Sequence" variant="shortText" value="" placeholder="e.g. Wake-up flow" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f528bd6d7b
+    Slider#in_mins label="Length (min)" min=5 max=90 steps=85 value=5
+    ChoicePicker#in_focus label="Focus" displayStyle="chips" value=["Energy"] options=[{"label":"Energy","value":"Energy"},{"label":"Calm","…#7c95cfffc8
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sequence"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/focus = "Flexibility"
+  /draft/id = "s2"
+  /draft/mins = 30
+  /draft/name = "Hip opener"
+  /draft/notes = "Low lunge, pigeon"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Sequence deleted"]
+  headless ok "Sequence deleted" unchanged
+save button={} toast=["Sequence is required"]
+  headless ok "Sequence is required" unchanged
+share button={} native=[["share","🌀 Flow Sequences\n• Hip opener\n• Wake-up flow\n• Wind down"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🌀 Flo…#d4836c6b3e → "🌀 Flow Sequences\n• Hip opener\n• Wake-up flow\n• Wind down"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#5645d07826 → null
+{"@call":"first","args":{"value":{"@path":"/draft/focus"}}} → "Energy"
+{"@call":"formatString","args":{"value":"$…#4f78b454db → " min · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"focus","…#b31947bfd5 → [{"label":"Energy","value":20},{"label":"Flexi…#96c32eb704
+{"@call":"if","args":{"condition":{"@call"…#7729faa5f3 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sequences"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#93731809cf → 21.7
+{"@call":"round","args":{"digits":2,"value…#e08f9aaad0 → 65
+{"@call":"sort","args":{"by":"name","desc"…#0c4efb63d2 → [{"focus":"Flexibility","id":"s2","mins":30,"n…#77cb184937

@@ -1,0 +1,132 @@
+# nutri-sugar-watch — Added Sugar Watch
+
+## data
+start #01fa3085d3 items:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","id":"s4","name":"Ketchup","sour…#ced8d101b6
+computed /view/s/count = 4
+computed /view/s/total = 73
+computed /view/s/avg = 18.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 73
+computed /view/chart = [{"label":"Drink","value":35},{"label":"Snack","value"…#2b178326cb
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍬 Added Sugar Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Keep under 25 g daily." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=4
+      Stat#st_total label="Total Sugar" value=73 caption="g"
+      Stat#st_week label="This week" value=73 caption="g"
+    Chart#trend variant="columns" title="Sugar · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drink","value":"…#eaa50ceccf
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Ketchup"
+            Column#r_info weight=1
+              Text#r_title text="**Ketchup**"
+              Text#r_meta text="Dec 4 · 4 g · Sauce" variant="caption"
+            Badge#r_tag text="Sauce" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #afcf4005a2
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Sugar by Source" data=[{"label":"Drink","value":35},{"label":"Snack","value"…#2b178326cb
+    Heatmap#heat title="Items by day" data=[{"date":"2026-12-01","id":"s1","name":"Soda","source"…#ee025bd416 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Soda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_sugar label="Sugar (g)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_source label="Source" displayStyle="chips" value=["Drink"] options=[{"label":"Drink","value":"Drink"},{"label":"Snack","v…#483524ee7a
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Soda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_sugar label="Sugar (g)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_source label="Source" displayStyle="chips" value=["Drink"] options=[{"label":"Drink","value":"Drink"},{"label":"Snack","v…#483524ee7a
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍬 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-04"
+  /draft/id = "s4"
+  /draft/name = "Ketchup"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/source = "Sauce"
+  /draft/sugar = 4
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Food is required"]
+  headless ok "Food is required" unchanged
+share button={} native=[["share","🍬 Added Sugar Watch\n• Ketchup\n• Ice cream\n• Granola bar\n• Soda"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍬 Add…#4841f44f1c → "🍬 Added Sugar Watch\n• Ketchup\n• Ice cream\n…#797788d99c
+{"@call":"daily","args":{"date":"date","da…#a2ff779b05 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/source"}}} → "Drink"
+{"@call":"formatString","args":{"value":"$…#0bac148b30 → " ·  g · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍬…#e0284712d4 → "🍬 "
+{"@call":"formatString","args":{"value":"🍬 ${/draft/name}"}} → "🍬 "
+{"@call":"groupSum","args":{"by":"source",…#a48314b3c2 → [{"label":"Drink","value":35},{"label":"Snack"…#2b178326cb
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#fae6dc494d → 18.3
+{"@call":"round","args":{"digits":2,"value…#6dbbfca158 → 73
+{"@call":"round","args":{"digits":2,"value…#3876c9653d → 73
+{"@call":"sort","args":{"by":"date","desc"…#17fdf3f469 → [{"date":"2026-12-04","id":"s4","name":"Ketchu…#ced8d101b6
+{"@call":"today","args":{}} → "2026-03-14"

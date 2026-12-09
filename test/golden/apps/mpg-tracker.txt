@@ -1,0 +1,115 @@
+# mpg-tracker — Mileage Efficiency
+
+## data
+start #9934cc0bd6 tanks:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-09","id":"s3","km":470,"mpg":27,"not…#3eebcfc837
+computed /view/s/count = 3
+computed /view/s/total = 96
+computed /view/s/avg = 32
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 96
+reload same; reopen same
+without /tanks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📊 Mileage Efficiency" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tanks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tank"
+    Text#tip text="Reset trip meter at fill-up." variant="caption"
+    Row#stats
+      Stat#st_count label="Tanks" value=3
+      Stat#st_total label="Total Mpg" value=96
+      Stat#st_week label="This week" value=96
+    Chart#trend variant="columns" title="Mpg · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find tanks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cold week**"
+              Text#r_meta text="Dec 9 · 27 · 470 km" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tank"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f89cc8ba3a
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Tanks by day" data=[{"date":"2026-12-01","id":"s1","km":520,"mpg":31,"not…#360a497f44 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New tank"
+    TextField#in_note label="Tank" variant="shortText" value="" placeholder="e.g. City mix" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b26e25c40b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_mpg label="Mpg" min=0 max=100 steps=100 value=0
+    TextField#in_km label="Distance (km)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tank"
+    TextField#in_note label="Tank" variant="shortText" value="" placeholder="e.g. City mix" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b26e25c40b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_mpg label="Mpg" min=0 max=100 steps=100 value=0
+    TextField#in_km label="Distance (km)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tank"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📊 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-09"
+  /draft/id = "s3"
+  /draft/km = 470
+  /draft/mpg = 27
+  /draft/note = "Cold week"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Tank deleted"]
+  headless ok "Tank deleted" unchanged
+save button={} toast=["Tank is required"]
+  headless ok "Tank is required" unchanged
+share button={} native=[["share","📊 Mileage Efficiency\n• Cold week\n• Highway\n• City mix"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📊 Mil…#53a7b602e5 → "📊 Mileage Efficiency\n• Cold week\n• Highway\n• City mix"
+{"@call":"daily","args":{"date":"date","da…#6b6e204492 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5988b44266 → null
+{"@call":"formatString","args":{"value":"$…#52a37265a0 → " ·  ·  km"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"📊…#6d42c24567 → "📊 "
+{"@call":"formatString","args":{"value":"📊 ${/draft/note}"}} → "📊 "
+{"@call":"if","args":{"condition":{"@call"…#1c0ae3eacd → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tanks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c08edd71ba → 32
+{"@call":"round","args":{"digits":2,"value…#e82bf04720 → 96
+{"@call":"round","args":{"digits":2,"value…#7125ad470b → 96
+{"@call":"sort","args":{"by":"date","desc"…#27ad550c0c → [{"date":"2026-12-09","id":"s3","km":470,"mpg"…#3eebcfc837
+{"@call":"today","args":{}} → "2026-03-14"

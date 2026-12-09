@@ -91,7 +91,7 @@ it("gives up with the problems after three bad replies", async () => {
 it("the prompt teaches the built-in tools, and its examples are real tools", async () => {
   const { ai, sent } = scripted(JSON.stringify(valid));
   await generate(ai, "x");
-  const { TOOLS } = await import("../packages/tools");
+  const TOOLS = new Set((await import("../packages/tools/list.json")).default.map((t: { id: string }) => t.id)); // the generated list (tools.test keeps it in step): not every library loaded
   const docs = sent[0].system.match(/"native": "tool"[^\n]*/)![0];
   const ids = [...docs.matchAll(/"([a-z0-9.-]+)" \{/g)].map((m) => m[1]);
   expect(ids.length).toBeGreaterThan(5);

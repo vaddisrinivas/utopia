@@ -1,0 +1,14 @@
+{
+  "$comment": "Who this build is. A fork changes this file only (npm run fork:init asks and writes it); docs/guide/fork.md.",
+  "name": "Utopia",
+  "slug": "utopia-next",
+  "id": "dev.utopia.app",
+  "macId": "dev.utopia.mac",
+  "scheme": "utopia",
+  "domain": "apps.thetechcruise.com",
+  "repo": "vaddisrinivas/utopia",
+  "sources": [],
+  "google": { "web": "", "ios": "", "android": "" },
+  "connectors": {},
+  "pushProjectId": ""
+}

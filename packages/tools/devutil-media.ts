@@ -1,17 +1,14 @@
 // Social-image helpers (crop, matte, carousel split, watermark, trim, grain) and print tools (imposition, zines, preflight).
-// Pixels and PDFs go through the shared image-* and pdf-* libraries.
+// Pixels go through the image-* modules, PDFs through pdf-lib (and pdf.js in the tests).
 import { file, isBytes, stem, type Bytes, type Inputs, type Tool } from "./kit";
 import { bool, ch, fil, fils, N, nf, S, T, txt } from "./devutil-lib";
 import { newImg, parseColor as rgbaOf, rng, type Img, type RGBA } from "./image-core";
 import { decodeImage, encodeImage, sniff } from "./image-formats";
 import { crop as cropImg, over, place, resize, rotate } from "./image-ops";
 import { drawText, measureText } from "./image-draw";
-import { isName, mul, nm, PDF, type Dict, type Mat, type Obj, type Page } from "./pdf-core";
-import { cm, Composer, fit, shown } from "./pdf-write";
-import { eachResources, placedImages } from "./pdf-kit";
-import { PAPER } from "./pdf-make";
-import { pageGlyphs } from "./pdf-content";
-import { makeDoc } from "./pdf-fixtures";
+import { degrees, PDFDocument, PDFName, type PDFPage } from "pdf-lib";
+import { arr, box, contents, dict, get, latin1, name, nums, open, PAPER, placedImages, reader, resEntries, rot } from "./pdf-kit";
+import { I, makeDoc } from "./pdf-fixtures";
 
 // ---- images
 const images = (i: Inputs, key = "images"): Bytes[] => { const v = i[key]; const a = (Array.isArray(v) ? v : [v]).filter(isBytes); if (!a.length) throw new Error("Pick an image first"); return a; };
@@ -47,8 +44,7 @@ const contentBox = (im: Img, t: number, byColor: boolean): [number, number, numb
 };
 const stamp = (text: string, size: number, c: RGBA) => { const [w, h] = measureText(text, size), im = newImg(w + 2, h + 2, [0, 0, 0, 0]); drawText(im, text, 1, 1, size, c); return im; };
 
-// ---- PDFs
-const pdfIn = (i: Inputs) => { const f = i.pdf; if (!isBytes(f)) throw new Error("Pick a PDF first"); return { pdf: PDF.load(f.data), src: f }; };
+// ---- PDFs (pdf-lib: embed source pages as forms and draw them onto new sheets)
 const SHEETS = ["auto", "A4", "A3", "Letter", "Tabloid", "Legal"];
 /** Sheet size: "auto" grows the page by the grid, otherwise the named paper turned to suit the grid. */
 const sheetSize = (name: string, cols: number, rows: number, pw: number, ph: number): [number, number] => {
@@ -56,36 +52,36 @@ const sheetSize = (name: string, cols: number, rows: number, pw: number, ph: num
   const [a, b] = PAPER[name], land = cols * pw > rows * ph;
   return land ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
 };
-const ROT180 = (cx: number, cy: number): Mat => [-1, 0, 0, -1, 2 * cx, 2 * cy];
-/** Draw sheets: each sheet is a list of cells [page|null, x, y, w, h, upsideDown?]. */
-function compose(pdf: PDF, W: number, H: number, sheets: [Page | null, number, number, number, number, boolean?][][]) {
-  const c = new Composer();
+type Cell = [number | null, number, number, number, number, boolean?]; // source page index, x, y, w, h, upside down
+/** Draw sheets: each page fitted and centred in its cell, upright as its /Rotate shows it (turned 180° more when upside down). */
+async function compose(src: PDFDocument, W: number, H: number, sheets: Cell[][]) {
+  const pages = src.getPages(), out = await PDFDocument.create(), forms = await out.embedPages(pages);
   for (const cells of sheets) {
-    const xo: Dict = new Map();
-    let content = "";
-    cells.forEach(([p, x, y, w, h, flip], k) => {
-      if (!p) return;
-      const f = c.form(pdf, p), m = fit(f, x, y, w, h);
-      xo.set(`P${k}`, f.ref);
-      content += `q ${cm(flip ? mul(m, ROT180(x + w / 2, y + h / 2)) : m)} /P${k} Do Q\n`;
-    });
-    c.page(W, H, content, new Map<string, Obj>([["XObject", xo]]));
+    const pg = out.addPage([W, H]);
+    for (const [k, x, y, w, h, flip] of cells) {
+      if (k === null) continue;
+      // Embedded forms ignore /Rotate: turn the form clockwise by it, so the sheet shows the page as viewers do.
+      const e = forms[k], c = (rot(pages[k]) + (flip ? 180 : 0)) % 360, side = c % 180 !== 0;
+      const f = side ? Math.min(w / e.height, h / e.width) : Math.min(w / e.width, h / e.height), sw = e.width * f, sh = e.height * f;
+      const [dw, dh] = side ? [sh, sw] : [sw, sh], X = x + (w - dw) / 2, Y = y + (h - dh) / 2;
+      const [ox, oy] = c === 90 ? [X, Y + sw] : c === 180 ? [X + sw, Y + sh] : c === 270 ? [X + sh, Y] : [X, Y];
+      pg.drawPage(e, { x: ox, y: oy, xScale: f, yScale: f, ...(c ? { rotate: degrees(-c) } : {}) });
+    }
   }
-  return c.save({ version: pdf.version });
+  return out.save();
 }
+/** First page's size as shown (width and height swapped when /Rotate is 90 or 270). */
+const firstSize = (doc: PDFDocument) => { const p = doc.getPages()[0]; if (!p) throw new Error("The PDF has no pages"); const { width, height } = p.getSize(); return rot(p) % 180 ? [height, width] : [width, height]; };
 const GRIDS: Record<string, [number, number]> = { "2-up": [2, 1], "4-up": [2, 2], "8-up": [4, 2], "cut-stack": [2, 1], "repeat-4": [2, 2], "repeat-8": [4, 2], booklet: [2, 1] };
-function impose(pdf: PDF, mode: string, sheet: string, margin: number, sig: number): Uint8Array {
-  const all = pdf.pages();
-  if (!all.length) throw new Error("The PDF has no pages");
-  const [pw, ph] = shown(pdf.box(all[0]), pdf.rotation(all[0])), [cols, rows] = GRIDS[mode] ?? [2, 2], [W, H] = sheetSize(sheet, cols, rows, pw, ph);
+function impose(doc: PDFDocument, mode: string, sheet: string, margin: number, sig: number) {
+  const [pw, ph] = firstSize(doc), all = doc.getPages().map((_, k) => k), [cols, rows] = GRIDS[mode] ?? [2, 2], [W, H] = sheetSize(sheet, cols, rows, pw, ph);
   const cw = (W - 2 * margin) / cols, chh = (H - 2 * margin) / rows;
-  const cell = (k: number): [number, number, number, number] => [margin + (k % cols) * cw, H - margin - (Math.floor(k / cols) + 1) * chh, cw, chh];
-  const grid = (ps: (Page | null)[]) => ps.map((p, k) => [p, ...cell(k)] as [Page | null, number, number, number, number]);
-  const sheets: ReturnType<typeof grid>[] = [];
+  const grid = (ps: (number | null)[]) => ps.map((p, k): Cell => [p, margin + (k % cols) * cw, H - margin - (Math.floor(k / cols) + 1) * chh, cw, chh]);
+  const sheets: Cell[][] = [];
   if (mode === "booklet") {
     const per = sig > 0 ? sig * 4 : Infinity;
     for (let s = 0; s < all.length; s += per) {
-      const chunk: (Page | null)[] = all.slice(s, s + per);
+      const chunk: (number | null)[] = all.slice(s, s + per);
       while (chunk.length % 4) chunk.push(null);
       const n = chunk.length;
       for (let k = 0; k < n / 4; k++) sheets.push(grid([chunk[n - 1 - 2 * k], chunk[2 * k]]), grid([chunk[2 * k + 1], chunk[n - 2 - 2 * k]]));
@@ -93,77 +89,71 @@ function impose(pdf: PDF, mode: string, sheet: string, margin: number, sig: numb
   } else if (mode === "cut-stack") {
     const half = Math.ceil(all.length / 2);
     for (let k = 0; k < half; k++) sheets.push(grid([all[k], all[k + half] ?? null]));
-  } else if (mode.startsWith("repeat")) {
-    for (const p of all) sheets.push(grid(Array(cols * rows).fill(p)));
-  } else {
-    for (let s = 0; s < all.length; s += cols * rows) sheets.push(grid(all.slice(s, s + cols * rows)));
-  }
-  return compose(pdf, W, H, sheets);
+  } else if (mode.startsWith("repeat")) for (const p of all) sheets.push(grid(Array(cols * rows).fill(p)));
+  else for (let s = 0; s < all.length; s += cols * rows) sheets.push(grid(all.slice(s, s + cols * rows)));
+  return compose(doc, W, H, sheets);
 }
 // 8-page mini-zine on one sheet: top row upside down 5 4 3 2, bottom row 6 7 8 1 (fold, slit the middle, push into a booklet).
 const MINI = [5, 4, 3, 2, 6, 7, 8, 1];
-function zine(pdf: PDF, kind: string, sheet: string, panels: number): Uint8Array {
-  const all = pdf.pages();
-  if (!all.length) throw new Error("The PDF has no pages");
-  const [pw, ph] = shown(pdf.box(all[0]), pdf.rotation(all[0])), at = (n: number) => all[n - 1] ?? null;
+function zine(doc: PDFDocument, kind: string, sheet: string, panels: number) {
+  const [pw, ph] = firstSize(doc), count = doc.getPageCount(), at = (n: number) => (n <= count ? n - 1 : null), sheets: Cell[][] = [];
   if (kind === "mini") {
-    const [W, H] = sheetSize(sheet, 4, 2, pw, ph), cw = W / 4, chh = H / 2, sheets = [];
-    for (let s = 0; s < all.length; s += 8) sheets.push(MINI.map((n, k) => [at(s + n), (k % 4) * cw, k < 4 ? chh : 0, cw, chh, k < 4] as [Page | null, number, number, number, number, boolean]));
-    return compose(pdf, W, H, sheets);
+    const [W, H] = sheetSize(sheet, 4, 2, pw, ph), cw = W / 4, chh = H / 2;
+    for (let s = 0; s < count; s += 8) sheets.push(MINI.map((n, k): Cell => [at(s + n), (k % 4) * cw, k < 4 ? chh : 0, cw, chh, k < 4]));
+    return compose(doc, W, H, sheets);
   }
   // Accordion: front side pages 1..n left to right, back side n+1..2n (print duplex, flip on the long edge).
-  const n = Math.max(2, Math.min(12, Math.round(panels))), [W, H] = sheetSize(sheet, n, 1, pw, ph), cw = W / n, sheets = [];
-  for (let s = 0; s < all.length; s += 2 * n) for (const side of [0, 1]) sheets.push(Array.from({ length: n }, (_, k) => [at(s + side * n + k + 1), k * cw, 0, cw, H] as [Page | null, number, number, number, number]));
-  return compose(pdf, W, H, sheets);
+  const n = Math.max(2, Math.min(12, Math.round(panels))), [W, H] = sheetSize(sheet, n, 1, pw, ph), cw = W / n;
+  for (let s = 0; s < count; s += 2 * n) for (const side of [0, 1]) sheets.push(Array.from({ length: n }, (_, k): Cell => [at(s + side * n + k + 1), k * cw, 0, cw, H]));
+  return compose(doc, W, H, sheets);
 }
 
 type Issue = { level: "error" | "warning" | "info"; message: string };
-function preflight(pdf: PDF, minPpi: number) {
+async function preflight(data: Uint8Array, minPpi: number) {
   const issues: Issue[] = [], add = (level: Issue["level"], message: string) => { if (!issues.some((x) => x.message === message)) issues.push({ level, message }); };
-  const mm = (pt: number) => Math.round((pt / 72) * 25.4 * 10) / 10, pages = pdf.pages();
-  if (pdf.encDict) add("warning", "Encrypted: printers may refuse or need the password");
-  const root = pdf.root, intents = pdf.a(root.get("OutputIntents"));
+  const encrypted = latin1(data.subarray(Math.max(0, data.length - 4096))).includes("/Encrypt") || /\/Encrypt\s/.test(latin1(data.subarray(0, 4096)));
+  const doc = await open({ pdf: file("in.pdf", data) }), mm = (pt: number) => Math.round((pt / 72) * 25.4 * 10) / 10, pages = doc.getPages(), cat = doc.catalog;
+  if (encrypted) add("warning", "Encrypted: printers may refuse or need the password");
+  const intents = arr(doc, get(cat, "OutputIntents"));
   if (!intents.length) add("info", "No output intent (not PDF/X); colours print as the printer interprets them");
-  if (pdf.d(root.get("Names"))?.get("JavaScript") || isName(pdf.d(root.get("OpenAction"))?.get("S"), "JavaScript")) add("warning", "Contains JavaScript");
+  if (get(dict(doc, get(cat, "Names")), "JavaScript") || name(get(dict(doc, get(cat, "OpenAction")), "S")) === "JavaScript") add("warning", "Contains JavaScript");
   const sizes = new Set<string>(), fonts = new Map<string, { name: string; type: string; embedded: boolean }>(), spaces = new Set<string>();
   let transparency = false;
+  const boxOf = (p: PDFPage, k: string) => (p.node.get(PDFName.of(k)) ? nums(doc, p.node.get(PDFName.of(k))) : null);
   const pageInfo = pages.map((p, k) => {
-    const media = pdf.box(p, "MediaBox"), trim = p.dict.get("TrimBox") ? pdf.box(p, "TrimBox") : null, bleed = p.dict.get("BleedBox") ? pdf.box(p, "BleedBox") : null;
-    const [w, h] = shown(trim ?? media, pdf.rotation(p)), bleedPt = trim && bleed ? Math.min(trim[0] - bleed[0], trim[1] - bleed[1], bleed[2] - trim[2], bleed[3] - trim[3]) : 0;
+    const media = box(p, "Media"), trim = boxOf(p, "TrimBox"), bleed = boxOf(p, "BleedBox"), b = trim ?? media, r = rot(p);
+    const [w, h] = r % 180 ? [b[3] - b[1], b[2] - b[0]] : [b[2] - b[0], b[3] - b[1]], bleedPt = trim && bleed ? Math.min(trim[0] - bleed[0], trim[1] - bleed[1], bleed[2] - trim[2], bleed[3] - trim[3]) : 0;
     sizes.add(`${mm(w)}×${mm(h)}`);
-    if (isName(pdf.d(p.dict.get("Group"))?.get("S"), "Transparency")) transparency = true;
-    eachResources(pdf, p, (res) => {
-      for (const [, ref] of pdf.d(res.get("Font")) ?? []) {
-        const f = pdf.d(ref);
-        if (!f) continue;
-        const type = nm(f.get("Subtype")) ?? "?", base = nm(f.get("BaseFont")) ?? "(unnamed)";
-        const desc = type === "Type0" ? pdf.d(pdf.d(pdf.a(f.get("DescendantFonts"))[0])?.get("FontDescriptor")) : pdf.d(f.get("FontDescriptor"));
-        const embedded = type === "Type3" || !!(desc && (desc.get("FontFile") || desc.get("FontFile2") || desc.get("FontFile3")));
-        fonts.set(base, { name: base.replace(/^[A-Z]{6}\+/, ""), type, embedded });
-      }
-      for (const [, g] of pdf.d(res.get("ExtGState")) ?? []) {
-        const d = pdf.d(g);
-        if (d && (pdf.n(d.get("ca"), 1) < 1 || pdf.n(d.get("CA"), 1) < 1 || (d.get("SMask") && !isName(d.get("SMask"), "None")) || (d.get("BM") && !isName(d.get("BM"), "Normal") && !isName(d.get("BM"), "Compatible")))) transparency = true;
-      }
-      for (const [, cs] of pdf.d(res.get("ColorSpace")) ?? []) { const v = pdf.r(cs); const s = nm(Array.isArray(v) ? v[0] : v); if (s) spaces.add(s); }
-    });
-    const ops = new TextDecoder("latin1").decode(pdf.contents(p));
+    if (name(get(dict(doc, p.node.get(PDFName.of("Group"))), "S")) === "Transparency") transparency = true;
+    for (const [, ref] of resEntries(doc, p, "Font")) {
+      const f = dict(doc, ref);
+      if (!f) continue;
+      const type = name(get(f, "Subtype")) ?? "?", base = name(get(f, "BaseFont")) ?? "(unnamed)";
+      const desc = type === "Type0" ? dict(doc, get(dict(doc, arr(doc, get(f, "DescendantFonts"))[0]), "FontDescriptor")) : dict(doc, get(f, "FontDescriptor"));
+      fonts.set(base, { name: base.replace(/^[A-Z]{6}\+/, ""), type, embedded: type === "Type3" || !!(desc && (get(desc, "FontFile") || get(desc, "FontFile2") || get(desc, "FontFile3"))) });
+    }
+    for (const [, g] of resEntries(doc, p, "ExtGState")) {
+      const d = dict(doc, g), n = (key: string) => nums(doc, doc.context.obj([get(d, key) ?? 1]))[0];
+      if (d && (n("ca") < 1 || n("CA") < 1 || (get(d, "SMask") && name(get(d, "SMask")) !== "None") || (get(d, "BM") && !/^(Normal|Compatible)$/.test(name(get(d, "BM")) ?? "")))) transparency = true;
+    }
+    for (const [, cs] of resEntries(doc, p, "ColorSpace")) { const a = arr(doc, cs), s = name(a.length ? a[0] : doc.context.lookup(cs)); if (s) spaces.add(s); }
+    const ops = latin1(contents(doc, p));
     if (/(^|\s)(rg|RG)(\s|$)/.test(ops)) spaces.add("DeviceRGB");
     if (/(^|\s)(k|K)(\s|$)/.test(ops)) spaces.add("DeviceCMYK");
     if (/(^|\s)(g|G)(\s|$)/.test(ops)) spaces.add("DeviceGray");
     if (!trim) add("info", "No TrimBox: the printer will use the MediaBox as the final size");
     else if (bleedPt < 8.5) add("warning", `Page ${k + 1}: bleed is ${mm(Math.max(0, bleedPt))} mm (3 mm is usual)`);
-    return { page: k + 1, size: `${mm(w)} × ${mm(h)} mm`, rotation: pdf.rotation(p), trimBox: !!trim, bleedMm: mm(Math.max(0, bleedPt)), annotations: pdf.a(p.dict.get("Annots")).length };
+    return { page: k + 1, size: `${mm(w)} × ${mm(h)} mm`, rotation: r, trimBox: !!trim, bleedMm: mm(Math.max(0, bleedPt)), annotations: arr(doc, p.node.get(PDFName.of("Annots"))).length };
   });
   if (sizes.size > 1) add("warning", `Mixed page sizes: ${[...sizes].join(", ")} mm`);
-  const imgs = placedImages(pdf).map((im) => {
-    const cs = pdf.r(im.dict.get("ColorSpace")), space = Array.isArray(cs) ? `${nm(cs[0])}${nm(cs[0]) === "ICCBased" ? `(${pdf.n(pdf.s(cs[1])?.dict.get("N"))})` : ""}` : nm(cs) ?? (im.dict.get("ImageMask") ? "mask" : "?");
-    const ppi = Math.round(Math.min(im.w / Math.max(im.placedW / 72, 1e-6), im.h / Math.max(im.placedH / 72, 1e-6)));
+  const imgs = placedImages(doc).map((im) => {
+    const d = im.s.dict, cs = arr(doc, get(d, "ColorSpace")), c0 = name(cs[0]), space = cs.length ? `${c0}${c0 === "ICCBased" ? `(${nums(doc, doc.context.obj([get(dict(doc, cs[1]), "N") ?? 0]))[0]})` : ""}` : name(doc.context.lookup(get(d, "ColorSpace"))) ?? (get(d, "ImageMask") ? "mask" : "?");
+    const ppi = Math.round(Math.min(im.w / Math.max(im.placedW / 72, 1e-6), im.h / Math.max(im.placedH / 72, 1e-6))), alpha = !!get(d, "SMask");
     spaces.add(space.replace(/\(.*/, ""));
-    if (im.dict.get("SMask")) transparency = true;
+    if (alpha) transparency = true;
     if (ppi < minPpi / 2) add("error", `Image ${im.name} on page ${im.page} is ${ppi} ppi (needs ${minPpi})`);
     else if (ppi < minPpi) add("warning", `Image ${im.name} on page ${im.page} is ${ppi} ppi (needs ${minPpi})`);
-    return { page: im.page, name: im.name, pixels: `${im.w}×${im.h}`, colorSpace: space, ppi, alpha: !!im.dict.get("SMask") };
+    return { page: im.page, name: im.name, pixels: `${im.w}×${im.h}`, colorSpace: space, ppi, alpha };
   });
   for (const f of fonts.values()) if (!f.embedded) add("error", `Font not embedded: ${f.name}`);
   if ([...spaces].some((s) => /RGB|ICCBased\(3\)|CalRGB/.test(s))) add("warning", "RGB colour used: convert to CMYK for offset printing");
@@ -171,7 +161,7 @@ function preflight(pdf: PDF, minPpi: number) {
   const count = (l: Issue["level"]) => issues.filter((x) => x.level === l).length;
   return {
     verdict: count("error") ? "fail" : count("warning") ? "check" : "pass", errors: count("error"), warnings: count("warning"),
-    version: pdf.version, pages: pages.length, encrypted: !!pdf.encDict, pdfx: intents.length > 0, transparency, colorSpaces: [...spaces].sort(),
+    version: /%PDF-(\d\.\d)/.exec(latin1(data.subarray(0, 16)))?.[1] ?? "?", pages: pages.length, encrypted, pdfx: intents.length > 0, transparency, colorSpaces: [...spaces].sort(),
     fonts: [...fonts.values()], images: imgs, pageInfo, issues,
   };
 }
@@ -185,10 +175,15 @@ const bands = () => png("bands.png", solid(40, 10, (x) => [[255, 0, 0, 255], [0,
 const at = (b: Bytes, x: number, y: number) => { const im = decodeImage(b.data); return Array.from(im.d.subarray((y * im.w + x) * 4, (y * im.w + x) * 4 + 4)); };
 const dims = (b: Bytes) => { const im = decodeImage(b.data); return [im.w, im.h]; };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const doc = (n: number, o = {}) => file(`p${n}.pdf`, makeDoc(Array.from({ length: n }, (_, k) => `Page ${k + 1}`), o), "application/pdf");
-/** Per output page: page labels drawn there, as [label, centre x, centre y, upside down]. */
-const labels = (b: Bytes) => { const pdf = PDF.load(b.data); return pdf.pages().map((p) => { const gs = pageGlyphs(pdf, p), out: [number, number, number, boolean][] = []; gs.forEach((g, k) => { if (/\d/.test(g.s) && gs[k - 1]?.s === " ") { let s = g.s; for (let j = k + 1; gs[j] && /\d/.test(gs[j].s); j++) s += gs[j].s; out.push([+s, Math.round(g.x), Math.round(g.y), g.m[0] < 0]); } }); return out; }); };
-const order = (b: Bytes) => labels(b).map((l) => [...l].sort((p, q) => q[2] - p[2] || p[1] - q[1]).map((x) => x[0]));
+const doc = async (n: number, o = {}) => file(`p${n}.pdf`, await makeDoc(Array.from({ length: n }, (_, k) => `Page ${k + 1}`), o), "application/pdf");
+/** Per output page: page labels drawn there, as [label, x, y, upside down] (pdf.js text items). */
+const labels = async (b: Bytes) => {
+  const js = await reader(b.data), out: [number, number, number, boolean][][] = [];
+  for (let k = 1; k <= js.numPages; k++) out.push((await (await js.getPage(k)).getTextContent()).items.flatMap((t) => ("str" in t && /^Page \d+$/.test(t.str) ? [[+t.str.slice(5), t.transform[4], t.transform[5], t.transform[0] < 0] as [number, number, number, boolean]] : [])));
+  return out;
+};
+const order = async (b: Bytes) => (await labels(b)).map((l) => [...l].sort((p, q) => q[2] - p[2] || p[1] - q[1]).map((x) => x[0]));
+const mediaBox = async (b: Bytes) => box((await PDFDocument.load(b.data)).getPage(0), "Media");
 
 export const tools: Tool[] = [
   T("crop", "Social Media Cropper", "image", "Crop or fit images to Instagram, Threads, Bluesky, X, Facebook, LinkedIn, YouTube or Pinterest sizes.",
@@ -285,31 +280,36 @@ export const tools: Tool[] = [
 
   T("impose", "Print Imposer", "pdf", "Impose PDF pages for printing: saddle-stitch booklets (with signatures), 2/4/8-up, cut-and-stack, or step-and-repeat.",
     [fil("pdf", "application/pdf"), ch("mode", ["booklet", "2-up", "4-up", "8-up", "cut-stack", "repeat-4", "repeat-8"]), ch("sheet", SHEETS), nf("margin", 0, { hint: "points around the sheet edge" }), nf("signature", 0, { hint: "booklet: sheets per signature (0 = one)" })],
-    (i) => { const { pdf, src } = pdfIn(i); return file(`${stem(src.name || "document")}-${S(i.mode, "booklet")}.pdf`, impose(pdf, S(i.mode, "booklet"), S(i.sheet, "auto"), Math.max(0, N(i.margin, 0)), Math.max(0, Math.round(N(i.signature, 0)))), "application/pdf"); },
-    () => [[{ pdf: doc(6) }, (o) => same(order(o as Bytes), [[1], [2], [6, 3], [4, 5]]) && same(PDF.load((o as Bytes).data).box(PDF.load((o as Bytes).data).pages()[0], "MediaBox"), [0, 0, 1224, 792])],
-      [{ pdf: doc(8), signature: 1 }, (o) => same(order(o as Bytes), [[4, 1], [2, 3], [8, 5], [6, 7]])],
-      [{ pdf: doc(5), mode: ["4-up"], sheet: ["A3"] }, (o) => same(order(o as Bytes), [[1, 2, 3, 4], [5]]) && same(PDF.load((o as Bytes).data).box(PDF.load((o as Bytes).data).pages()[0], "MediaBox"), [0, 0, 841.89, 1190.55])],
-      [{ pdf: doc(5), mode: ["cut-stack"] }, (o) => same(order(o as Bytes), [[1, 4], [2, 5], [3]])],
-      [{ pdf: doc(2), mode: ["repeat-4"] }, (o) => same(order(o as Bytes), [[1, 1, 1, 1], [2, 2, 2, 2]])]]),
+    async (i) => file(`${stem((i.pdf as Bytes)?.name || "document")}-${S(i.mode, "booklet")}.pdf`, await impose(await open(i), S(i.mode, "booklet"), S(i.sheet, "auto"), Math.max(0, N(i.margin, 0)), Math.max(0, Math.round(N(i.signature, 0)))), "application/pdf"),
+    () => [[I({ pdf: doc(6) }), async (o) => same(await order(o as Bytes), [[1], [2], [6, 3], [4, 5]]) && same(await mediaBox(o as Bytes), [0, 0, 1224, 792])],
+      [I({ pdf: doc(8), signature: 1 }), async (o) => same(await order(o as Bytes), [[4, 1], [2, 3], [8, 5], [6, 7]])],
+      [I({ pdf: doc(5), mode: ["4-up"], sheet: ["A3"] }), async (o) => same(await order(o as Bytes), [[1, 2, 3, 4], [5]]) && same(await mediaBox(o as Bytes), [0, 0, 841.89, 1190.55])],
+      [I({ pdf: doc(5), mode: ["cut-stack"] }), async (o) => same(await order(o as Bytes), [[1, 4], [2, 5], [3]])],
+      [I({ pdf: doc(2), mode: ["repeat-4"] }), async (o) => same(await order(o as Bytes), [[1, 1, 1, 1], [2, 2, 2, 2]])],
+      // /Rotate 90 pages (portrait media shown landscape): the 2-up sheet is two landscape cells stacked, text turned with the page.
+      [I({ pdf: doc(2, { rotate: 90 }), mode: ["2-up"] }), async (o) => {
+        const [l] = await labels(o as Bytes), m = await mediaBox(o as Bytes), t = (await reader((o as Bytes).data).then((js) => js.getPage(1)).then((p) => p.getTextContent())).items.filter((x) => "str" in x && /^Page/.test(x.str)) as { transform: number[] }[];
+        return same(m, [0, 0, 1584, 612]) && same(l.map((x) => x[0]).sort(), [1, 2]) && l[0][1] < 792 && l[1][1] > 792 && t.every((x) => Math.abs(x.transform[0]) < 1e-6 && x.transform[1] < 0);
+      }]]),
 
   T("zine", "Zine Imposer", "pdf", "Lay out an 8-page mini-zine on one sheet (fold, slit, fold) or an accordion fold, ready to print.",
     [fil("pdf", "application/pdf"), ch("kind", ["mini", "accordion"]), ch("sheet", SHEETS), nf("panels", 4, { hint: "accordion: panels per side" })],
-    (i) => { const { pdf, src } = pdfIn(i), k = S(i.kind, "mini"); return file(`${stem(src.name || "document")}-zine.pdf`, zine(pdf, k, S(i.sheet, "auto"), N(i.panels, 4)), "application/pdf"); },
-    () => [[{ pdf: doc(8) }, (o) => {
-      const [l] = labels(o as Bytes), top = l.filter((x) => x[2] > 792).sort((a, b) => a[1] - b[1]), bottom = l.filter((x) => x[2] < 792).sort((a, b) => a[1] - b[1]);
+    async (i) => file(`${stem((i.pdf as Bytes)?.name || "document")}-zine.pdf`, await zine(await open(i), S(i.kind, "mini"), S(i.sheet, "auto"), N(i.panels, 4)), "application/pdf"),
+    () => [[I({ pdf: doc(8) }), async (o) => {
+      const [l] = await labels(o as Bytes), top = l.filter((x) => x[2] > 792).sort((a, b) => a[1] - b[1]), bottom = l.filter((x) => x[2] < 792).sort((a, b) => a[1] - b[1]);
       return l.length === 8 && same(top.map((x) => x[0]), [5, 4, 3, 2]) && top.every((x) => x[3]) && same(bottom.map((x) => x[0]), [6, 7, 8, 1]) && bottom.every((x) => !x[3]);
     }],
-      [{ pdf: doc(10), kind: ["accordion"], panels: 3, sheet: ["Letter"] }, (o) => same(order(o as Bytes), [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]])],
-      [{ pdf: doc(3) }, (o) => { const [l] = labels(o as Bytes); return l.length === 3 && l.find((x) => x[0] === 1)![1] > 1224 * 0.75; }]]),
+      [I({ pdf: doc(10), kind: ["accordion"], panels: 3, sheet: ["Letter"] }), async (o) => same(await order(o as Bytes), [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]])],
+      [I({ pdf: doc(3) }), async (o) => { const [l] = await labels(o as Bytes); return l.length === 3 && l.find((x) => x[0] === 1)![1] > 1224 * 0.75; }]]),
 
   T("preflight", "PDF Preflight", "pdf", "Check a PDF for print problems: fonts not embedded, low-resolution or RGB images, missing bleed/trim, mixed sizes, transparency, encryption.",
     [fil("pdf", "application/pdf"), nf("minPpi", 300, { hint: "required image resolution" })],
-    (i) => preflight(pdfIn(i).pdf, Math.max(1, N(i.minPpi, 300))),
-    () => [[{ pdf: doc(2, { image: "png", small: true }) }, (o) => {
-      const x = o as ReturnType<typeof preflight>;
+    (i) => { if (!isBytes(i.pdf)) throw new Error("Pick a PDF first"); return preflight(i.pdf.data, Math.max(1, N(i.minPpi, 300))); },
+    () => [[I({ pdf: doc(2, { image: "png", small: true }) }), (o) => {
+      const x = o as Awaited<ReturnType<typeof preflight>>;
       return x.verdict === "fail" && x.pages === 2 && x.errors === 2 && same(x.fonts, [{ name: "Helvetica", type: "Type1", embedded: false }]) && x.images.length === 1 && x.images[0].ppi === 144 && x.images[0].pixels === "64×48"
-        && x.issues.some((s) => s.message === "Image Im1 on page 1 is 144 ppi (needs 300)" && s.level === "error") && x.issues.some((s) => s.message === "Font not embedded: Helvetica") && x.pageInfo[0].size === "215.9 × 279.4 mm";
+        && x.issues.some((s) => /^Image \S+ on page 1 is 144 ppi \(needs 300\)$/.test(s.message) && s.level === "error") && x.issues.some((s) => s.message === "Font not embedded: Helvetica") && x.pageInfo[0].size === "215.9 × 279.4 mm";
     }],
-      [{ pdf: doc(1, { color: true }), minPpi: 72 }, (o) => { const x = o as ReturnType<typeof preflight>; return same(x.colorSpaces, ["DeviceCMYK", "DeviceRGB"]) && x.issues.some((s) => s.message.startsWith("RGB colour used")); }],
-      [{ pdf: file("mixed.pdf", makeDoc(["Page 1"], { size: [595.28, 841.89] }), "application/pdf") }, (o) => (o as ReturnType<typeof preflight>).pageInfo[0].size === "210 × 297 mm"]]),
+      [I({ pdf: doc(1, { color: true }), minPpi: 72 }), (o) => { const x = o as Awaited<ReturnType<typeof preflight>>; return same(x.colorSpaces, ["DeviceCMYK", "DeviceRGB"]) && x.issues.some((s) => s.message.startsWith("RGB colour used")); }],
+      [I({ pdf: makeDoc(["Page 1"], { size: [595.28, 841.89] }).then((d) => file("mixed.pdf", d, "application/pdf")) }), (o) => (o as Awaited<ReturnType<typeof preflight>>).pageInfo[0].size === "210 × 297 mm"]]),
 ];

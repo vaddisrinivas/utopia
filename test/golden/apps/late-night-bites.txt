@@ -1,0 +1,118 @@
+# late-night-bites — Late Night Bites
+
+## data
+start #ded0b060b3 places:[3] draft:object ui:object view:object
+computed /view/list = [{"fee":4,"food":"Burgers","id":"s2","name":"Burger Ba…#9ee4e4df64
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/chart = [{"label":"Pizza","value":3},{"label":"Burgers","value…#aec6580ea5
+reload same; reopen same
+without /places: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌙 Late Night Bites" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share places"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Place"
+    Text#tip text="Note cutoff hours." variant="caption"
+    Row#stats
+      Stat#st_count label="Places" value=3
+      Stat#st_avg label="Avg Delivery fee" value=3 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pizza","value":"…#dabd920e1c
+    TextField#search label="Search" placeholder="Find places…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Burger Barn**"
+              Text#r_meta text="Burgers · 1am · 4 $" variant="caption"
+            Badge#r_tag text="Burgers" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit place"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a6b0158ce4
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Delivery fee by Food" data=[{"label":"Pizza","value":3},{"label":"Burgers","value…#aec6580ea5
+
+## screen add
+  Column#root
+    Text#title text="## New place"
+    TextField#in_name label="Place" variant="shortText" value="" placeholder="e.g. Midnight Slice" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    ChoicePicker#in_food label="Food" displayStyle="chips" value=["Pizza"] options=[{"label":"Pizza","value":"Pizza"},{"label":"Burgers",…#321307b4ff
+    TextField#in_until label="Open until" variant="shortText" value="" placeholder="e.g. 2am"
+    Slider#in_fee label="Delivery fee ($)" min=0 max=20 steps=20 value=0
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit place"
+    TextField#in_name label="Place" variant="shortText" value="" placeholder="e.g. Midnight Slice" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    ChoicePicker#in_food label="Food" displayStyle="chips" value=["Pizza"] options=[{"label":"Pizza","value":"Pizza"},{"label":"Burgers",…#321307b4ff
+    TextField#in_until label="Open until" variant="shortText" value="" placeholder="e.g. 2am"
+    Slider#in_fee label="Delivery fee ($)" min=0 max=20 steps=20 value=0
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete place"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/fee = 4
+  /draft/food = "Burgers"
+  /draft/id = "s2"
+  /draft/name = "Burger Barn"
+  /draft/place = ∅
+  /draft/until = "1am"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Place deleted"]
+  headless ok "Place deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🌙 Late Night Bites\n• Burger Barn\n• Midnight Slice\n• Wok Express"]]
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🌙 Lat…#99ee23a599 → "🌙 Late Night Bites\n• Burger Barn\n• Midnight…#1e397b2edc
+{"@call":"find","args":{"id":{"@path":"/$e…#78345f2d43 → null
+{"@call":"first","args":{"value":{"@path":"/draft/food"}}} → "Pizza"
+{"@call":"formatString","args":{"value":"$…#6d6bb8bf80 → " ·  ·  $"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"food","f…#99e3e6c3d0 → [{"label":"Pizza","value":3},{"label":"Burgers…#aec6580ea5
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#9e847ea3bb → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/places"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d587a91aba → 3
+{"@call":"round","args":{"digits":2,"value…#44b339ad2a → 9
+{"@call":"sort","args":{"by":"name","desc"…#eae8c07be0 → [{"fee":4,"food":"Burgers","id":"s2","name":"B…#9ee4e4df64

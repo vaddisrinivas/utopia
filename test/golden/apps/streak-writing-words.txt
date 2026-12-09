@@ -1,0 +1,115 @@
+# streak-writing-words — Writing Streak
+
+## data
+start #6bc4e91259 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","id":"s3","project":"Novel","str…#43dae9be9a
+computed /view/s/count = 3
+computed /view/s/total = 1650
+computed /view/s/avg = 550
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 1650
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✒️ Writing Streak" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Hit the minimum." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Words" value=1650 caption="words"
+      Stat#st_week label="This week" value=1650 caption="words"
+    Chart#trend variant="columns" title="Words · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Novel**"
+              Text#r_meta text="Dec 3 · 750 words · 10 days" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #896a06be1e
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Sessions by day" data=[{"date":"2026-12-01","id":"s1","project":"Novel","str…#3d9a797e39 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Novel" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_words label="Words (words)" variant="number" value=0
+    TextField#in_streak label="Streak (days)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Novel" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_words label="Words (words)" variant="number" value=0
+    TextField#in_streak label="Streak (days)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✒️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/project = "Novel"
+  /draft/remind = ∅
+  /draft/streak = 10
+  /draft/words = 750
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Project is required"]
+  headless ok "Project is required" unchanged
+share button={} native=[["share","✒️ Writing Streak\n• Novel\n• Blog\n• Novel"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["✒️ Wr…#c1bf6de82d → "✒️ Writing Streak\n• Novel\n• Blog\n• Novel"
+{"@call":"daily","args":{"date":"date","da…#6ec42336be → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"formatString","args":{"value":"$…#ac540ae98a → " ·  words ·  days"
+{"@call":"formatString","args":{"value":"**${project}**"}} → "****"
+{"@call":"formatString","args":{"value":"✒…#9c29dbf9c7 → "✒️ "
+{"@call":"formatString","args":{"value":"✒…#394b9f413c → "✒️ "
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#2b76b53095 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#3fb963b0f9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9576970909 → 550
+{"@call":"round","args":{"digits":2,"value…#6af75e1ae3 → 1650
+{"@call":"round","args":{"digits":2,"value…#21372440d2 → 1650
+{"@call":"sort","args":{"by":"date","desc"…#77e38c90ea → [{"date":"2026-12-03","id":"s3","project":"Nov…#43dae9be9a
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,88 +1,51 @@
+import BombeOp from "cyberchef/src/core/operations/Bombe.mjs";
+import EnigmaOp from "cyberchef/src/core/operations/Enigma.mjs";
+import { args } from "./cc";
 import { tool, type Tool } from "./kit";
 
-// Historic cipher machines: the Enigma, the Turing-Welchman Bombe that broke it, and a Colossus-style count against Lorenz.
+// Enigma and the Bombe are CyberChef's ops (Apache-2.0); the glue maps our "rotors / rings / positions" text onto their arguments.
+// The Colossus count against Lorenz has no library and stays ours.
 
 const A = 65, S = (v: unknown, d = "") => (v === undefined || v === null ? d : String(v)), N = (v: unknown, d: number) => (v === "" || v === undefined || v === null || isNaN(Number(v)) ? d : Number(v));
-const mod = (n: number) => ((n % 26) + 26) % 26;
 const nums = (s: string) => Array.from(s, (c) => c.charCodeAt(0) - A);
 const abc = (a: number[]) => String.fromCharCode(...a.map((n) => n + A));
 const letters = (s: string) => s.toUpperCase().replace(/[^A-Z]/g, "");
 const fails = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
 
-// ── Enigma ─────────────────────────────────────────────────────────────────────
-const ROTORS: Record<string, [string, string]> = {
-  I: ["EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"], II: ["AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"], III: ["BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"],
-  IV: ["ESOVPZJAYQUIRHXLNFTGKDCMWB", "J"], V: ["VZBRGITYUPSDNHLXAWMJQOFECK", "Z"], VI: ["JPGVOUMFYQBENHZRDKASXLICTW", "ZM"],
-  VII: ["NZJHGRCXMYSWBOUFAIVLPEKQDT", "ZM"], VIII: ["FKQHTLXOCBJSPDZRAMEWNIUYGV", "ZM"],
-  BETA: ["LEYJVCNIXWPBQMDRTAKZGFUHOS", ""], GAMMA: ["FSOKANUQHCXLBYRDGZPEIWVTJM", ""],
-};
-const REFLECTORS: Record<string, string> = { B: "YRUHQSLDPXNGOKMIEBFZCWVJAT", C: "FVPJIAOYEDRZXWGCTKUQSBNMHL", "B-thin": "ENKQAUYWJICOPBLMDXZVFTHRGS", "C-thin": "RDOBJNTKVEHMLFCWZAXGYIPSUQ" };
-const inverse = (w: number[]) => { const v: number[] = []; w.forEach((x, i) => (v[x] = i)); return v; };
-
-type Machine = { fwd: number[][]; inv: number[][]; notch: number[][]; refl: number[]; plug: number[]; pos: number[]; ring: number[] };
+const enigmaOp = new (EnigmaOp as new () => { run(t: string, a: unknown[]): string; args: unknown[] })();
+type Opt = { name: string; value: string };
+const argList = (a: number) => (enigmaOp.args[a] as { value: Opt[] }).value;
+const REFLECTORS: Record<string, string> = Object.fromEntries(argList(13).map((r: { name: string; value: string }) => [r.name.replace(" Thin", "-thin"), r.value]));
+const WIRING = new Map<string, string>([...argList(4), ...argList(1)].map((r) => [r.name.toUpperCase(), r.value]));
 
 /** "I II III" or "Beta II IV I", left to right. 3 rotors with a wide reflector (M3), 4 with Beta/Gamma + a thin one (M4). */
 function parseRotors(s: string, reflector: string) {
   const names = s.toUpperCase().split(/[\s,-]+/).filter(Boolean);
-  for (const n of names) if (!ROTORS[n]) throw new Error(`Unknown rotor "${n}" (use I–VIII, Beta, Gamma)`);
+  for (const n of names) if (!WIRING.has(n)) throw new Error(`Unknown rotor "${n}" (use I–VIII, Beta, Gamma)`);
   if (!REFLECTORS[reflector]) throw new Error(`Unknown reflector "${reflector}"`);
-  const thin = reflector.endsWith("thin");
-  if (names.length === 3 ? names.some((n) => n === "BETA" || n === "GAMMA") || thin : names.length !== 4 || !/^(BETA|GAMMA)$/.test(names[0]) || names.slice(1).some((n) => n === "BETA" || n === "GAMMA") || !thin)
+  const thin = reflector.endsWith("thin"), fourth = (n: string) => n === "BETA" || n === "GAMMA";
+  if (names.length === 3 ? names.some(fourth) || thin : names.length !== 4 || !fourth(names[0]) || names.slice(1).some(fourth) || !thin)
     throw new Error("Use three of I–VIII with reflector B/C (M3), or Beta/Gamma plus three of I–VIII with B-thin/C-thin (M4)");
   if (new Set(names).size !== names.length) throw new Error("Each rotor can only be used once");
   return names;
 }
-/** "AAA", "A A A" or "1 1 1" → [0,0,0]. */
+/** "AAA", "A A A" or "1 1 1" → letters. */
 function parseSetting(s: string, n: number, what: string) {
   const t = s.trim();
-  if (!t) return Array<number>(n).fill(0);
+  if (!t) return "A".repeat(n);
   const v = /\d/.test(t) ? t.split(/[^0-9]+/).filter(Boolean).map((x) => Number(x) - 1) : nums(letters(t));
   if (v.length !== n || v.some((x) => x < 0 || x > 25)) throw new Error(`${what} needs ${n} letters (A–Z) or numbers (1–26)`);
-  return v;
+  return abc(v);
 }
-/** "AV BS CG" → an involution on 0..25. */
-function parsePlugboard(s: string) {
-  const plug = Array.from({ length: 26 }, (_, i) => i), pairs = s.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
-  for (const p of pairs) {
-    const [a, b] = nums(p);
-    if (p.length !== 2 || a === b || plug[a] !== a || plug[b] !== b) throw new Error(`Bad plugboard pair "${p}": give pairs like AV BS, each letter at most once`);
-    plug[a] = b; plug[b] = a;
-  }
-  return plug;
-}
-function machine(rotors: string[], reflector: string, ring: number[], pos: number[], plug: number[]): Machine {
-  const fwd = rotors.map((r) => nums(ROTORS[r][0]));
-  return { fwd, inv: fwd.map(inverse), notch: rotors.map((r) => nums(ROTORS[r][1])), refl: nums(REFLECTORS[reflector]), plug, pos: [...pos], ring };
-}
-function step(m: Machine) {
-  const R = m.pos.length - 1, M = R - 1, L = R - 2, at = (i: number) => m.notch[i].includes(m.pos[i]);
-  const mid = at(M), right = at(R); // the middle rotor at its notch moves itself and the left one: the double step
-  if (mid) m.pos[L] = mod(m.pos[L] + 1);
-  if (mid || right) m.pos[M] = mod(m.pos[M] + 1);
-  m.pos[R] = mod(m.pos[R] + 1);
-}
-/** One letter through plugboard, rotors right→left, reflector, rotors left→right, plugboard. No stepping. */
-function scramble(m: Machine, c: number) {
-  c = m.plug[c];
-  for (let i = m.fwd.length - 1; i >= 0; i--) { const o = m.pos[i] - m.ring[i]; c = mod(m.fwd[i][mod(c + o)] - o); }
-  c = m.refl[c];
-  for (let i = 0; i < m.fwd.length; i++) { const o = m.pos[i] - m.ring[i]; c = mod(m.inv[i][mod(c + o)] - o); }
-  return m.plug[c];
-}
-function enigmaText(m: Machine, text: string, strip: boolean) {
-  let out = "";
-  for (const ch of strip ? letters(text) : text) {
-    const u = ch.toUpperCase();
-    if (u < "A" || u > "Z") { out += ch; continue; }
-    step(m);
-    out += String.fromCharCode(scramble(m, u.charCodeAt(0) - A) + A);
-  }
-  return out;
-}
-const enigma = (i: { text?: string; rotors?: string; reflector?: string; rings?: string; positions?: string; plugboard?: string; strip?: boolean }) => {
-  const reflector = S(i.reflector, "B"), rotors = parseRotors(S(i.rotors, "I II III"), reflector);
-  const m = machine(rotors, reflector, parseSetting(S(i.rings), rotors.length, "Ring settings"), parseSetting(S(i.positions), rotors.length, "Start positions"), parsePlugboard(S(i.plugboard)));
-  return enigmaText(m, S(i.text), i.strip !== false);
+const SLOTS = ["Left-most (4th) rotor", "Left-hand rotor", "Middle rotor", "Right-hand rotor"];
+const bombeOp = new (BombeOp as new () => { run(t: string, a: unknown[]): { result: [string, string, string][] }; args: unknown[] })();
+
+export const enigma = (i: { text?: string; rotors?: string; reflector?: string; rings?: string; positions?: string; plugboard?: string; strip?: boolean }) => {
+  const reflector = S(i.reflector, "B"), rotors = parseRotors(S(i.rotors, "I II III"), reflector), off = SLOTS.length - rotors.length;
+  const ring = parseSetting(S(i.rings), rotors.length, "Ring settings"), pos = parseSetting(S(i.positions), rotors.length, "Start positions");
+  const a: Record<string, unknown> = { Model: rotors.length === 4 ? "4-rotor" : "3-rotor", Reflector: REFLECTORS[reflector], Plugboard: S(i.plugboard).toUpperCase().replace(/[^A-Z]+/g, " ").trim(), "Strict output": false };
+  rotors.forEach((r, k) => { const s = SLOTS[off + k].replace(" (4th)", ""); a[SLOTS[off + k]] = WIRING.get(r); a[`${s} ring setting`] = ring[k]; a[`${s} initial value`] = pos[k]; });
+  return enigmaOp.run(i.strip !== false ? letters(S(i.text)) : S(i.text), args(enigmaOp as never, a));
 };
 
 // Published traffic, used as tests.
@@ -93,64 +56,17 @@ const U534 = { rotors: "Beta II IV I", reflector: "B-thin", rings: "AAAV", posit
 const U534_CT = "NCZW VUSX PNYM INHZ XMQX SFWX WLKJ AHSH NMCO CCAK UQPM KCSM HKSE INJU SBLK IOSX CKUB HMLL XCSJ USRR DVKO HULX WCCB GVLI YXEO AHXR HKKF VDRE WEZL XOBA FGYU JQUK GRTV UKAM EURB VEKS UHHV OYHA BCJW MAKL FKLM YFVN RIZR VVRT KOFD ANJM OLBG FFLE OPRG TFLV RHOW OPBE KVWM UQFM PWPA RMFH AGKX IIBG";
 const U534_PT = "VONVONJLOOKSJHFFTTTEINSEINSDREIZWOYYQNNSNEUNINHALTXXBEIANGRIFFUNTERWASSERGEDRUECKTYWABOSXLETZTERGEGNERSTANDNULACHTDREINULUHRMARQUANTONJOTANEUNACHTSEYHSDREIYZWOZWONULGRADYACHTSMYSTOSSENACHXEKNSVIERMBFAELLTYNNNNNNOOOVIERYSICHTEINSNULL";
 
-// ── Bombe ──────────────────────────────────────────────────────────────────────
-/** Every scrambler (no plugboard, rings at A) for one rotor order: perms[((l*26+m)*26+r)*26+c]. */
-function scramblers(rotors: string[], reflector: string) {
-  const m = machine(rotors, reflector, [0, 0, 0], [0, 0, 0], Array.from({ length: 26 }, (_, i) => i)), perms = new Uint8Array(26 ** 4);
-  for (let s = 0; s < 17576; s++) {
-    m.pos = [(s / 676) | 0, ((s / 26) | 0) % 26, s % 26];
-    for (let c = 0; c < 26; c++) perms[s * 26 + c] = scramble(m, c);
-  }
-  return perms;
-}
-const FULL = (1 << 26) - 1, bits = (x: number) => { let n = 0; for (; x; x &= x - 1) n++; return n; };
-
-function bombe(i: { ciphertext?: string; crib?: string; offset?: number; rotors?: string; reflector?: string; max?: number }) {
+/** CyberChef's Bombe (rings AAA, start positions as the stop's rotor letters, plugboard deduced); `stops` counts every stop, `results` the first `max`. */
+export function bombe(i: { ciphertext?: string; crib?: string; offset?: number; rotors?: string; reflector?: string; max?: number }) {
   const ct = letters(S(i.ciphertext)), crib = letters(S(i.crib)), off = N(i.offset, 0), max = N(i.max, 20);
-  if (!ct || !crib) return { stops: 0, results: [] };
+  if (!ct || crib.length < 2) return { stops: 0, results: [] };
   const reflector = S(i.reflector, "B"), rotors = parseRotors(S(i.rotors, "I II III"), reflector);
   if (rotors.length !== 3) throw new Error("The Bombe here takes three rotors and reflector B or C");
   if (off < 0 || off + crib.length > ct.length) throw new Error("The crib must fit inside the ciphertext at that offset");
   for (let j = 0; j < crib.length; j++) if (crib[j] === ct[off + j]) throw new Error(`Crib can't sit there: Enigma never enciphers a letter to itself (${crib[j]} at ${off + j + 1})`);
-
-  // The menu: an edge p—c for each crib/cipher pair, labelled with its scrambler's step from the start.
-  const P = nums(crib), C = nums(ct.slice(off, off + crib.length)), adj: [number, number][][] = Array.from({ length: 26 }, () => []);
-  P.forEach((p, j) => (adj[p].push([C[j], off + j + 1]), adj[C[j]].push([p, off + j + 1])));
-  const test = adj.reduce((best, e, k) => (e.length > adj[best].length ? k : best), 0); // the most connected letter carries the test register
-  const perms = scramblers(rotors, reflector), live = new Int32Array(26), queue = new Int32Array(1352);
-  const base = new Int32Array(off + crib.length + 1); // per step from the start: where that scrambler's row begins in perms
-
-  /** Light wire test↔x and everything it implies (diagonal board keeps a↔b and b↔a together). Stop early on a full test row, or (strict) any letter with two partners. */
-  const run = (x: number, strict: boolean) => {
-    live.fill(0);
-    let h = 0, t = 0;
-    const light = (a: number, b: number) => { if (!(live[a] & (1 << b))) { live[a] |= 1 << b; live[b] |= 1 << a; queue[t++] = a * 26 + b; if (a !== b) queue[t++] = b * 26 + a; } };
-    light(test, x);
-    while (h < t) {
-      const w = queue[h++], a = (w / 26) | 0, b = w % 26;
-      if (strict ? bits(live[a]) > 1 || bits(live[b]) > 1 : live[test] === FULL) return false;
-      for (const [c, k] of adj[a]) light(c, perms[base[k] + b]);
-    }
-    return strict ? live.every((r) => bits(r) <= 1) : live[test] !== FULL;
-  };
-
-  const results: { position: string; steckers: string; decrypt: string }[] = [];
-  let stops = 0;
-  for (let s = 0; s < 17576; s++) {
-    const l = (s / 676) | 0, m = ((s / 26) | 0) % 26, r = s % 26;
-    for (let k = 1; k < base.length; k++) base[k] = ((l * 26 + m) * 26 + mod(r + k)) * 26;
-    if (!run(0, false)) continue;
-    for (let x = 0; x < 26; x++) {
-      if (!run(x, true)) continue;
-      stops++;
-      if (results.length >= max) continue;
-      const pairs: string[] = [];
-      live.forEach((row, a) => { const b = Math.clz32(row) ^ 31; if (row && a < b) pairs.push(abc([a, b])); });
-      const steckers = pairs.join(" "), position = abc([l, m, r]);
-      results.push({ position, steckers, decrypt: enigmaText(machine(rotors, reflector, [0, 0, 0], [l, m, r], parsePlugboard(steckers)), ct, true) });
-    }
-  }
-  return { stops, results };
+  const a = { Model: "3-rotor", Reflector: REFLECTORS[reflector], Crib: crib, "Crib offset": off, ...Object.fromEntries(rotors.map((r, k) => [SLOTS[k + 1], WIRING.get(r)])) };
+  const stops = bombeOp.run(ct, args(bombeOp as never, a)).result;
+  return { stops: stops.length, results: stops.slice(0, max).map(([position, steckers, decrypt]) => ({ position, steckers: steckers.split(" ").filter((p) => p[0] !== p[1]).join(" "), decrypt })) };
 }
 
 // ── Lorenz SZ40/42 and Colossus ────────────────────────────────────────────────

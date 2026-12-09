@@ -1,0 +1,103 @@
+# focus-distraction-log — Distraction Log
+
+## data
+start #a074929506 events:[3] draft:object ui:object view:object
+computed /view/list = [{"count":9,"fix":"Mute","id":"s2","trigger":"Slack pi…#c49f988a40
+computed /view/s/count = 3
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+reload same; reopen same
+without /events: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚫 Distraction Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share events"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Event"
+    Text#tip text="Name the trigger." variant="caption"
+    Row#stats
+      Stat#st_count label="Events" value=3
+      Stat#st_total label="Total Times" value=17 caption="times"
+      Stat#st_avg label="Avg Times" value=5.7 caption="times"
+    TextField#search label="Search" placeholder="Find events…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Slack pings**"
+              Text#r_meta text="9 times · Mute" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":9}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit event"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c7d56011f8
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New event"
+    TextField#in_trigger label="Trigger" variant="shortText" value="" placeholder="e.g. Social feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#885a803e8c
+    Slider#in_count label="Times (times)" min=0 max=50 steps=50 value=0
+    TextField#in_fix label="Fix" variant="shortText" value="" placeholder="e.g. Block app"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit event"
+    TextField#in_trigger label="Trigger" variant="shortText" value="" placeholder="e.g. Social feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#885a803e8c
+    Slider#in_count label="Times (times)" min=0 max=50 steps=50 value=0
+    TextField#in_fix label="Fix" variant="shortText" value="" placeholder="e.g. Block app"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete event"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":9} native=[["haptic",null]]
+  /events/1/count = 10
+  /view/list/0/count = 10
+  /view/s/avg = 6
+  /view/s/total = 18
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/count = 9
+  /draft/fix = "Mute"
+  /draft/id = "s2"
+  /draft/trigger = "Slack pings"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Event deleted"]
+  headless ok "Event deleted" unchanged
+save button={} toast=["Trigger is required"]
+  headless ok "Trigger is required" unchanged
+share button={} native=[["share","🚫 Distraction Log\n• Slack pings\n• Snack run\n• Social feed"]]
+
+## expressions ×13
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🚫 Dis…#bea01bf2d0 → "🚫 Distraction Log\n• Slack pings\n• Snack run\n• Social feed"
+{"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
+{"@call":"formatString","args":{"value":"$…#42f8817217 → " times · "
+{"@call":"formatString","args":{"value":"**${trigger}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#19bbdfb991 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#345abb0a6c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/events"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#435394570a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5b6aab5e12 → 5.7
+{"@call":"round","args":{"digits":2,"value…#ea2dcb9dea → 17
+{"@call":"sort","args":{"by":"trigger","de…#b5e2bc56e7 → [{"count":9,"fix":"Mute","id":"s2","trigger":"…#c49f988a40

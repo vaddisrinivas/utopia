@@ -1,0 +1,122 @@
+# energy-meter — Energy Meter
+
+## data
+start #9dbc58d66d readings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-22","id":"s3","kwh":41790,"label":"M…#9e6f14b81f
+computed /view/s/count = 3
+computed /view/s/total = 124506
+computed /view/s/avg = 41502
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 124506
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚡ Energy Meter" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Read at the same time weekly." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Reading" value=124506 caption="kWh"
+      Stat#st_week label="This week" value=124506 caption="kWh"
+    Chart#trend variant="columns" title="Reading · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Main**"
+              Text#r_meta text="41790 kWh · Nov 22" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f78286e331
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    TextField#in_label label="Meter" variant="shortText" value="" placeholder="e.g. Main" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#131a68aa75
+    TextField#in_kwh label="Reading (kWh)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    TextField#in_label label="Meter" variant="shortText" value="" placeholder="e.g. Main" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#131a68aa75
+    TextField#in_kwh label="Reading (kWh)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚡ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/note = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-22"
+  /draft/id = "s3"
+  /draft/kwh = 41790
+  /draft/label = "Main"
+  /draft/note = "Heater on"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Meter is required"]
+  headless ok "Meter is required" unchanged
+share button={} native=[["share","⚡ Energy Meter\n• Main\n• Main\n• Main"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚡ Ene…#29e77eda39 → "⚡ Energy Meter\n• Main\n• Main\n• Main"
+{"@call":"concat","args":{"values":[{"@pat…#f367c67c19 → ""
+{"@call":"daily","args":{"date":"date","da…#f3cb22b878 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"formatString","args":{"value":"$…#4acbe9ad56 → " kWh · "
+{"@call":"formatString","args":{"value":"**${label}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚡…#926cb26664 → "⚡ "
+{"@call":"formatString","args":{"value":"⚡…#1a04b21541 → "⚡ "
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#34072efa06 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#2a179fb65e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#440e246bac → 41502
+{"@call":"round","args":{"digits":2,"value…#8ed400ffd3 → 124506
+{"@call":"round","args":{"digits":2,"value…#1535041600 → 124506
+{"@call":"sort","args":{"by":"date","desc"…#a96c4a4bab → [{"date":"2026-11-22","id":"s3","kwh":41790,"l…#9e6f14b81f
+{"@call":"today","args":{}} → "2026-03-14"

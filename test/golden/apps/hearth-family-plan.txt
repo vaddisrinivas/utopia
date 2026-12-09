@@ -1,0 +1,136 @@
+# hearth-family-plan — Family Plan
+
+## data
+start #fbd3b9e3d9 contacts:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","name":"Aunt Lin","notes":"Call first","ph…#0156890a86
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Meeting spot","value":1},{"label":"Out-of-t…#fad82619c9
+reload same; reopen same
+without /contacts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🆘 Family Plan" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share contacts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Contact"
+    Text#tip text="Practice twice a year." variant="caption"
+    Row#stats
+      Stat#st_count label="Contacts" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Meeting spot","v…#749e488dce
+    TextField#search label="Search" placeholder="Find contacts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Aunt Lin"
+            Column#r_info weight=1
+              Text#r_title text="**Aunt Lin**"
+              Text#r_meta text="Out-of-town · 555-0140" variant="caption"
+            Badge#r_tag text="Out-of-town" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit contact"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1cc3672938
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Role" data=[{"label":"Meeting spot","value":1},{"label":"Out-of-t…#fad82619c9
+
+## screen add
+  Column#root
+    Text#title text="## New contact"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oak Park" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Meeting spot"] options=[{"label":"Meeting spot","value":"Meeting spot"},{"lab…#725f75ae27
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. "
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit contact"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oak Park" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Meeting spot"] options=[{"label":"Meeting spot","value":"Meeting spot"},{"lab…#725f75ae27
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. "
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete contact"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/name = "Aunt Lin"
+  /draft/notes = "Call first"
+  /draft/phone = "555-0140"
+  /draft/photo = ∅
+  /draft/role = "Out-of-town"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Contact deleted"]
+  headless ok "Contact deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","🆘 Family Plan\n• Aunt Lin\n• Dr. Shah\n• Oak Park"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🆘 Fam…#632e9f84f5 → "🆘 Family Plan\n• Aunt Lin\n• Dr. Shah\n• Oak Park"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#7516cd35a9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/role"}}} → "Meeting spot"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#fa1bce7904 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"rol…#a795dae42c → [{"label":"Meeting spot","value":1},{"label":"…#fad82619c9
+{"@call":"if","args":{"condition":{"@call"…#fe1267abfc → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/contacts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#965e10b3e6 → [{"id":"s2","name":"Aunt Lin","notes":"Call fi…#0156890a86

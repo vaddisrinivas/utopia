@@ -1,0 +1,118 @@
+# quizzard-night — Pub Quiz Scores
+
+## data
+start #01f1f51265 rounds:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","points":8,"round":1,"team":"Know-It-Owls"…#692bbe702a
+computed /view/s/count = 3
+computed /view/s/total = 3
+computed /view/s/avg = 1
+reload same; reopen same
+without /rounds: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍻 Pub Quiz Scores" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rounds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Round"
+    Text#tip text="Tap + for each correct answer." variant="caption"
+    Row#stats
+      Stat#st_count label="Rounds" value=3
+      Stat#st_total label="Total Round" value=3
+      Stat#st_avg label="Avg Round" value=1
+    TextField#search label="Search" placeholder="Find rounds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Know-It-Owls**"
+              Text#r_meta text="1 · 8 pts" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":1}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit round"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8f6cd96d2b
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New round"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Know-It-Owls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    Slider#in_round label="Round" min=1 max=10 steps=9 value=1
+    Slider#in_points label="Points (pts)" min=0 max=100 steps=100 value=0
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit round"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Know-It-Owls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    Slider#in_round label="Round" min=1 max=10 steps=9 value=1
+    Slider#in_points label="Points (pts)" min=0 max=100 steps=100 value=0
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete round"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":1} native=[["haptic",null]]
+  /rounds/0/round = 2
+  /view/list/0/round = 2
+  /view/s/avg = 1.3
+  /view/s/total = 4
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/place = ∅
+  /draft/points = 8
+  /draft/team = "Know-It-Owls"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Round deleted"]
+  headless ok "Round deleted" unchanged
+save button={} toast=["Team is required"]
+  headless ok "Team is required" unchanged
+share button={} native=[["share","🍻 Pub Quiz Scores\n• Know-It-Owls\n• Les Quizerables\n• Quiz Khalifa"]]
+
+## expressions ×16
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🍻 Pub…#c19a44cf2b → "🍻 Pub Quiz Scores\n• Know-It-Owls\n• Les Quiz…#4d142fbded
+{"@call":"find","args":{"id":{"@path":"/$e…#c9763f6097 → null
+{"@call":"formatString","args":{"value":"$…#30b84a846f → " ·  pts"
+{"@call":"formatString","args":{"value":"**${team}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#4f68e8263d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/team"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rounds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e006d987f2 → 1
+{"@call":"round","args":{"digits":2,"value…#57ca69d2fa → 3
+{"@call":"sort","args":{"by":"team","desc"…#441ed880b2 → [{"id":"s1","points":8,"round":1,"team":"Know-…#692bbe702a

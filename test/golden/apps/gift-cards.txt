@@ -1,0 +1,135 @@
+# gift-cards — Gift Cards
+
+## data
+start #7c2c55cd7c cards:[3] draft:object ui:object view:object
+computed /view/list = [{"balance":0,"code":"GC-1002","expires":"2027-11-20",…#10e09ab290
+computed /view/s/count = 3
+computed /view/s/total = 75
+computed /view/s/avg = 25
+computed /view/s/done = 1
+computed /view/s/soon = 0
+reload same; reopen same
+without /cards: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎫 Gift Cards" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share cards"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Card"
+    Text#tip text="Tick when the balance reaches zero." variant="caption"
+    Row#stats
+      Stat#st_count label="Cards" value=3
+      Stat#st_done label="Fully used" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=1 max=3 label="1 of 3 fully used"
+    TextField#search label="Search" placeholder="Find cards…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="GC-1002"
+            Column#r_info weight=1
+              Text#r_title text="**GC-1002**"
+              Text#r_meta text="0 $ · Nov 20" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit card"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #33795a7ad1
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_code label="Card code" variant="shortText" value="" placeholder="e.g. GC-1001" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ae389d4f4a
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_expires label="Expires" enableDate=true value=""
+    CheckBox#in_used label="Fully used" value=false
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_code label="Card code" variant="shortText" value="" placeholder="e.g. GC-1001" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ae389d4f4a
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_expires label="Expires" enableDate=true value=""
+    CheckBox#in_used label="Fully used" value=false
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎫 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = "GC-1002"
+  /draft/expires = "2027-11-20"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/used = true
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/expires = "2026-03-14"
+  headless ok "Done" #8bc829d113
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Card deleted"]
+  headless ok "Card deleted" unchanged
+save button={} toast=["Card code is required"]
+  headless ok "Card code is required" unchanged
+share button={} native=[["share","🎫 Gift Cards\n• GC-1002\n• GC-1001\n• GC-1003"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /cards/1/used = false
+  /view/list/0/used = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#119ce6f416 → false
+{"@call":"concat","args":{"values":["🎫 Gif…#b2b3986e9f → "🎫 Gift Cards\n• GC-1002\n• GC-1001\n• GC-1003"
+{"@call":"count","args":{"above":{"expires…#1c74dee65f → 0
+{"@call":"count","args":{"list":{"@path":"…#686adbeb82 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"formatString","args":{"value":"$…#41a84075b1 → "1 of 3 fully used"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#8a41940d26 → " $ · "
+{"@call":"formatString","args":{"value":"${code}"}} → ""
+{"@call":"formatString","args":{"value":"**${code}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎫…#939eadc4ce → "🎫 "
+{"@call":"formatString","args":{"value":"🎫 ${/draft/code}"}} → "🎫 "
+{"@call":"if","args":{"condition":{"@call"…#03ebf29718 → ""
+{"@call":"if","args":{"condition":{"@path"…#d095bf7453 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/code"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#868131cf4b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3adee86a0d → 25
+{"@call":"round","args":{"digits":2,"value…#fbd04e8158 → 75
+{"@call":"sort","args":{"by":"expires","de…#063de10a00 → [{"balance":0,"code":"GC-1002","expires":"2027…#10e09ab290
+{"@call":"today","args":{}} → "2026-03-14"

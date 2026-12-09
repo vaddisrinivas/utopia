@@ -1,0 +1,142 @@
+# plant-light-spots — Plant Light Spots
+
+## data
+start #db10859325 plants:[3] draft:object ui:object view:object
+computed /view/list = [{"happy":true,"id":"s2","light":"Direct sun","name":"…#1cfe2c6775
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Low","value":1},{"label":"Direct sun","valu…#0dd3700ba6
+reload same; reopen same
+without /plants: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☀️ Plant Light Spots" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Plant"
+    Text#tip text="Rotate pots monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Plants" value=3
+      Stat#st_done label="Thriving" value="2/3"
+    Ring#progress value=2 max=3 size=92 label="2 of 3 thriving"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#be4fed014b
+    TextField#search label="Search" placeholder="Find plants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Cactus"
+            Column#r_info weight=1
+              Text#r_title text="**Cactus**"
+              Text#r_meta text="Direct sun · Kitchen" variant="caption"
+            Badge#r_tag text="Direct sun" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit plant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #42775f4808
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Light" data=[{"label":"Low","value":1},{"label":"Direct sun","valu…#0dd3700ba6
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Pothos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#9ebe2427fc
+    TextField#in_room label="Room" variant="shortText" value="" placeholder="e.g. Bedroom"
+    CheckBox#in_happy label="Thriving" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Pothos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#9ebe2427fc
+    TextField#in_room label="Room" variant="shortText" value="" placeholder="e.g. Bedroom"
+    CheckBox#in_happy label="Thriving" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete plant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/happy = true
+  /draft/id = "s2"
+  /draft/light = "Direct sun"
+  /draft/name = "Cactus"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/room = "Kitchen"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Plant deleted"]
+  headless ok "Plant deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+share button={} native=[["share","☀️ Plant Light Spots\n• Cactus\n• Fiddle fig\n• Pothos"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /plants/1/happy = false
+  /view/list/0/happy = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["☀️ Pl…#80b5d93f42 → "☀️ Plant Light Spots\n• Cactus\n• Fiddle fig\n• Pothos"
+{"@call":"count","args":{"list":{"@path":"…#1c2ecba490 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#5a3e2c51b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/light"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#5f2f36a0a0 → "2 of 3 thriving"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#b7d50e433b → " · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupCount","args":{"field":"lig…#9839ae553c → [{"label":"Low","value":1},{"label":"Direct su…#0dd3700ba6
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#14f0362799 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#48a8353ec2 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plants"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#510878379b → [{"happy":true,"id":"s2","light":"Direct sun",…#1cfe2c6775

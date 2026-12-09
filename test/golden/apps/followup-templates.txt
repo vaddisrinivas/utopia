@@ -1,0 +1,102 @@
+# followup-templates — Reply Templates
+
+## data
+start #dfb4c956f3 templates:[3] draft:object ui:object view:object
+computed /view/list = [{"body":"Not now","id":"s3","kind":"Decline","name":"…#74b8958da3
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Follow-up","value":1},{"label":"Thanks","va…#392187d922
+reload same; reopen same
+without /templates: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📑 Reply Templates" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share templates"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Template"
+    Text#tip text="Personalize the first line." variant="caption"
+    Row#stats
+      Stat#st_count label="Templates" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Intro","value":"…#cdbb680a40
+    TextField#search label="Search" placeholder="Find templates…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Polite no**"
+              Text#r_meta text="Decline" variant="caption"
+            Badge#r_tag text="Decline" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit template"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3410aa5e34
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Kind" data=[{"label":"Follow-up","value":1},{"label":"Thanks","va…#392187d922
+
+## screen add
+  Column#root
+    Text#title text="## New template"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Soft nudge" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Intro"] options=[{"label":"Intro","value":"Intro"},{"label":"Follow-up…#5c888f55c3
+    TextField#in_body label="Body" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate body"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit template"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Soft nudge" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Intro"] options=[{"label":"Intro","value":"Intro"},{"label":"Follow-up…#5c888f55c3
+    TextField#in_body label="Body" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate body"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete template"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/body = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/body = "Not now"
+  /draft/id = "s3"
+  /draft/kind = "Decline"
+  /draft/name = "Polite no"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Template deleted"]
+  headless ok "Template deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","📑 Reply Templates\n• Polite no\n• Soft nudge\n• Thank you"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["📑 Rep…#0ec414ca08 → "📑 Reply Templates\n• Polite no\n• Soft nudge\n• Thank you"
+{"@call":"concat","args":{"values":[{"@pat…#d2b5589e39 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#5c9edac663 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Intro"
+{"@call":"formatString","args":{"value":"${kind}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"kin…#40fa319938 → [{"label":"Follow-up","value":1},{"label":"Tha…#392187d922
+{"@call":"if","args":{"condition":{"@call"…#582576df1b → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/templates"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#ccb5744681 → [{"body":"Not now","id":"s3","kind":"Decline",…#74b8958da3

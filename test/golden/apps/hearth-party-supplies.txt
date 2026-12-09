@@ -1,0 +1,122 @@
+# hearth-party-supplies — Party Supplies
+
+## data
+start #0750b8cc1b supplies:[4] draft:object ui:object view:object
+computed /view/list = [{"bought":true,"id":"s1","qty":30,"supply":"Balloons"…#4ac5f28510
+computed /view/s/count = 4
+computed /view/s/total = 61
+computed /view/s/avg = 15.3
+computed /view/s/done = 1
+reload same; reopen same
+without /supplies: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎈 Party Supplies" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share supplies"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supply"
+    Text#tip text="Buy ice last." variant="caption"
+    Row#stats
+      Stat#st_count label="Supplies" value=4
+      Stat#st_done label="Bought" value="1/4"
+      Stat#st_avg label="Avg Qty" value=15.3
+    Ring#progress value=1 max=4 size=92 label="1 of 4 bought"
+    TextField#search label="Search" placeholder="Find supplies…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Balloons"
+            Column#r_info weight=1
+              Text#r_title text="**Balloons**"
+              Text#r_meta text="30" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit supply"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #4ec404ad3d
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New supply"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_supply label="Supply" variant="shortText" value="" placeholder="e.g. Balloons" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    TextField#in_qty label="Qty" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supply"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_supply label="Supply" variant="shortText" value="" placeholder="e.g. Balloons" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    TextField#in_qty label="Qty" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supply"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bought = true
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/qty = 30
+  /draft/supply = "Balloons"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Supply deleted"]
+  headless ok "Supply deleted" unchanged
+save button={} toast=["Supply is required"]
+  headless ok "Supply is required" unchanged
+share button={} native=[["share","🎈 Party Supplies\n• Balloons\n• Candles\n• Ice bags\n• Plates"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /supplies/0/bought = false
+  /view/list/0/bought = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🎈 Par…#c81c454e08 → "🎈 Party Supplies\n• Balloons\n• Candles\n• Ice bags\n• Plates"
+{"@call":"count","args":{"list":{"@path":"…#87cc95f37f → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2097f18a8b → null
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 4 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"${qty}"}} → ""
+{"@call":"formatString","args":{"value":"${supply}"}} → ""
+{"@call":"formatString","args":{"value":"**${supply}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#400b371226 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#a90180b0a7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#663fb790c9 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/supplies"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8f77fcc00e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5e66f8c977 → 15.3
+{"@call":"round","args":{"digits":2,"value…#7da8edf595 → 61
+{"@call":"sort","args":{"by":"supply","des…#5e58a9ea3c → [{"bought":true,"id":"s1","qty":30,"supply":"B…#4ac5f28510

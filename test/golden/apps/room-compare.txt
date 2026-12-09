@@ -1,0 +1,119 @@
+# room-compare — Room Compare
+
+## data
+start #bbba9b6e22 options:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Airport","breakfast":false,"id":"s3","name":…#c4e4bb767c
+computed /view/s/count = 3
+computed /view/s/total = 365
+computed /view/s/avg = 121.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Center","value":120},{"label":"Beach","valu…#caca06e215
+reload same; reopen same
+without /options: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛏️ Room Compare" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share options"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Option"
+    Text#tip text="Include fees in the price." variant="caption"
+    Row#stats
+      Stat#st_count label="Options" value=3
+      Stat#st_done label="Breakfast" value="2/3"
+      Stat#st_avg label="Avg Per night" value=121.7 caption="$"
+    Ring#progress value=2 max=3 size=92 label="2 of 3 breakfast"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Center","value":…#ebe0347a89
+    TextField#search label="Search" placeholder="Find options…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Airport Stay**"
+              Text#r_meta text="85 $ · Airport" variant="caption"
+            Badge#r_tag text="Airport" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit option"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8b11d5b4fe
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Per night by Area" data=[{"label":"Center","value":120},{"label":"Beach","valu…#caca06e215
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New option"
+    TextField#in_name label="Hotel" variant="shortText" value="" placeholder="e.g. Harbor Inn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#67c141b2fb
+    TextField#in_price label="Per night ($)" variant="number" value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Center"] options=[{"label":"Center","value":"Center"},{"label":"Beach",…#efe2905f31
+    CheckBox#in_breakfast label="Breakfast" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit option"
+    TextField#in_name label="Hotel" variant="shortText" value="" placeholder="e.g. Harbor Inn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#67c141b2fb
+    TextField#in_price label="Per night ($)" variant="number" value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Center"] options=[{"label":"Center","value":"Center"},{"label":"Beach",…#efe2905f31
+    CheckBox#in_breakfast label="Breakfast" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete option"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/area = "Airport"
+  /draft/id = "s3"
+  /draft/name = "Airport Stay"
+  /draft/price = 85
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Option deleted"]
+  headless ok "Option deleted" unchanged
+save button={} toast=["Hotel is required"]
+  headless ok "Hotel is required" unchanged
+share button={} native=[["share","🛏️ Room Compare\n• Airport Stay\n• Harbor Inn\n• Sea Breeze"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /options/2/breakfast = true
+  /view/list/0/breakfast = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🛏️ Ro…#e91dc8844b → "🛏️ Room Compare\n• Airport Stay\n• Harbor Inn\n• Sea Breeze"
+{"@call":"count","args":{"list":{"@path":"…#b77bd73e6f → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#bb574e423f → null
+{"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Center"
+{"@call":"formatString","args":{"value":"$…#daaf418f1f → "2 of 3 breakfast"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#2e8e4c0a1f → " $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"area","f…#7164d3c1b9 → [{"label":"Center","value":120},{"label":"Beac…#caca06e215
+{"@call":"if","args":{"condition":{"@call"…#224ec77be3 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#c30efea129 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/options"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#16fdfbf13d → 121.7
+{"@call":"round","args":{"digits":2,"value…#3518f34d84 → 365
+{"@call":"sort","args":{"by":"name","desc"…#ff065d3f3a → [{"area":"Airport","breakfast":false,"id":"s3"…#c4e4bb767c

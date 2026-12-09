@@ -1,0 +1,127 @@
+# standup-team-mood — Team Pulse
+
+## data
+start #ada255e20f pulses:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","id":"s3","mood":"Great","note":…#85d73ced17
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
+reload same; reopen same
+without /pulses: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💗 Team Pulse" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pulses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pulse"
+    Text#tip text="Anonymous is fine." variant="caption"
+    Row#stats
+      Stat#st_count label="Pulses" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Rough","value":"…#e948ff0138
+    TextField#search label="Search" placeholder="Find pulses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Mei"
+            Column#r_info weight=1
+              Text#r_title text="**Mei**"
+              Text#r_meta text="Dec 2 · Great · Demo" variant="caption"
+            Badge#r_tag text="Great" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pulse"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #68c904ac8a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Mood" data=[{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
+    Heatmap#heat title="Pulses by day" data=[{"date":"2026-12-01","id":"s1","mood":"Good","note":"…#1d2ed7f016 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New pulse"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#880aaa7ae7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Rough"] options=[{"label":"Rough","value":"Rough"},{"label":"Okay","va…#5d7dd67088
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Shipped"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pulse"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#880aaa7ae7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Rough"] options=[{"label":"Rough","value":"Rough"},{"label":"Okay","va…#5d7dd67088
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Shipped"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pulse"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💗 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/mood = "Great"
+  /draft/note = "Demo"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/who = "Mei"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pulse deleted"]
+  headless ok "Pulse deleted" unchanged
+save button={} toast=["Who is required"]
+  headless ok "Who is required" unchanged
+share button={} native=[["share","💗 Team Pulse\n• Mei\n• Ana\n• Raj"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💗 Tea…#5d76b674bb → "💗 Team Pulse\n• Mei\n• Ana\n• Raj"
+{"@call":"count","args":{"above":{"date":{…#0714160cea → 3
+{"@call":"daily","args":{"date":"date","da…#8c14ec1ef8 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a827a8e303 → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Rough"
+{"@call":"formatString","args":{"value":"$…#620005efd8 → " ·  · "
+{"@call":"formatString","args":{"value":"${who}"}} → ""
+{"@call":"formatString","args":{"value":"**${who}**"}} → "****"
+{"@call":"formatString","args":{"value":"💗…#68eb4d87a9 → "💗 "
+{"@call":"formatString","args":{"value":"💗 ${/draft/who}"}} → "💗 "
+{"@call":"groupCount","args":{"field":"moo…#6608411448 → [{"label":"Good","value":1},{"label":"Okay","v…#2b950d4c99
+{"@call":"if","args":{"condition":{"@call"…#55b42fcbd8 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/who"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pulses"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/who"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#99b3c32f63 → [{"date":"2026-12-02","id":"s3","mood":"Great"…#85d73ced17
+{"@call":"today","args":{}} → "2026-03-14"

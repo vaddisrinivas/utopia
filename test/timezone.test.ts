@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UtopiaPackage } from "../src/utopia/package";
 
-const tasks = vi.hoisted(() => ({ due: "" }));
 vi.mock("../src/utopia/runtime", () => ({ AppRuntime: class {} }));
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} }));
 // device.ts imports every Expo module; none is used by the pure helpers under test

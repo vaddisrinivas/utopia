@@ -1,0 +1,119 @@
+# rowing-sessions — Rowing Sessions
+
+## data
+start #ea6c890280 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-09","id":"s3","m":10000,"piece":"Daw…#8e5534f518
+computed /view/s/count = 3
+computed /view/s/total = 20000
+computed /view/s/avg = 6666.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 20000
+computed /view/chart = [{"label":"Erg","value":10000},{"label":"Water","value":10000}]
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚣 Rowing Sessions" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Note split time for each piece." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Distance" value=20000 caption="m"
+      Stat#st_week label="This week" value=20000 caption="m"
+    Chart#trend variant="columns" title="Distance · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Erg","value":"Er…#01b5b95ecf
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Dawn on the river**"
+              Text#r_meta text="Nov 9 · 10000 m · Water" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a90cc9d21c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Distance by Where" data=[{"label":"Erg","value":10000},{"label":"Water","value":10000}]
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. 2k test" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_m label="Distance (m)" variant="number" value=0
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Erg"] options=[{"label":"Erg","value":"Erg"},{"label":"Water","value":"Water"}]
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. 2k test" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_m label="Distance (m)" variant="number" value=0
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Erg"] options=[{"label":"Erg","value":"Erg"},{"label":"Water","value":"Water"}]
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚣 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-09"
+  /draft/id = "s3"
+  /draft/m = 10000
+  /draft/piece = "Dawn on the river"
+  /draft/remind = ∅
+  /draft/where = "Water"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Piece is required"]
+  headless ok "Piece is required" unchanged
+share button={} native=[["share","🚣 Rowing Sessions\n• Dawn on the river\n• Steady state\n• 2k test"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🚣 Row…#0c3d7d1146 → "🚣 Rowing Sessions\n• Dawn on the river\n• Ste…#922ccc9f15
+{"@call":"daily","args":{"date":"date","da…#3d9a211a30 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/where"}}} → "Erg"
+{"@call":"formatString","args":{"value":"$…#df901fffe9 → " ·  m · "
+{"@call":"formatString","args":{"value":"**${piece}**"}} → "****"
+{"@call":"formatString","args":{"value":"🚣…#2e1750bf6f → "🚣 "
+{"@call":"formatString","args":{"value":"🚣…#cb5ca5a81d → "🚣 "
+{"@call":"groupSum","args":{"by":"where","…#6808222889 → [{"label":"Erg","value":10000},{"label":"Water","value":10000}]
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#133d448578 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#045343e1fd → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d1f77738e6 → 6666.7
+{"@call":"round","args":{"digits":2,"value…#849c61b9c6 → 20000
+{"@call":"round","args":{"digits":2,"value…#ba84eee7f6 → 20000
+{"@call":"sort","args":{"by":"date","desc"…#18cb0caff7 → [{"date":"2026-11-09","id":"s3","m":10000,"pie…#8e5534f518
+{"@call":"today","args":{}} → "2026-03-14"

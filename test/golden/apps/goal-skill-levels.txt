@@ -1,0 +1,112 @@
+# goal-skill-levels — Skill Levels
+
+## data
+start #b53a194409 skills:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","level":3,"next":"Daily sketch","skill":"D…#0d21c34b6a
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+reload same; reopen same
+without /skills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📈 Skill Levels" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share skills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Skill"
+    Text#tip text="Raise one skill." variant="caption"
+    Row#stats
+      Stat#st_count label="Skills" value=3
+      Stat#st_avg label="Avg Level" value=4.3
+    TextField#search label="Search" placeholder="Find skills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Drawing**"
+              Text#r_meta text="3 · 6 · Daily sketch" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit skill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #fc69146089
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New skill"
+    TextField#in_skill label="Skill" variant="shortText" value="" placeholder="e.g. Public speaking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ff37c9e9c0
+    Slider#in_level label="Level" min=1 max=10 steps=9 value=1
+    Slider#in_target label="Target" min=1 max=10 steps=9 value=1
+    TextField#in_next label="Next step" variant="shortText" value="" placeholder="e.g. Join club"
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit skill"
+    TextField#in_skill label="Skill" variant="shortText" value="" placeholder="e.g. Public speaking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ff37c9e9c0
+    Slider#in_level label="Level" min=1 max=10 steps=9 value=1
+    Slider#in_target label="Target" min=1 max=10 steps=9 value=1
+    TextField#in_next label="Next step" variant="shortText" value="" placeholder="e.g. Join club"
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete skill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/level = 3
+  /draft/next = "Daily sketch"
+  /draft/place = ∅
+  /draft/skill = "Drawing"
+  /draft/target = 6
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Skill deleted"]
+  headless ok "Skill deleted" unchanged
+save button={} toast=["Skill is required"]
+  headless ok "Skill is required" unchanged
+share button={} native=[["share","📈 Skill Levels\n• Drawing\n• Public speaking\n• SQL"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["📈 Ski…#b7af80d7ff → "📈 Skill Levels\n• Drawing\n• Public speaking\n• SQL"
+{"@call":"find","args":{"id":{"@path":"/$e…#ee17b91e2a → null
+{"@call":"formatString","args":{"value":"$…#ea83bcc121 → " ·  · "
+{"@call":"formatString","args":{"value":"**${skill}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#d0759c6a10 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#527c07c4f7 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/skills"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a5c7deda8b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f88cb38d97 → 4.3
+{"@call":"round","args":{"digits":2,"value…#6cd2f59b95 → 13
+{"@call":"sort","args":{"by":"skill","desc…#d3f9290d7e → [{"id":"s3","level":3,"next":"Daily sketch","s…#0d21c34b6a

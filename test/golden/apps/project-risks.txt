@@ -1,0 +1,118 @@
+# project-risks — Project Risks
+
+## data
+start #baa82e9d1b risks:[3] draft:object ui:object view:object
+computed /view/list = [{"handled":false,"id":"s1","level":"High","plan":"Doc…#494edc6423
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"High","value":1},{"label":"Medium","value":2}]
+reload same; reopen same
+without /risks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚠️ Project Risks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share risks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Risk"
+    Text#tip text="Review at each milestone." variant="caption"
+    Row#stats
+      Stat#st_count label="Risks" value=3
+      Stat#st_done label="Handled" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 handled"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
+    TextField#search label="Search" placeholder="Find risks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Key dev goes on leave**"
+              Text#r_meta text="High" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit risk"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d806c7ff2a
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Level" data=[{"label":"High","value":1},{"label":"Medium","value":2}]
+
+## screen add
+  Column#root
+    Text#title text="## New risk"
+    TextField#in_risk label="Risk" variant="shortText" value="" placeholder="e.g. Key dev goes on leave" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f3a32554d6
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    TextField#in_plan label="Mitigation" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate mitigation"
+    CheckBox#in_handled label="Handled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit risk"
+    TextField#in_risk label="Risk" variant="shortText" value="" placeholder="e.g. Key dev goes on leave" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f3a32554d6
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    TextField#in_plan label="Mitigation" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate mitigation"
+    CheckBox#in_handled label="Handled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete risk"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/plan = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/level = "High"
+  /draft/plan = "Document and cross-train."
+  /draft/risk = "Key dev goes on leave"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Risk deleted"]
+  headless ok "Risk deleted" unchanged
+save button={} toast=["Risk is required"]
+  headless ok "Risk is required" unchanged
+share button={} native=[["share","⚠️ Project Risks\n• Key dev goes on leave\n• Scope creep\n• Vendor delay"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /risks/0/handled = true
+  /view/list/0/handled = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["⚠️ Pr…#d06a2b319b → "⚠️ Project Risks\n• Key dev goes on leave\n• …#bc861c8a3a
+{"@call":"concat","args":{"values":[{"@pat…#9f96eaf295 → ""
+{"@call":"count","args":{"list":{"@path":"…#934878abed → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7205779168 → null
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#9bb9e9afb9 → "1 of 3 handled"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${level}"}} → ""
+{"@call":"formatString","args":{"value":"**${risk}**"}} → "****"
+{"@call":"groupCount","args":{"field":"lev…#0defe1a459 → [{"label":"High","value":1},{"label":"Medium","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#72269c1bcc → ""
+{"@call":"if","args":{"condition":{"@path"…#17ee8c42b2 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/risk"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/risks"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#b2eaf8977b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"risk","desc"…#360122bd85 → [{"handled":false,"id":"s1","level":"High","pl…#494edc6423

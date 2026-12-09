@@ -1,0 +1,131 @@
+# party-guests — Party Guests
+
+## data
+start #b18010f932 guests:[4] draft:object ui:object view:object
+computed /view/list = [{"diet":"","id":"s4","name":"Lena","plus":0,"rsvp":"W…#0366fb5cb5
+computed /view/s/count = 4
+computed /view/s/total = 4
+computed /view/s/avg = 1
+computed /view/chart = [{"label":"Yes","value":4},{"label":"Maybe","value":0}…#52a9ffe379
+reload same; reopen same
+without /guests: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎉 Party Guests" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share guests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Guest"
+    Text#tip text="Update RSVP as replies come in." variant="caption"
+    Row#stats
+      Stat#st_count label="Guests" value=4
+      Stat#st_total label="Total Plus ones" value=4
+      Stat#st_avg label="Avg Plus ones" value=1
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Yes","value":"Ye…#16d08d6d05
+    TextField#search label="Search" placeholder="Find guests…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Lena"
+            Column#r_info weight=1
+              Text#r_title text="**Lena**"
+              Text#r_meta text="Waiting · 0 · " variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit guest"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #0f322c2a33
+    Text#empty text="" variant="caption"
+    Chart#chart title="Plus ones by RSVP" data=[{"label":"Yes","value":4},{"label":"Maybe","value":0}…#52a9ffe379
+
+## screen add
+  Column#root
+    Text#title text="## New guest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Guest" variant="shortText" value="" placeholder="e.g. Priya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b47205b2a0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_rsvp label="RSVP" displayStyle="chips" value=["Yes"] options=[{"label":"Yes","value":"Yes"},{"label":"No","value":"…#c35ccc117c
+    Slider#in_plus label="Plus ones" min=0 max=5 steps=5 value=0
+    TextField#in_diet label="Dietary" variant="shortText" value="" placeholder="e.g. Vegetarian"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit guest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Guest" variant="shortText" value="" placeholder="e.g. Priya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b47205b2a0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_rsvp label="RSVP" displayStyle="chips" value=["Yes"] options=[{"label":"Yes","value":"Yes"},{"label":"No","value":"…#c35ccc117c
+    Slider#in_plus label="Plus ones" min=0 max=5 steps=5 value=0
+    TextField#in_diet label="Dietary" variant="shortText" value="" placeholder="e.g. Vegetarian"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete guest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/contact = ∅
+  /draft/id = "s4"
+  /draft/name = "Lena"
+  /draft/photo = ∅
+  /draft/rsvp = "Waiting"
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Guest deleted"]
+  headless ok "Guest deleted" unchanged
+save button={} toast=["Guest is required"]
+  headless ok "Guest is required" unchanged
+share button={} native=[["share","🎉 Party Guests\n• Lena\n• Priya\n• The Joneses\n• Tom"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🎉 Par…#b4e5bede47 → "🎉 Party Guests\n• Lena\n• Priya\n• The Joneses\n• Tom"
+{"@call":"find","args":{"id":{"@path":"/$e…#6382ffcab2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/rsvp"}}} → "Yes"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#faaa864c1d → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"rsvp","f…#819bc1b1f2 → [{"label":"Yes","value":4},{"label":"Maybe","v…#52a9ffe379
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#e4be897ca5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/guests"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c448fe4022 → 1
+{"@call":"round","args":{"digits":2,"value…#f339d0cc79 → 4
+{"@call":"sort","args":{"by":"name","desc"…#78610386cf → [{"diet":"","id":"s4","name":"Lena","plus":0,"…#0366fb5cb5

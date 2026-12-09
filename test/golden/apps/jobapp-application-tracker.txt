@@ -1,0 +1,127 @@
+# jobapp-application-tracker — Job Tracker
+
+## data
+start #485291b9aa applications:[3] draft:object ui:object view:object
+computed /view/list = [{"applied":"2026-12-03","company":"Acme","id":"s2","r…#2d7a7df2e2
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Interview","value":1},{"label":"Applied","v…#7d386bf214
+reload same; reopen same
+without /applications: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💼 Job Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share applications"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Application"
+    Text#tip text="Follow up in a week." variant="caption"
+    Row#stats
+      Stat#st_count label="Applications" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#d3c03e53c2
+    TextField#search label="Search" placeholder="Find applications…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Acme"
+            Column#r_info weight=1
+              Text#r_title text="**Acme**"
+              Text#r_meta text="Engineer · Dec 3 · Applied" variant="caption"
+            Badge#r_tag text="Applied" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit application"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a0cef64e2c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Interview","value":1},{"label":"Applied","v…#7d386bf214
+    Heatmap#heat title="Applications by day" data=[{"applied":"2026-12-01","company":"Nova","id":"s1","r…#09704a9104 dateKey="applied" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New application"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
+    DateTimeInput#in_applied label="Applied" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#e8afa91f1b
+    CheckBox#f_remind label="🔔 Remind me on the applied" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit application"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
+    DateTimeInput#in_applied label="Applied" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#e8afa91f1b
+    CheckBox#f_remind label="🔔 Remind me on the applied" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete application"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💼 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/applied = "2026-12-03"
+  /draft/company = "Acme"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/role = "Engineer"
+  /draft/status = "Applied"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/applied = "2026-03-14"
+  headless ok "Done" #52656b090a
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Application deleted"]
+  headless ok "Application deleted" unchanged
+save button={} toast=["Company is required"]
+  headless ok "Company is required" unchanged
+share button={} native=[["share","💼 Job Tracker\n• Acme\n• Orbit\n• Nova"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#be63f272f8 → false
+{"@call":"concat","args":{"values":["💼 Job…#9831a05e0e → "💼 Job Tracker\n• Acme\n• Orbit\n• Nova"
+{"@call":"count","args":{"above":{"applied…#fb7d998399 → 3
+{"@call":"daily","args":{"date":"applied",…#4b972bcaa3 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3a2be9c525 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Applied"
+{"@call":"formatString","args":{"value":"${company}"}} → ""
+{"@call":"formatString","args":{"value":"$…#eee1886033 → " ·  · "
+{"@call":"formatString","args":{"value":"**${company}**"}} → "****"
+{"@call":"formatString","args":{"value":"💼…#d5fe75338d → "💼 "
+{"@call":"formatString","args":{"value":"💼…#94245e54a2 → "💼 "
+{"@call":"groupCount","args":{"field":"sta…#16134f5182 → [{"label":"Interview","value":1},{"label":"App…#7d386bf214
+{"@call":"if","args":{"condition":{"@call"…#6875841476 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#150a113553 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#3015d711c8 → 3
+{"@call":"required","args":{"value":{"@pat…#0e209bb9ed → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"applied","de…#e2ebe530f4 → [{"applied":"2026-12-03","company":"Acme","id"…#2d7a7df2e2
+{"@call":"today","args":{}} → "2026-03-14"

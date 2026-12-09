@@ -1,0 +1,119 @@
+# side-income — Side Income
+
+## data
+start #9b70f64f11 earnings:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":85,"channel":"Resale","date":"2026-12-05","…#a0cae11e84
+computed /view/s/count = 3
+computed /view/s/total = 193
+computed /view/s/avg = 64.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 193
+computed /view/chart = [{"label":"Etsy","value":48},{"label":"Tutoring","valu…#07694901c3
+reload same; reopen same
+without /earnings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Side Income" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share earnings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Earning"
+    Text#tip text="Log each payout." variant="caption"
+    Row#stats
+      Stat#st_count label="Earnings" value=3
+      Stat#st_total label="Total Amount" value=193 caption="$"
+      Stat#st_week label="This week" value=193 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Etsy","value":"E…#d504c8f60c
+    TextField#search label="Search" placeholder="Find earnings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Vintage jacket**"
+              Text#r_meta text="85 $ · Resale · Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit earning"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b9374c1946
+    Text#empty text="" variant="caption"
+    Chart#chart title="Amount by Channel" data=[{"label":"Etsy","value":48},{"label":"Tutoring","valu…#07694901c3
+
+## screen add
+  Column#root
+    Text#title text="## New earning"
+    TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Print order" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7d6af2efb3
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" value=["Etsy"] options=[{"label":"Etsy","value":"Etsy"},{"label":"Tutoring","…#645b267a27
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit earning"
+    TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Print order" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7d6af2efb3
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" value=["Etsy"] options=[{"label":"Etsy","value":"Etsy"},{"label":"Tutoring","…#645b267a27
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete earning"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧩 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amount = 85
+  /draft/channel = "Resale"
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/source = "Vintage jacket"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Earning deleted"]
+  headless ok "Earning deleted" unchanged
+save button={} toast=["Source is required"]
+  headless ok "Source is required" unchanged
+share button={} native=[["share","🧩 Side Income\n• Vintage jacket\n• Maths tutoring\n• Print order"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧩 Sid…#3971739381 → "🧩 Side Income\n• Vintage jacket\n• Maths tuto…#fa01bfcda4
+{"@call":"daily","args":{"date":"date","da…#18c73bee58 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#8c53f22024 → null
+{"@call":"first","args":{"value":{"@path":…#645926d0e6 → "Etsy"
+{"@call":"formatString","args":{"value":"$…#2794790813 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${source}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧩…#d297f57a95 → "🧩 "
+{"@call":"formatString","args":{"value":"🧩…#ee3d4c4aac → "🧩 "
+{"@call":"groupSum","args":{"by":"channel"…#e25f9b4b2e → [{"label":"Etsy","value":48},{"label":"Tutorin…#07694901c3
+{"@call":"if","args":{"condition":{"@call"…#f735956d1c → ""
+{"@call":"isEmpty","args":{"value":{"@path…#1fa1470fa5 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/earnings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e5c9f5a50a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9106178048 → 64.3
+{"@call":"round","args":{"digits":2,"value…#81729b161f → 193
+{"@call":"round","args":{"digits":2,"value…#0d28f17d14 → 193
+{"@call":"sort","args":{"by":"date","desc"…#75dbcf09c0 → [{"amount":85,"channel":"Resale","date":"2026-…#a0cae11e84
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,132 @@
+# nutri-food-diary — Food Diary
+
+## data
+start #a61116527d meals:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9
+computed /view/s/count = 4
+computed /view/s/total = 1690
+computed /view/s/avg = 422.5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 1690
+computed /view/chart = [{"label":"Breakfast","value":320},{"label":"Lunch","v…#9a8a675a3a
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍽️ Food Diary" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Log before you forget." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=4
+      Stat#st_total label="Total Calories" value=1690 caption="kcal"
+      Stat#st_week label="This week" value=1690 caption="kcal"
+    Chart#trend variant="columns" title="Calories · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Oats and berries"
+            Column#r_info weight=1
+              Text#r_title text="**Oats and berries**"
+              Text#r_meta text="Dec 1 · 320 kcal · Breakfast" variant="caption"
+            Badge#r_tag text="Breakfast" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #3c9d7f72fe
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Calories by Meal" data=[{"label":"Breakfast","value":320},{"label":"Lunch","v…#9a8a675a3a
+    Heatmap#heat title="Meals by day" data=[{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_kcal label="Calories (kcal)" variant="number" value=0
+    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_kcal label="Calories (kcal)" variant="number" value=0
+    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍽️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-12-01"
+  /draft/id = "s1"
+  /draft/kcal = 320
+  /draft/meal = "Breakfast"
+  /draft/name = "Oats and berries"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Food is required"]
+  headless ok "Food is required" unchanged
+share button={} native=[["share","🍽️ Food Diary\n• Oats and berries\n• Chicken wrap\n• Salmon and rice\n• Apple and nuts"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍽️ Fo…#2e1d593771 → "🍽️ Food Diary\n• Oats and berries\n• Chicken …#22f6f5c3d7
+{"@call":"daily","args":{"date":"date","da…#184d991cd0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@path":"/draft/meal"}}} → "Breakfast"
+{"@call":"formatString","args":{"value":"$…#a94a52f9e4 → " ·  kcal · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍽…#bef7beadcb → "🍽️ "
+{"@call":"formatString","args":{"value":"🍽…#3f260534fe → "🍽️ "
+{"@call":"groupSum","args":{"by":"meal","f…#2a204a5103 → [{"label":"Breakfast","value":320},{"label":"L…#9a8a675a3a
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#150cef013b → 422.5
+{"@call":"round","args":{"digits":2,"value…#4087d3d645 → 1690
+{"@call":"round","args":{"digits":2,"value…#d4f6d724a6 → 1690
+{"@call":"sort","args":{"by":"date","desc"…#9b7dc266c4 → [{"date":"2026-12-01","id":"s1","kcal":320,"me…#e19aeba0f9
+{"@call":"today","args":{}} → "2026-03-14"

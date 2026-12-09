@@ -1,0 +1,121 @@
+# home-charge — Home Charging Cost
+
+## data
+start #3fd7725a8e charges:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny…#0b613e30fc
+computed /view/s/count = 3
+computed /view/s/total = 52
+computed /view/s/avg = 17.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 52
+computed /view/chart = [{"label":"Off-peak","value":28},{"label":"Peak","valu…#aa74ac74ac
+reload same; reopen same
+without /charges: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏠 Home Charging Cost" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share charges"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Charge"
+    Text#tip text="Charge off-peak." variant="caption"
+    Row#stats
+      Stat#st_count label="Charges" value=3
+      Stat#st_total label="Total Energy" value=52 caption="kWh"
+      Stat#st_week label="This week" value=52 caption="kWh"
+    Chart#trend variant="columns" title="Energy · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Peak","value":"P…#689fd680fe
+    TextField#search label="Search" placeholder="Find charges…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Sunny noon**"
+              Text#r_meta text="Dec 6 · 15 kWh · Solar" variant="caption"
+            Badge#r_tag text="Solar" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit charge"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #70a4b5ab61
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Energy by Tariff" data=[{"label":"Off-peak","value":28},{"label":"Peak","valu…#aa74ac74ac
+    Heatmap#heat title="Charges by day" data=[{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#d989a292d6 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New charge"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kwh label="Energy (kWh)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_tariff label="Tariff" displayStyle="chips" value=["Peak"] options=[{"label":"Peak","value":"Peak"},{"label":"Off-peak","…#6a79c3b5d8
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit charge"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kwh label="Energy (kWh)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_tariff label="Tariff" displayStyle="chips" value=["Peak"] options=[{"label":"Peak","value":"Peak"},{"label":"Off-peak","…#6a79c3b5d8
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete charge"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏠 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-06"
+  /draft/id = "s3"
+  /draft/kwh = 15
+  /draft/note = "Sunny noon"
+  /draft/remind = ∅
+  /draft/tariff = "Solar"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Charge deleted"]
+  headless ok "Charge deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","🏠 Home Charging Cost\n• Sunny noon\n• Quick top-up\n• Overnight"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏠 Hom…#ab2f440347 → "🏠 Home Charging Cost\n• Sunny noon\n• Quick t…#3a0a56f88e
+{"@call":"daily","args":{"date":"date","da…#2cf7d6a5ef → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#985a93b918 → null
+{"@call":"first","args":{"value":{"@path":"/draft/tariff"}}} → "Peak"
+{"@call":"formatString","args":{"value":"$…#8b0f850e61 → " ·  kWh · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏠…#95b26cd4fc → "🏠 "
+{"@call":"formatString","args":{"value":"🏠 ${/draft/note}"}} → "🏠 "
+{"@call":"groupSum","args":{"by":"tariff",…#e415556f2d → [{"label":"Off-peak","value":28},{"label":"Pea…#aa74ac74ac
+{"@call":"if","args":{"condition":{"@call"…#4b3fb74a90 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/charges"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c74fdc7c7f → 17.3
+{"@call":"round","args":{"digits":2,"value…#44de84a1d1 → 52
+{"@call":"round","args":{"digits":2,"value…#2f73eeebc4 → 52
+{"@call":"sort","args":{"by":"date","desc"…#91b9ecb845 → [{"date":"2026-12-06","id":"s3","kwh":15,"note…#0b613e30fc
+{"@call":"today","args":{}} → "2026-03-14"

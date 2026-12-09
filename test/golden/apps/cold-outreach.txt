@@ -1,0 +1,193 @@
+# cold-outreach — Cold Outreach
+
+## data
+start #8e7414e4a4 days:[5] draft:object ui:object settings:object calc:object view:object
+computed /calc/today = "2026-03-14"
+computed /calc/yesterday = "2026-03-13"
+computed /calc/weekStart = "2026-03-07"
+computed /view/list = [{"channel":"Email","date":"2026-12-06","id":"l1","mes…#58d6a22aee
+computed /view/todayLogs = []
+computed /view/yesterdayLogs = []
+computed /view/weekLogs = [{"channel":"Email","date":"2026-12-06","id":"l1","mes…#58d6a22aee
+computed /view/s/logs = 5
+computed /view/s/today = 0
+computed /view/s/yesterday = 0
+computed /view/s/week = 36
+computed /view/s/remaining = 20
+computed /view/s/yesterdayShort = 20
+computed /view/dayChart = [{"label":"2026-12-06","value":13},{"label":"2026-12-0…#6be03813e9
+computed /view/s/activeDays = 4
+computed /view/s/avgDaily = 5.1
+computed /view/status = "Send 20 more today to hit your 20-message goal."
+computed /view/catchup = "Yesterday was 20 short. Consider one catch-up block b…#bd066731c4
+computed /view/chart = [{"label":"Email","value":20},{"label":"LinkedIn","val…#8a7f8430a5
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 32; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📡 Cold Outreach" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="Log batch"
+    Text#date_line text="Today is 2026-03-14"
+    Row#stats
+      Stat#st_today label="Today" value=0 caption="sent"
+      Stat#st_left label="Left" value=20 caption="to goal"
+      Stat#st_week label="Week" value=36 caption="sent"
+    Progress#progress label="Daily goal progress" value=0 max=20
+    Card#now_card
+      Column#now_body
+        Text#now_title text="## What to do now"
+        Text#now_status text="Send 20 more today to hit your 20-message goal."
+        Text#now_catchup text="Yesterday was 20 short. Consider one catch-up block b…#bd066731c4
+        Text#now_streak text="Active on 4 of the last 7 days · 5.1/day average"
+    Text#quick_title text="## Quick +1 by channel"
+    Row#quick_row_one
+      Button#q_email variant="primary" action=quick_add{"channel":"Email"} weight=1
+        Text#q_email_t text="+1 Email"
+      Button#q_linkedin variant="primary" action=quick_add{"channel":"LinkedIn"} weight=1
+        Text#q_linkedin_t text="+1 LinkedIn"
+    Row#quick_row_two
+      Button#q_phone action=quick_add{"channel":"Phone"} weight=1
+        Text#q_phone_t text="+1 Phone"
+      Button#q_dm action=quick_add{"channel":"DM"} weight=1
+        Text#q_dm_t text="+1 DM"
+    Card#goal_card
+      Row#goal_body align="center"
+        TextField#goal_input label="Daily goal" variant="number" value=20 weight=1 @checks=[{"condition":{"valid":true},"message":"Goal must be at least 1"}]
+        Button#goal_save action=set_goal{}
+          Text#goal_save_t text="Set"
+    ChoicePicker#filters label="Channel filter" displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Email","value":"…#262ce3ee81
+    TextField#search label="Search logs" placeholder="Search channel or note…" value=""
+    Text#history_title text="## Recent logs"
+    List#list
+      rows /view/list ×5
+        Card#row
+          Column#r_body
+            Row#r_top align="center"
+              Column#r_main weight=1
+                Text#r_count text="**8 sent**"
+                Text#r_meta text="Email · 2026-12-06"
+              Button#r_edit variant="borderless" action=edit{"channel":"Email","date":"2026-12-06","id":"l…#c6323e829d
+                Text#r_edit_t text="Edit"
+              Button#r_delete variant="borderless" action=delete_log{"id":"l1"}
+                Icon#r_delete_icon name="delete"
+            Text#r_note text="ICP follow-ups"
+        … 4 more rows #436eaa5a2a
+    Text#empty text=""
+    Chart#chart title="This week by channel" data=[{"label":"Email","value":20},{"label":"LinkedIn","val…#8a7f8430a5
+
+## screen add
+  Column#root
+    Text#title text="## Log outreach"
+    Text#help text="Record a batch you already sent. For one message, use +1 on Home."
+    TextField#in_messages label="Messages sent" variant="number" value=0 placeholder="e.g. 12" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#18bea27106
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Email","value":"Email"},{"label":"LinkedIn"…#1c2e579eb4 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#42a95784df
+    DateTimeInput#in_date label="Sent on" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4944a80065
+    TextField#in_note label="Note optional" variant="shortText" value="" placeholder="Campaign, list, or audience"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save log"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit log"
+    Text#help text="Update the count, channel, date, or note for this outreach log."
+    TextField#in_messages label="Messages sent" variant="number" value=0 placeholder="e.g. 12" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#18bea27106
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Email","value":"Email"},{"label":"LinkedIn"…#1c2e579eb4 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#42a95784df
+    DateTimeInput#in_date label="Sent on" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4944a80065
+    TextField#in_note label="Note optional" variant="shortText" value="" placeholder="Campaign, list, or audience"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=delete_edit{}
+      Text#del_t text="Delete log"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+delete_edit button={} toast=["Log deleted"]
+  headless ok "Log deleted" unchanged
+delete_log button={"id":"l1"} toast=["Log deleted"]
+  /days = [{"channel":"LinkedIn","date":"2026-12-06","id":"l2","…#690654c404
+  /view/chart/0/label = "LinkedIn"
+  /view/chart/0/value = 5
+  /view/chart/1/label = "Email"
+  /view/chart/1/value = 12
+  /view/dayChart/0/value = 5
+  /view/list = [{"channel":"LinkedIn","date":"2026-12-06","id":"l2","…#690654c404
+  /view/s/avgDaily = 4
+  /view/s/logs = 4
+  /view/s/week = 28
+  /view/weekLogs = [{"channel":"LinkedIn","date":"2026-12-06","id":"l2","…#690654c404
+  headless ok "Log deleted" unchanged
+edit button={"channel":"Email","date":"2026-12-06","id":"l1","messages":8,…#c6323e829d →edit
+  /draft/channel = ["Email"]
+  /draft/date = "2026-12-06"
+  /draft/messages = 8
+  /draft/note = "ICP follow-ups"
+  /ui/editing = "l1"
+  headless ok "Done" #050a8faad3
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+quick_add button={"channel":"Email"} toast=["+1 Email logged"] native=[["haptic",null]]
+  /days = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#9da8d11bd3
+  /view/chart/0/value = 21
+  /view/dayChart = [{"label":"2026-03-14","value":1},{"label":"2026-12-06…#7bff715bb0
+  /view/list = [{"channel":"Email","date":"2026-12-06","id":"l1","mes…#2ae2924ae1
+  /view/s/activeDays = 5
+  /view/s/avgDaily = 5.3
+  /view/s/logs = 6
+  /view/s/remaining = 19
+  /view/s/today = 1
+  /view/s/week = 37
+  /view/status = "Send 19 more today to hit your 20-message goal."
+  /view/todayLogs = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#2b03c099e3
+  /view/weekLogs = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#9da8d11bd3
+  headless ok "+1 Sample logged" #ad5bade735
+save button={} toast=["Enter messages sent"]
+  headless ok "Enter messages sent" unchanged
+set_goal button={} toast=["Goal updated"]
+  headless ok "Goal updated" unchanged
+
+## expressions ×34
+{"@call":"addDays","args":{"date":{"@path"…#d424d33c00 → "2026-03-13"
+{"@call":"addDays","args":{"date":{"@path"…#d47ad1588a → "2026-03-07"
+{"@call":"filter","args":{"above":{"date":…#b1d26686dc → [{"channel":"Email","date":"2026-12-06","id":"…#58d6a22aee
+{"@call":"filter","args":{"list":{"@path":…#5ccbc615d7 → []
+{"@call":"filter","args":{"list":{"@path":…#34f5a42eb8 → []
+{"@call":"formatString","args":{"value":"$…#d3a1438079 → " · "
+{"@call":"formatString","args":{"value":"*…#d64d75bf3f → "** sent**"
+{"@call":"formatString","args":{"value":"+…#76936fa209 → "+1  logged"
+{"@call":"formatString","args":{"value":"A…#12a143def3 → "Active on 4 of the last 7 days · 5.1/day average"
+{"@call":"formatString","args":{"value":"T…#515d4ba3c8 → "Today is 2026-03-14"
+{"@call":"groupSum","args":{"by":"channel"…#dc8ab15123 → [{"label":"Email","value":20},{"label":"Linked…#8a7f8430a5
+{"@call":"groupSum","args":{"by":"date","f…#38ef9ae441 → [{"label":"2026-12-06","value":13},{"label":"2…#6be03813e9
+{"@call":"if","args":{"condition":{"@call"…#278b068ff1 → 20
+{"@call":"if","args":{"condition":{"@call"…#3f93cb1484 → "Send 20 more today to hit your 20-message goal."
+{"@call":"if","args":{"condition":{"@call"…#67c04ed06b → 20
+{"@call":"if","args":{"condition":{"@call"…#2f636c61c9 → "Yesterday was 20 short. Consider one catch-up…#bd066731c4
+{"@call":"if","args":{"condition":{"@call"…#374fbab25e → ""
+{"@call":"isEmpty","args":{"value":{"@path…#acba3b16d9 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 5
+{"@call":"length","args":{"value":{"@path"…#a7b11d6004 → 4
+{"@call":"lt","args":{"a":{"@path":"/setti…#603ed95338 → false
+{"@call":"numeric","args":{"max":999,"min"…#f43a77c545 → {"code":"OUT_OF_RANGE","message":"Must be at l…#42eade6774
+{"@call":"numeric","args":{"max":999,"min"…#3a8551259e → {"valid":true}
+{"@call":"or","args":{"values":[{"@call":"…#a6b258dbc6 → true
+{"@call":"required","args":{"value":{"@pat…#a12cf8c0fc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":0,"value…#266b9176ee → 0
+{"@call":"round","args":{"digits":0,"value…#1327e74402 → 36
+{"@call":"round","args":{"digits":0,"value…#d1c58bc001 → 0
+{"@call":"round","args":{"digits":1,"value…#1bb7d2b2f0 → 5.1
+{"@call":"sort","args":{"by":"date","desc"…#9060a3e267 → [{"channel":"Email","date":"2026-12-06","id":"…#58d6a22aee
+{"@call":"today","args":{}} → "2026-03-14"

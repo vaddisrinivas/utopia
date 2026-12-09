@@ -1,13 +1,12 @@
 // Audio in and out: WAV (PCM 8-32 bit, float, A-law/µ-law, extensible), AIFF/AIFC and FLAC (decoder and encoder),
 // all into planar Float32 channels. Also the small PNG encoder the audio pictures use.
 import { md5 } from "@noble/hashes/legacy.js";
-import { zlibSync } from "fflate";
-import { BitWM, Buf, crc32 } from "./files-media-codec";
+import { BitWM, Buf } from "./files-media-codec";
+import { rawPng } from "./image-png";
 
 export type Audio = { rate: number; ch: Float32Array[]; bits: number; float?: boolean };
 export type AudioFormat = "wav" | "aiff" | "flac";
 export const frames = (a: Audio) => a.ch[0]?.length ?? 0;
-export const seconds = (a: Audio) => frames(a) / a.rate;
 
 const tag = (d: Uint8Array, i: number) => String.fromCharCode(d[i], d[i + 1], d[i + 2], d[i + 3]);
 const le32 = (d: Uint8Array, i: number) => (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24)) >>> 0;
@@ -365,14 +364,4 @@ export function writeFlac(a: Audio, bps = 16): Uint8Array {
 // ---------- PNG ----------
 
 /** RGBA pixels to PNG. */
-export function png(w: number, h: number, rgba: Uint8Array): Uint8Array {
-  const raw = new Uint8Array(h * (w * 4 + 1));
-  for (let y = 0; y < h; y++) raw.set(rgba.subarray(y * w * 4, (y + 1) * w * 4), y * (w * 4 + 1) + 1);
-  const out = new Buf(raw.length / 4 + 100);
-  out.bytes(Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10));
-  const chunk = (t: string, body: Uint8Array) => { const c = new Uint8Array(4 + body.length); c.set([...t].map((x) => x.charCodeAt(0))); c.set(body, 4); out.u32be(body.length); out.bytes(c); out.u32be(crc32(c)); };
-  const ihdr = new Uint8Array(13), v = new DataView(ihdr.buffer);
-  v.setUint32(0, w); v.setUint32(4, h); ihdr[8] = 8; ihdr[9] = 6;
-  chunk("IHDR", ihdr); chunk("IDAT", zlibSync(raw, { level: 6 })); chunk("IEND", new Uint8Array(0));
-  return out.done();
-}
+export const png = (w: number, h: number, rgba: Uint8Array) => rawPng(w, h, rgba);

@@ -1,0 +1,132 @@
+# weather-wardrobe — Weather Wardrobe
+
+## data
+start #4848f17db1 days:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-16","id":"s3","place":"Porto","temp":…#44fbed7de9
+computed /view/s/count = 3
+computed /view/s/total = 48
+computed /view/s/avg = 16
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Layers","value":18},{"label":"Rain gear","v…#b13eb7102f
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌦️ Weather Wardrobe" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Check the forecast the night before." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg High" value=16 caption="C"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#d6cd495d28
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Porto"
+            Column#r_info weight=1
+              Text#r_title text="**Porto**"
+              Text#r_meta text="Dec 16 · 14 C · Warm" variant="caption"
+            Badge#r_tag text="Warm" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e4613a6b75
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="High by Wear" data=[{"label":"Layers","value":18},{"label":"Rain gear","v…#b13eb7102f
+    Heatmap#heat title="Days by day" data=[{"day":"2026-12-14","id":"s1","place":"Lisbon","temp"…#2771d7a78f dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Lisbon" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    Slider#in_temp label="High (C)" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_wear label="Wear" displayStyle="chips" value=["Light"] options=[{"label":"Light","value":"Light"},{"label":"Layers","…#b304776e92
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Lisbon" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    Slider#in_temp label="High (C)" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_wear label="Wear" displayStyle="chips" value=["Light"] options=[{"label":"Light","value":"Light"},{"label":"Layers","…#b304776e92
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌦️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-16"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/place = "Porto"
+  /draft/remind = ∅
+  /draft/temp = 14
+  /draft/wear = "Warm"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🌦️ Weather Wardrobe\n• Porto\n• Sintra\n• Lisbon"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🌦️ We…#5ed5421f92 → "🌦️ Weather Wardrobe\n• Porto\n• Sintra\n• Lisbon"
+{"@call":"count","args":{"above":{"day":{"…#c72b62417a → 3
+{"@call":"daily","args":{"date":"day","day…#c9d2fb4e97 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/wear"}}} → "Light"
+{"@call":"formatString","args":{"value":"$…#419f080baf → " ·  C · "
+{"@call":"formatString","args":{"value":"${place}"}} → ""
+{"@call":"formatString","args":{"value":"**${place}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌦…#07e94547f0 → "🌦️ "
+{"@call":"formatString","args":{"value":"🌦…#ff6d0c9762 → "🌦️ "
+{"@call":"groupSum","args":{"by":"wear","f…#f31809a460 → [{"label":"Layers","value":18},{"label":"Rain …#b13eb7102f
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#034c7fe84b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#949ff6ab25 → 16
+{"@call":"round","args":{"digits":2,"value…#ba5532885c → 48
+{"@call":"sort","args":{"by":"day","desc":…#5fb9f563df → [{"day":"2026-12-16","id":"s3","place":"Porto"…#44fbed7de9
+{"@call":"today","args":{}} → "2026-03-14"

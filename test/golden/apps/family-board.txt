@@ -1,0 +1,177 @@
+# family-board — Family Board
+
+## data
+start #9a765254ca members:[4] events:[6] draft:object ui:object view:object
+computed /view/day = "2026-03-14"
+computed /view/dayList = []
+computed /view/upcoming = [{"date":"2026-12-08","driver":"","id":"e0","kind":"🏊"…#7d59fc2c39
+computed /view/next = {"date":"2026-12-08","driver":"","id":"e0","kind":"🏊",…#c371049a25
+computed /view/open = 4
+computed /view/byWho = [{"label":"Mia","value":2},{"label":"Leo","value":3},{…#78b8f5a4ee
+computed /view/text = "Swim lesson · Dentist · Football practice · Nativity …#d5e177b54a
+computed /view/hw = []
+computed /view/s/hw = 0
+computed /view/s/chores = 5
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 28; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#0ea5e9","#22c55e"]
+      Column#hero_col
+        Text#h1 text="## Family Board"
+        Text#h2 text="Next: **🏊 Swim lesson** · Mia"
+        Countdown#cd to="2026-12-08T16:30"
+        Badge#h3 text="4 upcoming need a driver" tone="warn" icon="mdi:car-clock"
+        Text#h4 text="🧹 5 chores left in Chore Quest"
+    List#me direction="horizontal"
+      rows /members ×4
+        Button#me_b action=pickMe{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
+          Column#me_b_t align="center"
+            Avatar#me_av name="Mia" size=44
+            Text#me_nm text="Mia" variant="caption"
+        … 3 more rows #2dea4439c6
+    Calendar#cal data=[{"date":"2026-12-08","driver":"","id":"e0","kind":"🏊"…#7d59fc2c39 dateKey="date" value=""
+    Text#day_h text="### Saturday 14 March"
+    List#day
+      rows /view/dayList ×0
+    Text#hw_h text="### 📚 Homework due"
+    List#hw
+      rows /view/hw ×0
+    Text#hw_e text="No homework due this day." variant="caption"
+    Button#b_today action=today{} variant="borderless"
+      Text#b_today_t text="Back to today"
+    Text#up_h text="### Coming up"
+    List#up
+      rows /view/upcoming ×6
+        Card#ur
+          Row#ur_r align="center"
+            Text#ur_k text="## 🏊"
+            Column#ur_txt weight=1
+              Text#ur_t text="**Swim lesson**"
+              Row#ur_s align="center"
+                Avatar#ur_av name="Mia" size=22
+                Text#ur_w text="Mia · Tue 8 Dec, 16:30 · Leisure Centre" variant="caption"
+              Badge#ur_d text="Needs a driver" tone="warn" icon="mdi:car"
+            Column#ur_btns
+              Button#ur_c action=claim{"id":"e0"} variant="borderless"
+                Text#ur_c_t text="I'll take it"
+              Button#ur_n action=drive{"place":"Leisure Centre"} variant="borderless"
+                Text#ur_n_t text="Directions"
+              Button#ur_x action=remove{"id":"e0"} variant="borderless" @accessibility={"label":"Remove event"}
+                Text#ur_x_t text="✕"
+        … 5 more rows #130567560b
+    Row#acts justify="spaceBetween"
+      Button#b_add action=go{"to":"add"} variant="primary"
+        Text#b_add_t text="＋ Event"
+      Button#b_imp action=import{} variant="borderless"
+        Text#b_imp_t text="Import my calendar"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Share week"
+    Text#who_h text="### Who's busiest"
+    Plot#who_plot variant="donut" data=[{"label":"Mia","value":2},{"label":"Leo","value":3},{…#78b8f5a4ee labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Text#t text="## New event"
+    TextField#f_t label="What" variant="shortText" value="" placeholder="Swim lesson" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#432b3864a7
+    Text#who_h text="Who is it for?" variant="caption"
+    List#who direction="horizontal"
+      rows /members ×4
+        Badge#who_b text="For Mia" tone="accent"
+        … 3 more rows #da8edfea35
+    Badge#who_b text="For Mia" tone="accent"
+    DateTimeInput#f_d label="Day" value="" enableDate=true
+    DateTimeInput#f_tm label="Time" value="" enableDate=false enableTime=true
+    ChoicePicker#kind label="Kind" displayStyle="chips" variant="mutuallyExclusive" value="🚗" options=[{"label":"🚗 Pickup","value":"🚗"},{"label":"⚽ Sport","…#9fe4182d15
+    TextField#f_p label="Where" variant="shortText" value="" placeholder="Riverside Park"
+    CheckBox#f_cal label="Also add to my phone calendar" value=true
+    Button#b_save action=add{} variant="primary"
+      Text#b_save_t text="Save event"
+
+## actions
+add button={} toast=["Add a title and a date"]
+claim button={"id":"e0"} toast=["Mum has it 🚗"] native=[["haptic",null]]
+  /events/0/driver = "Mum"
+  /view/next/driver = "Mum"
+  /view/open = 3
+  /view/upcoming/0/driver = "Mum"
+  headless ok "Mum has it 🚗" #8a4478c509
+drive button={"place":"Leisure Centre"} native=[["navigate",{"to":"Leisure Centre"}]]
+import button={} toast=["Imported 0 events from your calendar"] native=[["events",{"days":14}]]
+  /ui/got = 0
+  headless ok "Imported 0 events from your calendar" #be3bc15a7f
+pickMe button={"name":"Mia"} toast=["Hi Mia"]
+  /ui/me = "Mia"
+  headless ok "Hi Sample" #31af87e492
+pickWho args={}
+  /draft/who = ∅
+  headless ok "Done" #9f80626254
+remove button={"id":"e0"} toast=["Removed"]
+  /events = [{"date":"2026-12-09","driver":"Mum","id":"e1","kind":…#f0cf9e18f1
+  /view/byWho/0/label = "Leo"
+  /view/byWho/0/value = 3
+  /view/byWho/1/label = "Mia"
+  /view/byWho/1/value = 1
+  /view/next/date = "2026-12-09"
+  /view/next/driver = "Mum"
+  /view/next/id = "e1"
+  /view/next/kind = "🦷"
+  /view/next/place = "High St Dental"
+  /view/next/time = "09:15"
+  /view/next/title = "Dentist"
+  /view/next/when = "2026-12-09T09:15"
+  /view/next/who = "Leo"
+  /view/open = 3
+  /view/text = "Dentist · Football practice · Nativity play · Grandma…#c60d85a107
+  /view/upcoming = [{"date":"2026-12-09","driver":"Mum","id":"e1","kind":…#f0cf9e18f1
+  headless ok "Removed" #8a4478c509
+share button={} native=[["share","📅 Coming up: Swim lesson · Dentist · Football practice · Nativity play · Grandma's birthday · School pickup"]]
+today button={}
+  headless ok "Done" #8a4478c509
+
+## expressions ×42
+{"@call":"addSeconds","args":{"date":{"@pa…#5f065e5118 → "2026-03-14T14:39:26.000Z"
+{"@call":"concat","args":{"values":["## ",…#b7cc29a8a9 → "## "
+{"@call":"concat","args":{"values":["### "…#13b57eb48d → "### Saturday 14 March"
+{"@call":"concat","args":{"values":["**",{…#b97aa7247b → "****"
+{"@call":"concat","args":{"values":[{"@pat…#cc2d91b9b4 → "T09:00"
+{"@call":"concat","args":{"values":[{"@pat…#8920b522e6 → " · "
+{"@call":"count","args":{"list":{"@path":"…#30410cbd56 → 5
+{"@call":"filter","args":{"list":{"@path":…#3f06d62e3b → []
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "🚗"
+{"@call":"first","args":{"value":{"@path":…#edcc67872a → {"date":"2026-12-08","driver":"","id":"e0","ki…#c371049a25
+{"@call":"formatDate","args":{"format":"HH…#17825f1319 → ""
+{"@call":"formatDate","args":{"format":"yy…#ebd1c4eeb4 → ""
+{"@call":"formatDate","args":{"format":"yy…#0e855bb96d → ""
+{"@call":"formatString","args":{"value":"$…#caa4986289 → " in 30 min"
+{"@call":"formatString","args":{"value":"$…#097e41ba31 → " · Mia"
+{"@call":"formatString","args":{"value":"$…#d6b5f2031b → "Mia · "
+{"@call":"formatString","args":{"value":"$…#7e47a9c8af → "Mum has it 🚗"
+{"@call":"formatString","args":{"value":"$…#29299cf834 → "4 upcoming need a driver"
+{"@call":"formatString","args":{"value":"F…#a2bc47a8ab → "For Mia"
+{"@call":"formatString","args":{"value":"Hi ${/ui/me}"}} → "Hi Mum"
+{"@call":"formatString","args":{"value":"I…#f5ba735ab6 → "Imported  events from your calendar"
+{"@call":"formatString","args":{"value":"📅…#2564d11a61 → "📅 Coming up: Swim lesson · Dentist · Football…#e89f69e001
+{"@call":"formatString","args":{"value":"📚…#1fca58167b → "📚  · "
+{"@call":"groupCount","args":{"field":"who…#837c99421c → [{"label":"Mia","value":2},{"label":"Leo","val…#78b8f5a4ee
+{"@call":"gt","args":{"a":{"@call":"daysBe…#fef6aac1ed → true
+{"@call":"if","args":{"condition":{"@call"…#7c1f9623e6 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#c8c8868bf2 → "🧹 5 chores left in Chore Quest"
+{"@call":"if","args":{"condition":{"@call"…#a05e67ce77 → "No homework due this day."
+{"@call":"if","args":{"condition":{"@call"…#9a06b05c4b → "09:00"
+{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#9952db2ebf → "Next: **🏊 Swim lesson** · Mia"
+{"@call":"if","args":{"condition":{"@call"…#264881f0bf → "warn"
+{"@call":"if","args":{"condition":{"@call"…#9e88c92f4c → "Needs a driver"
+{"@call":"isEmpty","args":{"value":{"@path…#b8c40ebac5 → true
+{"@call":"join","args":{"list":{"@call":"p…#7a89275a39 → "Swim lesson · Dentist · Football practice · N…#d5e177b54a
+{"@call":"length","args":{"value":{"@path":"/ui/cal"}}} → 0
+{"@call":"length","args":{"value":{"@path":"/view/hw"}}} → 0
+{"@call":"or","args":{"values":[{"@call":"…#0efdea4446 → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"time","list"…#9f10b94ee4 → []
+{"@call":"sub","args":{"a":{"@call":"lengt…#4423e24138 → 4
+{"@call":"take","args":{"list":{"@call":"s…#026419d570 → [{"date":"2026-12-08","driver":"","id":"e0","k…#7d59fc2c39

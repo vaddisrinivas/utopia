@@ -29,6 +29,7 @@ import { ShareSheet } from "../../shell/ShareSheet";
 import { LockedApp, useShut } from "../../shell/LockedApp";
 import { WHY } from "../../utopia/why";
 import { listen, removeApp, resetData } from "../../shell/undo";
+import { hidden } from "../../utopia/bundle";
 
 
 /** What an app may touch: an update that asks for more waits for Discover › Update instead of arriving on its own. */
@@ -185,7 +186,7 @@ export default function AppScreen() {
     { label: "Share link", icon: "link", onPress: share },
     { label: "Share file", icon: "ios-share", onPress: () => void sharePackage(pkg) },
     { label: library.shareOf(id) ? "Shared data" : "Share data live", icon: "group", onPress: () => setSharing(true) },
-    { label: "Remix with AI", icon: "auto-awesome", onPress: () => router.push({ pathname: "/create", params: { base: id } }) },
+    ...(hidden("create") ? [] : [{ label: "Remix with AI", icon: "auto-awesome", onPress: () => router.push({ pathname: "/create", params: { base: id } }) }]),
     { label: "Export a list as CSV", icon: "file-download", onPress: () => setCsv("export") },
     { label: "Import CSV", icon: "file-upload", onPress: () => setCsv("import") },
     { label: "History", icon: "history", onPress: () => router.push({ pathname: "/history", params: { id } }) },

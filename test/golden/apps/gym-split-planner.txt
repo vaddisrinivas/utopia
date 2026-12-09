@@ -1,0 +1,121 @@
+# gym-split-planner — Training Split Planner
+
+## data
+start #af86c9c30f days:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","focus":"Legs","id":"s4","mins":…#b985cedb83
+computed /view/s/count = 4
+computed /view/s/total = 190
+computed /view/s/avg = 47.5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 4
+computed /view/chart = [{"label":"Push","value":60},{"label":"Pull","value":6…#1a6b82881b
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📅 Training Split Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Leave a rest day between hard sessions." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=4
+      Stat#st_week label="This week" value=4
+      Stat#st_avg label="Avg Minutes" value=47.5 caption="min"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Push","value":"P…#c6064222ea
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Squat day**"
+              Text#r_meta text="Dec 4 · Legs · 70 min" variant="caption"
+            Badge#r_tag text="Legs" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #f7512f76f3
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Focus" data=[{"label":"Push","value":60},{"label":"Pull","value":6…#1a6b82881b
+    Heatmap#heat title="Days by day" data=[{"date":"2026-12-01","focus":"Push","id":"s1","mins":…#f1b07eafcd dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_name label="Day plan" variant="shortText" value="" placeholder="e.g. Chest and triceps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2a4ab8199d
+    DateTimeInput#in_date label="Day" enableDate=true value=""
+    ChoicePicker#in_focus label="Focus" displayStyle="chips" value=["Push"] options=[{"label":"Push","value":"Push"},{"label":"Pull","valu…#7aae19446a
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_name label="Day plan" variant="shortText" value="" placeholder="e.g. Chest and triceps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2a4ab8199d
+    DateTimeInput#in_date label="Day" enableDate=true value=""
+    ChoicePicker#in_focus label="Focus" displayStyle="chips" value=["Push"] options=[{"label":"Push","value":"Push"},{"label":"Pull","valu…#7aae19446a
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-04"
+  /draft/focus = "Legs"
+  /draft/id = "s4"
+  /draft/mins = 70
+  /draft/name = "Squat day"
+  /draft/remind = ∅
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Day plan is required"]
+  headless ok "Day plan is required" unchanged
+share button={} native=[["share","📅 Training Split Planner\n• Squat day\n• Rest and walk\n• Back and biceps\n• Chest and triceps"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📅 Tra…#4a08694b8d → "📅 Training Split Planner\n• Squat day\n• Rest…#ee8272591f
+{"@call":"count","args":{"above":{"date":{…#8e60de3ff2 → 4
+{"@call":"daily","args":{"date":"date","da…#5bb2e74b36 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/focus"}}} → "Push"
+{"@call":"formatString","args":{"value":"$…#a871be9037 → " ·  ·  min"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
+{"@call":"formatString","args":{"value":"📅 ${/draft/name}"}} → "📅 "
+{"@call":"groupSum","args":{"by":"focus","…#9910cfc41d → [{"label":"Push","value":60},{"label":"Pull","…#1a6b82881b
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#faea54f2ee → 47.5
+{"@call":"round","args":{"digits":2,"value…#2e2edf2661 → 190
+{"@call":"sort","args":{"by":"date","desc"…#20a47b6f02 → [{"date":"2026-12-04","focus":"Legs","id":"s4"…#b985cedb83
+{"@call":"today","args":{}} → "2026-03-14"

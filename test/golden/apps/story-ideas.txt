@@ -1,0 +1,118 @@
+# story-ideas — Story Ideas
+
+## data
+start #2eb8e18a8d ideas:[3] draft:object ui:object view:object
+computed /view/list = [{"genre":"Fantasy","id":"s1","notes":"Keeper discover…#98ee39b149
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Fantasy","value":1},{"label":"Mystery","val…#694e26cd15
+reload same; reopen same
+without /ideas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💡 Story Ideas" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ideas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Idea"
+    Text#tip text="One line is enough to start." variant="caption"
+    Row#stats
+      Stat#st_count label="Ideas" value=3
+      Stat#st_done label="Started" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 started"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fantasy","value"…#f3e1afa38a
+    TextField#search label="Search" placeholder="Find ideas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**A lighthouse that moves**"
+              Text#r_meta text="Fantasy" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit idea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0227f96eba
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Genre" data=[{"label":"Fantasy","value":1},{"label":"Mystery","val…#694e26cd15
+
+## screen add
+  Column#root
+    Text#title text="## New idea"
+    TextField#in_premise label="Premise" variant="shortText" value="" placeholder="e.g. A lighthouse that moves" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fe51a66d12
+    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fantasy"] options=[{"label":"Fantasy","value":"Fantasy"},{"label":"Myste…#b221005981
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#in_started label="Started" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit idea"
+    TextField#in_premise label="Premise" variant="shortText" value="" placeholder="e.g. A lighthouse that moves" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fe51a66d12
+    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fantasy"] options=[{"label":"Fantasy","value":"Fantasy"},{"label":"Myste…#b221005981
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#in_started label="Started" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete idea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/genre = "Fantasy"
+  /draft/id = "s1"
+  /draft/notes = "Keeper discovers it drifts at night"
+  /draft/premise = "A lighthouse that moves"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Idea deleted"]
+  headless ok "Idea deleted" unchanged
+save button={} toast=["Premise is required"]
+  headless ok "Premise is required" unchanged
+share button={} native=[["share","💡 Story Ideas\n• A lighthouse that moves\n• Missing clockmaker\n• Moon colony strike"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /ideas/0/started = true
+  /view/list/0/started = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["💡 Sto…#f2462a59c6 → "💡 Story Ideas\n• A lighthouse that moves\n• M…#84072496ff
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"list":{"@path":"…#98a1b99766 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#00cc721da8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/genre"}}} → "Fantasy"
+{"@call":"formatString","args":{"value":"$…#8912c4bb4c → "1 of 3 started"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${genre}"}} → ""
+{"@call":"formatString","args":{"value":"**${premise}**"}} → "****"
+{"@call":"groupCount","args":{"field":"gen…#6c90e41eb5 → [{"label":"Fantasy","value":1},{"label":"Myste…#694e26cd15
+{"@call":"if","args":{"condition":{"@call"…#80b7e56c65 → ""
+{"@call":"if","args":{"condition":{"@path"…#8a753b48dd → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#ec9151e36e → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ideas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4dcebec372 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"premise","de…#bcade11d45 → [{"genre":"Fantasy","id":"s1","notes":"Keeper …#98ee39b149

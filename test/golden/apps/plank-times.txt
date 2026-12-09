@@ -1,0 +1,119 @@
+# plank-times — Plank Times
+
+## data
+start #e0286e803a holds:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-09","id":"s3","name":"Long hold","se…#4d9a2332c3
+computed /view/s/count = 3
+computed /view/s/total = 225
+computed /view/s/avg = 75
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 225
+computed /view/chart = [{"label":"Front","value":185},{"label":"Side","value":40}]
+reload same; reopen same
+without /holds: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏱️ Plank Times" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share holds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Hold"
+    Text#tip text="Stop when form breaks." variant="caption"
+    Row#stats
+      Stat#st_count label="Holds" value=3
+      Stat#st_total label="Total Time" value=225 caption="sec"
+      Stat#st_week label="This week" value=225 caption="sec"
+    Chart#trend variant="columns" title="Time · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Front","value":"…#a37ebac0ca
+    TextField#search label="Search" placeholder="Find holds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Long hold**"
+              Text#r_meta text="Nov 9 · 110 sec · Front" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit hold"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0733bd8527
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Type" data=[{"label":"Front","value":185},{"label":"Side","value":40}]
+
+## screen add
+  Column#root
+    Text#title text="## New hold"
+    TextField#in_name label="Variation" variant="shortText" value="" placeholder="e.g. Forearm plank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e74fe1a030
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_sec label="Time (sec)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Front"] options=[{"label":"Front","value":"Front"},{"label":"Side","va…#31e30f7e02
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit hold"
+    TextField#in_name label="Variation" variant="shortText" value="" placeholder="e.g. Forearm plank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e74fe1a030
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_sec label="Time (sec)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Front"] options=[{"label":"Front","value":"Front"},{"label":"Side","va…#31e30f7e02
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete hold"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏱️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-09"
+  /draft/id = "s3"
+  /draft/name = "Long hold"
+  /draft/remind = ∅
+  /draft/sec = 110
+  /draft/type = "Front"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Hold deleted"]
+  headless ok "Hold deleted" unchanged
+save button={} toast=["Variation is required"]
+  headless ok "Variation is required" unchanged
+share button={} native=[["share","⏱️ Plank Times\n• Long hold\n• Right side\n• Forearm plank"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⏱️ Pl…#55acd88cf8 → "⏱️ Plank Times\n• Long hold\n• Right side\n• Forearm plank"
+{"@call":"daily","args":{"date":"date","da…#d58ee30265 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#0834bf5e13 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Front"
+{"@call":"formatString","args":{"value":"$…#187a049675 → " ·  sec · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏱…#3f2acb4a81 → "⏱️ "
+{"@call":"formatString","args":{"value":"⏱…#62a320324e → "⏱️ "
+{"@call":"groupSum","args":{"by":"type","f…#a01e32a5ce → [{"label":"Front","value":185},{"label":"Side","value":40}]
+{"@call":"if","args":{"condition":{"@call"…#ddfee084ca → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/holds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#55932d8eef → 75
+{"@call":"round","args":{"digits":2,"value…#a061d6d571 → 225
+{"@call":"round","args":{"digits":2,"value…#bedeb0941e → 225
+{"@call":"sort","args":{"by":"date","desc"…#3a6c14cdc0 → [{"date":"2026-11-09","id":"s3","name":"Long h…#4d9a2332c3
+{"@call":"today","args":{}} → "2026-03-14"

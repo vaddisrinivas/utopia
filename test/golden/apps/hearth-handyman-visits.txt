@@ -1,0 +1,148 @@
+# hearth-handyman-visits — Handyman Visits
+
+## data
+start #c9044ae126 visits:[3] draft:object ui:object view:object
+computed /view/list = [{"cost":85,"date":"2026-12-09","id":"s2","job":"Repla…#05d73d707c
+computed /view/s/count = 3
+computed /view/s/total = 355
+computed /view/s/avg = 118.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 355
+computed /view/chart = [{"label":"Done","value":270},{"label":"Booked","value":85}]
+reload same; reopen same
+without /visits: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔧 Handyman Visits" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share visits"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Visit"
+    Text#tip text="Save the pro's number in notes." variant="caption"
+    Row#stats
+      Stat#st_count label="Visits" value=3
+      Stat#st_total label="Total Cost" value=355 caption="$"
+      Stat#st_week label="This week" value=355 caption="$"
+    Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Booked","value":…#51a421f500
+    TextField#search label="Search" placeholder="Find visits…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Replace outlet"
+            Column#r_info weight=1
+              Text#r_title text="**Replace outlet**"
+              Text#r_meta text="Dec 9 · 85 $ · Booked" variant="caption"
+            Badge#r_tag text="Booked" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit visit"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f83732d574
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Cost by Status" data=[{"label":"Done","value":270},{"label":"Booked","value":85}]
+    Heatmap#heat title="Visits by day" data=[{"cost":120,"date":"2026-12-02","id":"s1","job":"Fix …#6ee1bdb170 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New visit"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Fix leaky faucet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Booked"] options=[{"label":"Booked","value":"Booked"},{"label":"Done","…#05034df656
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit visit"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Fix leaky faucet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Booked"] options=[{"label":"Booked","value":"Booked"},{"label":"Done","…#05034df656
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete visit"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔧 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cost = 85
+  /draft/date = "2026-12-09"
+  /draft/id = "s2"
+  /draft/job = "Replace outlet"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/remind = ∅
+  /draft/status = "Booked"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Visit deleted"]
+  headless ok "Visit deleted" unchanged
+save button={} toast=["Job is required"]
+  headless ok "Job is required" unchanged
+share button={} native=[["share","🔧 Handyman Visits\n• Replace outlet\n• Fix leaky faucet\n• Patch drywall"]]
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🔧 Han…#92240f9390 → "🔧 Handyman Visits\n• Replace outlet\n• Fix le…#97e057418c
+{"@call":"daily","args":{"date":"date","da…#55d63da57c → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#52082662ab → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Booked"
+{"@call":"formatString","args":{"value":"$…#eeb0c22f09 → " ·  $ · "
+{"@call":"formatString","args":{"value":"${job}"}} → ""
+{"@call":"formatString","args":{"value":"**${job}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"🔧…#8b3066c5d0 → "🔧 "
+{"@call":"formatString","args":{"value":"🔧 ${/draft/job}"}} → "🔧 "
+{"@call":"groupSum","args":{"by":"status",…#96ed27cc8a → [{"label":"Done","value":270},{"label":"Booked","value":85}]
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#973154766d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/job"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/visits"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/job"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#729913a3ae → 118.3
+{"@call":"round","args":{"digits":2,"value…#5b230af24b → 355
+{"@call":"round","args":{"digits":2,"value…#4f33f48e5a → 355
+{"@call":"sort","args":{"by":"date","desc"…#80c84dc067 → [{"cost":85,"date":"2026-12-09","id":"s2","job…#05d73d707c
+{"@call":"today","args":{}} → "2026-03-14"

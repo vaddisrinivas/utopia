@@ -1,0 +1,146 @@
+# quizzard-teams — Quiz Team Roster
+
+## data
+start #f1b5ba3403 members:[3] draft:object ui:object view:object
+computed /view/list = [{"here":true,"id":"s1","name":"Anya","team":"Know-It-…#b8992149c3
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Science","value":1},{"label":"Sport","value…#ae96c33f97
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👫 Quiz Team Roster" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share members"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Member"
+    Text#tip text="Balance specialties." variant="caption"
+    Row#stats
+      Stat#st_count label="Members" value=3
+      Stat#st_done label="Coming" value="2/3"
+    Ring#progress value=2 max=3 size=92 label="2 of 3 coming"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Science","value"…#7e5b6eef21
+    TextField#search label="Search" placeholder="Find members…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Anya"
+            Column#r_info weight=1
+              Text#r_title text="**Anya**"
+              Text#r_meta text="Know-It-Owls · Science" variant="caption"
+            Badge#r_tag text="Science" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit member"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #91e5d60c28
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Speciality" data=[{"label":"Science","value":1},{"label":"Sport","value…#ae96c33f97
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New member"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Member" variant="shortText" value="" placeholder="e.g. Anya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961efa03ee
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Know-It-Owls"
+    ChoicePicker#in_topic label="Speciality" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    CheckBox#in_here label="Coming" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit member"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Member" variant="shortText" value="" placeholder="e.g. Anya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961efa03ee
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Know-It-Owls"
+    ChoicePicker#in_topic label="Speciality" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    CheckBox#in_here label="Coming" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete member"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/here = true
+  /draft/id = "s1"
+  /draft/name = "Anya"
+  /draft/photo = ∅
+  /draft/team = "Know-It-Owls"
+  /draft/topic = "Science"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Member deleted"]
+  headless ok "Member deleted" unchanged
+save button={} toast=["Member is required"]
+  headless ok "Member is required" unchanged
+share button={} native=[["share","👫 Quiz Team Roster\n• Anya\n• Bo\n• Cy"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /members/0/here = false
+  /view/list/0/here = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👫 Qui…#1d160f06e3 → "👫 Quiz Team Roster\n• Anya\n• Bo\n• Cy"
+{"@call":"count","args":{"list":{"@path":"…#0d75b21130 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#6a2ad1bb98 → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Science"
+{"@call":"formatString","args":{"value":"$…#65f9bbbb40 → "2 of 3 coming"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#89d4fd4823 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"top…#cc96100b85 → [{"label":"Science","value":1},{"label":"Sport…#ae96c33f97
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#bfe7ebb7dd → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#2d276b8421 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/members"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#e75bb75ba6 → [{"here":true,"id":"s1","name":"Anya","team":"…#b8992149c3

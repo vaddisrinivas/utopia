@@ -1,0 +1,94 @@
+# painting-projects — Painting Projects
+
+## data
+start #ef7f4d0456 paintings:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","medium":"Oil","stage":"Underpainting","ti…#acbd08f0bd
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Oil","value":1},{"label":"Watercolor","valu…#be3f7ccf5a
+reload same; reopen same
+without /paintings: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎨 Painting Projects" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share paintings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Painting"
+    Text#tip text="Photograph each stage." variant="caption"
+    Row#stats
+      Stat#st_count label="Paintings" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Oil","value":"Oi…#4a96f2c50d
+    TextField#search label="Search" placeholder="Find paintings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Harbour at dawn**"
+              Text#r_meta text="Oil · Underpainting" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit painting"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #208293de18
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Medium" data=[{"label":"Oil","value":1},{"label":"Watercolor","valu…#be3f7ccf5a
+
+## screen add
+  Column#root
+    Text#title text="## New painting"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Harbour at dawn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_medium label="Medium" displayStyle="chips" value=["Oil"] options=[{"label":"Oil","value":"Oil"},{"label":"Acrylic","val…#462af9eb15
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Sketch"] options=[{"label":"Sketch","value":"Sketch"},{"label":"Underpa…#b6e906e8d5
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit painting"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Harbour at dawn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_medium label="Medium" displayStyle="chips" value=["Oil"] options=[{"label":"Oil","value":"Oil"},{"label":"Acrylic","val…#462af9eb15
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Sketch"] options=[{"label":"Sketch","value":"Sketch"},{"label":"Underpa…#b6e906e8d5
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete painting"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/medium = "Oil"
+  /draft/stage = "Underpainting"
+  /draft/title = "Harbour at dawn"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Painting deleted"]
+  headless ok "Painting deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🎨 Painting Projects\n• Harbour at dawn\n• Poppy field\n• Self portrait"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["🎨 Pai…#c29a18712a → "🎨 Painting Projects\n• Harbour at dawn\n• Pop…#b97af23828
+{"@call":"find","args":{"id":{"@path":"/$e…#8e8093de81 → null
+{"@call":"first","args":{"value":{"@path":"/draft/medium"}}} → "Oil"
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Sketch"
+{"@call":"formatString","args":{"value":"$…#a7aba2f692 → " · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"med…#71481d5c13 → [{"label":"Oil","value":1},{"label":"Watercolo…#be3f7ccf5a
+{"@call":"if","args":{"condition":{"@call"…#a51184df58 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/paintings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#0c57c28e5b → [{"id":"s1","medium":"Oil","stage":"Underpaint…#acbd08f0bd

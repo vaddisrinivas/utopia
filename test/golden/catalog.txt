@@ -1,0 +1,98 @@
+# catalog https://utopia.dev/catalog/v1: apps using each
+
+## components ×39
+AudioPlayer 0
+Avatar 495
+Badge 337
+Button 1023
+Calendar 91
+Card 1020
+Carousel 3
+Chart 659
+CheckBox 874
+ChoicePicker 657
+Column 1023
+Confetti 201
+Countdown 22
+DateTimeInput 621
+Divider 5
+Embed 1
+Glass 2
+Glyph 12
+Gradient 28
+Heatmap 259
+Icon 988
+Image 374
+List 1018
+Lottie 2
+Map 2
+Markdown 22
+Media 9
+Modal 0
+Plot 343
+Progress 323
+QR 5
+Ring 206
+Row 1023
+Slider 329
+Stat 1009
+Tabs 40
+Text 1023
+TextField 1018
+Video 1
+
+## functions ×54
+add: number 101
+addDays: string 627
+addSeconds: string 22
+and: boolean 763
+avg: number 650
+concat: string 1006
+count: number 682
+daily: any 476
+daysBetween: number 598
+div: number 35
+email: validationResult 5
+eq: boolean 243
+filter: any 1014
+find: any 1002
+first: any 652
+formatCurrency: string 8
+formatDate: string 39
+formatNumber: string 5
+formatString: string 1023
+groupCount: any 271
+groupSum: any 398
+gt: boolean 628
+if: any 1020
+isEmpty: boolean 1021
+join: string 987
+length: number 1010
+lt: boolean 38
+max: number 16
+min: number 7
+mul: number 32
+neq: boolean 10
+nextDate: string 0
+not: boolean 576
+now: string 28
+numeric: validationResult 15
+openUrl: void (needs a tap) 0
+or: boolean 23
+percent: number 5
+pick: any 6
+pluck: any 986
+pluralize: string 0
+random: number 2
+range: any 1
+regex: validationResult 1
+required: validationResult 997
+round: number 677
+shuffle: any 4
+sort: any 1011
+startOf: string 0
+sub: number 51
+sum: number 670
+take: any 25
+today: string 637
+weekday: string 0

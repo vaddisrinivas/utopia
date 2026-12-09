@@ -1,0 +1,380 @@
+# reading-log — Reading Log
+
+## data
+start #62800a4123 books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object
+computed /view/shelf = [{"author":"Amor Towles","cover":"","finished":"","id"…#98defa7951
+computed /view/b = ∅
+computed /view/y0 = "2025-12-31"
+computed /view/yearBooks = [{"author":"Susanna Clarke","cover":"","finished":"202…#5703c03462
+computed /view/liked = ["Piranesi","Project Hail Mary"]
+computed /view/byShelf = [{"label":"Read","value":2},{"label":"Reading","value"…#9a903c016d
+computed /view/s/reading = 2
+computed /view/s/yearBooks = 2
+computed /view/s/avgRating = 4.5
+computed /view/sessions = [{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1
+computed /view/bsessions = [{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1
+computed /view/bnotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#1d2b353a39
+computed /view/reading = [{"author":"Frank Herbert","cover":"","finished":"","i…#bb169cfcb3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/today = 0
+computed /view/s/week = 235
+computed /view/s/yearPages = 198
+computed /view/s/yearMinutes = 235
+computed /view/s/streak = 4
+reload same; reopen same
+without /books: filled
+migrate 0→1: /$golden = 43; /$version = 1
+newer data kept: 2
+
+## screen home
+  Tabs#root tabs=["Shelves","Log","Insights"]
+    tab 0:
+      Column#t_books
+        Row#head align="center"
+          Text#title text="# 📖 Reading Log" weight=1
+          Button#log_btn action=log{} variant="primary"
+            Text#log_btn_t text="⏱ Log"
+        Text#tip text="Shelve your books, log what you read, keep the streak." variant="caption"
+        Row#b_head align="center"
+          Text#b_h text="## Shelves" weight=1
+          Button#b_find variant="borderless" action=go{"to":"find"} @accessibility={"label":"Find a book"}
+            Icon#b_find_i name="search"
+          Button#b_add action=book_new{} variant="primary"
+            Text#b_add_t text="+ Book"
+        ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
+        ChoicePicker#b_tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any","value":""},{"label":"Fiction","value"…#aa7bd9a23f
+        TextField#b_search label="Search books" value="" placeholder="Title or author…"
+        List#b_list
+          rows /view/shelf ×6
+            Card#bk_row
+              Row#bk_body align="center"
+                Avatar#bk_av name="A Gentleman in Moscow" url="" size=44
+                Column#bk_info weight=1
+                  Text#bk_title text="**A Gentleman in Moscow**"
+                  Text#bk_meta text="Amor Towles · Did not finish · 19%" variant="caption"
+                Button#bk_open action=book_open{"id":"b6"} variant="borderless" @accessibility={"label":"Open book"}
+                  Text#bk_open_t text="Open"
+            … 5 more rows #c06e63540a
+        Text#b_empty text="" variant="caption"
+    tab 1:
+      Column#t_log
+        Row#l_stats
+          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_today label="Today" value=0 caption="min"
+          Stat#st_week label="This week" value=235 caption="min"
+        Ring#l_ring value=0 max=20 size=96 label="0 of 20 minutes today"
+        Chart#l_trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+        Heatmap#l_heat title="Reading days" data=[{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1 dateKey="date" weeks=12
+        Text#l_h text="### Sessions"
+        List#l_list
+          rows /view/sessions ×7
+            Card#ls_row
+              Row#ls_body align="center"
+                Text#ls_info text="**Dune** · 30 min · 24 pages\nSun, Dec 6" weight=1
+                Button#ls_del variant="borderless" action=log_del{"id":"s1"} @accessibility={"label":"Delete session"}
+                  Icon#ls_del_i name="delete"
+            … 6 more rows #ffaa86053e
+        Text#l_empty text="" variant="caption"
+        Card#remind_card
+          Column#rm_col
+            Text#rm_h text="### 🔔 Reading reminder"
+            DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
+            Button#rm_btn action=remind{}
+              Text#rm_btn_t text="Remind me"
+    tab 2:
+      Column#t_ins
+        Card#y_card
+          Column#y_col
+            Text#y_h text="### 🗓 2025 so far"
+            Row#y_stats
+              Stat#y_books label="Books" value=2 caption="finished"
+              Stat#y_pages label="Pages" value=198 caption="read"
+              Stat#y_rating label="Avg rating" value=4.5 caption="of 5"
+            Button#y_share action=share_year{} variant="borderless"
+              Text#y_share_t text="Share my year"
+        Card#g_card
+          Column#g_col
+            Text#g_h text="### 🎯 Goals"
+            Progress#g_prog value=2 max=24 label="2 of 24 books this year"
+            Row#g_row
+              TextField#g_books label="Books a year" value=24 variant="number" weight=1
+              TextField#g_min label="Minutes a day" value=20 variant="number" weight=1
+        Chart#shelf_chart variant="pie" title="Books by shelf" data=[{"label":"Read","value":2},{"label":"Reading","value"…#9a903c016d
+        Card#recs_card
+          Column#rc_col
+            Text#rc_h text="### ✨ What to read next"
+            Text#rc_text text="Picks based on the books you rated 4 or 5."
+            Button#rc_btn action=recs{}
+              Text#rc_btn_t text="Recommend"
+
+## screen log
+  Column#root
+    Text#t text="## ⏱ Log reading"
+    Text#picks_h text="Reading now:" variant="caption"
+    List#picks
+      rows /view/reading ×2
+        Button#pk action=pick_book{"title":"Dune"} variant="borderless"
+          Text#pk_t text="📖 Dune"
+        … 1 more rows #925a9f6dcc
+    TextField#f_book label="Book" value="" placeholder="Title"
+    Slider#f_min label="Minutes" min=5 max=120 steps=23 value=20
+    TextField#f_pages label="Pages read" value=10 variant="number"
+    DateTimeInput#f_date label="Date" enableDate=true value=""
+    Button#save action=log_save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=back{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen book
+  Column#root
+    Image#v_cover url=∅ variant="mediumFeature" fit="scaleDown" description="Cover of "
+    Text#v_title text="# "
+    Text#v_author text="" variant="caption"
+    Row#v_shelf
+      Button#sh0 action=shelf{"s":"Want to read"} variant="borderless" @accessibility={"label":"Move to Want to read"}
+        Text#sh0_t text="Want to read"
+      Button#sh1 action=shelf{"s":"Reading"} variant="borderless" @accessibility={"label":"Move to Reading"}
+        Text#sh1_t text="Reading"
+      Button#sh2 action=shelf{"s":"Read"} variant="borderless" @accessibility={"label":"Move to Read"}
+        Text#sh2_t text="Read"
+      Button#sh3 action=shelf{"s":"Did not finish"} variant="borderless" @accessibility={"label":"Move to Did not finish"}
+        Text#sh3_t text="DNF"
+    Progress#v_prog value=∅ max=1 label="Page  of  · 0%"
+    Row#v_page align="end"
+      TextField#pg_field label="I'm on page" value=0 variant="number" weight=1
+      Button#pg_btn action=set_page{}
+        Text#pg_btn_t text="Update"
+    Row#v_rate align="center"
+      Text#rate_t text="Rating" weight=1
+      Button#st1 action=rate{"r":1} variant="borderless" @accessibility={"label":"Rate 1 of 5"}
+        Text#st1_t text="☆"
+      Button#st2 action=rate{"r":2} variant="borderless" @accessibility={"label":"Rate 2 of 5"}
+        Text#st2_t text="☆"
+      Button#st3 action=rate{"r":3} variant="borderless" @accessibility={"label":"Rate 3 of 5"}
+        Text#st3_t text="☆"
+      Button#st4 action=rate{"r":4} variant="borderless" @accessibility={"label":"Rate 4 of 5"}
+        Text#st4_t text="☆"
+      Button#st5 action=rate{"r":5} variant="borderless" @accessibility={"label":"Rate 5 of 5"}
+        Text#st5_t text="☆"
+    Text#v_tags text="" variant="caption"
+    Text#v_rev_h text="### Review"
+    Markdown#v_rev text="_No review yet: tap Edit to write one._"
+    Button#v_log action=log_for{}
+      Text#v_log_t text="⏱ Log reading"
+    Text#v_sess_h text="### Sessions"
+    List#v_sess
+      rows /view/bsessions ×7
+        Text#vs_row text="Sun, Dec 6 · 30 min · 24 pages" variant="caption"
+        … 6 more rows #975eaef62c
+    Text#v_sess_empty text="" variant="caption"
+    Text#v_notes_h text="### From Book Notes"
+    List#v_notes
+      rows /view/bnotes ×5
+        Text#vn_row text="“Fear is the mind-killer. I want to remember this as …#b01d2139b0
+        … 4 more rows #5191cca136
+    Text#v_notes_empty text="" variant="caption"
+    Row#v_actions justify="spaceBetween"
+      Button#v_edit action=book_edit{} variant="primary"
+        Text#v_edit_t text="✏️ Edit"
+      Button#v_share action=book_share{}
+        Text#v_share_t text="Share"
+    Button#v_del action=book_remove{}
+      Text#v_del_t text="Remove book"
+    Button#v_back action=back{} variant="borderless"
+      Text#v_back_t text="Back"
+
+## screen book_edit
+  Column#root
+    Text#t text="## Add a book"
+    Image#e_cover url="" variant="smallFeature" fit="scaleDown" description="The book's cover"
+    Row#e_row
+      Button#e_scan action=scan_isbn{}
+        Text#e_scan_t text="▦ Scan ISBN"
+      Button#e_photo action=cover_photo{} variant="borderless"
+        Text#e_photo_t text="📷 Cover photo"
+    TextField#e_title label="Title" value="" placeholder="e.g. Dune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#e_author label="Author" value="" placeholder="e.g. Frank Herbert"
+    Row#e_nums
+      TextField#e_page label="On page" value=0 variant="number" weight=1
+      TextField#e_pages label="Pages" value=0 variant="number" weight=1
+    ChoicePicker#e_shelf displayStyle="chips" variant="mutuallyExclusive" value=["Want to read"] options=[{"label":"Want to read","value":"Want to read"},{"lab…#c80938e5a5 label="Shelf"
+    ChoicePicker#e_tags label="Genre and mood" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Fiction","value":"Fiction"},{"label":"Nonfi…#3c3a463595
+    DateTimeInput#e_done label="Finished on" enableDate=true value=""
+    TextField#e_rev label="Review (markdown)" value="" variant="longText" placeholder="What stayed with you?"
+    Button#save action=book_save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=book_cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen find
+  Column#root
+    Text#t text="## 🔍 Find a book"
+    Text#about text="Search Open Library's catalog of millions of books. A…#e017727d22 variant="caption"
+    Row#q_row align="end"
+      TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1
+      Button#q_go action=find{} variant="primary"
+        Text#q_go_t text="Search"
+    List#found
+      rows /ui/found/docs ×0
+    Text#f_empty text="Results show here." variant="caption"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Back"
+
+## actions
+add_found args={} toast=[": added to Want to read"]
+  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#217b03ca5a
+  /view/byShelf/0/label = "Want to read"
+  /view/byShelf/1/label = "Read"
+  /view/byShelf/2/label = "Reading"
+  /view/byShelf/2/value = 2
+  /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#1661d9d44a
+  headless ok "Sample: added to Want to read" #699ebcf402
+book_cancel button={}
+  headless ok "Done" #a14cdc20bf
+book_edit button={} →book_edit
+  /bd = ∅
+  headless ok "Done" #5f0e46c782
+book_new button={} →book_edit
+  headless ok "Done" #a14cdc20bf
+book_open button={"id":"b6"} →book
+  /ui/book = "b6"
+  /ui/page = 90
+  /view/b = {"author":"Amor Towles","cover":"","finished":"","id":…#beeb184661
+  /view/bnotes = []
+  /view/bsessions = []
+  headless ok "Done" #84d05a740b
+book_remove button={} toast=["Book removed"]
+  headless ok "Book removed" #a14cdc20bf
+book_save button={} toast=["Add the book's title"]
+  headless ok "Add the book's title" #a14cdc20bf
+book_share button={} native=[["share","📚  by : /5\n\n"]]
+cover_photo button={} native=[["pickImage",{"camera":true}]]
+  /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
+find button={} toast=["Type a title or an author"]
+  headless ok "Type a title or an author" #a14cdc20bf
+log button={} →log
+  /draft/book = "Dune"
+  /draft/date = "2026-03-14"
+  headless ok "Done" #3be5b914a3
+log_del button={"id":"s1"}
+  /sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
+  /view/bsessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
+  /view/s/week = 205
+  /view/s/yearMinutes = 205
+  /view/s/yearPages = 174
+  /view/sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
+  headless ok "Done" #a14cdc20bf
+log_for button={} →log
+  /draft/book = ∅
+  /draft/date = "2026-03-14"
+  headless ok "Done" #6bb6e3bd08
+log_save button={} toast=["Which book?"]
+  headless ok "Which book?" #a14cdc20bf
+pick_book button={"title":"Dune"}
+  /draft/book = "Dune"
+  headless ok "Done" #a5f162b33c
+rate button={"r":1} native=[["haptic",null]]
+  headless ok "Done" #a14cdc20bf
+recs button={}
+  /ui/recs = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+remind button={} toast=["Pick a day and time first"]
+  headless ok "Pick a day and time first" #a14cdc20bf
+scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
+  /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
+  /bd/pages = ∅
+  /bd/title = ∅
+  /ui/code = "https://utopia.dev"
+set_page button={} toast=["On page 0"]
+  headless ok "On page 0" #a14cdc20bf
+share_year button={} native=[["share","📖 My reading this year: 2 books, 198 pages, 235 minutes."]]
+shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
+  headless ok "Moved to Sample" #a14cdc20bf
+
+## expressions ×86
+{"@call":"add","args":{"a":{"@call":"first…#1febe80b0f → 282
+{"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
+{"@call":"and","args":{"values":[{"@call":…#c60d62517e → false
+{"@call":"count","args":{"list":{"@path":"…#07dc698333 → 2
+{"@call":"daily","args":{"date":"date","da…#c41ff42563 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/$event/s"},"b":"Read"}} → false
+{"@call":"eq","args":{"a":{"@path":"/draft…#60ec446cae → false
+{"@call":"eq","args":{"a":{"@path":"/strea…#bb9202f704 → false
+{"@call":"eq","args":{"a":{"@path":"/strea…#1fa10f3a86 → false
+{"@call":"filter","args":{"above":{"finish…#8bb82a8992 → [{"author":"Susanna Clarke","cover":"","finish…#5703c03462
+{"@call":"filter","args":{"list":{"@path":…#5351fae40f → [{"at":"2026-12-05T09:12:00Z","book":"Dune","f…#1d2b353a39
+{"@call":"filter","args":{"list":{"@path":…#37863c61f5 → [{"author":"Frank Herbert","cover":"","finishe…#bb169cfcb3
+{"@call":"find","args":{"id":{"@path":"/ui…#8eb11152da → null
+{"@call":"first","args":{"value":{"@call":…#7bf6e32185 → "b1"
+{"@call":"first","args":{"value":{"@call":…#dc426b6ee9 → "Dune"
+{"@call":"first","args":{"value":{"@path":"/bd/shelf"}}} → "Want to read"
+{"@call":"formatString","args":{"value":"#…#880cb8dce5 → "# "
+{"@call":"formatString","args":{"value":"#…#c31138a777 → "### 🗓 2025 so far"
+{"@call":"formatString","args":{"value":"$…#1c3a3b1639 → ": added to Want to read"
+{"@call":"formatString","args":{"value":"$…#9b8e2c866b → "20 minutes keeps the streak going"
+{"@call":"formatString","args":{"value":"$…#44dafed5d0 → ""
+{"@call":"formatString","args":{"value":"$…#7b8aef5bd4 → "0 of 20 minutes today"
+{"@call":"formatString","args":{"value":"$…#c0f6574d71 → "2 of 24 books this year"
+{"@call":"formatString","args":{"value":"$…#9c96466d12 → " · "
+{"@call":"formatString","args":{"value":"$…#f43d6cfc3a → " ·  min ·  pages"
+{"@call":"formatString","args":{"value":"$…#55625b2318 → ""
+{"@call":"formatString","args":{"value":"$…#821b59ed23 → " · "
+{"@call":"formatString","args":{"value":"*…#93861cca5c → "**** ·  min ·  pages\n"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"C…#8ab75fcc5c → "Cover of "
+{"@call":"formatString","args":{"value":"C…#f3a398ecee → "Cover of "
+{"@call":"formatString","args":{"value":"I…#495e0a3380 → "I loved these books: Piranesi; Project Hail M…#b7ae6b842e
+{"@call":"formatString","args":{"value":"M…#b86b2f537f → "Moved to "
+{"@call":"formatString","args":{"value":"O…#0519384feb → "On page 0"
+{"@call":"formatString","args":{"value":"P…#f07af43b1e → "Page  of  · 0%"
+{"@call":"formatString","args":{"value":"h…#40b2678001 → "https://covers.openlibrary.org/b/id/-M.jpg"
+{"@call":"formatString","args":{"value":"h…#00b44694ea → "https://covers.openlibrary.org/b/id/-S.jpg"
+{"@call":"formatString","args":{"value":"h…#9f4cc49caf → "https://covers.openlibrary.org/b/isbn/-M.jpg"
+{"@call":"formatString","args":{"value":"h…#343f23af0c → "https://openlibrary.org/isbn/.json"
+{"@call":"formatString","args":{"value":"h…#a34b3fcb24 → "https://openlibrary.org/search.json?limit=15&…#f0c433fd3b
+{"@call":"formatString","args":{"value":"“…#c100fd5f7a → "“” · p. "
+{"@call":"formatString","args":{"value":"📖 ${title}"}} → "📖 "
+{"@call":"formatString","args":{"value":"📖…#e27516fbd5 → "📖 My reading this year: 2 books, 198 pages, 235 minutes."
+{"@call":"formatString","args":{"value":"📚…#8db9ff8aa3 → "📚  by : /5\n\n"
+{"@call":"groupCount","args":{"field":"she…#0c82877381 → [{"label":"Read","value":2},{"label":"Reading"…#9a903c016d
+{"@call":"if","args":{"condition":{"@call"…#9bd0286a20 → "🔔 Reminder set"
+{"@call":"if","args":{"condition":{"@call"…#22e6175ac6 → "DNF"
+{"@call":"if","args":{"condition":{"@call"…#ecc653b33b → "Read"
+{"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
+{"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
+{"@call":"if","args":{"condition":{"@call"…#67428c5a9c → "Logged · 🔥 4-day streak"
+{"@call":"if","args":{"condition":{"@call"…#c3fbfa5bdc → "No match for that code: type the title"
+{"@call":"if","args":{"condition":{"@call"…#2d8ae0f3be → ""
+{"@call":"if","args":{"condition":{"@call"…#354418294b → ""
+{"@call":"if","args":{"condition":{"@call"…#b9453be63c → "## Add a book"
+{"@call":"if","args":{"condition":{"@call"…#46ca70bf1e → "Results show here."
+{"@call":"if","args":{"condition":{"@call"…#3644679ff1 → "Picks based on the books you rated 4 or 5."
+{"@call":"if","args":{"condition":{"@call"…#032452224a → "_No review yet: tap Edit to write one._"
+{"@call":"if","args":{"condition":{"@call"…#20b5b4ed6c → ""
+{"@call":"if","args":{"condition":{"@call"…#e0ef50bb92 → ""
+{"@call":"if","args":{"condition":{"@call"…#02f245f645 → 4
+{"@call":"if","args":{"condition":{"@call"…#7a8685c360 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#94312b2e6a → "☆"
+{"@call":"if","args":{"condition":{"@call"…#5b079644a3 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#69d91c57a9 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#152e927df4 → "☆"
+{"@call":"if","args":{"condition":{"@path"…#4b4c2f489d → 1
+{"@call":"isEmpty","args":{"value":{"@path":"/bd/title"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/bedit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
+{"@call":"join","args":{"list":{"@path":"a…#e26c127e86 → ""
+{"@call":"length","args":{"value":{"@path"…#1af687a800 → 2
+{"@call":"not","args":{"value":{"@call":"i…#fb0c4248e1 → false
+{"@call":"pluck","args":{"field":"title","…#3123bec9c2 → ["Piranesi","Project Hail Mary"]
+{"@call":"required","args":{"value":{"@path":"/bd/title"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5f3b4e777a → 4.5
+{"@call":"sort","args":{"by":"date","desc"…#6e41de910e → [{"book":"Dune","date":"2026-12-06","id":"s1",…#b812b705f1
+{"@call":"sort","args":{"by":"date","desc"…#0db323507d → [{"book":"Dune","date":"2026-12-06","id":"s1",…#b812b705f1
+{"@call":"sort","args":{"by":"title","list…#e53133bde9 → [{"author":"Amor Towles","cover":"","finished"…#98defa7951
+{"@call":"sum","args":{"field":"minutes","…#9168e161ad → 235
+{"@call":"sum","args":{"field":"minutes","…#71f391d551 → 235
+{"@call":"sum","args":{"field":"minutes","…#97f5897a4f → 0
+{"@call":"sum","args":{"field":"pages","li…#65bd2da4e2 → 198
+{"@call":"today","args":{}} → "2026-03-14"

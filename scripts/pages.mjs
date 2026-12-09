@@ -9,13 +9,14 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const shell = readFileSync(join(dist, "index.html"), "utf8");
 if (!shell.includes("</head>")) throw new Error("index.html has no </head>");
 // the site root: https://<CNAME><baseUrl>; no og:url when there is no CNAME
-const cname = existsSync("public/CNAME") ? readFileSync("public/CNAME", "utf8").trim() : "";
+const brand = JSON.parse(readFileSync("brand.json", "utf8")), NAME = brand.name; // who this build is (docs/guide/fork.md)
+const cname = brand.domain;
 const base = ((existsSync("app.json") && JSON.parse(readFileSync("app.json", "utf8")).expo?.experiments?.baseUrl) || "").replace(/\/+$/, "");
 const site = cname ? `https://${cname}${base}` : "";
 
 const page = (path, title, description) => {
   const tags = [
-    ["description", description], ["og:type", "website"], ["og:site_name", "Utopia"], ["og:title", title], ["og:description", description],
+    ["description", description], ["og:type", "website"], ["og:site_name", NAME], ["og:title", title], ["og:description", description],
     ...(site ? [["og:url", `${site}/${path}`]] : []), ["twitter:card", "summary"], ["twitter:title", title], ["twitter:description", description],
   ].map(([k, v]) => `<meta ${k.startsWith("og:") ? "property" : "name"}="${k}" content="${esc(v)}"/>`).join("");
   const head = shell.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta (?:name|property)="(?:description|og:[^"]*|twitter:[^"]*)"[^>]*>/g, "");
@@ -29,17 +30,17 @@ const write = (path, title, description) => {
 };
 
 const routes = {
-  settings: ["Settings", "Your apps, data and permissions in Utopia."],
-  discover: ["Discover", "Find and add apps to Utopia."],
-  create: ["Create", "Make your own app in Utopia."],
-  inbox: ["Inbox", "Your Utopia inbox."],
-  chat: ["Ask", "Ask questions across your apps' data."],
-  data: ["Your data", "What each app shares and reads, and the workflows between them."],
-  scan: ["Scan", "Scan a code to open or add an app in Utopia."],
-  open: ["Open", "Open an app from a link in Utopia."],
-  share: ["Share", "Share an app or data from Utopia."],
+  settings: [`Settings`, `Your apps, data and permissions in ${NAME}.`],
+  discover: [`Discover`, `Find and add apps to ${NAME}.`],
+  create: [`Create`, `Make your own app in ${NAME}.`],
+  inbox: [`Inbox`, `Your ${NAME} inbox.`],
+  chat: [`Ask`, `Ask questions across your apps' data.`],
+  data: [`Your data`, `What each app shares and reads, and the workflows between them.`],
+  scan: [`Scan`, `Scan a code to open or add an app in ${NAME}.`],
+  open: [`Open`, `Open an app from a link in ${NAME}.`],
+  share: [`Share`, `Share an app or data from ${NAME}.`],
 };
-for (const [r, [t, d]] of Object.entries(routes)) write(r, `${t} · Utopia`, d);
+for (const [r, [t, d]] of Object.entries(routes)) write(r, `${t} · ${NAME}`, d);
 
 // Help (/docs): one page per guide and reference page, titled from its front matter. docs.html and docs/index.html both, since
 // GitHub Pages sends /docs to /docs/ once a docs/ folder exists.
@@ -48,9 +49,9 @@ let d = 0;
 for (const [dir, prefix] of [["docs/guide", "docs/"], ["docs/reference", "docs/reference/"]]) {
   if (!existsSync(dir)) continue;
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
-    const slug = f.slice(0, -3), { title = slug, summary = "Utopia help." } = front(join(dir, f));
-    if (prefix === "docs/" && slug === "index") write("docs", "Help · Utopia", summary), write("docs/index", "Help · Utopia", summary);
-    else write(`${prefix}${slug}`, `${title} · Utopia Help`, summary);
+    const slug = f.slice(0, -3), { title = slug, summary = `${NAME} help.` } = front(join(dir, f));
+    if (prefix === "docs/" && slug === "index") write("docs", `Help · ${NAME}`, summary), write("docs/index", `Help · ${NAME}`, summary);
+    else write(`${prefix}${slug}`, `${title} · ${NAME} Help`, summary);
     d++;
   }
 }
@@ -61,7 +62,7 @@ if (existsSync(cat)) {
   for (const a of JSON.parse(readFileSync(cat, "utf8")).apps ?? []) {
     const id = a?.utopia?.id;
     if (typeof id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/i.test(id)) continue; // ids become folder names
-    write(`app/${id}`, `${a.name ?? id} · Utopia`, a.description ?? "An app for Utopia.");
+    write(`app/${id}`, `${a.name ?? id} · ${NAME}`, a.description ?? `An app for ${NAME}.`);
     n++;
   }
 }

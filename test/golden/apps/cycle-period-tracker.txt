@@ -1,0 +1,294 @@
+# cycle-period-tracker — Period Tracker
+
+## data
+start #450b2a3d53 periods:[4] entries:[4] draft:object edraft:object settings:object ui:object view:object
+computed /view/locked = false
+computed /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
+computed /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
+computed /view/entries = [{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8
+computed /view/last = {"date":"2026-12-01","days":5,"flow":"Medium","id":"c4…#6c536eff98
+computed /view/firstStart = {"date":"2026-09-08","days":5,"flow":"Medium","id":"c1","name":""}
+computed /view/s/count = 4
+computed /view/s/avgCycle = 28
+computed /view/s/avgLen = 4.8
+computed /view/next = "2026-12-29"
+computed /view/s/daysTo = 290
+computed /view/fertileFrom = "2026-12-10"
+computed /view/fertileTo = "2026-12-16"
+computed /view/ovulation = "2026-12-15"
+computed /view/s/day = -261
+computed /view/phase = "Menstrual"
+computed /view/s/week = 4
+computed /view/s/avgLevel = 4.3
+computed /view/chart/symptoms = [{"label":"Cramps","value":1},{"label":"Headache","val…#7271ad09c1
+computed /view/chart/phase = [{"label":"Menstrual","value":10},{"label":"Luteal","v…#6634d8f731
+computed /view/chart/flow = [{"label":"Medium","value":3},{"label":"Heavy","value":1}]
+computed /view/chart/levels = [{"label":"1/29","value":0},{"label":"1/30","value":0}…#f0850db950
+computed /view/cal = [{"date":"2026-09-08","days":5,"flow":"Medium","id":"c…#b89a884ae1
+computed /view/dayEntries = [{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8
+reload same; reopen same
+without /periods: filled
+migrate 0→1: /$golden = 45; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Column#head
+      Text#title text="## 🌸 Period Tracker"
+      Row#head_btns align="center" justify="end"
+        Button#lock action=lock_toggle{} variant="borderless"
+          Text#lock_t text="🔒 Lock"
+        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Reminders and privacy"}
+          Icon#settings_i name="settings"
+        Button#share variant="borderless" action=share{} @accessibility={"label":"Share a summary"}
+          Icon#share_i name="share"
+        Button#add action=new{} variant="primary"
+          Text#add_t text="+ Period"
+    Card#pred
+      Column#pred_body
+        Text#pred_t text="### Next period in 290 days"
+        Text#pred_d text="Around 2026-12-29 · cycle day -261 · Menstrual phase" variant="caption"
+        Text#pred_f text="Fertile window about 2026-12-10 to 2026-12-16 (ovulat…#9676f1f0d1 variant="caption"
+        Text#pred_lock text="" variant="caption"
+    Row#stats
+      Stat#st_cycle label="Avg cycle" value=28 caption="days"
+      Stat#st_len label="Avg period" value=4.8 caption="days"
+      Stat#st_week label="Symptoms (7 d)" value=4
+    Calendar#cal data=[{"date":"2026-09-08","days":5,"flow":"Medium","id":"c…#b89a884ae1 dateKey="date" value=""
+    Text#day_t text=""
+    List#day_list
+      rows /view/dayEntries ×4
+        Card#erow
+          Row#e_body align="center"
+            Column#e_info weight=1
+              Text#e_t text="**Headache** 😐 Okay"
+              Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+              Text#e_n text="" variant="caption"
+            Badge#e_lvl text="4/10" tone="warn"
+            Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
+              Icon#e_edit_i name="edit"
+        … 3 more rows #4d482d01f9
+    Tabs#tabs tabs=["Periods","Symptoms","Charts"]
+      tab 0:
+        Column#t_p
+          List#plist
+            rows /view/periods ×4
+              Card#prow
+                Row#p_body align="center"
+                  Column#p_info weight=1
+                    Text#p_t text="**2026-12-01** · 5 days"
+                    Text#p_m text="Started at night" variant="caption"
+                  Badge#p_flow text="Medium" tone="accent"
+                  Button#p_edit variant="borderless" action=edit{"id":"c4"} @accessibility={"label":"Edit period"}
+                    Icon#p_edit_i name="edit"
+              … 3 more rows #a566978bd2
+          Text#pempty text="" variant="caption"
+      tab 1:
+        Column#t_e
+          Button#eadd action=enew{}
+            Text#eadd_t text="+ Symptom"
+          TextField#search label="Search" placeholder="Find a symptom or note…" value=""
+          List#elist
+            rows /view/entries ×4
+              Card#erow
+                Row#e_body align="center"
+                  Column#e_info weight=1
+                    Text#e_t text="**Headache** 😐 Okay"
+                    Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+                    Text#e_n text="" variant="caption"
+                  Badge#e_lvl text="4/10" tone="warn"
+                  Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
+                    Icon#e_edit_i name="edit"
+              … 3 more rows #bd230c70e7
+          Text#eempty text="" variant="caption"
+      tab 2:
+        Column#t_charts
+          Chart#c_len title="Period length by start" data=[{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4 labelKey="date" valueKey="days"
+          Plot#c_sym variant="bar" title="Symptoms logged" data=[{"label":"Cramps","value":1},{"label":"Headache","val…#7271ad09c1
+          Plot#c_phase variant="donut" title="Intensity by phase" data=[{"label":"Menstrual","value":10},{"label":"Luteal","v…#6634d8f731
+          Plot#c_lvl variant="area" title="Symptom intensity, last 45 days" data=[{"label":"1/29","value":0},{"label":"1/30","value":0}…#f0850db950
+          Plot#c_flow variant="pie" title="Flow" data=[{"label":"Medium","value":3},{"label":"Heavy","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New period"
+    DateTimeInput#in_date label="First day" value="" enableDate=true
+    TextField#in_days label="Length (days)" value=5 variant="number"
+    ChoicePicker#in_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow"
+    TextField#in_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit period"
+    DateTimeInput#in_date label="First day" value="" enableDate=true
+    TextField#in_days label="Length (days)" value=5 variant="number"
+    ChoicePicker#in_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow"
+    TextField#in_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete period"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen eadd
+  Column#root
+    Text#title text="## New symptom"
+    TextField#ein_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c
+    DateTimeInput#ein_date label="Date" value="" enableDate=true
+    ChoicePicker#ein_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase"
+    Slider#ein_level label="Intensity (0 to 10)" value=0 min=0 max=10
+    ChoicePicker#ein_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood"
+    TextField#ein_notes label="Notes" value="" variant="longText"
+    Button#save action=esave{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=ecancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen eedit
+  Column#root
+    Text#title text="## Edit symptom"
+    TextField#ein_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c
+    DateTimeInput#ein_date label="Date" value="" enableDate=true
+    ChoicePicker#ein_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase"
+    Slider#ein_level label="Intensity (0 to 10)" value=0 min=0 max=10
+    ChoicePicker#ein_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood"
+    TextField#ein_notes label="Notes" value="" variant="longText"
+    Button#save action=esave{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=eremove{}
+      Text#del_t text="Delete symptom"
+    Button#cancel action=ecancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen settings
+  Column#root
+    Text#title text="## Reminders and privacy"
+    CheckBox#remind label="Remind me before my period" value=true
+    Slider#before label="Days before" value=2 min=0 max=7
+    TextField#cycle label="Usual cycle length (until two periods are logged)" variant="number" value=28
+    Text#lock_t text="### Privacy"
+    CheckBox#lock_on label="Hide entries until Face ID or fingerprint" value=false
+    Text#privacy text="Everything stays on this device unless you turn on sy…#5b1685a6a7 variant="caption"
+    Button#done action=settings_done{} variant="primary"
+      Text#done_t text="Save"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+ecancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"c4"} →edit
+  /draft/date = "2026-12-01"
+  /draft/flow/0 = "Medium"
+  /draft/id = "c4"
+  /draft/name = "Started at night"
+  /ui/editing = "c4"
+  headless ok "Done" #284843183e
+eedit button={"id":"s2"} →eedit
+  /edraft/date = "2026-12-02"
+  /edraft/id = "s2"
+  /edraft/level = 4
+  /edraft/mood/0 = "😐 Okay"
+  /edraft/name = "Headache"
+  /ui/eediting = "s2"
+  headless ok "Done" #4a98d4828e
+enew button={} →eadd
+  /edraft/date = "2026-03-14"
+  headless ok "Done" #30b68fdfea
+eremove button={} toast=["Symptom deleted"]
+  headless ok "Symptom deleted" unchanged
+esave button={} toast=["Name the symptom"]
+  headless ok "Name the symptom" unchanged
+lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprint"]
+  /settings/lock = true
+  /view/cal = []
+  /view/dayEntries = []
+  /view/entries = []
+  /view/locked = true
+  /view/periods = []
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Period deleted"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
+  headless ok "Period deleted" unchanged
+save button={} toast=["Period saved"] native=[["notify",{"at":"2026-11-29","body":"Expected around 2026-12-01.","id":"next-period","title":"🌸 Period due soon"}],["haptic",null]]
+  /periods = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
+  /view/cal = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
+  /view/chart/flow = [{"label":"Spotting","value":1},{"label":"Medium","val…#e7281449ef
+  /view/fertileFrom = "2026-11-12"
+  /view/fertileTo = "2026-11-18"
+  /view/firstStart/at = "2026-03-14T15:09:26.000Z"
+  /view/firstStart/date = ""
+  /view/firstStart/flow = "Spotting"
+  /view/firstStart/id = "c2026-03-14T15:09:26.000Z"
+  /view/next = "2026-12-01"
+  /view/ovulation = "2026-11-17"
+  /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#f71eb9248d
+  /view/s/avgCycle = 0
+  /view/s/count = 5
+  /view/s/daysTo = 262
+  /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#f71eb9248d
+  headless ok "Period saved" #5a8a041b7f
+settings_done button={} toast=["Saved"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
+  headless ok "Saved" unchanged
+share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, period 4.8 days (4 logged).\nNext period around 2026-12-29; fertile window about 2026-12-10…#22f8d2f12a
+
+## expressions ×53
+{"@call":"add","args":{"a":{"@call":"daysB…#8f81936344 → -261
+{"@call":"addDays","args":{"date":{"@path"…#cb0cc119b3 → "2026-12-29"
+{"@call":"addDays","args":{"date":{"@path"…#416f3ca20c → "2026-12-16"
+{"@call":"addDays","args":{"date":{"@path"…#c1846c6424 → "2026-12-15"
+{"@call":"addDays","args":{"date":{"@path"…#8b08ad4e72 → "2026-12-10"
+{"@call":"addDays","args":{"date":{"@path"…#4104991331 → "2026-12-27"
+{"@call":"and","args":{"values":[{"@path":…#61bdf20715 → false
+{"@call":"and","args":{"values":[{"@path":…#03ba420d0b → true
+{"@call":"concat","args":{"values":["c",{"…#87d4256041 → "c2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#b2f7a1052f → "🌸 Cycle summary\nAverage cycle 28 days, perio…#4fa45433f2
+{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 4
+{"@call":"daily","args":{"date":"date","da…#84bc68208f → [{"label":"1/29","value":0},{"label":"1/30","v…#f0850db950
+{"@call":"daysBetween","args":{"from":{"@c…#6ca0d7b86b → 290
+{"@call":"filter","args":{"list":{"@path":…#b040e4d542 → [{"date":"2026-12-02","id":"s2","level":4,"moo…#eefb1eb3e8
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#9832bfe3f0 → null
+{"@call":"first","args":{"value":{"@call":…#664105d55e → {"date":"2026-09-08","days":5,"flow":"Medium",…#2db7cf5b62
+{"@call":"first","args":{"value":{"@path":"/draft/flow"}}} → "Spotting"
+{"@call":"first","args":{"value":{"@path":"/edraft/mood"}}} → "😊 Good"
+{"@call":"first","args":{"value":{"@path":"/edraft/phase"}}} → "Menstrual"
+{"@call":"first","args":{"value":{"@path":"/view/sorted"}}} → {"date":"2026-12-01","days":5,"flow":"Medium",…#6c536eff98
+{"@call":"formatString","args":{"value":"$…#e019c79a11 → " · "
+{"@call":"formatString","args":{"value":"${level}/10"}} → "/10"
+{"@call":"formatString","args":{"value":"*…#bf0a66a31e → "**** ·  days"
+{"@call":"formatString","args":{"value":"*…#adb27bab7b → "**** "
+{"@call":"formatString","args":{"value":"A…#f3aa4a56a5 → "Around 2026-12-29 · cycle day -261 · Menstrual phase"
+{"@call":"formatString","args":{"value":"E…#e177588456 → "Expected around 2026-12-29."
+{"@call":"formatString","args":{"value":"F…#5b823a0aa4 → "Fertile window about 2026-12-10 to 2026-12-16…#9676f1f0d1
+{"@call":"groupCount","args":{"field":"flo…#6aa8459585 → [{"label":"Medium","value":3},{"label":"Heavy","value":1}]
+{"@call":"groupCount","args":{"field":"nam…#baed7f1dbc → [{"label":"Cramps","value":1},{"label":"Headac…#7271ad09c1
+{"@call":"groupSum","args":{"by":"phase","…#a675819817 → [{"label":"Menstrual","value":10},{"label":"Lu…#6634d8f731
+{"@call":"if","args":{"condition":{"@call"…#a31880c16f → "### Next period in 290 days"
+{"@call":"if","args":{"condition":{"@call"…#9c2f83c610 → 28
+{"@call":"if","args":{"condition":{"@call"…#90ce2a26da → "good"
+{"@call":"if","args":{"condition":{"@call"…#2a8fa074ed → ""
+{"@call":"if","args":{"condition":{"@call"…#a3bb83bf1e → ""
+{"@call":"if","args":{"condition":{"@call"…#5e898421f1 → ""
+{"@call":"if","args":{"condition":{"@call"…#d08c071ebb → "Menstrual"
+{"@call":"if","args":{"condition":{"@path"…#1dcf42edd3 → ""
+{"@call":"if","args":{"condition":{"@path"…#8eb87832a0 → "🔒 Lock"
+{"@call":"if","args":{"condition":{"@path"…#83239bb61c → [{"date":"2026-12-01","days":5,"flow":"Medium"…#1153ba4df4
+{"@call":"if","args":{"condition":{"@path"…#8858aa2f1a → [{"date":"2026-12-02","id":"s2","level":4,"moo…#eefb1eb3e8
+{"@call":"if","args":{"condition":{"@path"…#58dd81ab81 → [{"date":"2026-09-08","days":5,"flow":"Medium"…#b89a884ae1
+{"@call":"isEmpty","args":{"value":{"@path…#d619ae4293 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#bdcd478be6 → true
+{"@call":"length","args":{"value":{"@path":"/periods"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#8d9d17abfa → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#58c2ba37d8 → 4.8
+{"@call":"round","args":{"digits":1,"value…#104da76881 → 4.3
+{"@call":"sort","args":{"by":"date","desc"…#43ca09174a → [{"date":"2026-12-01","days":5,"flow":"Medium"…#1153ba4df4
+{"@call":"today","args":{}} → "2026-03-14"

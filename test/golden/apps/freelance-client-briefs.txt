@@ -1,0 +1,142 @@
+# freelance-client-briefs — Client Briefs
+
+## data
+start #c6e48e4772 briefs:[3] draft:object ui:object view:object
+computed /view/list = [{"client":"Acme","due":"2026-12-10","id":"s2","kind":…#be5ac0050b
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
+reload same; reopen same
+without /briefs: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📨 Client Briefs" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share briefs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Brief"
+    Text#tip text="Confirm scope." variant="caption"
+    Row#stats
+      Stat#st_count label="Briefs" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#7416b8731b
+    TextField#search label="Search" placeholder="Find briefs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Avatar#r_av name="Acme" size=36
+            Column#r_info weight=1
+              Text#r_title text="**Acme**"
+              Text#r_meta text="Dec 10 · Writing" variant="caption"
+            Badge#r_tag text="Writing" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit brief"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c81a093c9c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
+    Calendar#cal data=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New brief"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    DateTimeInput#in_due label="Deadline" enableDate=true value=""
+    TextField#in_scope label="Scope" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate scope"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Writing…#55f29a06fa
+    CheckBox#f_remind label="🔔 Remind me on the deadline" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit brief"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    DateTimeInput#in_due label="Deadline" enableDate=true value=""
+    TextField#in_scope label="Scope" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate scope"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Writing…#55f29a06fa
+    CheckBox#f_remind label="🔔 Remind me on the deadline" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete brief"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/scope = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/client = "Acme"
+  /draft/contact = ∅
+  /draft/due = "2026-12-10"
+  /draft/id = "s2"
+  /draft/kind = "Writing"
+  /draft/remind = ∅
+  /draft/scope = "3 articles"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Brief deleted"]
+  headless ok "Brief deleted" unchanged
+save button={} toast=["Client is required"]
+  headless ok "Client is required" unchanged
+share button={} native=[["share","📨 Client Briefs\n• Acme\n• Nova\n• Orbit"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/client = "Ada Lovelace"
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#3091c2e955 → false
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["📨 Cli…#5a25d854ee → "📨 Client Briefs\n• Acme\n• Nova\n• Orbit"
+{"@call":"concat","args":{"values":[{"@pat…#3e6b133a85 → ""
+{"@call":"count","args":{"above":{"due":{"…#13d9898661 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#6e398b5f58 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Design"
+{"@call":"formatString","args":{"value":"$…#213f5f0a3e → " · "
+{"@call":"formatString","args":{"value":"**${client}**"}} → "****"
+{"@call":"formatString","args":{"value":"📨…#ae6efd970e → "📨 "
+{"@call":"formatString","args":{"value":"📨…#5cd85a21fd → "📨 "
+{"@call":"groupCount","args":{"field":"kin…#411ba9ef81 → [{"label":"Design","value":1},{"label":"Writin…#da0de4d0b7
+{"@call":"if","args":{"condition":{"@call"…#7f82fe74cc → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/briefs"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#e21f3f0e06 → [{"client":"Acme","due":"2026-12-10","id":"s2"…#be5ac0050b
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,98 @@
+# kanban-bug-lane — Bug Lanes
+
+## data
+start #0dfb4809b0 bugs:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","owner":"Ana","sev":"Critical","state":"Fi…#be4f61ffdb
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Critical","value":1},{"label":"Low","value"…#50404697c7
+reload same; reopen same
+without /bugs: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐞 Bug Lanes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bugs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bug"
+    Text#tip text="Fix criticals first." variant="caption"
+    Row#stats
+      Stat#st_count label="Bugs" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#f19a0bb44c
+    TextField#search label="Search" placeholder="Find bugs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Crash on save**"
+              Text#r_meta text="Critical · Fixing · Ana" variant="caption"
+            Badge#r_tag text="Critical" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit bug"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #05e1bcbb96
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Severity" data=[{"label":"Critical","value":1},{"label":"Low","value"…#50404697c7
+
+## screen add
+  Column#root
+    Text#title text="## New bug"
+    TextField#in_title label="Bug" variant="shortText" value="" placeholder="e.g. Crash on save" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c7882b533e
+    ChoicePicker#in_sev label="Severity" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#4d5eaa522e
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Open"] options=[{"label":"Open","value":"Open"},{"label":"Fixing","va…#45f65f6a47
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bug"
+    TextField#in_title label="Bug" variant="shortText" value="" placeholder="e.g. Crash on save" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c7882b533e
+    ChoicePicker#in_sev label="Severity" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#4d5eaa522e
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Open"] options=[{"label":"Open","value":"Open"},{"label":"Fixing","va…#45f65f6a47
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bug"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/owner = "Ana"
+  /draft/sev = "Critical"
+  /draft/state = "Fixing"
+  /draft/title = "Crash on save"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Bug deleted"]
+  headless ok "Bug deleted" unchanged
+save button={} toast=["Bug is required"]
+  headless ok "Bug is required" unchanged
+share button={} native=[["share","🐞 Bug Lanes\n• Crash on save\n• Slow search\n• Typo in footer"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["🐞 Bug…#392ed5b3da → "🐞 Bug Lanes\n• Crash on save\n• Slow search\n• Typo in footer"
+{"@call":"find","args":{"id":{"@path":"/$e…#83f597a32d → null
+{"@call":"first","args":{"value":{"@path":"/draft/sev"}}} → "Low"
+{"@call":"first","args":{"value":{"@path":"/draft/state"}}} → "Open"
+{"@call":"formatString","args":{"value":"$…#1af9841f10 → " ·  · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"sev…#4d69711fcc → [{"label":"Critical","value":1},{"label":"Low"…#50404697c7
+{"@call":"if","args":{"condition":{"@call"…#275878387c → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bugs"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#93823748d4 → [{"id":"s1","owner":"Ana","sev":"Critical","st…#be4f61ffdb

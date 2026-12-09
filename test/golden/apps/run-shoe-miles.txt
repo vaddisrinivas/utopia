@@ -1,0 +1,146 @@
+# run-shoe-miles — Shoe Mileage
+
+## data
+start #e344a2ff7d shoes:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","km":320,"name":"Cloud Racer","retired":fa…#059c2524ba
+computed /view/s/count = 4
+computed /view/s/total = 1730
+computed /view/s/avg = 432.5
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Daily","value":1100},{"label":"Trail","valu…#5f57df89b7
+reload same; reopen same
+without /shoes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👟 Shoe Mileage" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shoes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Shoe"
+    Text#tip text="Retire shoes near 700 km." variant="caption"
+    Row#stats
+      Stat#st_count label="Shoes" value=4
+      Stat#st_done label="Retired" value="1/4"
+      Stat#st_avg label="Avg Distance" value=432.5 caption="km"
+    Ring#progress value=1 max=4 size=92 label="1 of 4 retired"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Daily","value":"…#fbbe95cb22
+    TextField#search label="Search" placeholder="Find shoes…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Cloud Racer"
+            Column#r_info weight=1
+              Text#r_title text="**Cloud Racer**"
+              Text#r_meta text="320 km · Daily" variant="caption"
+            Badge#r_tag text="Daily" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit shoe"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #9c9f41f3c9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Distance by Use" data=[{"label":"Daily","value":1100},{"label":"Trail","valu…#5f57df89b7
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New shoe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Shoe" variant="shortText" value="" placeholder="e.g. Cloud Racer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a8dcefb11
+    TextField#in_km label="Distance (km)" variant="number" value=0
+    ChoicePicker#in_use label="Use" displayStyle="chips" value=["Daily"] options=[{"label":"Daily","value":"Daily"},{"label":"Race","va…#8ae7261f13
+    CheckBox#in_retired label="Retired" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit shoe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Shoe" variant="shortText" value="" placeholder="e.g. Cloud Racer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a8dcefb11
+    TextField#in_km label="Distance (km)" variant="number" value=0
+    ChoicePicker#in_use label="Use" displayStyle="chips" value=["Daily"] options=[{"label":"Daily","value":"Daily"},{"label":"Race","va…#8ae7261f13
+    CheckBox#in_retired label="Retired" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete shoe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/km = 320
+  /draft/name = "Cloud Racer"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/use = "Daily"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Shoe deleted"]
+  headless ok "Shoe deleted" unchanged
+save button={} toast=["Shoe is required"]
+  headless ok "Shoe is required" unchanged
+share button={} native=[["share","👟 Shoe Mileage\n• Cloud Racer\n• Old Faithful\n• Speed Plate\n• Trail Grip"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /shoes/0/retired = true
+  /view/list/0/retired = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👟 Sho…#d1e4f955d3 → "👟 Shoe Mileage\n• Cloud Racer\n• Old Faithful…#2c13270b0b
+{"@call":"count","args":{"list":{"@path":"…#0956e47fd2 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#6aa755a5ee → null
+{"@call":"first","args":{"value":{"@path":"/draft/use"}}} → "Daily"
+{"@call":"formatString","args":{"value":"$…#ec7a58442a → "1 of 4 retired"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"$…#183265c2e9 → " km · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"use","fi…#3e3efc69ea → [{"label":"Daily","value":1100},{"label":"Trai…#5f57df89b7
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#b0991ab466 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#78eaff744d → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shoes"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d44783c2ed → 432.5
+{"@call":"round","args":{"digits":2,"value…#108012ac9b → 1730
+{"@call":"sort","args":{"by":"name","desc"…#5401142260 → [{"id":"s1","km":320,"name":"Cloud Racer","ret…#059c2524ba

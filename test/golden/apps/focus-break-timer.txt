@@ -1,0 +1,110 @@
+# focus-break-timer — Break Planner
+
+## data
+start #d3c6186277 breaks:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","idea":"Around block","kind":"Walk","taken…#4eff120610
+computed /view/s/count = 3
+computed /view/s/total = 8
+computed /view/s/avg = 2.7
+computed /view/chart = [{"label":"Stretch","value":3},{"label":"Walk","value"…#5215552047
+reload same; reopen same
+without /breaks: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☕ Break Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share breaks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Break"
+    Text#tip text="Stand and stretch." variant="caption"
+    Row#stats
+      Stat#st_count label="Breaks" value=3
+      Stat#st_total label="Total Taken" value=8 caption="breaks"
+      Stat#st_avg label="Avg Taken" value=2.7 caption="breaks"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Stretch","value"…#1454b6a208
+    TextField#search label="Search" placeholder="Find breaks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Around block**"
+              Text#r_meta text="1 breaks · Walk" variant="caption"
+            Badge#r_tag text="Walk" tone="accent"
+            Button#r_inc action=bump{"id":"s2","v":1}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit break"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2bd8fe1c84
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Taken by Kind" data=[{"label":"Stretch","value":3},{"label":"Walk","value"…#5215552047
+
+## screen add
+  Column#root
+    Text#title text="## New break"
+    TextField#in_idea label="Break" variant="shortText" value="" placeholder="e.g. Neck rolls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#22e0cbea82
+    Slider#in_taken label="Taken (breaks)" min=0 max=12 steps=12 value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Stretch"] options=[{"label":"Stretch","value":"Stretch"},{"label":"Walk"…#4a22382d21
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit break"
+    TextField#in_idea label="Break" variant="shortText" value="" placeholder="e.g. Neck rolls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#22e0cbea82
+    Slider#in_taken label="Taken (breaks)" min=0 max=12 steps=12 value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Stretch"] options=[{"label":"Stretch","value":"Stretch"},{"label":"Walk"…#4a22382d21
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete break"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":1} native=[["haptic",null]]
+  /breaks/1/taken = 2
+  /view/chart/1/value = 2
+  /view/list/0/taken = 2
+  /view/s/avg = 3
+  /view/s/total = 9
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/idea = "Around block"
+  /draft/kind = "Walk"
+  /draft/taken = 1
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Break deleted"]
+  headless ok "Break deleted" unchanged
+save button={} toast=["Break is required"]
+  headless ok "Break is required" unchanged
+share button={} native=[["share","☕ Break Planner\n• Around block\n• Neck rolls\n• Refill"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["☕ Bre…#b19cfbf736 → "☕ Break Planner\n• Around block\n• Neck rolls\n• Refill"
+{"@call":"find","args":{"id":{"@path":"/$e…#7be8e039cc → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Stretch"
+{"@call":"formatString","args":{"value":"$…#0a662dd1b0 → " breaks · "
+{"@call":"formatString","args":{"value":"**${idea}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#33c3707e51 → [{"label":"Stretch","value":3},{"label":"Walk"…#5215552047
+{"@call":"if","args":{"condition":{"@call"…#f9ecd2337e → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/idea"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/breaks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#8a644f77ea → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bec01233be → 2.7
+{"@call":"round","args":{"digits":2,"value…#433a60aafe → 8
+{"@call":"sort","args":{"by":"idea","desc"…#b1f4379007 → [{"id":"s2","idea":"Around block","kind":"Walk…#4eff120610

@@ -1,0 +1,312 @@
+# lingolane-words — Lingo Lane
+
+## data
+start #4a35e37974 words:[7] langs:[4] reviews:[18] draft:object quiz:object ui:object view:object
+computed /view/gf = ""
+computed /view/list = [{"due":"2026-12-11","example":"Schönen Feierabend!","…#b202a99fe2
+computed /view/due = []
+computed /view/cur = ∅
+computed /view/s/count = 7
+computed /view/s/due = 0
+computed /view/s/mastered = 2
+computed /view/s/today = 0
+computed /view/s/right = 0
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/byGroup = [{"label":"Spanish","value":2},{"label":"French","valu…#583f178394
+computed /view/byLevel = [{"label":"0","value":2},{"label":"1","value":1},{"lab…#eb684baef6
+reload same; reopen same
+without /words: filled
+migrate 0→1: /$golden = 38; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗣️ Lingo Lane" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share these words"}
+        Glyph#share_i name="mdi:share-variant" size=20
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Word"
+    Card#hero
+      Column#hero_col
+        Text#hero_t text="### All caught up"
+        Text#hero_s text="Reviewed today: 0 · right 0. Each word comes back lat…#e5923ea4ac variant="caption"
+        Row#hero_row align="center"
+          Button#b_study action=study{} variant="primary"
+            Text#b_study_t text="Study"
+          Button#b_quiz action=quiz{}
+            Text#b_quiz_t text="Quiz me"
+    Row#stats align="center"
+      Stat#st_count label="Words" value=7
+      Stat#st_due label="Due" value=0
+      Stat#st_mast label="Learned" value=2
+    Progress#mastery value=2 max=7 label="2 of 7 at level 4 or more"
+    Row#groups align="center"
+      ChoicePicker#g_pick displayStyle="chips" value=[] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41 weight=1
+      Button#g_all action=all_groups{} variant="borderless" @accessibility={"label":"Show every language"}
+        Text#g_all_t text="All"
+    TextField#search label="Search" placeholder="Find words…" value=""
+    List#list
+      rows /view/list ×7
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url="" description="Picture for Feierabend"
+            Column#r_info weight=1
+              Text#r_title text="**Feierabend**"
+              Text#r_meta text="end of the work day" variant="caption"
+              Row#r_tags align="center"
+                Badge#r_group text="German" tone="accent"
+                Badge#r_level text="Level 3 · next Dec 11" tone="muted"
+            Button#r_say variant="borderless" action=say{"text":"Feierabend"} @accessibility={"label":"Read Feierabend aloud"}
+              Glyph#r_say_i name="mdi:volume-high" size=20
+            Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit word"}
+              Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 6 more rows #3f52070891
+    Text#empty text="" variant="caption"
+    Column#charts
+      Chart#ch_trend variant="columns" title="Reviews · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+      Plot#ch_group variant="donut" title="By language" data=[{"label":"Spanish","value":2},{"label":"French","valu…#583f178394
+      Plot#ch_level variant="bar" title="By level (0 new, 6 known)" data=[{"label":"0","value":2},{"label":"1","value":1},{"lab…#eb684baef6
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New word"
+    TextField#in_front label="Word" variant="shortText" value="" placeholder="e.g. biblioteca" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6e1239eecb
+    TextField#in_back label="Meaning" variant="shortText" value="" placeholder="e.g. library"
+    Button#f_dict action=dictate{} variant="borderless"
+      Text#f_dict_t text="🎙 Dictate the meaning"
+    TextField#in_extra label="Example sentence" variant="longText" value="" placeholder="e.g. Voy a la biblioteca a estudiar."
+    ChoicePicker#in_group label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
+    Row#g_new align="center"
+      TextField#g_in label="New language" variant="shortText" value="" weight=1
+      Button#g_add action=add_group{}
+        Text#g_add_t text="Add"
+    Image#f_photo variant="mediumFeature" url="" description="Picture on the card"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Picture"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit word"
+    TextField#in_front label="Word" variant="shortText" value="" placeholder="e.g. biblioteca" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6e1239eecb
+    TextField#in_back label="Meaning" variant="shortText" value="" placeholder="e.g. library"
+    Button#f_dict action=dictate{} variant="borderless"
+      Text#f_dict_t text="🎙 Dictate the meaning"
+    TextField#in_extra label="Example sentence" variant="longText" value="" placeholder="e.g. Voy a la biblioteca a estudiar."
+    ChoicePicker#in_group label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
+    Row#g_new align="center"
+      TextField#g_in label="New language" variant="shortText" value="" weight=1
+      Button#g_add action=add_group{}
+        Text#g_add_t text="Add"
+    Image#f_photo variant="mediumFeature" url="" description="Picture on the card"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Picture"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete word"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen study
+  Column#root
+    Text#title text="## Study"
+    Text#left text="0 due · 0 reviewed today" variant="caption"
+    Card#q_card
+      Column#q_col align="center"
+        Badge#q_group text=∅ tone="accent"
+        Text#q text="### Nothing to review"
+        Image#q_photo variant="mediumFeature" url=∅ description="Picture for "
+        Button#q_say variant="borderless" action=say{} @accessibility={"label":"Read it aloud"}
+          Glyph#q_say_i name="mdi:volume-high" size=20
+        Divider#q_div
+        Text#a text="…"
+        Text#q_x text="" variant="caption"
+        Button#q_show action=show{} variant="primary"
+          Text#q_show_t text="Show answer"
+    Row#rate align="center" justify="spaceBetween"
+      Button#r_again action=again{}
+        Text#r_again_t text="Again"
+      Button#r_good action=good{} variant="primary"
+        Text#r_good_t text="Good"
+      Button#r_easy action=easy{}
+        Text#r_easy_t text="Easy"
+    Text#done_note text="Nothing due. Come back tomorrow, or study ahead." variant="caption"
+    Button#ahead action=ahead{} variant="borderless"
+      Text#ahead_t text="Study ahead"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Done"
+
+## screen quiz
+  Column#root
+    Text#title text="## Quiz"
+    Text#score text="0 of 0 right" variant="caption"
+    Card#q_card
+      Column#q_col align="center"
+        Text#q_hint text="What does it mean?" variant="caption"
+        Text#q text="## "
+    List#opts
+      rows /quiz/opts ×0
+    Text#opts_empty text="Add at least two words to quiz yourself." variant="caption"
+    Button#next action=quiz_next{} variant="primary"
+      Text#next_t text="Next"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Done"
+
+## actions
+add_group button={} toast=["Type a language name"]
+  headless ok "Type a language name" unchanged
+again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#7ccc59e00c
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #6ba2261140
+ahead button={} toast=["Studying ahead: every card counts"]
+  /ui/ahead = true
+  /view/cur = {"due":"2026-12-06","example":"Das Café ist sehr gemüt…#7605d04da8
+  /view/due = [{"due":"2026-12-06","example":"Das Café ist sehr gemü…#b173c5772f
+  headless ok "Studying ahead: every card counts" #059890dd11
+all_groups button={}
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/meaning = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#59b59b8a28
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #1e4d0e3ee6
+edit button={"id":"s5"} →edit
+  /draft/due = "2026-12-11"
+  /draft/example = "Schönen Feierabend!"
+  /draft/id = "s5"
+  /draft/lang = "German"
+  /draft/level = 3
+  /draft/meaning = "end of the work day"
+  /draft/seen = ""
+  /draft/word = "Feierabend"
+  /ui/editing = "s5"
+  headless ok "Done" #93a3106355
+good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#d08142a93c
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #36254ecca3
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+quiz button={} →quiz
+  /quiz/opts = [{"due":"2026-12-06","example":"Das Café ist sehr gemü…#f1c66a86c5
+  /quiz/q/due = "2026-12-11"
+  /quiz/q/example = "Schönen Feierabend!"
+  /quiz/q/id = "s5"
+  /quiz/q/lang = "German"
+  /quiz/q/level = 3
+  /quiz/q/meaning = "end of the work day"
+  /quiz/q/photo = ""
+  /quiz/q/seen = ""
+  /quiz/q/word = "Feierabend"
+  headless ok "Done" #70b4cbc5d9
+quiz_next button={}
+  /quiz/opts = [{"due":"2026-12-08","example":"La boulangerie ouvre à…#74971c4035
+  /quiz/q/due = "2026-12-18"
+  /quiz/q/example = "Voy a la biblioteca a estudiar."
+  /quiz/q/id = "s1"
+  /quiz/q/lang = "Spanish"
+  /quiz/q/level = 4
+  /quiz/q/meaning = "library"
+  /quiz/q/photo = ""
+  /quiz/q/seen = ""
+  /quiz/q/word = "biblioteca"
+  headless ok "Done" #07a6ddc726
+quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
+  /quiz/picked = ∅
+  /quiz/right = 1
+  /quiz/total = 1
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#83c433981b
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "✗ It's “”" #b6c0a2956f
+remove button={} toast=["Word deleted"]
+  headless ok "Word deleted" unchanged
+save button={} toast=["Write the word first"]
+  headless ok "Write the word first" unchanged
+say button={"text":"Feierabend"} native=[["speak","Feierabend"]]
+  headless ok "Done" unchanged
+share button={} native=[["share","🗣️ Lingo Lane\n• Feierabend — end of the work day\n• biblioteca — library\n• boulangerie — bakery\n• flâner — to stroll\n• gemütlic…#551976c3ae
+  /ui/out = "🗣️ Lingo Lane\n• Feierabend — end of the work day\n• …#734f815f46
+show button={}
+  /ui/shown = true
+  headless ok "Done" #6f094c71f4
+study button={} →study
+  headless ok "Done" unchanged
+
+## expressions ×57
+{"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"
+{"@call":"addDays","args":{"date":{"@call"…#3f9a94a16c → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@call"…#b5852dcf74 → "2026-03-18"
+{"@call":"and","args":{"values":[{"@call":…#b50a905e8c → false
+{"@call":"concat","args":{"values":["Level…#e083a45152 → "Level  · next "
+{"@call":"concat","args":{"values":[{"@pat…#520dcf4a50 → ""
+{"@call":"concat","args":{"values":[{"@pat…#192eda1a2d → "\n•  — "
+{"@call":"count","args":{"above":{"level":…#1d987b3693 → 2
+{"@call":"count","args":{"below":{"due":{"…#492662cfca → 0
+{"@call":"count","args":{"list":{"@path":"…#0f15b39220 → 0
+{"@call":"count","args":{"list":{"@path":"…#2f23182cd8 → 0
+{"@call":"daily","args":{"date":"date","da…#084ce8ead0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/$even…#85bc39d661 → true
+{"@call":"find","args":{"id":{"@path":"/$e…#32715318f4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/lang"}}} → "Spanish"
+{"@call":"first","args":{"value":{"@path":"/view/due"}}} → null
+{"@call":"formatString","args":{"value":"$…#e9d8565cc2 → "0 of 0 right"
+{"@call":"formatString","args":{"value":"$…#d88e94bf1f → "0 due · 0 reviewed today"
+{"@call":"formatString","args":{"value":"$…#0443903851 → "2 of 7 at level 4 or more"
+{"@call":"formatString","args":{"value":"${meaning}"}} → ""
+{"@call":"formatString","args":{"value":"**${word}**"}} → "****"
+{"@call":"formatString","args":{"value":"P…#aaafe11f0e → "Picture for "
+{"@call":"formatString","args":{"value":"P…#7274b0ccb2 → "Picture for "
+{"@call":"formatString","args":{"value":"R…#ce30f1f602 → "Read  aloud"
+{"@call":"formatString","args":{"value":"R…#10b9bc3bd6 → "Reviewed today: 0 · right 0. Each word comes …#e5923ea4ac
+{"@call":"formatString","args":{"value":"✗…#f43391353e → "✗ It's “”"
+{"@call":"groupCount","args":{"field":"lan…#35b9aecba3 → [{"label":"Spanish","value":2},{"label":"Frenc…#583f178394
+{"@call":"gt","args":{"a":{"@call":"count"…#e5e2ddba41 → true
+{"@call":"gt","args":{"a":{"@call":"length…#e0241e666c → true
+{"@call":"if","args":{"condition":{"@call"…#a9b6e3cefe → null
+{"@call":"if","args":{"condition":{"@call"…#8bbf1b51d9 → "### All caught up"
+{"@call":"if","args":{"condition":{"@call"…#83619218e9 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#e8da03a8d5 → "Add at least two words to quiz yourself."
+{"@call":"if","args":{"condition":{"@call"…#f36d3898da → "## "
+{"@call":"if","args":{"condition":{"@call"…#c26f693bfd → ""
+{"@call":"if","args":{"condition":{"@call"…#3ef180d27d → "### Nothing to review"
+{"@call":"if","args":{"condition":{"@call"…#bbd1dd78ba → "Nothing due. Come back tomorrow, or study ahead."
+{"@call":"if","args":{"condition":{"@call"…#f637490cd3 → ""
+{"@call":"if","args":{"condition":{"@path"…#3f10a4d2db → ""
+{"@call":"if","args":{"condition":{"@path"…#f423dda985 → "…"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 7
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/word"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/newG"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/due"}}} → true
+{"@call":"length","args":{"value":{"@path":"/words"}}} → 7
+{"@call":"min","args":{"list":[{"@call":"a…#df619d3c1d → 1
+{"@call":"min","args":{"list":[{"@call":"a…#485609932d → 2
+{"@call":"not","args":{"value":{"@call":"i…#b426659c38 → false
+{"@call":"not","args":{"value":{"@call":"i…#3e7e1a859f → false
+{"@call":"pick","args":{"list":{"@path":"/quiz/opts"}}} → null
+{"@call":"required","args":{"value":{"@pat…#a8aa3582c4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#1eb613dd9f → []
+{"@call":"sort","args":{"by":"label","desc…#e44cfac82a → [{"label":"0","value":2},{"label":"1","value":…#eb684baef6
+{"@call":"sort","args":{"by":"word","desc"…#25c76180e2 → [{"due":"2026-12-11","example":"Schönen Feiera…#b202a99fe2
+{"@call":"take","args":{"list":{"@call":"s…#3a72760c55 → [{"due":"2026-12-07","example":"Llegamos de ma…#6bd0987d9e
+{"@call":"today","args":{}} → "2026-03-14"

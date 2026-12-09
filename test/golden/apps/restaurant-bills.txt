@@ -1,0 +1,132 @@
+# restaurant-bills — Dining Out Ledger
+
+## data
+start #71d0842cce meals:[3] draft:object ui:object view:object
+computed /view/list = [{"cuisine":"Mexican","date":"2026-12-05","id":"s3","p…#98f6a04dce
+computed /view/s/count = 3
+computed /view/s/total = 205
+computed /view/s/avg = 68.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 205
+computed /view/chart = [{"label":"Italian","value":68},{"label":"Asian","valu…#6b5e58c7dc
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧮 Dining Out Ledger" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Log the total including tip." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=3
+      Stat#st_total label="Total Total" value=205 caption="$"
+      Stat#st_week label="This week" value=205 caption="$"
+    Chart#trend variant="columns" title="Total · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Italian","value"…#fea5f27d25
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="La Cantina"
+            Column#r_info weight=1
+              Text#r_title text="**La Cantina**"
+              Text#r_meta text="Dec 5 · 45 $ · Mexican" variant="caption"
+            Badge#r_tag text="Mexican" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7af56cf5c7
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Total by Cuisine" data=[{"label":"Italian","value":68},{"label":"Asian","valu…#6b5e58c7dc
+    Heatmap#heat title="Meals by day" data=[{"cuisine":"Italian","date":"2026-12-01","id":"s1","p…#36b1ac3d85 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Luna Trattoria" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_total label="Total ($)" variant="number" value=0
+    ChoicePicker#in_cuisine label="Cuisine" displayStyle="chips" value=["Italian"] options=[{"label":"Italian","value":"Italian"},{"label":"Asian…#5f6f8fdd3c
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Luna Trattoria" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_total label="Total ($)" variant="number" value=0
+    ChoicePicker#in_cuisine label="Cuisine" displayStyle="chips" value=["Italian"] options=[{"label":"Italian","value":"Italian"},{"label":"Asian…#5f6f8fdd3c
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧮 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cuisine = "Mexican"
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/place = "La Cantina"
+  /draft/remind = ∅
+  /draft/total = 45
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🧮 Dining Out Ledger\n• La Cantina\n• Sushi Zen\n• Luna Trattoria"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧮 Din…#5daa0ebab7 → "🧮 Dining Out Ledger\n• La Cantina\n• Sushi Ze…#ba789b3559
+{"@call":"daily","args":{"date":"date","da…#deb065df85 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@path":…#3c0294e6f2 → "Italian"
+{"@call":"formatString","args":{"value":"$…#e37fc37812 → " ·  $ · "
+{"@call":"formatString","args":{"value":"${place}"}} → ""
+{"@call":"formatString","args":{"value":"**${place}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧮…#a8a7affec6 → "🧮 "
+{"@call":"formatString","args":{"value":"🧮…#3471bfdba5 → "🧮 "
+{"@call":"groupSum","args":{"by":"cuisine"…#c9f2758725 → [{"label":"Italian","value":68},{"label":"Asia…#6b5e58c7dc
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#034c7fe84b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#daec428538 → 68.3
+{"@call":"round","args":{"digits":2,"value…#67e5e9e60e → 205
+{"@call":"round","args":{"digits":2,"value…#c43561783c → 205
+{"@call":"sort","args":{"by":"date","desc"…#d73427b444 → [{"cuisine":"Mexican","date":"2026-12-05","id"…#98f6a04dce
+{"@call":"today","args":{}} → "2026-03-14"

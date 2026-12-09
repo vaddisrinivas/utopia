@@ -1,0 +1,136 @@
+# family-wishlists — Wishlists
+
+## data
+start #9779d34503 wishes:[3] draft:object ui:object view:object
+computed /view/list = [{"got":true,"id":"s3","price":12,"who":"Ava","wish":"…#bc220fd782
+computed /view/s/count = 3
+computed /view/s/total = 67
+computed /view/s/avg = 22.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Sam","value":30},{"label":"Mum","value":25}…#cd069a85d1
+reload same; reopen same
+without /wishes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎄 Wishlists" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share wishes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Wish"
+    Text#tip text="Add price range for relatives." variant="caption"
+    Row#stats
+      Stat#st_count label="Wishes" value=3
+      Stat#st_done label="Granted" value="1/3"
+      Stat#st_avg label="Avg Price" value=22.3 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 granted"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mum","value":"Mu…#a3f8425438
+    TextField#search label="Search" placeholder="Find wishes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Colouring pens**"
+              Text#r_meta text="Ava · 12 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit wish"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #17daf26f18
+    Text#empty text="" variant="caption"
+    Chart#chart title="Price by For" data=[{"label":"Sam","value":30},{"label":"Mum","value":25}…#cd069a85d1
+
+## screen add
+  Column#root
+    Text#title text="## New wish"
+    TextField#in_wish label="Wish" variant="shortText" value="" placeholder="e.g. Science kit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa7e3fb9c0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_who label="For" displayStyle="chips" value=["Mum"] options=[{"label":"Mum","value":"Mum"},{"label":"Dad","value":…#7bbf635627
+    TextField#in_price label="Price ($)" variant="number" value=0
+    CheckBox#in_got label="Granted" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit wish"
+    TextField#in_wish label="Wish" variant="shortText" value="" placeholder="e.g. Science kit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa7e3fb9c0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_who label="For" displayStyle="chips" value=["Mum"] options=[{"label":"Mum","value":"Mum"},{"label":"Dad","value":…#7bbf635627
+    TextField#in_price label="Price ($)" variant="number" value=0
+    CheckBox#in_got label="Granted" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete wish"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/got = true
+  /draft/id = "s3"
+  /draft/price = 12
+  /draft/who = "Ava"
+  /draft/wish = "Colouring pens"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Wish deleted"]
+  headless ok "Wish deleted" unchanged
+save button={} toast=["Wish is required"]
+  headless ok "Wish is required" unchanged
+share button={} native=[["share","🎄 Wishlists\n• Colouring pens\n• Science kit\n• Warm slippers"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /view/list/0/got = false
+  /view/s/done = 0
+  /wishes/2/got = false
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/wish = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#80086eb91f → false
+{"@call":"concat","args":{"values":["🎄 Wis…#0a702acbd7 → "🎄 Wishlists\n• Colouring pens\n• Science kit\n• Warm slippers"
+{"@call":"count","args":{"list":{"@path":"…#5e0487ad1a → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#c637081c8e → null
+{"@call":"first","args":{"value":{"@path":"/draft/who"}}} → "Mum"
+{"@call":"formatString","args":{"value":"$…#965d528890 → "1 of 3 granted"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#203fb613da → " ·  $"
+{"@call":"formatString","args":{"value":"**${wish}**"}} → "****"
+{"@call":"groupSum","args":{"by":"who","fi…#cf1fd217d8 → [{"label":"Sam","value":30},{"label":"Mum","va…#cd069a85d1
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#c821d58f87 → ""
+{"@call":"if","args":{"condition":{"@path"…#3371c0af37 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/wish"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/wishes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#7da3fe0af1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6f7e203e37 → 22.3
+{"@call":"round","args":{"digits":2,"value…#20d2d55a42 → 67
+{"@call":"sort","args":{"by":"wish","desc"…#dcab4fb870 → [{"got":true,"id":"s3","price":12,"who":"Ava",…#bc220fd782

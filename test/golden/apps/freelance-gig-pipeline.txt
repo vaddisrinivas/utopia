@@ -1,0 +1,118 @@
+# freelance-gig-pipeline — Gig Pipeline
+
+## data
+start #3310e532b0 gigs:[3] draft:object ui:object view:object
+computed /view/list = [{"due":"2026-12-02","gig":"Icon pack","id":"s3","rate…#d36c5fd932
+computed /view/s/count = 3
+computed /view/s/total = 2500
+computed /view/s/avg = 833.3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Active","value":800},{"label":"Pitch","valu…#52ece27e44
+reload same; reopen same
+without /gigs: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎨 Gig Pipeline" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gigs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Gig"
+    Text#tip text="Follow up in 3 days." variant="caption"
+    Row#stats
+      Stat#st_count label="Gigs" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Fee" value=833.3 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pitch","value":"…#3ff25121f7
+    TextField#search label="Search" placeholder="Find gigs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Icon pack**"
+              Text#r_meta text="Paid · 1200 $ · Dec 2" variant="caption"
+            Badge#r_tag text="Paid" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit gig"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d40eac9a02
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Fee by Stage" data=[{"label":"Active","value":800},{"label":"Pitch","valu…#52ece27e44
+    Calendar#cal data=[{"due":"2026-12-12","gig":"Logo set","id":"s1","rate"…#40d3b4c7cd dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New gig"
+    TextField#in_gig label="Gig" variant="shortText" value="" placeholder="e.g. Logo set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9051c71568
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Pitch"] options=[{"label":"Pitch","value":"Pitch"},{"label":"Active","…#81077cce01
+    TextField#in_rate label="Fee ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit gig"
+    TextField#in_gig label="Gig" variant="shortText" value="" placeholder="e.g. Logo set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9051c71568
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Pitch"] options=[{"label":"Pitch","value":"Pitch"},{"label":"Active","…#81077cce01
+    TextField#in_rate label="Fee ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete gig"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎨 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/due = "2026-12-02"
+  /draft/gig = "Icon pack"
+  /draft/id = "s3"
+  /draft/rate = 1200
+  /draft/remind = ∅
+  /draft/stage = "Paid"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Gig deleted"]
+  headless ok "Gig deleted" unchanged
+save button={} toast=["Gig is required"]
+  headless ok "Gig is required" unchanged
+share button={} native=[["share","🎨 Gig Pipeline\n• Icon pack\n• Logo set\n• Blog posts"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🎨 Gig…#38240c76e8 → "🎨 Gig Pipeline\n• Icon pack\n• Logo set\n• Blog posts"
+{"@call":"count","args":{"above":{"due":{"…#eff0314311 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#24633bc772 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Pitch"
+{"@call":"formatString","args":{"value":"$…#f6512de53a → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${gig}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎨…#c046627e04 → "🎨 "
+{"@call":"formatString","args":{"value":"🎨 ${/draft/gig}"}} → "🎨 "
+{"@call":"groupSum","args":{"by":"stage","…#b3733cd28d → [{"label":"Active","value":800},{"label":"Pitc…#52ece27e44
+{"@call":"if","args":{"condition":{"@call"…#9cea2ef0f7 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/gig"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/gigs"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/gig"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c9aea7fc75 → 833.3
+{"@call":"round","args":{"digits":2,"value…#5f283741fa → 2500
+{"@call":"sort","args":{"by":"due","desc":…#9292812a02 → [{"due":"2026-12-02","gig":"Icon pack","id":"s…#d36c5fd932
+{"@call":"today","args":{}} → "2026-03-14"

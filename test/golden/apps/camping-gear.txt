@@ -1,0 +1,142 @@
+# camping-gear — Camping Gear
+
+## data
+start #df97277d65 items:[4] draft:object ui:object view:object
+computed /view/list = [{"cat":"Cook","id":"s3","item":"Gas stove","packed":t…#ceedf07cc4
+computed /view/s/count = 4
+computed /view/s/total = 10
+computed /view/s/avg = 2.5
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Shelter","value":1},{"label":"Sleep","value…#82e110a4dd
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⛺ Camping Gear" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Dry tents before storing." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=4
+      Stat#st_done label="Packed" value="1/4"
+      Stat#st_avg label="Avg Qty" value=2.5
+    Progress#progress value=1 max=4 label="1 of 4 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Shelter","value"…#79e8d39214
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Gas stove"
+            Column#r_info weight=1
+              Text#r_title text="**Gas stove**"
+              Text#r_meta text="Cook · 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #977b2b70bb
+    Text#empty text="" variant="caption"
+    Chart#chart title="Qty by Category" data=[{"label":"Shelter","value":1},{"label":"Sleep","value…#82e110a4dd
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Tent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Shelter"] options=[{"label":"Shelter","value":"Shelter"},{"label":"Sleep…#ffc0f5b2ef
+    Slider#in_qty label="Qty" min=1 max=12 steps=11 value=1
+    CheckBox#in_packed label="Packed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Tent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Shelter"] options=[{"label":"Shelter","value":"Shelter"},{"label":"Sleep…#ffc0f5b2ef
+    Slider#in_qty label="Qty" min=1 max=12 steps=11 value=1
+    CheckBox#in_packed label="Packed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cat = "Cook"
+  /draft/id = "s3"
+  /draft/item = "Gas stove"
+  /draft/packed = true
+  /draft/photo = ∅
+  /draft/place = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","⛺ Camping Gear\n• Gas stove\n• Head torches\n• Sleeping bags\n• Tent"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /items/2/packed = false
+  /view/list/0/packed = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["⛺ Cam…#504f899f52 → "⛺ Camping Gear\n• Gas stove\n• Head torches\n…#77b7408489
+{"@call":"count","args":{"list":{"@path":"…#6894521b5b → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Shelter"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "1 of 4 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"${cat} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"cat","fi…#cc4fe7b676 → [{"label":"Shelter","value":1},{"label":"Sleep…#82e110a4dd
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4be4fbc8d8 → 2.5
+{"@call":"round","args":{"digits":2,"value…#e66c4e7b02 → 10
+{"@call":"sort","args":{"by":"item","desc"…#fe73962e47 → [{"cat":"Cook","id":"s3","item":"Gas stove","p…#ceedf07cc4

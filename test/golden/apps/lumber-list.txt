@@ -1,0 +1,121 @@
+# lumber-list — Lumber Cut List
+
+## data
+start #7996fa6a66 cuts:[3] draft:object ui:object view:object
+computed /view/list = [{"cut":false,"id":"s3","length":178,"part":"Back pane…#447d45f318
+computed /view/s/count = 3
+computed /view/s/total = 438
+computed /view/s/avg = 146
+computed /view/s/done = 1
+reload same; reopen same
+without /cuts: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📏 Lumber Cut List" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share cuts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Cut"
+    Text#tip text="Check off when cut." variant="caption"
+    Row#stats
+      Stat#st_count label="Cuts" value=3
+      Stat#st_done label="Cut" value="1/3"
+      Stat#st_avg label="Avg Length" value=146 caption="cm"
+    Progress#progress value=1 max=3 label="1 of 3 cut"
+    TextField#search label="Search" placeholder="Find cuts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Back panel"
+            Column#r_info weight=1
+              Text#r_title text="**Back panel**"
+              Text#r_meta text="Plywood · 178 cm" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit cut"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f3e9a8ce66
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New cut"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_part label="Part" variant="shortText" value="" placeholder="e.g. Shelf side" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2820a1ce8a
+    TextField#in_wood label="Wood" variant="shortText" value="" placeholder="e.g. Oak"
+    TextField#in_length label="Length (cm)" variant="number" value=1
+    CheckBox#in_cut label="Cut" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit cut"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_part label="Part" variant="shortText" value="" placeholder="e.g. Shelf side" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2820a1ce8a
+    TextField#in_wood label="Wood" variant="shortText" value="" placeholder="e.g. Oak"
+    TextField#in_length label="Length (cm)" variant="number" value=1
+    CheckBox#in_cut label="Cut" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete cut"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/length = 178
+  /draft/part = "Back panel"
+  /draft/photo = ∅
+  /draft/wood = "Plywood"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Cut deleted"]
+  headless ok "Cut deleted" unchanged
+save button={} toast=["Part is required"]
+  headless ok "Part is required" unchanged
+share button={} native=[["share","📏 Lumber Cut List\n• Back panel\n• Shelf board\n• Shelf side"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /cuts/2/cut = true
+  /view/list/0/cut = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["📏 Lum…#6571fc5cda → "📏 Lumber Cut List\n• Back panel\n• Shelf board\n• Shelf side"
+{"@call":"count","args":{"list":{"@path":"…#8dc23ef367 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#b7b0b5f09f → null
+{"@call":"formatString","args":{"value":"$…#22080bcda2 → "1 of 3 cut"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${part}"}} → ""
+{"@call":"formatString","args":{"value":"$…#5160e3158f → " ·  cm"
+{"@call":"formatString","args":{"value":"**${part}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#70dea5f7cf → ""
+{"@call":"if","args":{"condition":{"@path"…#de6d71245f → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/part"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cuts"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#b1025c7d09 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ff76dfa61b → 146
+{"@call":"round","args":{"digits":2,"value…#3cf0e86255 → 438
+{"@call":"sort","args":{"by":"part","desc"…#35191af5f1 → [{"cut":false,"id":"s3","length":178,"part":"B…#447d45f318

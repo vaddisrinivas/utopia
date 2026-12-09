@@ -1,0 +1,138 @@
+# family-traditions — Family Traditions
+
+## data
+start #4c0311d01e traditions:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s2","name":"Advent calendar","sto…#c6bf7695e1
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Weekly","value":1},{"label":"Holiday","valu…#e81979537b
+reload same; reopen same
+without /traditions: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🕯️ Family Traditions" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share traditions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tradition"
+    Text#tip text="Add who started it." variant="caption"
+    Row#stats
+      Stat#st_count label="Traditions" value=3
+      Stat#st_done label="Done this year" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 done this year"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Weekly","value":…#eb69c81c23
+    TextField#search label="Search" placeholder="Find traditions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Advent calendar**"
+              Text#r_meta text="Holiday" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tradition"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8ebcc473f8
+    Text#empty text="" variant="caption"
+    Chart#chart title="By When" data=[{"label":"Weekly","value":1},{"label":"Holiday","valu…#e81979537b
+
+## screen add
+  Column#root
+    Text#title text="## New tradition"
+    TextField#in_name label="Tradition" variant="shortText" value="" placeholder="e.g. Pancake Sunday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbfc7af242
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Weekly"] options=[{"label":"Weekly","value":"Weekly"},{"label":"Monthly…#49e6c616cc
+    TextField#in_story label="Story" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate story"
+    CheckBox#in_done label="Done this year" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tradition"
+    TextField#in_name label="Tradition" variant="shortText" value="" placeholder="e.g. Pancake Sunday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbfc7af242
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Weekly"] options=[{"label":"Weekly","value":"Weekly"},{"label":"Monthly…#49e6c616cc
+    TextField#in_story label="Story" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate story"
+    CheckBox#in_done label="Done this year" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tradition"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/story = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/name = "Advent calendar"
+  /draft/story = "Handmade by Mum"
+  /draft/when = "Holiday"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Tradition deleted"]
+  headless ok "Tradition deleted" unchanged
+save button={} toast=["Tradition is required"]
+  headless ok "Tradition is required" unchanged
+share button={} native=[["share","🕯️ Family Traditions\n• Advent calendar\n• Birthday breakfast\n• Pancake Sunday"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /traditions/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🕯️ Fa…#fb37d8719c → "🕯️ Family Traditions\n• Advent calendar\n• Bi…#0c54d6fefd
+{"@call":"concat","args":{"values":[{"@pat…#ae1b5068ee → ""
+{"@call":"count","args":{"list":{"@path":"…#f93cea099f → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2f60b23166 → null
+{"@call":"first","args":{"value":{"@path":"/draft/when"}}} → "Weekly"
+{"@call":"formatString","args":{"value":"$…#f93fbe8548 → "1 of 3 done this year"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${when}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"whe…#c21bd4dce1 → [{"label":"Weekly","value":1},{"label":"Holida…#e81979537b
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#0198c08d4c → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/traditions"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#076124fbe4 → [{"done":false,"id":"s2","name":"Advent calend…#c6bf7695e1

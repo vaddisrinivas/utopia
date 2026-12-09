@@ -1,0 +1,129 @@
+# hearth-appliance-manuals — Manual Shelf
+
+## data
+start #ebd5ecf6ce appliances:[3] draft:object ui:object view:object
+computed /view/list = [{"appliance":"Dishwasher","bought":"2024-05-03","id":…#2dbb685bc1
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 0
+reload same; reopen same
+without /appliances: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📚 Manual Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share appliances"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Appliance"
+    Text#tip text="Model number is on the door frame." variant="caption"
+    Row#stats
+      Stat#st_count label="Appliances" value=3
+      Stat#st_week label="This week" value=0
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find appliances…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Dishwasher"
+            Column#r_info weight=1
+              Text#r_title text="**Dishwasher**"
+              Text#r_meta text="DW-220 · May 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit appliance"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #90623a16c2
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Appliances by day" data=[{"appliance":"Dishwasher","bought":"2024-05-03","id":…#9e6dba1d6a dateKey="bought" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New appliance"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_appliance label="Appliance" variant="shortText" value="" placeholder="e.g. Dishwasher" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e341e3b524
+    TextField#in_model label="Model" variant="shortText" value="" placeholder="e.g. DW-220"
+    DateTimeInput#in_bought label="Bought" enableDate=true value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit appliance"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_appliance label="Appliance" variant="shortText" value="" placeholder="e.g. Dishwasher" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e341e3b524
+    TextField#in_model label="Model" variant="shortText" value="" placeholder="e.g. DW-220"
+    DateTimeInput#in_bought label="Bought" enableDate=true value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the bought" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete appliance"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📚 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/appliance = "Dishwasher"
+  /draft/bought = "2024-05-03"
+  /draft/id = "s1"
+  /draft/model = "DW-220"
+  /draft/notes = "Run cleaning cycle monthly"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/bought = "2026-03-14"
+  headless ok "Done" #9c650ccd13
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Appliance deleted"]
+  headless ok "Appliance deleted" unchanged
+save button={} toast=["Appliance is required"]
+  headless ok "Appliance is required" unchanged
+share button={} native=[["share","📚 Manual Shelf\n• Dishwasher\n• Fridge\n• Oven"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#73ba20849c → false
+{"@call":"concat","args":{"values":["📚 Man…#0478b46a6e → "📚 Manual Shelf\n• Dishwasher\n• Fridge\n• Oven"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"above":{"bought"…#3b9eca2f90 → 0
+{"@call":"daily","args":{"date":"bought","…#6d422d1c79 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#ab53c9626f → null
+{"@call":"formatString","args":{"value":"${appliance}"}} → ""
+{"@call":"formatString","args":{"value":"$…#1c412f10f2 → " · "
+{"@call":"formatString","args":{"value":"**${appliance}**"}} → "****"
+{"@call":"formatString","args":{"value":"📚…#3ef2fff35f → "📚 "
+{"@call":"formatString","args":{"value":"📚…#c2b707628c → "📚 "
+{"@call":"if","args":{"condition":{"@call"…#796aa964f7 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#bd225db8b3 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/appliances"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#94debb1639 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"bought","des…#1dd7533c5b → [{"appliance":"Dishwasher","bought":"2024-05-0…#2dbb685bc1
+{"@call":"today","args":{}} → "2026-03-14"

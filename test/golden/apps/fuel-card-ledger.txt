@@ -1,0 +1,132 @@
+# fuel-card-ledger — Fuel Card Ledger
+
+## data
+start #67fc7591b7 charges:[3] draft:object ui:object view:object
+computed /view/list = [{"amt":60,"card":"Work","date":"2026-12-06","id":"s3"…#d66d1bcd4d
+computed /view/s/count = 3
+computed /view/s/total = 155
+computed /view/s/avg = 51.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 155
+computed /view/chart = [{"label":"Work","value":115},{"label":"Personal","value":40}]
+reload same; reopen same
+without /charges: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪪 Fuel Card Ledger" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share charges"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Charge"
+    Text#tip text="Match with receipts." variant="caption"
+    Row#stats
+      Stat#st_count label="Charges" value=3
+      Stat#st_total label="Total Amount" value=155 caption="$"
+      Stat#st_week label="This week" value=155 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#fbbbb12192
+    TextField#search label="Search" placeholder="Find charges…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Highway"
+            Column#r_info weight=1
+              Text#r_title text="**Highway**"
+              Text#r_meta text="Dec 6 · 60 $ · Work" variant="caption"
+            Badge#r_tag text="Work" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit charge"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c5735b762f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by Card" data=[{"label":"Work","value":115},{"label":"Personal","value":40}]
+    Heatmap#heat title="Charges by day" data=[{"amt":55,"card":"Work","date":"2026-12-01","id":"s1"…#dbf3db9c67 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New charge"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Highway" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bc4d529c78
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_card label="Card" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Personal","…#2c91b29eb8
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit charge"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Highway" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bc4d529c78
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_card label="Card" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Personal","…#2c91b29eb8
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete charge"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪪 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amt = 60
+  /draft/card = "Work"
+  /draft/date = "2026-12-06"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/station = "Highway"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Charge deleted"]
+  headless ok "Charge deleted" unchanged
+save button={} toast=["Station is required"]
+  headless ok "Station is required" unchanged
+share button={} native=[["share","🪪 Fuel Card Ledger\n• Highway\n• Corner\n• Highway"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🪪 Fue…#6d6d2399e4 → "🪪 Fuel Card Ledger\n• Highway\n• Corner\n• Highway"
+{"@call":"daily","args":{"date":"date","da…#1bc8cda7d7 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#985a93b918 → null
+{"@call":"first","args":{"value":{"@path":"/draft/card"}}} → "Work"
+{"@call":"formatString","args":{"value":"$…#7ac7ec8811 → " ·  $ · "
+{"@call":"formatString","args":{"value":"${station}"}} → ""
+{"@call":"formatString","args":{"value":"**${station}**"}} → "****"
+{"@call":"formatString","args":{"value":"🪪…#f22b436319 → "🪪 "
+{"@call":"formatString","args":{"value":"🪪…#7115929181 → "🪪 "
+{"@call":"groupSum","args":{"by":"card","f…#db64af00bc → [{"label":"Work","value":115},{"label":"Personal","value":40}]
+{"@call":"if","args":{"condition":{"@call"…#4b3fb74a90 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#3cf69e8e45 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/charges"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#480259a440 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2d930cb766 → 51.7
+{"@call":"round","args":{"digits":2,"value…#e46cc9fc7b → 155
+{"@call":"round","args":{"digits":2,"value…#f829e90057 → 155
+{"@call":"sort","args":{"by":"date","desc"…#fee9e39010 → [{"amt":60,"card":"Work","date":"2026-12-06","…#d66d1bcd4d
+{"@call":"today","args":{}} → "2026-03-14"

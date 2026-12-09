@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
-import { BASE, drime, OPS } from "../packages/drime/client";
+import { BASE, drime } from "../packages/drime/client";
 import { drimeStore, drimeUser } from "../packages/drime/store";
-// @ts-expect-error tsx-only script path
-import { generate } from "../scripts/drime-client.mts";
 import { syncFolder, type Snapshot } from "../src/utopia/folder";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
@@ -186,30 +184,21 @@ describe("Drime folder", () => {
 });
 
 describe("Drime client", () => {
-  it("is what the generator makes from the spec now (rerun: npx tsx scripts/drime-client.mts)", () => {
-    expect(readFileSync("packages/drime/client.ts", "utf8")).toBe(generate(readFileSync("packages/drime/openapi.yaml", "utf8")));
-  });
-
-  it("has every operation of the spec, with its method and path; undocumented ones say where they come from", () => {
-    const spec = load(readFileSync("packages/drime/openapi.yaml", "utf8")) as { servers: { url: string }[]; paths: Record<string, Record<string, { operationId?: string; "x-undocumented"?: boolean; "x-source"?: string }>> };
-    const ops = Object.entries(spec.paths).flatMap(([p, item]) => Object.entries(item).filter(([, o]) => o.operationId).map(([m, o]) => [o.operationId!, m.toUpperCase(), p, o] as const));
-    expect(new Set(ops.map((o) => o[0])).size).toBe(ops.length);
-    expect(Object.keys(OPS).sort()).toEqual(ops.map((o) => o[0]).sort());
-    for (const [id, m, p] of ops) expect(OPS[id as keyof typeof OPS].slice(0, 2)).toEqual([m, p]);
-    const extra = ops.filter((o) => o[3]["x-undocumented"]);
-    expect(extra.length).toBeGreaterThan(10);
-    expect(extra.every((o) => o[3]["x-source"] && o[2] in spec.paths)).toBe(true);
+  it("calls only documented routes of the spec", () => {
+    const spec = load(readFileSync("packages/drime/openapi.yaml", "utf8")) as { servers: { url: string }[]; paths: Record<string, Record<string, { "x-undocumented"?: boolean }>> };
     expect(BASE).toBe(spec.servers[0].url);
-    for (const id of ["indexEntry", "createFolder", "upload", "downloadFileByHash", "deleteEntries", "getLoggedUser"]) expect(ops.find((o) => o[0] === id)?.[3]["x-undocumented"]).toBeUndefined(); // the store uses documented routes only
+    for (const [m, p] of [["get", "/users/me"], ["get", "/drive/file-entries"], ["post", "/folders"], ["post", "/uploads"], ["get", "/file-entries/download/{hash}"], ["post", "/file-entries/delete"]]) {
+      expect(spec.paths[p]?.[m], `${m} ${p}`).toBeDefined();
+      expect(spec.paths[p][m]["x-undocumented"]).toBeUndefined();
+    }
   });
 
-  it("fills paths and queries (arrays comma-joined), sends JSON, and names Drime's reason on errors", async () => {
+  it("fills queries (arrays comma-joined), sends JSON, and names Drime's reason on errors", async () => {
     const seen: { url: string; init: RequestInit }[] = [];
     const call = drime("tok", { base: "https://x.test/api", fetch: async (url, init = {}) => (seen.push({ url: String(url), init }), url.toString().includes("move") ? Response.json({ message: "This action is unauthorized." }, { status: 403 }) : Response.json({ ok: 1 })) });
-    await call("indexEntry", { query: { parentIds: [1, 2], query: "a b", page: undefined } });
-    await call("downloadFileByHash", { path: { hash: "Mz/I" } });
-    await expect(call("entriesMove", { query: { workspaceId: 0 }, body: { entryIds: [1], destinationId: null } })).rejects.toMatchObject({ status: 403, message: "Drime said 403: This action is unauthorized." });
-    expect(seen.map((s) => s.url)).toEqual(["https://x.test/api/drive/file-entries?parentIds=1%2C2&query=a%20b", "https://x.test/api/file-entries/download/Mz%2FI", "https://x.test/api/file-entries/move?workspaceId=0"]);
-    expect(seen[2].init).toMatchObject({ method: "POST", body: '{"entryIds":[1],"destinationId":null}', headers: { authorization: "Bearer tok", "content-type": "application/json" } });
+    await call("GET", "/drive/file-entries", { query: { parentIds: [1, 2], query: "a b", page: undefined } });
+    await expect(call("POST", "/file-entries/move", { query: { workspaceId: 0 }, json: { entryIds: [1], destinationId: null } })).rejects.toMatchObject({ status: 403, message: "Drime said 403: This action is unauthorized." });
+    expect(seen.map((s) => s.url)).toEqual(["https://x.test/api/drive/file-entries?parentIds=1%2C2&query=a%20b", "https://x.test/api/file-entries/move?workspaceId=0"]);
+    expect(seen[1].init).toMatchObject({ method: "POST", body: '{"entryIds":[1],"destinationId":null}', headers: { authorization: "Bearer tok", "content-type": "application/json" } });
   });
 });

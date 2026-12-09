@@ -1,0 +1,114 @@
+# community-events — Community Events
+
+## data
+start #7cb55c4d95 events:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-06","id":"s3","name":"Advent service…#5199222d3b
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Festival","value":1},{"label":"Potluck","va…#88a9fe883f
+reload same; reopen same
+without /events: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📅 Community Events" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share events"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Event"
+    Text#tip text="Add each gathering with its date." variant="caption"
+    Row#stats
+      Stat#st_count label="Events" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Service","value"…#1469266606
+    TextField#search label="Search" placeholder="Find events…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Advent service**"
+              Text#r_meta text="Service · Dec 6 · Sanctuary" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit event"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c1b6b9bf2c
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Festival","value":1},{"label":"Potluck","va…#88a9fe883f
+
+## screen add
+  Column#root
+    Text#title text="## New event"
+    TextField#in_name label="Event" variant="shortText" value="" placeholder="e.g. Diwali celebration" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b3a1001dc5
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Service"] options=[{"label":"Service","value":"Service"},{"label":"Potlu…#e2934e49be
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Main hall"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit event"
+    TextField#in_name label="Event" variant="shortText" value="" placeholder="e.g. Diwali celebration" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b3a1001dc5
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Service"] options=[{"label":"Service","value":"Service"},{"label":"Potlu…#e2934e49be
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Main hall"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete event"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-06"
+  /draft/id = "s3"
+  /draft/name = "Advent service"
+  /draft/remind = ∅
+  /draft/type = "Service"
+  /draft/where = "Sanctuary"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Event deleted"]
+  headless ok "Event deleted" unchanged
+save button={} toast=["Event is required"]
+  headless ok "Event is required" unchanged
+share button={} native=[["share","📅 Community Events\n• Advent service\n• Thanksgiving potluck\n• Diwali celebration"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📅 Com…#d2affe5fc5 → "📅 Community Events\n• Advent service\n• Thank…#4c2c6632bd
+{"@call":"count","args":{"above":{"date":{…#6a2909c14d → 3
+{"@call":"daily","args":{"date":"date","da…#ee49ecd216 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Service"
+{"@call":"formatString","args":{"value":"$…#57fb2106cc → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
+{"@call":"formatString","args":{"value":"📅 ${/draft/name}"}} → "📅 "
+{"@call":"groupCount","args":{"field":"typ…#63b75b080c → [{"label":"Festival","value":1},{"label":"Potl…#88a9fe883f
+{"@call":"if","args":{"condition":{"@call"…#19bbdfb991 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/events"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#04bcc7e96e → [{"date":"2026-12-06","id":"s3","name":"Advent…#5199222d3b
+{"@call":"today","args":{}} → "2026-03-14"

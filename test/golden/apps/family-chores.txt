@@ -1,0 +1,162 @@
+# family-chores — Chore Quest
+
+## data
+start #f6fc358f14 members:[4] chores:[7] log:[7] draft:object ui:object view:object
+computed /view/open = [{"done":false,"id":"c1","pts":10,"title":"Empty dishw…#0d2a2efed7
+computed /view/doneN = 2
+computed /view/total = 7
+computed /view/board = [{"label":"Mia","value":25},{"label":"Leo","value":20}…#038c280d9f
+computed /view/leader = {"label":"Mia","value":25}
+computed /view/week = 70
+computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/mine = [{"done":true,"id":"c0","pts":5,"title":"Feed the cat"…#f97b5e8342
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 32; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#f59e0b","#ef4444"]
+      Row#hero_row align="center"
+        Ring#ring value=2 max=7 label="done" size=96 color="#ffffff"
+        Column#hero_txt weight=1
+          Text#h1 text="## Chore Quest"
+          Text#h2 text="🏆 **Mia** leads · 25 pts"
+          Badge#h3 text="70 pts this week" tone="good" icon="mdi:star"
+    List#me direction="horizontal"
+      rows /members ×4
+        Button#me_b action=pickMe{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
+          Column#me_b_t align="center"
+            Avatar#me_av name="Mia" size=44
+            Text#me_nm text="Mia" variant="caption"
+        … 3 more rows #2dea4439c6
+    Text#mine_h text="### Mia's jobs"
+    List#mine
+      rows /view/mine ×2
+        Card#row
+          Row#row_r align="center"
+            Avatar#row_av name="Mia" size=36
+            Column#row_txt weight=1
+              Text#row_t text="~~Feed the cat~~"
+              Badge#row_s text="Mia · 5 pts" tone="good"
+            Button#row_done action=done{"done":true,"id":"c0","pts":5,"title":"Feed t…#cf2b0af386 variant="borderless" @accessibility={"label":"Mark done"}
+              Text#row_done_t text="✓"
+            Button#row_x action=remove{"id":"c0"} variant="borderless" @accessibility={"label":"Delete chore"}
+              Text#row_x_t text="✕"
+        … 1 more rows #0e071ddf0a
+    Text#mine_e text="" variant="caption"
+    Text#all_h text="### Everyone"
+    List#list
+      rows /chores ×7
+        Card#row
+          Row#row_r align="center"
+            Avatar#row_av name="Mia" size=36
+            Column#row_txt weight=1
+              Text#row_t text="~~Feed the cat~~"
+              Badge#row_s text="Mia · 5 pts" tone="good"
+            Button#row_done action=done{"done":true,"id":"c0","pts":5,"title":"Feed t…#cf2b0af386 variant="borderless" @accessibility={"label":"Mark done"}
+              Text#row_done_t text="✓"
+            Button#row_x action=remove{"id":"c0"} variant="borderless" @accessibility={"label":"Delete chore"}
+              Text#row_x_t text="✕"
+        … 6 more rows #a85fd6e727
+    Row#acts justify="spaceBetween"
+      Button#b_add action=go{"to":"add"} variant="primary"
+        Text#b_add_t text="＋ Chore"
+      Button#b_week action=week{}
+        Text#b_week_t text="New week"
+      Button#b_rem action=remind{} variant="borderless"
+        Text#b_rem_t text="Remind"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Share"
+    Confetti#party when=0
+    Text#lb_h text="### Leaderboard"
+    List#lb
+      rows /view/board ×4
+        Row#lb_r align="center"
+          Avatar#lb_av name="Mia" size=40
+          Text#lb_n text="**Mia**" weight=1
+          Badge#lb_p text="25 pts" tone="accent" icon="mdi:trophy-outline"
+        … 3 more rows #8f38b80cc6
+    Plot#chart variant="bar" title="Points per day" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d labelKey="label" valueKey="value"
+    Heatmap#heat title="Chore days" data=[{"date":"2026-12-01","id":"l0","pts":5,"title":"Feed …#97d626a7bf dateKey="date" weeks=8
+
+## screen add
+  Column#root
+    Text#t text="## New chore"
+    TextField#f_t label="Chore" variant="shortText" value="" placeholder="Walk the dog" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#45aab8a15a
+    Text#who_h text="Who does it?" variant="caption"
+    List#who direction="horizontal"
+      rows /members ×4
+        Badge#who_b text="For Mia" tone="accent"
+        … 3 more rows #da8edfea35
+    Badge#who_b text="For Mia" tone="accent"
+    Slider#pts label="Points" min=5 max=30 steps=5 value=10
+    TextField#f_m label="Add a family member" variant="shortText" value="" placeholder="Grandma"
+    Row#row_m
+      Button#b_m action=addMember{} variant="borderless"
+        Text#b_m_t text="Add member"
+    Button#b_save action=add{} variant="primary"
+      Text#b_save_t text="Save chore"
+
+## actions
+add button={} toast=["Name the chore"]
+  headless ok "Name the chore" unchanged
+addMember button={} toast=["Type a name"]
+  headless ok "Type a name" unchanged
+done button={"done":true,"id":"c0","pts":5,"title":"Feed the cat","who":"Mia"} toast=["Already done ✓"]
+  headless ok "Already done ✓" unchanged
+pickMe button={"name":"Mia"} toast=["Showing Mia's chores"]
+  headless ok "Showing Sample's chores" #250d8d8734
+pickWho args={} native=[["haptic",null]]
+  /draft/who = ∅
+  headless ok "Done" #c96e88cce2
+remind button={} toast=["Reminder in an hour"] native=[["notify",{"at":"2026-03-14T16:09:26.000Z","body":"7 chores, 2 done. Points are waiting!","title":"Chore Quest"}]]
+  headless ok "Reminder in an hour" unchanged
+remove button={"id":"c0"}
+  /chores = [{"done":false,"id":"c1","pts":10,"title":"Empty dishw…#142174c5ea
+  /view/doneN = 1
+  /view/mine = [{"done":false,"id":"c3","pts":15,"title":"Hoover lounge","who":"Mia"}]
+  /view/total = 6
+  headless ok "Done" unchanged
+share button={} native=[["share","🏆 Chore Quest: Mia leads with 25 pts · 2/7 chores done · 70 pts this week"]]
+week button={} toast=["New week — all chores open"]
+  /chores/0/done = false
+  /chores/2/done = false
+  /view/doneN = 0
+  /view/mine/0/done = false
+  /view/open = [{"done":false,"id":"c0","pts":5,"title":"Feed the cat…#74c0ccc699
+  headless ok "New week — all chores open" #fdf0769c64
+
+## expressions ×31
+{"@call":"addSeconds","args":{"seconds":3600}} → "2026-03-14T16:09:26.000Z"
+{"@call":"concat","args":{"values":["**",{…#181babb692 → "****"
+{"@call":"concat","args":{"values":[{"@cal…#3a0eda5a56 → "****"
+{"@call":"concat","args":{"values":[{"@pat…#365945ccf3 → " pts"
+{"@call":"concat","args":{"values":[{"@pat…#1e9e351a06 → " ·  pts"
+{"@call":"count","args":{"list":{"@path":"…#5081373cd6 → 2
+{"@call":"daily","args":{"date":"date","da…#7dcda2cadc → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/view/…#9640826457 → false
+{"@call":"filter","args":{"list":{"@path":…#0040ca73af → [{"done":false,"id":"c1","pts":10,"title":"Emp…#0d2a2efed7
+{"@call":"filter","args":{"list":{"@path":…#d666787513 → [{"done":true,"id":"c0","pts":5,"title":"Feed …#f97b5e8342
+{"@call":"first","args":{"value":{"@path":"/view/board"}}} → {"label":"Mia","value":25}
+{"@call":"formatString","args":{"value":"#…#64ba8b435d → "### Mia's jobs"
+{"@call":"formatString","args":{"value":"$…#10e34ae28a → "7 chores, 2 done. Points are waiting!"
+{"@call":"formatString","args":{"value":"$…#31c889c94f → "70 pts this week"
+{"@call":"formatString","args":{"value":"+…#7a9cf053b8 → "+ for "
+{"@call":"formatString","args":{"value":"A…#d961626544 → "Added for Mia"
+{"@call":"formatString","args":{"value":"F…#a2bc47a8ab → "For Mia"
+{"@call":"formatString","args":{"value":"S…#7c7b740934 → "Showing Mia's chores"
+{"@call":"formatString","args":{"value":"🏆…#019022f601 → "🏆 **Mia** leads · 25 pts"
+{"@call":"formatString","args":{"value":"🏆…#041af172d5 → "🏆 Chore Quest: Mia leads with 25 pts · 2/7 ch…#f30af8aaca
+{"@call":"if","args":{"condition":{"@call"…#8f37d76d22 → ""
+{"@call":"if","args":{"condition":{"@path"…#57b192aa72 → "Done"
+{"@call":"if","args":{"condition":{"@path"…#40b28c25c5 → "muted"
+{"@call":"if","args":{"condition":{"@path"…#464fe1a37e → "primary"
+{"@call":"isEmpty","args":{"value":{"@path…#52a80702b7 → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"length","args":{"value":{"@path":"/chores"}}} → 7
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"value","desc…#0d409fdcbd → [{"label":"Mia","value":25},{"label":"Leo","va…#038c280d9f
+{"@call":"sum","args":{"field":"pts","list…#5c74b420ee → 70
+{"@call":"today","args":{}} → "2026-03-14"

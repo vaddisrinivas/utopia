@@ -1,0 +1,138 @@
+# sneaker-drops — Sneaker Drops
+
+## data
+start #ee21ae4eee drops:[3] draft:object ui:object view:object
+computed /view/list = [{"entered":false,"id":"s3","release":"2026-12-12","re…#94a2178e3e
+computed /view/s/count = 3
+computed /view/s/total = 470
+computed /view/s/avg = 156.7
+computed /view/s/done = 1
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /drops: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📅 Sneaker Drops" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drops"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drop"
+    Text#tip text="Track retail price." variant="caption"
+    Row#stats
+      Stat#st_count label="Drops" value=3
+      Stat#st_done label="Entered raffle" value="1/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Progress#progress value=1 max=3 label="1 of 3 entered raffle"
+    TextField#search label="Search" placeholder="Find drops…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Samba OG"
+            Column#r_info weight=1
+              Text#r_title text="**Samba OG**"
+              Text#r_meta text="Dec 12 · 100 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit drop"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c93731803d
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New drop"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_shoe label="Sneaker" variant="shortText" value="" placeholder="e.g. Jordan 4 Military" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0fd11f3a19
+    DateTimeInput#in_release label="Release date" enableDate=true value=""
+    TextField#in_retail label="Retail ($)" variant="number" value=0
+    CheckBox#in_entered label="Entered raffle" value=false
+    CheckBox#f_remind label="🔔 Remind me on the release date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drop"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_shoe label="Sneaker" variant="shortText" value="" placeholder="e.g. Jordan 4 Military" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0fd11f3a19
+    DateTimeInput#in_release label="Release date" enableDate=true value=""
+    TextField#in_retail label="Retail ($)" variant="number" value=0
+    CheckBox#in_entered label="Entered raffle" value=false
+    CheckBox#f_remind label="🔔 Remind me on the release date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drop"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/release = "2026-12-12"
+  /draft/remind = ∅
+  /draft/retail = 100
+  /draft/shoe = "Samba OG"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/release = "2026-03-14"
+  headless ok "Done" #e055fc5a72
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Drop deleted"]
+  headless ok "Drop deleted" unchanged
+save button={} toast=["Sneaker is required"]
+  headless ok "Sneaker is required" unchanged
+share button={} native=[["share","📅 Sneaker Drops\n• Samba OG\n• Jordan 4 Military\n• Asics Gel-Kayano"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /drops/2/entered = true
+  /view/list/0/entered = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#571cdd745f → false
+{"@call":"concat","args":{"values":["📅 Sne…#b2d019449c → "📅 Sneaker Drops\n• Samba OG\n• Jordan 4 Milit…#4e65550929
+{"@call":"count","args":{"above":{"release…#e04d380c76 → 3
+{"@call":"count","args":{"list":{"@path":"…#ed01766eeb → 1
+{"@call":"daily","args":{"date":"release",…#5cc210d0f8 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3ea252132e → null
+{"@call":"formatString","args":{"value":"$…#514789cd6a → "1 of 3 entered raffle"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#422ccb7c24 → " ·  $"
+{"@call":"formatString","args":{"value":"${shoe}"}} → ""
+{"@call":"formatString","args":{"value":"**${shoe}**"}} → "****"
+{"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
+{"@call":"formatString","args":{"value":"📅 ${/draft/shoe}"}} → "📅 "
+{"@call":"if","args":{"condition":{"@call"…#5f5c0e66d7 → ""
+{"@call":"if","args":{"condition":{"@path"…#2aaecd21a2 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/shoe"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drops"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#5e39020998 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4ca1e4d63f → 156.7
+{"@call":"round","args":{"digits":2,"value…#cde900936a → 470
+{"@call":"sort","args":{"by":"release","de…#e28a7d6bd5 → [{"entered":false,"id":"s3","release":"2026-12…#94a2178e3e
+{"@call":"today","args":{}} → "2026-03-14"

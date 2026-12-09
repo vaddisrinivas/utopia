@@ -1,0 +1,141 @@
+# plant-collection — Houseplant Shelf
+
+## data
+start #81cbc8a601 plants:[3] draft:object ui:object view:object
+computed /view/list = [{"health":3,"id":"s1","light":"Low","plant":"Calathea…#b653fd0156
+computed /view/s/count = 3
+computed /view/s/total = 10
+computed /view/s/avg = 3.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Low","value":8},{"label":"Bright","value":2}]
+reload same; reopen same
+without /plants: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌿 Houseplant Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Plant"
+    Text#tip text="Rate health 1-5." variant="caption"
+    Row#stats
+      Stat#st_count label="Plants" value=3
+      Stat#st_done label="Needs repot" value="1/3"
+      Stat#st_avg label="Avg Health" value=3.3
+    Progress#progress value=1 max=3 label="1 of 3 needs repot"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#723222a57c
+    TextField#search label="Search" placeholder="Find plants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Calathea"
+            Column#r_info weight=1
+              Text#r_title text="**Calathea**"
+              Text#r_meta text="Low · 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit plant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #db19f9f9c5
+    Text#empty text="" variant="caption"
+    Chart#chart title="Health by Light" data=[{"label":"Low","value":8},{"label":"Bright","value":2}]
+
+## screen add
+  Column#root
+    Text#title text="## New plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Calathea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#59b6790f6a
+    Slider#in_health label="Health" min=1 max=5 steps=4 value=1
+    CheckBox#in_repot label="Needs repot" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Calathea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#59b6790f6a
+    Slider#in_health label="Health" min=1 max=5 steps=4 value=1
+    CheckBox#in_repot label="Needs repot" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete plant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/health = 3
+  /draft/id = "s1"
+  /draft/light = "Low"
+  /draft/photo = ∅
+  /draft/plant = "Calathea"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Plant deleted"]
+  headless ok "Plant deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🌿 Houseplant Shelf\n• Calathea\n• Fiddle leaf\n• Snake plant"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /plants/0/repot = true
+  /view/list/0/repot = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["🌿 Hou…#f16eccc336 → "🌿 Houseplant Shelf\n• Calathea\n• Fiddle leaf\n• Snake plant"
+{"@call":"count","args":{"list":{"@path":"…#da17b425da → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#5a3e2c51b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/light"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#5b8e96440c → "1 of 3 needs repot"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#56d84974ca → " · "
+{"@call":"formatString","args":{"value":"${plant}"}} → ""
+{"@call":"formatString","args":{"value":"**${plant}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"light","…#de8f77ed35 → [{"label":"Low","value":8},{"label":"Bright","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#14f0362799 → ""
+{"@call":"if","args":{"condition":{"@path"…#8bc00dc7a2 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#dd6e6a016b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plants"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4231e31765 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#144bf97813 → 3.3
+{"@call":"round","args":{"digits":2,"value…#487ee6eb15 → 10
+{"@call":"sort","args":{"by":"plant","desc…#fee2942403 → [{"health":3,"id":"s1","light":"Low","plant":"…#b653fd0156

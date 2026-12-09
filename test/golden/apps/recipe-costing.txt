@@ -1,0 +1,121 @@
+# recipe-costing — Recipe Costing
+
+## data
+start #7ced43dc88 recipes:[3] draft:object ui:object view:object
+computed /view/list = [{"cost":0.9,"id":"s2","menu":"Bakes","name":"Cinnamon…#b2b5e527a7
+computed /view/s/count = 3
+computed /view/s/total = 3.6
+computed /view/s/avg = 1.2
+computed /view/chart = [{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
+reload same; reopen same
+without /recipes: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍰 Recipe Costing" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recipe"
+    Text#tip text="Price at 3x ingredient cost." variant="caption"
+    Row#stats
+      Stat#st_count label="Recipes" value=3
+      Stat#st_total label="Total Cost per serving" value=3.6 caption="$"
+      Stat#st_avg label="Avg Cost per serving" value=1.2 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drinks","value":…#7601e4783f
+    TextField#search label="Search" placeholder="Find recipes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Cinnamon bun"
+            Column#r_info weight=1
+              Text#r_title text="**Cinnamon bun**"
+              Text#r_meta text="0.9 $ · Bakes" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit recipe"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3c2118e158
+    Text#empty text="" variant="caption"
+    Chart#chart title="Cost per serving by Menu section" data=[{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
+
+## screen add
+  Column#root
+    Text#title text="## New recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_cost label="Cost per serving ($)" variant="number" value=0
+    ChoicePicker#in_menu label="Menu section" displayStyle="chips" value=["Drinks"] options=[{"label":"Drinks","value":"Drinks"},{"label":"Bakes",…#725faec8a2
+    TextField#in_notes label="Ingredients" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate ingredients"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_cost label="Cost per serving ($)" variant="number" value=0
+    ChoicePicker#in_menu label="Menu section" displayStyle="chips" value=["Drinks"] options=[{"label":"Drinks","value":"Drinks"},{"label":"Bakes",…#725faec8a2
+    TextField#in_notes label="Ingredients" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate ingredients"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recipe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/cost = 0.9
+  /draft/id = "s2"
+  /draft/menu = "Bakes"
+  /draft/name = "Cinnamon bun"
+  /draft/notes = "Flour, butter, cinnamon, sugar"
+  /draft/photo = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recipe deleted"]
+  headless ok "Recipe deleted" unchanged
+save button={} toast=["Recipe is required"]
+  headless ok "Recipe is required" unchanged
+share button={} native=[["share","🍰 Recipe Costing\n• Cinnamon bun\n• Flat white\n• Gingerbread latte"]]
+
+## expressions ×16
+{"@call":"concat","args":{"values":["🍰 Rec…#cee060fe68 → "🍰 Recipe Costing\n• Cinnamon bun\n• Flat whit…#fb42749d89
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@path":"/draft/menu"}}} → "Drinks"
+{"@call":"formatString","args":{"value":"$…#182574e32d → " $ · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"menu","f…#905d09a3f4 → [{"label":"Drinks","value":1.1},{"label":"Bake…#360ed3d4f4
+{"@call":"if","args":{"condition":{"@call"…#71255dcee1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/recipes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5de0381c15 → 1.2
+{"@call":"round","args":{"digits":2,"value…#1118fefb72 → 3.6
+{"@call":"sort","args":{"by":"name","desc"…#09bff70bd0 → [{"cost":0.9,"id":"s2","menu":"Bakes","name":"…#b2b5e527a7

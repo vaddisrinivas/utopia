@@ -1,0 +1,116 @@
+# seed-stash — Seed Stash
+
+## data
+start #42ded39e72 packets:[3] draft:object ui:object view:object
+computed /view/list = [{"expires":"2027-01-15","id":"s2","kind":"Herb","name…#b48e3722dd
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Veg","value":2},{"label":"Herb","value":1},…#9a5e042ec9
+reload same; reopen same
+without /packets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌰 Seed Stash" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share packets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Packet"
+    Text#tip text="Check the packet date." variant="caption"
+    Row#stats
+      Stat#st_count label="Packets" value=3
+      Stat#st_total label="Total Packets" value=6
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Veg","value":"Ve…#07f1561182
+    TextField#search label="Search" placeholder="Find packets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Basil**"
+              Text#r_meta text="Herb · 1 · Jan 15" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit packet"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7f6b848957
+    Text#empty text="" variant="caption"
+    Chart#chart title="Packets by Type" data=[{"label":"Veg","value":2},{"label":"Herb","value":1},…#9a5e042ec9
+
+## screen add
+  Column#root
+    Text#title text="## New packet"
+    TextField#in_name label="Seed" variant="shortText" value="" placeholder="e.g. Tomato Moneymaker" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#724ac62318
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Veg"] options=[{"label":"Veg","value":"Veg"},{"label":"Herb","value"…#7041601b2f
+    Slider#in_packets label="Packets" min=0 max=20 steps=20 value=0
+    DateTimeInput#in_expires label="Best before" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the best before" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit packet"
+    TextField#in_name label="Seed" variant="shortText" value="" placeholder="e.g. Tomato Moneymaker" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#724ac62318
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Veg"] options=[{"label":"Veg","value":"Veg"},{"label":"Herb","value"…#7041601b2f
+    Slider#in_packets label="Packets" min=0 max=20 steps=20 value=0
+    DateTimeInput#in_expires label="Best before" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the best before" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete packet"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌰 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/expires = "2027-01-15"
+  /draft/id = "s2"
+  /draft/kind = "Herb"
+  /draft/name = "Basil"
+  /draft/packets = 1
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/expires = "2026-03-14"
+  headless ok "Done" #8bc829d113
+remove button={} toast=["Packet deleted"]
+  headless ok "Packet deleted" unchanged
+save button={} toast=["Seed is required"]
+  headless ok "Seed is required" unchanged
+share button={} native=[["share","🌰 Seed Stash\n• Basil\n• Tomato Moneymaker\n• Sweet pea"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#119ce6f416 → false
+{"@call":"concat","args":{"values":["🌰 See…#5cf21fae1d → "🌰 Seed Stash\n• Basil\n• Tomato Moneymaker\n• Sweet pea"
+{"@call":"count","args":{"above":{"expires…#493b0c32f0 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#54a7f0d468 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Veg"
+{"@call":"formatString","args":{"value":"$…#79b29bc6ad → " · [{\"id\":\"s1\",\"name\":\"Tomato Moneymak…#e8645382eb
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌰…#8e0410c589 → "🌰 "
+{"@call":"formatString","args":{"value":"🌰 ${/draft/name}"}} → "🌰 "
+{"@call":"groupSum","args":{"by":"kind","f…#8c4ae1c066 → [{"label":"Veg","value":2},{"label":"Herb","va…#9a5e042ec9
+{"@call":"if","args":{"condition":{"@call"…#3204af9ea6 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/packets"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#778a35a0a3 → 2
+{"@call":"round","args":{"digits":2,"value…#1b3fed47ea → 6
+{"@call":"sort","args":{"by":"expires","de…#6233935423 → [{"expires":"2027-01-15","id":"s2","kind":"Her…#b48e3722dd
+{"@call":"today","args":{}} → "2026-03-14"

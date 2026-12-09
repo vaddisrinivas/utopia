@@ -1,0 +1,99 @@
+# woodworking-builds — Woodworking Builds
+
+## data
+start #8022b9dd3d builds:[3] draft:object ui:object view:object
+computed /view/list = [{"build":"Bookshelf","cost":85,"id":"s1","stage":"Ass…#5ed509ff5b
+computed /view/s/count = 3
+computed /view/s/total = 335
+computed /view/s/avg = 111.7
+computed /view/chart = [{"label":"Assembly","value":85},{"label":"Done","valu…#dfcbf2e065
+reload same; reopen same
+without /builds: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪵 Woodworking Builds" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share builds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Build"
+    Text#tip text="Track cost to learn what it takes." variant="caption"
+    Row#stats
+      Stat#st_count label="Builds" value=3
+      Stat#st_total label="Total Cost" value=335 caption="$"
+      Stat#st_avg label="Avg Cost" value=111.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#e91fa2d43d
+    TextField#search label="Search" placeholder="Find builds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Bookshelf**"
+              Text#r_meta text="Assembly · 85 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit build"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d1f106314c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Cost by Stage" data=[{"label":"Assembly","value":85},{"label":"Done","valu…#dfcbf2e065
+
+## screen add
+  Column#root
+    Text#title text="## New build"
+    TextField#in_build label="Build" variant="shortText" value="" placeholder="e.g. Bookshelf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e28b664724
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Cutting…#dc78762840
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit build"
+    TextField#in_build label="Build" variant="shortText" value="" placeholder="e.g. Bookshelf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e28b664724
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Cutting…#dc78762840
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete build"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/build = "Bookshelf"
+  /draft/cost = 85
+  /draft/id = "s1"
+  /draft/stage = "Assembly"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Build deleted"]
+  headless ok "Build deleted" unchanged
+save button={} toast=["Build is required"]
+  headless ok "Build is required" unchanged
+share button={} native=[["share","🪵 Woodworking Builds\n• Bookshelf\n• Cutting board\n• Workbench"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🪵 Woo…#fc07f23d3f → "🪵 Woodworking Builds\n• Bookshelf\n• Cutting …#c91349b1cb
+{"@call":"find","args":{"id":{"@path":"/$e…#ec714d7d93 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Design"
+{"@call":"formatString","args":{"value":"$…#1884aafbb1 → " ·  $"
+{"@call":"formatString","args":{"value":"**${build}**"}} → "****"
+{"@call":"groupSum","args":{"by":"stage","…#1cf8df9ec1 → [{"label":"Assembly","value":85},{"label":"Don…#dfcbf2e065
+{"@call":"if","args":{"condition":{"@call"…#a9b4c32b40 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#a94f435932 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/builds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#fbe3b7e672 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#43c2bbaee8 → 111.7
+{"@call":"round","args":{"digits":2,"value…#2e17185521 → 335
+{"@call":"sort","args":{"by":"build","desc…#7ab8e673aa → [{"build":"Bookshelf","cost":85,"id":"s1","sta…#5ed509ff5b

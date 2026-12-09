@@ -1,0 +1,115 @@
+# gigstub-shows — Gig Stubs
+
+## data
+start #ee48b2bf64 shows:[3] draft:object ui:object view:object
+computed /view/list = [{"band":"Mira Soto","day":"2026-12-03","id":"s3","sta…#cb7c0edd4c
+computed /view/s/count = 3
+computed /view/s/total = 14
+computed /view/s/avg = 4.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 14
+reload same; reopen same
+without /shows: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎤 Gig Stubs" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shows"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Show"
+    Text#tip text="Rate it while memory is fresh." variant="caption"
+    Row#stats
+      Stat#st_count label="Shows" value=3
+      Stat#st_total label="Total Stars" value=14 caption="★"
+      Stat#st_week label="This week" value=14 caption="★"
+    Chart#trend variant="columns" title="Stars · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find shows…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Mira Soto**"
+              Text#r_meta text="Dec 3 · City Theatre · 5 ★" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit show"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b4fe853b19
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Shows by day" data=[{"band":"The Night Owls","day":"2026-11-20","id":"s1"…#504f15683f dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New show"
+    TextField#in_band label="Artist" variant="shortText" value="" placeholder="e.g. The Night Owls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#619b02bc0c
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_venue label="Venue" variant="shortText" value="" placeholder="e.g. Union Hall"
+    Slider#in_stars label="Stars (★)" min=1 max=5 steps=4 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit show"
+    TextField#in_band label="Artist" variant="shortText" value="" placeholder="e.g. The Night Owls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#619b02bc0c
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_venue label="Venue" variant="shortText" value="" placeholder="e.g. Union Hall"
+    Slider#in_stars label="Stars (★)" min=1 max=5 steps=4 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete show"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎤 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/band = "Mira Soto"
+  /draft/day = "2026-12-03"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/stars = 5
+  /draft/venue = "City Theatre"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Show deleted"]
+  headless ok "Show deleted" unchanged
+save button={} toast=["Artist is required"]
+  headless ok "Artist is required" unchanged
+share button={} native=[["share","🎤 Gig Stubs\n• Mira Soto\n• Velvet Static\n• The Night Owls"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🎤 Gig…#b5b218ca12 → "🎤 Gig Stubs\n• Mira Soto\n• Velvet Static\n• The Night Owls"
+{"@call":"daily","args":{"date":"day","day…#0a23bf7655 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5fe1689257 → null
+{"@call":"formatString","args":{"value":"$…#25356ec6b5 → " ·  ·  ★"
+{"@call":"formatString","args":{"value":"**${band}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎤…#d1313f7ac6 → "🎤 "
+{"@call":"formatString","args":{"value":"🎤 ${/draft/band}"}} → "🎤 "
+{"@call":"if","args":{"condition":{"@call"…#e41917f376 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/band"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shows"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#81b63c48f7 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3c8310a60a → 4.7
+{"@call":"round","args":{"digits":2,"value…#49904ab60d → 14
+{"@call":"round","args":{"digits":2,"value…#d37bc484a8 → 14
+{"@call":"sort","args":{"by":"day","desc":…#e7ad1ea527 → [{"band":"Mira Soto","day":"2026-12-03","id":"…#cb7c0edd4c
+{"@call":"today","args":{}} → "2026-03-14"

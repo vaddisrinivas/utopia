@@ -1,0 +1,123 @@
+# pagepulse-quotes — Highlight Vault
+
+## data
+start #785fab0ffc highlights:[3] draft:object ui:object view:object
+computed /view/list = [{"book":"Wonder","id":"s3","page":90,"quote":"Be kind…#ac3035700b
+computed /view/s/count = 3
+computed /view/s/total = 305
+computed /view/s/avg = 101.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /highlights: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✨ Highlight Vault" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share highlights"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Highlight"
+    Text#tip text="Add the page so you can find it." variant="caption"
+    Row#stats
+      Stat#st_count label="Highlights" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Page" value=101.7 caption="p"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find highlights…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Wonder**"
+              Text#r_meta text="90 p · Dec 4" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit highlight"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #efc0f815ed
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Highlights by day" data=[{"book":"The Fellowship of the Ring","id":"s1","page"…#1e50f8dfe2 dateKey="saved" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New highlight"
+    TextField#in_quote label="Quote" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate quote"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Fellowship of the Ring" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_page label="Page (p)" variant="number" value=1
+    DateTimeInput#in_saved label="Saved" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the saved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit highlight"
+    TextField#in_quote label="Quote" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate quote"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Fellowship of the Ring" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_page label="Page (p)" variant="number" value=1
+    DateTimeInput#in_saved label="Saved" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the saved" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete highlight"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✨ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/quote = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/book = "Wonder"
+  /draft/id = "s3"
+  /draft/page = 90
+  /draft/quote = "Be kind"
+  /draft/remind = ∅
+  /draft/saved = "2026-12-04"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/saved = "2026-03-14"
+  headless ok "Done" #d577a954c6
+remove button={} toast=["Highlight deleted"]
+  headless ok "Highlight deleted" unchanged
+save button={} toast=["Book is required"]
+  headless ok "Book is required" unchanged
+share button={} native=[["share","✨ Highlight Vault\n• Wonder\n• Harry Potter 1\n• The Fellowship of the Ring"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#d7ab425b54 → false
+{"@call":"concat","args":{"values":["✨ Hig…#e92025b059 → "✨ Highlight Vault\n• Wonder\n• Harry Potter 1…#18b9a88022
+{"@call":"concat","args":{"values":[{"@pat…#62fc1cf28e → ""
+{"@call":"count","args":{"above":{"saved":…#c92af49fa8 → 3
+{"@call":"daily","args":{"date":"saved","d…#aad6464a1c → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a3e2642265 → null
+{"@call":"formatString","args":{"value":"$…#f66ee8dd87 → " p · "
+{"@call":"formatString","args":{"value":"**${book}**"}} → "****"
+{"@call":"formatString","args":{"value":"✨…#321762a7ff → "✨ "
+{"@call":"formatString","args":{"value":"✨ ${/draft/book}"}} → "✨ "
+{"@call":"if","args":{"condition":{"@call"…#e0a67f8fa5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/highlights"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bd861e1fa5 → 101.7
+{"@call":"round","args":{"digits":2,"value…#39ad678706 → 305
+{"@call":"sort","args":{"by":"saved","desc…#361ff66c67 → [{"book":"Wonder","id":"s3","page":90,"quote":…#ac3035700b
+{"@call":"today","args":{}} → "2026-03-14"

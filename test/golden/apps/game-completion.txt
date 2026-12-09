@@ -1,0 +1,116 @@
+# game-completion — Achievements
+
+## data
+start #6e2ed54413 games:[3] draft:object ui:object view:object
+computed /view/list = [{"complete":true,"done":100,"game":"Celeste","goal":"…#697311414a
+computed /view/s/count = 3
+computed /view/s/total = 212
+computed /view/s/avg = 70.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"100%","value":172},{"label":"Finish","value":40}]
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏅 Achievements" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Update percent as you go." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_done label="Complete" value="1/3"
+      Stat#st_avg label="Avg Completion" value=70.7 caption="%"
+    Progress#progress value=1 max=3 label="1 of 3 complete"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Finish","value":…#b8757e8208
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Celeste**"
+              Text#r_meta text="100 % · 100%" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7723781d63
+    Text#empty text="" variant="caption"
+    Chart#chart title="Completion by Goal" data=[{"label":"100%","value":172},{"label":"Finish","value":40}]
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Celeste" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    Slider#in_done label="Completion (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_goal label="Goal" displayStyle="chips" value=["Finish"] options=[{"label":"Finish","value":"Finish"},{"label":"100%","…#25af2227c1
+    CheckBox#in_complete label="Complete" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Celeste" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    Slider#in_done label="Completion (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_goal label="Goal" displayStyle="chips" value=["Finish"] options=[{"label":"Finish","value":"Finish"},{"label":"100%","…#25af2227c1
+    CheckBox#in_complete label="Complete" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/complete = true
+  /draft/done = 100
+  /draft/game = "Celeste"
+  /draft/goal = "100%"
+  /draft/id = "s1"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🏅 Achievements\n• Celeste\n• Control\n• Hades"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /games/0/complete = false
+  /view/list/0/complete = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🏅 Ach…#7ffa4d9318 → "🏅 Achievements\n• Celeste\n• Control\n• Hades"
+{"@call":"count","args":{"list":{"@path":"…#c5c93e230e → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":"/draft/goal"}}} → "Finish"
+{"@call":"formatString","args":{"value":"$…#2fc0d682df → "1 of 3 complete"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#1b58889b5b → " % · "
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"groupSum","args":{"by":"goal","f…#6f99d2e833 → [{"label":"100%","value":172},{"label":"Finish","value":40}]
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"if","args":{"condition":{"@path"…#11bfa46b1b → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f5b9f1b7ee → 70.7
+{"@call":"round","args":{"digits":2,"value…#2559e61be3 → 212
+{"@call":"sort","args":{"by":"game","desc"…#1fc36f193e → [{"complete":true,"done":100,"game":"Celeste",…#697311414a

@@ -1,0 +1,141 @@
+# park-spot — Park Spot
+
+## data
+start #c55e626240 spots:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","name":"Mall garage","paid":true,"until":"…#456518e455
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/s/soon = 0
+reload same; reopen same
+without /spots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🅿️ Park Spot" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share spots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Spot"
+    Text#tip text="Snap the level sign." variant="caption"
+    Row#stats
+      Stat#st_count label="Spots" value=3
+      Stat#st_done label="Paid" value="2/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Ring#progress value=2 max=3 size=92 label="2 of 3 paid"
+    TextField#search label="Search" placeholder="Find spots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Mall garage**"
+              Text#r_meta text="P2 B14 · Dec 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit spot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b007de8c9f
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"id":"s1","name":"Mall garage","paid":true,"until":"…#9ae1d22826 dateKey="until" value=""
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New spot"
+    TextField#in_name label="Place" variant="shortText" value="" placeholder="e.g. Mall garage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    TextField#in_where label="Level and bay" variant="shortText" value="" placeholder="e.g. P2 B14"
+    DateTimeInput#in_until label="Paid until" enableDate=true value=""
+    CheckBox#in_paid label="Paid" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    CheckBox#f_remind label="🔔 Remind me on the paid until" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit spot"
+    TextField#in_name label="Place" variant="shortText" value="" placeholder="e.g. Mall garage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    TextField#in_where label="Level and bay" variant="shortText" value="" placeholder="e.g. P2 B14"
+    DateTimeInput#in_until label="Paid until" enableDate=true value=""
+    CheckBox#in_paid label="Paid" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    CheckBox#f_remind label="🔔 Remind me on the paid until" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete spot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🅿️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/name = "Mall garage"
+  /draft/paid = true
+  /draft/place = ∅
+  /draft/remind = ∅
+  /draft/until = "2026-12-01"
+  /draft/where = "P2 B14"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  /draft/until = "2026-03-14"
+  headless ok "Done" #38c8a789bf
+remove button={} toast=["Spot deleted"]
+  headless ok "Spot deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🅿️ Park Spot\n• Mall garage\n• Street\n• Airport"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /spots/0/paid = false
+  /view/list/0/paid = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#faa67a9633 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🅿️ Pa…#29b8cc2597 → "🅿️ Park Spot\n• Mall garage\n• Street\n• Airport"
+{"@call":"count","args":{"above":{"until":…#6996dcba55 → 0
+{"@call":"count","args":{"list":{"@path":"…#3695813686 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#47510acddc → null
+{"@call":"formatString","args":{"value":"$…#4206e1d8ca → "2 of 3 paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#96dda1d849 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"🅿…#55d72918c5 → "🅿️ "
+{"@call":"formatString","args":{"value":"🅿…#59c67a40fa → "🅿️ "
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#1b071b5951 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/spots"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"until","desc…#0531410776 → [{"id":"s1","name":"Mall garage","paid":true,"…#456518e455
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,115 @@
+# freelance-tax-setaside — Tax Set Aside
+
+## data
+start #c7cc79f295 payments:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":450,"client":"Echo","date":"2026-12-06","id…#3c98d0043d
+computed /view/s/count = 3
+computed /view/s/total = 2450
+computed /view/s/avg = 816.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 2450
+reload same; reopen same
+without /payments: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏦 Tax Set Aside" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share payments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Payment"
+    Text#tip text="Move it right away." variant="caption"
+    Row#stats
+      Stat#st_count label="Payments" value=3
+      Stat#st_total label="Total Amount" value=2450 caption="$"
+      Stat#st_week label="This week" value=2450 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find payments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Echo**"
+              Text#r_meta text="Dec 6 · 450 $ · 110 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit payment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8ad78aba56
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Payments by day" data=[{"amount":1200,"client":"Nova","date":"2026-12-01","i…#f8bcac23b7 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New payment"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    TextField#in_saved label="Set aside ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit payment"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    TextField#in_saved label="Set aside ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete payment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏦 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amount = 450
+  /draft/client = "Echo"
+  /draft/date = "2026-12-06"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/saved = 110
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Payment deleted"]
+  headless ok "Payment deleted" unchanged
+save button={} toast=["Client is required"]
+  headless ok "Client is required" unchanged
+share button={} native=[["share","🏦 Tax Set Aside\n• Echo\n• Acme\n• Nova"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏦 Tax…#287bb6596c → "🏦 Tax Set Aside\n• Echo\n• Acme\n• Nova"
+{"@call":"daily","args":{"date":"date","da…#7e93577d96 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5685a8c47e → null
+{"@call":"formatString","args":{"value":"$…#02a348152e → " ·  $ ·  $"
+{"@call":"formatString","args":{"value":"**${client}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏦…#90ad9b7646 → "🏦 "
+{"@call":"formatString","args":{"value":"🏦…#5307897785 → "🏦 "
+{"@call":"if","args":{"condition":{"@call"…#a7fe47c2b8 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/payments"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#88e7e65b3a → 816.7
+{"@call":"round","args":{"digits":2,"value…#c9754488c4 → 2450
+{"@call":"round","args":{"digits":2,"value…#6358bd4abf → 2450
+{"@call":"sort","args":{"by":"date","desc"…#96ad9b93f1 → [{"amount":450,"client":"Echo","date":"2026-12…#3c98d0043d
+{"@call":"today","args":{}} → "2026-03-14"

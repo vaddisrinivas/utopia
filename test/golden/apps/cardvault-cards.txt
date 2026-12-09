@@ -1,0 +1,113 @@
+# cardvault-cards — Card Vault
+
+## data
+start #657f5d685a cards:[3] draft:object ui:object view:object
+computed /view/list = [{"cond":"Mint","id":"s1","name":"Flame Drake","set":"…#ed38c0fd5e
+computed /view/s/count = 3
+computed /view/s/total = 62
+computed /view/s/avg = 20.7
+computed /view/chart = [{"label":"Mint","value":45},{"label":"Near mint","val…#7652e3d688
+reload same; reopen same
+without /cards: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🃏 Card Vault" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share cards"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Card"
+    Text#tip text="Note condition honestly." variant="caption"
+    Row#stats
+      Stat#st_count label="Cards" value=3
+      Stat#st_avg label="Avg Value" value=20.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#a6df52bb98
+    TextField#search label="Search" placeholder="Find cards…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Flame Drake"
+            Column#r_info weight=1
+              Text#r_title text="**Flame Drake**"
+              Text#r_meta text="Ember Set · Mint · 45 $" variant="caption"
+            Badge#r_tag text="Mint" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit card"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9123cd1d85
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Value by Condition" data=[{"label":"Mint","value":45},{"label":"Near mint","val…#7652e3d688
+
+## screen add
+  Column#root
+    Text#title text="## New card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Card" variant="shortText" value="" placeholder="e.g. Flame Drake" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    TextField#in_set label="Set" variant="shortText" value="" placeholder="e.g. Ember Set"
+    ChoicePicker#in_cond label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"Near mint",…#2524d7c2d6
+    TextField#in_value label="Value ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Card" variant="shortText" value="" placeholder="e.g. Flame Drake" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    TextField#in_set label="Set" variant="shortText" value="" placeholder="e.g. Ember Set"
+    ChoicePicker#in_cond label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"Near mint",…#2524d7c2d6
+    TextField#in_value label="Value ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/cond = "Mint"
+  /draft/id = "s1"
+  /draft/name = "Flame Drake"
+  /draft/photo = ∅
+  /draft/set = "Ember Set"
+  /draft/value = 45
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Card deleted"]
+  headless ok "Card deleted" unchanged
+save button={} toast=["Card is required"]
+  headless ok "Card is required" unchanged
+share button={} native=[["share","🃏 Card Vault\n• Flame Drake\n• Moss Guardian\n• Tidal Sage"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🃏 Car…#13a1c116a7 → "🃏 Card Vault\n• Flame Drake\n• Moss Guardian\n• Tidal Sage"
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"first","args":{"value":{"@path":"/draft/cond"}}} → "Mint"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#c9cf76b3a9 → " ·  ·  $"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"cond","f…#332835d8c0 → [{"label":"Mint","value":45},{"label":"Near mi…#7652e3d688
+{"@call":"if","args":{"condition":{"@call"…#03ebf29718 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#08323795d5 → 20.7
+{"@call":"round","args":{"digits":2,"value…#5ad9fe5ab6 → 62
+{"@call":"sort","args":{"by":"name","desc"…#078304c597 → [{"cond":"Mint","id":"s1","name":"Flame Drake"…#ed38c0fd5e

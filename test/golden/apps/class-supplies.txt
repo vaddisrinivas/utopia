@@ -1,0 +1,110 @@
+# class-supplies — Class Supplies
+
+## data
+start #c62bbe46fa supplies:[3] draft:object ui:object view:object
+computed /view/list = [{"from":"Parents","have":false,"id":"s1","item":"Glue…#a67a4354dc
+computed /view/s/count = 3
+computed /view/s/total = 52
+computed /view/s/avg = 17.3
+computed /view/s/done = 1
+reload same; reopen same
+without /supplies: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✂️ Class Supplies" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share supplies"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supply"
+    Text#tip text="Tick when you have it." variant="caption"
+    Row#stats
+      Stat#st_count label="Supplies" value=3
+      Stat#st_done label="Received" value="1/3"
+      Stat#st_avg label="Avg Needed" value=17.3
+    Progress#progress value=1 max=3 label="1 of 3 received"
+    TextField#search label="Search" placeholder="Find supplies…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Glue sticks**"
+              Text#r_meta text="30 · Parents" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit supply"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d5e2088245
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New supply"
+    TextField#in_item label="Supply" variant="shortText" value="" placeholder="e.g. Glue sticks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    TextField#in_qty label="Needed" variant="number" value=1
+    CheckBox#in_have label="Received" value=false
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Parents"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supply"
+    TextField#in_item label="Supply" variant="shortText" value="" placeholder="e.g. Glue sticks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    TextField#in_qty label="Needed" variant="number" value=1
+    CheckBox#in_have label="Received" value=false
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Parents"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supply"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/from = "Parents"
+  /draft/id = "s1"
+  /draft/item = "Glue sticks"
+  /draft/qty = 30
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Supply deleted"]
+  headless ok "Supply deleted" unchanged
+save button={} toast=["Supply is required"]
+  headless ok "Supply is required" unchanged
+share button={} native=[["share","✂️ Class Supplies\n• Glue sticks\n• Markers\n• Tissues"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /supplies/0/have = true
+  /view/list/0/have = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["✂️ Cl…#2d994e09c0 → "✂️ Class Supplies\n• Glue sticks\n• Markers\n• Tissues"
+{"@call":"count","args":{"list":{"@path":"…#fb23308afc → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2097f18a8b → null
+{"@call":"formatString","args":{"value":"$…#0fe2878567 → "1 of 3 received"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${qty} · ${from}"}} → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#400b371226 → ""
+{"@call":"if","args":{"condition":{"@path"…#c17edeef4d → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/supplies"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5e66f8c977 → 17.3
+{"@call":"round","args":{"digits":2,"value…#7da8edf595 → 52
+{"@call":"sort","args":{"by":"item","desc"…#096a472194 → [{"from":"Parents","have":false,"id":"s1","ite…#a67a4354dc

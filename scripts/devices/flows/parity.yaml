@@ -1,0 +1,7 @@
+# /debug replays every parity recording (src/app/debug.tsx); its parity-result line goes to the log for lib.mts --report to check against Node.
+appId: ${APP}
+---
+- runFlow: {file: link.yaml, env: {TO: debug}}
+- extendedWaitUntil: {visible: '.*done', timeout: 240000}
+- copyTextFrom: {id: parity-result}
+- evalScript: ${console.log('parity-result ' + maestro.copiedText)}

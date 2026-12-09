@@ -1,0 +1,549 @@
+# breathwork — Breathwork
+
+## data
+start #166f0babff patterns:[6] rounds:[3] sessions:[11] program:[7] cfg:object ui:object draft:object pd:object view:object
+computed /view/list = [{"after":3,"before":2,"date":"2026-12-06","id":"b11",…#44de0fe542
+computed /view/s/count = 11
+computed /view/s/mins = 27.1
+computed /view/s/rounds = 136
+computed /view/s/own_week = 27.1
+computed /view/o/week = 142
+computed /view/s/weekall = 169.1
+computed /view/lift = 1.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/chart = [{"label":"Box breathing","value":6.9},{"label":"Coher…#55e117e54d
+computed /view/t/rounds = 20
+computed /view/p/done = 2
+computed /view/p/next = 3
+computed /view/p/total = 7
+computed /view/p/day = {"a":4,"b":0,"c":6,"d":0,"day":3,"done":false,"id":"d3…#1e67ec20b2
+computed /view/fidx = 2
+computed /view/feat = {"a":5,"b":0,"c":5,"d":0,"goal":"Calm","id":"p3","name…#2c083e5533
+computed /view/run/total = 128
+computed /view/run/min = 3
+computed /view/ph/name = "Inhale"
+computed /view/ph/cue = "Breathe in through your nose, low into the belly."
+computed /view/nx/idx = 1
+computed /view/nx/dur = 4
+computed /view/nx/name = "Hold"
+computed /view/who = "Free breathing"
+computed /view/st/29 = 0
+computed /view/st/28 = 0
+computed /view/st/27 = 0
+computed /view/st/26 = 0
+computed /view/st/25 = 0
+computed /view/st/24 = 0
+computed /view/st/23 = 0
+computed /view/st/22 = 0
+computed /view/st/21 = 0
+computed /view/st/20 = 0
+computed /view/st/19 = 0
+computed /view/st/18 = 0
+computed /view/st/17 = 0
+computed /view/st/16 = 0
+computed /view/st/15 = 0
+computed /view/st/14 = 0
+computed /view/st/13 = 0
+computed /view/st/12 = 0
+computed /view/st/11 = 0
+computed /view/st/10 = 0
+computed /view/st/9 = 0
+computed /view/st/8 = 0
+computed /view/st/7 = 0
+computed /view/st/6 = 0
+computed /view/st/5 = 0
+computed /view/st/4 = 0
+computed /view/st/3 = 0
+computed /view/st/2 = 0
+computed /view/st/1 = 0
+computed /view/st/0 = 0
+computed /view/streak = 0
+reload same; reopen same
+without /patterns: filled
+migrate 0→1: /$golden = 53; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌬️ Breathwork" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my progress"}
+        Icon#b_share_i name="share"
+      Button#b_new action=newp{} variant="primary"
+        Text#b_new_t text="+ Pattern"
+    Gradient#hero colors=["#0e7490","#0284c7"]
+      Row#hero_row align="center"
+        Ring#ring value=169.1 max=30 label="of goal" size=110 color="#ffffff"
+        Column#hero_col weight=1
+          Text#hero_k text="Mindful minutes this week"
+          Text#hero_v text="# 169.1 min"
+          Text#hero_s text="**0-day streak** · 27.1 breathing + 142 sitting"
+    Tabs#tabs tabs=["Breathe","Program","Progress","History"]
+      tab 0:
+        Column#t_br
+          Card#feat
+            Column#feat_c
+              Text#feat_k text="Today's pattern" variant="caption"
+              Text#feat_n text="### Coherent breathing\nin 5 · hold 0 · out 5 · hold 0 seconds"
+              Text#feat_tip text="About six breaths a minute, smooth with no pauses. Go…#08be39a471 variant="caption"
+              Button#feat_go action=start_pat{"a":5,"b":0,"c":5,"d":0,"name":"Coherent breathing"} variant="primary"
+                Text#feat_go_t text="Start today's pattern"
+          Card#rd_card
+            Column#rd_card_c
+              Text#rd_t text="### 8 rounds"
+              Slider#rd_s label="Rounds per session" min=2 max=40 steps=38 value=8
+          Text#lib_h text="### Patterns"
+          List#plist
+            rows /patterns ×6
+              Card#pt
+                Column#pt_c
+                  Row#pt_top align="center"
+                    Column#pt_info weight=1
+                      Text#pt_name text="**Box breathing**"
+                      Text#pt_meta text="4-4-4-4 s · Focus" variant="caption"
+                    Button#pt_edit action=editp{"id":"p1"} variant="borderless" @accessibility={"label":"Edit pattern"}
+                      Text#pt_edit_t text="Edit"
+                    Button#pt_go action=start_pat{"a":4,"b":4,"c":4,"d":4,"name":"Box breathing"} variant="primary"
+                      Text#pt_go_t text="Start"
+                  Text#pt_tip text="Equal sides, like tracing a square. Steady the mind b…#a6cf3fab06 variant="caption"
+              … 5 more rows #caeb387bb3
+          Text#empty_pat text="" variant="caption"
+      tab 1:
+        Column#t_prog
+          Text#pg_h text="### 7-day breathwork program"
+          Progress#pg_bar label="Days done" value=2 max=7
+          Card#pg_now
+            Column#pg_now_c
+              Text#pg_k text="Up next: day 3 of 7" variant="caption"
+              Text#pg_t text="### Longer out\nExtended exhale · 8 rounds"
+              Text#pg_x text="Make the out-breath longer than the in-breath. Let th…#470489fb81 variant="caption"
+              Button#pg_go action=start_day{"a":4,"b":0,"c":6,"d":0,"id":"d3","n":3,"name…#7825b08eff variant="primary"
+                Text#pg_go_t text="Start this day"
+          List#pg_list
+            rows /program ×7
+              Card#pd
+                Column#pd_c
+                  Row#pd_top align="center"
+                    Column#pd_info weight=1
+                      Text#pd_title text="**Day 1 · Belly breath**"
+                      Text#pd_meta text="✓ Done · Coherent breathing · 6 rounds" variant="caption"
+                    Button#pd_go action=start_day{"a":5,"b":0,"c":5,"d":0,"id":"d1","n":1,"name…#f370798a26 variant="borderless"
+                      Text#pd_go_t text="Start"
+                  Text#pd_text text="Sit or lie down, one hand on your belly. Breathe in f…#468c1e465e variant="caption"
+              … 6 more rows #e0f12e21ae
+          Button#pg_re action=restart{} variant="borderless"
+            Text#pg_re_t text="Restart the program"
+      tab 2:
+        Column#t_stats
+          Row#st_row1
+            Stat#st_streak label="Streak" value=0 caption="days"
+            Stat#st_week label="This week" value=169.1 caption="min"
+            Stat#st_count label="Sessions" value=11
+          Row#st_row2
+            Stat#st_mins label="All time" value=27.1 caption="min"
+            Stat#st_rounds label="Rounds" value=136 caption="breathed"
+            Stat#st_lift label="Mood lift" value=1.3 caption="points"
+          Card#tr_card
+            Plot#trend variant="bar" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Heatmap#heat title="Sessions by day" data=[{"after":3,"before":2,"date":"2026-11-21","id":"b1","…#cb40babbfb dateKey="date" weeks=12
+          Card#ch_card
+            Plot#chart variant="donut" title="Minutes by pattern" data=[{"label":"Box breathing","value":6.9},{"label":"Coher…#55e117e54d
+          Card#pair
+            Column#pair_c
+              Text#pair_h text="### With Sit Timer"
+              Text#pair_t text="142 min of sitting this week, on top of 27.1 min brea…#32e6e3f2f1 variant="caption"
+          Card#goal_card
+            Column#goal_card_c
+              Text#goal_h text="### Weekly goal: 30 min"
+              Slider#goal_s label="Minutes per week" min=5 max=200 steps=39 value=30
+          Card#rem_card
+            Column#rem_card_c
+              Text#rem_h text="### Daily reminder"
+              CheckBox#rem_on label="Remind me every day" value=false
+              DateTimeInput#rem_time label="Time" enableDate=false enableTime=true value="08:00"
+              Button#rem_save action=remind{}
+                Text#rem_save_t text="Save reminder"
+          Card#ai_card
+            Column#ai_card_c
+              Text#ai_h text="### Coach"
+              Markdown#ai_t text="Ask for a pattern picked from your week, streak and mood."
+              Button#ai_go action=coach{}
+                Text#ai_go_t text="Suggest a pattern"
+      tab 3:
+        Column#t_hist
+          TextField#search label="Search" placeholder="Find sessions or notes…" value=""
+          List#list
+            rows /view/list ×11
+              Card#row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Physiological sigh**"
+                    Text#r_meta text="Dec 6 · 6 rounds · 0.9 min" variant="caption"
+                    Text#r_note text="Mood 2 → 3  " variant="caption"
+                  Button#r_edit action=edits{"after":3,"id":"b11","note":""} variant="borderless" @accessibility={"label":"Edit session note"}
+                    Text#r_edit_t text="Edit"
+              … 10 more rows #f3102f1ccc
+          Text#empty text="" variant="caption"
+          Row#tally_h align="center"
+            Text#tally_ht text="### Round tally" weight=1
+            Button#tally_add action=new{} variant="borderless"
+              Text#tally_add_t text="+ Tally"
+          Text#tally_t text="Counting rounds you did away from the app: 20 so far." variant="caption"
+          List#tally
+            rows /rounds ×3
+              Card#tl
+                Row#tl_body align="center"
+                  Column#tl_info weight=1
+                    Text#tl_title text="**Box breathing 4-4-4-4**"
+                    Text#tl_meta text="Focus · 6 rounds" variant="caption"
+                  Button#tl_inc action=bump{"id":"r1","v":6}
+                    Text#tl_inc_t text="+1"
+                  Button#tl_edit action=edit{"id":"r1","pattern":"Box breathing 4-4-4-4","…#ba8689885e variant="borderless" @accessibility={"label":"Edit round set"}
+                    Text#tl_edit_t text="Edit"
+              … 2 more rows #7a7e4cacd3
+          Text#tally_empty text="" variant="caption"
+
+## screen ready
+  Column#root
+    Text#r_title text="## Get ready"
+    Text#r_sum text="****\n4-4-4-4 s · 8 rounds · about 3 min"
+    Text#r_mood_h text="How do you feel right now?" variant="caption"
+    ChoicePicker#r_mood displayStyle="chips" variant="mutuallyExclusive" value=["0"] options=[{"label":"–","value":"0"},{"label":"😖 1","value":"1"}…#4e1dc1a2d6
+    Text#r_snd_h text="Sound while you breathe" variant="caption"
+    Row#r_snd justify="spaceBetween"
+      Button#snd0 action=sound{"url":"https://www.youtube.com/watch?v=mPZkdNFkNps"}
+        Text#snd0_t text="🌧️ Rain"
+      Button#snd1 action=sound{"url":"https://www.youtube.com/watch?v=bn9F19Hi1Lk"}
+        Text#snd1_t text="🌊 Ocean"
+      Button#snd2 action=sound{"url":"https://www.youtube.com/watch?v=xNN7iTA57jM"}
+        Text#snd2_t text="🌲 Forest"
+      Button#snd3 action=sound{"url":""}
+        Text#snd3_t text="🔇 Off"
+    Button#r_own action=own{} variant="borderless"
+      Text#r_own_t text="📁 Use my own sound file (no sound set)"
+    Button#r_go action=begin{} variant="primary"
+      Text#r_go_t text="Begin"
+    Button#r_back action=skip_rate{} variant="borderless"
+      Text#r_back_t text="Cancel"
+
+## screen run
+  Column#root
+    Gradient#run_hero colors=["#0e7490","#0284c7"]
+      Column#run_col
+        Text#run_mode text="Free breathing · 4-4-4-4"
+        Text#run_name text="****"
+        Row#run_mid align="center"
+          Ring#run_ring value=1 max=8 label="round" size=110 color="#ffffff"
+          Text#run_ph text="# Inhale" weight=1
+        Text#run_cue text="Breathe in through your nose, low into the belly."
+        Countdown#run_cd label="Inhale" to="" action=timeup{}
+    Media#run_snd url="" title="Soundscape" loop=true
+    Row#run_row justify="spaceBetween"
+      Button#run_fin action=finish{} variant="primary"
+        Text#run_fin_t text="Finish & log"
+      Button#run_stop action=stop{}
+        Text#run_stop_t text="Stop"
+    Text#run_cap text="Finish & log saves the rounds you completed. Stop dis…#5c11216815 variant="caption"
+
+## screen after
+  Column#root
+    Confetti#conf when=0
+    Text#a_title text="## Session logged 🎉"
+    Text#a_sum text="****. Streak: 0 days."
+    Text#a_h text="How do you feel now?" variant="caption"
+    ChoicePicker#a_mood displayStyle="chips" variant="mutuallyExclusive" value=["0"] options=[{"label":"–","value":"0"},{"label":"😖 1","value":"1"}…#4e1dc1a2d6
+    TextField#a_note label="Note" variant="longText" placeholder="What did you notice?" value=""
+    Button#a_save action=rate{} variant="primary"
+      Text#a_save_t text="Save"
+    Button#a_skip action=skip_rate{} variant="borderless"
+      Text#a_skip_t text="Skip"
+
+## screen sess
+  Column#root
+    Text#s_title text="## Edit session"
+    Text#s_h text="Mood after" variant="caption"
+    ChoicePicker#s_mood displayStyle="chips" variant="mutuallyExclusive" value=["0"] options=[{"label":"–","value":"0"},{"label":"😖 1","value":"1"}…#4e1dc1a2d6
+    TextField#s_note label="Note" variant="longText" value=""
+    Button#s_save action=saves{} variant="primary"
+      Text#s_save_t text="Save"
+    Button#s_del action=removes{}
+      Text#s_del_t text="Delete session"
+    Button#s_cancel action=cancel{} variant="borderless"
+      Text#s_cancel_t text="Cancel"
+
+## screen pattern
+  Column#root
+    Text#pe_title text="## Breathing pattern"
+    TextField#pe_name label="Name" variant="shortText" value="" placeholder="e.g. Calming 4-6" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#113484bcd6
+    Slider#pe_a label="Inhale (seconds)" min=1 max=12 steps=11 value=4
+    Slider#pe_b label="Hold after inhale (seconds, 0 = none)" min=0 max=12 steps=12 value=0
+    Slider#pe_c label="Exhale (seconds)" min=1 max=16 steps=15 value=6
+    Slider#pe_d label="Hold after exhale (seconds, 0 = none)" min=0 max=12 steps=12 value=0
+    ChoicePicker#pe_goal label="Goal" displayStyle="chips" variant="mutuallyExclusive" value=["Calm"] options=[{"label":"Calm","value":"Calm"},{"label":"Focus","val…#70b1c7ec56
+    TextField#pe_tip label="Cue or tip" variant="longText" value=""
+    Button#pe_save action=savep{} variant="primary"
+      Text#pe_save_t text="Save"
+    Button#pe_del action=removep{}
+      Text#pe_del_t text="Delete pattern"
+    Button#pe_cancel action=cancelp{} variant="borderless"
+      Text#pe_cancel_t text="Cancel"
+
+## screen add
+  Column#root
+    Text#title text="## New round set"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Box breathing 4-4-4-4" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    ChoicePicker#in_type label="Goal" displayStyle="chips" variant="mutuallyExclusive" value=["Calm"] options=[{"label":"Calm","value":"Calm"},{"label":"Focus","val…#70b1c7ec56
+    Slider#in_rounds label="Rounds" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit round set"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Box breathing 4-4-4-4" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    ChoicePicker#in_type label="Goal" displayStyle="chips" variant="mutuallyExclusive" value=["Calm"] options=[{"label":"Calm","value":"Calm"},{"label":"Focus","val…#70b1c7ec56
+    Slider#in_rounds label="Rounds" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete round set"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+begin button={} →run native=[["awake",null],["haptic",null],["speak","Breathe in"],["notify",{"at":"2026-03-14T15:11:34.000Z","body":": 8 rounds.","id":"breath","title":"…#d9f7ab1dca
+  /ui/active = true
+  /ui/end = "2026-03-14T15:09:30.000Z"
+bump button={"id":"r1","v":6} native=[["haptic",null]]
+  /rounds/0/rounds = 7
+  /view/t/rounds = 21
+  headless ok "Done" #657c45f576
+cancel button={}
+  headless ok "Done" #657c45f576
+cancelp button={}
+  headless ok "Done" #657c45f576
+coach button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+edit button={"id":"r1","pattern":"Box breathing 4-4-4-4","rounds":6,"type":"Focus"} →edit
+  /draft/pattern = "Box breathing 4-4-4-4"
+  /draft/rounds = 6
+  /draft/type/0 = "Focus"
+  /ui/editing = "r1"
+  headless ok "Done" #8a32aaeec6
+editp button={"id":"p1"} →pattern
+  /pd/b = 4
+  /pd/c = 4
+  /pd/d = 4
+  /pd/goal/0 = "Focus"
+  /pd/id = "p1"
+  /pd/name = "Box breathing"
+  /pd/tip = "Equal sides, like tracing a square. Steady the mind b…#a6cf3fab06
+  /ui/editp = "p1"
+  headless ok "Done" #7c80fa2fc7
+edits button={"after":3,"id":"b11","note":""} →sess
+  /draft/after/0 = "3"
+  /ui/editing = "b11"
+  headless ok "Done" #c63dd46309
+finish button={} toast=["Finish one full round first, or tap Stop"]
+new button={} →add
+  headless ok "Done" #657c45f576
+newp button={} →pattern
+  headless ok "Done" #657c45f576
+own button={} toast=["Your sound will loop for the whole session"] native=[["pickFile",null]]
+  /cfg/own = "file:///docs/a.pdf"
+  /cfg/ownname = "a.pdf"
+  /ui/pf/name = "a.pdf"
+  /ui/pf/size = 1200
+  /ui/pf/uri = "file:///docs/a.pdf"
+rate button={} toast=["Saved to your log"]
+  headless ok "Saved to your log" #657c45f576
+remind button={} toast=["Reminder off"] native=[["notify",{"cancel":"breath-daily"}]]
+  headless ok "Reminder off" #657c45f576
+remove button={} toast=["Round set deleted"]
+  headless ok "Round set deleted" #657c45f576
+removep button={} toast=["Pattern deleted"]
+  headless ok "Pattern deleted" #657c45f576
+removes button={} toast=["Session deleted"]
+  headless ok "Session deleted" #657c45f576
+restart button={} toast=["Program restarted"]
+  /program/0/done = false
+  /program/1/done = false
+  /view/p/day/a = 5
+  /view/p/day/c = 5
+  /view/p/day/day = 1
+  /view/p/day/id = "d1"
+  /view/p/day/pattern = "Coherent breathing"
+  /view/p/day/rounds = 6
+  /view/p/day/text = "Sit or lie down, one hand on your belly. Breathe in f…#468c1e465e
+  /view/p/day/title = "Belly breath"
+  /view/p/done = 0
+  /view/p/next = 1
+  headless ok "Program restarted" #52197a7b24
+save button={} toast=["Pattern is required"]
+  headless ok "Pattern is required" #657c45f576
+savep button={} toast=["Name your pattern"]
+  headless ok "Name your pattern" #657c45f576
+saves button={} toast=["Session updated"]
+  headless ok "Session updated" #657c45f576
+share button={} native=[["share","🌬️ 11 breathing sessions, 27.1 minutes, streak 0 days. 169.1 mindful min this week."]]
+skip_rate button={}
+  headless ok "Done" #657c45f576
+sound button={"url":"https://www.youtube.com/watch?v=mPZkdNFkNps"}
+  /cfg/sound = "https://www.youtube.com/watch?v=mPZkdNFkNps"
+  headless ok "Done" #de3b230bbf
+start_day button={"a":4,"b":0,"c":6,"d":0,"id":"d3","n":3,"name":"Longer out","rounds":8} →ready
+  /ui/run/b = 0
+  /ui/run/c = 6
+  /ui/run/cycle = 10
+  /ui/run/d = 0
+  /ui/run/name = "Day 3: Longer out"
+  /ui/run/prog = "d3"
+  /view/nx/dur = 6
+  /view/nx/idx = 2
+  /view/nx/name = "Exhale"
+  /view/run/min = 2
+  /view/run/total = 80
+  /view/who = "Program"
+  headless ok "Done" #f213282d12
+start_pat button={"a":5,"b":0,"c":5,"d":0,"name":"Coherent breathing"} →ready
+  /ui/run/a = 5
+  /ui/run/b = 0
+  /ui/run/c = 5
+  /ui/run/cycle = 10
+  /ui/run/d = 0
+  /ui/run/name = "Coherent breathing"
+  /view/nx/dur = 5
+  /view/nx/idx = 2
+  /view/nx/name = "Exhale"
+  /view/run/min = 2
+  /view/run/total = 80
+  headless ok "Done" #28d7b735f0
+stop button={} toast=["Stopped. Nothing logged."] native=[["loop",{"stop":true}],["awake",false],["notify",{"cancel":"breath"}]]
+timeup button={}
+
+## expressions ×122
+{"@call":"add","args":{"a":{"@call":"add",…#80117873cc → 0
+{"@call":"add","args":{"a":{"@call":"first…#baf5554142 → 0
+{"@call":"add","args":{"a":{"@call":"first…#f49c67e352 → 0
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"add","args":{"a":{"@path":"/view/p/done"},"b":1}} → 3
+{"@call":"addSeconds","args":{"seconds":{"@path":"/ui/nd"}}} → "2026-03-14T15:09:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#569dae4ce9 → "2026-03-14T15:09:30.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#4016f187da → "2026-03-14T15:11:34.000Z"
+{"@call":"and","args":{"values":[{"@call":…#423b3541ec → true
+{"@call":"and","args":{"values":[{"@path":…#de7744294a → false
+{"@call":"concat","args":{"values":["Day "…#4424fdc3d8 → "Day : "
+{"@call":"concat","args":{"values":["b",{"…#ed26c11c1a → "b2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#76448990e8 → "2026-03-14T08:00"
+{"@call":"concat","args":{"values":[{"@pat…#946c76a8dc → ""
+{"@call":"count","args":{"list":{"@path":"…#448f657a3b → 2
+{"@call":"daily","args":{"date":"date","da…#674ac9fdae → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@call":"con…#ca9d928d5a → {"a":4,"b":0,"c":6,"d":0,"day":3,"done":false,…#1e67ec20b2
+{"@call":"find","args":{"id":{"@call":"con…#ad95e38e00 → {"a":5,"b":0,"c":5,"d":0,"goal":"Calm","id":"p…#2c083e5533
+{"@call":"find","args":{"id":{"@path":"/$e…#18d2abe36d → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Calm"
+{"@call":"first","args":{"value":{"@path":"/pd/goal"}}} → "Calm"
+{"@call":"formatString","args":{"value":"#…#0f62e99434 → "# Inhale"
+{"@call":"formatString","args":{"value":"#…#356fa7463c → "# 169.1 min"
+{"@call":"formatString","args":{"value":"#…#8827c71c0d → "### 8 rounds"
+{"@call":"formatString","args":{"value":"#…#271931312b → "### Coherent breathing\nin 5 · hold 0 · out 5 · hold 0 seconds"
+{"@call":"formatString","args":{"value":"#…#1b02bccc3e → "### Weekly goal: 30 min"
+{"@call":"formatString","args":{"value":"$…#cbc6cfb175 → ": 8 rounds."
+{"@call":"formatString","args":{"value":"$…#55d90e0281 → "Free breathing · 4-4-4-4"
+{"@call":"formatString","args":{"value":"$…#ec814c0c37 → "--- s · "
+{"@call":"formatString","args":{"value":"$…#1462473b0c → " · [{\"id\":\"r1\",\"pattern\":\"Box breathin…#404e9fdfec
+{"@call":"formatString","args":{"value":"$…#488943afb1 → " · [{\"id\":\"r1\",\"pattern\":\"Box breathin…#fcb0c899a3
+{"@call":"formatString","args":{"value":"*…#0a73386b45 → "****"
+{"@call":"formatString","args":{"value":"*…#c8dc0c0d2a → "****. Streak: 0 days."
+{"@call":"formatString","args":{"value":"*…#74a550aaeb → "****\n4-4-4-4 s · 8 rounds · about 3 min"
+{"@call":"formatString","args":{"value":"*…#2eaee2e64c → "**0-day streak** · 27.1 breathing + 142 sitting"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${pattern}**"}} → "****"
+{"@call":"formatString","args":{"value":"*…#439f79cf0f → "**Day  · **"
+{"@call":"formatString","args":{"value":"C…#d6c1bf386a → "Counting rounds you did away from the app: 20 so far."
+{"@call":"formatString","args":{"value":"D…#5c16cb88e1 → "Daily reminder at 08:00"
+{"@call":"formatString","args":{"value":"Y…#c879428c57 → "You are a calm breathwork coach. This week I …#f999050ef5
+{"@call":"formatString","args":{"value":"🌬…#911984b209 → "🌬️ 11 breathing sessions, 27.1 minutes, strea…#3821ddad46
+{"@call":"groupSum","args":{"by":"pattern"…#a37a0bde95 → [{"label":"Box breathing","value":6.9},{"label…#55e117e54d
+{"@call":"gt","args":{"a":{"@path":"/ui/n1"},"b":3}} → false
+{"@call":"if","args":{"condition":{"@call"…#82c2636405 → "Breathe in through your nose, low into the belly."
+{"@call":"if","args":{"condition":{"@call"…#48895f306d → 1
+{"@call":"if","args":{"condition":{"@call"…#fa7d39da8a → "Inhale"
+{"@call":"if","args":{"condition":{"@call"…#484d220866 → "Hold"
+{"@call":"if","args":{"condition":{"@call"…#c43ae80b18 → 0
+{"@call":"if","args":{"condition":{"@call"…#b25c82cf88 → 0
+{"@call":"if","args":{"condition":{"@call"…#27960387df → 0
+{"@call":"if","args":{"condition":{"@call"…#10d370b853 → 0
+{"@call":"if","args":{"condition":{"@call"…#b0af16a8eb → 0
+{"@call":"if","args":{"condition":{"@call"…#fbafe9a7b8 → 0
+{"@call":"if","args":{"condition":{"@call"…#db49fe6e25 → 0
+{"@call":"if","args":{"condition":{"@call"…#390a83ffa5 → 0
+{"@call":"if","args":{"condition":{"@call"…#5fdc2a6aba → 0
+{"@call":"if","args":{"condition":{"@call"…#2a89406841 → 0
+{"@call":"if","args":{"condition":{"@call"…#65e3dbbee0 → 0
+{"@call":"if","args":{"condition":{"@call"…#c9448fe610 → 0
+{"@call":"if","args":{"condition":{"@call"…#66012dc2be → 0
+{"@call":"if","args":{"condition":{"@call"…#6e7f2fb5c3 → 0
+{"@call":"if","args":{"condition":{"@call"…#572cd84d73 → 0
+{"@call":"if","args":{"condition":{"@call"…#7395fb1e8e → 0
+{"@call":"if","args":{"condition":{"@call"…#b427dea5ff → 0
+{"@call":"if","args":{"condition":{"@call"…#d7c94302db → 0
+{"@call":"if","args":{"condition":{"@call"…#a4a13b7c6e → 0
+{"@call":"if","args":{"condition":{"@call"…#e09c98c049 → 0
+{"@call":"if","args":{"condition":{"@call"…#b77d01f3ca → 0
+{"@call":"if","args":{"condition":{"@call"…#f66f6625dc → 0
+{"@call":"if","args":{"condition":{"@call"…#55fb54658c → 0
+{"@call":"if","args":{"condition":{"@call"…#21c6ab9c02 → 0
+{"@call":"if","args":{"condition":{"@call"…#34bfce1007 → 0
+{"@call":"if","args":{"condition":{"@call"…#07e2e304e3 → 0
+{"@call":"if","args":{"condition":{"@call"…#d52aa06f41 → 0
+{"@call":"if","args":{"condition":{"@call"…#ebe516b5c1 → 0
+{"@call":"if","args":{"condition":{"@call"…#7594d55acf → 0
+{"@call":"if","args":{"condition":{"@call"…#bfceb1fee2 → 0
+{"@call":"if","args":{"condition":{"@call"…#ac98adb936 → 4
+{"@call":"if","args":{"condition":{"@call"…#710c6ff4a8 → "Start this day"
+{"@call":"if","args":{"condition":{"@call"…#6d27b2417f → "### Longer out\nExtended exhale · 8 rounds"
+{"@call":"if","args":{"condition":{"@call"…#448942575f → "Up next: day 3 of 7"
+{"@call":"if","args":{"condition":{"@call"…#dc8f253a29 → "Make the out-breath longer than the in-breath…#470489fb81
+{"@call":"if","args":{"condition":{"@call"…#276864d2f7 → 0
+{"@call":"if","args":{"condition":{"@call"…#b79c1a318d → null
+{"@call":"if","args":{"condition":{"@call"…#00d4a2da18 → "142 min of sitting this week, on top of 27.1 …#32e6e3f2f1
+{"@call":"if","args":{"condition":{"@call"…#8ba333a698 → ""
+{"@call":"if","args":{"condition":{"@call"…#f5e9693d11 → "📁 Use my own sound file (no sound set)"
+{"@call":"if","args":{"condition":{"@call"…#a418b9af93 → ""
+{"@call":"if","args":{"condition":{"@call"…#3e9053e9b1 → ""
+{"@call":"if","args":{"condition":{"@call"…#8be2ea6047 → ""
+{"@call":"if","args":{"condition":{"@call"…#706947d889 → "Ask for a pattern picked from your week, streak and mood."
+{"@call":"if","args":{"condition":{"@call"…#1a8a4d3fce → "Free breathing"
+{"@call":"if","args":{"condition":{"@path"…#5c52c146eb → " · [{\"id\":\"r1\",\"pattern\":\"Box breathin…#fcb0c899a3
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#3073113093 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/pd/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editp"}}} → true
+{"@call":"length","args":{"value":{"@path":"/program"}}} → 7
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 11
+{"@call":"lt","args":{"a":{"@path":"/ui/rd…#32d75a5a33 → true
+{"@call":"mul","args":{"a":{"@path":"/ui/r…#8c29092338 → 128
+{"@call":"not","args":{"value":{"@call":"i…#a69b601050 → false
+{"@call":"not","args":{"value":{"@call":"i…#736fb182a2 → false
+{"@call":"not","args":{"value":{"@call":"i…#659d1cc950 → false
+{"@call":"required","args":{"value":{"@pat…#d2324d53b6 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/pd/name"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":0,"value…#b37189302c → 3
+{"@call":"round","args":{"digits":1,"value…#6573c1ac36 → 169.1
+{"@call":"round","args":{"digits":1,"value…#aa4694b9b0 → 0
+{"@call":"round","args":{"digits":1,"value…#d0ea13869d → 2.1
+{"@call":"round","args":{"digits":1,"value…#a22a4fabf9 → 1.3
+{"@call":"round","args":{"digits":1,"value…#e9f2d058af → 27.1
+{"@call":"round","args":{"digits":1,"value…#ce5a985ba4 → 27.1
+{"@call":"sort","args":{"by":"date","desc"…#77e38c90ea → [{"after":3,"before":2,"date":"2026-12-06","id…#44de0fe542
+{"@call":"sub","args":{"a":{"@call":"daysB…#b1e68a1bef → 2
+{"@call":"sub","args":{"a":{"@path":"/ui/rd"},"b":1}} → 0
+{"@call":"sum","args":{"field":"mins","lis…#d6d8d69b4b → 142
+{"@call":"sum","args":{"field":"rounds","l…#94ae8208dc → 20
+{"@call":"sum","args":{"field":"rounds","l…#75a61ec6a6 → 136
+{"@call":"today","args":{}} → "2026-03-14"

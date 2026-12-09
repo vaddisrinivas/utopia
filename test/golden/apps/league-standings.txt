@@ -1,0 +1,105 @@
+# league-standings — League Standings
+
+## data
+start #8d9ed0d7d2 teams:[4] draft:object ui:object view:object
+computed /view/list = [{"coach":"Raj","id":"s2","team":"Comets","wins":5},{"…#87ebae2ced
+computed /view/s/count = 4
+computed /view/s/total = 16
+computed /view/s/avg = 4
+reload same; reopen same
+without /teams: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📊 League Standings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teams"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Team"
+    Text#tip text="Update wins after each round." variant="caption"
+    Row#stats
+      Stat#st_count label="Teams" value=4
+      Stat#st_total label="Total Wins" value=16
+      Stat#st_avg label="Avg Wins" value=4
+    TextField#search label="Search" placeholder="Find teams…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Comets"
+            Column#r_info weight=1
+              Text#r_title text="**Comets**"
+              Text#r_meta text="5 · Raj" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit team"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #16301afc1b
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Thunder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    Slider#in_wins label="Wins" min=0 max=50 steps=50 value=0
+    TextField#in_coach label="Coach" variant="shortText" value="" placeholder="e.g. Dana"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Thunder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    Slider#in_wins label="Wins" min=0 max=50 steps=50 value=0
+    TextField#in_coach label="Coach" variant="shortText" value="" placeholder="e.g. Dana"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete team"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/coach = "Raj"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/team = "Comets"
+  /draft/wins = 5
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Team deleted"]
+  headless ok "Team deleted" unchanged
+save button={} toast=["Team is required"]
+  headless ok "Team is required" unchanged
+share button={} native=[["share","📊 League Standings\n• Comets\n• Sharks\n• Thunder\n• Wolves"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["📊 Lea…#287b61347a → "📊 League Standings\n• Comets\n• Sharks\n• Thunder\n• Wolves"
+{"@call":"find","args":{"id":{"@path":"/$e…#dac3abf8c8 → null
+{"@call":"formatString","args":{"value":"${team}"}} → ""
+{"@call":"formatString","args":{"value":"$…#1d252711ae → " · "
+{"@call":"formatString","args":{"value":"**${team}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#41c525bf62 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/team"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teams"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4de026da45 → 4
+{"@call":"round","args":{"digits":2,"value…#c468ff6192 → 16
+{"@call":"sort","args":{"by":"team","desc"…#5bb4fc3bdf → [{"coach":"Raj","id":"s2","team":"Comets","win…#87ebae2ced

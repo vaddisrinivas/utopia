@@ -1,0 +1,127 @@
+# camera-gear — Camera Gear
+
+## data
+start #2913e0b348 items:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","item":"35mm f/1.4","packed":true,"type":"…#dcb7e13663
+computed /view/s/count = 3
+computed /view/s/total = 1930
+computed /view/s/avg = 643.3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Body","value":1200},{"label":"Lens","value"…#41fa702c21
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📸 Camera Gear" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Note serials in the model." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_done label="In bag" value="2/3"
+      Stat#st_avg label="Avg Value" value=643.3 caption="$"
+    Progress#progress value=2 max=3 label="2 of 3 in bag"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Body","value":"B…#2c7b69a7de
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="35mm f/1.4"
+            Column#r_info weight=1
+              Text#r_title text="**35mm f/1.4**"
+              Text#r_meta text="Lens · 550 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cd9360849e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Value by Type" data=[{"label":"Body","value":1200},{"label":"Lens","value"…#41fa702c21
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Fuji X-T4" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Body"] options=[{"label":"Body","value":"Body"},{"label":"Lens","valu…#9a024bf378
+    TextField#in_value label="Value ($)" variant="number" value=0
+    CheckBox#in_packed label="In bag" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Fuji X-T4" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Body"] options=[{"label":"Body","value":"Body"},{"label":"Lens","valu…#9a024bf378
+    TextField#in_value label="Value ($)" variant="number" value=0
+    CheckBox#in_packed label="In bag" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/item = "35mm f/1.4"
+  /draft/packed = true
+  /draft/photo = ∅
+  /draft/type = "Lens"
+  /draft/value = 550
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","📸 Camera Gear\n• 35mm f/1.4\n• Carbon tripod\n• Fuji X-T4"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /items/1/packed = false
+  /view/list/0/packed = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["📸 Cam…#4ea6442e0e → "📸 Camera Gear\n• 35mm f/1.4\n• Carbon tripod\n• Fuji X-T4"
+{"@call":"count","args":{"list":{"@path":"…#6894521b5b → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Body"
+{"@call":"formatString","args":{"value":"$…#0d1167b508 → "2 of 3 in bag"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#757697e4c3 → " ·  $"
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#8132235523 → [{"label":"Body","value":1200},{"label":"Lens"…#41fa702c21
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#443c77797e → 643.3
+{"@call":"round","args":{"digits":2,"value…#2f4fc12dca → 1930
+{"@call":"sort","args":{"by":"item","desc"…#065c7eb08b → [{"id":"s2","item":"35mm f/1.4","packed":true,…#dcb7e13663

@@ -1,0 +1,140 @@
+# lexi-hunt — Lexi Hunt
+
+## data
+start #aac1dbd641 words:[40] guesses:[0] history:[4] stats:object ui:object view:object
+computed /view/typed = "_ _ _ _ _"
+computed /view/answer = "PLANT"
+computed /view/left = 6
+computed /view/dist = [{"label":"3","value":1},{"label":"4","value":2},{"lab…#aa3bc77abb
+computed /view/rate = 100
+reload same; reopen same
+without /words: filled
+migrate 0→1: /$golden = 35; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#0f766e","#2563eb"]
+      Column#hero_col
+        Text#h_t text="## Lexi Hunt"
+        Text#h_s text="6 tries left · blue = right spot, orange = in the wor…#e4c400287f variant="caption"
+    List#grid
+      rows /guesses ×0
+    Text#typed text="### _ _ _ _ _"
+    Column#kb
+      Row#kr0 justify="center"
+        Button#kQ action=key{"k":"Q"} weight=1 @accessibility={"label":"Letter Q"}
+          Text#kQ_t text="Q"
+        Button#kW action=key{"k":"W"} weight=1 @accessibility={"label":"Letter W"}
+          Text#kW_t text="W"
+        Button#kE action=key{"k":"E"} weight=1 @accessibility={"label":"Letter E"}
+          Text#kE_t text="E"
+        Button#kR action=key{"k":"R"} weight=1 @accessibility={"label":"Letter R"}
+          Text#kR_t text="R"
+        Button#kT action=key{"k":"T"} weight=1 @accessibility={"label":"Letter T"}
+          Text#kT_t text="T"
+        Button#kY action=key{"k":"Y"} weight=1 @accessibility={"label":"Letter Y"}
+          Text#kY_t text="Y"
+        Button#kU action=key{"k":"U"} weight=1 @accessibility={"label":"Letter U"}
+          Text#kU_t text="U"
+        Button#kI action=key{"k":"I"} weight=1 @accessibility={"label":"Letter I"}
+          Text#kI_t text="I"
+        Button#kO action=key{"k":"O"} weight=1 @accessibility={"label":"Letter O"}
+          Text#kO_t text="O"
+        Button#kP action=key{"k":"P"} weight=1 @accessibility={"label":"Letter P"}
+          Text#kP_t text="P"
+      Row#kr1 justify="center"
+        Button#kA action=key{"k":"A"} weight=1 @accessibility={"label":"Letter A"}
+          Text#kA_t text="A"
+        Button#kS action=key{"k":"S"} weight=1 @accessibility={"label":"Letter S"}
+          Text#kS_t text="S"
+        Button#kD action=key{"k":"D"} weight=1 @accessibility={"label":"Letter D"}
+          Text#kD_t text="D"
+        Button#kF action=key{"k":"F"} weight=1 @accessibility={"label":"Letter F"}
+          Text#kF_t text="F"
+        Button#kG action=key{"k":"G"} weight=1 @accessibility={"label":"Letter G"}
+          Text#kG_t text="G"
+        Button#kH action=key{"k":"H"} weight=1 @accessibility={"label":"Letter H"}
+          Text#kH_t text="H"
+        Button#kJ action=key{"k":"J"} weight=1 @accessibility={"label":"Letter J"}
+          Text#kJ_t text="J"
+        Button#kK action=key{"k":"K"} weight=1 @accessibility={"label":"Letter K"}
+          Text#kK_t text="K"
+        Button#kL action=key{"k":"L"} weight=1 @accessibility={"label":"Letter L"}
+          Text#kL_t text="L"
+      Row#kr2 justify="center"
+        Button#kZ action=key{"k":"Z"} weight=1 @accessibility={"label":"Letter Z"}
+          Text#kZ_t text="Z"
+        Button#kX action=key{"k":"X"} weight=1 @accessibility={"label":"Letter X"}
+          Text#kX_t text="X"
+        Button#kC action=key{"k":"C"} weight=1 @accessibility={"label":"Letter C"}
+          Text#kC_t text="C"
+        Button#kV action=key{"k":"V"} weight=1 @accessibility={"label":"Letter V"}
+          Text#kV_t text="V"
+        Button#kB action=key{"k":"B"} weight=1 @accessibility={"label":"Letter B"}
+          Text#kB_t text="B"
+        Button#kN action=key{"k":"N"} weight=1 @accessibility={"label":"Letter N"}
+          Text#kN_t text="N"
+        Button#kM action=key{"k":"M"} weight=1 @accessibility={"label":"Letter M"}
+          Text#kM_t text="M"
+      Row#kr3 justify="spaceBetween"
+        Button#k_del action=del{}
+          Text#k_del_t text="⌫ Delete"
+        Button#k_enter action=enter{} variant="primary"
+          Text#k_enter_t text="Enter ↵"
+    Button#b_new action=new{} variant="borderless"
+      Text#b_new_t text="New word"
+    Confetti#party when=0
+    Row#stats
+      Stat#s_p label="Played" value=4
+      Stat#s_r label="Found" value="100%"
+      Stat#s_s label="Streak" value=4 caption="best 4"
+    Plot#dist variant="bar" title="Tries per word" data=[{"label":"3","value":1},{"label":"4","value":2},{"lab…#aa3bc77abb labelKey="label" valueKey="value"
+    Button#b_share action=share{} variant="borderless"
+      Text#b_share_t text="Share stats"
+
+## actions
+del button={}
+  headless ok "Done" unchanged
+enter button={} toast=["Five letters, please"]
+  headless ok "Five letters, please" unchanged
+key button={"k":"Q"}
+  /ui/g = ["Q"]
+  /view/typed = "Q"
+  headless ok "Done" #abe61135ab
+new button={} toast=["New word — six tries"]
+  /ui/pick/id = "w0"
+  /ui/pick/l = ["P","L","A","N","T"]
+  /ui/pick/set = [{"l":"P"},{"l":"L"},{"l":"A"},{"l":"N"},{"l":"T"}]
+  headless ok "New word — six tries" #132522244d
+share button={} native=[["share","Lexi Hunt: 4/4 found · streak 4 🔤"]]
+
+## expressions ×28
+{"@call":"and","args":{"values":[{"@call":…#9d0dccf199 → true
+{"@call":"eq","args":{"a":{"@call":"join",…#f4d802567d → false
+{"@call":"formatString","args":{"value":"#…#ee26d6ebe6 → "### _ _ _ _ _"
+{"@call":"formatString","args":{"value":"$…#c94126be7b → "6 tries left · blue = right spot, orange = in…#e4c400287f
+{"@call":"formatString","args":{"value":"${/view/rate}%"}} → "100%"
+{"@call":"formatString","args":{"value":"F…#b8b8e468a8 → "Found it in PLANT … 4 in a row!"
+{"@call":"formatString","args":{"value":"L…#f901e41072 → "Lexi Hunt: 4/4 found · streak 4 🔤"
+{"@call":"formatString","args":{"value":"T…#5fdac26318 → "The word was PLANT"
+{"@call":"formatString","args":{"value":"b…#f15b898edc → "best 4"
+{"@call":"if","args":{"condition":{"@call"…#45eb28a09c → "warn"
+{"@call":"if","args":{"condition":{"@call"…#772b6df386 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#10d1a86608 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#92823d53c2 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#cbb3809bfb → "warn"
+{"@call":"if","args":{"condition":{"@call"…#92f57b49c8 → "## Lexi Hunt"
+{"@call":"if","args":{"condition":{"@call"…#7baa78932c → 4
+{"@call":"if","args":{"condition":{"@call"…#f42e4744d2 → "_ _ _ _ _"
+{"@call":"join","args":{"list":{"@path":"/…#a78a7fea39 → "PLANT"
+{"@call":"length","args":{"value":{"@path":"/guesses"}}} → 0
+{"@call":"neq","args":{"a":{"@call":"lengt…#560b000297 → true
+{"@call":"not","args":{"value":{"@call":"i…#5842f941bc → false
+{"@call":"not","args":{"value":{"@call":"l…#87bf7b26cc → false
+{"@call":"percent","args":{"total":{"@path…#e4fb4111d6 → 100
+{"@call":"pick","args":{"list":{"@path":"/words"}}} → {"id":"w39","l":["Z","E","B","R","A"],"set":[{…#b1bea2a395
+{"@call":"sort","args":{"by":"label","list…#39f8f1d841 → [{"label":"3","value":1},{"label":"4","value":…#aa3bc77abb
+{"@call":"sub","args":{"a":6,"b":{"@call":…#3a2b37d68d → 6
+{"@call":"take","args":{"list":{"@path":"/…#0aca529f03 → []
+{"@call":"today","args":{}} → "2026-03-14"

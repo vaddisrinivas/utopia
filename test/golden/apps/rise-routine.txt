@@ -1,0 +1,152 @@
+# rise-routine — Rise
+
+## data
+start #f2b00932fd steps:[6] log:[9] cfg:object draft:object ui:object view:object
+computed /view/cur = {"done":false,"icon":"💧","id":"s0","mins":1,"title":"Glass of water"}
+computed /view/doneN = 0
+computed /view/n = 6
+computed /view/mins = 17
+computed /view/left = 17
+computed /view/days = 9
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/todayDone = 0
+reload same; reopen same
+without /steps: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#f97316","#facc15"]
+      Row#hero_row align="center"
+        Ring#ring value=0 max=6 label="steps" size=100 color="#ffffff"
+        Column#hero_txt weight=1
+          Text#h1 text="## 🌅 Rise"
+          Text#h2 text="17 of 17 min left"
+          Badge#h3 text="9 mornings" tone="accent" icon="mdi:fire"
+    Card#now
+      Column#now_col align="center"
+        Text#now_t text="# 💧 Glass of water"
+        Countdown#now_cd label="Tap Start" to="" action=next{}
+    Row#btns justify="spaceBetween"
+      Button#b_start action=start{} variant="primary"
+        Text#b_start_t text="▶ Start"
+      Button#b_skip action=skip{}
+        Text#b_skip_t text="Skip"
+      Button#b_stop action=stop{} variant="borderless"
+        Text#b_stop_t text="Pause"
+      Button#b_reset action=reset{} variant="borderless"
+        Text#b_reset_t text="Reset"
+    Confetti#party when=0
+    Text#list_h text="### Today's steps"
+    List#list
+      rows /steps ×6
+        Row#st align="center"
+          Text#st_i text="### 💧"
+          Text#st_t text="**Glass of water**" weight=1
+          Badge#st_m text="1 min" tone="muted"
+          Button#st_c action=toggle{"done":false,"id":"s0"} variant="borderless" @accessibility={"label":"Mark step"}
+            Text#st_c_t text="✓"
+        … 5 more rows #9160676909
+    Plot#trend variant="area" title="Minutes per morning" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d labelKey="label" valueKey="value"
+    Heatmap#heat title="Mornings done" data=[{"date":"2026-11-24","id":"g0","mins":17},{"date":"20…#9e139ddd84 dateKey="date" weeks=12
+    Button#b_edit action=go{"to":"edit"} variant="borderless"
+      Text#b_edit_t text="Edit routine & alarm"
+
+## screen edit
+  Column#root
+    Text#t text="## Edit routine"
+    List#lst
+      rows /steps ×6
+        Row#e align="center"
+          Text#e_t text="💧 Glass of water · 1 min" weight=1
+          Button#e_x action=remove{"id":"s0"} variant="borderless" @accessibility={"label":"Remove step"}
+            Text#e_x_t text="✕"
+        … 5 more rows #a54c65d445
+    Row#a_row
+      TextField#f_i label="Icon" variant="shortText" value="" weight=1 placeholder="🏃"
+      TextField#f_t label="New step" variant="shortText" value="" weight=3 placeholder="Ten push-ups"
+    Slider#mins label="Minutes" min=1 max=20 steps=1 value=3
+    Button#b_add action=add{}
+      Text#b_add_t text="Add step"
+    Text#wake_h text="### Wake-up nudge"
+    DateTimeInput#wake label="Wake time" value="06:45" enableDate=false enableTime=true
+    Button#b_alarm action=alarm{}
+      Text#b_alarm_t text="Remind me tomorrow"
+    Button#done action=back{} variant="primary"
+      Text#done_t text="Done"
+
+## actions
+add button={} toast=["Name the step"]
+  headless ok "Name the step" unchanged
+alarm button={} toast=["Tomorrow at 06:45"] native=[["notify",{"at":"2026-03-15T06:45","body":"6 steps · 17 minutes. Start when you're up.","title":"🌅 Rise"}]]
+  headless ok "Tomorrow at 06:45" unchanged
+next button={}
+remove button={"id":"s0"}
+  /steps = [{"done":false,"icon":"🧘","id":"s1","mins":5,"title":"…#a52e870fa2
+  /view/cur/icon = "🧘"
+  /view/cur/id = "s1"
+  /view/cur/mins = 5
+  /view/cur/title = "Stretch"
+  /view/left = 16
+  /view/mins = 16
+  /view/n = 5
+  headless ok "Done" unchanged
+reset button={} toast=["Fresh morning"]
+  headless ok "Fresh morning" unchanged
+skip button={} toast=["Skipped"]
+  /steps/0/done = true
+  /view/cur/icon = "🧘"
+  /view/cur/id = "s1"
+  /view/cur/mins = 5
+  /view/cur/title = "Stretch"
+  /view/doneN = 1
+  /view/left = 16
+  headless ok "Skipped" #eb3c974c62
+start button={} native=[["awake",null],["speak","Glass of water. 1 min."],["haptic",null]]
+  /ui/end = "2026-03-14T15:10:26.000Z"
+  /ui/run = true
+stop button={} toast=["Paused — Start picks up where you left off"] native=[["awake",false]]
+toggle button={"done":false,"id":"s0"}
+  /steps/0/done = true
+  /view/cur/icon = "🧘"
+  /view/cur/id = "s1"
+  /view/cur/mins = 5
+  /view/cur/title = "Stretch"
+  /view/doneN = 1
+  /view/left = 16
+  headless ok "Done" unchanged
+
+## expressions ×32
+{"@call":"addSeconds","args":{"seconds":{"…#fd39edd305 → "2026-03-14T15:10:26.000Z"
+{"@call":"and","args":{"values":[{"@path":…#2532e29961 → false
+{"@call":"concat","args":{"values":["### "…#b2242686a7 → "### "
+{"@call":"concat","args":{"values":[{"@cal…#c451774e8c → "2026-03-15T06:45"
+{"@call":"concat","args":{"values":[{"@pat…#ff05ea5086 → "  ·  min"
+{"@call":"concat","args":{"values":[{"@pat…#b1db704d27 → " min"
+{"@call":"count","args":{"list":{"@path":"…#55e7d2b314 → 0
+{"@call":"count","args":{"list":{"@path":"…#4e90d61a8b → 0
+{"@call":"daily","args":{"date":"date","da…#bfbcddb7e4 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"first","args":{"value":{"@call":…#ee93375108 → {"done":false,"icon":"💧","id":"s0","mins":1,"t…#be8451c8db
+{"@call":"formatString","args":{"value":"$…#74c2293c0c → "Glass of water. 1 min."
+{"@call":"formatString","args":{"value":"$…#7b1a4baddd → "17 of 17 min left"
+{"@call":"formatString","args":{"value":"$…#db84e475c6 → "6 steps · 17 minutes. Start when you're up."
+{"@call":"formatString","args":{"value":"R…#832837177e → "Routine done. 9 mornings and counting."
+{"@call":"formatString","args":{"value":"T…#6a20f16f52 → "Tomorrow at 06:45"
+{"@call":"if","args":{"condition":{"@call"…#70e100d354 → "accent"
+{"@call":"if","args":{"condition":{"@call"…#509f13b463 → "9 mornings"
+{"@call":"if","args":{"condition":{"@call"…#d5ed0da432 → "✨"
+{"@call":"if","args":{"condition":{"@call"…#9b61c6dabf → "# 💧 Glass of water"
+{"@call":"if","args":{"condition":{"@path"…#5a62c7c7d1 → "Tap Start"
+{"@call":"if","args":{"condition":{"@path"…#40b28c25c5 → "muted"
+{"@call":"if","args":{"condition":{"@path"…#3477685ace → "✓"
+{"@call":"if","args":{"condition":{"@path"…#cb66504144 → "****"
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/cur"}}} → false
+{"@call":"length","args":{"value":{"@path":"/log"}}} → 9
+{"@call":"length","args":{"value":{"@path":"/steps"}}} → 6
+{"@call":"not","args":{"value":{"@call":"i…#ad86629532 → true
+{"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"sum","args":{"field":"mins","lis…#0fb0159f80 → 17
+{"@call":"sum","args":{"field":"mins","lis…#b756caa489 → 17
+{"@call":"today","args":{}} → "2026-03-14"

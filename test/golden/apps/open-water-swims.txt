@@ -1,0 +1,119 @@
+# open-water-swims — Open Water Swims
+
+## data
+start #2b323e5194 swims:[3] draft:object ui:object view:object
+computed /view/list = [{"cond":"Cold","date":"2026-11-14","id":"s3","m":2000…#72f271af88
+computed /view/s/count = 3
+computed /view/s/total = 4500
+computed /view/s/avg = 1500
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 4500
+computed /view/chart = [{"label":"Calm","value":1500},{"label":"Choppy","valu…#f9c6758e22
+reload same; reopen same
+without /swims: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌊 Open Water Swims" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share swims"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Swim"
+    Text#tip text="Never swim alone, note temperature." variant="caption"
+    Row#stats
+      Stat#st_count label="Swims" value=3
+      Stat#st_total label="Total Distance" value=4500 caption="m"
+      Stat#st_week label="This week" value=4500 caption="m"
+    Chart#trend variant="columns" title="Distance · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Calm","value":"C…#22ac38ce12
+    TextField#search label="Search" placeholder="Find swims…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Reservoir**"
+              Text#r_meta text="Nov 14 · 2000 m · Cold" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit swim"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5e584a6652
+    Text#empty text="" variant="caption"
+    Chart#chart title="Distance by Conditions" data=[{"label":"Calm","value":1500},{"label":"Choppy","valu…#f9c6758e22
+
+## screen add
+  Column#root
+    Text#title text="## New swim"
+    TextField#in_spot label="Spot" variant="shortText" value="" placeholder="e.g. Lake east shore" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ffce0c0c62
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_m label="Distance (m)" variant="number" value=0
+    ChoicePicker#in_cond label="Conditions" displayStyle="chips" value=["Calm"] options=[{"label":"Calm","value":"Calm"},{"label":"Choppy","va…#625f2d5583
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit swim"
+    TextField#in_spot label="Spot" variant="shortText" value="" placeholder="e.g. Lake east shore" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ffce0c0c62
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_m label="Distance (m)" variant="number" value=0
+    ChoicePicker#in_cond label="Conditions" displayStyle="chips" value=["Calm"] options=[{"label":"Calm","value":"Calm"},{"label":"Choppy","va…#625f2d5583
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete swim"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌊 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cond = "Cold"
+  /draft/date = "2026-11-14"
+  /draft/id = "s3"
+  /draft/m = 2000
+  /draft/remind = ∅
+  /draft/spot = "Reservoir"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Swim deleted"]
+  headless ok "Swim deleted" unchanged
+save button={} toast=["Spot is required"]
+  headless ok "Spot is required" unchanged
+share button={} native=[["share","🌊 Open Water Swims\n• Reservoir\n• Bay beach\n• Lake east shore"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌊 Ope…#8c7831f266 → "🌊 Open Water Swims\n• Reservoir\n• Bay beach\…#f6cce6def6
+{"@call":"daily","args":{"date":"date","da…#9356f1c57a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#22a3a9830b → null
+{"@call":"first","args":{"value":{"@path":"/draft/cond"}}} → "Calm"
+{"@call":"formatString","args":{"value":"$…#1740ecad95 → " ·  m · "
+{"@call":"formatString","args":{"value":"**${spot}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌊…#41e0fdd57b → "🌊 "
+{"@call":"formatString","args":{"value":"🌊 ${/draft/spot}"}} → "🌊 "
+{"@call":"groupSum","args":{"by":"cond","f…#1ea0354ed7 → [{"label":"Calm","value":1500},{"label":"Chopp…#f9c6758e22
+{"@call":"if","args":{"condition":{"@call"…#d47dd93e46 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/spot"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/swims"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#2961660ea1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#43494e35e1 → 1500
+{"@call":"round","args":{"digits":2,"value…#c5e1013f7a → 4500
+{"@call":"round","args":{"digits":2,"value…#efee8cc14a → 4500
+{"@call":"sort","args":{"by":"date","desc"…#7abe9fc6f7 → [{"cond":"Cold","date":"2026-11-14","id":"s3",…#72f271af88
+{"@call":"today","args":{}} → "2026-03-14"

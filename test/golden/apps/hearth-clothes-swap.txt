@@ -1,0 +1,126 @@
+# hearth-clothes-swap — Clothes Swap
+
+## data
+start #3b2dbabb8f items:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","item":"Denim jacket","owner":"Ben","size"…#6cc195c866
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"M","value":1},{"label":"L","value":1},{"lab…#8ec6980eee
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👗 Clothes Swap" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Clean items only." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_done label="Taken" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 taken"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"XS","value":"XS"…#b24372d1f1
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Denim jacket"
+            Column#r_info weight=1
+              Text#r_title text="**Denim jacket**"
+              Text#r_meta text="L · Ben" variant="caption"
+            Badge#r_tag text="L" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7ecbab40d0
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Size" data=[{"label":"M","value":1},{"label":"L","value":1},{"lab…#8ec6980eee
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Wool coat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_size label="Size" displayStyle="chips" value=["XS"] options=[{"label":"XS","value":"XS"},{"label":"S","value":"S"}…#ab0c8efc28
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Wool coat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_size label="Size" displayStyle="chips" value=["XS"] options=[{"label":"XS","value":"XS"},{"label":"S","value":"S"}…#ab0c8efc28
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/item = "Denim jacket"
+  /draft/owner = "Ben"
+  /draft/photo = ∅
+  /draft/size = "L"
+  /draft/taken = true
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","👗 Clothes Swap\n• Denim jacket\n• Dress\n• Wool coat"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /items/1/taken = false
+  /view/list/0/taken = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👗 Clo…#3986796028 → "👗 Clothes Swap\n• Denim jacket\n• Dress\n• Wool coat"
+{"@call":"count","args":{"list":{"@path":"…#28ebd42132 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/size"}}} → "XS"
+{"@call":"formatString","args":{"value":"$…#9c051c447a → "1 of 3 taken"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#a177395c81 → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupCount","args":{"field":"siz…#c948c96844 → [{"label":"M","value":1},{"label":"L","value":…#8ec6980eee
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#b811baaa3f → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"item","desc"…#2011c65ab5 → [{"id":"s2","item":"Denim jacket","owner":"Ben…#6cc195c866

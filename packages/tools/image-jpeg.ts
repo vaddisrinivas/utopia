@@ -1,9 +1,13 @@
-// JPEG: baseline + progressive decode (Huffman, restart markers, successive approximation), baseline/progressive
-// encode with per-image optimal Huffman tables, and coefficient-level edits (lossless rotate, re-optimise).
-import { be16, Buf, clamp, newImg, type Img } from "./image-core";
+// JPEG: pixels in and out via jpeg-js. Our own: parsing down to DCT coefficients and writing them back with optimal
+// Huffman tables, for the lossless tools (rotate, re-optimise, progressive rewrite, quality estimate).
+import { decode as decodeJpegJs, encode as encodeJpegJs } from "jpeg-js";
+import { be16, Buf, clamp, type Img } from "./image-core";
+
+import "./buffer-global"; // jpeg-js's encoder returns Buffer.from(...)
+
+export const jpegJs = (img: { width: number; height: number; data: Uint8Array }, q: number) => new Uint8Array(encodeJpegJs(img, q).data);
 
 export const ZZ = (() => { const z: number[] = []; for (let s = 0; s < 15; s++) for (let i = 0; i <= s; i++) { const r = s & 1 ? i : s - i, c = s - r; if (r < 8 && c < 8) z.push(r * 8 + c); } return Int32Array.from(z); })();
-const AAN = [1, 1.387039845, 1.306562965, 1.175875602, 1, 0.785694958, 0.5411961, 0.275899379];
 export const STD_Q = [
   [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62, 18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99],
   [17, 18, 24, 47, 99, 99, 99, 99, 18, 21, 26, 66, 99, 99, 99, 99, 24, 26, 56, 99, 99, 99, 99, 99, 47, 66, 99, 99, 99, 99, 99, 99, ...Array(32).fill(99)],
@@ -128,124 +132,20 @@ function decodeScan(b: Uint8Array, pos: number, j: Jpeg, sc: { c: Comp; dc: Huff
   return pos;
 }
 
-/** Inverse DCT of one dequantized block (AAN, as in libjpeg's float IDCT) into 8×8 samples. */
-function idct(c: Int16Array, off: number, mul: Float32Array, ws: Float32Array, out: Uint8ClampedArray, oo: number, stride: number) {
-  for (let i = 0; i < 8; i++) {
-    const g = (r: number) => c[off + r * 8 + i] * mul[r * 8 + i];
-    if (!c[off + 8 + i] && !c[off + 16 + i] && !c[off + 24 + i] && !c[off + 32 + i] && !c[off + 40 + i] && !c[off + 48 + i] && !c[off + 56 + i]) { const dcv = g(0); for (let r = 0; r < 8; r++) ws[r * 8 + i] = dcv; continue; }
-    idct1(g(0), g(1), g(2), g(3), g(4), g(5), g(6), g(7), ws, i, 8);
-  }
-  for (let r = 0; r < 8; r++) {
-    const p = r * 8;
-    idct1(ws[p], ws[p + 1], ws[p + 2], ws[p + 3], ws[p + 4], ws[p + 5], ws[p + 6], ws[p + 7], ws, p, 1);
-    for (let x = 0; x < 8; x++) out[oo + r * stride + x] = ws[p + x] + 128; // rounded and clamped by the Uint8ClampedArray
-  }
-}
-function idct1(i0: number, i1: number, i2: number, i3: number, i4: number, i5: number, i6: number, i7: number, o: Float32Array, at: number, st: number) {
-  let t10 = i0 + i4, t11 = i0 - i4, t13 = i2 + i6, t12 = (i2 - i6) * 1.414213562 - t13;
-  const e0 = t10 + t13, e3 = t10 - t13, e1 = t11 + t12, e2 = t11 - t12;
-  const z13 = i5 + i3, z10 = i5 - i3, z11 = i1 + i7, z12 = i1 - i7;
-  const t7 = z11 + z13, z5 = (z10 + z12) * 1.847759065;
-  t11 = (z11 - z13) * 1.414213562; t10 = 1.0823922 * z12 - z5; t12 = -2.61312593 * z10 + z5;
-  const t6 = t12 - t7, t5 = t11 - t6, t4 = t10 + t5;
-  o[at] = e0 + t7; o[at + 7 * st] = e0 - t7; o[at + st] = e1 + t6; o[at + 6 * st] = e1 - t6;
-  o[at + 2 * st] = e2 + t5; o[at + 5 * st] = e2 - t5; o[at + 4 * st] = e3 + t4; o[at + 3 * st] = e3 - t4;
-}
+/** Pixels via jpeg-js (baseline, progressive, Adobe RGB/CMYK). */
+export const decodeJpeg = (b: Uint8Array): Img => { const r = decodeJpegJs(b, { useTArray: true, formatAsRGBA: true }); return { w: r.width, h: r.height, d: new Uint8ClampedArray(r.data.buffer, r.data.byteOffset, r.data.length) }; };
+/** Coefficients → RGBA pixels (written back out losslessly, then decoded). */
+export const renderJpeg = (j: Jpeg): Img => decodeJpeg(writeJpeg(j, { segments: j.segments.filter((s) => s.marker === 0xee) }));
 
-/** Coefficients → RGBA pixels. */
-export function renderJpeg(j: Jpeg): Img {
-  const ws = new Float32Array(64), planes = j.comps.map((c) => {
-    const qt = j.q[c.tq]; if (!qt) throw new Error("JPEG is missing a quantization table");
-    const mul = Float32Array.from(qt, (v, i) => (v * AAN[i >> 3] * AAN[i & 7]) / 8), stride = c.bw * 8, p = new Uint8ClampedArray(stride * c.bh * 8);
-    for (let by = 0; by < c.bh; by++) for (let bx = 0; bx < c.bw; bx++) idct(c.coef, (by * c.bw + bx) * 64, mul, ws, p, by * 8 * stride + bx * 8, stride);
-    return { p, stride };
-  });
-  const { mh, mv } = geometry(j), im = newImg(j.w, j.h), d = im.d, n = j.comps.length;
-  // Subsampled channels are interpolated between sample centres (like libjpeg's "fancy" upsampling).
-  const axis = (n: number, f: number, max: number) => { const i0 = new Int32Array(n), i1 = new Int32Array(n), t = new Float32Array(n); for (let x = 0; x < n; x++) { const p = Math.max(0, ((x + 0.5) * f) / max - 0.5), a = Math.floor(p), lim = Math.ceil((n * f) / max) - 1; i0[x] = Math.min(a, lim); i1[x] = Math.min(a + 1, lim); t[x] = p - a; } return { i0, i1, t }; };
-  const xs = j.comps.map((c) => axis(j.w, c.h, mh)), ys = j.comps.map((c) => axis(j.h, c.v, mv)), full = j.comps.map((c) => c.h === mh && c.v === mv);
-  const rgb = n === 3 && (j.adobe === 0 || (j.comps[0].id === 82 && j.comps[1].id === 71 && j.comps[2].id === 66));
-  const s = [0, 0, 0, 0];
-  for (let y = 0; y < j.h; y++)
-    for (let x = 0; x < j.w; x++) {
-      for (let k = 0; k < n; k++) {
-        const P = planes[k].p, st = planes[k].stride, X = xs[k], Y = ys[k];
-        if (full[k]) { s[k] = P[y * st + x]; continue; }
-        const r0 = Y.i0[y] * st, r1 = Y.i1[y] * st, tx = X.t[x], a = P[r0 + X.i0[x]] + (P[r0 + X.i1[x]] - P[r0 + X.i0[x]]) * tx, b = P[r1 + X.i0[x]] + (P[r1 + X.i1[x]] - P[r1 + X.i0[x]]) * tx;
-        s[k] = a + (b - a) * Y.t[y];
-      }
-      const o = (y * j.w + x) * 4;
-      if (n === 1) d[o] = d[o + 1] = d[o + 2] = s[0];
-      else if (rgb) (d[o] = s[0]), (d[o + 1] = s[1]), (d[o + 2] = s[2]);
-      else {
-        const Y = s[0], cb = s[1] - 128, cr = s[2] - 128;
-        let r = Y + 1.402 * cr, g = Y - 0.344136 * cb - 0.714136 * cr, bl = Y + 1.772 * cb;
-        if (n === 4) {
-          if (j.adobe !== 2) (r = s[0]), (g = s[1]), (bl = s[2]);
-          const k = j.adobe >= 0 ? s[3] : 255 - s[3], inv = j.adobe >= 0 ? (v: number) => v : (v: number) => 255 - v;
-          r = (clamp(inv(r)) * k) / 255; g = (clamp(inv(g)) * k) / 255; bl = (clamp(inv(bl)) * k) / 255;
-        }
-        d[o] = r; d[o + 1] = g; d[o + 2] = bl;
-      }
-      d[o + 3] = 255;
-    }
-  return im;
+/** RGBA → JPEG via jpeg-js (alpha flattened onto white); extra marker segments go after its APP0, progressive is a lossless rewrite. */
+export function encodeJpeg(im: Img, quality = 85, o: { progressive?: boolean; segments?: Segment[] } = {}): Uint8Array {
+  const d = Uint8Array.from(im.d, (v, i) => ((i & 3) === 3 ? 255 : (v * im.d[i | 3] + 255 * (255 - im.d[i | 3])) / 255));
+  let b = jpegJs({ width: im.w, height: im.h, data: d }, Math.min(100, Math.max(1, Math.round(quality))));
+  if (o.segments?.length) { const at = 4 + be16(b, 4), seg = new Buf(); for (const x of o.segments) seg.u16(0xff00 | x.marker).u16(x.data.length + 2).bytes(x.data); b = new Uint8Array([...b.subarray(0, at), ...seg.done(), ...b.subarray(at)]); }
+  return o.progressive ? writeJpeg(parseJpeg(b), { progressive: true, segments: parseJpeg(b).segments.filter((x) => x.marker !== 0xe0) }) : b;
 }
-export const decodeJpeg = (b: Uint8Array) => renderJpeg(parseJpeg(b));
-
-/** Forward DCT (AAN float, as in libjpeg) of 8×8 samples in place; outputs are scaled by 8·AAN[u]·AAN[v]. */
-function fdct(d: Float32Array) {
-  for (let pass = 0; pass < 2; pass++)
-    for (let i = 0; i < 8; i++) {
-      const st = pass ? 8 : 1, at = pass ? i : i * 8;
-      const d0 = d[at], d1 = d[at + st], d2 = d[at + 2 * st], d3 = d[at + 3 * st], d4 = d[at + 4 * st], d5 = d[at + 5 * st], d6 = d[at + 6 * st], d7 = d[at + 7 * st];
-      const t0 = d0 + d7, t7 = d0 - d7, t1 = d1 + d6, t6 = d1 - d6, t2 = d2 + d5, t5 = d2 - d5, t3 = d3 + d4, t4 = d3 - d4;
-      let t10 = t0 + t3, t13 = t0 - t3, t11 = t1 + t2, t12 = t1 - t2;
-      d[at] = t10 + t11; d[at + 4 * st] = t10 - t11;
-      const z1 = (t12 + t13) * 0.707106781;
-      d[at + 2 * st] = t13 + z1; d[at + 6 * st] = t13 - z1;
-      t10 = t4 + t5; t11 = t5 + t6; t12 = t6 + t7;
-      const z5 = (t10 - t12) * 0.382683433, z2 = 0.5411961 * t10 + z5, z4 = 1.306562965 * t12 + z5, z3 = t11 * 0.707106781, z11 = t7 + z3, z13 = t7 - z3;
-      d[at + 5 * st] = z13 + z2; d[at + 3 * st] = z13 - z2; d[at + st] = z11 + z4; d[at + 7 * st] = z11 - z4;
-    }
-}
-
-/** RGBA → quantized coefficients (YCbCr 4:2:0, or one grey channel when the picture has no colour). Alpha is flattened onto white. */
-export function toJpeg(im: Img, quality = 85, subsample = true): Jpeg {
-  const { w, h, d } = im;
-  let gray = true;
-  for (let i = 0; i < d.length && gray; i += 4) gray = d[i] === d[i + 1] && d[i] === d[i + 2];
-  const q = [qTable(STD_Q[0], quality), qTable(STD_Q[1], quality)], sub = !gray && subsample ? 2 : 1;
-  const comps: Comp[] = (gray ? [1] : [1, 2, 3]).map((id, k) => ({ id, h: k ? 1 : sub, v: k ? 1 : sub, tq: k ? 1 : 0, bw: 0, bh: 0, coef: new Int16Array(0), pred: 0 }));
-  const j: Jpeg = { w, h, comps, q, progressive: false, adobe: -1, segments: [], restart: 0 }, g = geometry(j);
-  const pw = g.mx * 8 * g.mh, ph = g.my * 8 * g.mv, planes = comps.map(() => new Float32Array(pw * ph));
-  for (let y = 0; y < ph; y++)
-    for (let x = 0; x < pw; x++) {
-      const i = (Math.min(y, h - 1) * w + Math.min(x, w - 1)) * 4, a = d[i + 3] / 255, r = d[i] * a + 255 * (1 - a), gg = d[i + 1] * a + 255 * (1 - a), b = d[i + 2] * a + 255 * (1 - a), o = y * pw + x;
-      planes[0][o] = 0.299 * r + 0.587 * gg + 0.114 * b;
-      if (!gray) (planes[1][o] = -0.168736 * r - 0.331264 * gg + 0.5 * b + 128), (planes[2][o] = 0.5 * r - 0.418688 * gg - 0.081312 * b + 128);
-    }
-  const blk = new Float32Array(64);
-  comps.forEach((c, k) => {
-    c.bw = g.mx * c.h; c.bh = g.my * c.v; c.coef = new Int16Array(c.bw * c.bh * 64);
-    const f = g.mh / c.h, div = Float32Array.from(q[c.tq], (v, i) => v * AAN[i >> 3] * AAN[i & 7] * 8), src = planes[k];
-    for (let by = 0; by < c.bh; by++)
-      for (let bx = 0; bx < c.bw; bx++) {
-        for (let y = 0; y < 8; y++)
-          for (let x = 0; x < 8; x++) {
-            let s = 0;
-            const sx = (bx * 8 + x) * f, sy = (by * 8 + y) * f;
-            for (let yy = 0; yy < f; yy++) for (let xx = 0; xx < f; xx++) s += src[(sy + yy) * pw + sx + xx];
-            blk[y * 8 + x] = s / (f * f) - 128;
-          }
-        fdct(blk);
-        const o = (by * c.bw + bx) * 64;
-        for (let i = 0; i < 64; i++) c.coef[o + i] = Math.round(blk[i] / div[i]);
-      }
-  });
-  return j;
-}
-export const encodeJpeg = (im: Img, quality = 85, o: { progressive?: boolean; segments?: Segment[] } = {}) => writeJpeg(toJpeg(im, quality), o);
+/** RGBA → quantized coefficients (for coefficient-level tools). */
+export const toJpeg = (im: Img, quality = 85, _subsample = true): Jpeg => parseJpeg(encodeJpeg(im, quality));
 
 // ---- Writing: every scan is run twice, first to count symbols (for optimal Huffman tables), then to emit.
 

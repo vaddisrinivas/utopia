@@ -1,0 +1,107 @@
+# recipe-scaler — Batch Planner
+
+## data
+start #30d5a90dd2 batches:[3] draft:object ui:object view:object
+computed /view/list = [{"base":4,"event":"Game day","id":"s1","name":"Chili"…#b215ff0b94
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+reload same; reopen same
+without /batches: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥣 Batch Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share batches"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Batch"
+    Text#tip text="Multiply the base servings." variant="caption"
+    Row#stats
+      Stat#st_count label="Batches" value=3
+      Stat#st_avg label="Avg Base servings" value=7.3
+    TextField#search label="Search" placeholder="Find batches…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Chili"
+            Column#r_info weight=1
+              Text#r_title text="**Chili**"
+              Text#r_meta text="4 · 12 · Game day" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit batch"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #85ddca073a
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New batch"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Chili" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    Slider#in_base label="Base servings" min=0 max=50 steps=50 value=0
+    TextField#in_target label="Target servings" variant="number" value=0
+    TextField#in_event label="Occasion" variant="shortText" value="" placeholder="e.g. Game day"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit batch"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Chili" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    Slider#in_base label="Base servings" min=0 max=50 steps=50 value=0
+    TextField#in_target label="Target servings" variant="number" value=0
+    TextField#in_event label="Occasion" variant="shortText" value="" placeholder="e.g. Game day"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete batch"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/base = 4
+  /draft/event = "Game day"
+  /draft/id = "s1"
+  /draft/name = "Chili"
+  /draft/photo = ∅
+  /draft/target = 12
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Batch deleted"]
+  headless ok "Batch deleted" unchanged
+save button={} toast=["Recipe is required"]
+  headless ok "Recipe is required" unchanged
+share button={} native=[["share","🥣 Batch Planner\n• Chili\n• Cookies\n• Lasagna"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["🥣 Bat…#611adbad79 → "🥣 Batch Planner\n• Chili\n• Cookies\n• Lasagna"
+{"@call":"find","args":{"id":{"@path":"/$e…#8f88c10303 → null
+{"@call":"formatString","args":{"value":"$…#8cd4991e3e → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#0c2785f5d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/batches"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ea48acf0c1 → 7.3
+{"@call":"round","args":{"digits":2,"value…#84b6218f7d → 22
+{"@call":"sort","args":{"by":"name","desc"…#3359543933 → [{"base":4,"event":"Game day","id":"s1","name"…#b215ff0b94

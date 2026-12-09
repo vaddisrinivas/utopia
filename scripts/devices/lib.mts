@@ -13,7 +13,6 @@ export const opt = (name: string, dflt?: string) => {
 };
 export const flag = (name: string) => args.includes(`--${name}`);
 export const sh = (cmd: string, a: string[], o: ExecFileSyncOptions = {}) => execFileSync(cmd, a, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64e6, ...o }) as string;
-export const shBuf = (cmd: string, a: string[]) => execFileSync(cmd, a, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64e6 });
 export const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Retries `get` until it returns something truthy or `ms` runs out. */
 export async function until<T>(get: () => T | Promise<T>, ms: number, every = 500): Promise<T | undefined> {
@@ -106,4 +105,27 @@ export function finish(title: string) {
   if (bad.length) console.log(bad.map((n) => `✗ ${n}`).join("\n"));
   if (skipped.length) console.log(skipped.map((n) => `– ${n}`).join("\n"));
   return bad.length ? 1 : 0;
+}
+
+/**
+ * The phones' report (scripts/devices/{android,ios}.sh): lib.mts --report <os> <dir> <scale> <title>. Reads what their Maestro runs left in <dir>:
+ * each run-<check>/report.xml (a flow passed or failed), the parity-result lines the parity flow logged, the shots (<screen>-<mode>.png,
+ * scaled down by <scale> and checked against test/baselines/<os>; none when <os> is "-"), and checks.txt (the shell's own ✓/✗/– lines).
+ */
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href && flag("report")) {
+  const [os, dir, scale, title] = args.slice(1), { readdirSync } = await import("node:fs"), runs = readdirSync(dir).filter((d) => d.startsWith("run-")).sort();
+  for (const run of runs) {
+    const xml = existsSync(`${dir}/${run}/report.xml`) ? readFileSync(`${dir}/${run}/report.xml`, "utf8") : "", fail = xml.match(/<failure[^>]*message="([^"]*)"/)?.[1];
+    expect(run.slice(4) + (!xml ? `: no result (${dir}/${run}/maestro.log)` : fail ? `: ${fail}` : ""), !!xml && !fail);
+    const logs = readdirSync(`${dir}/${run}`, { recursive: true }).map(String).filter((f) => f.endsWith("logs/maestro.log"));
+    for (const f of logs) for (const m of readFileSync(`${dir}/${run}/${f}`, "utf8").matchAll(/parity-result \{.*\}/g)) checkParity(os, parityLine(m[0]));
+  }
+  const shots = os === "-" ? undefined : baselines(os), pngs = runs.flatMap((r) => readdirSync(`${dir}/${r}`, { recursive: true }).map((f) => `${dir}/${r}/${f}`)).filter((f) => f.includes("/shots/"));
+  for (const file of shots ? pngs : []) {
+    const [, name, mode] = file.match(/([a-z]+)-(\w+)\.png$/)!, png = readFileSync(file);
+    shots!.check(`${name}-${Math.round(png.readUInt32BE(16) / +scale)}-${mode}.png`, shrink(png, +scale), allowed(name));
+  }
+  if (pngs.length) shots?.done();
+  if (existsSync(`${dir}/checks.txt`)) for (const l of readFileSync(`${dir}/checks.txt`, "utf8").split("\n").filter(Boolean)) l[0] === "–" ? skip(...(l.slice(2).split(": ") as [string, string])) : expect(l.slice(2), l[0] === "✓");
+  process.exit(finish(title));
 }

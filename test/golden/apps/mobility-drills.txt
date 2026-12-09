@@ -1,0 +1,115 @@
+# mobility-drills — Mobility Drills
+
+## data
+start #462feba964 drills:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s3","joint":"Ankles","name":"Ankl…#9fbdd054b6
+computed /view/s/count = 3
+computed /view/s/total = 33
+computed /view/s/avg = 11
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Spine","value":10},{"label":"Hips","value":…#861d855009
+reload same; reopen same
+without /drills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔄 Mobility Drills" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drill"
+    Text#tip text="Move through full range, no pain." variant="caption"
+    Row#stats
+      Stat#st_count label="Drills" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Reps" value=11 caption="reps"
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Neck","value":"N…#64f272eee5
+    TextField#search label="Search" placeholder="Find drills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Ankle rocks**"
+              Text#r_meta text="Ankles · 15 reps" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit drill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b802a063dd
+    Text#empty text="" variant="caption"
+    Chart#chart title="Reps by Joint" data=[{"label":"Spine","value":10},{"label":"Hips","value":…#861d855009
+
+## screen add
+  Column#root
+    Text#title text="## New drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Cat-cow" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    ChoicePicker#in_joint label="Joint" displayStyle="chips" value=["Neck"] options=[{"label":"Neck","value":"Neck"},{"label":"Shoulders",…#ab6b65790f
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Cat-cow" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    ChoicePicker#in_joint label="Joint" displayStyle="chips" value=["Neck"] options=[{"label":"Neck","value":"Neck"},{"label":"Shoulders",…#ab6b65790f
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/joint = "Ankles"
+  /draft/name = "Ankle rocks"
+  /draft/reps = 15
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Drill deleted"]
+  headless ok "Drill deleted" unchanged
+save button={} toast=["Drill is required"]
+  headless ok "Drill is required" unchanged
+share button={} native=[["share","🔄 Mobility Drills\n• Ankle rocks\n• Cat-cow\n• Hip 90/90"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /drills/2/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🔄 Mob…#78943f85a9 → "🔄 Mobility Drills\n• Ankle rocks\n• Cat-cow\n• Hip 90/90"
+{"@call":"count","args":{"list":{"@path":"…#ec2b7ce9f9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4344cfccc6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/joint"}}} → "Neck"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#e724071941 → " ·  reps"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"joint","…#cfbb55bfdb → [{"label":"Spine","value":10},{"label":"Hips",…#861d855009
+{"@call":"if","args":{"condition":{"@call"…#7e8b108e17 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drills"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#79d150539c → 11
+{"@call":"round","args":{"digits":2,"value…#136a9678f9 → 33
+{"@call":"sort","args":{"by":"name","desc"…#2d42178f18 → [{"done":false,"id":"s3","joint":"Ankles","nam…#9fbdd054b6

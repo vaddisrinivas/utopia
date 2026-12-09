@@ -1,5 +1,5 @@
 #!/bin/sh
-# A store-ready Android build, made on this machine (never EAS, never uploaded) → dist-native/android/Utopia.aab and Utopia.apk
+# A store-ready Android build, made on this machine (never EAS, never uploaded) → dist-native/android/<name>.aab and <name>.apk (brand.json's name)
 # Signed with your upload keystore when these are set (empty by default; see README "Store-ready builds"):
 #   ANDROID_KEYSTORE           path to the .jks/.keystore file (kept outside the repo)
 #   ANDROID_KEYSTORE_PASSWORD  its password
@@ -29,6 +29,7 @@ else
 fi
 
 (cd android && "$@" ./gradlew --no-daemon bundleRelease assembleRelease)
-cp android/app/build/outputs/bundle/release/app-release.aab "$OUT/Utopia.aab"
-cp android/app/build/outputs/apk/release/app-release.apk "$OUT/Utopia.apk"
-echo "$OUT/Utopia.aab and Utopia.apk, signed with $SIGNED"
+NAME=$(node -p "require('./brand.json').name") # who this build is (brand.json)
+cp android/app/build/outputs/bundle/release/app-release.aab "$OUT/$NAME.aab"
+cp android/app/build/outputs/apk/release/app-release.apk "$OUT/$NAME.apk"
+echo "$OUT/$NAME.aab and $NAME.apk, signed with $SIGNED"

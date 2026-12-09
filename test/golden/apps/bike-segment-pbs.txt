@@ -1,0 +1,147 @@
+# bike-segment-pbs — Segment Records
+
+## data
+start #8a0157db00 segments:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s2","kind":"Sprint","name"…#3b4dc3ba69
+computed /view/s/count = 3
+computed /view/s/total = 1355
+computed /view/s/avg = 451.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Climb","value":412},{"label":"Sprint","valu…#4ce5cc8c37
+reload same; reopen same
+without /segments: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥇 Segment Records" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share segments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Segment"
+    Text#tip text="Beat your own time, nobody else's." variant="caption"
+    Row#stats
+      Stat#st_count label="Segments" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Best time" value=451.7 caption="s"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Climb","value":"…#dc8f24677d
+    TextField#search label="Search" placeholder="Find segments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Bridge sprint"
+            Column#r_info weight=1
+              Text#r_title text="**Bridge sprint**"
+              Text#r_meta text="38 s · Sprint · Dec 5" variant="caption"
+            Badge#r_tag text="Sprint" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit segment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #fc33d73009
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Best time by Type" data=[{"label":"Climb","value":412},{"label":"Sprint","valu…#4ce5cc8c37
+    Heatmap#heat title="Segments by day" data=[{"date":"2026-12-03","id":"s1","kind":"Climb","name":…#e9883fd4a3 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New segment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Segment" variant="shortText" value="" placeholder="e.g. Mill Hill" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#68267a9188
+    TextField#in_secs label="Best time (s)" variant="number" value=10
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Climb"] options=[{"label":"Climb","value":"Climb"},{"label":"Sprint","…#d06da84219
+    DateTimeInput#in_date label="Set on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the set on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit segment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Segment" variant="shortText" value="" placeholder="e.g. Mill Hill" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#68267a9188
+    TextField#in_secs label="Best time (s)" variant="number" value=10
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Climb"] options=[{"label":"Climb","value":"Climb"},{"label":"Sprint","…#d06da84219
+    DateTimeInput#in_date label="Set on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the set on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete segment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥇 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/date = "2026-12-05"
+  /draft/id = "s2"
+  /draft/kind = "Sprint"
+  /draft/name = "Bridge sprint"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/secs = 38
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Segment deleted"]
+  headless ok "Segment deleted" unchanged
+save button={} toast=["Segment is required"]
+  headless ok "Segment is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥇 Segment Records\n• Bridge sprint\n• Mill Hill\n• Lakeside flat"]]
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🥇 Seg…#2f1842c832 → "🥇 Segment Records\n• Bridge sprint\n• Mill Hi…#5dfb61d597
+{"@call":"count","args":{"above":{"date":{…#3d0d35aab3 → 3
+{"@call":"daily","args":{"date":"date","da…#8e30309428 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a239c6048c → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Climb"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#75d9a27db6 → " s ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🥇…#46a1496f20 → "🥇 "
+{"@call":"formatString","args":{"value":"🥇 ${/draft/name}"}} → "🥇 "
+{"@call":"groupSum","args":{"by":"kind","f…#3a15bdf771 → [{"label":"Climb","value":412},{"label":"Sprin…#4ce5cc8c37
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#eebd028001 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/segments"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7a733b60aa → 451.7
+{"@call":"round","args":{"digits":2,"value…#ec4dfcb24c → 1355
+{"@call":"sort","args":{"by":"date","desc"…#c09fd803da → [{"date":"2026-12-05","id":"s2","kind":"Sprint…#3b4dc3ba69
+{"@call":"today","args":{}} → "2026-03-14"

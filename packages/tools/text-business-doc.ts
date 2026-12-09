@@ -1,4 +1,11 @@
+import { selectOne } from "css-select";
+import { isCDATA, isTag, isText, type AnyNode, type Element, type ParentNode } from "domhandler";
 import { strToU8, unzipSync, zipSync, type Zippable } from "fflate";
+import { textContent } from "domutils";
+import { parseDocument } from "htmlparser2";
+import MarkdownIt from "markdown-it";
+import Papa from "papaparse";
+import Turndown from "turndown";
 import { cp1252 } from "./text-business-charset";
 import { file, lines, stem, str, tool, type Bytes, type Tool } from "./kit";
 import { wrapText } from "./text-business-lines";
@@ -24,143 +31,69 @@ const trimSpans = (c: Span[]) => {
   return o.filter((s) => s.t || s.img);
 };
 
-// ---------- Markdown ----------
-export function mdInline(s: string, st: Omit<Span, "t"> = {}): Span[] {
-  const out: Span[] = [];
-  let buf = "";
-  const push = (sp: Span[]) => { if (buf) out.push({ ...st, t: buf }); buf = ""; out.push(...sp); };
-  for (let i = 0; i < s.length; ) {
-    const r = s.slice(i);
-    let m: RegExpMatchArray | null;
-    if (r[0] === "\\" && /^\\[!-/:-@[-`{-~]/.test(r)) (buf += r[1]), (i += 2);
-    else if ((m = r.match(/^(`+)([\s\S]*?[^`])\1(?!`)/))) push([{ ...st, t: m[2].replace(/^ (.*) $/, "$1"), code: true }]), (i += m[0].length);
-    else if ((m = r.match(/^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/))) push([{ ...st, t: m[1], img: m[2] }]), (i += m[0].length);
-    else if ((m = r.match(/^\[((?:[^[\]]|\[[^\]]*\])*)\]\(\s*<?([^)\s>]*)>?(?:\s+"[^"]*")?\s*\)/))) push(mdInline(m[1], { ...st, href: m[2] })), (i += m[0].length);
-    else if ((m = r.match(/^<((?:https?|mailto):[^>\s]+)>/))) push([{ ...st, t: m[1].replace(/^mailto:/, ""), href: m[1] }]), (i += m[0].length);
-    else if ((m = r.match(/^(\*\*|__)(?=\S)([\s\S]*?\S)\1/))) push(mdInline(m[2], { ...st, b: true })), (i += m[0].length);
-    else if ((m = r.match(/^~~(?=\S)([\s\S]*?\S)~~/))) push(mdInline(m[1], { ...st, s: true })), (i += m[0].length);
-    else if ((m = r.match(/^\*(?=[^\s*])((?:\*\*[\s\S]+?\*\*|[^*])*?[^\s*])\*/)) || (!/\w$/.test(s.slice(0, i)) && (m = r.match(/^_(?=\S)([\s\S]*?\S)_(?!\w)/))))
-      push(mdInline(m[1], { ...st, i: true })), (i += m[0].length);
-    else (buf += r[0]), i++;
+// ---------- Markdown (markdown-it tokens → blocks) ----------
+const md = new MarkdownIt();
+md.core.ruler.push("ids", (st) => st.tokens.forEach((t, i) => t.type === "heading_open" && t.attrSet("id", anchor(st.tokens[i + 1].content))));
+type Tok = ReturnType<typeof md.parse>[number];
+function mdSpans(ts: Tok[] = [], soft = "\n"): Span[] {
+  const out: Span[] = [], st: Omit<Span, "t"> = {}, hrefs: string[] = [];
+  const flag = { strong: "b", em: "i", s: "s" } as const;
+  for (const t of ts) {
+    const f = flag[t.type.replace(/_(open|close)$/, "") as keyof typeof flag];
+    if (f) { if (t.nesting > 0) st[f] = true; else delete st[f]; }
+    else if (t.type === "link_open") { hrefs.push(t.attrGet("href") ?? ""); st.href = hrefs[hrefs.length - 1]; }
+    else if (t.type === "link_close") { hrefs.pop(); if (hrefs.length) st.href = hrefs[hrefs.length - 1]; else delete st.href; }
+    else if (t.type === "image") out.push({ ...st, t: t.content, img: t.attrGet("src") ?? "" });
+    else if (t.type === "code_inline") out.push({ ...st, t: t.content, code: true });
+    else if (t.type === "softbreak" || t.type === "hardbreak") out.push({ ...st, t: t.type === "softbreak" ? soft : "\n" });
+    else if (t.content) out.push({ ...st, t: t.content });
   }
-  push([]);
   return merge(out);
 }
-
-const TABLE_SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
-const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => mdInline(c.trim().replace(/\\\|/g, "|")));
-export function readMarkdown(src: string): Block[] {
-  const L = lines(src), out: Block[] = [];
-  let para: string[] = [], quote: string[] | null = null;
-  const flush = () => {
-    if (para.length) out.push({ k: "p", c: mdInline(para.join("\n")) });
-    if (quote) out.push({ k: "quote", c: mdInline(quote.join("\n")) });
-    (para = []), (quote = null);
-  };
-  for (let n = 0; n < L.length; n++) {
-    const l = L[n];
-    let m: RegExpMatchArray | null;
-    if ((m = l.match(/^ {0,3}(`{3,}|~{3,})\s*([\w+-]*)/))) {
-      flush();
-      const body: string[] = [];
-      while (++n < L.length && !L[n].trimStart().startsWith(m[1])) body.push(L[n]);
-      out.push({ k: "code", lang: m[2], text: body.join("\n") });
-    } else if (!l.trim()) flush();
-    else if (para.length && /^ {0,3}(=+|-+)\s*$/.test(l)) { out.push({ k: "h", level: l.trim()[0] === "=" ? 1 : 2, c: mdInline(para.join(" ")) }); para = []; }
-    else if ((m = l.match(/^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/))) (flush(), out.push({ k: "h", level: m[1].length, c: mdInline(m[2] ?? "") }));
-    else if (/^ {0,3}([-*_])(\s*\1){2,}\s*$/.test(l)) (flush(), out.push({ k: "hr" }));
-    else if ((m = l.match(/^ {0,3}>\s?(.*)$/))) { if (para.length) flush(); (quote ??= []).push(m[1]); }
-    else if ((m = l.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/))) {
-      flush();
-      const depth = Math.floor(m[1].replace(/\t/g, "    ").length / 2), item = [m[3]];
-      while (n + 1 < L.length && L[n + 1].trim() && !/^\s*([-*+]|\d{1,9}[.)])\s+/.test(L[n + 1]) && !/^ {0,3}(#|>|`{3}|~{3})/.test(L[n + 1])) item.push(L[++n].trim());
-      out.push({ k: "li", ord: /\d/.test(m[2]), depth, c: mdInline(item.join("\n")) });
-    } else if (l.includes("|") && !para.length && TABLE_SEP.test(L[n + 1] ?? "") && L[n + 1].includes("-")) {
-      flush();
-      const rows = [cells(l)];
-      for (n += 2; n < L.length && L[n].includes("|") && L[n].trim(); n++) rows.push(cells(L[n]));
-      n--;
-      out.push({ k: "table", rows });
-    } else if (/^( {4}|\t)/.test(l) && !para.length && !quote) {
-      const body = [l.replace(/^( {4}|\t)/, "")];
-      while (n + 1 < L.length && (/^( {4}|\t)/.test(L[n + 1]) || !L[n + 1].trim())) body.push(L[++n].replace(/^( {4}|\t)/, ""));
-      out.push({ k: "code", lang: "", text: body.join("\n").replace(/\n+$/, "") });
-    } else if (quote) quote.push(l.trim());
-    else para.push(l.trim());
+/** Markdown → blocks; `soft` is what a plain line break inside a paragraph becomes. */
+export function readMarkdown(src: string, soft = "\n"): Block[] {
+  const out: Block[] = [], lists: boolean[] = [];
+  let quote = 0, heading = 0, itemOpen = false, rows: Span[][][] | null = null;
+  for (const t of md.parse(String(src ?? ""), {})) {
+    if (t.type === "heading_open") heading = +t.tag[1];
+    else if (t.type === "bullet_list_open" || t.type === "ordered_list_open") lists.push(t.type[0] === "o");
+    else if (t.type === "bullet_list_close" || t.type === "ordered_list_close") lists.pop();
+    else if (t.type === "list_item_open") itemOpen = true;
+    else if (t.type === "blockquote_open" || t.type === "blockquote_close") quote += t.nesting;
+    else if (t.type === "table_open") rows = [];
+    else if (t.type === "table_close") { out.push({ k: "table", rows: rows! }); rows = null; }
+    else if (t.type === "tr_open") rows!.push([]);
+    else if (t.type === "hr") out.push({ k: "hr" });
+    else if (t.type === "fence" || t.type === "code_block") out.push({ k: "code", lang: t.info.trim().split(/\s/)[0], text: t.content.replace(t.type === "fence" ? /\n$/ : /\n+$/, "") });
+    else if (t.type === "inline") {
+      const c = mdSpans(t.children ?? [], soft);
+      if (rows) rows[rows.length - 1].push(c);
+      else if (heading) { out.push({ k: "h", level: heading, c }); heading = 0; }
+      else if (itemOpen) { out.push({ k: "li", ord: lists[lists.length - 1], depth: lists.length - 1, c }); itemOpen = false; }
+      else out.push({ k: quote ? "quote" : "p", c });
+    }
   }
-  flush();
   return out;
 }
 
-// ---------- HTML ----------
-// HTML 4 Latin-1 entities are U+00A0–U+00FF in order; plus the common typographic ones.
-const LATIN1_ENT = "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml";
-const ENT: Record<string, string> = {
-  ...Object.fromEntries(LATIN1_ENT.split(" ").map((n, i) => [n, String.fromCharCode(160 + i)])),
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", hellip: "…", mdash: "—", ndash: "–", lsquo: "‘", rsquo: "’", sbquo: "‚", ldquo: "“", rdquo: "”", bdquo: "„", bull: "•", euro: "€", trade: "™", dagger: "†", Dagger: "‡", permil: "‰", lsaquo: "‹", rsaquo: "›",
-  OElig: "Œ", oelig: "œ", Scaron: "Š", scaron: "š", Yuml: "Ÿ", fnof: "ƒ", circ: "ˆ", tilde: "˜", ensp: "\u2002", emsp: "\u2003", thinsp: "\u2009", zwnj: "\u200c", zwj: "\u200d", larr: "←", rarr: "→", uarr: "↑", darr: "↓", hearts: "♥", check: "✓",
-};
-export const unent = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (m, e: string) => (e[0] === "#" ? String.fromCodePoint(parseInt(e.slice(e[1] === "x" || e[1] === "X" ? 2 : 1), e[1] === "x" || e[1] === "X" ? 16 : 10)) : ENT[e] ?? ENT[e.toLowerCase()] ?? m));
-const attr = (a: string, k: string) => unent(a.match(new RegExp(`\\b${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(1).find((x) => x !== undefined) ?? "");
-
-export function readHtml(src: string): Block[] {
-  const html = src.replace(/<(script|style|head|template|noscript|svg)\b[\s\S]*?<\/\1\s*>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
-  const out: Block[] = [], lists: boolean[] = [], st = { b: 0, i: 0, s: 0, code: 0 }, hrefs: string[] = [];
-  let spans: Span[] = [], kind: { k: "p" | "quote" | "li" | "h"; level?: number } = { k: "p" }, pre: { lang: string; text: string } | null = null, table: Span[][][] | null = null, row: Span[][] | null = null, inCell = false;
-  const flush = () => {
-    if (inCell) return;
-    const c = trimSpans(spans);
-    spans = [];
-    if (!c.length) return;
-    if (kind.k === "h") out.push({ k: "h", level: kind.level!, c });
-    else if (kind.k === "li") out.push({ k: "li", ord: !!lists[lists.length - 1], depth: Math.max(0, lists.length - 1), c });
-    else out.push({ k: kind.k, c });
-  };
-  const add = (t: string) => spans.push({ t, ...(st.b && { b: true }), ...(st.i && { i: true }), ...(st.s && { s: true }), ...(st.code && { code: true }), ...(hrefs.length && hrefs[hrefs.length - 1] && { href: hrefs[hrefs.length - 1] }) });
-  for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)/g)) {
-    if (m[4] !== undefined) { if (pre) pre.text += unent(m[4]); else add(unent(m[4]).replace(/[ \t\r\n\f]+/g, " ")); continue; }
-    const close = !!m[1], tag = m[2].toLowerCase(), a = m[3];
-    if (pre && tag !== "pre") { if (tag === "br") pre.text += "\n"; if (tag === "code" && !close) pre.lang ||= (attr(a, "class").match(/language-([\w+-]+)/)?.[1] ?? ""); continue; }
-    const h = tag.match(/^h([1-6])$/);
-    if (h) { flush(); kind = close ? { k: lists.length ? "li" : "p" } : { k: "h", level: +h[1] }; }
-    else if (tag === "ul" || tag === "ol") { flush(); if (close) lists.pop(); else lists.push(tag === "ol"); kind = { k: lists.length ? "li" : "p" }; }
-    else if (tag === "li") (flush(), (kind = { k: "li" }));
-    else if (tag === "blockquote") (flush(), (kind = { k: close ? "p" : "quote" }));
-    else if (tag === "pre") { if (close && pre) { out.push({ k: "code", lang: pre.lang, text: pre.text.replace(/^\n/, "").replace(/\n$/, "") }); pre = null; } else if (!close) (flush(), (pre = { lang: "", text: "" })); }
-    else if (tag === "br") add("\n");
-    else if (tag === "hr") (flush(), out.push({ k: "hr" }));
-    else if (tag === "table") { flush(); if (close && table) { out.push({ k: "table", rows: table }); table = null; } else if (!close) table = []; }
-    else if (tag === "tr") { if (close && row && table) (table.push(row), (row = null)); else if (!close) row = []; }
-    else if (tag === "td" || tag === "th") { if (close) { row?.push(trimSpans(spans)); spans = []; inCell = false; } else { flush(); inCell = true; } }
-    else if (tag === "b" || tag === "strong") st.b += close ? -1 : 1;
-    else if (tag === "i" || tag === "em") st.i += close ? -1 : 1;
-    else if (tag === "s" || tag === "del" || tag === "strike") st.s += close ? -1 : 1;
-    else if (tag === "code" || tag === "kbd" || tag === "samp" || tag === "tt") st.code += close ? -1 : 1;
-    else if (tag === "a") close ? hrefs.pop() : hrefs.push(attr(a, "href"));
-    else if (tag === "img") spans.push({ t: attr(a, "alt"), img: attr(a, "src") });
-    else if (/^(p|div|section|article|header|footer|main|nav|aside|figure|figcaption|dd|dt|address|details|summary|body|html|form|fieldset|caption)$/.test(tag)) { flush(); if (close && kind.k !== "li" && kind.k !== "quote") kind = { k: "p" }; }
-  }
-  flush();
-  return out;
-}
+// ---------- HTML (turndown → Markdown → blocks) ----------
+const td = new Turndown({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-", emDelimiter: "*" });
+td.remove(["script", "style", "title", "head", "template", "noscript", "svg" as "a"]);
+td.addRule("strike", { filter: ["del", "s", "strike" as "s"], replacement: (c) => `~~${c}~~` });
+td.addRule("table", {
+  filter: "table",
+  replacement: (_, n) => {
+    const rows = Array.from((n as HTMLElement).querySelectorAll("tr"), (r) => Array.from(r.querySelectorAll("td,th"), (c) => td.turndown(c.innerHTML).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ")));
+    return `\n\n${[rows[0], rows[0].map(() => "---"), ...rows.slice(1)].map((r) => `| ${r.join(" | ")} |`).join("\n")}\n\n`;
+  },
+});
+export const htmlToMarkdown = (html: string) => `${td.turndown(html)}\n`;
+export const readHtml = (src: string): Block[] => readMarkdown(td.turndown(src));
 
 // ---------- XML (DOCX/ODT) ----------
 type X = { n: string; a: Record<string, string>; c: (X | string)[] };
-export function parseXml(s: string): X {
-  const root: X = { n: "#root", a: {}, c: [] }, stack = [root];
-  for (const m of s.matchAll(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g)) {
-    const top = stack[stack.length - 1];
-    if (m[1] !== undefined) top.c.push(m[1]);
-    else if (m[6] !== undefined) top.c.push(unent(m[6]));
-    else if (m[3]) {
-      if (m[2]) { if (stack.length > 1) stack.pop(); continue; }
-      const el: X = { n: m[3], a: Object.fromEntries(Array.from(m[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g), (x) => [x[1], unent(x[2] ?? x[3])])), c: [] };
-      top.c.push(el);
-      if (!m[5]) stack.push(el);
-    }
-  }
-  return root;
-}
+const toX = (n: ParentNode & { name?: string; attribs?: Record<string, string> }): X => ({ n: n.name ?? "#root", a: n.attribs ?? {}, c: n.children.flatMap((k): (X | string)[] => (isTag(k) ? [toX(k)] : isText(k) ? [k.data] : isCDATA(k) ? [toX(k).c.join("")] : [])) });
+export const parseXml = (s: string): X => toX(parseDocument(s, { xmlMode: true }));
 const kids = (x: X) => x.c.filter((c): c is X => typeof c !== "string");
 const find = (x: X, n: string): X | undefined => { for (const k of kids(x)) { if (k.n === n) return k; const f = find(k, n); if (f) return f; } };
 const findAll = (x: X, n: string, o: X[] = []): X[] => { for (const k of kids(x)) k.n === n ? o.push(k) : findAll(k, n, o); return o; };
@@ -283,35 +216,16 @@ function readRtf(src: string): Block[] {
 }
 
 // ---------- CSV ----------
-export function parseCsv(s: string, sep = ","): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [], f = "", q = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (q) { if (c === '"') { if (s[i + 1] === '"') (f += '"'), i++; else q = false; } else f += c; }
-    else if (c === '"' && f === "") q = true;
-    else if (c === sep) (row.push(f), (f = ""));
-    else if (c === "\n" || c === "\r") { if (c === "\r" && s[i + 1] === "\n") i++; row.push(f); rows.push(row); (row = []), (f = ""); }
-    else f += c;
-  }
-  if (f || row.length) (row.push(f), rows.push(row));
-  return rows;
-}
+export const parseCsv = (s: string, sep = ","): string[][] => {
+  const rows = Papa.parse<string[]>(s, { delimiter: sep }).data;
+  return rows.length && rows[rows.length - 1].join("") === "" && rows[rows.length - 1].length <= 1 ? rows.slice(0, -1) : rows;
+};
 
 // ---------- Writers ----------
-const xe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const xe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 type Inl = (s: Span) => string;
 const wrapInl = (c: Span[], f: Inl) => c.map(f).join("");
 
-const htmlSpan: Inl = (s) => {
-  if (s.img) return `<img src="${xe(s.img)}" alt="${xe(s.t)}">`;
-  let t = xe(s.t);
-  if (s.code) t = `<code>${t}</code>`;
-  if (s.b) t = `<strong>${t}</strong>`;
-  if (s.i) t = `<em>${t}</em>`;
-  if (s.s) t = `<del>${t}</del>`;
-  return s.href ? `<a href="${xe(s.href)}">${t}</a>` : t;
-};
 /** Renders blocks, turning each run of list items into properly nested lists (inner lists sit inside their parent item). */
 type Li = Extract<Block, { k: "li" }>;
 type List = { ord: boolean; items: { b: Li; kids: List[] }[] };
@@ -333,16 +247,7 @@ function lists(blocks: Block[], each: (b: Block) => string, item: (b: Li, inner:
 }
 /** List numbering: restarts after other blocks and when a level switches between bullets and numbers. */
 const numberer = () => { const n: number[] = [], o: boolean[] = []; return (b: Block) => { if (b.k !== "li") return (n.length = o.length = 0); n.length = o.length = b.depth + 1; if (o[b.depth] !== b.ord) n[b.depth] = 0; o[b.depth] = b.ord; return (n[b.depth] = (n[b.depth] ?? 0) + 1); }; };
-export const toHtml = (bs: Block[]) =>
-  lists(bs, (b) => {
-    if (b.k === "h") return `<h${b.level} id="${anchor(plain(b.c))}">${wrapInl(b.c, htmlSpan)}</h${b.level}>`;
-    if (b.k === "p") return `<p>${wrapInl(b.c, htmlSpan)}</p>`;
-    if (b.k === "quote") return `<blockquote><p>${wrapInl(b.c, htmlSpan)}</p></blockquote>`;
-    if (b.k === "code") return `<pre><code${b.lang ? ` class="language-${xe(b.lang)}"` : ""}>${xe(b.text)}</code></pre>`;
-    if (b.k === "hr") return "<hr>";
-    if (b.k === "table") return `<table>\n${b.rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${wrapInl(c, htmlSpan)}</td>` : `<th>${wrapInl(c, htmlSpan)}</th>`)).join("")}</tr>`).join("\n")}\n</table>`;
-    return "";
-  }, (b, inner) => `<li>${wrapInl(b.c, htmlSpan)}${inner && `\n${inner}\n`}</li>`, (o) => (o ? "<ol>" : "<ul>"), (o) => (o ? "</ol>" : "</ul>"));
+export const toHtml = (bs: Block[]) => md.render(toMarkdown(bs)).trimEnd();
 export const htmlPage = (title: string, body: string) =>
   `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${xe(title)}</title>\n<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46em;margin:2em auto;padding:0 1em;color:#222}pre{background:#f5f5f5;padding:1em;overflow:auto}code{font-family:ui-monospace,monospace}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3em .6em}blockquote{border-left:4px solid #ddd;margin:0;padding-left:1em;color:#555}img{max-width:100%}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 
@@ -620,7 +525,7 @@ const writeAs = (bs: Block[], to: string, name: string) => { const [ext, mime, w
 
 const MD = { name: "markdown", kind: "long" as const };
 const HTML_IN = { name: "html", label: "HTML", kind: "long" as const };
-const md = (i: Record<string, unknown>) => readMarkdown(String(i.markdown ?? ""));
+const mdIn = (i: Record<string, unknown>) => readMarkdown(String(i.markdown ?? ""));
 const canon = (v: unknown): string => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 const has = (want: string[]) => (o: unknown) => { const b = o as Bytes; const t = b?.data ? (b.data[0] === 0x50 && b.data[1] === 0x4b ? Object.values(unzipSync(b.data)).map(str).join("") : str(b.data)) : String(o); return want.every((w) => t.includes(w)); };
 
@@ -628,7 +533,7 @@ export const tools: Tool[] = [
   tool({
     id: "text.markdown-to-html", name: "Markdown to HTML", summary: "Turn Markdown (with tables, code and lists) into a standalone web page.", group: "text",
     in: [MD, { name: "title", hint: "defaults to the first heading" }],
-    run: (i) => { const bs = md(i), t = String(i.title || title(bs)); return file(`${anchor(t) || "document"}.html`, htmlPage(t, toHtml(bs)), "text/html"); },
+    run: (i) => { const bs = mdIn(i), t = String(i.title || title(bs)); return file(`${anchor(t) || "document"}.html`, htmlPage(t, toHtml(bs)), "text/html"); },
     tests: [
       [{ markdown: "# Hi\n\nSome **bold** and [link](https://x.io).", title: "" }, file("hi.html", htmlPage("Hi", '<h1 id="hi">Hi</h1>\n<p>Some <strong>bold</strong> and <a href="https://x.io">link</a>.</p>'), "text/html")],
       [{ markdown: "- a\n  - b\n1. c", title: "T" }, has(["<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul>\n</li>\n</ul>\n<ol>\n<li>c</li>\n</ol>", "<title>T</title>"])],
@@ -636,17 +541,17 @@ export const tools: Tool[] = [
   }),
   tool({
     id: "markdown-preview", name: "Markdown Preview", summary: "Render Markdown to an HTML fragment you can paste or embed.", group: "text", in: [MD],
-    run: (i) => toHtml(md(i)),
+    run: (i) => toHtml(mdIn(i)),
     tests: [
-      [{ markdown: "## Title\n\n*it* `c<d>` ~~x~~\n\n| a | b |\n|---|---|\n| 1 | 2 |" }, '<h2 id="title">Title</h2>\n<p><em>it</em> <code>c&lt;d&gt;</code> <del>x</del></p>\n<table>\n<tr><th>a</th><th>b</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>'],
-      [{ markdown: "```js\nlet a = 1 < 2;\n```\n\n> quoted\n\n---" }, '<pre><code class="language-js">let a = 1 &lt; 2;</code></pre>\n<blockquote><p>quoted</p></blockquote>\n<hr>'],
+      [{ markdown: "## Title\n\n*it* `c<d>` ~~x~~\n\n| a | b |\n|---|---|\n| 1 | 2 |" }, '<h2 id="title">Title</h2>\n<p><em>it</em> <code>c&lt;d&gt;</code> <s>x</s></p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>'],
+      [{ markdown: "```js\nlet a = 1 < 2;\n```\n\n> quoted\n\n---" }, '<pre><code class="language-js">let a = 1 &lt; 2;\n</code></pre>\n<blockquote>\n<p>quoted</p>\n</blockquote>\n<hr>'],
     ],
   }),
   tool({
     id: "markdown-editor", name: "Markdown Editor", summary: "Tidy Markdown, add a table of contents, or number its headings.", group: "text",
     in: [MD, { name: "action", kind: "choice", options: ["tidy", "add table of contents", "number headings"], value: "tidy" }],
     run: (i) => {
-      const bs = md(i);
+      const bs = mdIn(i);
       if (i.action === "number headings") {
         const n: number[] = [], min = Math.min(...bs.flatMap((b) => (b.k === "h" ? [b.level] : [])));
         for (const b of bs) if (b.k === "h") { const d = b.level - min; n.length = d + 1; n[d] = (n[d] ?? 0) + 1; for (let k = 0; k < d; k++) n[k] ||= 1; b.c = [{ t: `${n.join(".")}${d ? "" : "."} ` }, ...b.c.map((s) => (s === b.c[0] ? { ...s, t: s.t.replace(/^[\d.]+\s+/, "") } : s))]; }
@@ -663,7 +568,7 @@ export const tools: Tool[] = [
   tool({
     id: "text.markdown-format", name: "Format Markdown", summary: "Normalise Markdown headings, lists, tables and emphasis; optionally rewrap paragraphs.", group: "text",
     in: [MD, { name: "wrap", kind: "choice", options: ["none", "auto", "preserve"], value: "none" }],
-    run: (i) => toMarkdown(md(i), (i.wrap ?? "none") as "none"),
+    run: (i) => toMarkdown(mdIn(i), (i.wrap ?? "none") as "none"),
     tests: [
       [{ markdown: "Head\n---\n+ a\n+ b\n\n|x|y|\n|-|-|\n|1|22|\n\n__bold__ _it_\nnext line", wrap: "none" }, "## Head\n\n- a\n- b\n\n| x   | y   |\n| --- | --- |\n| 1   | 22  |\n\n**bold** *it* next line\n"],
       [{ markdown: "word ".repeat(20).trim(), wrap: "auto" }, `${"word ".repeat(16).trim()}\n${"word ".repeat(4).trim()}\n`],
@@ -671,19 +576,19 @@ export const tools: Tool[] = [
   }),
   tool({
     id: "text.markdown-to-text", name: "Markdown to Plain Text", summary: "Strip Markdown syntax and keep the readable text.", group: "text", in: [MD],
-    run: (i) => toPlain(md(i)),
+    run: (i) => toPlain(mdIn(i)),
     tests: [[{ markdown: "# Title\n\nSome **bold** [link](http://x).\n\n1. one\n2. two\n\n```\ncode *x*\n```" }, "Title\n\nSome bold link.\n\n1. one\n2. two\n\ncode *x*\n"], [{ markdown: "" }, "\n"]],
   }),
   tool({
     id: "text.markdown-toc", name: "Markdown Table of Contents", summary: "Build a nested, linked table of contents from Markdown headings.", group: "text", in: [MD],
-    run: (i) => toc(md(i)),
+    run: (i) => toc(mdIn(i)),
     tests: [[{ markdown: "# Intro\n```\n# not a heading\n```\n## What's new?\n### Details\n## What's new?" }, "- [Intro](#intro)\n  - [What's new?](#whats-new)\n    - [Details](#details)\n  - [What's new?](#whats-new-1)"], [{ markdown: "no headings" }, ""]],
   }),
   tool({
     id: "markdown-link-extractor", name: "Markdown Link Extractor", summary: "List every link and image in Markdown, with its text.", group: "text", in: [MD],
     run: (i) => {
       const links: { text: string; url: string; image?: boolean }[] = [], walk = (c: Span[]) => c.forEach((s) => (s.img ? links.push({ text: s.t, url: s.img, image: true }) : s.href && !links.some((l) => l.url === s.href && l.text === s.t) && links.push({ text: s.t, url: s.href })));
-      for (const b of md(i)) (b.k === "table" ? b.rows.flat() : "c" in b ? [b.c] : []).forEach((c) => walk(mergeLinks(c)));
+      for (const b of mdIn(i)) (b.k === "table" ? b.rows.flat() : "c" in b ? [b.c] : []).forEach((c) => walk(mergeLinks(c)));
       for (const m of String(i.markdown ?? "").matchAll(/^\s*\[([^\]]+)\]:\s*<?(\S+?)>?(?:\s+"[^"]*")?\s*$/gm)) links.push({ text: m[1], url: m[2] });
       return links;
     },
@@ -694,10 +599,10 @@ export const tools: Tool[] = [
   }),
   tool({
     id: "text.html-to-markdown", name: "HTML to Markdown", summary: "Convert an HTML page or snippet into clean GitHub-flavoured Markdown.", group: "text", in: [HTML_IN],
-    run: (i) => toMarkdown(readHtml(String(i.html ?? "")), "none"),
+    run: (i) => htmlToMarkdown(String(i.html ?? "")),
     tests: [
-      [{ html: "<html><head><title>x</title><style>p{}</style></head><body><h1>Hi &amp; bye</h1><p>A <b>bold</b> <a href='/u'>link</a><br>next</p><ul><li>one<ul><li>two</li></ul></li></ul></body></html>" }, "# Hi & bye\n\nA **bold** [link](/u) next\n\n- one\n  - two\n"],
-      [{ html: "<pre><code class=\"language-py\">x = 1 &lt; 2\n</code></pre><table><tr><th>a</th></tr><tr><td>1</td></tr></table>" }, "```py\nx = 1 < 2\n```\n\n| a   |\n| --- |\n| 1   |\n"],
+      [{ html: "<html><head><title>x</title><style>p{}</style></head><body><h1>Hi &amp; bye</h1><p>A <b>bold</b> <a href='/u'>link</a><br>next</p><ul><li>one<ul><li>two</li></ul></li></ul></body></html>" }, "# Hi & bye\n\nA **bold** [link](/u)  \nnext\n\n-   one\n    -   two\n"],
+      [{ html: "<pre><code class=\"language-py\">x = 1 &lt; 2\n</code></pre><table><tr><th>a</th></tr><tr><td>1</td></tr></table>" }, "```py\nx = 1 < 2\n```\n\n| a |\n| --- |\n| 1 |\n"],
     ],
   }),
   tool({
@@ -759,8 +664,8 @@ function docInfo(f: Bytes): Record<string, unknown> {
     const z = unzip(f.data), meta = z["meta.xml"] && parseXml(str(z["meta.xml"])), stat = meta ? find(meta, "meta:document-statistic") : undefined;
     Object.assign(r, { title: tag(meta || undefined, "dc:title"), author: tag(meta || undefined, "meta:initial-creator") ?? tag(meta || undefined, "dc:creator"), created: tag(meta || undefined, "meta:creation-date"), modified: tag(meta || undefined, "dc:date"), pages: stat?.a["meta:page-count"] && Number(stat.a["meta:page-count"]), application: tag(meta || undefined, "meta:generator") });
   } else if (r.format === "html") {
-    const h = str(f.data);
-    Object.assign(r, { title: unent(h.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1].trim() ?? "") || undefined, author: h.match(/<meta\s[^>]*name=["']author["'][^>]*>/i) && attr(h.match(/<meta\s[^>]*name=["']author["'][^>]*>/i)![0], "content") });
+    const d = parseDocument(str(f.data)), t = selectOne("title", d);
+    Object.assign(r, { title: (t && textContent(t).trim()) || undefined, author: selectOne<AnyNode, Element>("meta[name=author i]", d)?.attribs.content ?? null });
   } else if (r.format === "rtf") {
     const s = cp1252.decode(f.data), g = (k: string) => s.match(new RegExp(`\\{\\\\${k}\\s+([^}]*)\\}`))?.[1].trim(), d = s.match(/\{\\creatim\\yr(\d+)\\mo(\d+)\\dy(\d+)/);
     Object.assign(r, { title: g("title"), author: g("author"), created: d ? `${d[1]}-${d[2].padStart(2, "0")}-${d[3].padStart(2, "0")}` : undefined });

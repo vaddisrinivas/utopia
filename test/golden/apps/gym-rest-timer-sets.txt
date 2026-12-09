@@ -1,0 +1,103 @@
+# gym-rest-timer-sets — Set and Rest Tracker
+
+## data
+start #3d96c4c4d0 sets:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s4","name":"Curl","reps":12,"rest":60},{"id":"…#a93f8fe2cb
+computed /view/s/count = 4
+computed /view/s/total = 40
+computed /view/s/avg = 10
+reload same; reopen same
+without /sets: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏳ Set and Rest Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Set"
+    Text#tip text="Rest 90s for hypertrophy." variant="caption"
+    Row#stats
+      Stat#st_count label="Sets" value=4
+      Stat#st_total label="Total Reps" value=40 caption="reps"
+      Stat#st_avg label="Avg Reps" value=10 caption="reps"
+    TextField#search label="Search" placeholder="Find sets…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Curl**"
+              Text#r_meta text="12 reps · 60 s" variant="caption"
+            Button#r_inc action=bump{"id":"s4","v":12}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit set"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #260aeabbf4
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New set"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Row" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    TextField#in_rest label="Rest (s)" variant="number" value=15
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit set"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Row" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    TextField#in_rest label="Rest (s)" variant="number" value=15
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete set"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s4","v":12} native=[["haptic",null]]
+  /sets/3/reps = 13
+  /view/list/0/reps = 13
+  /view/s/avg = 10.3
+  /view/s/total = 41
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/id = "s4"
+  /draft/name = "Curl"
+  /draft/reps = 12
+  /draft/rest = 60
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Set deleted"]
+  headless ok "Set deleted" unchanged
+save button={} toast=["Exercise is required"]
+  headless ok "Exercise is required" unchanged
+share button={} native=[["share","⏳ Set and Rest Tracker\n• Curl\n• Row\n• Row\n• Row"]]
+
+## expressions ×13
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["⏳ Set…#9d6403dfd4 → "⏳ Set and Rest Tracker\n• Curl\n• Row\n• Row\n• Row"
+{"@call":"find","args":{"id":{"@path":"/$e…#6fcec21d13 → null
+{"@call":"formatString","args":{"value":"$…#aa880c4ef7 → " reps ·  s"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#9ce6994ea5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sets"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#24513ae95e → 10
+{"@call":"round","args":{"digits":2,"value…#0517fcadbf → 40
+{"@call":"sort","args":{"by":"name","desc"…#1e7a33aef5 → [{"id":"s4","name":"Curl","reps":12,"rest":60}…#a93f8fe2cb

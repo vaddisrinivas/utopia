@@ -1,0 +1,138 @@
+# vendor-quotes — Vendor Quotes
+
+## data
+start #7002da54b8 quotes:[3] draft:object ui:object view:object
+computed /view/list = [{"chosen":false,"id":"s3","notes":"Heavy stock, 10 da…#964055a7aa
+computed /view/s/count = 3
+computed /view/s/total = 1360
+computed /view/s/avg = 453.3
+computed /view/s/done = 1
+reload same; reopen same
+without /quotes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔖 Vendor Quotes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share quotes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Quote"
+    Text#tip text="Pick one and mark it chosen." variant="caption"
+    Row#stats
+      Stat#st_count label="Quotes" value=3
+      Stat#st_done label="Chosen" value="1/3"
+      Stat#st_avg label="Avg Price" value=453.3 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 chosen"
+    TextField#search label="Search" placeholder="Find quotes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Premium Press**"
+              Text#r_meta text="560 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit quote"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #eff1349371
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New quote"
+    TextField#in_vendor label="Vendor" variant="shortText" value="" placeholder="e.g. PrintPro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#228ebda9ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    TextField#in_notes label="Terms" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate terms"
+    CheckBox#in_chosen label="Chosen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit quote"
+    TextField#in_vendor label="Vendor" variant="shortText" value="" placeholder="e.g. PrintPro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#228ebda9ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    TextField#in_notes label="Terms" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate terms"
+    CheckBox#in_chosen label="Chosen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete quote"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/notes = "Heavy stock, 10 days."
+  /draft/price = 560
+  /draft/vendor = "Premium Press"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Quote deleted"]
+  headless ok "Quote deleted" unchanged
+save button={} toast=["Vendor is required"]
+  headless ok "Vendor is required" unchanged
+share button={} native=[["share","🔖 Vendor Quotes\n• Premium Press\n• PrintPro\n• QuickPrint"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /quotes/2/chosen = true
+  /view/list/0/chosen = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/vendor = "Ada Lovelace"
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#0a047e7150 → false
+{"@call":"concat","args":{"values":["🔖 Ven…#f90607646b → "🔖 Vendor Quotes\n• Premium Press\n• PrintPro\n• QuickPrint"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"list":{"@path":"…#6808772cb5 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#33d844009f → null
+{"@call":"formatString","args":{"value":"$…#4f6dd4ab47 → "1 of 3 chosen"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${price} $"}} → " $"
+{"@call":"formatString","args":{"value":"**${vendor}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#ef3384468c → ""
+{"@call":"if","args":{"condition":{"@path"…#8ba0277b3a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#296efcc702 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/quotes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#cea6b23b77 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8952270ad → 453.3
+{"@call":"round","args":{"digits":2,"value…#d25f1c85f2 → 1360
+{"@call":"sort","args":{"by":"vendor","des…#d747511282 → [{"chosen":false,"id":"s3","notes":"Heavy stoc…#964055a7aa

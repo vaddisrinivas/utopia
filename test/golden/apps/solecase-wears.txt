@@ -1,0 +1,121 @@
+# solecase-wears — Wear Rotation
+
+## data
+start #ce13c51487 wears:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-04","id":"s1","pair":"Court Classic",…#c9d09b454f
+computed /view/s/count = 3
+computed /view/s/total = 28
+computed /view/s/avg = 9.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /wears: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔄 Wear Rotation" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share wears"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Wear"
+    Text#tip text="Tap + when worn." variant="caption"
+    Row#stats
+      Stat#st_count label="Wears" value=3
+      Stat#st_total label="Total Wears" value=28 caption="wears"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find wears…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Court Classic**"
+              Text#r_meta text="Dec 4 · 14 wears" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":14}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit wear"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #019ae760f2
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Wears by day" data=[{"day":"2026-12-04","id":"s1","pair":"Court Classic",…#c9d09b454f dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New wear"
+    TextField#in_pair label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    DateTimeInput#in_day label="Last worn" enableDate=true value=""
+    TextField#in_wears label="Wears (wears)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the last worn" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit wear"
+    TextField#in_pair label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    DateTimeInput#in_day label="Last worn" enableDate=true value=""
+    TextField#in_wears label="Wears (wears)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the last worn" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete wear"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":14} native=[["haptic",null]]
+  /view/list/0/wears = 15
+  /view/s/avg = 9.7
+  /view/s/total = 29
+  /wears/0/wears = 15
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔄 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "2026-12-04"
+  /draft/id = "s1"
+  /draft/pair = "Court Classic"
+  /draft/remind = ∅
+  /draft/wears = 14
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Wear deleted"]
+  headless ok "Wear deleted" unchanged
+save button={} toast=["Pair is required"]
+  headless ok "Pair is required" unchanged
+share button={} native=[["share","🔄 Wear Rotation\n• Court Classic\n• Trail Runner\n• High Top"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🔄 Wea…#c2689c36f8 → "🔄 Wear Rotation\n• Court Classic\n• Trail Runner\n• High Top"
+{"@call":"count","args":{"above":{"day":{"…#3ed4891b18 → 3
+{"@call":"daily","args":{"date":"day","day…#5bf789eaac → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#afd7808a35 → null
+{"@call":"formatString","args":{"value":"$…#0f1b987553 → " · [{\"id\":\"s1\",\"pair\":\"Court Classic\"…#b723e79352
+{"@call":"formatString","args":{"value":"**${pair}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔄…#4c7d64509c → "🔄 "
+{"@call":"formatString","args":{"value":"🔄 ${/draft/pair}"}} → "🔄 "
+{"@call":"if","args":{"condition":{"@call"…#f28f6e28e2 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pair"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/wears"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#6b8b154ff9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#8128c778df → 9.3
+{"@call":"round","args":{"digits":2,"value…#69e609c749 → 28
+{"@call":"sort","args":{"by":"day","desc":…#3c369a3a25 → [{"day":"2026-12-04","id":"s1","pair":"Court C…#c9d09b454f
+{"@call":"today","args":{}} → "2026-03-14"

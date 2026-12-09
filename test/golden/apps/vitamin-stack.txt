@@ -1,0 +1,133 @@
+# vitamin-stack — Vitamin Stack
+
+## data
+start #73b074dec2 supplements:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","mg":300,"name":"Magnesium glycinate","tak…#216181b17c
+computed /view/s/count = 3
+computed /view/s/total = 1325
+computed /view/s/avg = 441.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Morning","value":25},{"label":"With meal","…#6c440bf39c
+reload same; reopen same
+without /supplements: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧴 Vitamin Stack" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share supplements"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supplement"
+    Text#tip text="Note the reason so you can prune later." variant="caption"
+    Row#stats
+      Stat#st_count label="Supplements" value=3
+      Stat#st_done label="Taken today" value="2/3"
+      Stat#st_avg label="Avg Dose" value=441.7 caption="mg"
+    Progress#progress value=2 max=3 label="2 of 3 taken today"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#7504bc51d7
+    TextField#search label="Search" placeholder="Find supplements…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Magnesium glycinate**"
+              Text#r_meta text="Evening · 300 mg" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit supplement"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #76941df565
+    Text#empty text="" variant="caption"
+    Chart#chart title="Dose by When" data=[{"label":"Morning","value":25},{"label":"With meal","…#6c440bf39c
+
+## screen add
+  Column#root
+    Text#title text="## New supplement"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Supplement" variant="shortText" value="" placeholder="e.g. Vitamin D3" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a306bb5ccb
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"With …#a570379acc
+    TextField#in_mg label="Dose (mg)" variant="number" value=0
+    CheckBox#in_taken label="Taken today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supplement"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Supplement" variant="shortText" value="" placeholder="e.g. Vitamin D3" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a306bb5ccb
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"With …#a570379acc
+    TextField#in_mg label="Dose (mg)" variant="number" value=0
+    CheckBox#in_taken label="Taken today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supplement"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/mg = 300
+  /draft/name = "Magnesium glycinate"
+  /draft/when = "Evening"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Supplement deleted"]
+  headless ok "Supplement deleted" unchanged
+save button={} toast=["Supplement is required"]
+  headless ok "Supplement is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🧴 Vitamin Stack\n• Magnesium glycinate\n• Omega-3\n• Vitamin D3"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /supplements/2/taken = true
+  /view/list/0/taken = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
+{"@call":"concat","args":{"values":["🧴 Vit…#f4d508e28d → "🧴 Vitamin Stack\n• Magnesium glycinate\n• Ome…#b7b523a9df
+{"@call":"count","args":{"list":{"@path":"…#98dbb14d78 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#cd00af9680 → null
+{"@call":"first","args":{"value":{"@path":"/draft/when"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#029fb425c5 → "2 of 3 taken today"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#69075b920b → " ·  mg"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"when","f…#e8b9682ce3 → [{"label":"Morning","value":25},{"label":"With…#6c440bf39c
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#cedb48862e → ""
+{"@call":"if","args":{"condition":{"@path"…#b811baaa3f → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/supplements"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#144580c1b8 → 441.7
+{"@call":"round","args":{"digits":2,"value…#be0029745e → 1325
+{"@call":"sort","args":{"by":"name","desc"…#619edc7f58 → [{"id":"s3","mg":300,"name":"Magnesium glycina…#216181b17c

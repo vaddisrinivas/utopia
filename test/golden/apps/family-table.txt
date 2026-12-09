@@ -1,0 +1,139 @@
+# family-table — Family Table
+
+## data
+start #bc8343e869 members:[4] items:[7] meals:[7] draft:object ui:object view:object
+computed /view/need = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#1f66aecd00
+computed /view/needN = 5
+computed /view/gotN = 2
+computed /view/aisles = [{"label":"Dairy","value":2},{"label":"Bakery","value"…#3d72952232
+computed /view/tonight = {"cook":"Mum","day":"Sat","dish":"Roast chicken","id":"d5"}
+computed /view/text = "Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"
+computed /view/cooks = [{"label":"Dad","value":2},{"label":"Mia","value":1},{…#183947b8d0
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 33; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Glass#hero intensity=25
+      Column#hero_col
+        Text#h1 text="## Family Table"
+        Text#h2 text="🍽️ Tonight: **Roast chicken** · Mum cooks"
+        Row#h3
+          Badge#h3a text="5 to buy" tone="warn" icon="mdi:cart"
+          Badge#h3b text="2 in basket" tone="good" icon="mdi:check"
+    List#me direction="horizontal"
+      rows /members ×4
+        Button#me_b action=pickWho{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
+          Column#me_b_t align="center"
+            Avatar#me_av name="Mia" size=44
+            Text#me_nm text="Mia" variant="caption"
+        … 3 more rows #996aa081e4
+    Row#add_row align="end"
+      TextField#f_name label="Add as Mum" variant="shortText" value="" weight=3 placeholder="Bananas"
+      TextField#f_qty label="Qty" variant="shortText" value="" weight=1 placeholder="6"
+    Row#add2 align="center"
+      ChoicePicker#aisle label="Aisle" displayStyle="chips" variant="mutuallyExclusive" value="Produce" options=[{"label":"Produce","value":"Produce"},{"label":"Dairy…#f2d4b753a5
+      Button#b_add action=add{} variant="primary"
+        Text#b_add_t text="Add"
+      Button#b_mic action=dictate{} variant="borderless" @accessibility={"label":"Say an item"}
+        Text#b_mic_t text="🎙️"
+    Text#list_h text="### Shopping list"
+    List#list
+      rows /items ×7
+        Row#it align="center"
+          CheckBox#it_cb label="Oat milk × 2 · Dairy" value=false weight=1
+          Avatar#it_who name="Mia" size=28
+        … 6 more rows #bcc218f393
+    Row#acts justify="spaceBetween"
+      Button#b_clear action=clear{}
+        Text#b_clear_t text="Clear basket"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Share list"
+      Button#b_copy action=copy{} variant="borderless"
+        Text#b_copy_t text="Copy"
+    Plot#aisles variant="bar" title="Still to get, by aisle" data=[{"label":"Dairy","value":2},{"label":"Bakery","value"…#3d72952232 labelKey="label" valueKey="value"
+    Text#meal_h text="### This week's meals"
+    List#meals
+      rows /meals ×7
+        Card#ml
+          Row#ml_r align="center"
+            Badge#ml_day text="Mon" tone="muted"
+            Column#ml_txt weight=1
+              Text#ml_d text="**Veggie chilli**"
+              Row#ml_c align="center"
+                Avatar#ml_av name="Dad" size=22
+                Text#ml_cn text="Dad cooks" variant="caption"
+            Column#ml_btns
+              Button#ml_me action=cook{"id":"d0"} variant="borderless"
+                Text#ml_me_t text="I'll cook"
+              Button#ml_ing action=ingredients{"dish":"Veggie chilli"} variant="borderless" @accessibility={"label":"Add ingredients with AI"}
+                Text#ml_ing_t text="＋ Ingredients"
+              Button#ml_set action=dish{"id":"d0"} variant="borderless" @accessibility={"label":"Set dish to the text below"}
+                Text#ml_set_t text="Set dish"
+        … 6 more rows #5ab4ff1b09
+    TextField#cooks label="New dish (then tap Set dish on a day)" variant="shortText" value="" placeholder="Thai green curry"
+    Card#qr_card
+      Column#qr_col align="center"
+        Text#qr_t text="Scan to take the list to the shop" variant="caption"
+        QR#qr value="Shopping: Oat milk, Tortillas, Limes, Mozzarella, Kidney beans" size=180
+
+## actions
+add button={} toast=["What do we need?"]
+  headless ok "What do we need?" unchanged
+clear button={} toast=["Cleared the basket"]
+  /items = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#1f66aecd00
+  /view/gotN = 0
+  headless ok "Cleared the basket" #08cef352c1
+cook button={"id":"d0"} toast=["Mum is cooking"]
+  /meals/0/cook = "Mum"
+  /view/cooks/0/label = "Mum"
+  /view/cooks/0/value = 3
+  /view/cooks/2/label = "Leo"
+  /view/cooks/3/label = "Dad"
+  /view/cooks/3/value = 1
+  headless ok "Mum is cooking" unchanged
+copy button={} toast=["List copied"] native=[["clipboard","Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"]]
+dictate button={} native=[["dictate",null]]
+  /draft/name = "two lattes and a croissant"
+dish button={"id":"d0"} toast=["Menu updated"]
+  /meals/0/dish = ""
+  headless ok "Menu updated" unchanged
+ingredients button={"dish":"Veggie chilli"} toast=["Added ingredients for Veggie chilli"]
+  /items = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#02dc5f3837
+  /ui/ai = ["AI says hi"]
+  /view/aisles = [{"label":"Dairy","value":2},{"label":"Bakery","value"…#14dfbb7a81
+  /view/need = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#efa36c9b71
+  /view/needN = 6
+  /view/text = "Oat milk, Tortillas, Limes, Mozzarella, Kidney beans, AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+pickWho button={"name":"Mia"} toast=["Adding as Mia"]
+  /ui/me = "Mia"
+  headless ok "Adding as Sample" #d728ef9e3f
+share button={} native=[["share","🛒 Shopping (5): Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"]]
+
+## expressions ×23
+{"@call":"concat","args":{"values":["**",{…#9ca93f0cd0 → "****"
+{"@call":"concat","args":{"values":["🍽️ To…#2d68311c4f → "🍽️ Tonight: **Roast chicken** · Mum cooks"
+{"@call":"concat","args":{"values":[{"@pat…#554ec8a1d0 → " cooks"
+{"@call":"concat","args":{"values":[{"@pat…#36e44d5cee → " · "
+{"@call":"count","args":{"list":{"@path":"…#5006114062 → 5
+{"@call":"count","args":{"list":{"@path":"…#947151e3ae → 2
+{"@call":"filter","args":{"list":{"@path":…#8166b3f273 → [{"aisle":"Dairy","got":false,"id":"i0","name"…#1f66aecd00
+{"@call":"first","args":{"value":{"@call":…#efb2b0defa → {"cook":"Mum","day":"Sat","dish":"Roast chicken","id":"d5"}
+{"@call":"first","args":{"value":{"@path":"/draft/aisle"}}} → "Produce"
+{"@call":"formatString","args":{"value":"$…#c972a10403 → "Mum is cooking"
+{"@call":"formatString","args":{"value":"$…#f094431f28 → "2 in basket"
+{"@call":"formatString","args":{"value":"$…#d18267ee31 → "5 to buy"
+{"@call":"formatString","args":{"value":"Add as ${/ui/me}"}} → "Add as Mum"
+{"@call":"formatString","args":{"value":"A…#c24cea3ea2 → "Added ingredients for "
+{"@call":"formatString","args":{"value":"A…#479da9c8da → "Adding as Mum"
+{"@call":"formatString","args":{"value":"L…#96c6271856 → "List the grocery ingredients for  as a JSON a…#7842aa2aea
+{"@call":"formatString","args":{"value":"S…#db6e0269f2 → "Shopping: Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"
+{"@call":"formatString","args":{"value":"🛒…#35b383819e → "🛒 Shopping (5): Oat milk, Tortillas, Limes, M…#e4ad5abb8d
+{"@call":"groupCount","args":{"field":"ais…#eedfacef2f → [{"label":"Dairy","value":2},{"label":"Bakery"…#3d72952232
+{"@call":"groupCount","args":{"field":"coo…#54ab82b529 → [{"label":"Dad","value":2},{"label":"Mia","val…#183947b8d0
+{"@call":"if","args":{"condition":{"@call"…#91a927648c → "muted"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#a6708d39cd → "Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"

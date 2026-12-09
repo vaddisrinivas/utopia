@@ -249,7 +249,7 @@ export function fromFilled(f: Filled, today = new Date().toISOString().slice(0, 
   });
   const made = !fields.some((x) => x.type === "text"); // no text field: one is added, and the example rows get names
   if (made) fields = [{ key: keys.has("name") ? "title" : "name", label: "Name", type: "text" }, ...fields];
-  else fields = [...fields.filter((x) => x.type === "text").slice(0, 1), ...fields.filter((x, i, a) => x !== a.find((y) => y.type === "text"))];
+  else fields = [...fields.filter((x) => x.type === "text").slice(0, 1), ...fields.filter((x, _, a) => x !== a.find((y) => y.type === "text"))];
   const order = (f.fields ?? []).map((x, i) => word(x.key || x.label, `f${i}`));
   const value = (x: Field, v: string | undefined) =>
     x.type === "number" ? Number.parseFloat(String(v)) || 0 : x.type === "bool" ? /^(true|yes|1|✓|done)$/i.test(String(v)) : x.type === "date" ? (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !Number.isNaN(Date.parse(String(v))) ? String(v) : today)

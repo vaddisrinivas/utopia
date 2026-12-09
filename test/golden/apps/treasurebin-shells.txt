@@ -1,0 +1,126 @@
+# treasurebin-shells — Shell Finds
+
+## data
+start #e943f60165 finds:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-10-15","id":"s3","name":"Scallop","place…#a7c8449c29
+computed /view/s/count = 3
+computed /view/s/total = 16
+computed /view/s/avg = 5.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 16
+reload same; reopen same
+without /finds: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐚 Shell Finds" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share finds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Find"
+    Text#tip text="Add where you found it." variant="caption"
+    Row#stats
+      Stat#st_count label="Finds" value=3
+      Stat#st_total label="Total Size cm" value=16 caption="cm"
+      Stat#st_week label="This week" value=16 caption="cm"
+    Chart#trend variant="columns" title="Size cm · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find finds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Scallop"
+            Column#r_info weight=1
+              Text#r_title text="**Scallop**"
+              Text#r_meta text="Oct 15 · Pebble Bay · 8 cm" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit find"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6b978e59f2
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Finds by day" data=[{"day":"2026-08-10","id":"s1","name":"Cowrie","place"…#093e88eb04 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New find"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Find" variant="shortText" value="" placeholder="e.g. Cowrie" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bdedbcb2e9
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Sandy Cove"
+    Slider#in_size label="Size cm (cm)" min=0 max=50 steps=50 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit find"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Find" variant="shortText" value="" placeholder="e.g. Cowrie" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bdedbcb2e9
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Sandy Cove"
+    Slider#in_size label="Size cm (cm)" min=0 max=50 steps=50 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete find"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐚 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-10-15"
+  /draft/id = "s3"
+  /draft/name = "Scallop"
+  /draft/photo = ∅
+  /draft/place = "Pebble Bay"
+  /draft/remind = ∅
+  /draft/size = 8
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Find deleted"]
+  headless ok "Find deleted" unchanged
+save button={} toast=["Find is required"]
+  headless ok "Find is required" unchanged
+share button={} native=[["share","🐚 Shell Finds\n• Scallop\n• Agate\n• Cowrie"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🐚 She…#bbf9165cc9 → "🐚 Shell Finds\n• Scallop\n• Agate\n• Cowrie"
+{"@call":"daily","args":{"date":"day","day…#9286d05d6c → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#071bb02255 → null
+{"@call":"formatString","args":{"value":"$…#1683206efa → " ·  ·  cm"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🐚…#3b6b20b3f3 → "🐚 "
+{"@call":"formatString","args":{"value":"🐚 ${/draft/name}"}} → "🐚 "
+{"@call":"if","args":{"condition":{"@call"…#4f821d6a41 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/finds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d3b9011c06 → 5.3
+{"@call":"round","args":{"digits":2,"value…#b85e333854 → 16
+{"@call":"round","args":{"digits":2,"value…#820987ecba → 16
+{"@call":"sort","args":{"by":"day","desc":…#b76496f583 → [{"day":"2026-10-15","id":"s3","name":"Scallop…#a7c8449c29
+{"@call":"today","args":{}} → "2026-03-14"

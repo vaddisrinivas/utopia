@@ -1,0 +1,160 @@
+# capsule-trip — Capsule Wardrobe
+
+## data
+start #06c4dddce2 outfits:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-16","id":"s3","name":"Rain jacket","p…#b4e81e50ca
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Hot","value":1},{"label":"Mild","value":1},…#f0ed57d809
+reload same; reopen same
+without /outfits: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👗 Capsule Wardrobe" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share outfits"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Outfit"
+    Text#tip text="Choose a color palette first." variant="caption"
+    Row#stats
+      Stat#st_count label="Outfits" value=3
+      Stat#st_done label="Packed" value="1/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Ring#progress value=1 max=3 size=92 label="1 of 3 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Hot","value":"Ho…#4a470c1274
+    TextField#search label="Search" placeholder="Find outfits…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Rain jacket"
+            Column#r_info weight=1
+              Text#r_title text="**Rain jacket**"
+              Text#r_meta text="Dec 16 · Rain" variant="caption"
+            Badge#r_tag text="Rain" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit outfit"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3f1ffcf45e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Weather" data=[{"label":"Hot","value":1},{"label":"Mild","value":1},…#f0ed57d809
+    Heatmap#heat title="Outfits by day" data=[{"day":"2026-12-14","id":"s1","name":"Linen set","pac…#9ecd7e2aed dateKey="day" weeks=12
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New outfit"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Outfit" variant="shortText" value="" placeholder="e.g. Linen set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#427d5d10e5
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_weather label="Weather" displayStyle="chips" value=["Hot"] options=[{"label":"Hot","value":"Hot"},{"label":"Mild","value"…#c17787d182
+    CheckBox#in_packed label="Packed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit outfit"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Outfit" variant="shortText" value="" placeholder="e.g. Linen set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#427d5d10e5
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_weather label="Weather" displayStyle="chips" value=["Hot"] options=[{"label":"Hot","value":"Hot"},{"label":"Mild","value"…#c17787d182
+    CheckBox#in_packed label="Packed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete outfit"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👗 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-16"
+  /draft/id = "s3"
+  /draft/name = "Rain jacket"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/remind = ∅
+  /draft/weather = "Rain"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Outfit deleted"]
+  headless ok "Outfit deleted" unchanged
+save button={} toast=["Outfit is required"]
+  headless ok "Outfit is required" unchanged
+share button={} native=[["share","👗 Capsule Wardrobe\n• Rain jacket\n• Jeans and tee\n• Linen set"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /outfits/2/packed = true
+  /view/list/0/packed = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×29
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👗 Cap…#4ef28ce897 → "👗 Capsule Wardrobe\n• Rain jacket\n• Jeans an…#e60c3d8646
+{"@call":"count","args":{"above":{"day":{"…#8575bd5a7b → 3
+{"@call":"count","args":{"list":{"@path":"…#b305a4c146 → 1
+{"@call":"daily","args":{"date":"day","day…#d8e46b0974 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b236c259d1 → null
+{"@call":"first","args":{"value":{"@path":…#e78766faaf → "Hot"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "1 of 3 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#391053b395 → " · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"👗…#8d8f126fee → "👗 "
+{"@call":"formatString","args":{"value":"👗 ${/draft/name}"}} → "👗 "
+{"@call":"groupCount","args":{"field":"wea…#c0f150fa0c → [{"label":"Hot","value":1},{"label":"Mild","va…#f0ed57d809
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#3da6474e7b → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/outfits"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"day","desc":…#a34aa2f50f → [{"day":"2026-12-16","id":"s3","name":"Rain ja…#b4e81e50ca
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,102 @@
+# gym-routine-builder — Routine Builder
+
+## data
+start #b807a73317 exercises:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s4","muscle":"Shoulders","name":"Face pull","r…#8a4971bd9f
+computed /view/s/count = 4
+computed /view/s/total = 14
+computed /view/s/avg = 3.5
+computed /view/chart = [{"label":"Chest","value":4},{"label":"Back","value":4…#c756ad71f8
+reload same; reopen same
+without /exercises: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Routine Builder" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share exercises"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Exercise"
+    Text#tip text="Order big lifts first." variant="caption"
+    Row#stats
+      Stat#st_count label="Exercises" value=4
+      Stat#st_avg label="Avg Sets" value=3.5 caption="sets"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Chest","value":"…#0caf9f8520
+    TextField#search label="Search" placeholder="Find exercises…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Face pull**"
+              Text#r_meta text="3 sets · 15 reps · Shoulders" variant="caption"
+            Badge#r_tag text="Shoulders" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit exercise"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #cd1b604639
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Sets by Muscle" data=[{"label":"Chest","value":4},{"label":"Back","value":4…#c756ad71f8
+
+## screen add
+  Column#root
+    Text#title text="## New exercise"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Incline press" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Slider#in_sets label="Sets (sets)" min=1 max=10 steps=9 value=1
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    ChoicePicker#in_muscle label="Muscle" displayStyle="chips" value=["Chest"] options=[{"label":"Chest","value":"Chest"},{"label":"Back","va…#21ac67b676
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit exercise"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Incline press" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Slider#in_sets label="Sets (sets)" min=1 max=10 steps=9 value=1
+    Slider#in_reps label="Reps (reps)" min=1 max=30 steps=29 value=1
+    ChoicePicker#in_muscle label="Muscle" displayStyle="chips" value=["Chest"] options=[{"label":"Chest","value":"Chest"},{"label":"Back","va…#21ac67b676
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete exercise"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/id = "s4"
+  /draft/muscle = "Shoulders"
+  /draft/name = "Face pull"
+  /draft/reps = 15
+  /draft/sets = 3
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Exercise deleted"]
+  headless ok "Exercise deleted" unchanged
+save button={} toast=["Exercise is required"]
+  headless ok "Exercise is required" unchanged
+share button={} native=[["share","🧩 Routine Builder\n• Face pull\n• Incline press\n• Lunge\n• Pull-up"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🧩 Rou…#dc53476539 → "🧩 Routine Builder\n• Face pull\n• Incline pre…#d3e0aa9f9d
+{"@call":"find","args":{"id":{"@path":"/$e…#882b5d4609 → null
+{"@call":"first","args":{"value":{"@path":"/draft/muscle"}}} → "Chest"
+{"@call":"formatString","args":{"value":"$…#15c749400b → " sets ·  reps · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"muscle",…#2d484c40b6 → [{"label":"Chest","value":4},{"label":"Back","…#c756ad71f8
+{"@call":"if","args":{"condition":{"@call"…#c1d4ec01fd → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/exercises"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f43631226c → 3.5
+{"@call":"round","args":{"digits":2,"value…#e9846a4544 → 14
+{"@call":"sort","args":{"by":"name","desc"…#a54eb053e7 → [{"id":"s4","muscle":"Shoulders","name":"Face …#8a4971bd9f

@@ -1,0 +1,120 @@
+# baby-feeds — Baby Feeds
+
+## data
+start #77e95aa738 feeds:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-11-21","feeds":6,"id":"s3","note":"Day l…#5cc4830a8c
+computed /view/s/count = 3
+computed /view/s/total = 15
+computed /view/s/avg = 5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /feeds: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍼 Baby Feeds" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share feeds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Feed"
+    Text#tip text="Tap +1 after each feed." variant="caption"
+    Row#stats
+      Stat#st_count label="Feeds" value=3
+      Stat#st_total label="Total Feeds today" value=15
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find feeds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Day log**"
+              Text#r_meta text="Nov 21 · 6" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":6}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit feed"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f7be8f0565
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New feed"
+    TextField#in_note label="Feed" variant="shortText" value="" placeholder="e.g. Day log" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c465a13b5e
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_feeds label="Feeds today" min=0 max=20 steps=20 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit feed"
+    TextField#in_note label="Feed" variant="shortText" value="" placeholder="e.g. Day log" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c465a13b5e
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_feeds label="Feeds today" min=0 max=20 steps=20 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete feed"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":6} native=[["haptic",null]]
+  /feeds/2/feeds = 7
+  /view/list/0/feeds = 7
+  /view/s/avg = 5.3
+  /view/s/total = 16
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍼 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-11-21"
+  /draft/feeds = 6
+  /draft/id = "s3"
+  /draft/note = "Day log"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Feed deleted"]
+  headless ok "Feed deleted" unchanged
+save button={} toast=["Feed is required"]
+  headless ok "Feed is required" unchanged
+share button={} native=[["share","🍼 Baby Feeds\n• Day log\n• Day log\n• Night log"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🍼 Bab…#8cef961818 → "🍼 Baby Feeds\n• Day log\n• Day log\n• Night log"
+{"@call":"count","args":{"above":{"day":{"…#be34ae104c → 3
+{"@call":"daily","args":{"date":"day","day…#415fe8ff5d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b509b57a26 → null
+{"@call":"formatString","args":{"value":"$…#27adb88c34 → " · [{\"id\":\"s1\",\"note\":\"Day log\",\"day…#fbb22fea27
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍼…#f152a3e954 → "🍼 "
+{"@call":"formatString","args":{"value":"🍼 ${/draft/note}"}} → "🍼 "
+{"@call":"if","args":{"condition":{"@call"…#874aca5740 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/feeds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ae2ba43d47 → 5
+{"@call":"round","args":{"digits":2,"value…#e9453df298 → 15
+{"@call":"sort","args":{"by":"day","desc":…#72a41628b3 → [{"day":"2026-11-21","feeds":6,"id":"s3","note…#5cc4830a8c
+{"@call":"today","args":{}} → "2026-03-14"

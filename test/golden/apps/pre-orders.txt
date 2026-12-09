@@ -1,0 +1,110 @@
+# pre-orders — Pre-Orders
+
+## data
+start #922b996d1c preorders:[3] draft:object ui:object view:object
+computed /view/list = [{"customer":"Corner Cafe","id":"s2","item":"Mince pie…#df80089dd9
+computed /view/s/count = 3
+computed /view/s/total = 27
+computed /view/s/avg = 9
+computed /view/s/done = 2
+reload same; reopen same
+without /preorders: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎄 Pre-Orders" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share preorders"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pre-order"
+    Text#tip text="Tick when paid in advance." variant="caption"
+    Row#stats
+      Stat#st_count label="Preorders" value=3
+      Stat#st_done label="Deposit paid" value="2/3"
+      Stat#st_avg label="Avg Qty" value=9 caption="pcs"
+    Progress#progress value=2 max=3 label="2 of 3 deposit paid"
+    TextField#search label="Search" placeholder="Find preorders…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Corner Cafe**"
+              Text#r_meta text="Mince pies · 24 pcs" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pre-order"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ab432fbeb9
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New pre-order"
+    TextField#in_customer label="Customer" variant="shortText" value="" placeholder="e.g. Hall family" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3e5d51f3ab
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Christmas cake"
+    Slider#in_qty label="Qty (pcs)" min=1 max=50 steps=49 value=1
+    CheckBox#in_paid label="Deposit paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pre-order"
+    TextField#in_customer label="Customer" variant="shortText" value="" placeholder="e.g. Hall family" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3e5d51f3ab
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Christmas cake"
+    Slider#in_qty label="Qty (pcs)" min=1 max=50 steps=49 value=1
+    CheckBox#in_paid label="Deposit paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pre-order"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/customer = "Corner Cafe"
+  /draft/id = "s2"
+  /draft/item = "Mince pies"
+  /draft/qty = 24
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Pre-order deleted"]
+  headless ok "Pre-order deleted" unchanged
+save button={} toast=["Customer is required"]
+  headless ok "Customer is required" unchanged
+share button={} native=[["share","🎄 Pre-Orders\n• Corner Cafe\n• Hall family\n• Mrs. Ortiz"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /preorders/1/paid = true
+  /view/list/0/paid = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🎄 Pre…#001045dcb4 → "🎄 Pre-Orders\n• Corner Cafe\n• Hall family\n• Mrs. Ortiz"
+{"@call":"count","args":{"list":{"@path":"…#5f49f1e5f0 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#9d46f1fba4 → null
+{"@call":"formatString","args":{"value":"$…#7376d2e4d4 → "2 of 3 deposit paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#e58718a59d → " ·  pcs"
+{"@call":"formatString","args":{"value":"**${customer}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#63dafef47b → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#de5759a21d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/preorders"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#90bab0156c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#91a457426e → 9
+{"@call":"round","args":{"digits":2,"value…#5cabca98d4 → 27
+{"@call":"sort","args":{"by":"customer","d…#3a44f5a66e → [{"customer":"Corner Cafe","id":"s2","item":"M…#df80089dd9

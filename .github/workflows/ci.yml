@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run brand:check
       - run: npm run lint
       - run: npm test
       # Two high findings (markdown-it via linkify-it) have no fix yet: report them without failing the job until they do. Then drop continue-on-error.

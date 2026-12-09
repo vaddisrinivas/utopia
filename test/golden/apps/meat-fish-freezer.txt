@@ -1,0 +1,163 @@
+# meat-fish-freezer — Freezer Inventory
+
+## data
+start #17a071e8eb items:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","in":"2026-12-03","kind":"Meals","name":"C…#f6955fc173
+computed /view/s/count = 3
+computed /view/s/total = 15
+computed /view/s/avg = 5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Meat","value":6},{"label":"Fish","value":4}…#c9bda13ec6
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ❄️ Freezer Inventory" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Label with dates." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Portions" value=5
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Meat","value":"M…#bb1324d98b
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Chili"
+            Column#r_info weight=1
+              Text#r_title text="**Chili**"
+              Text#r_meta text="Dec 3 · 5 · Meals" variant="caption"
+            Badge#r_tag text="Meals" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bdd78f2f03
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Portions by Type" data=[{"label":"Meat","value":6},{"label":"Fish","value":4}…#c9bda13ec6
+    Heatmap#heat title="Items by day" data=[{"id":"s1","in":"2026-12-01","kind":"Meat","name":"Ch…#a69c946f96 dateKey="in" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Chicken thighs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    DateTimeInput#in_in label="Frozen on" enableDate=true value=""
+    Slider#in_qty label="Portions" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Meat"] options=[{"label":"Meat","value":"Meat"},{"label":"Fish","valu…#191f1b4833
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    CheckBox#f_remind label="🔔 Remind me on the frozen on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Chicken thighs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    DateTimeInput#in_in label="Frozen on" enableDate=true value=""
+    Slider#in_qty label="Portions" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Meat"] options=[{"label":"Meat","value":"Meat"},{"label":"Fish","valu…#191f1b4833
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    CheckBox#f_remind label="🔔 Remind me on the frozen on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"❄️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/in = "2026-12-03"
+  /draft/kind = "Meals"
+  /draft/name = "Chili"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/qty = 5
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+look button={"code":""} toast=["Scan a code first"]
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  /draft/in = "2026-03-14"
+  headless ok "Done" #bad76e08bc
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","❄️ Freezer Inventory\n• Chili\n• Salmon\n• Chicken thighs"]]
+
+## expressions ×27
+{"@call":"and","args":{"values":[{"@path":…#1900b4fcaa → false
+{"@call":"concat","args":{"values":["❄️ Fr…#5c6259a32d → "❄️ Freezer Inventory\n• Chili\n• Salmon\n• Chicken thighs"
+{"@call":"count","args":{"above":{"in":{"@…#d607cd526e → 3
+{"@call":"daily","args":{"date":"in","days…#0a7cd4f964 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Meat"
+{"@call":"formatString","args":{"value":"$…#f694edee78 → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"❄…#c3f5292354 → "❄️ "
+{"@call":"formatString","args":{"value":"❄…#cb964bb82e → "❄️ "
+{"@call":"groupSum","args":{"by":"kind","f…#f0db20e827 → [{"label":"Meat","value":6},{"label":"Fish","v…#c9bda13ec6
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4be4fbc8d8 → 5
+{"@call":"round","args":{"digits":2,"value…#e66c4e7b02 → 15
+{"@call":"sort","args":{"by":"in","desc":t…#da29c34749 → [{"id":"s3","in":"2026-12-03","kind":"Meals","…#f6955fc173
+{"@call":"today","args":{}} → "2026-03-14"

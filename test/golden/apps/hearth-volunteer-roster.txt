@@ -1,0 +1,146 @@
+# hearth-volunteer-roster — Volunteer Roster
+
+## data
+start #e0c5a7858c volunteers:[3] draft:object ui:object view:object
+computed /view/list = [{"active":true,"day":"Sat","id":"s1","name":"Ana","ph…#f284370a23
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Sat","value":1},{"label":"Wed","value":1},{…#f1206a21e2
+reload same; reopen same
+without /volunteers: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👥 Volunteer Roster" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share volunteers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Volunteer"
+    Text#tip text="Confirm the night before." variant="caption"
+    Row#stats
+      Stat#st_count label="Volunteers" value=3
+      Stat#st_done label="Active" value="2/3"
+    Ring#progress value=2 max=3 size=92 label="2 of 3 active"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#9f77228b02
+    TextField#search label="Search" placeholder="Find volunteers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Ana"
+            Column#r_info weight=1
+              Text#r_title text="**Ana**"
+              Text#r_meta text="Sat · 555-0101" variant="caption"
+            Badge#r_tag text="Sat" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit volunteer"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #274d65dff8
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Day" data=[{"label":"Sat","value":1},{"label":"Wed","value":1},{…#f1206a21e2
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New volunteer"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0101"
+    CheckBox#in_active label="Active" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit volunteer"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0101"
+    CheckBox#in_active label="Active" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete volunteer"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/active = true
+  /draft/contact = ∅
+  /draft/day = "Sat"
+  /draft/id = "s1"
+  /draft/name = "Ana"
+  /draft/phone = "555-0101"
+  /draft/photo = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Volunteer deleted"]
+  headless ok "Volunteer deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","👥 Volunteer Roster\n• Ana\n• Ben\n• Cy"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /view/list/0/active = false
+  /view/s/done = 1
+  /volunteers/0/active = false
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👥 Vol…#0e813596d1 → "👥 Volunteer Roster\n• Ana\n• Ben\n• Cy"
+{"@call":"count","args":{"list":{"@path":"…#1315755332 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#621485709e → null
+{"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
+{"@call":"formatString","args":{"value":"$…#2fb9e04fb8 → "2 of 3 active"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#c61c311e14 → " · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"day…#08e2c67e0a → [{"label":"Sat","value":1},{"label":"Wed","val…#f1206a21e2
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#f26d3e46c3 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#b527b7ac06 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/volunteers"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#ba1f166cec → [{"active":true,"day":"Sat","id":"s1","name":"…#f284370a23

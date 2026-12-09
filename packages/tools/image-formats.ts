@@ -1,5 +1,5 @@
-// BMP, PNM (PBM/PGM/PPM/PAM), TIFF and ICO codecs, format sniffing, and decode/encode for any supported format.
-import { unzlibSync, zlibSync } from "fflate";
+// BMP, PNM (PBM/PGM/PPM) and ICO codecs, TIFF via UTIF, format sniffing, and decode/encode for any supported format.
+import UTIF from "utif";
 import { ascii, be16, be32, Buf, le16, le32, newImg, opaque, type Img } from "./image-core";
 import { decodeGif, encodeGif } from "./image-gif";
 import { decodeJpeg, encodeJpeg } from "./image-jpeg";
@@ -147,101 +147,11 @@ export function decodePnm(b: Uint8Array): Img {
   return im;
 }
 
-// ---- TIFF (strips or tiles; none, LZW, Deflate or PackBits; 1–16-bit grey/RGB/palette/CMYK, with alpha)
+// ---- TIFF (UTIF: strips/tiles, every common compression and colour model)
 
-function lzwTiff(src: Uint8Array, size: number): Uint8Array {
-  const out = new Uint8Array(size), dict: Uint8Array[] = [];
-  for (let i = 0; i < 256; i++) dict[i] = Uint8Array.of(i);
-  let bits = 9, acc = 0, nb = 0, p = 0, o = 0, prev: Uint8Array | null = null, next = 258;
-  while (o < size) {
-    while (nb < bits && p < src.length) (acc = ((acc << 8) | src[p++]) >>> 0), (nb += 8);
-    if (nb < bits) break;
-    const code = (acc >>> (nb - bits)) & ((1 << bits) - 1);
-    nb -= bits;
-    if (code === 257) break;
-    if (code === 256) { dict.length = 258; next = 258; bits = 9; prev = null; continue; }
-    let e = dict[code];
-    if (!e) { if (!prev) break; e = new Uint8Array(prev.length + 1); e.set(prev); e[prev.length] = prev[0]; }
-    out.set(e.subarray(0, Math.min(e.length, size - o)), o); o += e.length;
-    if (prev) { const ne = new Uint8Array(prev.length + 1); ne.set(prev); ne[prev.length] = e[0]; dict[next++] = ne; }
-    prev = e;
-    if (next + 1 >= 1 << bits && bits < 12) bits++;
-  }
-  return out;
-}
-function packBits(src: Uint8Array, size: number): Uint8Array {
-  const out = new Uint8Array(size);
-  for (let p = 0, o = 0; p < src.length && o < size; ) {
-    const n = (src[p++] << 24) >> 24;
-    if (n >= 0) { out.set(src.subarray(p, p + n + 1), o); o += n + 1; p += n + 1; }
-    else if (n !== -128) { out.fill(src[p++], o, o + 1 - n); o += 1 - n; }
-  }
-  return out;
-}
-export function tiffTags(b: Uint8Array, ifd?: number) {
-  const le = b[0] === 0x49, u16 = (o: number) => (le ? le16(b, o) : be16(b, o)), u32 = (o: number) => (le ? le32(b, o) : be32(b, o));
-  const at = ifd ?? u32(4), n = u16(at), tags = new Map<number, number[]>();
-  const SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
-  for (let i = 0; i < n; i++) {
-    const e = at + 2 + i * 12, tag = u16(e), type = u16(e + 2), count = u32(e + 4), sz = SIZE[type] ?? 1;
-    const vo = sz * count <= 4 ? e + 8 : u32(e + 8), vals: number[] = [];
-    for (let k = 0; k < Math.min(count, 1 << 20); k++) {
-      const o = vo + k * sz;
-      vals.push(type === 3 || type === 8 ? u16(o) : type === 4 || type === 9 ? u32(o) : type === 5 || type === 10 ? u32(o) / (u32(o + 4) || 1) : b[o]);
-    }
-    tags.set(tag, vals);
-  }
-  return { tags, u16, u32, next: u32(at + 2 + n * 12) };
-}
-export function decodeTiff(b: Uint8Array): Img {
-  const { tags } = tiffTags(b), t = (k: number, d = 0) => tags.get(k)?.[0] ?? d;
-  const w = t(256), h = t(257), bps = tags.get(258) ?? [1], spp = t(277, 1), comp = t(259, 1), photo = t(262, 2), pred = t(317, 1), bits = bps[0];
-  if (t(284, 1) === 2 && spp > 1) throw new Error("Planar TIFF isn't supported");
-  if (![1, 5, 8, 32946, 32773].includes(comp)) throw new Error(`TIFF compression ${comp} isn't supported (only none, LZW, Deflate, PackBits)`);
-  const tiled = tags.has(322), tw = tiled ? t(322) : w, th = tiled ? t(323) : Math.min(h, t(278, h)), offs = tags.get(tiled ? 324 : 273) ?? [], lens = tags.get(tiled ? 325 : 279) ?? [];
-  const across = Math.ceil(w / tw), rowBytes = Math.ceil((tw * spp * bits) / 8), cmap = tags.get(320), extra = tags.get(338)?.[0] ?? 0, le = b[0] === 0x49;
-  const im = newImg(w, h), d = im.d, maxv = (1 << Math.min(bits, 16)) - 1;
-  offs.forEach((off, k) => {
-    const raw = b.subarray(off, off + (lens[k] ?? 0)), size = rowBytes * th;
-    let data = comp === 1 ? raw : comp === 5 ? lzwTiff(raw, size) : comp === 32773 ? packBits(raw, size) : unzlibSync(raw);
-    if (data.length < size) { const p = new Uint8Array(size); p.set(data); data = p; }
-    if (pred === 2 && bits === 8) for (let y = 0; y < th; y++) for (let x = spp; x < tw * spp; x++) data[y * rowBytes + x] += data[y * rowBytes + x - spp];
-    const X0 = (k % across) * tw, Y0 = Math.floor(k / across) * th;
-    const sample = (row: number, i: number) => { const r = row * rowBytes; if (bits === 8) return data[r + i]; if (bits === 16) { const v = le ? data[r + i * 2] | (data[r + i * 2 + 1] << 8) : (data[r + i * 2] << 8) | data[r + i * 2 + 1]; return v; } return (data[r + ((i * bits) >> 3)] >> (8 - bits - ((i * bits) & 7))) & maxv; };
-    for (let y = 0; y < th && Y0 + y < h; y++)
-      for (let x = 0; x < tw && X0 + x < w; x++) {
-        const s = x * spp, o = ((Y0 + y) * w + X0 + x) * 4, sc = (v: number) => (v * 255) / maxv;
-        let r: number, g: number, bl: number, a = 255;
-        if (photo === 3 && cmap) { const v = sample(y, s), n = 1 << bits; r = cmap[v] >> 8; g = cmap[n + v] >> 8; bl = cmap[2 * n + v] >> 8; }
-        else if (photo <= 1) { const v = sc(sample(y, s)); r = g = bl = photo === 0 ? 255 - v : v; if (spp > 1) a = sc(sample(y, s + 1)); }
-        else if (photo === 5) { const k2 = 255 - sc(sample(y, s + 3)); r = ((255 - sc(sample(y, s))) * k2) / 255; g = ((255 - sc(sample(y, s + 1))) * k2) / 255; bl = ((255 - sc(sample(y, s + 2))) * k2) / 255; }
-        else { r = sc(sample(y, s)); g = sc(sample(y, s + 1)); bl = sc(sample(y, s + 2)); if (spp > 3) a = sc(sample(y, s + 3)); }
-        if (extra === 1 && a > 0 && a < 255) (r = (r * 255) / a), (g = (g * 255) / a), (bl = (bl * 255) / a); // associated (premultiplied) alpha
-        d[o] = r; d[o + 1] = g; d[o + 2] = bl; d[o + 3] = a;
-      }
-  });
-  return im;
-}
-export function encodeTiff(im: Img): Uint8Array {
-  const { w, h, d } = im, rows = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = w * 4 - 1; x >= 0; x--) { const i = y * w * 4 + x; rows[i] = x >= 4 ? d[i] - d[i - 4] : d[i]; } // horizontal predictor
-  const data = zlibSync(rows, { level: 6 }), ifd = 8 + data.length + (data.length & 1);
-  const entries: [number, number, number, number[]][] = [[256, 4, 1, [w]], [257, 4, 1, [h]], [258, 3, 4, [8, 8, 8, 8]], [259, 3, 1, [8]], [262, 3, 1, [2]], [273, 4, 1, [8]], [277, 3, 1, [4]], [278, 4, 1, [h]], [279, 4, 1, [data.length]], [282, 5, 1, [72, 1]], [283, 5, 1, [72, 1]], [284, 3, 1, [1]], [296, 3, 1, [2]], [317, 3, 1, [2]], [338, 3, 1, [2]]];
-  const o = new Buf().str("II").u16(42, true).u32(ifd, true).bytes(data);
-  if (data.length & 1) o.u8(0);
-  let extraAt = ifd + 2 + entries.length * 12 + 4;
-  const extras: number[][] = [];
-  o.u16(entries.length, true);
-  for (const [tag, type, count, vals] of entries) {
-    o.u16(tag, true).u16(type, true).u32(count, true);
-    const size = (type === 3 ? 2 : type === 5 ? 8 : 4) * count;
-    if (size <= 4) { if (type === 3) { o.u16(vals[0], true).u16(vals[1] ?? 0, true); } else o.u32(vals[0], true); }
-    else { o.u32(extraAt, true); extras.push(type === 3 ? vals.flatMap((v) => [v & 255, v >> 8]) : vals.flatMap((v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24])); extraAt += size; }
-  }
-  o.u32(0, true);
-  for (const e of extras) o.bytes(e);
-  return o.done();
-}
+export const tiffTags = (b: Uint8Array) => { const [ifd] = UTIF.decode(b); if (!ifd) throw new Error("Not a TIFF"); return ifd; };
+export function decodeTiff(b: Uint8Array): Img { const ifd = tiffTags(b); UTIF.decodeImage(b, ifd); return { w: ifd.width, h: ifd.height, d: new Uint8ClampedArray(UTIF.toRGBA8(ifd).buffer) }; }
+export const encodeTiff = (im: Img) => new Uint8Array(UTIF.encodeImage(im.d, im.w, im.h));
 
 // ---- ICO
 

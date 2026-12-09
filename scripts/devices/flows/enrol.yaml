@@ -1,0 +1,10 @@
+# A fingerprint enrolled through Settings' own screens (android.sh opens them with a PIN set, and touches the virtual sensor meanwhile).
+appId: com.android.settings
+---
+- repeat:
+    while: {notVisible: '(?i)fingerprint added'}
+    times: 40
+    commands:
+      - runFlow: {when: {visible: '(?i).*(enter|confirm) your pin.*'}, commands: [{inputText: "1111"}, {pressKey: Enter}]}
+      - runFlow: {when: {visible: '(?i)more|i agree|agree|next|start|continue'}, commands: [{tapOn: '(?i)more|i agree|agree|next|start|continue'}]}
+- tapOn: '(?i)done'

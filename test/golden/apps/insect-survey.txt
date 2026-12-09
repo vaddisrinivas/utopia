@@ -1,0 +1,120 @@
+# insect-survey — Insect Survey
+
+## data
+start #30372ba362 counts:[3] draft:object ui:object view:object
+computed /view/list = [{"count":6,"date":"2026-11-12","id":"s3","species":"B…#8859d4ec60
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /counts: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🦋 Insect Survey" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share counts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Count"
+    Text#tip text="Tap + for each insect seen." variant="caption"
+    Row#stats
+      Stat#st_count label="Counts" value=3
+      Stat#st_total label="Total Seen" value=22
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find counts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Bumblebee**"
+              Text#r_meta text="6 · Nov 12" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":6}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit count"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9ff09b05f1
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New count"
+    TextField#in_species label="Insect" variant="shortText" value="" placeholder="e.g. Honeybee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c72ecbb93c
+    TextField#in_count label="Seen" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit count"
+    TextField#in_species label="Insect" variant="shortText" value="" placeholder="e.g. Honeybee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c72ecbb93c
+    TextField#in_count label="Seen" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete count"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":6} native=[["haptic",null]]
+  /counts/2/count = 7
+  /view/list/0/count = 7
+  /view/s/avg = 7.7
+  /view/s/total = 23
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🦋 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/count = 6
+  /draft/date = "2026-11-12"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/species = "Bumblebee"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Count deleted"]
+  headless ok "Count deleted" unchanged
+save button={} toast=["Insect is required"]
+  headless ok "Insect is required" unchanged
+share button={} native=[["share","🦋 Insect Survey\n• Bumblebee\n• Honeybee\n• Monarch"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🦋 Ins…#b0aa8d06f5 → "🦋 Insect Survey\n• Bumblebee\n• Honeybee\n• Monarch"
+{"@call":"count","args":{"above":{"date":{…#c59c355c67 → 3
+{"@call":"daily","args":{"date":"date","da…#eb1333906d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#9c3eb023cc → null
+{"@call":"formatString","args":{"value":"$…#0ad417fe3a → " · "
+{"@call":"formatString","args":{"value":"**${species}**"}} → "****"
+{"@call":"formatString","args":{"value":"🦋…#6c7b1093de → "🦋 "
+{"@call":"formatString","args":{"value":"🦋…#966ab8d6f7 → "🦋 "
+{"@call":"if","args":{"condition":{"@call"…#cda1cd2d00 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#ec2b10e751 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/counts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#2318044d6c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f20b1cad7c → 7.3
+{"@call":"round","args":{"digits":2,"value…#c99b8f8a42 → 22
+{"@call":"sort","args":{"by":"date","desc"…#15435d29b4 → [{"count":6,"date":"2026-11-12","id":"s3","spe…#8859d4ec60
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,120 @@
+# pomodoro-count — Pomodoros
+
+## data
+start #21ca22f575 tasks:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-06","id":"s1","rounds":4,"task":"Writ…#7e35921cab
+computed /view/s/count = 3
+computed /view/s/total = 7
+computed /view/s/avg = 2.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /tasks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍅 Pomodoros" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tasks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Task"
+    Text#tip text="Tap +1 after each round." variant="caption"
+    Row#stats
+      Stat#st_count label="Tasks" value=3
+      Stat#st_total label="Total Rounds" value=7 caption="x"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find tasks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Write report**"
+              Text#r_meta text="4 x · Dec 6" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":4}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit task"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #711d7a7eca
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New task"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Write report" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    TextField#in_rounds label="Rounds (x)" variant="number" value=0
+    DateTimeInput#in_day label="Day" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit task"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Write report" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    TextField#in_rounds label="Rounds (x)" variant="number" value=0
+    DateTimeInput#in_day label="Day" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete task"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":4} native=[["haptic",null]]
+  /tasks/0/rounds = 5
+  /view/list/0/rounds = 5
+  /view/s/avg = 2.7
+  /view/s/total = 8
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "2026-12-06"
+  /draft/id = "s1"
+  /draft/remind = ∅
+  /draft/rounds = 4
+  /draft/task = "Write report"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Task deleted"]
+  headless ok "Task deleted" unchanged
+save button={} toast=["Task is required"]
+  headless ok "Task is required" unchanged
+share button={} native=[["share","🍅 Pomodoros\n• Write report\n• Answer email\n• Plan sprint"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🍅 Pom…#45691a6fb4 → "🍅 Pomodoros\n• Write report\n• Answer email\n• Plan sprint"
+{"@call":"count","args":{"above":{"day":{"…#1a0f935908 → 3
+{"@call":"daily","args":{"date":"day","day…#bff849649d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7dcf2b70ec → null
+{"@call":"formatString","args":{"value":"$…#3353051e1f → " x · "
+{"@call":"formatString","args":{"value":"**${task}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍅…#6027a8a7a0 → "🍅 "
+{"@call":"formatString","args":{"value":"🍅 ${/draft/task}"}} → "🍅 "
+{"@call":"if","args":{"condition":{"@call"…#a76b793d85 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/task"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tasks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#4a36b2a1c1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6f3717cc9f → 2.3
+{"@call":"round","args":{"digits":2,"value…#ee3c1cae9d → 7
+{"@call":"sort","args":{"by":"day","desc":…#9e34cd6ccf → [{"day":"2026-12-06","id":"s1","rounds":4,"tas…#7e35921cab
+{"@call":"today","args":{}} → "2026-03-14"

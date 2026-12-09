@@ -1,0 +1,121 @@
+# coffee-brews — Coffee Brews
+
+## data
+start #6af54e72f3 brews:[3] draft:object ui:object view:object
+computed /view/list = [{"beans":"Colombia Huila","id":"s2","method":"Aeropre…#f6c6812531
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+computed /view/chart = [{"label":"V60","value":9},{"label":"Aeropress","value…#67d5aa7e99
+reload same; reopen same
+without /brews: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☕ Coffee Brews" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share brews"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Brew"
+    Text#tip text="Change one variable at a time." variant="caption"
+    Row#stats
+      Stat#st_count label="Brews" value=3
+      Stat#st_total label="Total Score" value=22
+      Stat#st_avg label="Avg Score" value=7.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"V60","value":"V6…#7f3d97c66c
+    TextField#search label="Search" placeholder="Find brews…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Colombia Huila"
+            Column#r_info weight=1
+              Text#r_title text="**Colombia Huila**"
+              Text#r_meta text="Aeropress · 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit brew"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #52627eb418
+    Text#empty text="" variant="caption"
+    Chart#chart title="Score by Method" data=[{"label":"V60","value":9},{"label":"Aeropress","value…#67d5aa7e99
+
+## screen add
+  Column#root
+    Text#title text="## New brew"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_beans label="Beans" variant="shortText" value="" placeholder="e.g. Ethiopia Guji" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#57bf87c1ae
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["V60"] options=[{"label":"V60","value":"V60"},{"label":"Aeropress","v…#12e1f433d6
+    Slider#in_score label="Score" min=1 max=10 steps=9 value=1
+    TextField#in_notes label="Tasting notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate tasting notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit brew"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_beans label="Beans" variant="shortText" value="" placeholder="e.g. Ethiopia Guji" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#57bf87c1ae
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["V60"] options=[{"label":"V60","value":"V60"},{"label":"Aeropress","v…#12e1f433d6
+    Slider#in_score label="Score" min=1 max=10 steps=9 value=1
+    TextField#in_notes label="Tasting notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate tasting notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete brew"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/beans = "Colombia Huila"
+  /draft/id = "s2"
+  /draft/method = "Aeropress"
+  /draft/notes = "Caramel, a bit flat"
+  /draft/photo = ∅
+  /draft/score = 7
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Brew deleted"]
+  headless ok "Brew deleted" unchanged
+save button={} toast=["Beans is required"]
+  headless ok "Beans is required" unchanged
+share button={} native=[["share","☕ Coffee Brews\n• Colombia Huila\n• Ethiopia Guji\n• House blend"]]
+
+## expressions ×16
+{"@call":"concat","args":{"values":["☕ Cof…#e0d20aebfb → "☕ Coffee Brews\n• Colombia Huila\n• Ethiopia …#45fc4af61c
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#28383eedb4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/method"}}} → "V60"
+{"@call":"formatString","args":{"value":"${beans}"}} → ""
+{"@call":"formatString","args":{"value":"$…#9685ded164 → " · "
+{"@call":"formatString","args":{"value":"**${beans}**"}} → "****"
+{"@call":"groupSum","args":{"by":"method",…#386e9bd0e3 → [{"label":"V60","value":9},{"label":"Aeropress…#67d5aa7e99
+{"@call":"if","args":{"condition":{"@call"…#fafd2370fc → ""
+{"@call":"isEmpty","args":{"value":{"@path…#62c13688de → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/brews"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d3d7576e84 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#11d3fda3d5 → 7.3
+{"@call":"round","args":{"digits":2,"value…#41437d7d28 → 22
+{"@call":"sort","args":{"by":"beans","desc…#28f4590400 → [{"beans":"Colombia Huila","id":"s2","method":…#f6c6812531

@@ -1,0 +1,121 @@
+# mood-emotion-wheel — Emotion Wheel Log
+
+## data
+start #4e8d8242ca emotions:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","emotion":"Calm","id":"s4","name…#700a54160d
+computed /view/s/count = 4
+computed /view/s/total = 25
+computed /view/s/avg = 6.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 25
+computed /view/chart = [{"label":"Joy","value":8},{"label":"Anger","value":6}…#8189bcd7f6
+reload same; reopen same
+without /emotions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎡 Emotion Wheel Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share emotions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Emotion"
+    Text#tip text="Naming a feeling calms it." variant="caption"
+    Row#stats
+      Stat#st_count label="Emotions" value=4
+      Stat#st_total label="Total Strength" value=25 caption="/10"
+      Stat#st_week label="This week" value=25 caption="/10"
+    Chart#trend variant="columns" title="Strength · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Joy","value":"Jo…#c9fee6a865
+    TextField#search label="Search" placeholder="Find emotions…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Garden time**"
+              Text#r_meta text="Dec 5 · Calm · 7 /10" variant="caption"
+            Badge#r_tag text="Calm" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit emotion"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #930182c50a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Strength by Emotion" data=[{"label":"Joy","value":8},{"label":"Anger","value":6}…#8189bcd7f6
+    Heatmap#heat title="Emotions by day" data=[{"date":"2026-12-01","emotion":"Joy","id":"s1","name"…#d9997e4ae6 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New emotion"
+    TextField#in_name label="Trigger" variant="shortText" value="" placeholder="e.g. Good news" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#885a803e8c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_emotion label="Emotion" displayStyle="chips" value=["Joy"] options=[{"label":"Joy","value":"Joy"},{"label":"Sadness","val…#931b086922
+    Slider#in_strength label="Strength (/10)" min=1 max=10 steps=9 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit emotion"
+    TextField#in_name label="Trigger" variant="shortText" value="" placeholder="e.g. Good news" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#885a803e8c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_emotion label="Emotion" displayStyle="chips" value=["Joy"] options=[{"label":"Joy","value":"Joy"},{"label":"Sadness","val…#931b086922
+    Slider#in_strength label="Strength (/10)" min=1 max=10 steps=9 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete emotion"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎡 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-05"
+  /draft/emotion = "Calm"
+  /draft/id = "s4"
+  /draft/name = "Garden time"
+  /draft/remind = ∅
+  /draft/strength = 7
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Emotion deleted"]
+  headless ok "Emotion deleted" unchanged
+save button={} toast=["Trigger is required"]
+  headless ok "Trigger is required" unchanged
+share button={} native=[["share","🎡 Emotion Wheel Log\n• Garden time\n• Lost keys\n• Traffic jam\n• Good news"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🎡 Emo…#8b1c163409 → "🎡 Emotion Wheel Log\n• Garden time\n• Lost ke…#34b25f03ab
+{"@call":"daily","args":{"date":"date","da…#57c129091a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a701d24e9d → null
+{"@call":"first","args":{"value":{"@path":…#a7e248183c → "Joy"
+{"@call":"formatString","args":{"value":"$…#4cf214c313 → " ·  ·  /10"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎡…#a5239e9e8c → "🎡 "
+{"@call":"formatString","args":{"value":"🎡 ${/draft/name}"}} → "🎡 "
+{"@call":"groupSum","args":{"by":"emotion"…#f0c3c9693a → [{"label":"Joy","value":8},{"label":"Anger","v…#8189bcd7f6
+{"@call":"if","args":{"condition":{"@call"…#8cd947b64b → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/emotions"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bea02c00dc → 6.3
+{"@call":"round","args":{"digits":2,"value…#a88454161d → 25
+{"@call":"round","args":{"digits":2,"value…#4d1f72e2ad → 25
+{"@call":"sort","args":{"by":"date","desc"…#12e532d33d → [{"date":"2026-12-05","emotion":"Calm","id":"s…#700a54160d
+{"@call":"today","args":{}} → "2026-03-14"

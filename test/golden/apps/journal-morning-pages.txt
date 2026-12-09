@@ -1,0 +1,123 @@
+# journal-morning-pages — Morning Pages
+
+## data
+start #9d9cd06111 pages:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","id":"s3","text":"Next steps","t…#74c7e4ceac
+computed /view/s/count = 3
+computed /view/s/total = 1310
+computed /view/s/avg = 436.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 1310
+reload same; reopen same
+without /pages: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌅 Morning Pages" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pages"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Page"
+    Text#tip text="Do not edit." variant="caption"
+    Row#stats
+      Stat#st_count label="Pages" value=3
+      Stat#st_total label="Total Words" value=1310 caption="words"
+      Stat#st_week label="This week" value=1310 caption="words"
+    Chart#trend variant="columns" title="Words · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find pages…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Plans**"
+              Text#r_meta text="Dec 3 · 510 words" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit page"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a34478be76
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Pages by day" data=[{"date":"2026-12-01","id":"s1","text":"Woke early","t…#f9300ba3a2 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New page"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Clear head" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_words label="Words (words)" variant="number" value=0
+    TextField#in_text label="Text" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate text"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit page"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Clear head" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_words label="Words (words)" variant="number" value=0
+    TextField#in_text label="Text" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate text"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete page"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/text = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/text = "Next steps"
+  /draft/title = "Plans"
+  /draft/words = 510
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Page deleted"]
+  headless ok "Page deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🌅 Morning Pages\n• Plans\n• Worries\n• Clear head"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌅 Mor…#a7e09c84d5 → "🌅 Morning Pages\n• Plans\n• Worries\n• Clear head"
+{"@call":"concat","args":{"values":[{"@pat…#da81395b36 → ""
+{"@call":"daily","args":{"date":"date","da…#c80aa29c07 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#22d7f4591f → null
+{"@call":"formatString","args":{"value":"$…#ca234cbfd5 → " ·  words"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌅…#8e05e66392 → "🌅 "
+{"@call":"formatString","args":{"value":"🌅…#263d8dd5a3 → "🌅 "
+{"@call":"if","args":{"condition":{"@call"…#f7f47a3b6b → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pages"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#54cd730848 → 436.7
+{"@call":"round","args":{"digits":2,"value…#c864faee54 → 1310
+{"@call":"round","args":{"digits":2,"value…#0ea87a5cac → 1310
+{"@call":"sort","args":{"by":"date","desc"…#8036ebef8b → [{"date":"2026-12-03","id":"s3","text":"Next s…#74c7e4ceac
+{"@call":"today","args":{}} → "2026-03-14"

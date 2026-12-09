@@ -1,0 +1,115 @@
+# loan-clock — Loan Clock
+
+## data
+start #8eaac75d03 loans:[3] draft:object ui:object view:object
+computed /view/list = [{"bal":14500,"id":"s2","name":"Student loan","payoff"…#f30de11e7c
+computed /view/s/count = 3
+computed /view/s/total = 23000
+computed /view/s/avg = 7666.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /loans: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏳ Loan Clock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share loans"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Loan"
+    Text#tip text="Extra payments cut interest." variant="caption"
+    Row#stats
+      Stat#st_count label="Loans" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Balance" value=7666.7 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find loans…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Student loan**"
+              Text#r_meta text="14500 $ · 4 % · Jun 30" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit loan"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #286c02958d
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Loans by day" data=[{"bal":8200,"id":"s1","name":"Car loan","payoff":"202…#73ad8549b3 dateKey="payoff" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New loan"
+    TextField#in_name label="Loan" variant="shortText" value="" placeholder="e.g. Car loan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#94e8f7dcf5
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    Slider#in_rate label="Rate (%)" min=0 max=30 steps=30 value=0
+    DateTimeInput#in_payoff label="Payoff date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the payoff date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit loan"
+    TextField#in_name label="Loan" variant="shortText" value="" placeholder="e.g. Car loan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#94e8f7dcf5
+    TextField#in_bal label="Balance ($)" variant="number" value=0
+    Slider#in_rate label="Rate (%)" min=0 max=30 steps=30 value=0
+    DateTimeInput#in_payoff label="Payoff date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the payoff date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete loan"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏳ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/bal = 14500
+  /draft/id = "s2"
+  /draft/name = "Student loan"
+  /draft/payoff = "2034-06-30"
+  /draft/rate = 4
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/payoff = "2026-03-14"
+  headless ok "Done" #bf9f182c96
+remove button={} toast=["Loan deleted"]
+  headless ok "Loan deleted" unchanged
+save button={} toast=["Loan is required"]
+  headless ok "Loan is required" unchanged
+share button={} native=[["share","⏳ Loan Clock\n• Student loan\n• Car loan\n• Phone plan"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#7ecc0b300c → false
+{"@call":"concat","args":{"values":["⏳ Loa…#05a0304e8b → "⏳ Loan Clock\n• Student loan\n• Car loan\n• Phone plan"
+{"@call":"count","args":{"above":{"payoff"…#f3da71534e → 3
+{"@call":"daily","args":{"date":"payoff","…#9695ef8842 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#76e0c813e7 → null
+{"@call":"formatString","args":{"value":"$…#329f6758f9 → " $ ·  % · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏳…#a372c10d5d → "⏳ "
+{"@call":"formatString","args":{"value":"⏳ ${/draft/name}"}} → "⏳ "
+{"@call":"if","args":{"condition":{"@call"…#c2ccb8d35b → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/loans"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c290c75ea2 → 7666.7
+{"@call":"round","args":{"digits":2,"value…#1f6482d59d → 23000
+{"@call":"sort","args":{"by":"payoff","des…#8477d3c114 → [{"bal":14500,"id":"s2","name":"Student loan",…#f30de11e7c
+{"@call":"today","args":{}} → "2026-03-14"

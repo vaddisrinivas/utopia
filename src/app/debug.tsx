@@ -41,7 +41,7 @@ function Replays({ p }: { p: Parity }) {
     <ScrollView contentContainerStyle={page}>
       <Stack.Screen options={{ title: "Parity" }} />
       <Muted>{`${at.zone} · ${at.locale} · ${at.recorded ? `${same} of ${rows.length} match Node` : "no Node hashes for this zone"}${done ? " · done" : " · running…"}`}</Muted>
-      {/* kept above the rows so it stays on screen: Maestro's iOS hierarchy only exposes on-screen nodes, and scripts/devices/ios.mts reads this line out of it */}
+      {/* kept above the rows so it stays on screen: Maestro's iOS hierarchy only exposes on-screen nodes, and the Maestro flows in scripts/devices/flows read this line out of it */}
       <Text testID="parity-result" selectable style={{ color: c.muted, fontSize: theme.size.xs, fontFamily: "monospace" }}>{result}</Text>
       {rows.map((r) => (
         <Row key={r.app} title={r.app} sub={r.hash} right={<Text style={{ color: !r.want ? c.muted : r.hash === r.want ? c.good : c.danger }}>{!r.want ? "–" : r.hash === r.want ? "✓" : `✗ ${r.want}`}</Text>} />

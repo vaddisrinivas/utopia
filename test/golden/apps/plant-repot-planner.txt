@@ -1,0 +1,129 @@
+# plant-repot-planner — Repotting Planner
+
+## data
+start #11775c0e45 pots:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-10","id":"s2","name":"Peace lily","s…#4e5197d73e
+computed /view/s/count = 3
+computed /view/s/total = 57
+computed /view/s/avg = 19
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Planned","value":39},{"label":"Done","value":18}]
+reload same; reopen same
+without /pots: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏺 Repotting Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pot"
+    Text#tip text="Repot in spring." variant="caption"
+    Row#stats
+      Stat#st_count label="Pots" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg New pot" value=19 caption="cm"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Planned","value"…#c57cda0504
+    TextField#search label="Search" placeholder="Find pots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Peace lily"
+            Column#r_info weight=1
+              Text#r_title text="**Peace lily**"
+              Text#r_meta text="Dec 10 · 18 cm · Done" variant="caption"
+            Badge#r_tag text="Done" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #eb108fccb7
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="New pot by Status" data=[{"label":"Planned","value":39},{"label":"Done","value":18}]
+    Calendar#cal data=[{"date":"2026-12-20","id":"s1","name":"Rubber plant",…#e9879ef1ba dateKey="date" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New pot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Rubber plant" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    DateTimeInput#in_date label="Repot by" enableDate=true value=""
+    Slider#in_size label="New pot (cm)" min=8 max=60 steps=52 value=8
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Planned"] options=[{"label":"Planned","value":"Planned"},{"label":"Done"…#cdbbd2f704
+    CheckBox#f_remind label="🔔 Remind me on the repot by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Rubber plant" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    DateTimeInput#in_date label="Repot by" enableDate=true value=""
+    Slider#in_size label="New pot (cm)" min=8 max=60 steps=52 value=8
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Planned"] options=[{"label":"Planned","value":"Planned"},{"label":"Done"…#cdbbd2f704
+    CheckBox#f_remind label="🔔 Remind me on the repot by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏺 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/date = "2026-12-10"
+  /draft/id = "s2"
+  /draft/name = "Peace lily"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/size = 18
+  /draft/status = "Done"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pot deleted"]
+  headless ok "Pot deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+share button={} native=[["share","🏺 Repotting Planner\n• Peace lily\n• Rubber plant\n• Aloe"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏺 Rep…#ef1a3e3698 → "🏺 Repotting Planner\n• Peace lily\n• Rubber plant\n• Aloe"
+{"@call":"count","args":{"above":{"date":{…#1b8dd65bce → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#aa1a20383c → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Planned"
+{"@call":"formatString","args":{"value":"$…#de7b61440a → " ·  cm · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏺…#71250ff55a → "🏺 "
+{"@call":"formatString","args":{"value":"🏺 ${/draft/name}"}} → "🏺 "
+{"@call":"groupSum","args":{"by":"status",…#1cb0946641 → [{"label":"Planned","value":39},{"label":"Done","value":18}]
+{"@call":"if","args":{"condition":{"@call"…#ad425c8317 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pots"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a8ff96fcd9 → 19
+{"@call":"round","args":{"digits":2,"value…#471d9d097b → 57
+{"@call":"sort","args":{"by":"date","desc"…#a0b197f688 → [{"date":"2026-12-10","id":"s2","name":"Peace …#4e5197d73e
+{"@call":"today","args":{}} → "2026-03-14"

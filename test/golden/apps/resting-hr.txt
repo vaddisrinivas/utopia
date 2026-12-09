@@ -1,0 +1,204 @@
+# resting-hr — Resting Heart Rate
+
+## data
+start #7c1d995876 readings:[6] draft:object ui:object view:object
+computed /view/today = "2026-03-14"
+computed /view/week_start = "2026-03-08"
+computed /view/month_start = "2026-02-13"
+computed /view/list = [{"bpm":55,"date":"2026-12-05","id":"r6","note":"Easy …#6dc3d13bba
+computed /view/chart = [{"bpm":58,"date":"2026-11-12","id":"r1","note":"Late …#09b3f8d70d
+computed /view/recent7 = [{"bpm":58,"date":"2026-11-12","id":"r1","note":"Late …#09b3f8d70d
+computed /view/recent30 = [{"bpm":58,"date":"2026-11-12","id":"r1","note":"Late …#09b3f8d70d
+computed /view/today_readings = []
+computed /view/s/count = 6
+computed /view/s/count7 = 6
+computed /view/s/count30 = 6
+computed /view/s/today_count = 0
+computed /view/s/avg7_raw = 56.166666666666664
+computed /view/s/avg30_raw = 56.166666666666664
+computed /view/s/avg7 = 56.2
+computed /view/s/avg30 = 56.2
+computed /view/s/change = 0
+computed /view/s/change_caption = "0 vs 30d"
+computed /view/s/low30 = 54
+computed /view/s/high30 = 59
+computed /view/s/due_status = "Due now"
+computed /view/s/next_action = "Measure before getting out of bed, then add today's BPM."
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#header align="center"
+      Column#brand weight=1
+        Text#title text="# RHR"
+        Text#subtitle text="Morning resting heart rate trend" variant="caption"
+      Button#add variant="primary" action=new{}
+        Text#add_t text="+ Add"
+    Text#helper text="Measure before getting out of bed. A sudden rise vers…#f2541eecbc variant="caption"
+    Card#today_card
+      Column#today_body
+        Text#today_title text="## Due now"
+        Text#today_action text="Measure before getting out of bed, then add today's BPM." variant="caption"
+    Row#stats
+      Stat#st_avg7 label="7-day avg" value=56.2 caption="bpm"
+      Stat#st_avg30 label="30-day avg" value=56.2 caption="bpm"
+      Stat#st_change label="Change" value=0 caption="0 vs 30d"
+    Progress#week_progress label="This week" value=6 max=7
+    Card#trend_card
+      Column#trend_body
+        Text#trend_title text="## Trend"
+        Chart#trend_chart title="BPM by date" data=[{"bpm":58,"date":"2026-11-12","id":"r1","note":"Late …#09b3f8d70d labelKey="date" valueKey="bpm"
+        Text#trend_range text="30-day range: 54-59 bpm" variant="caption"
+    Row#recent_head align="center"
+      Text#recent_title text="## Entries" weight=1
+      Text#recent_count text="6 total" variant="caption"
+    Row#search_row align="center"
+      TextField#search label="Search" placeholder="Notes, status, symptoms" value="" weight=1
+      Button#clear_search_btn variant="borderless" action=clear_search{}
+        Text#clear_search_t text="Clear"
+    List#list
+      rows /view/list ×6
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_topline text="**55 bpm**"
+              Text#r_date text="Sat, Dec 5" variant="caption"
+              Text#r_status text="Status: rested" variant="caption"
+              Text#r_symptoms text="No symptoms noted" variant="caption"
+              Text#r_delta text="-1.2 vs 30-day avg" variant="caption"
+              Text#r_note text="Easy morning" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"r6"}
+              Icon#r_edit_i name="edit"
+        … 5 more rows #fa13374085
+    Text#empty text="" variant="caption"
+    Button#remind action=remind{}
+      Text#remind_t text="Remind me tomorrow"
+
+## screen add
+  Column#root
+    Text#title text="## New RHR"
+    Text#tip text="Primary input is BPM. Use your morning resting value,…#31ae44621a variant="caption"
+    Card#selected_card
+      Row#selected_body align="center"
+        Stat#selected_stat label="Selected" value="—" caption="bpm"
+        Text#selected_hint text="Realistic resting range: 40-100 bpm." variant="caption" weight=1
+    TextField#in_bpm label="Resting BPM" variant="number" value="" placeholder="e.g. 56" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a15c45010
+    Text#quick_label text="Quick set" variant="caption"
+    Row#quick_row
+      Button#q54 action=set_bpm{"bpm":54}
+        Text#q54_t text="54"
+      Button#q58 action=set_bpm{"bpm":58}
+        Text#q58_t text="58"
+      Button#q62 action=set_bpm{"bpm":62}
+        Text#q62_t text="62"
+    Slider#bpm_slider label="Fine tune BPM" min=40 max=100 steps=60 value=""
+    CheckBox#confirm label="Measured at rest before getting out of bed" value=false
+    DateTimeInput#in_date label="Date" enableDate=true enableTime=false value=""
+    ChoicePicker#in_status label="Morning status" variant="mutuallyExclusive" displayStyle="chips" value=["rested"] options=[{"label":"Rested","value":"rested"},{"label":"Poor sl…#0a3e61df43
+    ChoicePicker#in_symptoms label="Context" variant="multipleSelection" displayStyle="chips" value=[] options=[{"label":"Stress","value":"stress"},{"label":"Alcohol…#62fec68f16
+    TextField#in_note label="Note (optional)" variant="longText" value="" placeholder="Anything that may explain today's number"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save reading"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit RHR"
+    Text#tip text="BPM is the key value. Confirm it was measured at true morning rest." variant="caption"
+    Card#selected_card
+      Row#selected_body align="center"
+        Stat#selected_stat label="Selected" value="—" caption="bpm"
+        Text#selected_hint text="Realistic resting range: 40-100 bpm." variant="caption" weight=1
+    TextField#in_bpm label="Resting BPM" variant="number" value="" placeholder="e.g. 56" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a15c45010
+    Text#quick_label text="Quick set" variant="caption"
+    Row#quick_row
+      Button#q54 action=set_bpm{"bpm":54}
+        Text#q54_t text="54"
+      Button#q58 action=set_bpm{"bpm":58}
+        Text#q58_t text="58"
+      Button#q62 action=set_bpm{"bpm":62}
+        Text#q62_t text="62"
+    Slider#bpm_slider label="Fine tune BPM" min=40 max=100 steps=60 value=""
+    CheckBox#confirm label="Measured at rest before getting out of bed" value=false
+    DateTimeInput#in_date label="Date" enableDate=true enableTime=false value=""
+    ChoicePicker#in_status label="Morning status" variant="mutuallyExclusive" displayStyle="chips" value=["rested"] options=[{"label":"Rested","value":"rested"},{"label":"Poor sl…#0a3e61df43
+    ChoicePicker#in_symptoms label="Context" variant="multipleSelection" displayStyle="chips" value=[] options=[{"label":"Stress","value":"stress"},{"label":"Alcohol…#62fec68f16
+    TextField#in_note label="Note (optional)" variant="longText" value="" placeholder="Anything that may explain today's number"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+clear_search button={}
+  headless ok "Done" unchanged
+edit button={"id":"r6"} →edit
+  /draft/bpm = 55
+  /draft/confirmed = true
+  /draft/date = "2026-12-05"
+  /draft/id = "r6"
+  /draft/note = "Easy morning"
+  /ui/editing = "r6"
+  headless ok "Done" #879b368305
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remind button={} toast=["Reminder set for tomorrow morning"] native=[["notify",{"body":"Measure your resting heart rate before getting out of bed.","inSeconds":75600,"title":"Morning RHR"}]]
+  headless ok "Reminder set for tomorrow morning" unchanged
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Enter a realistic resting BPM from 40 to 100."]
+  headless ok "Enter a realistic resting BPM from 40 to 100." unchanged
+set_bpm button={"bpm":54} native=[["haptic",null]]
+  /draft/bpm = 54
+  headless ok "Done" #846150ac83
+
+## expressions ×40
+{"@call":"addDays","args":{"date":{"@path"…#2e0fc5707c → "2026-02-13"
+{"@call":"addDays","args":{"date":{"@path"…#e0544d99d7 → "2026-03-08"
+{"@call":"avg","args":{"field":"bpm","list…#0612040d05 → 56.166666666666664
+{"@call":"avg","args":{"field":"bpm","list…#ef848cdf21 → 56.166666666666664
+{"@call":"concat","args":{"values":["Statu…#dc27343dd2 → "Status: "
+{"@call":"filter","args":{"above":{"date":…#c18121dd2a → [{"bpm":58,"date":"2026-11-12","id":"r1","note…#09b3f8d70d
+{"@call":"filter","args":{"above":{"date":…#84cbbf37da → [{"bpm":58,"date":"2026-11-12","id":"r1","note…#09b3f8d70d
+{"@call":"filter","args":{"list":{"@path":…#55eb51bfa5 → []
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"formatDate","args":{"format":"EE…#9f17902a30 → ""
+{"@call":"formatString","args":{"value":"#…#ec211e9615 → "## Due now"
+{"@call":"formatString","args":{"value":"$…#a960b2993b → "6 total"
+{"@call":"formatString","args":{"value":"**${bpm} bpm**"}} → "** bpm**"
+{"@call":"formatString","args":{"value":"3…#8acaf409a9 → "30-day range: 54-59 bpm"
+{"@call":"if","args":{"condition":{"@call"…#8c2140e568 → 59
+{"@call":"if","args":{"condition":{"@call"…#26ed5544e1 → 54
+{"@call":"if","args":{"condition":{"@call"…#dc9e380781 → 56.2
+{"@call":"if","args":{"condition":{"@call"…#40f21bc585 → 56.2
+{"@call":"if","args":{"condition":{"@call"…#9aae73d6f9 → "-56.2 vs 30-day avg"
+{"@call":"if","args":{"condition":{"@call"…#27d7e5fe96 → "Due now"
+{"@call":"if","args":{"condition":{"@call"…#01333701d0 → "Measure before getting out of bed, then add today's BPM."
+{"@call":"if","args":{"condition":{"@call"…#8afb2756cb → "—"
+{"@call":"if","args":{"condition":{"@call"…#8453faf9a0 → ""
+{"@call":"if","args":{"condition":{"@call"…#668c5a42c4 → ""
+{"@call":"if","args":{"condition":{"@call"…#b50a2fbf6c → "No symptoms noted"
+{"@call":"if","args":{"condition":{"@call"…#38d0de6f3b → "0 vs 30d"
+{"@call":"if","args":{"condition":{"@call"…#c0624f8df7 → 0
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 6
+{"@call":"length","args":{"value":{"@path"…#c1aed63dfd → 6
+{"@call":"length","args":{"value":{"@path"…#d8476e8004 → 6
+{"@call":"length","args":{"value":{"@path"…#bb70ef0414 → 0
+{"@call":"not","args":{"value":{"@call":"n…#a8f4bf8b7f → true
+{"@call":"not","args":{"value":{"@path":"/…#760f4ccc42 → true
+{"@call":"numeric","args":{"max":100,"min"…#8cdd1b03db → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"required","args":{"value":{"@path":"/draft/bpm"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#bef20a0b5e → [{"bpm":58,"date":"2026-11-12","id":"r1","note…#09b3f8d70d
+{"@call":"sort","args":{"by":"date","desc"…#a96c4a4bab → [{"bpm":55,"date":"2026-12-05","id":"r6","note…#6dc3d13bba
+{"@call":"today","args":{}} → "2026-03-14"

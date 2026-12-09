@@ -1,0 +1,118 @@
+# meter-timer — Meter Timer
+
+## data
+start #3a6e342533 meters:[3] draft:object ui:object view:object
+computed /view/list = [{"cost":4,"date":"2026-12-01","id":"s1","place":"Elm …#e6a9dc690a
+computed /view/s/count = 3
+computed /view/s/total = 24
+computed /view/s/avg = 8
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Short","value":4},{"label":"Standard","valu…#4a5a8cc8e4
+reload same; reopen same
+without /meters: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏲️ Meter Timer" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meters"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meter"
+    Text#tip text="Add a ten-minute buffer." variant="caption"
+    Row#stats
+      Stat#st_count label="Meters" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Paid" value=8 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Short","value":"…#4696076e17
+    TextField#search label="Search" placeholder="Find meters…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Elm St**"
+              Text#r_meta text="Dec 1 · 4 $ · Short" variant="caption"
+            Badge#r_tag text="Short" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meter"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9e69359921
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Paid by Zone" data=[{"label":"Short","value":4},{"label":"Standard","valu…#4a5a8cc8e4
+    Calendar#cal data=[{"cost":4,"date":"2026-12-01","id":"s1","place":"Elm …#e6a9dc690a dateKey="date" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New meter"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Elm St" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Expires" enableDate=true value=""
+    Slider#in_cost label="Paid ($)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_zone label="Zone" displayStyle="chips" value=["Short"] options=[{"label":"Short","value":"Short"},{"label":"Standard"…#8390b164ea
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meter"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Elm St" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Expires" enableDate=true value=""
+    Slider#in_cost label="Paid ($)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_zone label="Zone" displayStyle="chips" value=["Short"] options=[{"label":"Short","value":"Short"},{"label":"Standard"…#8390b164ea
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meter"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏲️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/cost = 4
+  /draft/date = "2026-12-01"
+  /draft/id = "s1"
+  /draft/place = "Elm St"
+  /draft/remind = ∅
+  /draft/zone = "Short"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Meter deleted"]
+  headless ok "Meter deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","⏲️ Meter Timer\n• Elm St\n• Main St\n• Dock Lot"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⏲️ Me…#4f99adea8b → "⏲️ Meter Timer\n• Elm St\n• Main St\n• Dock Lot"
+{"@call":"count","args":{"above":{"date":{…#058cf4f21a → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#e0f736b03e → null
+{"@call":"first","args":{"value":{"@path":"/draft/zone"}}} → "Short"
+{"@call":"formatString","args":{"value":"$…#d00c3a9df9 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${place}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏲…#5f2e2636ed → "⏲️ "
+{"@call":"formatString","args":{"value":"⏲…#504547118c → "⏲️ "
+{"@call":"groupSum","args":{"by":"zone","f…#fad42c5173 → [{"label":"Short","value":4},{"label":"Standar…#4a5a8cc8e4
+{"@call":"if","args":{"condition":{"@call"…#4c50403a25 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meters"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#034c7fe84b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d3577b9dcb → 8
+{"@call":"round","args":{"digits":2,"value…#5c644e8f79 → 24
+{"@call":"sort","args":{"by":"date","desc"…#ffe54b7931 → [{"cost":4,"date":"2026-12-01","id":"s1","plac…#e6a9dc690a
+{"@call":"today","args":{}} → "2026-03-14"

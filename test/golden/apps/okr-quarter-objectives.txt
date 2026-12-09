@@ -1,0 +1,123 @@
+# okr-quarter-objectives — Quarter OKRs
+
+## data
+start #013a5b6ddf objectives:[3] draft:object ui:object view:object
+computed /view/list = [{"due":"2026-12-20","id":"s3","kr":"Survey 8+","objec…#e2d2a1e047
+computed /view/s/count = 3
+computed /view/s/total = 165
+computed /view/s/avg = 55
+computed /view/s/soon = 0
+reload same; reopen same
+without /objectives: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧭 Quarter OKRs" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share objectives"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Objective"
+    Text#tip text="Keep three objectives." variant="caption"
+    Row#stats
+      Stat#st_count label="Objectives" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Progress" value=55 caption="%"
+    TextField#search label="Search" placeholder="Find objectives…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Team health"
+            Column#r_info weight=1
+              Text#r_title text="**Team health**"
+              Text#r_meta text="Survey 8+ · 55 % · Dec 20" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit objective"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a9bde6c79c
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"due":"2026-12-31","id":"s1","kr":"10k signups","obj…#0af710fcc4 dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New objective"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_objective label="Objective" variant="shortText" value="" placeholder="e.g. Grow users" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2a1ad79f6
+    TextField#in_kr label="Key result" variant="shortText" value="" placeholder="e.g. 10k signups"
+    Slider#in_pct label="Progress (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit objective"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_objective label="Objective" variant="shortText" value="" placeholder="e.g. Grow users" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2a1ad79f6
+    TextField#in_kr label="Key result" variant="shortText" value="" placeholder="e.g. 10k signups"
+    Slider#in_pct label="Progress (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete objective"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧭 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/due = "2026-12-20"
+  /draft/id = "s3"
+  /draft/kr = "Survey 8+"
+  /draft/objective = "Team health"
+  /draft/pct = 55
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Objective deleted"]
+  headless ok "Objective deleted" unchanged
+save button={} toast=["Objective is required"]
+  headless ok "Objective is required" unchanged
+share button={} native=[["share","🧭 Quarter OKRs\n• Team health\n• Grow users\n• Ship quality"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🧭 Qua…#8909b0bef8 → "🧭 Quarter OKRs\n• Team health\n• Grow users\n• Ship quality"
+{"@call":"count","args":{"above":{"due":{"…#ebfdaaa9ae → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#4b97bead6c → null
+{"@call":"formatString","args":{"value":"$…#ab3da69ad4 → " ·  % · "
+{"@call":"formatString","args":{"value":"${objective}"}} → ""
+{"@call":"formatString","args":{"value":"**${objective}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧭…#953507e6cd → "🧭 "
+{"@call":"formatString","args":{"value":"🧭…#a2588e331a → "🧭 "
+{"@call":"if","args":{"condition":{"@call"…#46793b0dc3 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#3cea17157b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/objectives"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#4dfba9c580 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f888c84aad → 55
+{"@call":"round","args":{"digits":2,"value…#d235ed865b → 165
+{"@call":"sort","args":{"by":"due","desc":…#e00b823b91 → [{"due":"2026-12-20","id":"s3","kr":"Survey 8+…#e2d2a1e047
+{"@call":"today","args":{}} → "2026-03-14"

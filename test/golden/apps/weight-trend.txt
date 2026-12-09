@@ -1,0 +1,111 @@
+# weight-trend — Weight Trend
+
+## data
+start #07d5bd7e52 weighins:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-16","id":"s3","kg":73,"note":"Back o…#052ac8c66e
+computed /view/s/count = 3
+computed /view/s/total = 221
+computed /view/s/avg = 73.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 221
+reload same; reopen same
+without /weighins: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚖️ Weight Trend" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share weighins"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Weigh-in"
+    Text#tip text="Same scale, same time of day." variant="caption"
+    Row#stats
+      Stat#st_count label="Weighins" value=3
+      Stat#st_total label="Total Weight" value=221 caption="kg"
+      Stat#st_week label="This week" value=221 caption="kg"
+    Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find weighins…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Back on track**"
+              Text#r_meta text="Nov 16 · 73 kg" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit weigh-in"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b4e1ff7932
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New weigh-in"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Fasted morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_kg label="Weight (kg)" variant="number" value=30
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit weigh-in"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Fasted morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_kg label="Weight (kg)" variant="number" value=30
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete weigh-in"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-16"
+  /draft/id = "s3"
+  /draft/kg = 73
+  /draft/note = "Back on track"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Weigh-in deleted"]
+  headless ok "Weigh-in deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","⚖️ Weight Trend\n• Back on track\n• After holiday\n• Fasted morning"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚖️ We…#65c8cc6983 → "⚖️ Weight Trend\n• Back on track\n• After hol…#af8e5e6992
+{"@call":"daily","args":{"date":"date","da…#db59439b12 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#cfb1b7011a → null
+{"@call":"formatString","args":{"value":"$…#944901ea10 → " ·  kg"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚖…#061b9e99f8 → "⚖️ "
+{"@call":"formatString","args":{"value":"⚖…#330902ec8c → "⚖️ "
+{"@call":"if","args":{"condition":{"@call"…#8bfea70d7e → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/weighins"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#84e5c85c14 → 73.7
+{"@call":"round","args":{"digits":2,"value…#4241089f4f → 221
+{"@call":"round","args":{"digits":2,"value…#a7e0c0f872 → 221
+{"@call":"sort","args":{"by":"date","desc"…#012274e548 → [{"date":"2026-11-16","id":"s3","kg":73,"note"…#052ac8c66e
+{"@call":"today","args":{}} → "2026-03-14"

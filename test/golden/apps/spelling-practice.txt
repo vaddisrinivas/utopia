@@ -1,0 +1,116 @@
+# spelling-practice — Spelling Practice
+
+## data
+start #16f66e8730 words:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","known":true,"list":"Week 1","tries":6,"wo…#6362df8606
+computed /view/s/count = 3
+computed /view/s/total = 11
+computed /view/s/avg = 3.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Week 1","value":9},{"label":"Week 2","value":2}]
+reload same; reopen same
+without /words: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔤 Spelling Practice" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share words"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Word"
+    Text#tip text="Say it, write it, tick it." variant="caption"
+    Row#stats
+      Stat#st_count label="Words" value=3
+      Stat#st_done label="Mastered" value="1/3"
+      Stat#st_avg label="Avg Practice rounds" value=3.7
+    Progress#progress value=1 max=3 label="1 of 3 mastered"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Week 1","value":…#e0c6f51869
+    TextField#search label="Search" placeholder="Find words…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**beautiful**"
+              Text#r_meta text="Week 1 · 6" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit word"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e3b67c6d05
+    Text#empty text="" variant="caption"
+    Chart#chart title="Practice rounds by Week" data=[{"label":"Week 1","value":9},{"label":"Week 2","value":2}]
+
+## screen add
+  Column#root
+    Text#title text="## New word"
+    TextField#in_word label="Word" variant="shortText" value="" placeholder="e.g. necessary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#70f78cdd6d
+    ChoicePicker#in_list label="Week" displayStyle="chips" value=["Week 1"] options=[{"label":"Week 1","value":"Week 1"},{"label":"Week 2"…#47a9b04800
+    Slider#in_tries label="Practice rounds" min=0 max=20 steps=20 value=0
+    CheckBox#in_known label="Mastered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit word"
+    TextField#in_word label="Word" variant="shortText" value="" placeholder="e.g. necessary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#70f78cdd6d
+    ChoicePicker#in_list label="Week" displayStyle="chips" value=["Week 1"] options=[{"label":"Week 1","value":"Week 1"},{"label":"Week 2"…#47a9b04800
+    Slider#in_tries label="Practice rounds" min=0 max=20 steps=20 value=0
+    CheckBox#in_known label="Mastered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete word"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/known = true
+  /draft/list = "Week 1"
+  /draft/tries = 6
+  /draft/word = "beautiful"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Word deleted"]
+  headless ok "Word deleted" unchanged
+save button={} toast=["Word is required"]
+  headless ok "Word is required" unchanged
+share button={} native=[["share","🔤 Spelling Practice\n• beautiful\n• necessary\n• separate"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /view/list/0/known = false
+  /view/s/done = 0
+  /words/1/known = false
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🔤 Spe…#684a096e57 → "🔤 Spelling Practice\n• beautiful\n• necessary\n• separate"
+{"@call":"count","args":{"list":{"@path":"…#f06837cdd4 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#32715318f4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/list"}}} → "Week 1"
+{"@call":"formatString","args":{"value":"$…#791fcccaad → "1 of 3 mastered"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#912b5b884d → " · "
+{"@call":"formatString","args":{"value":"**${word}**"}} → "****"
+{"@call":"groupSum","args":{"by":"list","f…#a22add8de3 → [{"label":"Week 1","value":9},{"label":"Week 2","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#bf301e6045 → ""
+{"@call":"if","args":{"condition":{"@path"…#012dee1b17 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/word"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/words"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a8aa3582c4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9d5ab83102 → 3.7
+{"@call":"round","args":{"digits":2,"value…#689c20a16d → 11
+{"@call":"sort","args":{"by":"word","desc"…#ff03943fa8 → [{"id":"s2","known":true,"list":"Week 1","trie…#6362df8606

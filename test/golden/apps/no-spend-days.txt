@@ -1,0 +1,117 @@
+# no-spend-days — No-Spend Days
+
+## data
+start #7b452e1b20 weeks:[3] draft:object ui:object view:object
+computed /view/list = [{"days":3,"id":"s1","start":"2026-11-23","week":"Week…#f57ca4e6cb
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/s/soon = 0
+reload same; reopen same
+without /weeks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚫 No-Spend Days" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share weeks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Week"
+    Text#tip text="Press +1 on each no-spend day." variant="caption"
+    Row#stats
+      Stat#st_count label="Weeks" value=3
+      Stat#st_total label="Total No-spend days" value=9
+      Stat#st_soon label="Next 7 days" value=0
+    TextField#search label="Search" placeholder="Find weeks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Week 1**"
+              Text#r_meta text="3 · Nov 23" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":3}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit week"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8262767793
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New week"
+    TextField#in_week label="Week" variant="shortText" value="" placeholder="e.g. Week 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#507b94fcd9
+    Slider#in_days label="No-spend days" min=0 max=7 steps=7 value=0
+    DateTimeInput#in_start label="Starts" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit week"
+    TextField#in_week label="Week" variant="shortText" value="" placeholder="e.g. Week 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#507b94fcd9
+    Slider#in_days label="No-spend days" min=0 max=7 steps=7 value=0
+    DateTimeInput#in_start label="Starts" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete week"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":3} native=[["haptic",null]]
+  /view/list/0/days = 4
+  /view/s/avg = 3.3
+  /view/s/total = 10
+  /weeks/0/days = 4
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚫 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/days = 3
+  /draft/id = "s1"
+  /draft/remind = ∅
+  /draft/start = "2026-11-23"
+  /draft/week = "Week 1"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/start = "2026-03-14"
+  headless ok "Done" #3043d0b237
+remove button={} toast=["Week deleted"]
+  headless ok "Week deleted" unchanged
+save button={} toast=["Week is required"]
+  headless ok "Week is required" unchanged
+share button={} native=[["share","🚫 No-Spend Days\n• Week 1\n• Week 2\n• Week 3"]]
+
+## expressions ×18
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#168e51feab → false
+{"@call":"concat","args":{"values":["🚫 No-…#e3db58250a → "🚫 No-Spend Days\n• Week 1\n• Week 2\n• Week 3"
+{"@call":"count","args":{"above":{"start":…#e30fb3d629 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#8e194d464c → null
+{"@call":"formatString","args":{"value":"$…#e809a215a7 → " · "
+{"@call":"formatString","args":{"value":"**${week}**"}} → "****"
+{"@call":"formatString","args":{"value":"🚫…#cd27f77211 → "🚫 "
+{"@call":"formatString","args":{"value":"🚫 ${/draft/week}"}} → "🚫 "
+{"@call":"if","args":{"condition":{"@call"…#10caa37c0c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/week"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/weeks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#63a39cda2f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#52cede898e → 3
+{"@call":"round","args":{"digits":2,"value…#8ddf98d78e → 9
+{"@call":"sort","args":{"by":"start","desc…#2186428268 → [{"days":3,"id":"s1","start":"2026-11-23","wee…#f57ca4e6cb
+{"@call":"today","args":{}} → "2026-03-14"

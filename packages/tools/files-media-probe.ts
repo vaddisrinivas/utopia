@@ -146,10 +146,16 @@ const NAMES: Record<string, string> = {
 };
 const rotation = (m?: number[]) => { if (!m) return 0; const deg = Math.round((Math.atan2(m[1], m[0]) * 180) / Math.PI); return (deg + 360) % 360; };
 
-/** Everything about a media file that can be read from its container. */
+/** `probe` plus the file's tags (ID3, Vorbis comments, MP4 ilst, RIFF INFO) read by music-metadata. */
+export async function probeTags(d: Uint8Array, name = ""): Promise<Probe> {
+  const p = probe(d, name);
+  try { p.tags = { ...(await readTags(d)).tags, ...p.tags }; } catch { /* untagged or unreadable */ }
+  return p;
+}
+
+/** Everything about a media file that can be read from its container (container tags only; see `probeTags`). */
 export function probe(d: Uint8Array, name = ""): Probe {
   const sn = sniff(d, name), base = { mime: sn.mime, size: d.length, tags: {} as Record<string, string>, chapters: [] as Probe["chapters"] };
-  const tagsOf = () => { try { return readTags(d).tags; } catch { return {}; } };
   const done = (p: Omit<Probe, "bitrate">): Probe => ({ ...p, duration: r3(p.duration), bitrate: p.duration ? Math.round((d.length * 8) / p.duration) : undefined });
   if (isMp4(d)) {
     const m = readMovie(d), duration = m.duration / (m.timescale || 1);
@@ -161,7 +167,7 @@ export function probe(d: Uint8Array, name = ""): Probe {
       };
     });
     const kind = m.brand.trim() === "qt" ? "QuickTime (MOV)" : m.brand === "M4A " || m.brand === "M4B " ? `MPEG-4 audio (${m.brand.trim()})` : `MPEG-4 (${m.brand.trim()})`;
-    return done({ ...base, format: kind + (m.fragmented ? ", fragmented" : ""), duration, streams, tags: { ...tagsOf(), ...(m.created ? { created: m.created } : {}) }, chapters: mp4Chapters(d, m) });
+    return done({ ...base, format: kind + (m.fragmented ? ", fragmented" : ""), duration, streams, tags: m.created ? { created: m.created } : {}, chapters: mp4Chapters(d, m) });
   }
   if (isMkv(d)) {
     const m = readMkv(d);
@@ -169,9 +175,9 @@ export function probe(d: Uint8Array, name = ""): Probe {
     const tags = { ...m.tags, ...(m.title ? { title: m.title } : {}), ...(m.app ? { encoder: m.app } : {}), ...(m.date ? { created: m.date } : {}) };
     return done({ ...base, format: m.docType === "webm" ? "WebM" : "Matroska", duration: m.duration, streams, tags, chapters: m.chapters });
   }
-  if (tag4(d, 0) === "OggS") { const { pre: _, ...s } = oggInfo(d); return done({ ...base, format: "Ogg", duration: s.duration ?? 0, streams: [s], tags: tagsOf() }); }
+  if (tag4(d, 0) === "OggS") { const { pre: _, ...s } = oggInfo(d); return done({ ...base, format: "Ogg", duration: s.duration ?? 0, streams: [s] }); }
   const pcm = pcmInfo(d);
-  if (pcm) return done({ ...base, format: pcm.codec === "FLAC" ? "FLAC" : tag4(d, 0) === "FORM" ? "AIFF" : "WAV", duration: pcm.duration ?? 0, streams: [pcm], tags: tagsOf() });
+  if (pcm) return done({ ...base, format: pcm.codec === "FLAC" ? "FLAC" : tag4(d, 0) === "FORM" ? "AIFF" : "WAV", duration: pcm.duration ?? 0, streams: [pcm] });
   if (isAdts(d)) {
     const fs = adtsFrames(d), f = fs[0], rate = AAC_RATES[f.rateIndex], duration = (fs.length * 1024) / rate;
     return done({ ...base, format: "ADTS AAC", duration, streams: [{ index: 0, type: "audio", codec: "AAC", profile: AOT[f.profile], rate, channels: f.channels, frames: fs.length, bitrate: Math.round((d.length * 8) / duration), duration: r3(duration) }], tags: {} });
@@ -181,7 +187,7 @@ export function probe(d: Uint8Array, name = ""): Probe {
     const x = xing(d, mp3[0]);
     if (x) mp3 = mp3.slice(1);
     const f = mp3[0], duration = (mp3.reduce((s, y) => s + y.samples, 0) - (x?.trim ?? 0)) / f.rate, vbr = mp3.some((x) => x.kbps !== f.kbps), bytes = mp3.reduce((s, x) => s + x.size, 0);
-    return done({ ...base, format: `MPEG-${f.version} Layer ${"I".repeat(f.layer)}`, duration, streams: [{ index: 0, type: "audio", codec: f.layer === 3 ? "MP3" : `MP${f.layer}`, profile: vbr ? "VBR" : "CBR", rate: f.rate, channels: f.channels, frames: mp3.length, bitrate: Math.round((bytes * 8) / duration), duration: r3(duration) }], tags: tagsOf() });
+    return done({ ...base, format: `MPEG-${f.version} Layer ${"I".repeat(f.layer)}`, duration, streams: [{ index: 0, type: "audio", codec: f.layer === 3 ? "MP3" : `MP${f.layer}`, profile: vbr ? "VBR" : "CBR", rate: f.rate, channels: f.channels, frames: mp3.length, bitrate: Math.round((bytes * 8) / duration), duration: r3(duration) }] });
   }
   const img = imageSize(d);
   if (img) return { ...base, format: sn.what, duration: 0, streams: [{ index: 0, type: "image", codec: sn.ext.toUpperCase() || sn.what, width: img[0], height: img[1] }] };

@@ -19,17 +19,17 @@ for (const t of list)
       ids.add(t.id);
       expect(t.name && t.tests.length).toBeTruthy();
     });
-    t.tests.forEach(([input, want], n) =>
+    t.tests.forEach(([input, check], n) =>
       it(`test ${n + 1}`, async () => {
-        const got = await t.run(structuredClone(input));
-        if (typeof want === "function") expect(want(got), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
+        const got = await t.run(structuredClone(await input)), want = typeof check === "function" ? check : await check;
+        if (typeof want === "function") expect(await want(got), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
         else expect(same(got, want), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
       }),
     );
     it("its app validates and runs", async () => {
       const app = toolApp(t);
       expect(check(app)).toEqual([]);
-      const [input] = t.tests[0];
+      const input = await t.tests[0][0];
       const form: Record<string, unknown> = {}; // what the form would hold: files are picked (a uri), choices are [choice]
       for (const f of t.in) {
         const v = input[f.name];
@@ -41,7 +41,7 @@ for (const t of list)
       await rt.onAction({ version: "1.0", action: { name: "run", surfaceId: "home", sourceComponentId: "go", timestamp: "", context: {} } } as never);
       expect(rt.failures).toEqual([]);
       const out = rt.data.out as { text: string };
-      const want = t.tests[0][1];
+      const want = typeof t.tests[0][1] === "function" ? t.tests[0][1] : await t.tests[0][1];
       if (typeof want !== "function") expect(out.text).toBe((await show(want, io)).text);
       else expect(out.text.length).toBeGreaterThan(0);
     });

@@ -1,0 +1,102 @@
+# notes-folder-vault — Folder Notes
+
+## data
+start #3e29173781 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"body":"Tiny habit app","folder":"Ideas","id":"s3","…#4b2af04f85
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Personal","value":1},{"label":"Work","value…#96c14acab6
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗃️ Folder Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Pick a folder when you write." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Personal","value…#8403c50bd2
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**App idea**"
+              Text#r_meta text="Ideas" variant="caption"
+            Badge#r_tag text="Ideas" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #45405d1230
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Folder" data=[{"label":"Personal","value":1},{"label":"Work","value…#96c14acab6
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Packing tips" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_folder label="Folder" displayStyle="chips" value=["Personal"] options=[{"label":"Personal","value":"Personal"},{"label":"Wor…#b87654f4e2
+    TextField#in_body label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Packing tips" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_folder label="Folder" displayStyle="chips" value=["Personal"] options=[{"label":"Personal","value":"Personal"},{"label":"Wor…#b87654f4e2
+    TextField#in_body label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/body = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/body = "Tiny habit app"
+  /draft/folder = "Ideas"
+  /draft/id = "s3"
+  /draft/title = "App idea"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🗃️ Folder Notes\n• App idea\n• Packing tips\n• Pitch outline"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["🗃️ Fo…#a8bea8b9ad → "🗃️ Folder Notes\n• App idea\n• Packing tips\n• Pitch outline"
+{"@call":"concat","args":{"values":[{"@pat…#d2b5589e39 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/folder"}}} → "Personal"
+{"@call":"formatString","args":{"value":"${folder}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"fol…#33d3920276 → [{"label":"Personal","value":1},{"label":"Work…#96c14acab6
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#7555d81343 → [{"body":"Tiny habit app","folder":"Ideas","id…#4b2af04f85

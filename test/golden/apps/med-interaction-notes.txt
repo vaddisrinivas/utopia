@@ -1,0 +1,117 @@
+# med-interaction-notes — Medicine Notes
+
+## data
+start #e6e0614d42 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","name":"Antibiotic","warning":"Avoid dairy…#dea7a70385
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Food","value":2},{"label":"Empty stomach","value":1}]
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📝 Medicine Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Ask a pharmacist when unsure." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#9498ce6413
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Antibiotic**"
+              Text#r_meta text="Food" variant="caption"
+            Badge#r_tag text="Food" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b4cc44271c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Take with" data=[{"label":"Food","value":2},{"label":"Empty stomach","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Medication" variant="shortText" value="" placeholder="e.g. Antibiotic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f85a9fbdca
+    ChoicePicker#in_with label="Take with" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Water","val…#130d00b51e
+    TextField#in_warning label="Warning" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate warning"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Medication" variant="shortText" value="" placeholder="e.g. Antibiotic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f85a9fbdca
+    ChoicePicker#in_with label="Take with" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Water","val…#130d00b51e
+    TextField#in_warning label="Warning" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate warning"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/warning = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/id = "s1"
+  /draft/name = "Antibiotic"
+  /draft/warning = "Avoid dairy near dose"
+  /draft/with = "Food"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Medication is required"]
+  headless ok "Medication is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📝 Medicine Notes\n• Antibiotic\n• Iron\n• Painkiller"]]
+
+## expressions ×16
+{"@call":"concat","args":{"values":["📝 Med…#821cab2485 → "📝 Medicine Notes\n• Antibiotic\n• Iron\n• Painkiller"
+{"@call":"concat","args":{"values":[{"@pat…#c72e8b6de5 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/with"}}} → "Food"
+{"@call":"formatString","args":{"value":"${with}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"wit…#30e66c8c58 → [{"label":"Food","value":2},{"label":"Empty stomach","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#7947481f47 → [{"id":"s1","name":"Antibiotic","warning":"Avo…#dea7a70385

@@ -6,6 +6,7 @@ import { Btn, Muted, Row, Section } from "../../renderer/ui";
 import { TASK, backgroundRun } from "../../utopia/background";
 import { library, native, registerPush } from "../../utopia/device";
 import { GEOFENCE_TASK } from "../../utopia/geofence";
+import { link } from "../../brand";
 
 const { color: c, size: t } = theme;
 const web = Platform.OS === "web", ios = Platform.OS === "ios";
@@ -26,7 +27,7 @@ const PHONE: Feature[] = [
   f("nfc", "nfc", "NFC tag"),
   {
     icon: "edit", label: "Write a test NFC tag", note: "Writes a link to this page onto a blank or rewritable tag. Tap the tag later and Utopia opens here.",
-    run: async () => ((await native("nfc", { write: "utopia://settings/features" })) === undefined ? "Written" : "Written: tap the tag to try it"),
+    run: async () => ((await native("nfc", { write: link("settings/features") })) === undefined ? "Written" : "Written: tap the tag to try it"),
   },
   {
     icon: "campaign", label: "Push from outside", note: "Lets your always-on runner or a webhook reach this phone while Utopia is closed.",

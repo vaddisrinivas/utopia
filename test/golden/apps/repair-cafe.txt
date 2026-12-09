@@ -1,0 +1,138 @@
+# repair-cafe — Repair Cafe
+
+## data
+start #27633c656c items:[3] draft:object ui:object view:object
+computed /view/list = [{"fixed":true,"id":"s1","item":"Hair dryer","kind":"E…#e54b1411d6
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Electric","value":1},{"label":"Clothing","v…#a962c47870
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧵 Repair Cafe" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Tick when fixed." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_done label="Fixed" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 fixed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Electric","value…#63ee618617
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Hair dryer"
+            Column#r_info weight=1
+              Text#r_title text="**Hair dryer**"
+              Text#r_meta text="Meg · Electric" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cb2619b1e1
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Electric","value":1},{"label":"Clothing","v…#a962c47870
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Hair dryer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Meg"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Electric"] options=[{"label":"Electric","value":"Electric"},{"label":"Clo…#0f6601b1ae
+    CheckBox#in_fixed label="Fixed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Hair dryer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Meg"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Electric"] options=[{"label":"Electric","value":"Electric"},{"label":"Clo…#0f6601b1ae
+    CheckBox#in_fixed label="Fixed" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/fixed = true
+  /draft/id = "s1"
+  /draft/item = "Hair dryer"
+  /draft/kind = "Electric"
+  /draft/owner = "Meg"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🧵 Repair Cafe\n• Hair dryer\n• Torn coat\n• Wobbly chair"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /items/0/fixed = false
+  /view/list/0/fixed = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"concat","args":{"values":["🧵 Rep…#ef8409469b → "🧵 Repair Cafe\n• Hair dryer\n• Torn coat\n• Wobbly chair"
+{"@call":"count","args":{"list":{"@path":"…#59b465c528 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Electric"
+{"@call":"formatString","args":{"value":"$…#26196bb242 → "1 of 3 fixed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#d60e43794f → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupCount","args":{"field":"kin…#cbff4845ba → [{"label":"Electric","value":1},{"label":"Clot…#a962c47870
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#f67e7d2a54 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"item","desc"…#f197c3eb50 → [{"fixed":true,"id":"s1","item":"Hair dryer","…#e54b1411d6

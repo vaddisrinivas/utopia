@@ -1,0 +1,421 @@
+# group-expenses — Group Expenses
+
+## data
+start #14c3f496a3 members:[4] groups:[2] settings:object expenses:[6] splits:[27] payments:[1] draft:object pay:object ui:object view:object
+computed /view/s/me = -214.33
+computed /view/s/total = 841
+computed /view/s/week = 841
+computed /view/s/count = 6
+computed /view/inGroup = [{"amount":45,"base":45,"cat":"Food","currency":"USD",…#b006fc9ea8
+computed /view/list = [{"amount":45,"base":45,"cat":"Food","currency":"USD",…#b006fc9ea8
+computed /view/s/groupTotal = 841
+computed /view/s/groupCount = 6
+computed /view/byCat = [{"label":"Stay","value":420},{"label":"Fun","value":1…#074802d921
+computed /view/byPayer = [{"label":"Alex","value":465},{"label":"Bri","value":2…#3a71f7dbd2
+computed /view/byGroup = [{"label":"Cabin trip","value":736},{"label":"Flat","value":105}]
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/payments = [{"amount":50,"date":"2026-11-28","from":"Chris","id":…#93263cb717
+computed /view/draftBase = 0
+computed /view/draftPeopleCount = 4
+computed /view/draftShare = 0
+computed /view/draftSharesTotal = 0
+computed /view/meText = "You owe the group. Tap Settle up to see who to pay."
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 66; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💸 Group Expenses" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share the settle-up plan"}
+        Icon#b_share_i name="share"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="+ Expense"
+    Row#stats align="center"
+      Stat#st_me label="My balance" value="-$214"
+      Stat#st_total label="Group spend" value="$841"
+      Stat#st_week label="This week" value="$841"
+    Card#me_card
+      Row#me_body align="center"
+        Text#me_text text="You owe the group. Tap Settle up to see who to pay." weight=1
+        Badge#me_badge text="You owe" tone="bad"
+    Tabs#tabs tabs=["Balances","Expenses","Charts"]
+      tab 0:
+        Column#tab_bal
+          Row#bal_h align="center"
+            Text#bal_t text="### Balances" weight=1
+            Button#b_members action=members{} variant="borderless" @accessibility={"label":"Edit members and groups"}
+              Text#b_members_t text="Members"
+          List#bal_list
+            rows /members ×4
+              Row#m_row align="center"
+                Avatar#m_av name="Me" size=32
+                Text#m_name text="**Me**" weight=1
+                Badge#m_badge text="-$214.33" tone="bad"
+                Button#m_nudge action=nudge{"name":"Me","net":-214.32999999999998} variant="borderless" @accessibility={"label":"Send a reminder"}
+                  Text#m_nudge_t text="Nudge"
+              … 3 more rows #2183c31fd3
+          Text#bal_note text="Plus: the group owes them. Minus: they owe the group.…#a364434ccf variant="caption"
+          Button#b_settle action=settle_up{} variant="primary"
+            Text#b_settle_t text="⚖️ Settle up"
+      tab 1:
+        Column#tab_exp
+          Row#gf1 align="center"
+            ChoicePicker#g_pick1 label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Cabin trip","value":"Cabin trip"}…#fa89e3425e weight=1
+            Button#g_all1 action=all_groups{} variant="borderless"
+              Text#g_all1_t text="All"
+          TextField#search label="Search" variant="shortText" value="" placeholder="Find an expense…"
+          List#list
+            rows /view/list ×6
+              Card#row
+                Column#r_body
+                  Row#r_top align="center"
+                    Text#r_title text="**Pizza night**" weight=1
+                    Text#r_amt text="**$45.00**"
+                  Text#r_meta text="Alex paid · Flat · Dec 5" variant="caption"
+                  Row#r_bottom align="center"
+                    Badge#r_cat text="Food" tone="accent"
+                    Text#r_split text="Split 3 ways · my part $15.00" variant="caption" weight=1
+                    Button#r_edit action=edit{"id":"x6"} variant="borderless" @accessibility={"label":"Edit expense"}
+                      Text#r_edit_t text="Edit"
+              … 5 more rows #29e193c3ae
+          Text#empty text="" variant="caption"
+      tab 2:
+        Column#tab_ch
+          Row#gf2 align="center"
+            ChoicePicker#g_pick2 label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Cabin trip","value":"Cabin trip"}…#fa89e3425e weight=1
+            Button#g_all2 action=all_groups{} variant="borderless"
+              Text#g_all2_t text="All"
+          Row#ch_stats align="center"
+            Stat#ch_total label="Spent" value="$841.00"
+            Stat#ch_count label="Expenses" value=6
+          Card#ch_cat_card
+            Plot#ch_cat variant="donut" title="By category" data=[{"label":"Stay","value":420},{"label":"Fun","value":1…#074802d921
+          Card#ch_pay_card
+            Plot#ch_pay variant="bar" title="Who paid" data=[{"label":"Alex","value":465},{"label":"Bri","value":2…#3a71f7dbd2
+          Card#ch_trend_card
+            Plot#ch_trend variant="bar" title="Daily spend · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Card#ch_grp_card
+            Plot#ch_grp variant="donut" title="All groups" data=[{"label":"Cabin trip","value":736},{"label":"Flat","value":105}]
+          Text#ch_empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#t text="## New expense"
+    TextField#in_what label="What" variant="shortText" value="" placeholder="e.g. Cabin rental" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    TextField#in_amount label="Amount" variant="number" value=0 placeholder="Must be more than 0" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#f2d44979ac
+    ChoicePicker#in_cur label="Currency" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
+    TextField#in_rate label="Rate: 1 USD in USD" variant="number" value=1 placeholder="1"
+    Text#conv text="= $0.00 in USD. Balances are kept in USD." variant="caption"
+    ChoicePicker#in_payer label="Paid by" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
+    ChoicePicker#in_group label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Cabin trip","value":"Cabin trip"}…#fa89e3425e
+    ChoicePicker#in_cat label="Category" variant="mutuallyExclusive" displayStyle="chips" value=["Food"] options=[{"label":"🍽️ Food","value":"Food"},{"label":"🛒 Grocer…#bbeb1067bf
+    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
+    ChoicePicker#in_split label="Split" variant="mutuallyExclusive" displayStyle="chips" value=["equal"] options=[{"label":"Equally","value":"equal"},{"label":"By shar…#bd7e744907
+    Card#eq_card
+      Column#eq_body
+        Text#eq_h text="**Equally** ✓ who shared it?"
+        ChoicePicker#in_people label="Shared by" variant="multipleSelection" displayStyle="checkbox" value=["Me","Alex","Bri","Chris"] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
+        Text#eq_prev text="Each of 4 owes $0.00. The payer's own part is counted too." variant="caption"
+    Card#sh_card
+      Column#sh_body
+        Text#sh_h text="By shares: not in use. Pick “By shares or amounts” above."
+        List#sh_list
+          rows /draft/shares ×0
+        Text#sh_tot text="Shares total 0. Each owes amount × share ÷ total shares." variant="caption"
+    Card#photo_card
+      Column#photo_body
+        Image#photo_img variant="mediumFeature" url="" description="Receipt photo"
+        Button#b_photo action=photo{}
+          Text#b_photo_t text="🧾 Receipt photo"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{} variant="borderless"
+      Text#del_t text=""
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen settle
+  Column#root
+    Text#t text="## ⚖️ Settle up"
+    Text#sub text="The fewest payments that square the group. Tap Paid w…#ba7871ebfe variant="caption"
+    List#plan_list
+      rows /ui/plan ×0
+    Text#plan_empty text="Everyone is square. Nothing to pay." variant="caption"
+    Button#b_pay action=pay_new{}
+      Text#b_pay_t text="+ Record a payment"
+    Text#pay_h text="### Payments"
+    List#pay_list
+      rows /view/payments ×1
+        Card#py_row
+          Row#py_body align="center"
+            Column#py_info weight=1
+              Text#py_text text="**Chris paid Alex**"
+              Text#py_meta text="Nov 28 · Bank transfer" variant="caption"
+            Text#py_amt text="$50.00"
+            Button#py_del variant="borderless" action=del_payment{"id":"pay1"} @accessibility={"label":"Delete payment"}
+              Icon#py_del_i name="delete"
+    Text#pay_empty text="" variant="caption"
+    Button#done action=done{} variant="borderless"
+      Text#done_t text="Done"
+
+## screen pay
+  Column#root
+    Text#t text="## Record a payment"
+    Text#sub text="Money paid back between members. It moves both balances." variant="caption"
+    ChoicePicker#in_from label="Who paid?" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
+    ChoicePicker#in_to label="Who got it?" variant="mutuallyExclusive" displayStyle="chips" value=[] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
+    TextField#in_amt label="Amount (USD)" variant="number" value=0 @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#f2d44979ac
+    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Bank transfer"
+    Button#save action=save_payment{} variant="primary"
+      Text#save_t text="Save payment"
+    Button#cancel action=done{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen members
+  Column#root
+    Text#t text="## Members & groups"
+    ChoicePicker#in_base label="Balances are kept in" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
+    Text#base_note text="Expenses in other currencies are converted with the r…#3aab958e7e variant="caption"
+    Text#mem_h text="### Members"
+    List#mem_list
+      rows /members ×4
+        Row#mm_row align="center"
+          Avatar#mm_av name="Me" size=32
+          Text#mm_name text="Me" weight=1
+          Button#mm_del variant="borderless" action=del_member{"id":"m1","value":"Me"} @accessibility={"label":"Remove member"}
+            Icon#mm_del_i name="delete"
+        … 3 more rows #07eaca06de
+    Row#add_m align="center"
+      TextField#in_member label="New member" variant="shortText" value="" placeholder="First name" weight=1
+      Button#b_add_m action=add_member{}
+        Text#b_add_m_t text="Add"
+    Text#grp_h text="### Groups and trips"
+    List#grp_list
+      rows /groups ×2
+        Row#gr_row align="center"
+          Text#gr_name text="Cabin trip" weight=1
+          Button#gr_del variant="borderless" action=del_group{"id":"g1","value":"Cabin trip"} @accessibility={"label":"Remove group"}
+            Icon#gr_del_i name="delete"
+        … 1 more rows #6f9c09973d
+    Text#grp_empty text="" variant="caption"
+    Row#add_g align="center"
+      TextField#in_group label="New group" variant="shortText" value="" placeholder="e.g. Ski trip" weight=1
+      Button#b_add_g action=add_group{}
+        Text#b_add_g_t text="Add"
+    Button#done action=done{} variant="primary"
+      Text#done_t text="Done"
+
+## actions
+add_group button={} toast=["Type a group name first."]
+  /ui/err = "Type a group name first."
+  headless ok "Type a group name first." #6799d0913a
+add_member button={} toast=["Type a name first."]
+  /ui/err = "Type a name first."
+  headless ok "Type a name first." #fd58fd3b5a
+all_groups button={}
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+del_group button={"id":"g1","value":"Cabin trip"} toast=["Expenses still use Cabin trip."]
+  headless ok "Group removed." unchanged
+del_member button={"id":"m1","value":"Me"} toast=["Me stays: that's you."]
+  /ui/err = "Me stays: that's you."
+  headless ok "Removed from the group." unchanged
+del_payment button={"id":"pay1"} toast=["Payment removed."]
+  /payments = []
+  /splits = [{"exp":"x6","id":"s1","net":-15,"person":"Me"},{"exp"…#1c5ada823e
+  /view/payments = []
+  headless ok "Payment removed." unchanged
+done button={}
+  headless ok "Done" unchanged
+edit button={"id":"x6"} →add
+  /draft/amount = 45
+  /draft/date = "2026-12-05"
+  /draft/group/0 = "Flat"
+  /draft/payer/0 = "Alex"
+  /draft/people = ["Me","Alex","Bri"]
+  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#251d62c711
+  /draft/what = "Pizza night"
+  /ui/editing = "x6"
+  /ui/x/amount = 45
+  /ui/x/base = 45
+  /ui/x/cat = "Food"
+  /ui/x/currency = "USD"
+  /ui/x/date = "2026-12-05"
+  /ui/x/group = "Flat"
+  /ui/x/id = "x6"
+  /ui/x/payer = "Alex"
+  /ui/x/people = ["Me","Alex","Bri"]
+  /ui/x/photo = ""
+  /ui/x/rate = 1
+  /ui/x/split = "equal"
+  /ui/x/what = "Pizza night"
+  /view/draftBase = 45
+  /view/draftPeopleCount = 3
+  /view/draftShare = 15
+  /view/draftSharesTotal = 45
+  headless ok "That expense is gone." #d61e24cdb5
+members button={} →members
+  headless ok "Done" unchanged
+new button={} →add
+  /draft/date = "2026-03-14"
+  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#410499882c
+  /view/draftSharesTotal = 4
+  headless ok "Done" #ec2d561270
+nudge button={"name":"Me","net":-214.32999999999998} toast=["That's you."]
+  /ui/amt = 214.33
+  /ui/err = "That's you."
+pay_new button={} →pay
+  /pay/date = "2026-03-14"
+  headless ok "Done" #5e79897683
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+record args={} toast=["Nothing to record."]
+  headless ok "Recorded: Sample paid Sample 3." #36fdc0f573
+remove button={}
+  headless ok "Done" unchanged
+save button={} toast=["Add what it was for."]
+  /ui/err = "Add what it was for."
+  headless ok "Add what it was for." #431710a209
+save_payment button={} toast=["Choose who got the money."]
+  /ui/err = "Choose who got the money."
+  headless ok "Choose who got the money." #4bffdc2c1b
+settle_up button={} →settle
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"9bbcf47d3a95cb…#ecb8190f8f
+  /ui/cur = 40.34
+  /ui/d/at = "2026-03-14T15:09:26.000Z"
+  /ui/d/id = "2c677fbb5e5ccab5"
+  /ui/d/name = "Chris"
+  /ui/d/net = -40.34
+  /ui/pay = 40.34
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#d78967bc11
+  headless ok "Done" #986295c02b
+share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Alex 181.17\n• Me pays Bri 33.16\n• Chris pays Bri 40.34"]]
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"8664e8db87e847…#c751572c3b
+  /ui/cur = 40.34
+  /ui/d/at = "2026-03-14T15:09:26.000Z"
+  /ui/d/id = "cbb80e72fa151561"
+  /ui/d/name = "Chris"
+  /ui/d/net = -40.34
+  /ui/lines = ["• Me pays Alex 181.17","• Me pays Bri 33.16","• Chris pays Bri 40.34"]
+  /ui/pay = 40.34
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#9c97cb598a
+
+## expressions ×113
+{"@call":"concat","args":{"values":["**",{…#f723e85354 → "**$NaN**"
+{"@call":"concat","args":{"values":["**",{…#a84dc9ed8e → "** paid **"
+{"@call":"concat","args":{"values":["**",{…#04a376d2cc → "** pays **"
+{"@call":"concat","args":{"values":["**",{…#9ab875f8ab → "****"
+{"@call":"concat","args":{"values":["= ",{…#00c545faf1 → "= $0.00 in USD. Balances are kept in USD."
+{"@call":"concat","args":{"values":["Each …#0235e4ce82 → "Each of 4 owes $0.00. The payer's own part is counted too."
+{"@call":"concat","args":{"values":["💸 Gro…#0ea2df4b4e → "💸 Group Expenses: settle up\nEveryone is square."
+{"@call":"concat","args":{"values":[{"@cal…#d7ed361c19 → ""
+{"@call":"concat","args":{"values":[{"@cal…#7faacf976c → " paid · "
+{"@call":"concat","args":{"values":[{"@cal…#764a3402ce → "Split 0 ways · my part $274.33"
+{"@call":"daily","args":{"date":"date","da…#8ea632ae95 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@call":"first"…#903791f054 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#5a5bf8e30f → true
+{"@call":"eq","args":{"a":{"@path":"/$even…#e1d9df6fb2 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#cbe19dec09 → false
+{"@call":"filter","args":{"list":{"@path":…#de21d3b31a → [{"amount":45,"base":45,"cat":"Food","currency…#b006fc9ea8
+{"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
+{"@call":"first","args":{"value":{"@path":"/draft/payer"}}} → "Me"
+{"@call":"first","args":{"value":{"@path":"/draft/split"}}} → "equal"
+{"@call":"first","args":{"value":{"@path":"/pay/from"}}} → "Me"
+{"@call":"first","args":{"value":{"@path":"/pay/to"}}} → null
+{"@call":"formatCurrency","args":{"currenc…#6ef627884b → "-$214"
+{"@call":"formatCurrency","args":{"currenc…#b98606ed66 → "$841"
+{"@call":"formatCurrency","args":{"currenc…#6132671214 → "$841"
+{"@call":"formatCurrency","args":{"currenc…#4852a3282c → "$0.00"
+{"@call":"formatCurrency","args":{"currenc…#f1e3b5b2b9 → "$841.00"
+{"@call":"formatCurrency","args":{"currenc…#e5c261336f → "$NaN"
+{"@call":"formatString","args":{"value":"${label}"}} → ""
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${label}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#1f6746d0d7 → "Amount (USD)"
+{"@call":"formatString","args":{"value":"E…#336ed636e0 → "Expenses still use ."
+{"@call":"formatString","args":{"value":"H…#2c06b1c7ca → "Hi , our group ledger says you're down 0. Ope…#0f992d1121
+{"@call":"formatString","args":{"value":"R…#bed2c6f1e6 → "Rate: 1 USD in USD"
+{"@call":"formatString","args":{"value":"R…#d38f340dff → "Recorded:  paid  ."
+{"@call":"formatString","args":{"value":"S…#0c82ff0b1f → "Shares total 0. Each owes amount × share ÷ total shares."
+{"@call":"formatString","args":{"value":"•…#8aa187920c → "•  pays  "
+{"@call":"gt","args":{"a":{"@call":"count"…#28946b2690 → true
+{"@call":"gt","args":{"a":{"@path":"/$even…#0d645e57f0 → false
+{"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.005}} → false
+{"@call":"if","args":{"condition":{"@call"…#e0e15ee9d1 → "**Equally** ✓ who shared it?"
+{"@call":"if","args":{"condition":{"@call"…#e4fa2ce6ad → "By shares: not in use. Pick “By shares or amounts” above."
+{"@call":"if","args":{"condition":{"@call"…#dec0eee152 → " doesn't owe the group anything."
+{"@call":"if","args":{"condition":{"@call"…#bccba385d8 → ""
+{"@call":"if","args":{"condition":{"@call"…#377a435f8f → "accent"
+{"@call":"if","args":{"condition":{"@call"…#5378ef6ffc → "Food"
+{"@call":"if","args":{"condition":{"@call"…#c5c46e351e → "USD"
+{"@call":"if","args":{"condition":{"@call"…#ebebebd802 → ""
+{"@call":"if","args":{"condition":{"@call"…#4fabe8bba1 → "Choose who got the money."
+{"@call":"if","args":{"condition":{"@call"…#d376e9a267 → "2026-12-07"
+{"@call":"if","args":{"condition":{"@call"…#38c062fcfe → "Add what it was for."
+{"@call":"if","args":{"condition":{"@call"…#e0b0e52c78 → ""
+{"@call":"if","args":{"condition":{"@call"…#f0ca12a014 → ""
+{"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-12-07"
+{"@call":"if","args":{"condition":{"@call"…#e3bbeb7784 → ""
+{"@call":"if","args":{"condition":{"@call"…#b262e2eaa8 → "## New expense"
+{"@call":"if","args":{"condition":{"@call"…#2e2c751ff5 → ""
+{"@call":"if","args":{"condition":{"@call"…#8ad246cb01 → "Type a group name first."
+{"@call":"if","args":{"condition":{"@call"…#96b9332449 → "Type a name first."
+{"@call":"if","args":{"condition":{"@call"…#3df5805d73 → "Everyone is square. Nothing to pay."
+{"@call":"if","args":{"condition":{"@call"…#3a5d561b0f → "USD"
+{"@call":"if","args":{"condition":{"@call"…#d9277743d1 → ["Me","Alex","Bri","Chris"]
+{"@call":"if","args":{"condition":{"@call"…#7fd6a41032 → 1
+{"@call":"if","args":{"condition":{"@call"…#dd57644d96 → "equal"
+{"@call":"if","args":{"condition":{"@call"…#d49f26bf74 → ""
+{"@call":"if","args":{"condition":{"@call"…#4987239ab1 → "Other"
+{"@call":"if","args":{"condition":{"@call"…#36911da9b3 → "You owe"
+{"@call":"if","args":{"condition":{"@call"…#424b9e0698 → "You owe the group. Tap Settle up to see who to pay."
+{"@call":"if","args":{"condition":{"@call"…#ca620bf8b3 → "bad"
+{"@call":"isEmpty","args":{"value":{"@path…#33ea63b623 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/x"}}} → false
+{"@call":"length","args":{"value":{"@path"…#229508b0a2 → 4
+{"@call":"length","args":{"value":{"@path":"/expenses"}}} → 6
+{"@call":"length","args":{"value":{"@path"…#91a0014a73 → 6
+{"@call":"mul","args":{"a":{"@path":"/$eve…#292e7820bf → 0
+{"@call":"mul","args":{"a":{"@path":"/ui/amt"},"b":-1}} → 0
+{"@call":"not","args":{"value":{"@call":"i…#48480d4fdb → false
+{"@call":"numeric","args":{"max":1000000,"…#3c180a88bc → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
+{"@call":"numeric","args":{"max":1000000,"…#16cbc43469 → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
+{"@call":"pluck","args":{"field":"value","…#c7833aceaa → ["Me","Alex","Bri","Chris"]
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":2,"value…#d3e77038d2 → 0
+{"@call":"round","args":{"digits":2,"value…#9b2be297ea → 0
+{"@call":"round","args":{"digits":2,"value…#2b3fe18e91 → 0
+{"@call":"round","args":{"digits":2,"value…#693ca430a4 → 0
+{"@call":"round","args":{"digits":2,"value…#37055ae481 → 890.99
+{"@call":"round","args":{"digits":2,"value…#b008f68394 → 0
+{"@call":"round","args":{"digits":2,"value…#a453039412 → 0
+{"@call":"round","args":{"digits":2,"value…#eacb0bb7a7 → 0
+{"@call":"round","args":{"digits":2,"value…#46ebe1398b → 0
+{"@call":"round","args":{"digits":2,"value…#9dbe6cc134 → 0
+{"@call":"round","args":{"digits":2,"value…#6e8b484a0c → 0
+{"@call":"round","args":{"digits":2,"value…#509a7ba9f0 → 841
+{"@call":"round","args":{"digits":2,"value…#410d892450 → 841
+{"@call":"round","args":{"digits":2,"value…#0de207d6b8 → 841
+{"@call":"round","args":{"digits":2,"value…#1b26be3075 → -214.33
+{"@call":"round","args":{"digits":2,"value…#ec9b6c0eb0 → 0
+{"@call":"round","args":{"digits":2,"value…#1226f76ed7 → 0
+{"@call":"round","args":{"digits":2,"value…#4370d61b5f → 0
+{"@call":"round","args":{"digits":2,"value…#0f7ce225a3 → 0
+{"@call":"round","args":{"digits":4,"value…#ba7ec977ed → 1
+{"@call":"sort","args":{"by":"date","desc"…#abdc562618 → [{"amount":45,"base":45,"cat":"Food","currency…#b006fc9ea8
+{"@call":"sort","args":{"by":"date","desc"…#db3ab0a4d7 → [{"amount":50,"date":"2026-11-28","from":"Chri…#93263cb717
+{"@call":"sort","args":{"by":"net","desc":…#f7a8e88fa0 → []
+{"@call":"sort","args":{"by":"net","list":…#b216e46e28 → []
+{"@call":"sort","args":{"by":"value","desc…#22c27221b3 → [{"label":"Stay","value":420},{"label":"Fun","…#074802d921
+{"@call":"sort","args":{"by":"value","desc…#a2170e1d22 → [{"label":"Cabin trip","value":736},{"label":"…#87f444247b
+{"@call":"sort","args":{"by":"value","desc…#22c5b4a1bf → [{"label":"Alex","value":465},{"label":"Bri","…#3a71f7dbd2
+{"@call":"sum","args":{"field":"net","list…#2f3cc720c7 → 0
+{"@call":"sum","args":{"field":"net","list…#ee826bc9b2 → 0
+{"@call":"sum","args":{"field":"share","li…#bdb8022cd8 → 0
+{"@call":"today","args":{}} → "2026-03-14"

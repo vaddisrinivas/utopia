@@ -9,6 +9,7 @@ import { library } from "../../utopia/device";
 import { forgetGoogle, googleAccess } from "../../utopia/drive";
 import { redirectUri, signIn } from "../../utopia/oauth";
 import type { SectionProps } from ".";
+import { BRAND } from "../../brand";
 
 type Account = Use & { by: string[] };
 const { color: c } = theme;
@@ -17,14 +18,14 @@ const googleClientId = (): string => (Constants.expoConfig?.extra?.googleClientI
 /** One account: connect it (a token, a key, a web address, Google's sign-in or the service's own OAuth sign-in), then choose which apps (and Workflows) may use it. */
 function AccountRow({ u, say, redraw }: { u: Account; say: (m: string) => void; redraw: () => void }) {
   const [open, setOpen] = useState(false), [token, setToken] = useState(""), [user, setUser] = useState(""), [base, setBase] = useState(""), [appId, setAppId] = useState("");
-  const a = u.def.auth, o = a.oauth, ask = o?.clientId === "ask", on = !!cred(u.key), web = Platform.OS === "web";
+  const a = u.def.auth, o = a.oauth, baked = BRAND.connectors[u.def.id] ?? "", ask = o?.clientId === "ask" && !baked, on = !!cred(u.key), web = Platform.OS === "web";
   const users = [...new Set([...u.by, ...(library.get("workflows") ? ["workflows"] : [])])];
   const connect = async (viaOAuth = false) => {
     try {
       if (u.def.base === "ask" && !baseOk(base.trim())) throw new Error("That isn't an https:// address");
       const at = u.def.base === "ask" && { base: base.trim().replace(/\/+$/, "") };
       if (viaOAuth && ask && !appId.trim()) throw new Error(`Enter your ${u.def.name} app's client id`);
-      const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId.trim() : o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token.trim() && { token: token.trim() }), ...(user.trim() && { user: user.trim() }), ...at };
+      const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId.trim() : baked || o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token.trim() && { token: token.trim() }), ...(user.trim() && { user: user.trim() }), ...at };
       if (viaOAuth) {
         // signed in: the tokens are in next
       } else if (a.type === "google") await googleAccess(next.user!, a.scopes!, u.def.name, true);

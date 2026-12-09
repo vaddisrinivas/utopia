@@ -1,0 +1,130 @@
+# sourdough-log — Sourdough Log
+
+## data
+start #cbad333bb4 bakes:[3] draft:object ui:object view:object
+computed /view/list = [{"bake":"Seeded boule","date":"2026-11-17","hydration…#db99628725
+computed /view/s/count = 3
+computed /view/s/total = 227
+computed /view/s/avg = 75.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 227
+computed /view/chart = [{"label":"Great","value":75},{"label":"Okay","value":…#de3a7e035b
+reload same; reopen same
+without /bakes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍞 Sourdough Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bakes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bake"
+    Text#tip text="Same flour, change one thing." variant="caption"
+    Row#stats
+      Stat#st_count label="Bakes" value=3
+      Stat#st_total label="Total Hydration" value=227 caption="%"
+      Stat#st_week label="This week" value=227 caption="%"
+    Chart#trend variant="columns" title="Hydration · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dense","value":"…#d3f616fa5d
+    TextField#search label="Search" placeholder="Find bakes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Seeded boule"
+            Column#r_info weight=1
+              Text#r_title text="**Seeded boule**"
+              Text#r_meta text="72 % · Dense · Nov 17" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bake"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e224f172e5
+    Text#empty text="" variant="caption"
+    Chart#chart title="Hydration by Result" data=[{"label":"Great","value":75},{"label":"Okay","value":…#de3a7e035b
+
+## screen add
+  Column#root
+    Text#title text="## New bake"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bake label="Bake" variant="shortText" value="" placeholder="e.g. Country loaf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7ea187be3e
+    Slider#in_hydration label="Hydration (%)" min=60 max=100 steps=40 value=60
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Dense"] options=[{"label":"Dense","value":"Dense"},{"label":"Okay","va…#9a7a16b7dd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bake"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bake label="Bake" variant="shortText" value="" placeholder="e.g. Country loaf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7ea187be3e
+    Slider#in_hydration label="Hydration (%)" min=60 max=100 steps=40 value=60
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Dense"] options=[{"label":"Dense","value":"Dense"},{"label":"Okay","va…#9a7a16b7dd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bake"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍞 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/bake = "Seeded boule"
+  /draft/date = "2026-11-17"
+  /draft/hydration = 72
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/result = "Dense"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Bake deleted"]
+  headless ok "Bake deleted" unchanged
+save button={} toast=["Bake is required"]
+  headless ok "Bake is required" unchanged
+share button={} native=[["share","🍞 Sourdough Log\n• Seeded boule\n• Rye mix\n• Country loaf"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍞 Sou…#2ba6b80d60 → "🍞 Sourdough Log\n• Seeded boule\n• Rye mix\n• Country loaf"
+{"@call":"daily","args":{"date":"date","da…#3a25aed6fe → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#41dfceb451 → null
+{"@call":"first","args":{"value":{"@path":"/draft/result"}}} → "Dense"
+{"@call":"formatString","args":{"value":"${bake}"}} → ""
+{"@call":"formatString","args":{"value":"$…#642701a93e → " % ·  · "
+{"@call":"formatString","args":{"value":"**${bake}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍞…#bef38ff92c → "🍞 "
+{"@call":"formatString","args":{"value":"🍞 ${/draft/bake}"}} → "🍞 "
+{"@call":"groupSum","args":{"by":"result",…#187022d085 → [{"label":"Great","value":75},{"label":"Okay",…#de3a7e035b
+{"@call":"if","args":{"condition":{"@call"…#b63b82ccf4 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/bake"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bakes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#06f0db9248 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f9560b4189 → 75.7
+{"@call":"round","args":{"digits":2,"value…#18182a6125 → 227
+{"@call":"round","args":{"digits":2,"value…#7cda8ea4d7 → 227
+{"@call":"sort","args":{"by":"date","desc"…#86584b9e2d → [{"bake":"Seeded boule","date":"2026-11-17","h…#db99628725
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,124 @@
+# flight-watch — Flight Watch
+
+## data
+start #9eda57d467 flights:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-14","id":"s1","name":"BA 245","route…#868c6168d3
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Booked","value":3}]
+reload same; reopen same
+without /flights: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✈️ Flight Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share flights"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Flight"
+    Text#tip text="Check in 24 hours before." variant="caption"
+    Row#stats
+      Stat#st_count label="Flights" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Booked","value":…#42964216af
+    TextField#search label="Search" placeholder="Find flights…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="BA 245"
+            Column#r_info weight=1
+              Text#r_title text="**BA 245**"
+              Text#r_meta text="Dec 14 · JFK to LIS · Booked" variant="caption"
+            Badge#r_tag text="Booked" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit flight"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #eb95352432
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Booked","value":3}]
+    Calendar#cal data=[{"date":"2026-12-14","id":"s1","name":"BA 245","route…#868c6168d3 dateKey="date" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New flight"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Flight" variant="shortText" value="" placeholder="e.g. BA 245" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4d9b65c4d8
+    DateTimeInput#in_date label="Departs" enableDate=true value=""
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. JFK to LIS"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Booked"] options=[{"label":"Booked","value":"Booked"},{"label":"Checked…#f4f7813547
+    CheckBox#f_remind label="🔔 Remind me on the departs" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit flight"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Flight" variant="shortText" value="" placeholder="e.g. BA 245" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4d9b65c4d8
+    DateTimeInput#in_date label="Departs" enableDate=true value=""
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. JFK to LIS"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Booked"] options=[{"label":"Booked","value":"Booked"},{"label":"Checked…#f4f7813547
+    CheckBox#f_remind label="🔔 Remind me on the departs" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete flight"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✈️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-12-14"
+  /draft/id = "s1"
+  /draft/name = "BA 245"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/route = "JFK to LIS"
+  /draft/status = "Booked"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Flight deleted"]
+  headless ok "Flight deleted" unchanged
+save button={} toast=["Flight is required"]
+  headless ok "Flight is required" unchanged
+share button={} native=[["share","✈️ Flight Watch\n• BA 245\n• TP 912\n• IB 331"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["✈️ Fl…#b2ad3c6ea4 → "✈️ Flight Watch\n• BA 245\n• TP 912\n• IB 331"
+{"@call":"count","args":{"above":{"date":{…#e6c3c15759 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#ce4300eef0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Booked"
+{"@call":"formatString","args":{"value":"$…#33616a1b31 → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"✈…#be5dc4a6f4 → "✈️ "
+{"@call":"formatString","args":{"value":"✈…#a8af45e39c → "✈️ "
+{"@call":"groupCount","args":{"field":"sta…#10d34f14c1 → [{"label":"Booked","value":3}]
+{"@call":"if","args":{"condition":{"@call"…#3a5bd424d1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/flights"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#586259a49e → [{"date":"2026-12-14","id":"s1","name":"BA 245…#868c6168d3
+{"@call":"today","args":{}} → "2026-03-14"

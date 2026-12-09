@@ -1,0 +1,154 @@
+# pantry-recipes — Use-It-Up Ideas
+
+## data
+start #1f5e759080 ideas:[3] draft:object ui:object view:object
+computed /view/list = [{"cooked":true,"id":"s2","main":"Bananas","name":"Ban…#c10191b9bc
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/s/soon = 0
+reload same; reopen same
+without /ideas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥕 Use-It-Up Ideas" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ideas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Idea"
+    Text#tip text="Cook the oldest first." variant="caption"
+    Row#stats
+      Stat#st_count label="Ideas" value=3
+      Stat#st_done label="Cooked" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Ring#progress value=1 max=3 size=92 label="1 of 3 cooked"
+    TextField#search label="Search" placeholder="Find ideas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Banana bread"
+            Column#r_info weight=1
+              Text#r_title text="**Banana bread**"
+              Text#r_meta text="Bananas · Dec 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit idea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8066e6d60a
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"cooked":false,"id":"s1","main":"Carrots","name":"Ve…#ecc36b8309 dateKey="use" value=""
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New idea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Idea" variant="shortText" value="" placeholder="e.g. Veg soup" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_main label="Main ingredient" variant="shortText" value="" placeholder="e.g. Carrots"
+    DateTimeInput#in_use label="Use by" enableDate=true value=""
+    CheckBox#in_cooked label="Cooked" value=false
+    CheckBox#f_remind label="🔔 Remind me on the use by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit idea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Idea" variant="shortText" value="" placeholder="e.g. Veg soup" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_main label="Main ingredient" variant="shortText" value="" placeholder="e.g. Carrots"
+    DateTimeInput#in_use label="Use by" enableDate=true value=""
+    CheckBox#in_cooked label="Cooked" value=false
+    CheckBox#f_remind label="🔔 Remind me on the use by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete idea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥕 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/cooked = true
+  /draft/id = "s2"
+  /draft/main = "Bananas"
+  /draft/name = "Banana bread"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/use = "2026-12-03"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/use = "2026-03-14"
+  headless ok "Done" #3fa325d8d1
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Idea deleted"]
+  headless ok "Idea deleted" unchanged
+save button={} toast=["Idea is required"]
+  headless ok "Idea is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥕 Use-It-Up Ideas\n• Banana bread\n• Veg soup\n• Spinach pie"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /ideas/1/cooked = false
+  /view/list/0/cooked = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×29
+{"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
+{"@call":"and","args":{"values":[{"@path":…#d53ac3e8bc → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🥕 Use…#807ea30a10 → "🥕 Use-It-Up Ideas\n• Banana bread\n• Veg soup\n• Spinach pie"
+{"@call":"count","args":{"above":{"use":{"…#0e7afac8a9 → 0
+{"@call":"count","args":{"list":{"@path":"…#a712452db8 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#00cc721da8 → null
+{"@call":"formatString","args":{"value":"$…#024b50d337 → "1 of 3 cooked"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#f95b1c4e2b → " · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🥕…#de14de54fd → "🥕 "
+{"@call":"formatString","args":{"value":"🥕 ${/draft/name}"}} → "🥕 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#80b7e56c65 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#d55511431c → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ideas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"use","desc":…#0c2c2d4ea0 → [{"cooked":true,"id":"s2","main":"Bananas","na…#c10191b9bc
+{"@call":"today","args":{}} → "2026-03-14"

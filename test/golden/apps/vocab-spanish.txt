@@ -1,0 +1,110 @@
+# vocab-spanish — Spanish Vocab
+
+## data
+start #e609feb62b words:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","level":"Learning","mastered":false,"meani…#07bde0d9e3
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Known","value":1},{"label":"Learning","valu…#a431a0c6b0
+reload same; reopen same
+without /words: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🇪🇸 Spanish Vocab" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share words"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Word"
+    Text#tip text="Tick a word once it sticks." variant="caption"
+    Row#stats
+      Stat#st_count label="Words" value=3
+      Stat#st_done label="Mastered" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 mastered"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#727cc7c056
+    TextField#search label="Search" placeholder="Find words…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**aprovechar**"
+              Text#r_meta text="to make the most of · Learning" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit word"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d3a696f5a6
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Level" data=[{"label":"Known","value":1},{"label":"Learning","valu…#a431a0c6b0
+
+## screen add
+  Column#root
+    Text#title text="## New word"
+    TextField#in_word label="Word" variant="shortText" value="" placeholder="e.g. la biblioteca" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#70f78cdd6d
+    TextField#in_meaning label="Meaning" variant="shortText" value="" placeholder="e.g. library"
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Learning","va…#a01be0d8ff
+    CheckBox#in_mastered label="Mastered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit word"
+    TextField#in_word label="Word" variant="shortText" value="" placeholder="e.g. la biblioteca" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#70f78cdd6d
+    TextField#in_meaning label="Meaning" variant="shortText" value="" placeholder="e.g. library"
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Learning","va…#a01be0d8ff
+    CheckBox#in_mastered label="Mastered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete word"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/level = "Learning"
+  /draft/meaning = "to make the most of"
+  /draft/word = "aprovechar"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Word deleted"]
+  headless ok "Word deleted" unchanged
+save button={} toast=["Word is required"]
+  headless ok "Word is required" unchanged
+share button={} native=[["share","🇪🇸 Spanish Vocab\n• aprovechar\n• la biblioteca\n• madrugada"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /view/list/0/mastered = true
+  /view/s/done = 2
+  /words/1/mastered = true
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🇪🇸 Sp…#c32c2128c8 → "🇪🇸 Spanish Vocab\n• aprovechar\n• la biblioteca\n• madrugada"
+{"@call":"count","args":{"list":{"@path":"…#95d57a199c → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#32715318f4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "New"
+{"@call":"formatString","args":{"value":"$…#791fcccaad → "1 of 3 mastered"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#b1e60939ba → " · "
+{"@call":"formatString","args":{"value":"**${word}**"}} → "****"
+{"@call":"groupCount","args":{"field":"lev…#fc39ef8c45 → [{"label":"Known","value":1},{"label":"Learnin…#a431a0c6b0
+{"@call":"if","args":{"condition":{"@call"…#bf301e6045 → ""
+{"@call":"if","args":{"condition":{"@path"…#029efa8116 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/word"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/words"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a8aa3582c4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"word","desc"…#13edda1f4c → [{"id":"s2","level":"Learning","mastered":fals…#07bde0d9e3

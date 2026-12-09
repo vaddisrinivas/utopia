@@ -1,0 +1,118 @@
+# overdraft-guard — Overdraft Guard
+
+## data
+start #deb2ee4dad alerts:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":1200,"id":"s1","name":"Rent","risk":"High",…#51e053204c
+computed /view/s/count = 3
+computed /view/s/total = 1545
+computed /view/s/avg = 515
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"High","value":1200},{"label":"Low","value":…#d9e0197e22
+reload same; reopen same
+without /alerts: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛡️ Overdraft Guard" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share alerts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Alert"
+    Text#tip text="Check before big debits." variant="caption"
+    Row#stats
+      Stat#st_count label="Alerts" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Amount" value=515 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
+    TextField#search label="Search" placeholder="Find alerts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Rent**"
+              Text#r_meta text="Dec 1 · 1200 $ · High" variant="caption"
+            Badge#r_tag text="High" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit alert"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #dfe176ef02
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by Risk" data=[{"label":"High","value":1200},{"label":"Low","value":…#d9e0197e22
+    Calendar#cal data=[{"amount":1200,"id":"s1","name":"Rent","risk":"High",…#51e053204c dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New alert"
+    TextField#in_name label="Debit" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6956ea6c84
+    DateTimeInput#in_when label="Debit date" enableDate=true value=""
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_risk label="Risk" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    CheckBox#f_remind label="🔔 Remind me on the debit date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit alert"
+    TextField#in_name label="Debit" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6956ea6c84
+    DateTimeInput#in_when label="Debit date" enableDate=true value=""
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_risk label="Risk" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    CheckBox#f_remind label="🔔 Remind me on the debit date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete alert"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛡️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/amount = 1200
+  /draft/id = "s1"
+  /draft/name = "Rent"
+  /draft/remind = ∅
+  /draft/risk = "High"
+  /draft/when = "2026-12-01"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+remove button={} toast=["Alert deleted"]
+  headless ok "Alert deleted" unchanged
+save button={} toast=["Debit is required"]
+  headless ok "Debit is required" unchanged
+share button={} native=[["share","🛡️ Overdraft Guard\n• Rent\n• Gym\n• Car payment"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["🛡️ Ov…#33efb40bc4 → "🛡️ Overdraft Guard\n• Rent\n• Gym\n• Car payment"
+{"@call":"count","args":{"above":{"when":{…#49d058f545 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#8d818dbc27 → null
+{"@call":"first","args":{"value":{"@path":"/draft/risk"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#464b0022d8 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛡…#20ec7f57ca → "🛡️ "
+{"@call":"formatString","args":{"value":"🛡…#b217dc11e6 → "🛡️ "
+{"@call":"groupSum","args":{"by":"risk","f…#8c9ba925f8 → [{"label":"High","value":1200},{"label":"Low",…#d9e0197e22
+{"@call":"if","args":{"condition":{"@call"…#2bcb84de82 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/alerts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#cef530f6d5 → 515
+{"@call":"round","args":{"digits":2,"value…#9150ceef3c → 1545
+{"@call":"sort","args":{"by":"when","desc"…#6b5aa2da31 → [{"amount":1200,"id":"s1","name":"Rent","risk"…#51e053204c
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,109 @@
+# clean-up-crew — Cleanup Crews
+
+## data
+start #7c1cbb741b crews:[3] draft:object ui:object view:object
+computed /view/list = [{"bags":0,"done":false,"id":"s2","lead":"Sal","zone":…#21b6ab896f
+computed /view/s/count = 3
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+computed /view/s/done = 1
+reload same; reopen same
+without /crews: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧹 Cleanup Crews" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share crews"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Crew"
+    Text#tip text="Tick when zone is done." variant="caption"
+    Row#stats
+      Stat#st_count label="Crews" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Bags filled" value=5.7
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    TextField#search label="Search" placeholder="Find crews…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Boat ramp**"
+              Text#r_meta text="Sal · 0" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit crew"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #78490b6a15
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New crew"
+    TextField#in_zone label="Zone" variant="shortText" value="" placeholder="e.g. North beach" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4bfb22eeb8
+    TextField#in_lead label="Crew lead" variant="shortText" value="" placeholder="e.g. Rina"
+    Slider#in_bags label="Bags filled" min=0 max=100 steps=100 value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit crew"
+    TextField#in_zone label="Zone" variant="shortText" value="" placeholder="e.g. North beach" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4bfb22eeb8
+    TextField#in_lead label="Crew lead" variant="shortText" value="" placeholder="e.g. Rina"
+    Slider#in_bags label="Bags filled" min=0 max=100 steps=100 value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete crew"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/lead = "Sal"
+  /draft/zone = "Boat ramp"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Crew deleted"]
+  headless ok "Crew deleted" unchanged
+save button={} toast=["Zone is required"]
+  headless ok "Zone is required" unchanged
+share button={} native=[["share","🧹 Cleanup Crews\n• Boat ramp\n• Dunes\n• North beach"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /crews/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🧹 Cle…#304ccecc61 → "🧹 Cleanup Crews\n• Boat ramp\n• Dunes\n• North beach"
+{"@call":"count","args":{"list":{"@path":"…#7c00450347 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#59a8786073 → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#b01cfabd4d → " · "
+{"@call":"formatString","args":{"value":"**${zone}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#f1876e9ab6 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/zone"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/crews"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8b299e5af7 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#191de18fc3 → 5.7
+{"@call":"round","args":{"digits":2,"value…#5d0f85fd50 → 17
+{"@call":"sort","args":{"by":"zone","desc"…#377f8de690 → [{"bags":0,"done":false,"id":"s2","lead":"Sal"…#21b6ab896f

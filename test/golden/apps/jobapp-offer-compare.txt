@@ -1,0 +1,118 @@
+# jobapp-offer-compare — Offer Compare
+
+## data
+start #230b5e13f5 offers:[3] draft:object ui:object view:object
+computed /view/list = [{"company":"Orbit","deadline":"2026-12-10","id":"s3",…#e3bf5435e1
+computed /view/s/count = 3
+computed /view/s/total = 273000
+computed /view/s/avg = 91000
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Hybrid","value":90000},{"label":"Onsite","v…#02fb22a7f1
+reload same; reopen same
+without /offers: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚖️ Offer Compare" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share offers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Offer"
+    Text#tip text="Weigh the total package." variant="caption"
+    Row#stats
+      Stat#st_count label="Offers" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Salary" value=91000 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Onsite","value":…#929a070e9b
+    TextField#search label="Search" placeholder="Find offers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Orbit**"
+              Text#r_meta text="85000 $ · Remote · Dec 10" variant="caption"
+            Badge#r_tag text="Remote" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit offer"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #385cfc5508
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Salary by Remote" data=[{"label":"Hybrid","value":90000},{"label":"Onsite","v…#02fb22a7f1
+    Calendar#cal data=[{"company":"Nova","deadline":"2026-12-12","id":"s1","…#8fde0c2f50 dateKey="deadline" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New offer"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_salary label="Salary ($)" variant="number" value=0
+    ChoicePicker#in_remote label="Remote" displayStyle="chips" value=["Onsite"] options=[{"label":"Onsite","value":"Onsite"},{"label":"Hybrid"…#fd07c307e7
+    DateTimeInput#in_deadline label="Reply by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit offer"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_salary label="Salary ($)" variant="number" value=0
+    ChoicePicker#in_remote label="Remote" displayStyle="chips" value=["Onsite"] options=[{"label":"Onsite","value":"Onsite"},{"label":"Hybrid"…#fd07c307e7
+    DateTimeInput#in_deadline label="Reply by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete offer"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/company = "Orbit"
+  /draft/deadline = "2026-12-10"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/remote = "Remote"
+  /draft/salary = 85000
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/deadline = "2026-03-14"
+  headless ok "Done" #66370a2fa4
+remove button={} toast=["Offer deleted"]
+  headless ok "Offer deleted" unchanged
+save button={} toast=["Company is required"]
+  headless ok "Company is required" unchanged
+share button={} native=[["share","⚖️ Offer Compare\n• Orbit\n• Nova\n• Acme"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#99db043dcf → false
+{"@call":"concat","args":{"values":["⚖️ Of…#34984e120d → "⚖️ Offer Compare\n• Orbit\n• Nova\n• Acme"
+{"@call":"count","args":{"above":{"deadlin…#d1197d9284 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#702314a785 → null
+{"@call":"first","args":{"value":{"@path":"/draft/remote"}}} → "Onsite"
+{"@call":"formatString","args":{"value":"$…#be1169b756 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${company}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚖…#061b9e99f8 → "⚖️ "
+{"@call":"formatString","args":{"value":"⚖…#f4db83661d → "⚖️ "
+{"@call":"groupSum","args":{"by":"remote",…#3906343f24 → [{"label":"Hybrid","value":90000},{"label":"On…#02fb22a7f1
+{"@call":"if","args":{"condition":{"@call"…#7074fc9d8b → ""
+{"@call":"isEmpty","args":{"value":{"@path…#150a113553 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/offers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0e209bb9ed → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8488ba904 → 91000
+{"@call":"round","args":{"digits":2,"value…#c17986df2e → 273000
+{"@call":"sort","args":{"by":"deadline","d…#acfa91c544 → [{"company":"Orbit","deadline":"2026-12-10","i…#e3bf5435e1
+{"@call":"today","args":{}} → "2026-03-14"

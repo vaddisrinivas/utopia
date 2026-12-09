@@ -1,0 +1,130 @@
+# hearth-energy-audit — Energy Audit
+
+## data
+start #fb528f1617 devices:[3] draft:object ui:object view:object
+computed /view/list = [{"device":"Console","id":"s2","room":"Living","unplug…#179818c510
+computed /view/s/count = 3
+computed /view/s/total = 26
+computed /view/s/avg = 8.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Living","value":25},{"label":"Bedroom","value":1}]
+reload same; reopen same
+without /devices: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔌 Energy Audit" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share devices"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Device"
+    Text#tip text="Unplug the worst offenders." variant="caption"
+    Row#stats
+      Stat#st_count label="Devices" value=3
+      Stat#st_done label="Unplug" value="1/3"
+      Stat#st_avg label="Avg Watts" value=8.7 caption="W"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 unplug"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
+    TextField#search label="Search" placeholder="Find devices…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Console"
+            Column#r_info weight=1
+              Text#r_title text="**Console**"
+              Text#r_meta text="10 W · Living" variant="caption"
+            Badge#r_tag text="Living" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit device"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ce931fbd85
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Watts by Room" data=[{"label":"Living","value":25},{"label":"Bedroom","value":1}]
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New device"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_device label="Device" variant="shortText" value="" placeholder="e.g. Old TV" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a878decd1d
+    TextField#in_watts label="Watts (W)" variant="number" value=0
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    CheckBox#in_unplug label="Unplug" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit device"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_device label="Device" variant="shortText" value="" placeholder="e.g. Old TV" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a878decd1d
+    TextField#in_watts label="Watts (W)" variant="number" value=0
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    CheckBox#in_unplug label="Unplug" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete device"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/device = "Console"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/room = "Living"
+  /draft/watts = 10
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Device deleted"]
+  headless ok "Device deleted" unchanged
+save button={} toast=["Device is required"]
+  headless ok "Device is required" unchanged
+share button={} native=[["share","🔌 Energy Audit\n• Console\n• Old TV\n• Phone charger"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /devices/1/unplug = true
+  /view/list/0/unplug = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🔌 Ene…#646c4a285d → "🔌 Energy Audit\n• Console\n• Old TV\n• Phone charger"
+{"@call":"count","args":{"list":{"@path":"…#fabe3bbca4 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#a7897666bd → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"$…#bbd10118aa → "1 of 3 unplug"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${device}"}} → ""
+{"@call":"formatString","args":{"value":"$…#9d63702aad → " W · "
+{"@call":"formatString","args":{"value":"**${device}**"}} → "****"
+{"@call":"groupSum","args":{"by":"room","f…#674267bfd9 → [{"label":"Living","value":25},{"label":"Bedroom","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#b490cdb818 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#87e76a032b → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#0f49c830d2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/devices"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#84c6b3e20a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#279cc9f747 → 8.7
+{"@call":"round","args":{"digits":2,"value…#08f55168a3 → 26
+{"@call":"sort","args":{"by":"device","des…#44fe3efb67 → [{"device":"Console","id":"s2","room":"Living"…#179818c510

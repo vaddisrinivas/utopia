@@ -1,0 +1,132 @@
+# plant-fertilizer-log — Fertilizer Log
+
+## data
+start #14ffe50093 feeds:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","dose":50,"id":"s3","kind":"Comp…#a259ff74af
+computed /view/s/count = 3
+computed /view/s/total = 100
+computed /view/s/avg = 33.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 100
+computed /view/chart = [{"label":"Liquid","value":20},{"label":"Granules","va…#d56a0c8a71
+reload same; reopen same
+without /feeds: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧪 Fertilizer Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share feeds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Feed"
+    Text#tip text="Feed lightly in growing season." variant="caption"
+    Row#stats
+      Stat#st_count label="Feeds" value=3
+      Stat#st_total label="Total Dose" value=100 caption="ml"
+      Stat#st_week label="This week" value=100 caption="ml"
+    Chart#trend variant="columns" title="Dose · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Liquid","value":…#6473f97845
+    TextField#search label="Search" placeholder="Find feeds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Herb pots"
+            Column#r_info weight=1
+              Text#r_title text="**Herb pots**"
+              Text#r_meta text="Dec 5 · Compost · 50 ml" variant="caption"
+            Badge#r_tag text="Compost" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit feed"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5483e5e805
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Dose by Product" data=[{"label":"Liquid","value":20},{"label":"Granules","va…#d56a0c8a71
+    Heatmap#heat title="Feeds by day" data=[{"date":"2026-12-01","dose":20,"id":"s1","kind":"Liqu…#017c2151bf dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New feed"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Tomato" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_kind label="Product" displayStyle="chips" value=["Liquid"] options=[{"label":"Liquid","value":"Liquid"},{"label":"Granule…#e84682ce0b
+    Slider#in_dose label="Dose (ml)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit feed"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Plant" variant="shortText" value="" placeholder="e.g. Tomato" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_kind label="Product" displayStyle="chips" value=["Liquid"] options=[{"label":"Liquid","value":"Liquid"},{"label":"Granule…#e84682ce0b
+    Slider#in_dose label="Dose (ml)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete feed"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/dose = 50
+  /draft/id = "s3"
+  /draft/kind = "Compost"
+  /draft/name = "Herb pots"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Feed deleted"]
+  headless ok "Feed deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+share button={} native=[["share","🧪 Fertilizer Log\n• Herb pots\n• Rose\n• Tomato"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧪 Fer…#acdf4f31d9 → "🧪 Fertilizer Log\n• Herb pots\n• Rose\n• Tomato"
+{"@call":"daily","args":{"date":"date","da…#4f2a18755b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b509b57a26 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Liquid"
+{"@call":"formatString","args":{"value":"$…#512498e74b → " ·  ·  ml"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧪…#d304dde2a5 → "🧪 "
+{"@call":"formatString","args":{"value":"🧪 ${/draft/name}"}} → "🧪 "
+{"@call":"groupSum","args":{"by":"kind","f…#20acc992a8 → [{"label":"Liquid","value":20},{"label":"Granu…#d56a0c8a71
+{"@call":"if","args":{"condition":{"@call"…#874aca5740 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/feeds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#776f1400b2 → 33.3
+{"@call":"round","args":{"digits":2,"value…#2dcf909d96 → 100
+{"@call":"round","args":{"digits":2,"value…#81ebdb210a → 100
+{"@call":"sort","args":{"by":"date","desc"…#818cda0556 → [{"date":"2026-12-05","dose":50,"id":"s3","kin…#a259ff74af
+{"@call":"today","args":{}} → "2026-03-14"

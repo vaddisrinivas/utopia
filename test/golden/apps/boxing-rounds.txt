@@ -1,0 +1,119 @@
+# boxing-rounds — Boxing Rounds
+
+## data
+start #8dc6f5bf90 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-10","focus":"Light sparring","id":"s…#3f7e34e85b
+computed /view/s/count = 3
+computed /view/s/total = 15
+computed /view/s/avg = 5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 15
+computed /view/chart = [{"label":"Bag","value":6},{"label":"Shadow","value":4…#9e10f2a824
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥊 Boxing Rounds" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="3 minute rounds, 1 minute rest." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Rounds" value=15 caption="rounds"
+      Stat#st_week label="This week" value=15 caption="rounds"
+    Chart#trend variant="columns" title="Rounds · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bag","value":"Ba…#4c554ae164
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Light sparring**"
+              Text#r_meta text="Nov 10 · 5 rounds · Sparring" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6fdd5e6305
+    Text#empty text="" variant="caption"
+    Chart#chart title="Rounds by Type" data=[{"label":"Bag","value":6},{"label":"Shadow","value":4…#9e10f2a824
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Jab-cross combos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa577fcad7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rounds label="Rounds (rounds)" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Bag"] options=[{"label":"Bag","value":"Bag"},{"label":"Pads","value"…#16bbebcab9
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Jab-cross combos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa577fcad7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rounds label="Rounds (rounds)" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Bag"] options=[{"label":"Bag","value":"Bag"},{"label":"Pads","value"…#16bbebcab9
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥊 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-10"
+  /draft/focus = "Light sparring"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/rounds = 5
+  /draft/type = "Sparring"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Focus is required"]
+  headless ok "Focus is required" unchanged
+share button={} native=[["share","🥊 Boxing Rounds\n• Light sparring\n• Footwork\n• Jab-cross combos"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🥊 Box…#f9e93a6efe → "🥊 Boxing Rounds\n• Light sparring\n• Footwork…#27a6e216b1
+{"@call":"daily","args":{"date":"date","da…#6e7b85bd70 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Bag"
+{"@call":"formatString","args":{"value":"$…#0889524d45 → " ·  rounds · "
+{"@call":"formatString","args":{"value":"**${focus}**"}} → "****"
+{"@call":"formatString","args":{"value":"🥊…#cfd73d6e2f → "🥊 "
+{"@call":"formatString","args":{"value":"🥊…#1c5abb90ba → "🥊 "
+{"@call":"groupSum","args":{"by":"type","f…#9bd6f83fa7 → [{"label":"Bag","value":6},{"label":"Shadow","…#9e10f2a824
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#958a5d93b0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#96ae94059f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a3033a151e → 5
+{"@call":"round","args":{"digits":2,"value…#9b9205d303 → 15
+{"@call":"round","args":{"digits":2,"value…#581d6a5f32 → 15
+{"@call":"sort","args":{"by":"date","desc"…#c0db58cf9b → [{"date":"2026-11-10","focus":"Light sparring"…#3f7e34e85b
+{"@call":"today","args":{}} → "2026-03-14"

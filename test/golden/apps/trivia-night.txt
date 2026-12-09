@@ -1,0 +1,128 @@
+# trivia-night — Trivia Night
+
+## data
+start #ae73e1ce3f teams:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","paid":true,"pts":38,"team":"Brainstorm"},…#c85ff31a9f
+computed /view/s/count = 3
+computed /view/s/total = 111
+computed /view/s/avg = 37
+computed /view/s/done = 2
+reload same; reopen same
+without /teams: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ❓ Trivia Night" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teams"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Team"
+    Text#tip text="Add points each round." variant="caption"
+    Row#stats
+      Stat#st_count label="Teams" value=3
+      Stat#st_done label="Paid entry" value="2/3"
+      Stat#st_total label="Total Points" value=111
+    Progress#progress value=2 max=3 label="2 of 3 paid entry"
+    TextField#search label="Search" placeholder="Find teams…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Brainstorm"
+            Column#r_info weight=1
+              Text#r_title text="**Brainstorm**"
+              Text#r_meta text="38" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":38}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit team"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5b4c3a89eb
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Quizzy Rascals" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    TextField#in_pts label="Points" variant="number" value=0
+    CheckBox#in_paid label="Paid entry" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Quizzy Rascals" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    TextField#in_pts label="Points" variant="number" value=0
+    CheckBox#in_paid label="Paid entry" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete team"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":38} native=[["haptic",null]]
+  /teams/1/pts = 39
+  /view/list/0/pts = 39
+  /view/s/avg = 37.3
+  /view/s/total = 112
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/paid = true
+  /draft/photo = ∅
+  /draft/pts = 38
+  /draft/team = "Brainstorm"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Team deleted"]
+  headless ok "Team deleted" unchanged
+save button={} toast=["Team is required"]
+  headless ok "Team is required" unchanged
+share button={} native=[["share","❓ Trivia Night\n• Brainstorm\n• Know It Owls\n• Quizzy Rascals"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /teams/1/paid = false
+  /view/list/0/paid = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["❓ Tri…#b541bc7ac3 → "❓ Trivia Night\n• Brainstorm\n• Know It Owls\n• Quizzy Rascals"
+{"@call":"count","args":{"list":{"@path":"…#d4b9a12a77 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#dac3abf8c8 → null
+{"@call":"formatString","args":{"value":"$…#0242ae1d2a → "2 of 3 paid entry"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"${pts}"}} → ""
+{"@call":"formatString","args":{"value":"${team}"}} → ""
+{"@call":"formatString","args":{"value":"**${team}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#41c525bf62 → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/team"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teams"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#886cac847a → 37
+{"@call":"round","args":{"digits":2,"value…#ebf21d1109 → 111
+{"@call":"sort","args":{"by":"team","desc"…#5bb4fc3bdf → [{"id":"s2","paid":true,"pts":38,"team":"Brain…#c85ff31a9f

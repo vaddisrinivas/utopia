@@ -1,0 +1,120 @@
+# diaper-count — Nappy Count
+
+## data
+start #a7b3de548f days:[3] draft:object ui:object view:object
+computed /view/list = [{"changes":5,"date":"2026-11-21","id":"s3","note":"Sa…#db5bd688f9
+computed /view/s/count = 3
+computed /view/s/total = 18
+computed /view/s/avg = 6
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👶 Nappy Count" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Tap +1 on each change." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=3
+      Stat#st_total label="Total Changes" value=18
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Saturday**"
+              Text#r_meta text="Nov 21 · 5" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":5}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #54189fb6b0
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_note label="Day" variant="shortText" value="" placeholder="e.g. Thursday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_changes label="Changes" min=0 max=20 steps=20 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_note label="Day" variant="shortText" value="" placeholder="e.g. Thursday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_changes label="Changes" min=0 max=20 steps=20 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":5} native=[["haptic",null]]
+  /days/2/changes = 6
+  /view/list/0/changes = 6
+  /view/s/avg = 6.3
+  /view/s/total = 19
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👶 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/changes = 5
+  /draft/date = "2026-11-21"
+  /draft/id = "s3"
+  /draft/note = "Saturday"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Day is required"]
+  headless ok "Day is required" unchanged
+share button={} native=[["share","👶 Nappy Count\n• Saturday\n• Friday\n• Thursday"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["👶 Nap…#c221278da3 → "👶 Nappy Count\n• Saturday\n• Friday\n• Thursday"
+{"@call":"count","args":{"above":{"date":{…#8e60de3ff2 → 3
+{"@call":"daily","args":{"date":"date","da…#5bb2e74b36 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"formatString","args":{"value":"$…#278ecfb8b7 → " · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"👶…#e7e688afd8 → "👶 "
+{"@call":"formatString","args":{"value":"👶 ${/draft/note}"}} → "👶 "
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#591839ea63 → 6
+{"@call":"round","args":{"digits":2,"value…#42378211b1 → 18
+{"@call":"sort","args":{"by":"date","desc"…#e9bc8d475f → [{"changes":5,"date":"2026-11-21","id":"s3","n…#db5bd688f9
+{"@call":"today","args":{}} → "2026-03-14"

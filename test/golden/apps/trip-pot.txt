@@ -1,0 +1,188 @@
+# trip-pot — Trip Pot
+
+## data
+start #1d355ed9ca trip:object people:[4] packing:[7] costs:[6] draft:object ui:object view:object
+computed /view/total = 1094.6
+computed /view/n = 4
+computed /view/share = 273.65
+computed /view/byCat = [{"label":"Stay","value":420},{"label":"Travel","value…#414f1c7725
+computed /view/byWho = [{"label":"Ana","value":474.6},{"label":"Ben","value":…#e597a4bfca
+computed /view/packed = 3
+computed /view/myPack = [{"id":"k0","item":"Passport","packed":true,"who":"Ana…#782b818b99
+computed /view/days = 363
+reload same; reopen same
+without /trip: filled
+migrate 0→1: /$golden = 39; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#14b8a6","#6366f1"]
+      Column#hero_col
+        Text#h1 text="## ✈️ Lisbon long weekend"
+        Countdown#cd label="Wheels up in" to="2027-03-12T08:40"
+        Row#h_row
+          Badge#hb1 text="€1094.6 spent" tone="accent" icon="mdi:cash"
+          Badge#hb2 text="€273.65 each" tone="good" icon="mdi:account-group"
+          Badge#hb3 text="3 packed" tone="muted" icon="mdi:bag-suitcase"
+    Tabs#tabs tabs=["Money","Packing","Place"]
+      tab 0:
+        Column#t_money
+          Text#bal_h text="### Who owes who"
+          List#bal
+            rows /people ×4
+              Row#bl align="center"
+                Avatar#bl_av name="Ana" size=36
+                Text#bl_txt text="**Ana** paid €474.6" weight=1
+                Badge#bl_b text="gets back €200.95" tone="good"
+              … 3 more rows #a59c61cc0e
+          Card#add_card
+            Column#add_col
+              Text#a_t text="### Add a cost"
+              Row#a_row
+                TextField#a_what label="What" variant="shortText" value="" weight=2 placeholder="Taxi to airport"
+                TextField#a_amt label="Amount" variant="number" value=0 weight=1
+              Text#a_pay_h text="Paid by **Ana**" variant="caption"
+              List#a_pay direction="horizontal"
+                rows /people ×4
+                  Button#a_pay_b action=pickPayer{"name":"Ana"} variant="borderless" @accessibility={"label":"Pick person"}
+                    Column#a_pay_b_t align="center"
+                      Avatar#a_pay_av name="Ana" size=44
+                      Text#a_pay_nm text="Ana" variant="caption"
+                  … 3 more rows #d2958083f1
+              ChoicePicker#a_cat label="Category" displayStyle="chips" variant="mutuallyExclusive" value="Food" options=[{"label":"Stay","value":"Stay"},{"label":"Travel","va…#c339f408d8
+              Row#a_btns
+                Button#b_cost action=addCost{} variant="primary"
+                  Text#b_cost_t text="Add cost"
+                Button#b_rec action=receipt{} variant="borderless"
+                  Text#b_rec_t text="📷 Receipt"
+          Text#cost_h text="### Costs"
+          List#costs
+            rows /costs ×6
+              Row#co align="center"
+                Avatar#co_av name="Ana" size=28
+                Column#co_txt weight=1
+                  Text#co_w text="Apartment (3 nights)"
+                  Text#co_c text="Stay · Ana paid" variant="caption"
+                Text#co_amt text="**€420**"
+                Button#co_x action=removeCost{"id":"x0"} variant="borderless" @accessibility={"label":"Remove cost"}
+                  Text#co_x_t text="✕"
+              … 5 more rows #45092e4df8
+          Plot#cat variant="donut" title="By category" data=[{"label":"Stay","value":420},{"label":"Travel","value…#414f1c7725 labelKey="label" valueKey="value"
+          Plot#who_pie variant="bar" title="Paid so far" data=[{"label":"Ana","value":474.6},{"label":"Ben","value":…#e597a4bfca labelKey="label" valueKey="value"
+          Row#m_acts
+            Button#b_share action=share{} variant="primary"
+              Text#b_share_t text="Share totals"
+            Button#b_pdf action=pdf{} variant="borderless"
+              Text#b_pdf_t text="Save PDF"
+      tab 1:
+        Column#t_pack
+          Ring#p_ring value=3 max=7 label="packed" size=96
+          Text#p_h text="Tap a face to see their list" variant="caption"
+          List#p_who direction="horizontal"
+            rows /people ×4
+              Button#p_who_b action=pickWho{"name":"Ana"} variant="borderless" @accessibility={"label":"Pick person"}
+                Column#p_who_b_t align="center"
+                  Avatar#p_who_av name="Ana" size=44
+                  Text#p_who_nm text="Ana" variant="caption"
+              … 3 more rows #d5bdd51b1c
+          List#p_mine
+            rows /view/myPack ×7
+              Row#pk align="center"
+                CheckBox#pk_cb label="Passport" value=true weight=1
+                Avatar#pk_av name="Ana" size=24
+              … 6 more rows #db8ba5d7ff
+          Text#p_all_h text="### Everything"
+          List#p_all
+            rows /packing ×7
+              Row#pk align="center"
+                CheckBox#pk_cb label="Passport" value=true weight=1
+                Avatar#pk_av name="Ana" size=24
+              … 6 more rows #db8ba5d7ff
+          Row#p_row align="end"
+            TextField#f_item label="Add to the packing list" variant="shortText" value="" weight=1 placeholder="Adapter plug"
+            Button#b_item action=addItem{} variant="primary"
+              Text#b_item_t text="Add"
+      tab 2:
+        Column#t_place
+          Map#map lat=38.7223 lng=-9.1393 zoom=12
+          Media#guide url="https://en.wikivoyage.org/wiki/Lisbon" title="Travel guide"
+          Text#ppl_h text="### Travellers · 4"
+          List#ppl direction="horizontal"
+            rows /people ×4
+              Column#pp align="center"
+                Avatar#pp_av name="Ana" size=44
+                Text#pp_n text="Ana" variant="caption"
+              … 3 more rows #1324a52362
+          Row#ppl_row align="end"
+            TextField#f_person label="Add a traveller" variant="shortText" value="" weight=1 placeholder="Eli"
+            Button#b_person action=addPerson{} variant="borderless"
+              Text#b_person_t text="Add"
+          QR#qr value="https://en.wikivoyage.org/wiki/Lisbon" size=150
+
+## actions
+addCost button={} toast=["How much was it?"]
+  headless ok "How much was it?" unchanged
+addItem button={} toast=["What to pack?"]
+  headless ok "What to pack?" unchanged
+addPerson button={} toast=["Type a name"]
+  headless ok "Type a name" unchanged
+pdf button={} native=[["pdf",{"text":"Total €1094.6 · 4 people · €273.65 each","title":"Lisbon long weekend"}]]
+pickPayer button={"name":"Ana"}
+  headless ok "Done" #5cf601be44
+pickWho button={"name":"Ana"}
+  /ui/who = "Ana"
+  /view/myPack = [{"id":"k0","item":"Passport","packed":true,"who":"Ana…#bcaf62efea
+  headless ok "Done" #8bbb413f4b
+receipt button={} toast=["Receipt attached to the next cost"] native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+removeCost button={"id":"x0"}
+  /costs = [{"amount":360,"cat":"Travel","date":"2026-12-02","id"…#e831bcb681
+  /view/byCat = [{"label":"Travel","value":408},{"label":"Food","value…#a903b3ccaf
+  /view/byWho/0/label = "Ben"
+  /view/byWho/0/value = 440
+  /view/byWho/1/label = "Cy"
+  /view/byWho/1/value = 48
+  /view/byWho/2/label = "Dee"
+  /view/byWho/2/value = 132
+  /view/byWho/3/label = "Ana"
+  /view/byWho/3/value = 54.6
+  /view/share = 168.65
+  /view/total = 674.6
+  headless ok "Done" unchanged
+share button={} native=[["share","✈️ Lisbon long weekend: total €1094.6, €273.65 each. 3 things packed. Open Trip Pot for who owes who."]]
+
+## expressions ×33
+{"@call":"concat","args":{"values":["**",{…#6b7a496c48 → "**€**"
+{"@call":"concat","args":{"values":["**",{…#36c74abe8a → "**** paid €1094.6"
+{"@call":"concat","args":{"values":[{"@pat…#1df2202498 → " ·  paid"
+{"@call":"count","args":{"list":{"@path":"…#a819ed75e3 → 3
+{"@call":"daysBetween","args":{"from":{"@c…#750c62f5e6 → 363
+{"@call":"filter","args":{"list":{"@path":…#5ddab908c4 → [{"id":"k0","item":"Passport","packed":true,"w…#782b818b99
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Food"
+{"@call":"formatString","args":{"value":"#…#f02ed66b32 → "## ✈️ Lisbon long weekend"
+{"@call":"formatString","args":{"value":"#…#9c10ebe4bb → "### Travellers · 4"
+{"@call":"formatString","args":{"value":"$…#146fab19a0 → "€273.65 each"
+{"@call":"formatString","args":{"value":"$…#c4b3fad529 → "€1094.6 spent"
+{"@call":"formatString","args":{"value":"$…#7a59bdf85a → "3 packed"
+{"@call":"formatString","args":{"value":"E…#8f59c04dc6 → "Each share is now 273.65"
+{"@call":"formatString","args":{"value":"P…#224939897e → "Paid by **Ana**"
+{"@call":"formatString","args":{"value":"S…#24a57b65c6 → "Split 4 ways now"
+{"@call":"formatString","args":{"value":"T…#d12839962a → "Total €1094.6 · 4 people · €273.65 each"
+{"@call":"formatString","args":{"value":"✈…#d7a9ea0606 → "✈️ Lisbon long weekend: total €1094.6, €273.6…#631ee57d43
+{"@call":"groupSum","args":{"by":"cat","fi…#3fc47b23e3 → [{"label":"Stay","value":420},{"label":"Travel…#414f1c7725
+{"@call":"groupSum","args":{"by":"paid","f…#a8c7a880ca → [{"label":"Ana","value":474.6},{"label":"Ben",…#e597a4bfca
+{"@call":"if","args":{"condition":{"@call"…#8023a26f1f → null
+{"@call":"if","args":{"condition":{"@call"…#c66824e22f → "good"
+{"@call":"if","args":{"condition":{"@call"…#1ae6cbcb43 → "gets back €820.95"
+{"@call":"if","args":{"condition":{"@call"…#3ecc53513b → "Something"
+{"@call":"if","args":{"condition":{"@call"…#7071e4f8d8 → "Tap a face to see their list"
+{"@call":"if","args":{"condition":{"@call"…#f26a043dcd → "Ana"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#fa70a2ea0c → true
+{"@call":"length","args":{"value":{"@path":"/packing"}}} → 7
+{"@call":"length","args":{"value":{"@path":"/people"}}} → 4
+{"@call":"not","args":{"value":{"@call":"g…#64dacbe1b2 → true
+{"@call":"round","args":{"digits":2,"value…#572c3f1f41 → 273.65
+{"@call":"round","args":{"digits":2,"value…#97033abf9d → 1094.6
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,132 @@
+# hearth-seed-start — Seed Starting
+
+## data
+start #c8623a815c trays:[3] draft:object ui:object view:object
+computed /view/list = [{"count":8,"crop":"Pepper","id":"s2","sown":"2026-12-…#e15119cc59
+computed /view/s/count = 3
+computed /view/s/total = 40
+computed /view/s/avg = 13.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 40
+computed /view/chart = [{"label":"Sprouted","value":32},{"label":"Sown","value":8}]
+reload same; reopen same
+without /trays: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌱 Seed Starting" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share trays"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tray"
+    Text#tip text="Label with sow date." variant="caption"
+    Row#stats
+      Stat#st_count label="Trays" value=3
+      Stat#st_total label="Total Count" value=40 caption="seeds"
+      Stat#st_week label="This week" value=40 caption="seeds"
+    Chart#trend variant="columns" title="Count · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sown","value":"S…#e7bc64114b
+    TextField#search label="Search" placeholder="Find trays…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Pepper"
+            Column#r_info weight=1
+              Text#r_title text="**Pepper**"
+              Text#r_meta text="Dec 2 · 8 seeds · Sown" variant="caption"
+            Badge#r_tag text="Sown" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tray"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b3e6d6b599
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Count by Stage" data=[{"label":"Sprouted","value":32},{"label":"Sown","value":8}]
+    Heatmap#heat title="Trays by day" data=[{"count":12,"crop":"Tomato","id":"s1","sown":"2026-12…#a996a77e96 dateKey="sown" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New tray"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Tomato" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    DateTimeInput#in_sown label="Sown" enableDate=true value=""
+    TextField#in_count label="Count (seeds)" variant="number" value=0
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Sown"] options=[{"label":"Sown","value":"Sown"},{"label":"Sprouted","…#66cd6b9da0
+    CheckBox#f_remind label="🔔 Remind me on the sown" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tray"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Tomato" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    DateTimeInput#in_sown label="Sown" enableDate=true value=""
+    TextField#in_count label="Count (seeds)" variant="number" value=0
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Sown"] options=[{"label":"Sown","value":"Sown"},{"label":"Sprouted","…#66cd6b9da0
+    CheckBox#f_remind label="🔔 Remind me on the sown" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tray"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌱 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/count = 8
+  /draft/crop = "Pepper"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/sown = "2026-12-02"
+  /draft/stage = "Sown"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/sown = "2026-03-14"
+  headless ok "Done" #66def08c5b
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Tray deleted"]
+  headless ok "Tray deleted" unchanged
+save button={} toast=["Crop is required"]
+  headless ok "Crop is required" unchanged
+share button={} native=[["share","🌱 Seed Starting\n• Pepper\n• Tomato\n• Basil"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#b30fbbbd15 → false
+{"@call":"concat","args":{"values":["🌱 See…#277ebac13f → "🌱 Seed Starting\n• Pepper\n• Tomato\n• Basil"
+{"@call":"daily","args":{"date":"sown","da…#4e36aef6be → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#d2fe2d05f9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Sown"
+{"@call":"formatString","args":{"value":"${crop}"}} → ""
+{"@call":"formatString","args":{"value":"$…#2832c41e79 → " ·  seeds · "
+{"@call":"formatString","args":{"value":"**${crop}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌱…#5d029cf9c4 → "🌱 "
+{"@call":"formatString","args":{"value":"🌱 ${/draft/crop}"}} → "🌱 "
+{"@call":"groupSum","args":{"by":"stage","…#ba9010ea25 → [{"label":"Sprouted","value":32},{"label":"Sown","value":8}]
+{"@call":"if","args":{"condition":{"@call"…#81b179edac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/crop"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/trays"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d02b6604a8 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5775240f08 → 13.3
+{"@call":"round","args":{"digits":2,"value…#6ce96aab44 → 40
+{"@call":"round","args":{"digits":2,"value…#410ac8795e → 40
+{"@call":"sort","args":{"by":"sown","desc"…#631ac12edc → [{"count":8,"crop":"Pepper","id":"s2","sown":"…#e15119cc59
+{"@call":"today","args":{}} → "2026-03-14"

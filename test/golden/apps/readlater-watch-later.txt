@@ -1,0 +1,130 @@
+# readlater-watch-later — Watch Later
+
+## data
+start #72db2f16eb videos:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","kind":"Talk","mins":30,"seen":false,"titl…#2f08ffb7ad
+computed /view/s/count = 3
+computed /view/s/total = 92
+computed /view/s/avg = 30.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Talk","value":30},{"label":"Tutorial","valu…#4ff6fe636f
+reload same; reopen same
+without /videos: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📺 Watch Later" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share videos"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Video"
+    Text#tip text="Watch on commute." variant="caption"
+    Row#stats
+      Stat#st_count label="Videos" value=3
+      Stat#st_done label="Seen" value="1/3"
+      Stat#st_avg label="Avg Minutes" value=30.7 caption="min"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 seen"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Talk","value":"T…#79d9848da3
+    TextField#search label="Search" placeholder="Find videos…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Design talk"
+            Column#r_info weight=1
+              Text#r_title text="**Design talk**"
+              Text#r_meta text="30 min · Talk" variant="caption"
+            Badge#r_tag text="Talk" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit video"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #27c4883e89
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Kind" data=[{"label":"Talk","value":30},{"label":"Tutorial","valu…#4ff6fe636f
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New video"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Design talk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Talk"] options=[{"label":"Talk","value":"Talk"},{"label":"Tutorial","…#a5bfe1e3cc
+    CheckBox#in_seen label="Seen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit video"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Design talk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Talk"] options=[{"label":"Talk","value":"Talk"},{"label":"Tutorial","…#a5bfe1e3cc
+    CheckBox#in_seen label="Seen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete video"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/kind = "Talk"
+  /draft/mins = 30
+  /draft/photo = ∅
+  /draft/title = "Design talk"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Video deleted"]
+  headless ok "Video deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","📺 Watch Later\n• Design talk\n• Nature doc\n• Pasta tutorial"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /videos/0/seen = true
+  /view/list/0/seen = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📺 Wat…#83ec9095f9 → "📺 Watch Later\n• Design talk\n• Nature doc\n• Pasta tutorial"
+{"@call":"count","args":{"list":{"@path":"…#4aafc4b33c → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#48f51dc5d9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Talk"
+{"@call":"formatString","args":{"value":"$…#b20d1ff4ff → "1 of 3 seen"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#d9ed75c59c → " min · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#a1fa9c8534 → [{"label":"Talk","value":30},{"label":"Tutoria…#4ff6fe636f
+{"@call":"if","args":{"condition":{"@call"…#66b43e2001 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#d731be193f → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/videos"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#83d9e86bda → 30.7
+{"@call":"round","args":{"digits":2,"value…#c618e82173 → 92
+{"@call":"sort","args":{"by":"title","desc…#bbf65a263e → [{"id":"s1","kind":"Talk","mins":30,"seen":fal…#2f08ffb7ad

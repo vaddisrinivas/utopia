@@ -1,0 +1,96 @@
+# readlater-highlight-notes — Highlights
+
+## data
+start #74c40f81cf highlights:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#b25c607294
+computed /view/s/count = 3
+reload same; reopen same
+without /highlights: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🖍️ Highlights" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share highlights"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Highlight"
+    Text#tip text="Add the source." variant="caption"
+    Row#stats
+      Stat#st_count label="Highlights" value=3
+    TextField#search label="Search" placeholder="Find highlights…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Less is more**"
+              Text#r_meta text="Design" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit highlight"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ab0190c4bc
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New highlight"
+    TextField#in_quote label="Quote" variant="shortText" value="" placeholder="e.g. Start small" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0662ae65d5
+    TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Habits"
+    TextField#in_note label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit highlight"
+    TextField#in_quote label="Quote" variant="shortText" value="" placeholder="e.g. Start small" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0662ae65d5
+    TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Habits"
+    TextField#in_note label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete highlight"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/note = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/note = "Use"
+  /draft/quote = "Less is more"
+  /draft/source = "Design"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Highlight deleted"]
+  headless ok "Highlight deleted" unchanged
+save button={} toast=["Quote is required"]
+  headless ok "Quote is required" unchanged
+share button={} native=[["share","🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"]]
+
+## expressions ×11
+{"@call":"concat","args":{"values":["🖍️ Hi…#e3c98513c1 → "🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"
+{"@call":"concat","args":{"values":[{"@pat…#f367c67c19 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#a3e2642265 → null
+{"@call":"formatString","args":{"value":"${source}"}} → ""
+{"@call":"formatString","args":{"value":"**${quote}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#e0a67f8fa5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9c2cd88aa9 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/highlights"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#c956a7bcca → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"quote","desc…#3315808f86 → [{"id":"s2","note":"Use","quote":"Less is more…#b25c607294

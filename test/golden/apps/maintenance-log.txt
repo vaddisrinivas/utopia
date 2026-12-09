@@ -1,0 +1,125 @@
+# maintenance-log — Maintenance Log
+
+## data
+start #ed45821dc4 tasks:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"every":6,"id":"s3","next":"2026-12-02",…#b9b22ec364
+computed /view/s/count = 3
+computed /view/s/total = 21
+computed /view/s/avg = 7
+computed /view/s/done = 1
+computed /view/s/soon = 0
+reload same; reopen same
+without /tasks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛠️ Maintenance Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tasks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Task"
+    Text#tip text="Tick when serviced." variant="caption"
+    Row#stats
+      Stat#st_count label="Tasks" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    TextField#search label="Search" placeholder="Find tasks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Van service**"
+              Text#r_meta text="6 months · Dec 2" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit task"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ed2fa3a6ee
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New task"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Descale coffee machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    Slider#in_every label="Every (months)" min=1 max=24 steps=23 value=1
+    DateTimeInput#in_next label="Next due" enableDate=true value=""
+    CheckBox#in_done label="Done" value=false
+    CheckBox#f_remind label="🔔 Remind me on the next due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit task"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Descale coffee machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    Slider#in_every label="Every (months)" min=1 max=24 steps=23 value=1
+    DateTimeInput#in_next label="Next due" enableDate=true value=""
+    CheckBox#in_done label="Done" value=false
+    CheckBox#f_remind label="🔔 Remind me on the next due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete task"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛠️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/done = true
+  /draft/every = 6
+  /draft/id = "s3"
+  /draft/next = "2026-12-02"
+  /draft/remind = ∅
+  /draft/task = "Van service"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/next = "2026-03-14"
+  headless ok "Done" #b752415a51
+remove button={} toast=["Task deleted"]
+  headless ok "Task deleted" unchanged
+save button={} toast=["Task is required"]
+  headless ok "Task is required" unchanged
+share button={} native=[["share","🛠️ Maintenance Log\n• Van service\n• Descale coffee machine\n• Fire extinguisher check"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /tasks/2/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
+{"@call":"concat","args":{"values":["🛠️ Ma…#5ba4a7853b → "🛠️ Maintenance Log\n• Van service\n• Descale …#53a3da2fad
+{"@call":"count","args":{"above":{"next":{…#8b084e7ccb → 0
+{"@call":"count","args":{"list":{"@path":"…#ceae6578f1 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7dcf2b70ec → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#06f3941c9b → " months · "
+{"@call":"formatString","args":{"value":"**${task}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛠…#9876d68761 → "🛠️ "
+{"@call":"formatString","args":{"value":"🛠…#0b2c89cc3d → "🛠️ "
+{"@call":"if","args":{"condition":{"@call"…#a76b793d85 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/task"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tasks"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4a36b2a1c1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#56a3083bb7 → 7
+{"@call":"round","args":{"digits":2,"value…#bb8e42c511 → 21
+{"@call":"sort","args":{"by":"next","desc"…#ade7712b17 → [{"done":true,"every":6,"id":"s3","next":"2026…#b9b22ec364
+{"@call":"today","args":{}} → "2026-03-14"

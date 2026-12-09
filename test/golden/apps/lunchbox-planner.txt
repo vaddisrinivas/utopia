@@ -1,0 +1,111 @@
+# lunchbox-planner — Lunchbox Planner
+
+## data
+start #29b885937f lunches:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"Mon","id":"s1","kid":"Ava","meal":"Cheese wra…#04c989d3ac
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Mon","value":1},{"label":"Tue","value":1},{…#60b080742b
+reload same; reopen same
+without /lunches: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍱 Lunchbox Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share lunches"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Lunch"
+    Text#tip text="Prep the night before." variant="caption"
+    Row#stats
+      Stat#st_count label="Lunches" value=3
+      Stat#st_done label="Packed" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#e05664e5a4
+    TextField#search label="Search" placeholder="Find lunches…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Cheese wrap + grapes**"
+              Text#r_meta text="Mon · Ava" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit lunch"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9c3feef815
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Day" data=[{"label":"Mon","value":1},{"label":"Tue","value":1},{…#60b080742b
+
+## screen add
+  Column#root
+    Text#title text="## New lunch"
+    TextField#in_meal label="Lunch" variant="shortText" value="" placeholder="e.g. Cheese wrap + grapes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b2a0e51e9a
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#9db4175331
+    TextField#in_kid label="For" variant="shortText" value="" placeholder="e.g. Ava"
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit lunch"
+    TextField#in_meal label="Lunch" variant="shortText" value="" placeholder="e.g. Cheese wrap + grapes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b2a0e51e9a
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#9db4175331
+    TextField#in_kid label="For" variant="shortText" value="" placeholder="e.g. Ava"
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete lunch"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "Mon"
+  /draft/id = "s1"
+  /draft/kid = "Ava"
+  /draft/meal = "Cheese wrap + grapes"
+  /draft/packed = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Lunch deleted"]
+  headless ok "Lunch deleted" unchanged
+save button={} toast=["Lunch is required"]
+  headless ok "Lunch is required" unchanged
+share button={} native=[["share","🍱 Lunchbox Planner\n• Cheese wrap + grapes\n• Hummus pitta\n• Pasta salad"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /lunches/0/packed = false
+  /view/list/0/packed = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🍱 Lun…#3fdd6ab232 → "🍱 Lunchbox Planner\n• Cheese wrap + grapes\n•…#dc2bc8ee91
+{"@call":"count","args":{"list":{"@path":"…#c4c46a0088 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#5175f3a2fc → null
+{"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "1 of 3 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${day} · ${kid}"}} → " · "
+{"@call":"formatString","args":{"value":"**${meal}**"}} → "****"
+{"@call":"groupCount","args":{"field":"day…#e07a470d6d → [{"label":"Mon","value":1},{"label":"Tue","val…#60b080742b
+{"@call":"if","args":{"condition":{"@call"…#b7fd1218dc → ""
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/meal"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/lunches"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#193ef811e3 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"meal","desc"…#fdc7746624 → [{"day":"Mon","id":"s1","kid":"Ava","meal":"Ch…#04c989d3ac

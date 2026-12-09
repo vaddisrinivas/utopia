@@ -1,0 +1,131 @@
+# ad-spend — Ad Spend
+
+## data
+start #ec22910db0 campaigns:[3] draft:object ui:object view:object
+computed /view/list = [{"channel":"Social","id":"s1","name":"Black Friday pu…#ff1aa579a5
+computed /view/s/count = 3
+computed /view/s/total = 530
+computed /view/s/avg = 176.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Social","value":350},{"label":"Search","val…#9b17f65b77
+reload same; reopen same
+without /campaigns: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📢 Ad Spend" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share campaigns"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Campaign"
+    Text#tip text="Kill the ones that do not convert." variant="caption"
+    Row#stats
+      Stat#st_count label="Campaigns" value=3
+      Stat#st_done label="Running" value="1/3"
+      Stat#st_avg label="Avg Spend" value=176.7 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 running"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Search","value":…#34a02e849c
+    TextField#search label="Search" placeholder="Find campaigns…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Black Friday push**"
+              Text#r_meta text="350 $ · Social" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit campaign"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d2f3f60750
+    Text#empty text="" variant="caption"
+    Chart#chart title="Spend by Channel" data=[{"label":"Social","value":350},{"label":"Search","val…#9b17f65b77
+
+## screen add
+  Column#root
+    Text#title text="## New campaign"
+    TextField#in_name label="Campaign" variant="shortText" value="" placeholder="e.g. Black Friday push" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#067750f718
+    TextField#in_spend label="Spend ($)" variant="number" value=0
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" value=["Search"] options=[{"label":"Search","value":"Search"},{"label":"Social"…#03d51aef12
+    CheckBox#in_running label="Running" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit campaign"
+    TextField#in_name label="Campaign" variant="shortText" value="" placeholder="e.g. Black Friday push" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#067750f718
+    TextField#in_spend label="Spend ($)" variant="number" value=0
+    ChoicePicker#in_channel label="Channel" displayStyle="chips" value=["Search"] options=[{"label":"Search","value":"Search"},{"label":"Social"…#03d51aef12
+    CheckBox#in_running label="Running" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete campaign"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/channel = "Social"
+  /draft/id = "s1"
+  /draft/name = "Black Friday push"
+  /draft/place = ∅
+  /draft/spend = 350
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Campaign deleted"]
+  headless ok "Campaign deleted" unchanged
+save button={} toast=["Campaign is required"]
+  headless ok "Campaign is required" unchanged
+share button={} native=[["share","📢 Ad Spend\n• Black Friday push\n• Brand search\n• Flyer drop"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /campaigns/0/running = true
+  /view/list/0/running = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"concat","args":{"values":["📢 Ad …#9cfad7d205 → "📢 Ad Spend\n• Black Friday push\n• Brand search\n• Flyer drop"
+{"@call":"count","args":{"list":{"@path":"…#8379bd88d9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#068f592cef → null
+{"@call":"first","args":{"value":{"@path":…#645926d0e6 → "Search"
+{"@call":"formatString","args":{"value":"$…#7537a208bc → "1 of 3 running"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#446db27532 → " $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"channel"…#325bd6cb46 → [{"label":"Social","value":350},{"label":"Sear…#9b17f65b77
+{"@call":"if","args":{"condition":{"@call"…#4b9856e399 → ""
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@path"…#d4d0254c07 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/campaigns"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#33810fb221 → 176.7
+{"@call":"round","args":{"digits":2,"value…#e44db0afc9 → 530
+{"@call":"sort","args":{"by":"name","desc"…#7b34739ff2 → [{"channel":"Social","id":"s1","name":"Black F…#ff1aa579a5

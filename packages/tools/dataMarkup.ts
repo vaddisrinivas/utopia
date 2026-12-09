@@ -3,7 +3,7 @@ import { tool, unhex, utf8, type Bytes, type Field, type Inputs, type Out, type 
 import { isObj, parseJson, unifiedDiff, type Json } from "./dataLib";
 import { formatToml, parseToml, toToml } from "./dataToml";
 import { elements, formatHtml, formatXml, jsonToXml, minifyXml, parseHtml, parsePlist, parseXml, resolveUrl, rootOf, select, serialize, xmlToJson, type XEl } from "./dataXml";
-import { evalXpath, showXpath } from "./dataXpath";
+import { evalXpath } from "./dataXpath";
 import { validateXsd } from "./dataXsd";
 import { formatYaml, lintYaml, parseYamlAll, toYaml } from "./dataYaml";
 
@@ -91,8 +91,8 @@ export const tools: Tool[] = [
     [{ html: "<p>a &amp; b<script>var x</script></p>", selector: "p" }, "a & b"],
   ]),
   T("data.json-to-toml", "JSON to TOML", "Convert JSON to TOML (objects become [tables], arrays of objects [[tables]]).", [long("json", "JSON")], (i) => toToml(parseJson(i.json)), [
-    [{ json: '{"title":"x","owner":{"name":"Tom","tags":["a"]},"servers":[{"ip":"10.0.0.1"},{"ip":"10.0.0.2"}],"a b":1.5}' }, 'title = "x"\n"a b" = 1.5\n\n[owner]\nname = "Tom"\ntags = ["a"]\n\n[[servers]]\nip = "10.0.0.1"\n\n[[servers]]\nip = "10.0.0.2"\n'],
-    [{ json: '{"a":{"b":{"c":1}},"m":[[1,2],["x"]],"e":[],"t":"1979-05-27","inl":[{"x":1},2]}' }, 'm = [[1, 2], ["x"]]\ne = []\nt = 1979-05-27\ninl = [{ x = 1 }, 2]\n\n[a.b]\nc = 1\n'],
+    [{ json: '{"title":"x","owner":{"name":"Tom","tags":["a"]},"servers":[{"ip":"10.0.0.1"},{"ip":"10.0.0.2"}],"a b":1.5}' }, 'title = "x"\n"a b" = 1.5\n\n[owner]\nname = "Tom"\ntags = [ "a" ]\n\n[[servers]]\nip = "10.0.0.1"\n\n[[servers]]\nip = "10.0.0.2"\n'],
+    [{ json: '{"a":{"b":{"c":1}},"m":[[1,2],["x"]],"e":[],"t":"1979-05-27","inl":[{"x":1},2]}' }, 'm = [ [ 1, 2 ], [ "x" ] ]\ne = []\nt = 1979-05-27\ninl = [ { x = 1 }, 2 ]\n\n[a.b]\nc = 1\n'],
   ]),
   T("data.json-to-xml", "JSON to XML", 'Convert JSON to XML ("@name" keys become attributes, "#text" becomes text).', [long("json", "JSON"), { name: "root", label: "Root element", hint: "blank = from a single top-level key, else <root>" }], (i) => jsonToXml(parseJson(i.json), String(i.root ?? "")), [
     [{ json: '{"book":{"@id":"1","title":"A & B","tag":["x","y"],"price":{"@cur":"EUR","#text":"9"}}}' }, '<?xml version="1.0" encoding="UTF-8"?>\n<book id="1">\n  <title>A &amp; B</title>\n  <tag>x</tag>\n  <tag>y</tag>\n  <price cur="EUR">9</price>\n</book>\n'],
@@ -124,7 +124,7 @@ export const tools: Tool[] = [
   T("data.toml-to-yaml", "TOML to YAML", "Convert TOML to YAML.", [long("toml", "TOML")], (i) => toYaml(parseToml(i.toml)), [[{ toml: "a = [1, 2]\n[b]\nc = 'd'" }, "a:\n  - 1\n  - 2\nb:\n  c: d\n"], [{ toml: '[[fruit]]\nname = "apple"\n[[fruit.variety]]\nname = "red"\n[[fruit]]\nname = "banana"' }, "fruit:\n  - name: apple\n    variety:\n      - name: red\n  - name: banana\n"]]),
   T("data.toml-validate", "Validate TOML", "Parse TOML and report the first syntax error with its line and column.", [long("toml", "TOML")], (i) => { try { const v = parseToml(i.toml); return `Valid TOML: ${Object.keys(v).length} top-level key${Object.keys(v).length === 1 ? "" : "s"}`; } catch (e) { return (e as Error).message; } }, [
     [{ toml: "a = 1\n[b]\nc = 2" }, "Valid TOML: 2 top-level keys"],
-    [{ toml: "a = 1\na = 2" }, 'TOML error at line 2, column 1: duplicate key "a"'],
+    [{ toml: "a = 1\na = 2" }, 'TOML error at line 2, column 1: trying to redefine an already defined table or value'],
   ]),
   T("data.xml-format", "Format XML", "Pretty-print XML; elements with text stay on one line.", [long("xml", "XML"), { name: "indent", kind: "choice", options: Object.keys(INDENTS), value: "2 spaces" }], (i) => formatXml(parseXml(i.xml), INDENTS[i.indent] ?? "  ", /^\s*<\?xml/.test(i.xml)), [
     [{ xml: '<?xml version="1.0"?><a><b x="1">t</b><c/><!--n--></a>' }, '<?xml version="1.0" encoding="UTF-8"?>\n<a>\n  <b x="1">t</b>\n  <c/>\n  <!--n-->\n</a>\n'],
@@ -146,13 +146,13 @@ export const tools: Tool[] = [
     [{ xml: '<order id="7"><item gift="true"><sku>ABC-1</sku><qty>2</qty></item></order>', schema: XSD }, "Valid: the document matches the schema."],
     [{ xml: '<order><item><sku>abc</sku><qty>0</qty><note/></item></order>', schema: XSD }, '/order: missing required attribute "id"\n/order/item: unexpected element <note>\n/order/item/sku: "abc" doesn\'t match the pattern [A-Z]{3}-\\d+\n/order/item/qty: "0" is not a valid positiveInteger'],
   ]),
-  T("data.xpath", "XPath Query", "Evaluate an XPath 1.0 expression on XML (node-sets one per line).", [long("xml", "XML"), { name: "expr", label: "XPath", hint: "e.g. //item/@id" }], (i) => showXpath(evalXpath(parseXml(i.xml), String(i.expr ?? ""))), [
+  T("data.xpath", "XPath Query", "Evaluate an XPath 1.0 expression on XML (node-sets one per line).", [long("xml", "XML"), { name: "expr", label: "XPath", hint: "e.g. //item/@id" }], (i) => evalXpath(parseXml(i.xml), String(i.expr ?? "")), [
     [{ xml: '<r><item id="a" p="3"/><item id="b" p="12"/><item id="c" p="7"/></r>', expr: "//item[@p > 5]/@id" }, "b\nc"],
     [{ xml: "<r><n>2</n><n>3.5</n></r>", expr: "sum(//n) * 2" }, "11"],
     [{ xml: "<r><a>x</a></r>", expr: "/r/a" }, "<a>x</a>"],
   ]),
   T("data.yaml-format", "Format YAML", "Re-indent YAML consistently; comments and block text are kept.", [long("yaml", "YAML"), { name: "indent", kind: "number", value: 2 }], (i) => formatYaml(i.yaml, Math.max(1, Number(i.indent) || 2)), [
-    [{ yaml: "# conf\nserver:\n    host: x   # main\n    ports:\n        - 80\n        - name: tls\n          port: 443\n    motd: |\n        hi\n          there\nkey:    v\n" }, "# conf\nserver:\n  host: x   # main\n  ports:\n    - 80\n    - name: tls\n      port: 443\n  motd: |\n    hi\n      there\nkey: v\n"],
+    [{ yaml: "# conf\nserver:\n    host: x   # main\n    ports:\n        - 80\n        - name: tls\n          port: 443\n    motd: |\n        hi\n          there\nkey:    v\n" }, "# conf\nserver:\n  host: x # main\n  ports:\n    - 80\n    - name: tls\n      port: 443\n  motd: |\n    hi\n      there\nkey: v\n"],
     [{ yaml: "a:\n  b: 1", indent: 4 }, "a:\n    b: 1\n"],
   ]),
   T("data.yaml-lint", "Lint YAML", "Find syntax errors, duplicate keys, bad indentation and style problems in YAML.", [long("yaml", "YAML"), { name: "rules", kind: "choice", options: ["default", "relaxed"], value: "default" }], (i) => lintYaml(i.yaml, i.rules === "relaxed"), [

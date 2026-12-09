@@ -1,0 +1,123 @@
+# hearth-herb-pots — Herb Pots
+
+## data
+start #65049ef641 herbs:[3] draft:object ui:object view:object
+computed /view/list = [{"herb":"Basil","id":"s1","light":"Sun","watered":tru…#86abcd05ec
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Sun","value":2},{"label":"Bright","value":1}]
+reload same; reopen same
+without /herbs: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌿 Herb Pots" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share herbs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Herb"
+    Text#tip text="Pinch tips weekly." variant="caption"
+    Row#stats
+      Stat#st_count label="Herbs" value=3
+      Stat#st_done label="Watered" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 watered"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sun","value":"Su…#72784d0484
+    TextField#search label="Search" placeholder="Find herbs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Basil"
+            Column#r_info weight=1
+              Text#r_title text="**Basil**"
+              Text#r_meta text="Sun" variant="caption"
+            Badge#r_tag text="Sun" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit herb"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6a13ec8dc9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Light" data=[{"label":"Sun","value":2},{"label":"Bright","value":1}]
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New herb"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_herb label="Herb" variant="shortText" value="" placeholder="e.g. Basil" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#51c377b5f3
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Sun"] options=[{"label":"Sun","value":"Sun"},{"label":"Bright","valu…#12dcf9dde5
+    CheckBox#in_watered label="Watered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit herb"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_herb label="Herb" variant="shortText" value="" placeholder="e.g. Basil" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#51c377b5f3
+    ChoicePicker#in_light label="Light" displayStyle="chips" value=["Sun"] options=[{"label":"Sun","value":"Sun"},{"label":"Bright","valu…#12dcf9dde5
+    CheckBox#in_watered label="Watered" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete herb"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/herb = "Basil"
+  /draft/id = "s1"
+  /draft/light = "Sun"
+  /draft/photo = ∅
+  /draft/watered = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Herb deleted"]
+  headless ok "Herb deleted" unchanged
+save button={} toast=["Herb is required"]
+  headless ok "Herb is required" unchanged
+share button={} native=[["share","🌿 Herb Pots\n• Basil\n• Chives\n• Mint"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /herbs/0/watered = false
+  /view/list/0/watered = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🌿 Her…#886c8655d4 → "🌿 Herb Pots\n• Basil\n• Chives\n• Mint"
+{"@call":"count","args":{"list":{"@path":"…#0e50a8e367 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#c44957d758 → null
+{"@call":"first","args":{"value":{"@path":"/draft/light"}}} → "Sun"
+{"@call":"formatString","args":{"value":"$…#cd7e9245fb → "1 of 3 watered"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${herb}"}} → ""
+{"@call":"formatString","args":{"value":"${light}"}} → ""
+{"@call":"formatString","args":{"value":"**${herb}**"}} → "****"
+{"@call":"groupCount","args":{"field":"lig…#abfa16c80f → [{"label":"Sun","value":2},{"label":"Bright","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#280b7a0725 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#7217e6a6ed → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/herb"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/herbs"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4ef1f0f8a9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"herb","desc"…#33cc46c346 → [{"herb":"Basil","id":"s1","light":"Sun","wate…#86abcd05ec

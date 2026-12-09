@@ -1,0 +1,127 @@
+# running-shoes — Running Shoes
+
+## data
+start #6be1c4d1d9 shoes:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","km":780,"name":"Old Ghost","retired":true…#f023e9dba3
+computed /view/s/count = 3
+computed /view/s/total = 1312
+computed /view/s/avg = 437.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Daily","value":1192},{"label":"Race","value":120}]
+reload same; reopen same
+without /shoes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👟 Running Shoes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shoes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Shoe"
+    Text#tip text="Retire at 600-800 km." variant="caption"
+    Row#stats
+      Stat#st_count label="Shoes" value=3
+      Stat#st_done label="Retired" value="1/3"
+      Stat#st_avg label="Avg Mileage" value=437.3 caption="km"
+    Progress#progress value=1 max=3 label="1 of 3 retired"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Daily","value":"…#056d366251
+    TextField#search label="Search" placeholder="Find shoes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Old Ghost"
+            Column#r_info weight=1
+              Text#r_title text="**Old Ghost**"
+              Text#r_meta text="Daily · 780 km" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit shoe"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8814788632
+    Text#empty text="" variant="caption"
+    Chart#chart title="Mileage by Use" data=[{"label":"Daily","value":1192},{"label":"Race","value":120}]
+
+## screen add
+  Column#root
+    Text#title text="## New shoe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Shoe" variant="shortText" value="" placeholder="e.g. Pegasus 41" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a8dcefb11
+    ChoicePicker#in_use label="Use" displayStyle="chips" value=["Daily"] options=[{"label":"Daily","value":"Daily"},{"label":"Tempo","v…#88abcc48fd
+    TextField#in_km label="Mileage (km)" variant="number" value=0
+    CheckBox#in_retired label="Retired" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit shoe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Shoe" variant="shortText" value="" placeholder="e.g. Pegasus 41" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4a8dcefb11
+    ChoicePicker#in_use label="Use" displayStyle="chips" value=["Daily"] options=[{"label":"Daily","value":"Daily"},{"label":"Tempo","v…#88abcc48fd
+    TextField#in_km label="Mileage (km)" variant="number" value=0
+    CheckBox#in_retired label="Retired" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete shoe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/km = 780
+  /draft/name = "Old Ghost"
+  /draft/photo = ∅
+  /draft/retired = true
+  /draft/use = "Daily"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Shoe deleted"]
+  headless ok "Shoe deleted" unchanged
+save button={} toast=["Shoe is required"]
+  headless ok "Shoe is required" unchanged
+share button={} native=[["share","👟 Running Shoes\n• Old Ghost\n• Pegasus 41\n• Vaporfly"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /shoes/2/retired = false
+  /view/list/0/retired = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["👟 Run…#73eab302d0 → "👟 Running Shoes\n• Old Ghost\n• Pegasus 41\n• Vaporfly"
+{"@call":"count","args":{"list":{"@path":"…#0956e47fd2 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#6aa755a5ee → null
+{"@call":"first","args":{"value":{"@path":"/draft/use"}}} → "Daily"
+{"@call":"formatString","args":{"value":"$…#ec7a58442a → "1 of 3 retired"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#0dd3cafb72 → " ·  km"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"use","fi…#3e3efc69ea → [{"label":"Daily","value":1192},{"label":"Race","value":120}]
+{"@call":"if","args":{"condition":{"@call"…#b0991ab466 → ""
+{"@call":"if","args":{"condition":{"@path"…#78eaff744d → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shoes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d44783c2ed → 437.3
+{"@call":"round","args":{"digits":2,"value…#108012ac9b → 1312
+{"@call":"sort","args":{"by":"name","desc"…#5401142260 → [{"id":"s3","km":780,"name":"Old Ghost","retir…#f023e9dba3

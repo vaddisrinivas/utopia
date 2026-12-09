@@ -1,0 +1,94 @@
+# A release from a version tag: push v1.2.0 (matching app.json's version) and this builds and publishes, for this repo's brand.json
+# (docs/guide/fork.md): the web app on GitHub Pages, the Android APK and AAB, and the Mac app, attached to a GitHub release.
+# Android is signed with your upload key when these secrets are set, else with a debug key (fine to sideload, refused by Play):
+#   ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Nothing is published until the device checks pass (devices.yml: Android, iPhone, iPad, the Mac app, Windows browsers).
+# The Mac app is ad-hoc signed (first open: right-click › Open). iOS needs Xcode and your Apple team: build it on a Mac (README).
+name: Release
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch: { inputs: { tag: { description: "Tag to release, e.g. v1.2.0", required: true } } }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: release, cancel-in-progress: false }
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: The tag matches app.json's version
+        run: test "$TAG" = "v$(jq -r .expo.version app.json)" || { echo "::error::tag $TAG but app.json says v$(jq -r .expo.version app.json)"; exit 1; }
+      - run: npm run brand:check
+      - run: npm run typecheck && npm test
+
+  devices:
+    needs: check
+    uses: ./.github/workflows/devices.yml
+
+  web:
+    needs: [check, devices] # the live site changes only after every device passed
+    uses: ./.github/workflows/pages.yml
+
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - name: The upload key, when set
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+        run: if [ -n "$KS" ]; then printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; fi
+      - run: npx expo prebuild -p android --no-install && scripts/release-android.sh
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: dist-native/android/*, if-no-files-found: error }
+
+  mac:
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/checkout@v7
+        continue-on-error: true
+        with: { ref: apps, path: public/catalog }
+      - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }
+
+  publish:
+    needs: [devices, web, android, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Name the files after the app and version, add checksums, publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          NAME=$(jq -r .name brand.json); V=${TAG#v}; FILE=$(printf '%s' "$NAME" | tr ' ' '-')
+          mkdir rel
+          cp out/android/*.apk "rel/$FILE-$V.apk"
+          cp out/android/*.aab "rel/$FILE-$V.aab"
+          cp out/mac/*.dmg "rel/$FILE-$V-mac.dmg"
+          (cd rel && sha256sum * > SHA256SUMS)
+          DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
+          SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN/" || echo "https://${OWNER,,}.github.io/$REPO/")
+          printf '%s\n' "**$NAME $V**" "" \
+            "- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play." \
+            "- **Mac:** \`$FILE-$V-mac.dmg\`: drag it to Applications, then right-click › Open the first time." \
+            "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`." > notes.md
+          gh release create "$TAG" rel/* --title "$NAME $V" --notes-file notes.md --verify-tag

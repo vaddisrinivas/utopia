@@ -1,0 +1,121 @@
+# fast-window-timer — Fasting Windows
+
+## data
+start #e0333bc2ed fasts:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-06","hours":14,"id":"s4","method":"5…#121f0c5d72
+computed /view/s/count = 4
+computed /view/s/total = 71
+computed /view/s/avg = 17.8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 71
+computed /view/chart = [{"label":"16:8","value":16},{"label":"18:6","value":1…#b1554372d2
+reload same; reopen same
+without /fasts: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏳ Fasting Windows" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share fasts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Fast"
+    Text#tip text="Black coffee is fine." variant="caption"
+    Row#stats
+      Stat#st_count label="Fasts" value=4
+      Stat#st_total label="Total Hours" value=71 caption="h"
+      Stat#st_week label="This week" value=71 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"16:8","value":"1…#7a64fd090a
+    TextField#search label="Search" placeholder="Find fasts…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Light day**"
+              Text#r_meta text="Dec 6 · 14 h · 5:2" variant="caption"
+            Badge#r_tag text="5:2" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit fast"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #e0cc0d2950
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Hours by Method" data=[{"label":"16:8","value":16},{"label":"18:6","value":1…#b1554372d2
+    Heatmap#heat title="Fasts by day" data=[{"date":"2026-12-01","hours":16,"id":"s1","method":"1…#06238b3def dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New fast"
+    TextField#in_name label="Fast" variant="shortText" value="" placeholder="e.g. Weekday fast" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0f49f6b076
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=72 steps=72 value=0
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["16:8"] options=[{"label":"16:8","value":"16:8"},{"label":"18:6","valu…#523b781a91
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit fast"
+    TextField#in_name label="Fast" variant="shortText" value="" placeholder="e.g. Weekday fast" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0f49f6b076
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=72 steps=72 value=0
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["16:8"] options=[{"label":"16:8","value":"16:8"},{"label":"18:6","valu…#523b781a91
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete fast"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏳ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-06"
+  /draft/hours = 14
+  /draft/id = "s4"
+  /draft/method = "5:2"
+  /draft/name = "Light day"
+  /draft/remind = ∅
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Fast deleted"]
+  headless ok "Fast deleted" unchanged
+save button={} toast=["Fast is required"]
+  headless ok "Fast is required" unchanged
+share button={} native=[["share","⏳ Fasting Windows\n• Light day\n• One meal\n• Long fast\n• Weekday fast"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⏳ Fas…#adb8b26076 → "⏳ Fasting Windows\n• Light day\n• One meal\n•…#f11988e145
+{"@call":"daily","args":{"date":"date","da…#a4c361004a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#49fab8c577 → null
+{"@call":"first","args":{"value":{"@path":"/draft/method"}}} → "16:8"
+{"@call":"formatString","args":{"value":"$…#29afa13604 → " ·  h · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏳…#a372c10d5d → "⏳ "
+{"@call":"formatString","args":{"value":"⏳ ${/draft/name}"}} → "⏳ "
+{"@call":"groupSum","args":{"by":"method",…#b45325c367 → [{"label":"16:8","value":16},{"label":"18:6","…#b1554372d2
+{"@call":"if","args":{"condition":{"@call"…#7ca2ee968a → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/fasts"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#20669d18b7 → 17.8
+{"@call":"round","args":{"digits":2,"value…#c489158320 → 71
+{"@call":"round","args":{"digits":2,"value…#cfc341469a → 71
+{"@call":"sort","args":{"by":"date","desc"…#98c8bf3306 → [{"date":"2026-12-06","hours":14,"id":"s4","me…#121f0c5d72
+{"@call":"today","args":{}} → "2026-03-14"

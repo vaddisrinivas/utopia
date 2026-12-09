@@ -1,0 +1,148 @@
+# customer-feedback — Customer Feedback
+
+## data
+start #f9eac65298 comments:[3] draft:object ui:object view:object
+computed /view/list = [{"actioned":false,"date":"2026-12-05","id":"s3","mood…#202c78ae13
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Complaint","value":2},{"label":"Love","value":1}]
+reload same; reopen same
+without /comments: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💬 Customer Feedback" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share comments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Comment"
+    Text#tip text="Tick when you have acted on it." variant="caption"
+    Row#stats
+      Stat#st_count label="Comments" value=3
+      Stat#st_done label="Actioned" value="1/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Progress#progress value=1 max=3 label="1 of 3 actioned"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Love","value":"L…#be7502812f
+    TextField#search label="Search" placeholder="Find comments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Wait was long**"
+              Text#r_meta text="Complaint · Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit comment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e6870fedf2
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Mood" data=[{"label":"Complaint","value":2},{"label":"Love","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New comment"
+    TextField#in_summary label="Comment" variant="shortText" value="" placeholder="e.g. Coffee was cold" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9670860b57
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Love"] options=[{"label":"Love","value":"Love"},{"label":"Fine","valu…#22c803de15
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#in_actioned label="Actioned" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit comment"
+    TextField#in_summary label="Comment" variant="shortText" value="" placeholder="e.g. Coffee was cold" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9670860b57
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Love"] options=[{"label":"Love","value":"Love"},{"label":"Fine","valu…#22c803de15
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#in_actioned label="Actioned" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete comment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💬 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/mood = "Complaint"
+  /draft/remind = ∅
+  /draft/summary = "Wait was long"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Comment deleted"]
+  headless ok "Comment deleted" unchanged
+save button={} toast=["Comment is required"]
+  headless ok "Comment is required" unchanged
+share button={} native=[["share","💬 Customer Feedback\n• Wait was long\n• Loved the new menu\n• Coffee was cold"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /comments/2/actioned = true
+  /view/list/0/actioned = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/summary = "Ada Lovelace"
+
+## expressions ×26
+{"@call":"and","args":{"values":[{"@call":…#e39520df3d → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💬 Cus…#ac3a3f2b04 → "💬 Customer Feedback\n• Wait was long\n• Loved…#01f00d2731
+{"@call":"count","args":{"above":{"date":{…#ec57ad6068 → 3
+{"@call":"count","args":{"list":{"@path":"…#96c412bc65 → 1
+{"@call":"daily","args":{"date":"date","da…#386310ab3e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#1d32f1f5ce → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Love"
+{"@call":"formatString","args":{"value":"$…#f47b670042 → "1 of 3 actioned"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#87fe1e2aec → " · "
+{"@call":"formatString","args":{"value":"**${summary}**"}} → "****"
+{"@call":"formatString","args":{"value":"💬…#0dd727f88c → "💬 "
+{"@call":"formatString","args":{"value":"💬…#febfd3269f → "💬 "
+{"@call":"groupCount","args":{"field":"moo…#8df8574e34 → [{"label":"Complaint","value":2},{"label":"Love","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#16b6b2dd7b → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@path"…#b2ce7853ca → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#634eb162c6 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/comments"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#1dba8d57b9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#3e68c17b77 → [{"actioned":false,"date":"2026-12-05","id":"s…#202c78ae13
+{"@call":"today","args":{}} → "2026-03-14"

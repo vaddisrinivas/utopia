@@ -1,92 +1,83 @@
-// Sample PDFs for the PDF tools' own tests, built with our writer (no binary fixtures). Built lazily, only by tests.
-import { file, type Bytes } from "./kit";
+// Sample PDFs for the PDF tools' own tests, made with pdf-lib (no binary fixtures). Built lazily, only by tests.
+import { concatBytes } from "@noble/ciphers/utils.js";
 import { zipSync } from "fflate";
-import { bin, concat, D, deflate, N, pdfStr, PStr, Stream, type Dict, type Obj, type Ref } from "./pdf-core";
-import { pdfText } from "./pdf-font";
-import { encodeJPEG, encodePNG, rasterXObject, type Raster } from "./pdf-image";
-import { Writer } from "./pdf-write";
+import { encode as pngEncode } from "fast-png";
+import { jpegJs } from "./image-jpeg";
+import { clip as clipOp, endPath, fill as fillOp, popGraphicsState, pushGraphicsState, rectangle, setFillingRgbColor } from "pdf-lib";
+import { cmyk, degrees, PDFDocument, PDFHexString, PDFName, PDFString, rgb, StandardFonts } from "pdf-lib";
+import { file, type Bytes, type Inputs } from "./kit";
+import { encodeGif } from "./image-gif";
+import { encodeBmp } from "./image-formats";
 
-export type DocOpts = { small?: boolean; size?: [number, number]; info?: Record<string, string>; image?: "png" | "jpeg"; attach?: boolean; form?: boolean; blank?: number[]; rotate?: number; note?: boolean; color?: boolean };
-const gradient = (w: number, h: number): Raster => ({ w, h, c: 3, data: Uint8Array.from({ length: w * h * 3 }, (_, i) => ((i % 3 === 0 ? (i / 3) % w : i % 3 === 1 ? Math.floor(i / 3 / w) : 128) * 255) / Math.max(w, h)) });
+export type DocOpts = { small?: boolean; size?: [number, number]; info?: Record<string, string>; image?: "png" | "jpeg"; attach?: boolean; form?: boolean; blank?: number[]; rotate?: number; note?: boolean; color?: boolean;
+  /** Pages whose drawing sits inside a Form XObject; page 1 extras: a clipped fill, a fax (CCITT) image, a file-attachment annotation; header version. */
+  inForm?: number[]; clip?: boolean; ccitt?: boolean; fileNote?: boolean; version?: string };
+/** RGBA gradient test pixels. */
+const gradient = (w: number, h: number) => Uint8Array.from({ length: w * h * 4 }, (_, i) => (i % 4 === 3 ? 255 : i % 4 === 2 ? 128 : (((i % 4 === 0 ? (i >> 2) % w : Math.floor((i >> 2) / w)) * 255) / Math.max(w, h)) | 0));
+const png = (w: number, h: number) => pngEncode({ width: w, height: h, data: gradient(w, h), channels: 4 });
+export const jpeg = (w: number, h: number) => jpegJs({ width: w, height: h, data: gradient(w, h) }, 85);
 
 /** A PDF whose page i shows `pages[i]` (big title line + body lines). */
-export function makeDoc(pages: string[], o: DocOpts = {}): Uint8Array {
-  const w = new Writer(), pagesRef = w.alloc(), [W, H] = o.size ?? [612, 792], kids: Ref[] = [];
-  const helv = w.add(D({ Type: N("Font"), Subtype: N("Type1"), BaseFont: N("Helvetica"), Encoding: N("WinAnsiEncoding") })), res: Dict = D({ Font: D({ F1: helv }) });
-  if (o.image) {
-    const r = gradient(64, 48), img = o.image === "jpeg" ? new Stream(D({ Type: N("XObject"), Subtype: N("Image"), Width: 64, Height: 48, ColorSpace: N("DeviceRGB"), BitsPerComponent: 8, Filter: N("DCTDecode") }), encodeJPEG(r, 85)) : rasterXObject(r).img;
-    res.set("XObject", D({ Im1: w.add(img) }));
-  }
-  let fieldRefs: Ref[] = [];
-  pages.forEach((text, i) => {
-    const [title, ...body] = text.split("\n");
-    let c = o.blank?.includes(i) ? "" : `BT /F1 24 Tf 72 ${H - 100} Td ${pdfText(title)} Tj ET\n` + body.map((l, k) => `BT /F1 12 Tf 72 ${H - 140 - k * 16} Td ${pdfText(l)} Tj ET`).join("\n");
-    if (o.color && !o.blank?.includes(i)) c = `1 0 0 rg 0 0 1 RG 0.2 0.4 0.6 0.1 k 72 72 100 50 re B\n` + c;
-    if (o.image && i === 0) c += o.small ? `\nq 32 0 0 24 72 300 cm /Im1 Do Q` : `\nq 128 0 0 96 72 300 cm /Im1 Do Q`;
-    const page = D({ Type: N("Page"), Parent: pagesRef, MediaBox: [0, 0, W, H], Resources: res, Contents: w.add(new Stream(D({ Filter: N("FlateDecode") }), deflate(bin(c)))), Rotate: o.rotate });
-    const pref = w.add(page);
-    kids.push(pref);
-    if (o.form && i === 0) {
-      const ap = w.add(new Stream(D({ Type: N("XObject"), Subtype: N("Form"), BBox: [0, 0, 200, 20], Resources: D({ Font: D({ F1: helv }) }) }), bin("/Tx BMC BT /F1 12 Tf 2 5 Td (old) Tj ET EMC")));
-      const tf = w.add(D({ Type: N("Annot"), Subtype: N("Widget"), FT: N("Tx"), T: pdfStr("name"), V: pdfStr("old"), DA: pdfStr("/Helv 12 Tf 0 g"), Rect: [72, 200, 272, 220], P: pref, F: 4, AP: D({ N: ap }) }));
-      const on = w.add(new Stream(D({ Type: N("XObject"), Subtype: N("Form"), BBox: [0, 0, 12, 12] }), bin("0 g 2 2 8 8 re f")));
-      const off = w.add(new Stream(D({ Type: N("XObject"), Subtype: N("Form"), BBox: [0, 0, 12, 12] }), bin("")));
-      const cb = w.add(D({ Type: N("Annot"), Subtype: N("Widget"), FT: N("Btn"), T: pdfStr("agree"), V: N("Off"), AS: N("Off"), Rect: [72, 170, 84, 182], P: pref, F: 4, AP: D({ N: D({ Yes: on, Off: off }) }) }));
-      fieldRefs = [tf, cb];
-      page.set("Annots", [tf, cb]);
+export async function makeDoc(pages: string[], o: DocOpts = {}): Promise<Uint8Array> {
+  const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica), [W, H] = o.size ?? [612, 792];
+  const img = o.image === "jpeg" ? await doc.embedJpg(jpeg(64, 48)) : o.image ? await doc.embedPng(png(64, 48)) : undefined;
+  for (const [i, t] of pages.entries()) {
+    const page = doc.addPage([W, H]), [title, ...body] = t.split("\n");
+    if (o.rotate) page.setRotation(degrees(o.rotate));
+    if (o.blank?.includes(i)) continue;
+    const scratch = o.inForm?.includes(i) ? await PDFDocument.create() : undefined, p = scratch ? scratch.addPage([W, H]) : page, f = scratch ? await scratch.embedFont(StandardFonts.Helvetica) : font;
+    if (o.color) p.drawRectangle({ x: 72, y: 72, width: 100, height: 50, color: cmyk(0.2, 0.4, 0.6, 0.1), borderColor: rgb(0, 0, 1) });
+    p.drawText(title, { x: 72, y: H - 100, size: 24, font: f });
+    body.forEach((l, k) => p.drawText(l, { x: 72, y: H - 140 - k * 16, size: 12, font: f }));
+    if (scratch) page.drawPage(await doc.embedPage(p));
+    if (img && i === 0) page.drawImage(img, { x: 72, y: 300, width: o.small ? 32 : 128, height: o.small ? 24 : 96 });
+    if (o.note && i === 0) page.node.addAnnot(doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Square", Rect: [300, 300, 400, 400], C: [1, 0, 0], AP: { N: doc.context.register(doc.context.stream("1 0 0 RG 2 w 301 301 98 98 re S", { Type: "XObject", Subtype: "Form", BBox: [300, 300, 400, 400] })) } })));
+    if (i) continue;
+    const ctx = doc.context, raw = (ops: string) => page.node.addContentStream(ctx.register(ctx.stream(ops)));
+    if (o.clip) { page.pushOperators(pushGraphicsState(), rectangle(72, 72, 100, 100), clipOp(), endPath(), setFillingRgbColor(1, 0, 0), rectangle(0, 0, 612, 792), fillOp()); page.drawText("Inside", { x: 80, y: 120, size: 12, font }); page.drawText("Cut", { x: 400, y: 120, size: 12, font }); page.pushOperators(popGraphicsState()); }
+    if (o.ccitt) { // 8×8 all-white CCITT G4: one V0 code per row, then EOFB
+      const im = ctx.register(ctx.stream(Uint8Array.of(0xff, 0x00, 0x10, 0x01), { Type: "XObject", Subtype: "Image", Width: 8, Height: 8, BitsPerComponent: 1, ColorSpace: "DeviceGray", Filter: "CCITTFaxDecode", DecodeParms: { K: -1, Columns: 8, Rows: 8 } }));
+      raw(`q 64 0 0 64 300 300 cm /${page.node.newXObject("Fax", im).decodeText()} Do Q`);
     }
-    if (o.note && i === 0) page.set("Annots", [...((page.get("Annots") as Obj[]) ?? []), w.add(D({ Type: N("Annot"), Subtype: N("Square"), Rect: [300, 300, 400, 400], C: [1, 0, 0], AP: D({ N: w.add(new Stream(D({ Type: N("XObject"), Subtype: N("Form"), BBox: [300, 300, 400, 400] }), bin("1 0 0 RG 2 w 301 301 98 98 re S"))) }) }))]);
-  });
-  w.set(pagesRef, D({ Type: N("Pages"), Kids: kids, Count: kids.length }));
-  const cat = D({ Type: N("Catalog"), Pages: pagesRef });
-  if (o.info) cat.set("Metadata", w.add(new Stream(D({ Type: N("Metadata"), Subtype: N("XML") }), bin(`<?xpacket begin=""?><x:xmpmeta xmlns:x="adobe:ns:meta/"><dc:title>${o.info.Title ?? ""}</dc:title></x:xmpmeta><?xpacket end="w"?>`))));
-  if (o.attach) {
-    const ef = w.add(new Stream(D({ Type: N("EmbeddedFile"), Subtype: N("text/plain"), Params: D({ Size: 11 }) }), bin("hello notes")));
-    cat.set("Names", D({ EmbeddedFiles: D({ Names: [pdfStr("notes.txt"), w.add(D({ Type: N("Filespec"), F: pdfStr("notes.txt"), UF: pdfStr("notes.txt"), Desc: pdfStr("Meeting notes"), EF: D({ F: ef }) }))] }) }));
+    if (o.fileNote) {
+      const ef = ctx.register(ctx.stream("pinned data", { Type: "EmbeddedFile", Subtype: "text/plain" }));
+      page.node.addAnnot(ctx.register(ctx.obj({ Type: "Annot", Subtype: "FileAttachment", Rect: [500, 700, 520, 720], Name: "PushPin", FS: { Type: "Filespec", F: PDFString.of("pinned.txt"), UF: PDFHexString.fromText("pinned.txt"), Desc: PDFString.of("Pinned file"), EF: { F: ef } } })));
+    }
   }
-  if (o.form) cat.set("AcroForm", D({ Fields: fieldRefs, DA: pdfStr("/Helv 0 Tf 0 g"), DR: D({ Font: D({ Helv: D({ Type: N("Font"), Subtype: N("Type1"), BaseFont: N("Helvetica"), Encoding: N("WinAnsiEncoding") }) }) }) }));
-  const info = o.info ? w.add(D(Object.fromEntries(Object.entries(o.info).map(([k, v]) => [k, pdfStr(v) as Obj])))) : undefined;
-  return w.save(w.add(cat), { info, version: "1.7", id: new PStr(new Uint8Array(16).fill(1)).b });
+  if (o.form) {
+    const f = doc.getForm(), tf = f.createTextField("name"), cb = f.createCheckBox("agree");
+    tf.setText("old"); tf.addToPage(doc.getPage(0), { x: 72, y: 200, width: 200, height: 20, font });
+    cb.addToPage(doc.getPage(0), { x: 72, y: 170, width: 12, height: 12 });
+  }
+  if (o.attach) await doc.attach(new TextEncoder().encode("hello notes"), "notes.txt", { mimeType: "text/plain", description: "Meeting notes" });
+  if (o.info) {
+    doc.setTitle(o.info.Title ?? ""); doc.setAuthor(o.info.Author ?? ""); doc.setProducer(o.info.Producer ?? "");
+    doc.catalog.set(PDFName.of("Metadata"), doc.context.register(doc.context.stream(`<?xpacket begin=""?><x:xmpmeta xmlns:x="adobe:ns:meta/"><dc:title>${o.info.Title ?? ""}</dc:title></x:xmpmeta><?xpacket end="w"?>`, { Type: "Metadata", Subtype: "XML" })));
+  }
+  const out = await doc.save({ useObjectStreams: false });
+  if (o.version) out.set(new TextEncoder().encode(`%PDF-${o.version}`));
+  return out;
 }
-const memo = new Map<string, Bytes>();
+const memo = new Map<string, Promise<Bytes>>();
 /** Memoized sample file. */
-export function sample(key: string, pages: string[], o: DocOpts = {}): Bytes {
+export function sample(key: string, pages: string[], o: DocOpts = {}): Promise<Bytes> {
   const id = JSON.stringify([key, pages, o]);
   let f = memo.get(id);
-  if (!f) memo.set(id, (f = file(`${key}.pdf`, makeDoc(pages, o), "application/pdf")));
+  if (!f) memo.set(id, (f = makeDoc(pages, o).then((d) => file(`${key}.pdf`, d, "application/pdf"))));
   return f;
 }
 export const three = () => sample("three", ["Page 1\nAlpha line one\nAlpha line two", "Page 2\nBravo text here", "Page 3\nCharlie closing words"], { info: { Title: "Sample Doc", Author: "Ada", Producer: "Utopia test" } });
 export const pages = (n: number) => sample(`p${n}`, Array.from({ length: n }, (_, i) => `Page ${i + 1}`));
+/** Test inputs whose values (or arrays of values) may be promises. */
+export const I = async (o: Record<string, unknown>): Promise<Inputs> => Object.fromEntries(await Promise.all(Object.entries(o).map(async ([k, v]) => [k, Array.isArray(v) ? await Promise.all(v) : await v])));
 
 // ---- non-PDF samples for the converters
 const enc = new TextEncoder();
 const zipOf = (files: Record<string, string | Uint8Array>) => zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? enc.encode(v) : v])));
-function gif(r: Raster): Uint8Array {
-  const pal: number[] = [], idx: number[] = [];
-  for (let i = 0; i < r.w * r.h; i++) { const c = [r.data[i * 3] & 0xe0, r.data[i * 3 + 1] & 0xe0, r.data[i * 3 + 2] & 0xc0]; let k = pal.findIndex((_, j) => j % 3 === 0 && pal[j] === c[0] && pal[j + 1] === c[1] && pal[j + 2] === c[2]); if (k < 0) { k = pal.length; pal.push(...c); } idx.push(k / 3); }
-  while (pal.length < 768) pal.push(0);
-  const codes: number[] = [];
-  idx.forEach((v, i) => { if (i % 250 === 0) codes.push(256); codes.push(v); });
-  codes.push(257);
-  const bytes: number[] = [];
-  let buf = 0, n = 0;
-  for (const c of codes) { buf |= c << n; n += 9; while (n >= 8) { bytes.push(buf & 255); buf >>>= 8; n -= 8; } }
-  if (n) bytes.push(buf & 255);
-  const blocks: number[] = [];
-  for (let i = 0; i < bytes.length; i += 255) blocks.push(Math.min(255, bytes.length - i), ...bytes.slice(i, i + 255));
-  return Uint8Array.from([...enc.encode("GIF89a"), r.w & 255, r.w >> 8, r.h & 255, r.h >> 8, 0xf7, 0, 0, ...pal, 0x2c, 0, 0, 0, 0, r.w & 255, r.w >> 8, r.h & 255, r.h >> 8, 0, 8, ...blocks, 0, 0x3b]);
-}
-function bmp(r: Raster): Uint8Array {
-  const stride = Math.ceil((r.w * 3) / 4) * 4, size = 54 + stride * r.h, b = new Uint8Array(size), dv = new DataView(b.buffer);
-  b.set([0x42, 0x4d]); dv.setUint32(2, size, true); dv.setUint32(10, 54, true); dv.setUint32(14, 40, true); dv.setInt32(18, r.w, true); dv.setInt32(22, r.h, true); dv.setUint16(26, 1, true); dv.setUint16(28, 24, true);
-  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { const o = 54 + (r.h - 1 - y) * stride + x * 3, i = (y * r.w + x) * 3; b.set([r.data[i + 2], r.data[i + 1], r.data[i]], o); }
-  return b;
-}
 /** A 64×48 test image in the given format. */
 export function imageFile(kind: "jpeg" | "png" | "gif" | "bmp"): Bytes {
-  const r = gradient(64, 48);
-  const data = kind === "jpeg" ? encodeJPEG(r, 85) : kind === "png" ? encodePNG(r) : kind === "gif" ? gif(r) : bmp(r);
+  const img = { w: 64, h: 48, d: new Uint8ClampedArray(gradient(64, 48)) };
+  const data = kind === "jpeg" ? jpeg(64, 48) : kind === "png" ? png(64, 48) : kind === "gif" ? encodeGif([{ img, delay: 0 }]) : encodeBmp(img);
   return file(`pic.${kind === "jpeg" ? "jpg" : kind}`, data, `image/${kind}`);
 }
 const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
@@ -125,12 +116,12 @@ export function ebookFixture(kind: "epub" | "fb2" | "mobi" | "xps" | "cbz"): Byt
   if (kind === "cbz") return file("comic.cbz", zipOf({ "01.png": imageFile("png").data, "02.jpg": imageFile("jpeg").data }), "application/zip");
   const text = palmCompress(enc.encode("<html><body><h1>Mobi heading</h1><p>Some compressed body text</p></body></html>"));
   const backref = Uint8Array.from([0x61, 0x62, 0x63, 0x80, 0x18]); // "abc" + copy(dist 3, len 3)
-  const body = concat([text, backref]), r0 = new Uint8Array(0xf8), dv = new DataView(r0.buffer);
+  const body = concatBytes(text, backref), r0 = new Uint8Array(0xf8), dv = new DataView(r0.buffer);
   dv.setUint16(0, 2); dv.setUint32(4, body.length); dv.setUint16(8, 1); dv.setUint16(10, 4096);
   r0.set(enc.encode("MOBI"), 16); dv.setUint32(20, 0xe8); dv.setUint32(28, 65001);
   const recs = [r0, body], head = new Uint8Array(78 + recs.length * 8 + 2), hv = new DataView(head.buffer);
   head.set(enc.encode("book"), 0); head.set(enc.encode("BOOKMOBI"), 60); hv.setUint16(76, recs.length);
   let off = head.length;
   recs.forEach((r, i) => { hv.setUint32(78 + i * 8, off); off += r.length; });
-  return file("book.mobi", concat([head, ...recs]), "application/x-mobipocket-ebook");
+  return file("book.mobi", concatBytes(head, ...recs), "application/x-mobipocket-ebook");
 }

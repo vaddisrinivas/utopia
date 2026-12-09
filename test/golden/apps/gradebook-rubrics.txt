@@ -1,0 +1,131 @@
+# gradebook-rubrics — Rubric Notes
+
+## data
+start #1e561d4ae7 feedbacks:[3] draft:object ui:object view:object
+computed /view/list = [{"comment":"Strong thesis","id":"s1","level":"Exceeds…#edd9eff98b
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Exceeds","value":1},{"label":"Approaching",…#e0ebc6ef2b
+reload same; reopen same
+without /feedbacks: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📏 Rubric Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share feedbacks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Feedback"
+    Text#tip text="Keep comments specific." variant="caption"
+    Row#stats
+      Stat#st_count label="Feedbacks" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Exceeds","value"…#931dc467f3
+    TextField#search label="Search" placeholder="Find feedbacks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Ava Lee"
+            Column#r_info weight=1
+              Text#r_title text="**Ava Lee**"
+              Text#r_meta text="Essay · Exceeds" variant="caption"
+            Badge#r_tag text="Exceeds" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit feedback"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7dd3120a0e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Level" data=[{"label":"Exceeds","value":1},{"label":"Approaching",…#e0ebc6ef2b
+
+## screen add
+  Column#root
+    Text#title text="## New feedback"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    TextField#in_work label="Work" variant="shortText" value="" placeholder="e.g. Essay"
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Exceeds"] options=[{"label":"Exceeds","value":"Exceeds"},{"label":"Meets…#fa65035722
+    TextField#in_comment label="Comment" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate comment"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit feedback"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    TextField#in_work label="Work" variant="shortText" value="" placeholder="e.g. Essay"
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Exceeds"] options=[{"label":"Exceeds","value":"Exceeds"},{"label":"Meets…#fa65035722
+    TextField#in_comment label="Comment" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate comment"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete feedback"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/comment = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/comment = "Strong thesis"
+  /draft/id = "s1"
+  /draft/level = "Exceeds"
+  /draft/photo = ∅
+  /draft/student = "Ava Lee"
+  /draft/work = "Essay"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Feedback deleted"]
+  headless ok "Feedback deleted" unchanged
+save button={} toast=["Student is required"]
+  headless ok "Student is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📏 Rubric Notes\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"]]
+
+## expressions ×17
+{"@call":"concat","args":{"values":["📏 Rub…#57b9ed2189 → "📏 Rubric Notes\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"
+{"@call":"concat","args":{"values":[{"@pat…#4139d94a72 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#9a000b5f14 → null
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "Exceeds"
+{"@call":"formatString","args":{"value":"${student}"}} → ""
+{"@call":"formatString","args":{"value":"$…#3f5a69d58a → " · "
+{"@call":"formatString","args":{"value":"**${student}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"lev…#1920233f09 → [{"label":"Exceeds","value":1},{"label":"Appro…#e0ebc6ef2b
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#527b856b71 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#7eb4c3c7ea → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/feedbacks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"student","de…#78150b042f → [{"comment":"Strong thesis","id":"s1","level":…#edd9eff98b

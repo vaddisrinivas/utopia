@@ -1,0 +1,113 @@
+# nutri-recipe-box — Healthy Recipe Box
+
+## data
+start #3624b5ef40 recipes:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kcal":410,"mins":30,"name":"Baked cod","t…#7ae42c0004
+computed /view/s/count = 4
+computed /view/s/total = 1430
+computed /view/s/avg = 357.5
+computed /view/chart = [{"label":"Lunch","value":480},{"label":"Breakfast","v…#57647b2e75
+reload same; reopen same
+without /recipes: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥗 Healthy Recipe Box" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recipe"
+    Text#tip text="Note swaps that worked." variant="caption"
+    Row#stats
+      Stat#st_count label="Recipes" value=4
+      Stat#st_avg label="Avg Per serving" value=357.5 caption="kcal"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
+    TextField#search label="Search" placeholder="Find recipes…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Baked cod"
+            Column#r_info weight=1
+              Text#r_title text="**Baked cod**"
+              Text#r_meta text="410 kcal · 30 min · Dinner" variant="caption"
+            Badge#r_tag text="Dinner" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit recipe"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #4418b71263
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Per serving by Type" data=[{"label":"Lunch","value":480},{"label":"Breakfast","v…#57647b2e75
+
+## screen add
+  Column#root
+    Text#title text="## New recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Quinoa bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_kcal label="Per serving (kcal)" variant="number" value=50
+    TextField#in_mins label="Time (min)" variant="number" value=5
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Quinoa bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_kcal label="Per serving (kcal)" variant="number" value=50
+    TextField#in_mins label="Time (min)" variant="number" value=5
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recipe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kcal = 410
+  /draft/mins = 30
+  /draft/name = "Baked cod"
+  /draft/photo = ∅
+  /draft/type = "Dinner"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recipe deleted"]
+  headless ok "Recipe deleted" unchanged
+save button={} toast=["Recipe is required"]
+  headless ok "Recipe is required" unchanged
+share button={} native=[["share","🥗 Healthy Recipe Box\n• Baked cod\n• Hummus plate\n• Quinoa bowl\n• Veggie omelette"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🥗 Hea…#e2f9e87631 → "🥗 Healthy Recipe Box\n• Baked cod\n• Hummus p…#6943edb5ff
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Breakfast"
+{"@call":"formatString","args":{"value":"$…#5cf319f113 → " kcal ·  min · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#c2ee1c6a9c → [{"label":"Lunch","value":480},{"label":"Break…#57647b2e75
+{"@call":"if","args":{"condition":{"@call"…#71255dcee1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/recipes"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#8822e037a2 → 357.5
+{"@call":"round","args":{"digits":2,"value…#41ade48c0a → 1430
+{"@call":"sort","args":{"by":"name","desc"…#935e1b53ff → [{"id":"s3","kcal":410,"mins":30,"name":"Baked…#7ae42c0004

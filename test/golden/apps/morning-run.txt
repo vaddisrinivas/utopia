@@ -1,0 +1,135 @@
+# morning-run — Morning Runs
+
+## data
+start #c8622cd385 runs:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-08","feel":"Strong","id":"s3","km":1…#03a4971381
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 22
+computed /view/chart = [{"label":"Okay","value":5},{"label":"Heavy","value":7…#81a12418aa
+reload same; reopen same
+without /runs: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏃 Morning Runs" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share runs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Run"
+    Text#tip text="Note the route so you can repeat favorites." variant="caption"
+    Row#stats
+      Stat#st_count label="Runs" value=3
+      Stat#st_total label="Total Distance" value=22 caption="km"
+      Stat#st_week label="This week" value=22 caption="km"
+    Chart#trend variant="columns" title="Distance · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Heavy","value":"…#d1da52739e
+    TextField#search label="Search" placeholder="Find runs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Park easy**"
+              Text#r_meta text="Nov 8 · 10 km · Strong" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit run"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #775372a22c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Distance by Feel" data=[{"label":"Okay","value":5},{"label":"Heavy","value":7…#81a12418aa
+
+## screen add
+  Column#root
+    Text#title text="## New run"
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. Riverside loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_km label="Distance (km)" min=0 max=60 steps=60 value=0
+    ChoicePicker#in_feel label="Feel" displayStyle="chips" value=["Heavy"] options=[{"label":"Heavy","value":"Heavy"},{"label":"Okay","va…#e025c891ad
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit run"
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. Riverside loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_km label="Distance (km)" min=0 max=60 steps=60 value=0
+    ChoicePicker#in_feel label="Feel" displayStyle="chips" value=["Heavy"] options=[{"label":"Heavy","value":"Heavy"},{"label":"Okay","va…#e025c891ad
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete run"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏃 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-08"
+  /draft/feel = "Strong"
+  /draft/id = "s3"
+  /draft/km = 10
+  /draft/place = ∅
+  /draft/remind = ∅
+  /draft/route = "Park easy"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Run deleted"]
+  headless ok "Run deleted" unchanged
+save button={} toast=["Route is required"]
+  headless ok "Route is required" unchanged
+share button={} native=[["share","🏃 Morning Runs\n• Park easy\n• Hill repeats\n• Riverside loop"]]
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏃 Mor…#572151220d → "🏃 Morning Runs\n• Park easy\n• Hill repeats\n• Riverside loop"
+{"@call":"daily","args":{"date":"date","da…#883870573a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#09b755ff15 → null
+{"@call":"first","args":{"value":{"@path":"/draft/feel"}}} → "Heavy"
+{"@call":"formatString","args":{"value":"$…#63478db8a0 → " ·  km · "
+{"@call":"formatString","args":{"value":"**${route}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"formatString","args":{"value":"🏃…#fee4e4c786 → "🏃 "
+{"@call":"formatString","args":{"value":"🏃…#5848a4d917 → "🏃 "
+{"@call":"groupSum","args":{"by":"feel","f…#2899338e0f → [{"label":"Okay","value":5},{"label":"Heavy","…#81a12418aa
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#f7809139c4 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#853d3a83f2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/runs"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#419b6f08a9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c25c147e56 → 7.3
+{"@call":"round","args":{"digits":2,"value…#3c0d44afce → 22
+{"@call":"round","args":{"digits":2,"value…#5426ed90a4 → 22
+{"@call":"sort","args":{"by":"date","desc"…#6fccef19d9 → [{"date":"2026-11-08","feel":"Strong","id":"s3…#03a4971381
+{"@call":"today","args":{}} → "2026-03-14"

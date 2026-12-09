@@ -1,0 +1,111 @@
+# address-change — Address Change
+
+## data
+start #cd8a3b7cac accounts:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","kind":"Bank","note":"Online form","org":"…#3367d1f2f4
+computed /view/s/count = 4
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Bank","value":1},{"label":"Utility","value"…#1da2445b31
+reload same; reopen same
+without /accounts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📬 Address Change" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share accounts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Account"
+    Text#tip text="Tick once confirmed." variant="caption"
+    Row#stats
+      Stat#st_count label="Accounts" value=4
+      Stat#st_done label="Updated" value="1/4"
+    Progress#progress value=1 max=4 label="1 of 4 updated"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bank","value":"B…#e376c502c7
+    TextField#search label="Search" placeholder="Find accounts…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Bank**"
+              Text#r_meta text="Bank · Online form" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit account"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #783240235e
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Bank","value":1},{"label":"Utility","value"…#1da2445b31
+
+## screen add
+  Column#root
+    Text#title text="## New account"
+    TextField#in_org label="Organisation" variant="shortText" value="" placeholder="e.g. Bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7f95e77325
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Bank"] options=[{"label":"Bank","value":"Bank"},{"label":"Utility","v…#177fef8068
+    TextField#in_note label="Reference" variant="shortText" value="" placeholder="e.g. Online form"
+    CheckBox#in_updated label="Updated" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit account"
+    TextField#in_org label="Organisation" variant="shortText" value="" placeholder="e.g. Bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7f95e77325
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Bank"] options=[{"label":"Bank","value":"Bank"},{"label":"Utility","v…#177fef8068
+    TextField#in_note label="Reference" variant="shortText" value="" placeholder="e.g. Online form"
+    CheckBox#in_updated label="Updated" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete account"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/kind = "Bank"
+  /draft/note = "Online form"
+  /draft/org = "Bank"
+  /draft/updated = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Account deleted"]
+  headless ok "Account deleted" unchanged
+save button={} toast=["Organisation is required"]
+  headless ok "Organisation is required" unchanged
+share button={} native=[["share","📬 Address Change\n• Bank\n• Car insurance\n• Driving licence\n• Electric supplier"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /accounts/0/updated = false
+  /view/list/0/updated = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["📬 Add…#d5acf2e36d → "📬 Address Change\n• Bank\n• Car insurance\n• …#768cd35d5c
+{"@call":"count","args":{"list":{"@path":"…#ec8636a828 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Bank"
+{"@call":"formatString","args":{"value":"$…#ad9a051569 → "1 of 4 updated"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"$…#0d1a558f4e → " · "
+{"@call":"formatString","args":{"value":"**${org}**"}} → "****"
+{"@call":"groupCount","args":{"field":"kin…#52d8f1eb90 → [{"label":"Bank","value":1},{"label":"Utility"…#1da2445b31
+{"@call":"if","args":{"condition":{"@call"…#eb2a6557ac → ""
+{"@call":"if","args":{"condition":{"@path"…#70e95f5baa → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/org"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/accounts"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/org"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"org","desc":…#a25f60562b → [{"id":"s1","kind":"Bank","note":"Online form"…#3367d1f2f4

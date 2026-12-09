@@ -1,0 +1,96 @@
+# solecase-pairs — Sole Case
+
+## data
+start #02caeace80 pairs:[3] draft:object ui:object view:object
+computed /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#f734d2d8a6
+computed /view/s/count = 3
+computed /view/s/total = 27
+computed /view/s/avg = 9
+reload same; reopen same
+without /pairs: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👟 Sole Case" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pairs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pair"
+    Text#tip text="Note size and colourway." variant="caption"
+    Row#stats
+      Stat#st_count label="Pairs" value=3
+      Stat#st_avg label="Avg Size" value=9
+    TextField#search label="Search" placeholder="Find pairs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Court Classic**"
+              Text#r_meta text="White/Green · 9 · 90 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit pair"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #131f55e1a3
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New pair"
+    TextField#in_name label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    TextField#in_brand label="Colourway" variant="shortText" value="" placeholder="e.g. White/Green"
+    Slider#in_size label="Size" min=3 max=16 steps=13 value=3
+    TextField#in_paid label="Paid ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pair"
+    TextField#in_name label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    TextField#in_brand label="Colourway" variant="shortText" value="" placeholder="e.g. White/Green"
+    Slider#in_size label="Size" min=3 max=16 steps=13 value=3
+    TextField#in_paid label="Paid ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pair"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/brand = "White/Green"
+  /draft/id = "s1"
+  /draft/name = "Court Classic"
+  /draft/paid = 90
+  /draft/size = 9
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Pair deleted"]
+  headless ok "Pair deleted" unchanged
+save button={} toast=["Pair is required"]
+  headless ok "Pair is required" unchanged
+share button={} native=[["share","👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"]]
+
+## expressions ×12
+{"@call":"concat","args":{"values":["👟 Sol…#a2d91fc7f7 → "👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"
+{"@call":"find","args":{"id":{"@path":"/$e…#5ea003214e → null
+{"@call":"formatString","args":{"value":"$…#f84551c077 → " ·  ·  $"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#0783c1f9ba → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pairs"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5f31352785 → 9
+{"@call":"round","args":{"digits":2,"value…#504e367600 → 27
+{"@call":"sort","args":{"by":"name","desc"…#d77b373652 → [{"brand":"White/Green","id":"s1","name":"Cour…#f734d2d8a6

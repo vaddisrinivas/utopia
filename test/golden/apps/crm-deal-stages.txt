@@ -1,0 +1,139 @@
+# crm-deal-stages — Deal Stages
+
+## data
+start #ca4e0da92c deals:[3] draft:object ui:object view:object
+computed /view/list = [{"close":"2026-12-05","deal":"Orbit retainer","id":"s…#e981974a32
+computed /view/s/count = 3
+computed /view/s/total = 14700
+computed /view/s/avg = 4900
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Proposal","value":4200},{"label":"Contacted…#3844102dba
+reload same; reopen same
+without /deals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💼 Deal Stages" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share deals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Deal"
+    Text#tip text="Update after every call." variant="caption"
+    Row#stats
+      Stat#st_count label="Deals" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Value" value=4900 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Lead","value":"L…#f96aa19e45
+    TextField#search label="Search" placeholder="Find deals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Avatar#r_av name="Orbit retainer" size=36
+            Column#r_info weight=1
+              Text#r_title text="**Orbit retainer**"
+              Text#r_meta text="Won · 1500 $ · Dec 5" variant="caption"
+            Badge#r_tag text="Won" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit deal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0ffa4aeb79
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Value by Stage" data=[{"label":"Proposal","value":4200},{"label":"Contacted…#3844102dba
+    Calendar#cal data=[{"close":"2026-12-15","deal":"Nova site","id":"s1","s…#f7b29aaaa6 dateKey="close" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New deal"
+    TextField#in_deal label="Deal" variant="shortText" value="" placeholder="e.g. Nova site" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5c7fbb5d64
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Lead"] options=[{"label":"Lead","value":"Lead"},{"label":"Contacted",…#6df40e2d4b
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_close label="Close by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the close by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit deal"
+    TextField#in_deal label="Deal" variant="shortText" value="" placeholder="e.g. Nova site" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5c7fbb5d64
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Lead"] options=[{"label":"Lead","value":"Lead"},{"label":"Contacted",…#6df40e2d4b
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_close label="Close by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the close by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete deal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💼 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/close = "2026-12-05"
+  /draft/contact = ∅
+  /draft/deal = "Orbit retainer"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/stage = "Won"
+  /draft/value = 1500
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/close = "2026-03-14"
+  headless ok "Done" #1d7b5d899c
+remove button={} toast=["Deal deleted"]
+  headless ok "Deal deleted" unchanged
+save button={} toast=["Deal is required"]
+  headless ok "Deal is required" unchanged
+share button={} native=[["share","💼 Deal Stages\n• Orbit retainer\n• Nova site\n• Acme app"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/deal = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#03319f7b98 → false
+{"@call":"and","args":{"values":[{"@path":…#4be4f0bf2b → false
+{"@call":"concat","args":{"values":["💼 Dea…#41073005bc → "💼 Deal Stages\n• Orbit retainer\n• Nova site\n• Acme app"
+{"@call":"count","args":{"above":{"close":…#d6db74d805 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#66fc05b6de → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Lead"
+{"@call":"formatString","args":{"value":"$…#97235a1bea → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${deal}**"}} → "****"
+{"@call":"formatString","args":{"value":"💼…#d5fe75338d → "💼 "
+{"@call":"formatString","args":{"value":"💼 ${/draft/deal}"}} → "💼 "
+{"@call":"groupSum","args":{"by":"stage","…#f8c07a5eaa → [{"label":"Proposal","value":4200},{"label":"C…#3844102dba
+{"@call":"if","args":{"condition":{"@call"…#73ce90af0f → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/deal"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/deals"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#66978a780e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#8be52286c6 → 4900
+{"@call":"round","args":{"digits":2,"value…#4b439bdaa9 → 14700
+{"@call":"sort","args":{"by":"close","desc…#63386cc41c → [{"close":"2026-12-05","deal":"Orbit retainer"…#e981974a32
+{"@call":"today","args":{}} → "2026-03-14"

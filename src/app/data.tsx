@@ -9,6 +9,7 @@ import { FlowRuns } from "../shell/FlowRuns";
 import { library } from "../utopia/device";
 import { links } from "../utopia/perms";
 import { callable, linksOn, setLinks } from "../utopia/runlink";
+import { link } from "../brand";
 
 const c = theme.color;
 
@@ -35,7 +36,7 @@ export default function Data() {
                     right={<Switch value={!links.isOff(u.id, x)} onValueChange={(v) => (links.set(u.id, x, v), redraw((n) => n + 1))} accessibilityLabel={`${a.name} reads ${from} ${key}`} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />} />
                 );
               })}
-              {callable([a]).length ? <Row title="Links can run actions" sub={<Muted>utopia://run/{u.id}/…</Muted>}
+              {callable([a]).length ? <Row title="Links can run actions" sub={<Muted>{link(`run/${u.id}/…`)}</Muted>}
                 right={<Switch value={linksOn(u.id)} onValueChange={(v) => (setLinks(u.id, v), redraw((n) => n + 1))} accessibilityLabel={`Links can run ${a.name}'s actions`} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />} /> : null}
             </>}
             right={<Switch value={on} onValueChange={(v) => (library.setFlows(u.id, v), redraw((n) => n + 1))} accessibilityLabel={`Workflows can use ${a.name}`} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />} />

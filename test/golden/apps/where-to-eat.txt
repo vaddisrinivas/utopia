@@ -1,0 +1,143 @@
+# where-to-eat — Pick Together
+
+## data
+start #1e29d97050 q:string options:[5] people:[4] votes:[3] history:[1] draft:object ui:object view:object
+computed /view/tally = [{"label":"Sushi bar","value":2},{"label":"Taco truck","value":1}]
+computed /view/lead = {"label":"Sushi bar","value":2}
+computed /view/n = 3
+computed /view/mine = ∅
+computed /view/names = ["Pizza place","Sushi bar","Taco truck","Curry house","Cook at home"]
+computed /view/waiting = 1
+computed /view/tie = false
+reload same; reopen same
+without /q: filled
+migrate 0→1: /$golden = 44; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#ef4444","#f97316"]
+      Column#hero_col
+        Text#h1 text="## 🗳️ Where should we eat tonight?"
+        Text#h2 text="Leading: **Sushi bar** · 2 of 3"
+        Badge#h3 text="Waiting on 1" tone="warn"
+    TextField#q label="Question" variant="shortText" value="Where should we eat tonight?"
+    Text#me_h text="**Dee**, tap an option to vote" variant="caption"
+    List#me direction="horizontal"
+      rows /people ×4
+        Button#me_b action=pickMe{"name":"Ana"} variant="borderless" @accessibility={"label":"Pick person"}
+          Column#me_b_t align="center"
+            Avatar#me_av name="Ana" size=44
+            Text#me_nm text="Ana" variant="caption"
+        … 3 more rows #e9d540e818
+    Text#opts_h text="### Options"
+    List#opts
+      rows /options ×5
+        Card#op
+          Row#op_r align="center"
+            Button#op_btn action=vote{"name":"Pizza place"} weight=1 variant="borderless" @accessibility={"label":"Vote"}
+              Text#op_btn_t text="## 🍕 Pizza place"
+            Ring#op_ring value=0 max=3 label="votes" size=56
+            Button#op_x action=removeOption{"id":"o0"} variant="borderless" @accessibility={"label":"Remove option"}
+              Text#op_x_t text="✕"
+        … 4 more rows #74c1cab205
+    Row#acts justify="spaceBetween"
+      Button#b_dec action=decide{} variant="primary"
+        Text#b_dec_t text="Decide"
+      Button#b_spin action=spin{}
+        Text#b_spin_t text="🎡 Spin"
+      Button#b_shake action=shake{} variant="borderless"
+        Text#b_shake_t text="📳 Shake"
+      Button#b_new action=fresh{} variant="borderless"
+        Text#b_new_t text="New round"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Share"
+    Confetti#party when=0
+    Plot#tally variant="donut" title="Votes" data=[{"label":"Sushi bar","value":2},{"label":"Taco truck","value":1}] labelKey="label" valueKey="value"
+    Row#add_row align="end"
+      TextField#f_e label="Emoji" variant="shortText" value="" weight=1 placeholder="🍜"
+      TextField#f_o label="Add an option" variant="shortText" value="" weight=3 placeholder="Noodle bar"
+      Button#b_o action=addOption{} variant="borderless"
+        Text#b_o_t text="Add"
+    Row#ppl_row align="end"
+      TextField#f_p label="Add a person" variant="shortText" value="" weight=1 placeholder="Dee"
+      Button#b_p action=addPerson{} variant="borderless"
+        Text#b_p_t text="Add"
+    Text#hist_h text="### Past decisions"
+    List#hist
+      rows /history ×1
+        Row#hi align="center"
+          Badge#hi_b text="vote" tone="accent"
+          Text#hi_t text="**The space one** · Movie night pick? · 29 Nov" weight=1
+
+## actions
+addOption button={} toast=["Type an option"]
+  headless ok "Type an option" unchanged
+addPerson button={} toast=["Type a name"]
+  headless ok "Type a name" unchanged
+decide button={} native=[["speak","It's decided: Sushi bar"]]
+  /history = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#d768bb097c
+  /ui/party = 1
+  /ui/winner = "Sushi bar"
+  headless ok "Done" #b01b35bd72
+fresh button={} toast=["Votes cleared — new round"]
+  /view/lead = ∅
+  /view/n = 0
+  /view/tally = []
+  /view/waiting = 4
+  /votes = []
+  headless ok "Votes cleared — new round" #8c4b96176e
+pickMe button={"name":"Ana"} toast=["Ana, your vote"] native=[["haptic",null]]
+  /ui/me = "Ana"
+  /view/mine = {"id":"Ana","option":"Sushi bar","who":"Ana"}
+  headless ok "Sample, your vote" #d728ef9e3f
+removeOption button={"id":"o0"}
+  /options = [{"emoji":"🍣","id":"o1","name":"Sushi bar"},{"emoji":"…#7c649fb668
+  /view/names = ["Sushi bar","Taco truck","Curry house","Cook at home"]
+  headless ok "Done" unchanged
+shake button={} toast=["Shake the phone to spin…","No shake — tap Spin instead"] native=[["motion",{"shake":6}]]
+  headless ok "No shake — tap Spin instead" unchanged
+share button={} native=[["share","🗳️ Where should we eat tonight? Vote in Pick Together — 3 so far"]]
+spin button={} native=[["haptic",null],["speak","The wheel says Sushi bar"]]
+  /history = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c47e42b409
+  /ui/party = 1
+  /ui/winner = "Sushi bar"
+  headless ok "Done" #e3ad09efe1
+vote button={"name":"Pizza place"} toast=["Dee → Pizza place"] native=[["haptic",null]]
+  /view/mine = {"at":"2026-03-14T15:09:26.000Z","id":"Dee","option":"…#c42dccf82a
+  /view/n = 4
+  /view/tally = [{"label":"Sushi bar","value":2},{"label":"Taco truck"…#694ed510aa
+  /view/waiting = 0
+  /votes = [{"id":"Ana","option":"Sushi bar","who":"Ana"},{"id":"…#b87d0be6d0
+  headless ok "Dee → Sample" #833599f303
+
+## expressions ×29
+{"@call":"concat","args":{"values":["## ",…#c35a1c40f1 → "##  "
+{"@call":"concat","args":{"values":["**",{…#863bc20678 → "**** · Where should we eat tonight? · "
+{"@call":"count","args":{"list":{"@path":"…#364acc0d6a → 3
+{"@call":"find","args":{"id":{"@path":"/ui…#e2d5bb18f9 → null
+{"@call":"first","args":{"value":{"@path":"/view/tally"}}} → {"label":"Sushi bar","value":2}
+{"@call":"formatString","args":{"value":"## 🗳️ ${/q}"}} → "## 🗳️ Where should we eat tonight?"
+{"@call":"formatString","args":{"value":"$…#cb861044b3 → "Dee → "
+{"@call":"formatString","args":{"value":"$…#4385fd1288 → "Dee, your vote"
+{"@call":"formatString","args":{"value":"I…#064b9dab5b → "It's decided: "
+{"@call":"formatString","args":{"value":"S…#0c9395a9e0 → "Shaken, not stirred: "
+{"@call":"formatString","args":{"value":"T…#96e02cab45 → "The wheel says "
+{"@call":"gt","args":{"a":{"@call":"count"…#bacfa31a42 → false
+{"@call":"if","args":{"condition":{"@call"…#2b76b1dfb1 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#dcdf136bef → 3
+{"@call":"if","args":{"condition":{"@call"…#84abb22633 → "Waiting on 1"
+{"@call":"if","args":{"condition":{"@call"…#6f2349dbd9 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#b3cf9f11eb → "✨"
+{"@call":"if","args":{"condition":{"@call"…#1743cd8dbd → "**Dee**, tap an option to vote"
+{"@call":"if","args":{"condition":{"@call"…#39a4ad817f → "🗳️ Where should we eat tonight? Vote in Pick …#7ec1e0c717
+{"@call":"if","args":{"condition":{"@call"…#93513fd823 → "Leading: **Sushi bar** · 2 of 3"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/opt"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#fa70a2ea0c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/lead"}}} → false
+{"@call":"length","args":{"value":{"@path":"/votes"}}} → 3
+{"@call":"pick","args":{"list":{"@path":"/view/names"}}} → "Sushi bar"
+{"@call":"pluck","args":{"field":"name","l…#6f1b0dcf11 → ["Pizza place","Sushi bar","Taco truck","Curry…#8854ccf5dc
+{"@call":"sort","args":{"by":"value","desc…#2244f22f26 → [{"label":"Sushi bar","value":2},{"label":"Tac…#409bdb868b
+{"@call":"sub","args":{"a":{"@call":"lengt…#959e87edb2 → 1
+{"@call":"today","args":{}} → "2026-03-14"

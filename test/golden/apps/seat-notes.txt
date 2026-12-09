@@ -1,0 +1,104 @@
+# seat-notes — Seat Notes
+
+## data
+start #91c7a2a563 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","name":"Blue Jet","rating":3,"seat":"22C",…#671bd25c3f
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💺 Seat Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Aisle for long flights." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+      Stat#st_avg label="Avg Rating" value=4
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Blue Jet**"
+              Text#r_meta text="22C · 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7d200589c2
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    TextField#in_name label="Airline" variant="shortText" value="" placeholder="e.g. Sky Air" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0972dbe878
+    TextField#in_seat label="Best seat" variant="shortText" value="" placeholder="e.g. 14A"
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    TextField#in_tip label="Tip" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate tip"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    TextField#in_name label="Airline" variant="shortText" value="" placeholder="e.g. Sky Air" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0972dbe878
+    TextField#in_seat label="Best seat" variant="shortText" value="" placeholder="e.g. 14A"
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    TextField#in_tip label="Tip" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate tip"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/tip = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/name = "Blue Jet"
+  /draft/rating = 3
+  /draft/seat = "22C"
+  /draft/tip = "Quiet side"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Airline is required"]
+  headless ok "Airline is required" unchanged
+share button={} native=[["share","💺 Seat Notes\n• Blue Jet\n• Nordic\n• Sky Air"]]
+
+## expressions ×13
+{"@call":"concat","args":{"values":["💺 Sea…#525080618b → "💺 Seat Notes\n• Blue Jet\n• Nordic\n• Sky Air"
+{"@call":"concat","args":{"values":[{"@pat…#5ade9dffe3 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"formatString","args":{"value":"$…#71089a3ccf → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#880cd973fb → 4
+{"@call":"round","args":{"digits":2,"value…#9d70480dc1 → 12
+{"@call":"sort","args":{"by":"name","desc"…#3803e1ed89 → [{"id":"s2","name":"Blue Jet","rating":3,"seat…#671bd25c3f

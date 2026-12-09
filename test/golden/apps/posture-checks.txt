@@ -1,0 +1,109 @@
+# posture-checks — Posture Checks
+
+## data
+start #6c1ca296ad checks:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","note":"Commute","spot":"Car","times":3},{…#1b8aa7f245
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+computed /view/chart = [{"label":"Desk","value":6},{"label":"Car","value":3},…#73681bce90
+reload same; reopen same
+without /checks: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧍 Posture Checks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share checks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Check"
+    Text#tip text="Tap + each time you straighten up." variant="caption"
+    Row#stats
+      Stat#st_count label="Checks" value=3
+      Stat#st_total label="Total Resets" value=13 caption="resets"
+      Stat#st_avg label="Avg Resets" value=4.3 caption="resets"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Desk","value":"D…#ccee4dd5d6
+    TextField#search label="Search" placeholder="Find checks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Commute**"
+              Text#r_meta text="Car · 3 resets" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":3}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit check"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ea72d56da8
+    Text#empty text="" variant="caption"
+    Chart#chart title="Resets by Spot" data=[{"label":"Desk","value":6},{"label":"Car","value":3},…#73681bce90
+
+## screen add
+  Column#root
+    Text#title text="## New check"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Morning desk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    ChoicePicker#in_spot label="Spot" displayStyle="chips" value=["Desk"] options=[{"label":"Desk","value":"Desk"},{"label":"Car","value…#03a3cfc333
+    Slider#in_times label="Resets (resets)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit check"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Morning desk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    ChoicePicker#in_spot label="Spot" displayStyle="chips" value=["Desk"] options=[{"label":"Desk","value":"Desk"},{"label":"Car","value…#03a3cfc333
+    Slider#in_times label="Resets (resets)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete check"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":3} native=[["haptic",null]]
+  /checks/1/times = 4
+  /view/chart/1/value = 4
+  /view/list/0/times = 4
+  /view/s/avg = 4.7
+  /view/s/total = 14
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/note = "Commute"
+  /draft/spot = "Car"
+  /draft/times = 3
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Check deleted"]
+  headless ok "Check deleted" unchanged
+save button={} toast=["Context is required"]
+  headless ok "Context is required" unchanged
+share button={} native=[["share","🧍 Posture Checks\n• Commute\n• Evening scroll\n• Morning desk"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🧍 Pos…#1125ccc7fe → "🧍 Posture Checks\n• Commute\n• Evening scroll\n• Morning desk"
+{"@call":"find","args":{"id":{"@path":"/$e…#db6444a505 → null
+{"@call":"first","args":{"value":{"@path":"/draft/spot"}}} → "Desk"
+{"@call":"formatString","args":{"value":"$…#6e9433a430 → " ·  resets"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"groupSum","args":{"by":"spot","f…#18e71bcf90 → [{"label":"Desk","value":6},{"label":"Car","va…#73681bce90
+{"@call":"if","args":{"condition":{"@call"…#2593d42375 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/checks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#cb459780d4 → 4.3
+{"@call":"round","args":{"digits":2,"value…#dfba7299cf → 13
+{"@call":"sort","args":{"by":"note","desc"…#bdb8b92241 → [{"id":"s2","note":"Commute","spot":"Car","tim…#1b8aa7f245

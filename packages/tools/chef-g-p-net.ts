@@ -1,7 +1,21 @@
-import { md5, sha1 } from "@noble/hashes/legacy.js";
-import { sha256 } from "@noble/hashes/sha2.js";
+import { sha1 } from "@noble/hashes/legacy.js";
 import { hex, lines, unhex, utf8, type Tool } from "./kit";
-import { ip4, ip4s, ip6, ip6full, ip6s, ip6words, kv, mk, rand } from "./chef-g-p-lib";
+import { args, chef } from "./cc";
+import ParseTLSRecord from "cyberchef/src/core/operations/ParseTLSRecord.mjs";
+import ParseTCP from "cyberchef/src/core/operations/ParseTCP.mjs";
+import ParseUDP from "cyberchef/src/core/operations/ParseUDP.mjs";
+import ParseTLV from "cyberchef/src/core/operations/ParseTLV.mjs";
+import JA3Fingerprint from "cyberchef/src/core/operations/JA3Fingerprint.mjs";
+import JA3SFingerprint from "cyberchef/src/core/operations/JA3SFingerprint.mjs";
+import JA4Fingerprint from "cyberchef/src/core/operations/JA4Fingerprint.mjs";
+import JA4ServerFingerprint from "cyberchef/src/core/operations/JA4ServerFingerprint.mjs";
+import HASSHClientFingerprint from "cyberchef/src/core/operations/HASSHClientFingerprint.mjs";
+import HASSHServerFingerprint from "cyberchef/src/core/operations/HASSHServerFingerprint.mjs";
+import ParseIPv6Address from "cyberchef/src/core/operations/ParseIPv6Address.mjs";
+import IPv6TransitionAddresses from "cyberchef/src/core/operations/IPv6TransitionAddresses.mjs";
+import ParseIPRange from "cyberchef/src/core/operations/ParseIPRange.mjs";
+import GroupIPAddresses from "cyberchef/src/core/operations/GroupIPAddresses.mjs";
+import { ip4, ip4s, ip6, ip6full, ip6s, mk, rand } from "./chef-g-p-lib";
 
 // Networking: IP maths, packet and handshake parsers, fingerprints, URIs, user agents and HTTP references.
 
@@ -26,12 +40,6 @@ export function rangeToCidrs(a: bigint, b: bigint, w: number) {
   }
   return out;
 }
-const cidr = (s: string): [bigint, bigint, number, number] => {
-  const [addr, pre] = s.trim().split("/"), [v, w] = anyIp(addr), p = pre === undefined ? w : Number(pre);
-  if (!(p >= 0 && p <= w)) throw new Error(`Bad prefix length in ${s}`);
-  const net = v & maskOf(p, w);
-  return [net, net | (((1n << BigInt(w)) - 1n) ^ maskOf(p, w)), p, w];
-};
 const bin = (n: bigint, w: number, group: number, sep: string) => n.toString(2).padStart(w, "0").match(new RegExp(`.{${group}}`, "g"))!.join(sep);
 
 // ---------- Byte reader for packet parsers ----------
@@ -52,66 +60,11 @@ const ETHERTYPES: Record<number, string> = { 0x0800: "IPv4", 0x0806: "ARP", 0x86
 const PROTOCOLS: Record<number, string> = { 1: "ICMP", 2: "IGMP", 4: "IPv4 (encapsulation)", 6: "TCP", 17: "UDP", 41: "IPv6 (encapsulation)", 47: "GRE", 50: "ESP", 51: "AH", 58: "ICMPv6", 89: "OSPF", 103: "PIM", 112: "VRRP", 132: "SCTP" };
 const inetSum = (b: Uint8Array) => { let s = 0; for (let i = 0; i < b.length; i += 2) s += (b[i] << 8) | (b[i + 1] ?? 0); while (s >> 16) s = (s & 0xffff) + (s >> 16); return ~s & 0xffff; };
 
-// ---------- TLS ----------
-const GREASE = (v: number) => (v & 0x0f0f) === 0x0a0a && v >> 8 === (v & 0xff);
-const TLS_VER: Record<number, string> = { 0x0300: "SSL 3.0", 0x0301: "TLS 1.0", 0x0302: "TLS 1.1", 0x0303: "TLS 1.2", 0x0304: "TLS 1.3", 0xfeff: "DTLS 1.0", 0xfefd: "DTLS 1.2", 0xfefc: "DTLS 1.3" };
-const EXT_NAMES: Record<number, string> = { 0: "server_name", 1: "max_fragment_length", 5: "status_request", 10: "supported_groups", 11: "ec_point_formats", 13: "signature_algorithms", 14: "use_srtp", 15: "heartbeat", 16: "application_layer_protocol_negotiation", 18: "signed_certificate_timestamp", 21: "padding", 22: "encrypt_then_mac", 23: "extended_master_secret", 27: "compress_certificate", 28: "record_size_limit", 35: "session_ticket", 41: "pre_shared_key", 42: "early_data", 43: "supported_versions", 44: "cookie", 45: "psk_key_exchange_modes", 47: "certificate_authorities", 49: "post_handshake_auth", 50: "signature_algorithms_cert", 51: "key_share", 57: "quic_transport_parameters", 17513: "application_settings", 65037: "encrypted_client_hello", 65281: "renegotiation_info" };
-const CIPHERS: Record<number, string> = { 0x1301: "TLS_AES_128_GCM_SHA256", 0x1302: "TLS_AES_256_GCM_SHA384", 0x1303: "TLS_CHACHA20_POLY1305_SHA256", 0xc02b: "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", 0xc02f: "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", 0xc02c: "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", 0xc030: "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", 0xcca9: "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", 0xcca8: "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256", 0xc013: "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", 0xc014: "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", 0x009c: "TLS_RSA_WITH_AES_128_GCM_SHA256", 0x009d: "TLS_RSA_WITH_AES_256_GCM_SHA384", 0x002f: "TLS_RSA_WITH_AES_128_CBC_SHA", 0x0035: "TLS_RSA_WITH_AES_256_CBC_SHA", 0x000a: "TLS_RSA_WITH_3DES_EDE_CBC_SHA", 0x00ff: "TLS_EMPTY_RENEGOTIATION_INFO_SCSV" };
-const GROUPS: Record<number, string> = { 23: "secp256r1", 24: "secp384r1", 25: "secp521r1", 29: "x25519", 30: "x448", 256: "ffdhe2048", 257: "ffdhe3072", 4588: "X25519MLKEM768" };
-type Ext = { type: number; data: Uint8Array };
-type Hello = { kind: "client" | "server"; version: number; random: string; sessionId: string; ciphers: number[]; compression: number[]; exts: Ext[] };
-/** Accepts a TLS record, a bare handshake message, or a ClientHello/ServerHello body. */
-function parseHello(b: Uint8Array): Hello {
-  let r = new Rd(b);
-  if (b[0] === 0x16 && b[1] === 3) r.bytes(5);
-  const t = r.u8();
-  if (t !== 1 && t !== 2) throw new Error("Not a ClientHello or ServerHello handshake message");
-  const len = r.u24(); r = new Rd(r.bytes(Math.min(len, r.left)));
-  const h: Hello = { kind: t === 1 ? "client" : "server", version: r.u16(), random: hex(r.bytes(32)), sessionId: hex(r.bytes(r.u8())), ciphers: [], compression: [], exts: [] };
-  if (t === 1) { const c = new Rd(r.bytes(r.u16())); while (c.left >= 2) h.ciphers.push(c.u16()); h.compression = Array.from(r.bytes(r.u8())); }
-  else { h.ciphers = [r.u16()]; h.compression = [r.u8()]; }
-  if (r.left >= 2) { const e = new Rd(r.bytes(r.u16())); while (e.left >= 4) { const type = e.u16(); h.exts.push({ type, data: e.bytes(e.u16()) }); } }
-  return h;
-}
-const ext = (h: Hello, t: number) => h.exts.find((e) => e.type === t)?.data;
-const list16 = (d: Uint8Array | undefined, lenBytes = 2) => { if (!d) return []; const r = new Rd(d); const n = lenBytes === 2 ? r.u16() : r.u8(); const o: number[] = []; const e = new Rd(r.bytes(Math.min(n, r.left))); while (e.left >= 2) o.push(e.u16()); return o; };
-const alpns = (d?: Uint8Array) => { if (!d) return []; const r = new Rd(d); const e = new Rd(r.bytes(r.u16())), o: string[] = []; while (e.left) o.push(new TextDecoder().decode(e.bytes(e.u8()))); return o; };
-const sni = (d?: Uint8Array) => { if (!d) return undefined; const r = new Rd(d); r.u16(); r.u8(); return new TextDecoder().decode(r.bytes(r.u16())); };
-const ja3 = (h: Hello) => [h.version, h.ciphers.filter((c) => !GREASE(c)).join("-"), h.exts.map((e) => e.type).filter((t) => !GREASE(t)).join("-"), list16(ext(h, 10)).filter((g) => !GREASE(g)).join("-"), Array.from(ext(h, 11)?.subarray(1) ?? []).join("-")].join(",");
-const ja3s = (h: Hello) => [h.version, h.ciphers[0], h.exts.map((e) => e.type).filter((t) => !GREASE(t)).join("-")].join(",");
-const JA4V: Record<number, string> = { 0x0304: "13", 0x0303: "12", 0x0302: "11", 0x0301: "10", 0x0300: "s3", 0x0002: "s2", 0xfeff: "d1", 0xfefd: "d2", 0xfefc: "d3" };
-const h4 = (n: number) => n.toString(16).padStart(4, "0");
-const sha12 = (s: string) => (s ? hex(sha256(utf8(s))).slice(0, 12) : "000000000000");
-const alpnCode = (a?: string) => { if (!a) return "00"; const ok = (c: string) => /[0-9a-z]/i.test(c); return ok(a[0]) && ok(a[a.length - 1]) ? a[0] + a[a.length - 1] : (hex(utf8(a[0])).slice(0, 1) + hex(utf8(a[a.length - 1])).slice(-1)); };
-const ja4Version = (h: Hello) => { const sv = h.kind === "client" ? list16(ext(h, 43), 1) : ext(h, 43) ? [new Rd(ext(h, 43)!).u16()] : []; const v = Math.max(0, ...sv.filter((x) => !GREASE(x))) || h.version; return JA4V[v] ?? "00"; };
-function ja4(h: Hello, proto: string) {
-  const ciphers = h.ciphers.filter((c) => !GREASE(c)), exts = h.exts.map((e) => e.type).filter((t) => !GREASE(t));
-  const a = `${proto}${ja4Version(h)}${ext(h, 0) ? "d" : "i"}${String(Math.min(99, ciphers.length)).padStart(2, "0")}${String(Math.min(99, exts.length)).padStart(2, "0")}${alpnCode(alpns(ext(h, 16))[0])}`;
-  const b = sha12(ciphers.map(h4).sort().join(","));
-  const sig = list16(ext(h, 13)).map(h4).join(",");
-  const e = exts.filter((t) => t !== 0 && t !== 16).map(h4).sort().join(",");
-  return { ja4: `${a}_${b}_${e ? sha12(sig ? `${e}_${sig}` : e) : "000000000000"}`, ja4_r: `${a}_${ciphers.map(h4).sort().join(",")}_${e}${sig ? "_" + sig : ""}` };
-}
-function ja4s(h: Hello, proto: string) {
-  const exts = h.exts.map((e) => e.type);
-  const a = `${proto}${ja4Version(h)}${String(Math.min(99, exts.length)).padStart(2, "0")}${alpnCode(alpns(ext(h, 16))[0])}`;
-  return { ja4s: `${a}_${h4(h.ciphers[0])}_${sha12(exts.map(h4).join(","))}`, ja4s_r: `${a}_${h4(h.ciphers[0])}_${exts.map(h4).join(",")}` };
-}
-
-// ---------- SSH KEXINIT ----------
-function kexinit(b: Uint8Array) {
-  let r = new Rd(b);
-  if (b[0] !== 20) { r.u32(); const padLen = r.u8(); r = new Rd(r.bytes(r.left - padLen)); }
-  if (r.u8() !== 20) throw new Error("Not an SSH_MSG_KEXINIT (type 20) message");
-  r.bytes(16);
-  const names = ["kex", "hostKey", "encC2S", "encS2C", "macC2S", "macS2C", "compC2S", "compS2C", "langC2S", "langS2C"];
-  return Object.fromEntries(names.map((n) => [n, new TextDecoder().decode(r.bytes(r.u32()))])) as Record<string, string>;
-}
-const hassh = (b: Uint8Array, server: boolean, out: string) => {
-  const k = kexinit(b), algs = server ? [k.kex, k.encS2C, k.macS2C, k.compS2C].join(";") : [k.kex, k.encC2S, k.macC2S, k.compC2S].join(";");
-  const h = hex(md5(utf8(algs)));
-  return out === "Hash digest" ? h : out === "HASSH algorithms string" ? algs : { hassh: h, algorithms: algs, ...k };
-};
+// ---------- CyberChef ops: JSON results come straight from op.run ----------
+const raw = (Op: Parameters<typeof chef>[0], input: unknown, named?: Record<string, unknown>) => { const op = new Op(); return op.run(input, args(op, named)); };
+const ccHex = async (Op: Parameters<typeof chef>[0], s: unknown, named: Record<string, unknown> = {}) => String(await chef(Op, String(s ?? "").replace(/0x|\\x|\s/gi, ""), { "Input format": "Hex", ...named }));
+/** HASSH ops want a whole SSH packet: wrap a bare KEXINIT payload (type 20) in length + padding. */
+const sshPacket = (s: unknown) => { const b = hexIn(s); if (b[0] !== 20) return hex(b); const n = b.length + 5; return hex(Uint8Array.from([n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255, 4, ...b, 0, 0, 0, 0])); };
 
 // ---------- Reference data ----------
 const STATUS: [number, string, string][] = [
@@ -171,7 +124,6 @@ const nl = (s: string) => [0, 0, ...b16(s.length), ...asc(s)];
 const kexBody = [20, ...new Array(16).fill(0), ...["curve25519-sha256", "ssh-ed25519", "aes128-ctr", "aes256-ctr", "hmac-sha2-256", "hmac-sha2-512", "none", "none", "", ""].flatMap(nl), 0, 0, 0, 0, 0];
 const KEX = hex(Uint8Array.from(kexBody));
 const kexPacket = hex(Uint8Array.from([0, 0, ...b16(kexBody.length + 5), 4, ...kexBody, 0, 0, 0, 0]));
-const concat2 = (a: number[], b: Uint8Array) => Uint8Array.from([...a, ...b]);
 
 // ---------- Tools ----------
 const ipIn = (v = "") => ({ name: "ip", label: "IP address", value: v });
@@ -179,15 +131,12 @@ export const tools: Tool[] = [
   mk({
     id: "group-ipaddresses", name: "Group IP Addresses", summary: "Group a list of IPv4/IPv6 addresses by subnet.", group: "network",
     in: [{ name: "input", label: "Addresses (one per line)", kind: "long" }, { name: "v4prefix", label: "IPv4 prefix", kind: "number", value: 24 }, { name: "v6prefix", label: "IPv6 prefix", kind: "number", value: 48 }, { name: "subnetsOnly", label: "Only show subnets", kind: "bool", value: false }],
-    run: (i) => {
-      const groups = new Map<string, string[]>();
-      for (const l of lines(i.input).map((s) => s.trim()).filter(Boolean)) {
-        const [v, w] = anyIp(l), p = w === 32 ? Number(i.v4prefix) : Number(i.v6prefix), key = `${fmtIp(v & maskOf(p, w), w)}/${p}`;
-        groups.set(key, [...(groups.get(key) ?? []), fmtIp(v, w)]);
-      }
-      return [...groups].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([k, v]) => (i.subnetsOnly ? k : `${k}\n${v.map((x) => "  " + x).join("\n")}`)).join("\n");
+    run: async (i) => {
+      const all = lines(i.input).map((s) => s.trim()).filter(Boolean), part = (v6: boolean) => all.filter((l) => isV6(l) === v6).join("\n");
+      const g = (v6: boolean) => (part(v6) ? chef(GroupIPAddresses, part(v6), { Delimiter: "Line feed", "Subnet (CIDR)": Number(v6 ? i.v6prefix : i.v4prefix), "Only show the subnets": !!i.subnetsOnly }) : "");
+      return `${await g(false)}${await g(true)}`.trim();
     },
-    tests: [[{ input: "10.0.0.5\n192.168.1.7\n10.0.0.9\n2001:db8::1" }, "10.0.0.0/24\n  10.0.0.5\n  10.0.0.9\n192.168.1.0/24\n  192.168.1.7\n2001:db8::/48\n  2001:db8::1"], [{ input: "10.0.0.5\n10.0.1.5", v4prefix: 16, subnetsOnly: true }, "10.0.0.0/16"]],
+    tests: [[{ input: "10.0.0.5\n192.168.1.7\n10.0.0.9\n2001:db8::1" }, "10.0.0.0/24\n  10.0.0.5\n  10.0.0.9\n\n192.168.1.0/24\n  192.168.1.7\n\n2001:db8::/48\n  2001:db8::1"], [{ input: "10.0.0.5\n10.0.1.5", v4prefix: 16, subnetsOnly: true }, "10.0.0.0/16"]],
   }),
   mk({
     id: "ip-converter", name: "IP Address Converter", summary: "Show an IPv4 or IPv6 address as decimal, hex, binary, octal and its other notations.", group: "network",
@@ -231,18 +180,9 @@ export const tools: Tool[] = [
   mk({
     id: "ipv6-transition-addresses", name: "IPv6 Transition Addresses", summary: "IPv4 → IPv4-mapped, 6to4, NAT64 and IPv4-translated IPv6 forms (or back from IPv6).", group: "network",
     in: [{ name: "input", label: "Addresses (one per line)", kind: "long" }],
-    run: (i) => lines(i.input).map((l) => l.trim()).filter(Boolean).map((l) => {
-      if (!isV6(l)) {
-        const n = BigInt(ip4(l));
-        return [`IPv4: ${l}`, `IPv4-mapped: ::ffff:${l} (${ip6s((0xffffn << 32n) | n)})`, `IPv4-translated: ::ffff:0:${l}`, `6to4 prefix: 2002:${ip6words(n)[6].toString(16)}:${ip6words(n)[7].toString(16)}::/48`, `NAT64 (64:ff9b::/96): 64:ff9b::${l} (${ip6s((0x64ff9bn << 96n) | n)})`, `IPv4-compatible (deprecated): ::${l}`].join("\n");
-      }
-      const v = ip6(l), low = ip4s(Number(v & 0xffffffffn)), w = ip6words(v);
-      const kind = v >> 32n === 0xffffn ? "IPv4-mapped" : v >> 32n === 0xffff0000n ? "IPv4-translated" : v >> 32n === 0x64ff9b0000000000000000n ? "NAT64" : w[0] === 0x2002 ? "6to4" : v >> 32n === 0n ? "IPv4-compatible" : undefined;
-      if (!kind) return `${l}: no embedded IPv4 address`;
-      return `${l}: ${kind}, IPv4 ${kind === "6to4" ? ip4s(w[1] * 65536 + w[2]) : low}`;
-    }).join("\n\n"),
-    tests: [[{ input: "198.51.100.7" }, "IPv4: 198.51.100.7\nIPv4-mapped: ::ffff:198.51.100.7 (::ffff:c633:6407)\nIPv4-translated: ::ffff:0:198.51.100.7\n6to4 prefix: 2002:c633:6407::/48\nNAT64 (64:ff9b::/96): 64:ff9b::198.51.100.7 (64:ff9b::c633:6407)\nIPv4-compatible (deprecated): ::198.51.100.7"],
-      [{ input: "2002:c633:6407::1\n64:ff9b::c633:6407" }, "2002:c633:6407::1: 6to4, IPv4 198.51.100.7\n\n64:ff9b::c633:6407: NAT64, IPv4 198.51.100.7"]],
+    run: (i) => chef(IPv6TransitionAddresses, String(i.input ?? "")).then((s) => String(s).trimEnd()),
+    tests: [[{ input: "198.51.100.7" }, "6to4: 2002:c633:6407::/48\nIPv4 Mapped: ::ffff:c633:6407\nIPv4 Translated: ::ffff:0:c633:6407\nNat 64: 64:ff9b::c633:6407"],
+      [{ input: "2002:c633:6407::1\n64:ff9b::c633:6407" }, "IPv4: 198.51.100.7\nIPv4: 198.51.100.7"]],
   }),
   mk({
     id: "ipv6-ula-generator", name: "IPv6 ULA Generator", summary: "Generate a unique local IPv6 /48 prefix (RFC 4193) from a MAC address and the time.", group: "network",
@@ -262,44 +202,16 @@ export const tools: Tool[] = [
   mk({
     id: "parse-iprange", name: "Parse IP Range", summary: "Expand a CIDR block, a start-end range or a list into network details and addresses.", group: "network",
     in: [{ name: "input", label: "CIDR, range (a-b) or list", kind: "long" }, { name: "info", label: "Include network info", kind: "bool", value: true }, { name: "enumerate", label: "List addresses", kind: "bool", value: true }, { name: "max", label: "Max addresses to list", kind: "number", value: 65536 }],
-    run: (i) => {
-      return lines(i.input).map((l) => l.trim()).filter(Boolean).map((l) => {
-        let a: bigint, b: bigint, w: number, head: string[] = [];
-        if (l.includes("-")) { const [x, y] = l.split("-"); [a, w] = anyIp(x); [b] = anyIp(y); if (a > b) [a, b] = [b, a]; head = [`Range: ${fmtIp(a, w)} - ${fmtIp(b, w)}`, `CIDR blocks: ${rangeToCidrs(a, b, w).join(", ")}`]; }
-        else { let p: number; [a, b, p, w] = cidr(l); head = [`Network: ${fmtIp(a, w)}`, `CIDR: /${p}`, `Mask: ${fmtIp(maskOf(p, w), w)}`, ...(w === 32 ? [`Wildcard: ${ip4s(Number(~Number(maskOf(p, 32)) >>> 0))}`, `Broadcast: ${fmtIp(b, w)}`] : []), `Range: ${fmtIp(a, w)} - ${fmtIp(b, w)}`]; }
-        const count = b - a + 1n; head.push(`Total addresses: ${count}`);
-        if (i.enumerate && count > BigInt(Number(i.max))) throw new Error(`${count} addresses is over the limit of ${i.max}; raise it or turn off listing`);
-        const list = i.enumerate ? Array.from({ length: Number(count) }, (_, k) => fmtIp(a + BigInt(k), w)) : [];
-        return [...(i.info ? head : []), ...(i.info && list.length ? [""] : []), ...list].join("\n");
-      }).join("\n\n");
-    },
-    tests: [[{ input: "192.168.1.0/30" }, "Network: 192.168.1.0\nCIDR: /30\nMask: 255.255.255.252\nWildcard: 0.0.0.3\nBroadcast: 192.168.1.3\nRange: 192.168.1.0 - 192.168.1.3\nTotal addresses: 4\n\n192.168.1.0\n192.168.1.1\n192.168.1.2\n192.168.1.3"],
-      [{ input: "10.0.0.3-10.0.0.5", info: false }, "10.0.0.3\n10.0.0.4\n10.0.0.5"], [{ input: "2001:db8::/126", enumerate: false }, (o) => String(o).includes("Total addresses: 4")]],
+    run: async (i) => String(await chef(ParseIPRange, String(i.input ?? ""), { "Include network info": !!i.info, "Enumerate IP addresses": !!i.enumerate, "Allow large queries": Number(i.max) > 65536 })).trimEnd(),
+    tests: [[{ input: "192.168.1.0/30" }, "Network: 192.168.1.0\nCIDR: 30\nMask: 255.255.255.252\nRange: 192.168.1.0 - 192.168.1.3\nTotal addresses in range: 4\n\n192.168.1.0\n192.168.1.1\n192.168.1.2\n192.168.1.3"],
+      [{ input: "10.0.0.3-10.0.0.5", info: false }, "10.0.0.3\n10.0.0.4\n10.0.0.5"], [{ input: "2001:db8::/126", enumerate: false }, (o) => String(o).includes("Total addresses in range: 4")]],
   }),
   mk({
     id: "parse-ipv6-address", name: "Parse IPv6 Address", summary: "Expand, compress and classify an IPv6 address, decoding embedded IPv4, Teredo and EUI-64 details.", group: "network",
     in: [ipIn("2001:0000:4136:e378:8000:63bf:3fff:fdd2")],
-    run: (i) => {
-      const v = ip6(String(i.ip)), w = ip6words(v), out: string[] = [`Longhand: ${ip6full(v)}`, `Shorthand: ${ip6s(v)}`];
-      const low32 = ip4s(Number(v & 0xffffffffn));
-      if (v === 0n) out.push("Unspecified address (::)");
-      else if (v === 1n) out.push("Loopback address (::1)");
-      else if (v >> 32n === 0xffffn) out.push(`IPv4-mapped address: ${low32}`);
-      else if (v >> 32n === 0x64ff9b0000000000000000n) out.push(`NAT64 (well-known prefix) for IPv4 ${low32}`);
-      else if (w[0] === 0x2001 && w[1] === 0) {
-        out.push("Teredo tunnel address", `Server IPv4: ${ip4s(w[2] * 65536 + w[3])}`, `Flags: 0x${w[4].toString(16)}${w[4] & 0x8000 ? " (cone NAT)" : ""}`, `Client UDP port: ${w[5] ^ 0xffff}`, `Client IPv4: ${ip4s(((w[6] ^ 0xffff) * 65536 + (w[7] ^ 0xffff)) >>> 0)}`);
-      } else if (w[0] === 0x2002) out.push(`6to4 address, embedded IPv4: ${ip4s(w[1] * 65536 + w[2])}`);
-      else if (w[0] === 0x2001 && w[1] === 0xdb8) out.push("Documentation range (2001:db8::/32)");
-      else if ((w[0] & 0xffc0) === 0xfe80) out.push("Link-local address (fe80::/10)");
-      else if ((w[0] & 0xfe00) === 0xfc00) out.push(`Unique local address (fc00::/7), global ID ${hex(Uint8Array.of(w[0] & 255, w[1] >> 8, w[1] & 255, w[2] >> 8, w[2] & 255))}, subnet ${w[3].toString(16)}`);
-      else if (w[0] >> 8 === 0xff) out.push(`Multicast, scope ${({ 1: "interface-local", 2: "link-local", 4: "admin-local", 5: "site-local", 8: "organisation-local", 14: "global" } as Record<number, string>)[w[0] & 15] ?? w[0] & 15}`);
-      else if ((w[0] & 0xe000) === 0x2000) out.push("Global unicast (2000::/3)");
-      if ((w[5] & 0xff) === 0xff && w[6] >> 8 === 0xfe) out.push(`Interface ID is EUI-64; MAC ${mac(Uint8Array.of((w[4] >> 8) ^ 2, w[4] & 255, w[5] >> 8, w[6] & 255, w[7] >> 8, w[7] & 255))}`);
-      out.push(`Reverse DNS: ${ip6full(v).replace(/:/g, "").split("").reverse().join(".")}.ip6.arpa`);
-      return out.join("\n");
-    },
-    tests: [[{ ip: "2001:0000:4136:e378:8000:63bf:3fff:fdd2" }, (o) => ["Teredo tunnel address", "Server IPv4: 65.54.227.120", "Client UDP port: 40000", "Client IPv4: 192.0.2.45"].every((x) => String(o).includes(x))],
-      [{ ip: "fe80::0211:22ff:fe33:4455" }, (o) => String(o).includes("Shorthand: fe80::211:22ff:fe33:4455") && String(o).includes("MAC 00:11:22:33:44:55") && String(o).includes("Link-local")]],
+    run: async (i) => String(await chef(ParseIPv6Address, String(i.ip).trim())),
+    tests: [[{ ip: "2001:0000:4136:e378:8000:63bf:3fff:fdd2" }, (o) => ["Teredo tunneling", "Server IPv4 address: 65.54.227.120", "Client UDP port:     40000", "Client IPv4 address: 192.0.2.45"].every((x) => String(o).includes(x))],
+      [{ ip: "fe80::0211:22ff:fe33:4455" }, (o) => String(o).includes("Shorthand: fe80::211:22ff:fe33:4455") && String(o).includes("MAC address:          00:11:22:33:44:55") && String(o).includes("link-local")]],
   }),
   mk({
     id: "parse-ethernet-frame", name: "Parse Ethernet Frame", summary: "Decode an Ethernet II frame (hex): MACs, VLAN tags, EtherType and payload.", group: "network",
@@ -333,110 +245,57 @@ export const tools: Tool[] = [
   mk({
     id: "parse-tcp", name: "Parse TCP", summary: "Decode a TCP segment header (hex) including flags and options.", group: "network",
     in: [{ name: "input", label: "Segment (hex)", kind: "long" }],
-    run: (i) => {
-      const b = hexIn(i.input), r = new Rd(b), o: Record<string, unknown> = { sourcePort: r.u16(), destinationPort: r.u16(), sequence: r.u32(), acknowledgement: r.u32() };
-      const x = r.u16(), off = (x >> 12) * 4;
-      o.dataOffset = off;
-      o.flags = ["NS", "CWR", "ECE", "URG", "ACK", "PSH", "RST", "SYN", "FIN"].filter((_, k) => (x >> (8 - k)) & 1).join(" ") || "none";
-      o.window = r.u16(); o.checksum = "0x" + r.u16().toString(16).padStart(4, "0"); o.urgentPointer = r.u16();
-      const opts: string[] = [], or = new Rd(b.slice(20, off));
-      while (or.left) {
-        const k = or.u8(); if (k === 0) { opts.push("End of options"); break; } if (k === 1) { opts.push("NOP"); continue; }
-        const d = or.bytes(or.u8() - 2), dv = new Rd(d);
-        opts.push(k === 2 ? `MSS ${dv.u16()}` : k === 3 ? `Window scale ${d[0]} (×${2 ** d[0]})` : k === 4 ? "SACK permitted" : k === 5 ? `SACK ${Array.from({ length: d.length / 8 }, () => `${dv.u32()}-${dv.u32()}`).join(", ")}` : k === 8 ? `Timestamps ${dv.u32()} / ${dv.u32()}` : `Option ${k}: ${hex(d)}`);
-      }
-      if (opts.length) o.options = opts;
-      if (b.length > off) o.payload = hex(b.subarray(off));
-      return o;
-    },
-    tests: [[{ input: "01bbc8220000000100000000a002ffff00000000020405b4010303080402080a0000000a00000000" }, { sourcePort: 443, destinationPort: 51234, sequence: 1, acknowledgement: 0, dataOffset: 40, flags: "SYN", window: 65535, checksum: "0x0000", urgentPointer: 0, options: ["MSS 1460", "NOP", "Window scale 8 (×256)", "SACK permitted", "Timestamps 10 / 0"] }],
-      [{ input: "0050d4310000000a0000000550180200abcd0000 4869" }, (o) => (o as { flags: string }).flags === "ACK PSH" && (o as { payload: string }).payload === "4869"]],
+    run: (i) => raw(ParseTCP, String(i.input ?? "").replace(/0x|\\x|\s/gi, ""), { "Input format": "Hex" }),
+    tests: [[{ input: "01bbc8220000000100000000a002ffff00000000020405b4010303080402080a0000000a00000000" }, { "Source port": 443, "Destination port": 51234, "Sequence number": "1", "Acknowledgement number": 0, "Data offset": "10 (40 bytes)", Flags: { Reserved: "000", NS: 0, CWR: 0, ECE: 0, URG: 0, ACK: 0, PSH: 0, RST: 0, SYN: 1, FIN: 0 }, "Window size": "65535 (Scaled: 16776960)", Checksum: "0x0000", "Urgent pointer": "0x0000", Options: { "Maximum Segment Size": { Kind: 2, Length: 4, Value: 1460 }, "No-Operation": { Kind: 1 }, "Window Scale": { Kind: 3, Length: 3, Value: { "Shift count": 8, Multiplier: 256 } }, "SACK Permitted": { Kind: 4, Length: 2 }, Timestamps: { Kind: 8, Length: 10, Value: { "Current Timestamp": "10", "Echo Reply": "0" } } } }],
+      [{ input: "0050d4310000000a0000000550180200abcd0000 4869" }, (o) => (o as { Flags: { ACK: number; PSH: number } }).Flags.ACK === 1 && (o as { Flags: { PSH: number } }).Flags.PSH === 1 && (o as { Data: string }).Data === "0x4869"]],
   }),
   mk({
     id: "parse-udp", name: "Parse UDP", summary: "Decode a UDP datagram header (hex).", group: "network",
     in: [{ name: "input", label: "Datagram (hex)", kind: "long" }],
-    run: (i) => { const r = new Rd(hexIn(i.input)); return { sourcePort: r.u16(), destinationPort: r.u16(), length: r.u16(), checksum: "0x" + r.u16().toString(16).padStart(4, "0"), payload: hex(r.bytes(r.left)) }; },
-    tests: [[{ input: "d0e8003500121234abcdef0102030405060708" }, { sourcePort: 53480, destinationPort: 53, length: 18, checksum: "0x1234", payload: "abcdef0102030405060708" }], [{ input: "0043004400080000" }, { sourcePort: 67, destinationPort: 68, length: 8, checksum: "0x0000", payload: "" }]],
+    run: (i) => raw(ParseUDP, String(i.input ?? "").replace(/0x|\\x|\s/gi, ""), { "Input format": "Hex" }),
+    tests: [[{ input: "d0e8003500121234abcdef0102030405060708" }, { "Source port": 53480, "Destination port": 53, Length: 18, Checksum: "0x1234", Data: "0xabcdef01020304050607" }], [{ input: "0043004400080000" }, { "Source port": 67, "Destination port": 68, Length: 8, Checksum: "0x0000" }]],
   }),
   mk({
     id: "parse-tlsrecord", name: "Parse TLS Record", summary: "Decode TLS records (hex): record layer, handshake messages, hello fields and extensions.", group: "network",
     in: [{ name: "input", label: "TLS bytes (hex)", kind: "long" }],
-    run: (i) => {
-      const r = new Rd(hexIn(i.input)), out: unknown[] = [];
-      const TYPES: Record<number, string> = { 20: "change_cipher_spec", 21: "alert", 22: "handshake", 23: "application_data", 24: "heartbeat" };
-      const HS: Record<number, string> = { 0: "hello_request", 1: "client_hello", 2: "server_hello", 4: "new_session_ticket", 8: "encrypted_extensions", 11: "certificate", 12: "server_key_exchange", 13: "certificate_request", 14: "server_hello_done", 15: "certificate_verify", 16: "client_key_exchange", 20: "finished" };
-      while (r.left >= 5) {
-        const type = r.u8(), version = r.u16(), body = r.bytes(Math.min(r.u16(), r.left)), rec: Record<string, unknown> = { type: TYPES[type] ?? type, version: TLS_VER[version] ?? "0x" + h4(version), length: body.length };
-        if (type === 22) {
-          const hr = new Rd(body), msgs: unknown[] = [];
-          while (hr.left >= 4) {
-            const t = hr.u8(), m = hr.bytes(Math.min(hr.u24(), hr.left)), msg: Record<string, unknown> = { type: HS[t] ?? t, length: m.length };
-            if (t === 1 || t === 2) {
-              const h = parseHello(concat2([t, m.length >> 16, (m.length >> 8) & 255, m.length & 255], m));
-              Object.assign(msg, { version: TLS_VER[h.version] ?? h4(h.version), random: h.random, sessionId: h.sessionId || undefined, cipherSuites: h.ciphers.map((c) => (GREASE(c) ? `GREASE 0x${h4(c)}` : CIPHERS[c] ?? `0x${h4(c)}`)), compression: h.compression,
-                extensions: h.exts.map((e) => {
-                  const name = GREASE(e.type) ? "GREASE" : EXT_NAMES[e.type] ?? `unknown (${e.type})`;
-                  const v = e.type === 0 && t === 1 ? sni(e.data) : e.type === 16 ? alpns(e.data).join(", ") : e.type === 10 ? list16(e.data).map((g) => GROUPS[g] ?? (GREASE(g) ? "GREASE" : g)).join(", ") : e.type === 43 ? (t === 1 ? list16(e.data, 1) : [new Rd(e.data).u16()]).map((x) => TLS_VER[x] ?? (GREASE(x) ? "GREASE" : h4(x))).join(", ") : e.data.length ? hex(e.data) : "";
-                  return v ? `${name}: ${v}` : name;
-                }) });
-            } else if (t === 11) { const cr = new Rd(m); if (cr.left > 3) { const all = new Rd(cr.bytes(Math.min(cr.u24(), cr.left))), lens: number[] = []; while (all.left >= 3) lens.push(all.bytes(all.u24()).length); msg.certificates = lens.map((n) => `${n} bytes`); } }
-            msgs.push(msg);
-          }
-          rec.messages = msgs;
-        } else if (type === 21 && body.length === 2) rec.alert = `${body[0] === 2 ? "fatal" : "warning"} ${body[1]}`;
-        else rec.data = hex(body);
-        out.push(rec);
-      }
-      if (!out.length) throw new Error("No complete TLS record found");
-      return out;
-    },
-    tests: [[{ input: CH }, (o) => { const m = (o as { messages: Record<string, unknown>[] }[])[0].messages[0]; return m.type === "client_hello" && (m.extensions as string[]).includes("server_name: example.com") && (m.extensions as string[]).includes("application_layer_protocol_negotiation: h2, http/1.1") && (m.cipherSuites as string[])[1] === "TLS_AES_128_GCM_SHA256"; }],
-      [{ input: "15030300020228" }, [{ type: "alert", version: "TLS 1.2", length: 2, alert: "fatal 40" }]]],
+    run: (i) => raw(ParseTLSRecord, hexIn(i.input).buffer),
+    tests: [[{ input: CH }, (o) => { const r = (o as { handshakeType: string; cipherSuites: { values: string[] }; extensions: { values: { type: string; value?: string }[] } }[])[0]; return r.handshakeType === "client_hello" && r.cipherSuites.values[1] === "0x1301" && r.extensions.values.some((e) => e.type === "0x0000" && e.value === "0x000e00000b6578616d706c652e636f6d"); }],
+      [{ input: "15030300020228" }, [{ type: "alert", version: "0x0303", length: 2, value: "0x0228" }]]],
   }),
   mk({
     id: "parse-tlv", name: "Parse TLV", summary: "Split hex data into Tag-Length-Value items with configurable tag and length sizes.", group: "data",
     in: [{ name: "input", label: "Data (hex)", kind: "long" }, { name: "tagBytes", label: "Tag size (bytes)", kind: "number", value: 1 }, { name: "lenBytes", label: "Length size (bytes)", kind: "number", value: 1 }, { name: "ber", label: "BER-style length", kind: "bool", value: false }],
-    run: (i) => {
-      const r = new Rd(hexIn(i.input)), out: { tag: string; length: number; value: string }[] = [];
-      const num = (n: number) => { let v = 0; for (let k = 0; k < n; k++) v = v * 256 + r.u8(); return v; };
-      while (r.left) {
-        const tag = hex(r.bytes(Number(i.tagBytes)));
-        let len: number;
-        if (i.ber) { const f = r.u8(); len = f & 0x80 ? num(f & 0x7f) : f; } else len = num(Number(i.lenBytes));
-        out.push({ tag, length: len, value: hex(r.bytes(len)) });
-      }
-      return out;
-    },
+    run: (i) => (raw(ParseTLV, hexIn(i.input).buffer, { "Type/Key size": Number(i.tagBytes), "Length size": Number(i.lenBytes), "Use BER": !!i.ber }) as { key: number[]; length: number; value: number[] }[]).map((x) => ({ tag: hex(Uint8Array.from(x.key)), length: x.length, value: hex(Uint8Array.from(x.value)) })),
     tests: [[{ input: "0103aabbcc0200" }, [{ tag: "01", length: 3, value: "aabbcc" }, { tag: "02", length: 0, value: "" }]], [{ input: "9f02 8102 1234", tagBytes: 2, ber: true }, [{ tag: "9f02", length: 2, value: "1234" }]]],
   }),
   mk({
     id: "ja3-fingerprint", name: "JA3 Fingerprint", summary: "JA3 fingerprint of a TLS ClientHello (hex).", group: "network",
     in: [{ name: "input", label: "ClientHello (hex)", kind: "long" }, { name: "output", kind: "choice", options: ["Hash digest", "JA3 string", "Full details"], value: "Hash digest" }],
-    run: (i) => { const h = parseHello(hexIn(i.input)); if (h.kind !== "client") throw new Error("Expected a ClientHello"); const s = ja3(h), d = hex(md5(utf8(s))); return i.output === "JA3 string" ? s : i.output === "Full details" ? { ja3: d, string: s } : d; },
+    run: (i) => ccHex(JA3Fingerprint, i.input, { "Output format": i.output }),
     tests: [[{ input: CH }, "11138d9933242c3a03b6aad35a296476"], [{ input: CH, output: "JA3 string" }, "771,4865-4866-49195,0-10-11-13-16-43,29-23,0"]],
   }),
   mk({
     id: "ja3-sfingerprint", name: "JA3S Fingerprint", summary: "JA3S fingerprint of a TLS ServerHello (hex).", group: "network",
     in: [{ name: "input", label: "ServerHello (hex)", kind: "long" }, { name: "output", kind: "choice", options: ["Hash digest", "JA3S string", "Full details"], value: "Hash digest" }],
-    run: (i) => { const h = parseHello(hexIn(i.input)); if (h.kind !== "server") throw new Error("Expected a ServerHello"); const s = ja3s(h), d = hex(md5(utf8(s))); return i.output === "JA3S string" ? s : i.output === "Full details" ? { ja3s: d, string: s } : d; },
+    run: (i) => ccHex(JA3SFingerprint, i.input, { "Output format": i.output }),
     tests: [[{ input: SH }, "f4febc55ea12b31ae17cfb7e614afda8"], [{ input: SH, output: "JA3S string" }, "771,4865,43-51"]],
   }),
   mk({
     id: "ja4-fingerprint", name: "JA4 Fingerprint", summary: "JA4 fingerprint of a TLS ClientHello (hex), with the raw form.", group: "network",
     in: [{ name: "input", label: "ClientHello (hex)", kind: "long" }, { name: "transport", kind: "choice", options: ["TCP", "QUIC", "DTLS"], value: "TCP" }, { name: "output", kind: "choice", options: ["JA4", "JA4_r", "Both"], value: "JA4" }],
-    run: (i) => { const h = parseHello(hexIn(i.input)); if (h.kind !== "client") throw new Error("Expected a ClientHello"); const r = ja4(h, ({ TCP: "t", QUIC: "q", DTLS: "d" } as Record<string, string>)[String(i.transport)]); return i.output === "JA4" ? r.ja4 : i.output === "JA4_r" ? r.ja4_r : r; },
+    run: async (i) => { const t = ({ TCP: "t", QUIC: "q", DTLS: "d" } as Record<string, string>)[String(i.transport)], all = (await ccHex(JA4Fingerprint, i.input, { "Output format": "All" })).split("\n").map((l) => t + l.replace(/^\S+\s+t/, "")); return i.output === "JA4" ? all[0] : i.output === "JA4_r" ? all[2] : { ja4: all[0], ja4_r: all[2] }; },
     tests: [[{ input: CH }, "t13d0306h2_5559582ccdc4_fb71836bce29"], [{ input: CH, output: "JA4_r" }, "t13d0306h2_1301,1302,c02b_000a,000b,000d,002b_0403,0804"]],
   }),
   mk({
     id: "ja4-server-fingerprint", name: "JA4S Fingerprint", summary: "JA4S fingerprint of a TLS ServerHello (hex).", group: "network",
     in: [{ name: "input", label: "ServerHello (hex)", kind: "long" }, { name: "transport", kind: "choice", options: ["TCP", "QUIC", "DTLS"], value: "TCP" }, { name: "output", kind: "choice", options: ["JA4S", "JA4S_r", "Both"], value: "JA4S" }],
-    run: (i) => { const h = parseHello(hexIn(i.input)); if (h.kind !== "server") throw new Error("Expected a ServerHello"); const r = ja4s(h, ({ TCP: "t", QUIC: "q", DTLS: "d" } as Record<string, string>)[String(i.transport)]); return i.output === "JA4S" ? r.ja4s : i.output === "JA4S_r" ? r.ja4s_r : r; },
+    run: async (i) => { const t = ({ TCP: "t", QUIC: "q", DTLS: "d" } as Record<string, string>)[String(i.transport)], all = (await ccHex(JA4ServerFingerprint, i.input, { "Output format": "Both" })).split("\n").map((l) => t + l.replace(/^\S+\s+t/, "")); return i.output === "JA4S" ? all[0] : i.output === "JA4S_r" ? all[1] : { ja4s: all[0], ja4s_r: all[1] }; },
     tests: [[{ input: SH }, "t130200_1301_a56c5b993250"], [{ input: SH, output: "JA4S_r" }, "t130200_1301_002b,0033"]],
   }),
   ...(["client", "server"] as const).map((side) => mk({
     id: `hassh${side}-fingerprint`, name: `HASSH ${side === "client" ? "Client" : "Server"} Fingerprint`, summary: `HASSH${side === "server" ? "Server" : ""} fingerprint of an SSH KEXINIT message (hex).`, group: "network",
     in: [{ name: "input", label: "KEXINIT packet or payload (hex)", kind: "long" }, { name: "output", kind: "choice", options: ["Hash digest", "HASSH algorithms string", "Full details"], value: "Hash digest" }],
-    run: (i) => hassh(hexIn(i.input), side === "server", String(i.output)),
+    run: (i) => ccHex(side === "server" ? HASSHServerFingerprint : HASSHClientFingerprint, sshPacket(i.input), { "Output format": i.output }),
     tests: [[{ input: KEX }, side === "client" ? "e97d07603350d1111ec2b64bf25413c9" : "9c57946ab365c9be9627c40ff6066798"], [{ input: kexPacket, output: "HASSH algorithms string" }, side === "client" ? "curve25519-sha256;aes128-ctr;hmac-sha2-256;none" : "curve25519-sha256;aes256-ctr;hmac-sha2-512;none"]],
   })),
   mk({

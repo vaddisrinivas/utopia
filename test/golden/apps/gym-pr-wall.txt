@@ -1,0 +1,152 @@
+# gym-pr-wall — Personal Records Wall
+
+## data
+start #d42a9bbc74 records:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s4","kg":65,"name":"Press"…#4aa473fd28
+computed /view/s/count = 4
+computed /view/s/total = 485
+computed /view/s/avg = 121.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 4
+computed /view/chart = [{"label":"Squat","value":140},{"label":"Bench","value…#28dec09e45
+reload same; reopen same
+without /records: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏆 Personal Records Wall" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share records"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Record"
+    Text#tip text="Update only when you beat it." variant="caption"
+    Row#stats
+      Stat#st_count label="Records" value=4
+      Stat#st_week label="This week" value=4
+      Stat#st_avg label="Avg Best weight" value=121.3 caption="kg"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Squat","value":"…#5280168ac6
+    TextField#search label="Search" placeholder="Find records…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Press"
+            Column#r_info weight=1
+              Text#r_title text="**Press**"
+              Text#r_meta text="65 kg · Dec 5 · Press" variant="caption"
+            Badge#r_tag text="Press" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit record"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #ac61c20156
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Best weight by Type" data=[{"label":"Squat","value":140},{"label":"Bench","value…#28dec09e45
+    Heatmap#heat title="Records by day" data=[{"date":"2026-12-02","id":"s1","kg":140,"name":"Squat…#843b425611 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Squat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_kg label="Best weight (kg)" variant="number" value=0
+    DateTimeInput#in_date label="Set on" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Squat"] options=[{"label":"Squat","value":"Squat"},{"label":"Bench","v…#b44728298f
+    CheckBox#f_remind label="🔔 Remind me on the set on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Exercise" variant="shortText" value="" placeholder="e.g. Squat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bbc0166ffd
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_kg label="Best weight (kg)" variant="number" value=0
+    DateTimeInput#in_date label="Set on" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Squat"] options=[{"label":"Squat","value":"Squat"},{"label":"Bench","v…#b44728298f
+    CheckBox#f_remind label="🔔 Remind me on the set on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete record"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏆 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/contact = ∅
+  /draft/date = "2026-12-05"
+  /draft/id = "s4"
+  /draft/kg = 65
+  /draft/name = "Press"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/type = "Press"
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Record deleted"]
+  headless ok "Record deleted" unchanged
+save button={} toast=["Exercise is required"]
+  headless ok "Exercise is required" unchanged
+share button={} native=[["share","🏆 Personal Records Wall\n• Press\n• Bench\n• Squat\n• Deadlift"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏆 Per…#078ba2b382 → "🏆 Personal Records Wall\n• Press\n• Bench\n• Squat\n• Deadlift"
+{"@call":"count","args":{"above":{"date":{…#bd969d80d0 → 4
+{"@call":"daily","args":{"date":"date","da…#ddfa062c6e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4d0fdf1fd4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Squat"
+{"@call":"formatString","args":{"value":"$…#59285980c2 → " kg ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏆…#36134fe209 → "🏆 "
+{"@call":"formatString","args":{"value":"🏆 ${/draft/name}"}} → "🏆 "
+{"@call":"groupSum","args":{"by":"type","f…#6802cd9b4b → [{"label":"Squat","value":140},{"label":"Bench…#28dec09e45
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#18f7550974 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/records"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#31511b2435 → 121.3
+{"@call":"round","args":{"digits":2,"value…#c61b08b695 → 485
+{"@call":"sort","args":{"by":"date","desc"…#c72b8711ce → [{"date":"2026-12-05","id":"s4","kg":65,"name"…#4aa473fd28
+{"@call":"today","args":{}} → "2026-03-14"

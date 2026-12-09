@@ -1,0 +1,375 @@
+# pill-organizer — Pill Organizer
+
+## data
+start #80218720ab days:[5] meds:[4] log:[3] people:[2] draft:object mdraft:object settings:object ui:object view:object
+computed /view/log = [{"date":"2026-12-07","id":"s1-2026-12-07","name":"Mon…#7db6525b50
+computed /view/s/taken14 = 2
+computed /view/s/missed14 = 1
+computed /view/s/adherence = 67
+computed /view/taken = [{"date":"2026-12-07","id":"s1-2026-12-07","name":"Mon…#0f6b3329e7
+computed /view/chart/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/chart/status = [{"label":"Taken","value":2},{"label":"Missed","value":1}]
+computed /view/list = [{"count":3,"day":"Monday","filled":true,"id":"s1","pe…#bd10c08175
+computed /view/meds = [{"code":"","id":"m1","name":"Metformin","notes":"With…#1e59535329
+computed /view/s/count = 5
+computed /view/s/filled = 4
+computed /view/s/taken = 1
+computed /view/low = []
+computed /view/s/low = 0
+computed /view/chart/slots = [{"label":"Morning","value":6},{"label":"Night","value…#3bd2ed4988
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 50; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Column#head
+      Text#title text="## 🗓️ Pill Organizer"
+      Row#head_btns align="center" justify="end"
+        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Slot times and reminders"}
+          Icon#settings_i name="settings"
+        Button#pdf variant="borderless" action=report{} @accessibility={"label":"PDF report"}
+          Icon#pdf_i name="description"
+        Button#share variant="borderless" action=share{} @accessibility={"label":"Share the box"}
+          Icon#share_i name="share"
+        Button#add action=mnew{} variant="primary"
+          Text#add_t text="+ Medicine"
+    Text#tip text="Fill the box once a week, then tick each compartment as you take it." variant="caption"
+    Row#stats
+      Stat#st_filled label="Filled" value="4/5"
+      Stat#st_taken label="Taken" value=1
+      Stat#st_adh label="14-day adherence" value="67%"
+    Progress#progress value=1 max=5
+    Text#low_t text="" variant="caption"
+    Row#who_row align="center"
+      ChoicePicker#who displayStyle="chips" value=[] options=[{"id":"u1","label":"Me","value":"Me"},{"id":"u2","lab…#ed81e276ab weight=1
+      Button#who_all action=who_all{} variant="borderless"
+        Text#who_all_t text="Everyone"
+    Tabs#tabs tabs=["Box","Medicines","History"]
+      tab 0:
+        Column#t_box
+          Row#box_btns
+            Button#fill_week action=fill_week{} variant="primary"
+              Text#fill_week_t text="Fill the week"
+            Button#cadd action=new{}
+              Text#cadd_t text="+ Compartment"
+          ChoicePicker#filters displayStyle="chips" value=[] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#6b1d14bf04
+          Button#fall action=all_slots{} variant="borderless"
+            Text#fall_t text="All slots"
+          TextField#search label="Search" placeholder="Find a day or medicine…" value=""
+          List#list
+            rows /view/list ×5
+              Card#row
+                Row#r_body align="center"
+                  Button#r_fill action=fill{"filled":true,"id":"s1"} variant="borderless" @accessibility={"label":"Filled"}
+                    Text#r_fill_t text="🟦"
+                  Column#r_info weight=1
+                    Text#r_title text="**Monday** · Morning"
+                    Text#r_meta text="3 pills · Me · taken ✓" variant="caption"
+                  Button#r_take action=take{"day":"Monday","id":"s1","person":"Me","slot"…#56aa87840f variant="borderless" @accessibility={"label":"Taken"}
+                    Text#r_take_t text="✅"
+                  Button#r_miss action=miss{"day":"Monday","id":"s1","person":"Me","slot":"Morning"} variant="borderless" @accessibility={"label":"Mark missed"}
+                    Text#r_miss_t text="Miss"
+                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit compartment"}
+                    Icon#r_edit_i name="edit"
+              … 4 more rows #35e75c7d61
+          Text#empty text="" variant="caption"
+          Plot#chart variant="bar" title="Pills per slot this week" data=[{"label":"Morning","value":6},{"label":"Night","value…#3bd2ed4988
+      tab 1:
+        Column#t_meds
+          Button#mimport action=import_doses{} variant="borderless"
+            Text#mimport_t text="Copy medicines from Daily Doses"
+          List#mlist
+            rows /view/meds ×4
+              Card#mrow
+                Row#m_body align="center"
+                  Column#m_info weight=1
+                    Text#m_t text="**Metformin** 500 mg"
+                    Text#m_m text="1 per dose · Morning, Night · Me" variant="caption"
+                    Text#m_s text="40 left" variant="caption"
+                  Button#m_edit variant="borderless" action=medit{"id":"m1"} @accessibility={"label":"Edit medicine"}
+                    Icon#m_edit_i name="edit"
+              … 3 more rows #065d1c7f4f
+          Text#mempty text="" variant="caption"
+      tab 2:
+        Column#t_hist
+          Plot#c_daily variant="bar" title="Compartments taken, last 14 days" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          List#hlist
+            rows /view/log ×3
+              Row#lrow align="center"
+                Text#l_t text="2026-12-07 · Morning · **Monday Morning** · Me" variant="caption" weight=1
+                Badge#l_s text="Taken" tone="good"
+              … 2 more rows #8c5dc95e21
+          Text#hempty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New compartment"
+    ChoicePicker#in_day displayStyle="chips" value=["Monday"] options=[{"label":"Monday","value":"Monday"},{"label":"Tuesday…#166212b159 label="Day"
+    ChoicePicker#in_slot displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#6b1d14bf04 label="Slot"
+    Slider#in_count label="Pills" value=0 min=0 max=12
+    ChoicePicker#in_person displayStyle="chips" label="For" value=[] options=[{"id":"u1","label":"Me","value":"Me"},{"id":"u2","lab…#ed81e276ab
+    CheckBox#in_filled label="Filled" value=false
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit compartment"
+    ChoicePicker#in_day displayStyle="chips" value=["Monday"] options=[{"label":"Monday","value":"Monday"},{"label":"Tuesday…#166212b159 label="Day"
+    ChoicePicker#in_slot displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#6b1d14bf04 label="Slot"
+    Slider#in_count label="Pills" value=0 min=0 max=12
+    ChoicePicker#in_person displayStyle="chips" label="For" value=[] options=[{"id":"u1","label":"Me","value":"Me"},{"id":"u2","lab…#ed81e276ab
+    CheckBox#in_filled label="Filled" value=false
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete compartment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen madd
+  Column#root
+    Text#title text="## New medicine"
+    TextField#min_name label="Medicine" value="" variant="shortText" placeholder="e.g. Metformin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9433e4644e
+    TextField#min_strength label="Strength" value="" variant="shortText" placeholder="e.g. 500 mg"
+    TextField#min_perDose label="Pills per dose" value=1 variant="number"
+    ChoicePicker#min_slots displayStyle="chips" value=[] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#6b1d14bf04 label="When" variant="multipleSelection"
+    ChoicePicker#min_person displayStyle="chips" label="For" value=[] options=[{"id":"u1","label":"Me","value":"Me"},{"id":"u2","lab…#ed81e276ab
+    TextField#min_stock label="Pills left" value=28 variant="number"
+    TextField#min_refillAt label="Refill when down to" value=7 variant="number"
+    TextField#min_notes label="Notes" value="" variant="longText"
+    Text#m_code text="" variant="caption"
+    Button#m_scan action=scan{}
+      Text#m_scan_t text="📷 Scan the box"
+    Button#m_look action=look{} variant="borderless"
+      Text#m_look_t text="Look it up"
+    Button#save action=msave{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=mcancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen medit
+  Column#root
+    Text#title text="## Edit medicine"
+    TextField#min_name label="Medicine" value="" variant="shortText" placeholder="e.g. Metformin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9433e4644e
+    TextField#min_strength label="Strength" value="" variant="shortText" placeholder="e.g. 500 mg"
+    TextField#min_perDose label="Pills per dose" value=1 variant="number"
+    ChoicePicker#min_slots displayStyle="chips" value=[] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#6b1d14bf04 label="When" variant="multipleSelection"
+    ChoicePicker#min_person displayStyle="chips" label="For" value=[] options=[{"id":"u1","label":"Me","value":"Me"},{"id":"u2","lab…#ed81e276ab
+    TextField#min_stock label="Pills left" value=28 variant="number"
+    TextField#min_refillAt label="Refill when down to" value=7 variant="number"
+    TextField#min_notes label="Notes" value="" variant="longText"
+    Text#m_code text="" variant="caption"
+    Button#m_scan action=scan{}
+      Text#m_scan_t text="📷 Scan the box"
+    Button#m_look action=look{} variant="borderless"
+      Text#m_look_t text="Look it up"
+    Button#save action=msave{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=mremove{}
+      Text#del_t text="Delete medicine"
+    Button#cancel action=mcancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen settings
+  Column#root
+    Text#title text="## Slot times and reminders"
+    CheckBox#remind label="Remind me at each slot and on fill day" value=true
+    DateTimeInput#t_Morning label="Morning" value="08:00" enableDate=false enableTime=true
+    DateTimeInput#t_Noon label="Noon" value="12:30" enableDate=false enableTime=true
+    DateTimeInput#t_Evening label="Evening" value="18:00" enableDate=false enableTime=true
+    DateTimeInput#t_Night label="Night" value="22:00" enableDate=false enableTime=true
+    ChoicePicker#fill_day displayStyle="chips" value=["sun"] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473 label="Fill day" variant="multipleSelection"
+    DateTimeInput#fill_time label="Fill reminder at" value="18:00" enableDate=false enableTime=true
+    TextField#low label="Warn when a medicine is down to (pills)" variant="number" value=7
+    Text#pp_t text="### People"
+    List#pp_list
+      rows /people ×2
+        Row#pp_row align="center"
+          Text#pp_name text="Me" weight=1
+          Button#pp_del variant="borderless" action=person_del{"id":"u1"} @accessibility={"label":"Remove person"}
+            Icon#pp_del_i name="delete"
+        … 1 more rows #a2c1678aa5
+    Text#pp_empty text="" variant="caption"
+    TextField#pp_new label="Add a person" placeholder="e.g. Dad" value=""
+    Button#pp_add action=person_add{}
+      Text#pp_add_t text="Add person"
+    Text#disclaimer text="Reminders help you remember; they don't check interac…#2b9ae5b849 variant="caption"
+    Button#done action=settings_done{} variant="primary"
+      Text#done_t text="Save"
+
+## actions
+all_slots button={}
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/count = 3
+  /draft/filled = true
+  /draft/id = "s1"
+  /draft/person = ["Me"]
+  /draft/taken = true
+  /ui/editing = "s1"
+  headless ok "Done" #50045cee4a
+fill button={"filled":true,"id":"s1"} native=[["haptic",null]]
+  /days/0/filled = false
+  /view/list/0/filled = false
+  /view/s/filled = 3
+  headless ok "Done" unchanged
+fill_week button={} toast=["Box filled for the week; stock updated"] native=[["haptic",null]]
+  /days/0/taken = false
+  /days/3/filled = true
+  /meds/0/stock = 26
+  /meds/1/stock = 2
+  /meds/2/stock = 53
+  /meds/3/stock = 18
+  /view/list/0/taken = false
+  /view/list/3/filled = true
+  /view/low = [{"code":"","id":"m2","name":"Ramipril","notes":"","pe…#8c3bc0ff1d
+  /view/meds/0/stock = 26
+  /view/meds/1/stock = 2
+  /view/meds/2/stock = 53
+  /view/meds/3/stock = 18
+  /view/s/filled = 5
+  /view/s/low = 1
+  /view/s/taken = 0
+  headless ok "Box filled for the week; stock updated" #95f415811e
+import_doses button={} toast=["Medicines copied from Daily Doses"]
+  /meds = [{"code":"","id":"m1","name":"Metformin","notes":"With…#43e061b56d
+  /view/low = [{"at":"2026-03-14T15:09:26.000Z","code":"","id":"s3",…#07be01f4a1
+  /view/meds = [{"code":"","id":"m1","name":"Metformin","notes":"With…#43e061b56d
+  /view/s/low = 1
+  headless ok "Medicines copied from Daily Doses" unchanged
+look button={} toast=["Scan a code first"]
+mcancel button={}
+  headless ok "Done" unchanged
+medit button={"id":"m1"} →medit
+  /mdraft/id = "m1"
+  /mdraft/name = "Metformin"
+  /mdraft/notes = "With food."
+  /mdraft/person = ["Me"]
+  /mdraft/refillAt = 14
+  /mdraft/slots = ["Morning","Night"]
+  /mdraft/stock = 40
+  /mdraft/strength = "500 mg"
+  /ui/mediting = "m1"
+  headless ok "Done" #f7e733b8b0
+miss button={"day":"Monday","id":"s1","person":"Me","slot":"Morning"} toast=["Marked missed"]
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#038e75dedb
+  /view/chart/status/0/label = "Missed"
+  /view/chart/status/1/label = "Taken"
+  /view/chart/status/1/value = 2
+  /view/log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#038e75dedb
+  /view/s/adherence = 50
+  /view/s/missed14 = 2
+  headless ok "Marked missed" #610bfab096
+mnew button={} →madd
+  headless ok "Done" unchanged
+mremove button={} toast=["Medicine deleted"]
+  headless ok "Medicine deleted" unchanged
+msave button={} toast=["Name the medicine"]
+  headless ok "Name the medicine" unchanged
+new button={} →add
+  headless ok "Done" unchanged
+person_add button={} toast=["Type a name"]
+  headless ok "Type a name" unchanged
+person_del button={"id":"u1"}
+  /people = [{"id":"u2","label":"Mum","value":"Mum"}]
+  headless ok "Done" unchanged
+remove button={} toast=["Compartment deleted"]
+  headless ok "Compartment deleted" unchanged
+report button={} native=[["pdf",{"text":"- **Metformin** 500 mg: 1 per dose, Morning, Night; 40 left (for Me)\n- **Ramipril** 5 mg: 1 per dose, Morning; 9 left (for M…#9154d78e37
+  /ui/report = "- **Metformin** 500 mg: 1 per dose, Morning, Night; 4…#d675ca9672
+save button={} toast=["Compartment saved"] native=[["haptic",null],["notify",{"at":"2026-03-14T08:00","body":"Time for the morning compartment.","id":"slot-Morning","repeat":"day","title":"💊 M…#ac79ccd215
+  /days = [{"count":3,"day":"Monday","filled":true,"id":"s1","pe…#60949a1c56
+  /view/list = [{"count":3,"day":"Monday","filled":true,"id":"s1","pe…#60949a1c56
+  /view/s/count = 6
+  headless ok "Compartment saved" #94f28766c3
+scan button={} native=[["scan",null],["haptic",null]]
+  /mdraft/code = "https://utopia.dev"
+settings_done button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T08:00","body":"Time for the morning compartment.","id":"slot-Morning","repeat":"day","title":"💊 Morning pills"}],…#ceec127444
+  headless ok "Reminders saved" unchanged
+share button={} native=[["share","🗓️ Pill box: 4/5 compartments filled, 1 taken. Last 14 days: 67% taken.\nMedicines:\n• Metformin\n• Ramipril\n• Vitamin B12\n• Calcium"]]
+take button={"day":"Monday","id":"s1","person":"Me","slot":"Morning","taken":true} native=[["haptic",null]]
+  /days/0/taken = false
+  /view/list/0/taken = false
+  /view/s/taken = 0
+  headless ok "Done" unchanged
+who_all button={}
+  headless ok "Done" unchanged
+
+## expressions ×68
+{"@call":"and","args":{"values":[{"@path":…#af18799d7b → false
+{"@call":"and","args":{"values":[{"@path":…#e1dfd47a91 → true
+{"@call":"and","args":{"values":[{"@path":…#1e2333ef9f → true
+{"@call":"and","args":{"values":[{"@path":…#6826879f71 → true
+{"@call":"concat","args":{"values":["c",{"…#87d4256041 → "c2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["m",{"…#aff7f733f7 → "m2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#40b5d0339d → "🗓️ Pill box: 4/5 compartments filled, 1 taken…#54d6baf5f7
+{"@call":"concat","args":{"values":[{"@cal…#df76133f2e → "2026-03-14T18:00"
+{"@call":"concat","args":{"values":[{"@cal…#62bf8e74a2 → "2026-03-14T18:00"
+{"@call":"concat","args":{"values":[{"@cal…#2f0c089f12 → "2026-03-14T08:00"
+{"@call":"concat","args":{"values":[{"@cal…#318b0b1682 → "2026-03-14T22:00"
+{"@call":"concat","args":{"values":[{"@cal…#4c10b58ee4 → "2026-03-14T12:30"
+{"@call":"concat","args":{"values":[{"@pat…#b5fa5c114b → "- : , \n"
+{"@call":"concat","args":{"values":[{"@pat…#bd7467e7be → "- **** :  per dose, ;  left (for )\n"
+{"@call":"concat","args":{"values":[{"@pat…#49f4a7d831 → "\n## Last 14 days\nTaken 2, missed 1 (67% taken).\n\n"
+{"@call":"count","args":{"above":{"date":{…#0bb890b7d5 → 1
+{"@call":"count","args":{"above":{"date":{…#d330dfd4f1 → 2
+{"@call":"count","args":{"list":{"@path":"…#be4280b996 → 4
+{"@call":"count","args":{"list":{"@path":"…#052375248a → 1
+{"@call":"daily","args":{"date":"date","da…#7d57c41c75 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"below":{"stock"…#c5e08d78e0 → []
+{"@call":"filter","args":{"list":{"@path":…#49ee153aaa → [{"count":3,"day":"Monday","filled":true,"id":…#bd10c08175
+{"@call":"filter","args":{"list":{"@path":…#169ff979d6 → [{"date":"2026-12-07","id":"s1-2026-12-07","na…#7db6525b50
+{"@call":"filter","args":{"list":{"@path":…#58012baeed → [{"date":"2026-12-07","id":"s1-2026-12-07","na…#0f6b3329e7
+{"@call":"filter","args":{"list":{"@path":…#bac299d369 → [{"code":"","id":"m1","name":"Metformin","note…#1e59535329
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#774afab3d7 → null
+{"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Monday"
+{"@call":"first","args":{"value":{"@path":"/draft/person"}}} → null
+{"@call":"first","args":{"value":{"@path":"/draft/slot"}}} → "Morning"
+{"@call":"first","args":{"value":{"@path":…#f06ef53148 → null
+{"@call":"formatString","args":{"value":"$…#923bbe519f → " "
+{"@call":"formatString","args":{"value":"$…#6cc987e3c6 → "-2026-03-14"
+{"@call":"formatString","args":{"value":"$…#7680efd4c0 → " mg"
+{"@call":"formatString","args":{"value":"$…#51af616447 → "67%"
+{"@call":"formatString","args":{"value":"$…#f7ba25bbe4 → "4/5"
+{"@call":"formatString","args":{"value":"$…#a492704b57 → " pills · "
+{"@call":"formatString","args":{"value":"$…#f088f33f0f → " ·  · **** · "
+{"@call":"formatString","args":{"value":"$…#2c60726d71 → " per dose ·  · "
+{"@call":"formatString","args":{"value":"$…#90c3c8397d → " left · ⚠️ refill soon"
+{"@call":"formatString","args":{"value":"*…#03b7882323 → "**** · "
+{"@call":"formatString","args":{"value":"*…#7b932b65f0 → "**** "
+{"@call":"formatString","args":{"value":"h…#94eca0c0f1 → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"sta…#70844575b7 → [{"label":"Taken","value":2},{"label":"Missed","value":1}]
+{"@call":"groupSum","args":{"by":"slot","f…#0363e0e4e6 → [{"label":"Morning","value":6},{"label":"Night…#3bd2ed4988
+{"@call":"if","args":{"condition":{"@call"…#d79ae3b455 → "bad"
+{"@call":"if","args":{"condition":{"@call"…#1c0035bcca → ""
+{"@call":"if","args":{"condition":{"@call"…#95235090e7 → ""
+{"@call":"if","args":{"condition":{"@call"…#3c092f2ce3 → ""
+{"@call":"if","args":{"condition":{"@call"…#ee0418b2d8 → ""
+{"@call":"if","args":{"condition":{"@call"…#4c72c9bc0d → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 5
+{"@call":"if","args":{"condition":{"@path"…#a5e5b01077 → ""
+{"@call":"if","args":{"condition":{"@path"…#c930d8e7d1 → "⬜️"
+{"@call":"if","args":{"condition":{"@path"…#5a17cd217e → "Take"
+{"@call":"isEmpty","args":{"value":{"@path…#cfc2d1b171 → true
+{"@call":"isEmpty","args":{"value":{"@path…#5f05244993 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#39ee72fed5 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/pname"}}} → true
+{"@call":"length","args":{"value":{"@path":"/view/list"}}} → 5
+{"@call":"length","args":{"value":{"@path":"/view/low"}}} → 0
+{"@call":"not","args":{"value":{"@path":"/$event/filled"}}} → true
+{"@call":"percent","args":{"total":{"@call…#d6a5a39885 → 67
+{"@call":"required","args":{"value":{"@pat…#11a235ba56 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sub","args":{"a":{"@path":"/$eve…#41e9af6293 → 0
+{"@call":"take","args":{"list":{"@path":"/log"},"n":30}} → [{"date":"2026-12-07","id":"s1-2026-12-07","na…#7db6525b50
+{"@call":"today","args":{}} → "2026-03-14"

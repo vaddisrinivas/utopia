@@ -1,20 +1,10 @@
+import { base32 as scure32, base32nopad as scure32nopad } from "@scure/base";
 import { b64, file, hex, str, unb64, unhex, utf8, type Bytes, type Check, type Tool } from "./kit";
 import { bigOf, ch, fil, long, nf, rand, S, N, T, txt, bool } from "./devutil-lib";
 
-// ---- Base32 (RFC 4648) ----
-const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-export const base32 = (b: Uint8Array, pad = true) => {
-  let out = "", bits = 0, acc = 0;
-  for (const x of b) { acc = (acc << 8) | x; bits += 8; while (bits >= 5) out += B32[(acc >>> (bits -= 5)) & 31]; }
-  if (bits) out += B32[(acc << (5 - bits)) & 31];
-  return pad ? out.padEnd(Math.ceil(out.length / 8) * 8, "=") : out;
-};
-export const unbase32 = (s: string) => {
-  const t = s.toUpperCase().replace(/[\s=-]/g, ""), out: number[] = [];
-  let bits = 0, acc = 0;
-  for (const c of t) { const v = B32.indexOf(c); if (v < 0) throw new Error(`Not Base32: "${c}"`); acc = ((acc << 5) | v) & 0xffff; bits += 5; if (bits >= 8) out.push((acc >>> (bits -= 8)) & 255); }
-  return Uint8Array.from(out);
-};
+// ---- Base32 (RFC 4648, @scure/base) ----
+export const base32 = (b: Uint8Array, pad = true) => (pad ? scure32 : scure32nopad).encode(b);
+export const unbase32 = (s: string) => scure32nopad.decode(s.toUpperCase().replace(/[\s=-]/g, ""));
 
 // ---- Quoted-printable (RFC 2045) ----
 const qpEncode = (s: string) => s.split(/\r?\n/).map((line) => {

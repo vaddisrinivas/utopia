@@ -1,0 +1,153 @@
+# neighborhood-watch — Neighborhood Watch
+
+## data
+start #6d3ca4febd reports:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-25","detail":"Porch on Elm","id":"s3…#3f74c2115c
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Hazard","value":1},{"label":"Lost pet","val…#39ddbe2cee
+reload same; reopen same
+without /reports: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏘️ Neighborhood Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share reports"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Report"
+    Text#tip text="Note time and street." variant="caption"
+    Row#stats
+      Stat#st_count label="Reports" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Safety","value":…#82a9e33b61
+    TextField#search label="Search" placeholder="Find reports…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Package theft"
+            Column#r_info weight=1
+              Text#r_title text="**Package theft**"
+              Text#r_meta text="Safety · Nov 25" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit report"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #25afa83eaa
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Hazard","value":1},{"label":"Lost pet","val…#39ddbe2cee
+
+## screen add
+  Column#root
+    Text#title text="## New report"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_what label="Report" variant="shortText" value="" placeholder="e.g. Broken streetlight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7485e8ef2
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Safety"] options=[{"label":"Safety","value":"Safety"},{"label":"Noise",…#875c411d36
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_detail label="Detail" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate detail"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit report"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_what label="Report" variant="shortText" value="" placeholder="e.g. Broken streetlight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7485e8ef2
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Safety"] options=[{"label":"Safety","value":"Safety"},{"label":"Noise",…#875c411d36
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_detail label="Detail" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate detail"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete report"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏘️ "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/detail = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/date = "2026-11-25"
+  /draft/detail = "Porch on Elm"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/type = "Safety"
+  /draft/what = "Package theft"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Report deleted"]
+  headless ok "Report deleted" unchanged
+save button={} toast=["Report is required"]
+  headless ok "Report is required" unchanged
+share button={} native=[["share","🏘️ Neighborhood Watch\n• Package theft\n• Lost cat\n• Broken streetlight"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/what = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#0452cf72ae → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏘️ Ne…#c280302257 → "🏘️ Neighborhood Watch\n• Package theft\n• Los…#5b719bd066
+{"@call":"concat","args":{"values":[{"@pat…#704429c6bd → ""
+{"@call":"count","args":{"above":{"date":{…#57e4d83407 → 3
+{"@call":"daily","args":{"date":"date","da…#8fe3f42b55 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fc3bf51bfa → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Safety"
+{"@call":"formatString","args":{"value":"$…#302f6b27c0 → " · "
+{"@call":"formatString","args":{"value":"${what}"}} → ""
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏘…#7f65931586 → "🏘️ "
+{"@call":"formatString","args":{"value":"🏘…#a8365d5c7e → "🏘️ "
+{"@call":"groupCount","args":{"field":"typ…#7d4057743c → [{"label":"Hazard","value":1},{"label":"Lost p…#39ddbe2cee
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#288f6e53a7 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/reports"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#a28a508273 → [{"date":"2026-11-25","detail":"Porch on Elm",…#3f74c2115c
+{"@call":"today","args":{}} → "2026-03-14"

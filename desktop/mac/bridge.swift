@@ -109,7 +109,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
       return "z" + z.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").trimmingCharacters(in: ["="])
     }
     let route = ((url.host ?? "") + url.path).trimmingCharacters(in: ["/"])
-    guard url.scheme?.lowercased() == "utopia", route == "open", let h = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedFragment, !h.isEmpty,
+    guard url.scheme?.lowercased() == Brand.scheme, route == "open", let h = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedFragment, !h.isEmpty,
           h.unicodeScalars.allSatisfy(CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_+/=%").contains) else { return nil }
     return h
   }

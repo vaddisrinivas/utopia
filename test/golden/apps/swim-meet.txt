@@ -1,0 +1,99 @@
+# swim-meet — Swim Meet Entries
+
+## data
+start #579ade5b60 entries:[3] draft:object ui:object view:object
+computed /view/list = [{"best":32,"id":"s1","stroke":"Free","swimmer":"Mia"}…#76744df5a9
+computed /view/s/count = 3
+computed /view/s/total = 111
+computed /view/s/avg = 37
+computed /view/chart = [{"label":"Free","value":32},{"label":"Back","value":3…#e5912ed087
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏊 Swim Meet Entries" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Record best time in seconds." variant="caption"
+    Row#stats
+      Stat#st_count label="Entries" value=3
+      Stat#st_total label="Total Best time" value=111 caption="s"
+      Stat#st_avg label="Avg Best time" value=37 caption="s"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Free","value":"F…#463e30559f
+    TextField#search label="Search" placeholder="Find entries…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Mia**"
+              Text#r_meta text="Free · 32 s" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9dc2066073
+    Text#empty text="" variant="caption"
+    Chart#chart title="Best time by Stroke" data=[{"label":"Free","value":32},{"label":"Back","value":3…#e5912ed087
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_swimmer label="Swimmer" variant="shortText" value="" placeholder="e.g. Mia" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fc3934dae8
+    ChoicePicker#in_stroke label="Stroke" displayStyle="chips" value=["Free"] options=[{"label":"Free","value":"Free"},{"label":"Back","valu…#838a387762
+    TextField#in_best label="Best time (s)" variant="number" value=10
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_swimmer label="Swimmer" variant="shortText" value="" placeholder="e.g. Mia" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fc3934dae8
+    ChoicePicker#in_stroke label="Stroke" displayStyle="chips" value=["Free"] options=[{"label":"Free","value":"Free"},{"label":"Back","valu…#838a387762
+    TextField#in_best label="Best time (s)" variant="number" value=10
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/best = 32
+  /draft/id = "s1"
+  /draft/stroke = "Free"
+  /draft/swimmer = "Mia"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["Swimmer is required"]
+  headless ok "Swimmer is required" unchanged
+share button={} native=[["share","🏊 Swim Meet Entries\n• Mia\n• Noah\n• Olu"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🏊 Swi…#274caf6ae9 → "🏊 Swim Meet Entries\n• Mia\n• Noah\n• Olu"
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stroke"}}} → "Free"
+{"@call":"formatString","args":{"value":"$…#12f1b5c08f → " ·  s"
+{"@call":"formatString","args":{"value":"**${swimmer}**"}} → "****"
+{"@call":"groupSum","args":{"by":"stroke",…#526597a442 → [{"label":"Free","value":32},{"label":"Back","…#e5912ed087
+{"@call":"if","args":{"condition":{"@call"…#14abaa8058 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#0cff56f633 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#ebce3f9507 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6cc4b5427d → 37
+{"@call":"round","args":{"digits":2,"value…#0eb86e903d → 111
+{"@call":"sort","args":{"by":"swimmer","de…#3b98563db6 → [{"best":32,"id":"s1","stroke":"Free","swimmer…#76744df5a9

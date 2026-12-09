@@ -1,0 +1,119 @@
+# treasurebin-comics — Comic Stack
+
+## data
+start #2a7ed090c1 issues:[3] draft:object ui:object view:object
+computed /view/list = [{"cond":"Worn","id":"s3","num":1,"read":true,"series"…#d6a4025687
+computed /view/s/count = 3
+computed /view/s/total = 26
+computed /view/s/avg = 8.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Mint","value":12},{"label":"Good","value":1…#9be75670aa
+reload same; reopen same
+without /issues: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🦸 Comic Stack" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share issues"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Issue"
+    Text#tip text="Note missing issues." variant="caption"
+    Row#stats
+      Stat#st_count label="Issues" value=3
+      Stat#st_done label="Read" value="2/3"
+      Stat#st_avg label="Avg Issue" value=8.7
+    Ring#progress value=2 max=3 size=92 label="2 of 3 read"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#e545842abf
+    TextField#search label="Search" placeholder="Find issues…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Night Fox**"
+              Text#r_meta text="1 · Worn" variant="caption"
+            Badge#r_tag text="Worn" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit issue"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #65fd16b598
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Issue by Condition" data=[{"label":"Mint","value":12},{"label":"Good","value":1…#9be75670aa
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New issue"
+    TextField#in_series label="Series" variant="shortText" value="" placeholder="e.g. Star Rangers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#185bae135d
+    TextField#in_num label="Issue" variant="number" value=1
+    ChoicePicker#in_cond label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"Good","valu…#743b81d2d7
+    CheckBox#in_read label="Read" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit issue"
+    TextField#in_series label="Series" variant="shortText" value="" placeholder="e.g. Star Rangers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#185bae135d
+    TextField#in_num label="Issue" variant="number" value=1
+    ChoicePicker#in_cond label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"Good","valu…#743b81d2d7
+    CheckBox#in_read label="Read" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete issue"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cond = "Worn"
+  /draft/id = "s3"
+  /draft/read = true
+  /draft/series = "Night Fox"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Issue deleted"]
+  headless ok "Issue deleted" unchanged
+save button={} toast=["Series is required"]
+  headless ok "Series is required" unchanged
+share button={} native=[["share","🦸 Comic Stack\n• Night Fox\n• Star Rangers\n• Star Rangers"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /issues/2/read = false
+  /view/list/0/read = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🦸 Com…#077bcf953e → "🦸 Comic Stack\n• Night Fox\n• Star Rangers\n• Star Rangers"
+{"@call":"count","args":{"list":{"@path":"…#f4733bc624 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#1cd28ac039 → null
+{"@call":"first","args":{"value":{"@path":"/draft/cond"}}} → "Mint"
+{"@call":"formatString","args":{"value":"$…#7a601d381a → "2 of 3 read"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"${num} · ${cond}"}} → " · "
+{"@call":"formatString","args":{"value":"**${series}**"}} → "****"
+{"@call":"groupSum","args":{"by":"cond","f…#e92620180d → [{"label":"Mint","value":12},{"label":"Good","…#9be75670aa
+{"@call":"if","args":{"condition":{"@call"…#9c8c1198df → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#701e602a7a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#8fa7e8d9de → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/issues"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#07025fd624 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c34d36745c → 8.7
+{"@call":"round","args":{"digits":2,"value…#9b1d3fd1ee → 26
+{"@call":"sort","args":{"by":"series","des…#50c7ba6da4 → [{"cond":"Worn","id":"s3","num":1,"read":true,…#d6a4025687

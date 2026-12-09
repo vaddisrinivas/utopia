@@ -1,0 +1,128 @@
+# step-team-challenge — Team Step Challenge
+
+## data
+start #19f0872647 walkers:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","name":"Ana","rank":1,"steps":64200,"team"…#ff772387dd
+computed /view/s/count = 4
+computed /view/s/total = 214100
+computed /view/s/avg = 53525
+computed /view/chart = [{"label":"Red","value":64200},{"label":"Blue","value"…#ff32ab9a8f
+reload same; reopen same
+without /walkers: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👟 Team Step Challenge" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share walkers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Walker"
+    Text#tip text="Sync steps nightly." variant="caption"
+    Row#stats
+      Stat#st_count label="Walkers" value=4
+      Stat#st_avg label="Avg Week steps" value=53525 caption="steps"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#9352d61eea
+    TextField#search label="Search" placeholder="Find walkers…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Ana"
+            Column#r_info weight=1
+              Text#r_title text="**Ana**"
+              Text#r_meta text="64200 steps · Red · 1" variant="caption"
+            Badge#r_tag text="Red" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit walker"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #a55a766f98
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Week steps by Team" data=[{"label":"Red","value":64200},{"label":"Blue","value"…#ff32ab9a8f
+
+## screen add
+  Column#root
+    Text#title text="## New walker"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Walker" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#916e3a79ba
+    TextField#in_steps label="Week steps (steps)" variant="number" value=0
+    ChoicePicker#in_team label="Team" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"Blue","value"…#27c15db033
+    Slider#in_rank label="Rank" min=1 max=50 steps=49 value=1
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit walker"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Walker" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#916e3a79ba
+    TextField#in_steps label="Week steps (steps)" variant="number" value=0
+    ChoicePicker#in_team label="Team" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"Blue","value"…#27c15db033
+    Slider#in_rank label="Rank" min=1 max=50 steps=49 value=1
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete walker"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/name = "Ana"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/steps = 64200
+  /draft/team = "Red"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Walker deleted"]
+  headless ok "Walker deleted" unchanged
+save button={} toast=["Walker is required"]
+  headless ok "Walker is required" unchanged
+share button={} native=[["share","👟 Team Step Challenge\n• Ana\n• Ben\n• Chloe\n• Dan"]]
+
+## expressions ×18
+{"@call":"concat","args":{"values":["👟 Tea…#c2f8ba7f8c → "👟 Team Step Challenge\n• Ana\n• Ben\n• Chloe\n• Dan"
+{"@call":"find","args":{"id":{"@path":"/$e…#568a5bb914 → null
+{"@call":"first","args":{"value":{"@path":"/draft/team"}}} → "Red"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#bd313143fc → " steps ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"team","f…#b6066a039a → [{"label":"Red","value":64200},{"label":"Blue"…#ff32ab9a8f
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#1670bdc338 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/walkers"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e0dfc47321 → 53525
+{"@call":"round","args":{"digits":2,"value…#df7709f77a → 214100
+{"@call":"sort","args":{"by":"name","desc"…#feb4802f40 → [{"id":"s1","name":"Ana","rank":1,"steps":6420…#ff772387dd

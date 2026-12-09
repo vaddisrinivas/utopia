@@ -1,0 +1,124 @@
+# planner-school-term — Term Planner
+
+## data
+start #79d7c71c67 items:[3] draft:object ui:object view:object
+computed /view/list = [{"course":"Chem","due":"2026-12-08","id":"s2","kind":…#29ef22c0b2
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Exam","value":1},{"label":"Lab","value":1},…#ca3c759e45
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎓 Term Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Check weekly." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Essay","value":"…#539414a07a
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Lab report"
+            Column#r_info weight=1
+              Text#r_title text="**Lab report**"
+              Text#r_meta text="Dec 8 · Chem · Lab" variant="caption"
+            Badge#r_tag text="Lab" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f295ade80e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Exam","value":1},{"label":"Lab","value":1},…#ca3c759e45
+    Calendar#cal data=[{"course":"Econ","due":"2026-12-10","id":"s1","kind":…#671138e2b2 dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Item" variant="shortText" value="" placeholder="e.g. Midterm" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    TextField#in_course label="Course" variant="shortText" value="" placeholder="e.g. Econ"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Essay"] options=[{"label":"Essay","value":"Essay"},{"label":"Exam","va…#dde976f829
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Item" variant="shortText" value="" placeholder="e.g. Midterm" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    TextField#in_course label="Course" variant="shortText" value="" placeholder="e.g. Econ"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Essay"] options=[{"label":"Essay","value":"Essay"},{"label":"Exam","va…#dde976f829
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎓 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/course = "Chem"
+  /draft/due = "2026-12-08"
+  /draft/id = "s2"
+  /draft/kind = "Lab"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/title = "Lab report"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🎓 Term Planner\n• Lab report\n• Midterm\n• Essay draft"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🎓 Ter…#d848109272 → "🎓 Term Planner\n• Lab report\n• Midterm\n• Essay draft"
+{"@call":"count","args":{"above":{"due":{"…#5852e89723 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Essay"
+{"@call":"formatString","args":{"value":"$…#99cca7376e → " ·  · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎓…#545e923939 → "🎓 "
+{"@call":"formatString","args":{"value":"🎓…#71e3a4a36d → "🎓 "
+{"@call":"groupCount","args":{"field":"kin…#cbff4845ba → [{"label":"Exam","value":1},{"label":"Lab","va…#ca3c759e45
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#2072aafa3d → [{"course":"Chem","due":"2026-12-08","id":"s2"…#29ef22c0b2
+{"@call":"today","args":{}} → "2026-03-14"

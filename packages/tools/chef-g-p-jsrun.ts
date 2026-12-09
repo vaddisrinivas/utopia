@@ -1,7 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { parse, type Node } from "./chef-g-p-jsparse";
+ 
+import { parse as acorn } from "acorn";
 
-// A sandboxed JavaScript interpreter over the ESTree from chef-g-p-jsparse: closures, classes (fields, private members, super),
+type Node = { type: string; start: number; end: number; [k: string]: any };
+const parse = (src: string, sourceType: "script" | "module") => acorn(src, { ecmaVersion: "latest", sourceType, allowHashBang: true }) as unknown as Node;
+
+// A sandboxed JavaScript interpreter over the ESTree from acorn: closures, classes (fields, private members, super),
 // destructuring, generators, async/await with a virtual timer queue, and a Node-style console.
 
 type Sig = { await: any } | { yield: any };

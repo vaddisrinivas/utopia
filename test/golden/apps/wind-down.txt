@@ -1,0 +1,115 @@
+# wind-down — Wind-down Routine
+
+## data
+start #727d0387b4 steps:[4] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s4","kind":"Room","name":"Cool da…#a272992e5a
+computed /view/s/count = 4
+computed /view/s/total = 115
+computed /view/s/avg = 28.8
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Body","value":60},{"label":"Mind","value":3…#7dcaebf3d3
+reload same; reopen same
+without /steps: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌌 Wind-down Routine" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share steps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Step"
+    Text#tip text="Do the same steps in the same order." variant="caption"
+    Row#stats
+      Stat#st_count label="Steps" value=4
+      Stat#st_done label="Done" value="1/4"
+      Stat#st_avg label="Avg Minutes before bed" value=28.8 caption="min"
+    Progress#progress value=1 max=4 label="1 of 4 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Body","value":"B…#bf159e24f5
+    TextField#search label="Search" placeholder="Find steps…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s4","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Cool dark room**"
+              Text#r_meta text="5 min · Room" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit step"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #1c43ca7425
+    Text#empty text="" variant="caption"
+    Chart#chart title="Minutes before bed by Type" data=[{"label":"Body","value":60},{"label":"Mind","value":3…#7dcaebf3d3
+
+## screen add
+  Column#root
+    Text#title text="## New step"
+    TextField#in_name label="Step" variant="shortText" value="" placeholder="e.g. Warm shower" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_order label="Minutes before bed (min)" variant="number" value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Body"] options=[{"label":"Body","value":"Body"},{"label":"Mind","valu…#19d2c83dde
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit step"
+    TextField#in_name label="Step" variant="shortText" value="" placeholder="e.g. Warm shower" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_order label="Minutes before bed (min)" variant="number" value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Body"] options=[{"label":"Body","value":"Body"},{"label":"Mind","valu…#19d2c83dde
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete step"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/id = "s4"
+  /draft/kind = "Room"
+  /draft/name = "Cool dark room"
+  /draft/order = 5
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Step deleted"]
+  headless ok "Step deleted" unchanged
+save button={} toast=["Step is required"]
+  headless ok "Step is required" unchanged
+share button={} native=[["share","🌌 Wind-down Routine\n• Cool dark room\n• Phone on charger\n• Read paper book\n• Warm shower"]]
+toggle button={"id":"s4","v":false} native=[["haptic",null]]
+  /steps/3/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🌌 Win…#dbe230e769 → "🌌 Wind-down Routine\n• Cool dark room\n• Phon…#bda52f8f6c
+{"@call":"count","args":{"list":{"@path":"…#4e90d61a8b → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7dce87f634 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Body"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 4 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"$…#89057af916 → " min · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#d2695a6589 → [{"label":"Body","value":60},{"label":"Mind","…#7dcaebf3d3
+{"@call":"if","args":{"condition":{"@call"…#4b31296449 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/steps"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c1929dc755 → 28.8
+{"@call":"round","args":{"digits":2,"value…#8ac733f027 → 115
+{"@call":"sort","args":{"by":"name","desc"…#97a101b594 → [{"done":false,"id":"s4","kind":"Room","name":…#a272992e5a

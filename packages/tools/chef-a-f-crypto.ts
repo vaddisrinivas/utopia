@@ -1,37 +1,41 @@
-import { cbc, ecb } from "@noble/ciphers/aes.js";
+import { createCipher } from "@noble/ciphers/_arx.js";
+import { cbc } from "@noble/ciphers/aes.js";
+import { __TESTS } from "@noble/ciphers/chacha.js";
 import { argon2d, argon2i, argon2id } from "@noble/hashes/argon2.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { hmac } from "@noble/hashes/hmac.js";
-import { md5, sha1 } from "@noble/hashes/legacy.js";
+import { sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
+import bcrypt from "bcryptjs";
+import AESDecrypt from "cyberchef/src/core/operations/AESDecrypt.mjs";
+import AESEncrypt from "cyberchef/src/core/operations/AESEncrypt.mjs";
+import AESKeyUnwrap from "cyberchef/src/core/operations/AESKeyUnwrap.mjs";
+import AESKeyWrap from "cyberchef/src/core/operations/AESKeyWrap.mjs";
+import AnalyseHash from "cyberchef/src/core/operations/AnalyseHash.mjs";
+import BlowfishDecrypt from "cyberchef/src/core/operations/BlowfishDecrypt.mjs";
+import BlowfishEncrypt from "cyberchef/src/core/operations/BlowfishEncrypt.mjs";
+import CMAC from "cyberchef/src/core/operations/CMAC.mjs";
+import DESDecrypt from "cyberchef/src/core/operations/DESDecrypt.mjs";
+import DESEncrypt from "cyberchef/src/core/operations/DESEncrypt.mjs";
+import DeriveEVPKey from "cyberchef/src/core/operations/DeriveEVPKey.mjs";
+import RC4 from "cyberchef/src/core/operations/RC4.mjs";
+import TripleDESDecrypt from "cyberchef/src/core/operations/TripleDESDecrypt.mjs";
+import TripleDESEncrypt from "cyberchef/src/core/operations/TripleDESEncrypt.mjs";
 import { unzlibSync } from "fflate";
 import { b64, hex, str, tool, unb64, unhex, utf8, type Inputs, type Tool } from "./kit";
-import { bin, binIn, blockMode, Blowfish, b64url, cipherIn, concat, decode, desBlock, desKeys, fails, FORMATS, keyOf, out, outIn, random, rc4, unb64url, withDefaults, xor } from "./chef-a-f-lib";
+import { bin, binIn, b64url, cipherIn, concat, decode, fails, FORMATS, keyOf, out, outIn, random, rc4, runOp, unb64url, withDefaults } from "./chef-a-f-lib";
 
-// Ciphers, MACs, KDFs and password hashes.
+// Ciphers, MACs, KDFs and password hashes: CyberChef ops (forge / CryptoJS inside) for AES key wrap, Blowfish, DES, 3DES, CMAC, EVP and hash analysis, bcryptjs for bcrypt; the rest on @noble/*.
 
-const HASHES = { MD5: md5, SHA1: sha1, SHA256: sha256, SHA384: sha384, SHA512: sha512 };
+const HASHES = { SHA1: sha1, SHA256: sha256, SHA384: sha384, SHA512: sha512 };
 type HashName = keyof typeof HASHES;
-const aesBlock = (key: Uint8Array) => ({ enc: (b: Uint8Array) => ecb(key, { disablePadding: true }).encrypt(b), dec: (b: Uint8Array) => ecb(key, { disablePadding: true }).decrypt(b) });
+const H = (b: Uint8Array | string) => ({ string: typeof b === "string" ? b : hex(b), option: "Hex" });
+const hexOp = (Op: unknown, d: Uint8Array | string, named: Record<string, unknown>) => runOp(Op, typeof d === "string" ? d : hex(d), { Input: "Hex", Output: "Hex", ...named }) as string;
 const ivOf = (i: Inputs, n: number) => (String(i.iv ?? "").trim() ? keyOf(i, "iv") : new Uint8Array(n));
 
 // ---- AES key wrap (RFC 3394)
 const kwIn = [{ name: "key", label: "Key (hex)" }, { name: "iv", label: "IV (hex)", value: "a6a6a6a6a6a6a6a6" }, { name: "input", kind: "long" as const, label: "Input (hex)" }];
-function keyWrap(i: Inputs, wrap: boolean) {
-  const { enc, dec } = aesBlock(unhex(i.key)), iv = unhex(i.iv ?? "a6a6a6a6a6a6a6a6"), data = unhex(String(i.input ?? ""));
-  if (iv.length !== 8) throw new Error("IV must be 8 bytes");
-  if (data.length % 8 || data.length < (wrap ? 16 : 24)) throw new Error(`Input must be a multiple of 8 bytes, at least ${wrap ? 16 : 24}`);
-  const n = data.length / 8 - (wrap ? 0 : 1), r = Array.from({ length: n }, (_, k) => data.slice((k + (wrap ? 0 : 1)) * 8, (k + (wrap ? 1 : 2)) * 8));
-  let a = wrap ? iv : data.slice(0, 8);
-  const t = (j: number, k: number) => { const v = new Uint8Array(8); new DataView(v.buffer).setUint32(4, n * j + k); return v; };
-  for (let jj = 0; jj < 6; jj++) for (let kk = 1; kk <= n; kk++) {
-    const j = wrap ? jj : 5 - jj, k = wrap ? kk : n + 1 - kk;
-    if (wrap) { const b = enc(concat(a, r[k - 1])); a = xor(b.slice(0, 8), t(j, k)); r[k - 1] = b.slice(8); }
-    else { const b = dec(concat(xor(a, t(j, k)), r[k - 1])); a = b.slice(0, 8); r[k - 1] = b.slice(8); }
-  }
-  if (!wrap && hex(a) !== hex(iv)) throw new Error("Unwrap failed: integrity check value does not match (wrong key or IV)");
-  return hex(wrap ? concat(a, ...r) : concat(...r));
-}
+const keyWrap = (Op: unknown, i: Inputs) => hexOp(Op, String(i.input ?? "").replace(/\s/g, ""), { "Key (KEK)": H(String(i.key ?? "")), IV: H(String(i.iv ?? "a6a6a6a6a6a6a6a6")) });
 
 // ---- Argon2
 const ARGON = { Argon2id: argon2id, Argon2i: argon2i, Argon2d: argon2d };
@@ -132,95 +136,24 @@ function asconMac(key: Uint8Array, data: Uint8Array) {
   return Uint8Array.from({ length: 16 }, (_, j) => getB(s, v, j));
 }
 
-// ---- bcrypt (own Blowfish, EksBlowfish setup)
-const BC = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const bcEnc = (b: Uint8Array) => {
-  let s = "";
-  for (let i = 0; i < b.length; i += 3) {
-    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0), k = Math.min(3, b.length - i) + 1;
-    for (let j = 0; j < k; j++) s += BC[(n >> (18 - 6 * j)) & 63];
-  }
-  return s;
-};
-const bcDec = (s: string, len: number) => {
-  const v = Array.from(s, (c) => { const x = BC.indexOf(c); if (x < 0) throw new Error(`Invalid bcrypt base64 character "${c}"`); return x; }), o: number[] = [];
-  for (let i = 0; i < v.length && o.length < len; i += 4) {
-    const n = (v[i] << 18) | ((v[i + 1] ?? 0) << 12) | ((v[i + 2] ?? 0) << 6) | (v[i + 3] ?? 0);
-    o.push(n >> 16, (n >> 8) & 255, n & 255);
-  }
-  return Uint8Array.from(o.slice(0, len));
-};
-function bcrypt(pw: string, cost: number, salt: Uint8Array, minor = "2b") {
-  if (cost < 4 || cost > 31) throw new Error("Cost must be 4–31");
-  const key = concat(utf8(pw), new Uint8Array(1)).slice(0, 72), bf = new Blowfish();
-  bf.expand(key, salt);
-  for (let n = 2 ** cost; n > 0; n--) (bf.expand(key), bf.expand(salt));
-  const c = utf8("OrpheanBeholderScryDoubt"), dv = new DataView(c.buffer);
-  for (let b = 0; b < 24; b += 8) {
-    let l = dv.getUint32(b), r = dv.getUint32(b + 4);
-    for (let k = 0; k < 64; k++) [l, r] = bf.enc(l, r);
-    dv.setUint32(b, l); dv.setUint32(b + 4, r);
-  }
-  return `$${minor}$${String(cost).padStart(2, "0")}$${bcEnc(salt)}${bcEnc(c.slice(0, 23))}`;
-}
+// ---- bcrypt (bcryptjs)
+const BC = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const bcSalt = (s: string) => unb64(s.replace(/./g, (c) => B64[BC.indexOf(c)]) + "==").slice(0, 16);
 const bcParse = (h: string) => {
   const m = h.trim().match(/^\$(2[abxy]?)\$(\d\d)\$([./A-Za-z0-9]{22})([./A-Za-z0-9]{31})$/);
   if (!m) throw new Error("Not a bcrypt hash ($2b$10$ + 53 characters)");
   return { version: m[1], cost: +m[2], salt: m[3], hash: m[4] };
 };
 
-// ---- ChaCha (own core, 8/12/20 rounds; 64-bit nonce = original, 96-bit = RFC 8439)
+// ---- ChaCha (noble's core, 8/12/20 rounds; 64-bit nonce = original, 96-bit = RFC 8439)
 function chacha(key: Uint8Array, nonce: Uint8Array, counter: number, rounds: number, data: Uint8Array) {
   if (key.length !== 32 && key.length !== 16) throw new Error("Key must be 16 or 32 bytes");
   if (nonce.length !== 8 && nonce.length !== 12) throw new Error("Nonce must be 8 or 12 bytes");
-  const w = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24);
-  const k32 = key.length === 32 ? key : concat(key, key), c = utf8(key.length === 32 ? "expand 32-byte k" : "expand 16-byte k");
-  const st = new Uint32Array(16);
-  for (let j = 0; j < 4; j++) st[j] = w(c, j * 4);
-  for (let j = 0; j < 8; j++) st[4 + j] = w(k32, j * 4);
-  const n = nonce.length / 4;
-  for (let j = 0; j < n; j++) st[16 - n + j] = w(nonce, j * 4);
-  const o = new Uint8Array(data.length), x = new Uint32Array(16);
-  const qr = (a: number, b: number, c2: number, d: number) => {
-    const r = (v: number, s: number) => (v << s) | (v >>> (32 - s));
-    x[a] += x[b]; x[d] = r(x[d] ^ x[a], 16); x[c2] += x[d]; x[b] = r(x[b] ^ x[c2], 12);
-    x[a] += x[b]; x[d] = r(x[d] ^ x[a], 8); x[c2] += x[d]; x[b] = r(x[b] ^ x[c2], 7);
-  };
-  let ctr = counter;
-  for (let p = 0; p < data.length; p += 64, ctr++) {
-    st[12] = ctr >>> 0;
-    if (n === 2) st[13] = Math.floor(ctr / 2 ** 32);
-    x.set(st);
-    for (let r = 0; r < rounds; r += 2) { qr(0, 4, 8, 12); qr(1, 5, 9, 13); qr(2, 6, 10, 14); qr(3, 7, 11, 15); qr(0, 5, 10, 15); qr(1, 6, 11, 12); qr(2, 7, 8, 13); qr(3, 4, 9, 14); }
-    for (let j = 0; j < 64 && p + j < data.length; j++) o[p + j] = data[p + j] ^ (((x[j >> 2] + st[j >> 2]) >>> (8 * (j & 3))) & 255);
-  }
-  return o;
+  return createCipher(__TESTS.chachaCore, { rounds, counterLength: 16 - nonce.length, allowShortKeys: true })(key, nonce, data, undefined, counter);
 }
 
-// ---- CMAC over AES or Triple DES
-const tdes = (key: Uint8Array) => {
-  if (key.length !== 16 && key.length !== 24) throw new Error("Triple DES key must be 16 or 24 bytes");
-  const ks = [key.slice(0, 8), key.slice(8, 16), key.length === 24 ? key.slice(16) : key.slice(0, 8)].map(desKeys);
-  return { enc: (b: Uint8Array) => desBlock(ks[2], desBlock(ks[1], desBlock(ks[0], b), true)), dec: (b: Uint8Array) => desBlock(ks[0], desBlock(ks[1], desBlock(ks[2], b, true)), true) };
-};
-function cmac(enc: (b: Uint8Array) => Uint8Array, bs: number, msg: Uint8Array) {
-  const dbl = (b: Uint8Array) => { const o = b.map((x, k) => ((x << 1) | ((b[k + 1] ?? 0) >> 7)) & 255); if (b[0] & 128) o[bs - 1] ^= bs === 16 ? 0x87 : 0x1b; return o; };
-  const k1 = dbl(enc(new Uint8Array(bs))), k2 = dbl(k1), n = Math.max(1, Math.ceil(msg.length / bs)), full = msg.length && msg.length % bs === 0;
-  const last = new Uint8Array(bs);
-  last.set(msg.subarray((n - 1) * bs));
-  if (!full) last[msg.length - (n - 1) * bs] = 0x80;
-  let x: Uint8Array = new Uint8Array(bs);
-  for (let k = 0; k < n - 1; k++) x = enc(xor(x, msg.subarray(k * bs, k * bs + bs)));
-  return enc(xor(xor(x, last), full ? k1 : k2));
-}
-
-// ---- OpenSSL EVP_BytesToKey
-function evp(pass: Uint8Array, salt: Uint8Array, bytes: number, iter: number, h: HashName) {
-  const H = HASHES[h];
-  let o = new Uint8Array(0), prev = new Uint8Array(0);
-  while (o.length < bytes) { let d = H(concat(prev, pass, salt)); for (let k = 1; k < iter; k++) d = H(d); prev = d; o = concat(o, d); }
-  return o.slice(0, bytes);
-}
+// ---- OpenSSL EVP_BytesToKey (CyberChef's Derive EVP Key)
+const evp = (pass: string, salt: Uint8Array, bytes: number, iter = 1, h = "MD5") => unhex(runOp(DeriveEVPKey, "", { Passphrase: { string: pass, option: "UTF8" }, "Key size": bytes * 8, Iterations: iter, "Hashing function": h, Salt: H(salt) }) as string);
 
 // ---- Fernet
 function fernetKey(k: string) { const b = unb64url(String(k ?? "").trim()); if (b.length !== 32) throw new Error("Fernet key must be 32 bytes, url-safe base64"); return { sign: b.slice(0, 16), enc: b.slice(16) }; }
@@ -276,21 +209,12 @@ function ecdsaOut(r: Uint8Array, s: Uint8Array, fmt: string) {
   return JSON.stringify({ r: hex(r), s: hex(s) });
 }
 
-// ---- Analyse hash: candidate algorithms by digest length
-const BY_BITS: Record<number, string[]> = {
-  4: ["Fletcher-4", "Luhn algorithm", "Verhoeff algorithm"], 8: ["Fletcher-8", "CRC-8"], 16: ["BSD checksum", "CRC-16", "SYSV checksum", "Fletcher-16"],
-  32: ["CRC-32", "Fletcher-32", "Adler-32"], 64: ["CRC-64", "RIPEMD-64", "SipHash"], 128: ["MD5", "MD4", "MD2", "HAVAL-128", "RIPEMD-128", "Snefru", "Tiger-128", "NTLM"],
-  160: ["SHA-1", "SHA-0", "FSB-160", "HAS-160", "HAVAL-160", "RIPEMD-160", "Tiger-160"], 192: ["Tiger", "HAVAL-192"], 224: ["SHA-224", "SHA3-224", "SHA-512/224", "ECOH-224", "FSB-224", "HAVAL-224"],
-  256: ["SHA-256", "SHA3-256", "SHA-512/256", "BLAKE2s-256", "BLAKE2b-256", "BLAKE3", "Keccak-256", "ECOH-256", "FSB-256", "GOST R 34.11-94", "GOST R 34.11-2012 (256)", "HAVAL-256", "PANAMA", "RIPEMD-256", "Snefru"],
-  320: ["RIPEMD-320"], 384: ["SHA-384", "SHA3-384", "BLAKE2b-384", "ECOH-384", "FSB-384"], 512: ["SHA-512", "SHA3-512", "BLAKE2b-512", "GOST R 34.11-2012 (512)", "Grøstl", "JH", "MD6", "Spectral Hash", "SWIFFT", "Whirlpool"],
-  1024: ["Fowler-Noll-Vo (1024)"],
-};
-function analyseHash(s: string) {
+// ---- Analyse hash: CyberChef's candidate list by digest length
+const analyseHash = (s: string) => {
   const h = s.trim().replace(/\s/g, "");
   if (!/^[0-9a-f]+$/i.test(h)) throw new Error("Expected a hash in hex");
-  const bits = h.length * 4, list = BY_BITS[bits];
-  return `Hash length: ${h.length}\nByte length: ${h.length / 2}\nBit length:  ${bits}\n\n` + (list ? `Based on the length, this hash could have been generated by one of the following hashing functions:\n${list.join("\n")}` : "No known hashing function produces a digest of this length.");
-}
+  return runOp(AnalyseHash, h) as string;
+};
 
 const pw = { name: "password", kind: "secret" as const };
 const blockTool = (id: string, name: string, cipher: "Blowfish" | "DES", encrypt: boolean, tests: Tool["tests"]): Tool => tool({
@@ -298,10 +222,9 @@ const blockTool = (id: string, name: string, cipher: "Blowfish" | "DES", encrypt
   in: cipherIn(cipher === "DES" ? "8 bytes" : "4–56 bytes", "8 bytes (not used by ECB)", encrypt),
   run: (i) => {
     const key = keyOf(i);
-    let enc, dec;
-    if (cipher === "DES") { const ks = desKeys(key); enc = (b: Uint8Array) => desBlock(ks, b); dec = (b: Uint8Array) => desBlock(ks, b, true); }
-    else { if (key.length < 4 || key.length > 56) throw new Error("Blowfish key must be 4–56 bytes"); const bf = new Blowfish(key); enc = (b: Uint8Array) => bf.block(b); dec = (b: Uint8Array) => bf.block(b, true); }
-    return out(blockMode(enc, dec, 8, i.mode ?? "CBC", ivOf(i, 8), bin(i), encrypt), i);
+    if (cipher === "Blowfish" && (key.length < 4 || key.length > 56)) throw new Error("Blowfish key must be 4–56 bytes");
+    const Op = cipher === "DES" ? (encrypt ? DESEncrypt : DESDecrypt) : encrypt ? BlowfishEncrypt : BlowfishDecrypt;
+    return out(unhex(hexOp(Op, bin(i), { Key: H(key), IV: H(ivOf(i, 8)), Mode: i.mode ?? "CBC" })), i);
   },
   tests,
 });
@@ -309,7 +232,7 @@ const blockTool = (id: string, name: string, cipher: "Blowfish" | "DES", encrypt
 export const tools: Tool[] = ([
   tool({
     id: "aeskey-wrap", name: "AES Key Wrap", group: "crypto", summary: "Wrap a key with AES (RFC 3394), adding an integrity check.", in: kwIn,
-    run: (i) => keyWrap(i, true),
+    run: (i) => keyWrap(AESKeyWrap, i),
     tests: [
       [{ key: "000102030405060708090A0B0C0D0E0F", iv: "a6a6a6a6a6a6a6a6", input: "00112233445566778899AABBCCDDEEFF" }, "1fa68b0a8112b447aef34bd8fb5a7b829d3e862371d2cfe5"],
       [{ key: "000102030405060708090A0B0C0D0E0F1011121314151617", input: "00112233445566778899AABBCCDDEEFF" }, "96778b25ae6ca435f92b5b97c050aed2468ab8a17ad84e5d"],
@@ -317,10 +240,10 @@ export const tools: Tool[] = ([
   }),
   tool({
     id: "aeskey-unwrap", name: "AES Key Unwrap", group: "crypto", summary: "Unwrap an RFC 3394 AES-wrapped key and check its integrity.", in: kwIn,
-    run: (i) => keyWrap(i, false),
+    run: (i) => keyWrap(AESKeyUnwrap, i),
     tests: [
       [{ key: "000102030405060708090A0B0C0D0E0F", iv: "a6a6a6a6a6a6a6a6", input: "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5" }, "00112233445566778899aabbccddeeff"],
-      [{ key: "000102030405060708090A0B0C0D0E0F", input: "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5" }, () => fails(() => keyWrap({ key: "00".repeat(16), input: "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5" }, false))],
+      [{ key: "000102030405060708090A0B0C0D0E0F", input: "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5" }, () => fails(() => keyWrap(AESKeyUnwrap, { key: "00".repeat(16), input: "1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5" }))],
     ],
   }),
   tool({
@@ -383,7 +306,11 @@ export const tools: Tool[] = ([
   tool({
     id: "bcrypt", name: "Bcrypt", group: "crypto", summary: "Hash a password with bcrypt at a chosen cost.",
     in: [pw, { name: "rounds", label: "Cost (rounds = 2^cost)", kind: "number", value: 10 }, { name: "salt", hint: "22 bcrypt-base64 characters; blank = random" }, { name: "version", kind: "choice", options: ["2b", "2a", "2y"], value: "2b" }],
-    run: (i) => bcrypt(String(i.password ?? ""), Number(i.rounds ?? 10), String(i.salt ?? "").trim() ? bcDec(String(i.salt).trim(), 16) : random(16), i.version ?? "2b"),
+    run: (i) => {
+      const cost = Number(i.rounds ?? 10), v = String(i.version ?? "2b"), salt = String(i.salt ?? "").trim();
+      if (cost < 4 || cost > 31) throw new Error("Cost must be 4–31");
+      return bcrypt.hashSync(String(i.password ?? ""), salt ? `$${v}$${String(cost).padStart(2, "0")}$${salt}` : bcrypt.genSaltSync(cost).replace("$2b", "$" + v));
+    },
     tests: [
       [{ password: "U*U", rounds: 5, salt: "CCCCCCCCCCCCCCCCCCCCC.", version: "2a" }, "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW"],
       [{ password: "", rounds: 6, salt: "DCq7YPn5Rq63x1Lad4cll.", version: "2a" }, "$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s."],
@@ -393,7 +320,7 @@ export const tools: Tool[] = ([
   tool({
     id: "bcrypt-compare", name: "Bcrypt Compare", group: "crypto", summary: "Check a password against a bcrypt hash.",
     in: [pw, { name: "hash" }],
-    run: (i) => { const h = bcParse(String(i.hash ?? "")); return bcrypt(String(i.password ?? ""), h.cost, bcDec(h.salt, 16), h.version) === String(i.hash).trim() ? `Match: ${i.password}` : "No match"; },
+    run: (i) => (bcrypt.compareSync(String(i.password ?? ""), (bcParse(String(i.hash ?? "")), String(i.hash).trim())) ? `Match: ${i.password}` : "No match"),
     tests: [
       [{ password: "U*U", hash: "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW" }, "Match: U*U"],
       [{ password: "U*V", hash: "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW" }, "No match"],
@@ -401,7 +328,7 @@ export const tools: Tool[] = ([
   }),
   tool({
     id: "bcrypt-parse", name: "Bcrypt Parse", group: "crypto", summary: "Split a bcrypt hash into version, cost, salt and hash.",
-    in: [{ name: "hash" }], run: (i) => { const h = bcParse(String(i.hash ?? "")); return { ...h, rounds: 2 ** h.cost, saltHex: hex(bcDec(h.salt, 16)) }; },
+    in: [{ name: "hash" }], run: (i) => { const h = bcParse(String(i.hash ?? "")); return { ...h, rounds: 2 ** h.cost, saltHex: hex(bcSalt(h.salt)) }; },
     tests: [
       [{ hash: "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW" }, { version: "2a", cost: 5, salt: "CCCCCCCCCCCCCCCCCCCCC.", hash: "E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW", rounds: 32, saltHex: "10410410410410410410410410410410" }],
       [{ hash: "$2y$12$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW" }, (o) => (o as { rounds: number }).rounds === 4096 && fails(() => bcParse("$2a$05$short"))],
@@ -452,7 +379,7 @@ export const tools: Tool[] = ([
   tool({
     id: "cmac", name: "CMAC", group: "crypto", summary: "Cipher-based MAC (RFC 4493) with AES or Triple DES.",
     in: [{ name: "key" }, { name: "keyFormat", label: "Key format", kind: "choice", options: FORMATS, value: "Hex" }, { name: "cipher", kind: "choice", options: ["AES", "Triple DES"], value: "AES" }, ...binIn()],
-    run: (i) => { const key = keyOf(i), c = i.cipher === "Triple DES" ? [tdes(key).enc, 8] as const : [aesBlock(key).enc, 16] as const; return hex(cmac(c[0], c[1], bin(i))); },
+    run: (i) => runOp(CMAC, bin(i).slice().buffer, { Key: H(keyOf(i)), "Encryption algorithm": i.cipher === "Triple DES" ? "Triple DES" : "AES" }) as string,
     tests: [
       [{ key: "2b7e151628aed2a6abf7158809cf4f3c", input: "" }, "bb1d6929e95937287fa37d129b756746"],
       [{ key: "2b7e151628aed2a6abf7158809cf4f3c", input: "6bc1bee22e409f96e93d7e117393172a", inputFormat: "Hex" }, "070a16b46b4d4144f79bdd9dd04a287c"],
@@ -463,8 +390,8 @@ export const tools: Tool[] = ([
   tool({
     id: "derive-evpkey", name: "Derive EVP Key", group: "crypto", summary: "OpenSSL's EVP_BytesToKey: derive a key from a passphrase and salt.",
     in: [{ name: "passphrase", kind: "secret" }, { name: "size", label: "Key size (bits)", kind: "number", value: 128 }, { name: "iterations", kind: "number", value: 1 },
-      { name: "hash", kind: "choice", options: Object.keys(HASHES), value: "MD5" }, { name: "salt", label: "Salt (hex)" }],
-    run: (i) => hex(evp(utf8(String(i.passphrase ?? "")), unhex(String(i.salt ?? "")), Math.ceil(Number(i.size ?? 128) / 8), Number(i.iterations ?? 1), (i.hash ?? "MD5") as HashName)),
+      { name: "hash", kind: "choice", options: ["MD5", ...Object.keys(HASHES)], value: "MD5" }, { name: "salt", label: "Salt (hex)" }],
+    run: (i) => hex(evp(String(i.passphrase ?? ""), unhex(String(i.salt ?? "")), Math.ceil(Number(i.size ?? 128) / 8), Number(i.iterations ?? 1), String(i.hash ?? "MD5"))),
     tests: [
       [{ passphrase: "password", size: 256 }, "5f4dcc3b5aa765d61d8327deb882cf992b95990a9151374abd8ff8c5a7a0fe08"],
       [{ passphrase: "password", size: 128, iterations: 3, hash: "SHA256", salt: "0102030405060708" }, "aff532e82bbd59a24bb16c7a7372c626"],
@@ -507,12 +434,12 @@ export const tools: Tool[] = ([
     id: "encryption", name: "Encrypt / Decrypt Text", group: "crypto", summary: "Passphrase encryption compatible with OpenSSL/CryptoJS (\"Salted__\", MD5 key derivation): AES-256-CBC, Triple DES or RC4.",
     in: [{ name: "mode", kind: "choice", options: ["Encrypt", "Decrypt"], value: "Encrypt" }, { name: "algorithm", kind: "choice", options: ["AES", "TripleDES", "RC4"], value: "AES" }, { name: "secret", kind: "secret" }, { name: "text", kind: "long" }],
     run: (i) => {
-      const alg = i.algorithm ?? "AES", pass = utf8(String(i.secret ?? "")), [kl, il] = alg === "AES" ? [32, 16] : alg === "TripleDES" ? [24, 8] : [32, 0];
+      const alg = i.algorithm ?? "AES", pass = String(i.secret ?? ""), [kl, il] = alg === "AES" ? [32, 16] : alg === "TripleDES" ? [24, 8] : [32, 0];
       const crypt = (salt: Uint8Array, d: Uint8Array, e: boolean) => {
-        const kv = evp(pass, salt, kl + il, 1, "MD5"), key = kv.slice(0, kl), iv = kv.slice(kl);
-        if (alg === "RC4") return rc4(key, d);
-        const b = alg === "AES" ? aesBlock(key) : tdes(key);
-        return blockMode(b.enc, b.dec, il, "CBC", iv, d, e);
+        const kv = evp(pass, salt, kl + il), key = kv.slice(0, kl), iv = kv.slice(kl);
+        if (alg === "RC4") return unhex(runOp(RC4, hex(d), { Passphrase: H(key), "Input format": "Hex", "Output format": "Hex" }) as string);
+        const Op = alg === "AES" ? (e ? AESEncrypt : AESDecrypt) : e ? TripleDESEncrypt : TripleDESDecrypt;
+        return unhex(hexOp(Op, d, { Key: H(key), IV: H(iv), Mode: "CBC" }));
       };
       if (i.mode === "Decrypt") {
         const d = unb64(String(i.text ?? ""));
@@ -574,8 +501,8 @@ export const tools: Tool[] = ([
     id: "analyse-hash", name: "Analyse Hash", group: "crypto", summary: "Guess which algorithms could have produced a hash, from its length.",
     in: [{ name: "hash" }], run: (i) => analyseHash(String(i.hash ?? "")),
     tests: [
-      [{ hash: "5f4dcc3b5aa765d61d8327deb882cf99" }, "Hash length: 32\nByte length: 16\nBit length:  128\n\nBased on the length, this hash could have been generated by one of the following hashing functions:\nMD5\nMD4\nMD2\nHAVAL-128\nRIPEMD-128\nSnefru\nTiger-128\nNTLM"],
-      [{ hash: "abcdef" }, "Hash length: 6\nByte length: 3\nBit length:  24\n\nNo known hashing function produces a digest of this length."],
+      [{ hash: "5f4dcc3b5aa765d61d8327deb882cf99" }, "Hash length: 32\nByte length: 16\nBit length:  128\n\nBased on the length, this hash could have been generated by one of the following hashing functions:\nMD5\nMD4\nMD2\nHAVAL-128\nRIPEMD-128\nSnefru\nTiger-128"],
+      [{ hash: "abcdef" }, "Hash length: 6\nByte length: 3\nBit length:  24\n\nBased on the length, this hash could have been generated by one of the following hashing functions:\nUnknown"],
     ],
   }),
 ] as Tool[]).map(withDefaults);

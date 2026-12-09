@@ -1,0 +1,117 @@
+# hearth-thank-you-notes — Thank-You Notes
+
+## data
+start #9fa23854cf notes:[3] draft:object ui:object view:object
+computed /view/list = [{"from":"Aunt Lin","gift":"Tea set","id":"s1","writte…#dab40fc8d8
+computed /view/s/count = 3
+computed /view/s/done = 1
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💌 Thank-You Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Send within two weeks." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+      Stat#st_done label="Written" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 written"
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Aunt Lin"
+            Column#r_info weight=1
+              Text#r_title text="**Aunt Lin**"
+              Text#r_meta text="Tea set" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #38a406a016
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Aunt Lin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c3997b0646
+    TextField#in_gift label="Gift" variant="shortText" value="" placeholder="e.g. Tea set"
+    CheckBox#in_written label="Written" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Aunt Lin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c3997b0646
+    TextField#in_gift label="Gift" variant="shortText" value="" placeholder="e.g. Tea set"
+    CheckBox#in_written label="Written" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/from = "Aunt Lin"
+  /draft/gift = "Tea set"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/written = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["From is required"]
+  headless ok "From is required" unchanged
+share button={} native=[["share","💌 Thank-You Notes\n• Aunt Lin\n• Cousin Ben\n• Mr. Cho"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /notes/0/written = false
+  /view/list/0/written = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["💌 Tha…#eceb649e55 → "💌 Thank-You Notes\n• Aunt Lin\n• Cousin Ben\n• Mr. Cho"
+{"@call":"count","args":{"list":{"@path":"…#b7b62eb838 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"formatString","args":{"value":"$…#4950e7d229 → "1 of 3 written"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${from}"}} → ""
+{"@call":"formatString","args":{"value":"${gift}"}} → ""
+{"@call":"formatString","args":{"value":"**${from}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#0b40c3d17b → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/from"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#b4496a1f83 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"from","desc"…#3535e50ffd → [{"from":"Aunt Lin","gift":"Tea set","id":"s1"…#dab40fc8d8

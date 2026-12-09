@@ -1,14 +1,16 @@
 name: Devices
 # Nightly device matrix (docs/design/parity.md, E12): the parity replay, the screenshot set and the faked hardware checks
-# on Android emulators, iOS simulators and Windows browsers. Each job uploads review/ (new baselines under */new/<os>: commit them).
+# on Android emulators, iOS simulators, the Mac app and Windows browsers. release.yml runs it too, and publishes only if it passes.
+# Each job uploads review/ (new baselines under */new/<os>: commit them).
 on:
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
+  workflow_call: # release.yml: a release waits for every device
 permissions:
   contents: read
 concurrency:
-  group: devices
+  group: devices-${{ github.workflow }}-${{ github.ref }} # a release never cancels the nightly, nor the nightly a release
   cancel-in-progress: true
 jobs:
   # Android: a Release APK with EXPO_PUBLIC_UTOPIA_DEBUG=1, on an x86_64 emulator under KVM
@@ -40,6 +42,7 @@ jobs:
         run: |
           npx expo prebuild -p android --no-install
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+      - run: curl -fsSL "https://get.maestro.mobile.dev" | bash
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -55,7 +58,7 @@ jobs:
           heap-size: ${{ matrix.heap }}
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene -timezone America/New_York
-          script: npx tsx scripts/devices/android.mts --profile ${{ matrix.profile }} --serial emulator-5554 --apk android/app/build/outputs/apk/release/app-release.apk
+          script: scripts/devices/android.sh --profile ${{ matrix.profile }} --serial emulator-5554 --apk android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,13 +81,33 @@ jobs:
       - run: xcrun simctl list devicetypes | grep -E "iPhone 17 Pro Max|iPad Pro 13" || true
       - name: iPhone and iPad
         run: |
-          npx tsx scripts/devices/ios.mts --device "iPhone 17 Pro Max"; a=$?
-          npx tsx scripts/devices/ios.mts --device "iPad Pro 13-inch (M5)"; b=$?
+          scripts/devices/ios.sh --device "iPhone 17 Pro Max"; a=$?
+          scripts/devices/ios.sh --device "iPad Pro 13-inch (M5)"; b=$?
           exit $((a | b))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: devices-ios
+          path: review/devices
+          if-no-files-found: ignore
+
+  # Mac: the Mac app (scripts/mac.sh around the debug web build) launched on the runner's display, a throwaway profile; the parity replay in its WebKit.
+  # The screenshot set is skipped: test/baselines/mac-app were taken on a Retina Mac and a runner's display draws differently.
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/devices/mac.mts --main --build --skip screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: devices-mac
           path: review/devices
           if-no-files-found: ignore
 

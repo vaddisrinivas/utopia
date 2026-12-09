@@ -1,0 +1,247 @@
+# carry-on-check — Carry-on Check
+
+## data
+start #aff9085418 items:[9] trip:object draft:object ui:object view:object
+computed /view/place = "Lisbon"
+computed /view/list = [{"group":"Clothes","id":"s8","name":"Socks","ok":fals…#3fd349b0b6
+computed /view/s/count = 9
+computed /view/s/done = 3
+computed /view/s/left = 6
+computed /view/s/liquids = 2
+computed /view/chart = [{"label":"Pocket","value":2},{"label":"Backpack","val…#824062b239
+computed /view/trip = [{"address":"","booked":true,"cost":320,"date":"2026-1…#efcad4746c
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧳 Carry-on Check" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share the packing list"}
+        Glyph#share_i name="mdi:share-variant" size=20
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Liquids: 100 ml or less each, in one clear bag (2 in yours)." variant="caption"
+    Row#stats align="center"
+      Stat#st_count label="Items" value=9
+      Stat#st_done label="Packed" value="3/9"
+      Stat#st_left label="Left" value=6
+    Progress#progress value=3 max=9 label="3 of 9 packed"
+    Card#trip_card
+      Column#trip_col
+        Text#trip_t text="### Lisbon long weekend"
+        List#trip_list
+          rows /view/trip ×5
+            Row#tr_row align="center"
+              Text#tr_day text="Sun Dec 20 08:30" variant="caption"
+              Text#tr_title text="Flight to Lisbon" weight=1
+            … 4 more rows #f774156042
+        Text#trip_empty text="" variant="caption"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All bags","value":""},{"label":"Backpack","…#aeb5df0ad0
+    CheckBox#left label="Only what's not packed yet" value=false
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×9
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s8","v":false} @accessibility={"label":"Mark packed"}
+              Text#r_check_t text="○"
+            Image#r_photo variant="avatar" url="" description="Photo of Socks"
+            Column#r_info weight=1
+              Text#r_title text="**4× Socks**"
+              Text#r_meta text="Clothes" variant="caption"
+            Badge#r_bag text="Checked" tone="muted"
+            Button#r_edit variant="borderless" action=edit{"id":"s8"} @accessibility={"label":"Edit item"}
+              Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 8 more rows #c59e13c088
+    Text#empty text="" variant="caption"
+    Card#tmpl_card
+      Column#tmpl_col
+        Text#tmpl_t text="### Ready-made lists"
+        Row#tmpl_row align="center" justify="spaceBetween"
+          Button#t_city action=t_city{}
+            Text#t_city_t text="City"
+          Button#t_beach action=t_beach{}
+            Text#t_beach_t text="Beach"
+          Button#t_work action=t_work{}
+            Text#t_work_t text="Work"
+          Button#t_cold action=t_cold{}
+            Text#t_cold_t text="Cold"
+        Button#ai action=suggest{} variant="primary"
+          Text#ai_t text="✨ Suggest for my trip"
+    Card#wx_card
+      Column#wx_col
+        Row#wx_top align="center"
+          Text#wx_t text="### Weather there" weight=1
+          Button#wx_b action=weather{} variant="borderless"
+            Text#wx_b_t text="Forecast"
+        Text#wx text="Tap Forecast for the next 4 days there."
+        TextField#wx_place label="Where to (if not in Trip Itinerary)" variant="shortText" value="" placeholder="e.g. Lisbon"
+    Plot#chart variant="donut" title="Items by bag" data=[{"label":"Pocket","value":2},{"label":"Backpack","val…#824062b239
+    Button#unpack action=unpack{} variant="borderless"
+      Text#unpack_t text="Untick all for the next trip"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Laptop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8496b84691
+    ChoicePicker#in_where label="Goes in" displayStyle="chips" value=["Backpack"] options=[{"label":"Backpack","value":"Backpack"},{"label":"Poc…#68bff0e9ca
+    ChoicePicker#in_group label="Group" displayStyle="chips" value=["Other"] options=[{"label":"Clothes","value":"Clothes"},{"label":"Toile…#cb4bade2d1
+    Slider#in_qty label="How many" min=1 max=10 steps=9 value=1
+    CheckBox#in_ok label="Packed" value=false
+    Image#f_photo variant="mediumFeature" url="" description="Photo of the item"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Laptop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8496b84691
+    ChoicePicker#in_where label="Goes in" displayStyle="chips" value=["Backpack"] options=[{"label":"Backpack","value":"Backpack"},{"label":"Poc…#68bff0e9ca
+    ChoicePicker#in_group label="Group" displayStyle="chips" value=["Other"] options=[{"label":"Clothes","value":"Clothes"},{"label":"Toile…#cb4bade2d1
+    Slider#in_qty label="How many" min=1 max=10 steps=9 value=1
+    CheckBox#in_ok label="Packed" value=false
+    Image#f_photo variant="mediumFeature" url="" description="Photo of the item"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" #6cd716b7b0
+edit button={"id":"s8"} →edit
+  /draft/group = "Clothes"
+  /draft/id = "s8"
+  /draft/name = "Socks"
+  /draft/qty = 4
+  /draft/where = "Checked"
+  /ui/editing = "s8"
+  headless ok "Done" #cb9d3988e7
+new button={} →add
+  headless ok "Done" #6cd716b7b0
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" #6cd716b7b0
+save button={} toast=["Name the item first"]
+  headless ok "Name the item first" #6cd716b7b0
+share button={} native=[["share","🧳 Packing list\n☐ 4× Socks (Checked)\n☑ 3× T-shirts (Checked)\n☐ 1× Boarding pass (Pocket)\n☑ 1× Passport (Pocket)\n☐ 2× Snacks (Ba…#71feb51d71
+  /ui/out = "🧳 Packing list\n☐ 4× Socks (Checked)\n☑ 3× T-shirts (…#0ad311fe43
+suggest button={} toast=["✨ Added the AI's suggestions"]
+  /ui/ai = ["AI says hi"]
+  /ui/have = "Passport, Boarding pass, Laptop, Phone charger, Tooth…#2b05a0a4d9
+  /ui/plans = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
+  headless refused "AI is not connected — add a key in Utopia settings"
+t_beach button={} toast=["Added what was missing"] native=[["haptic",null]]
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#a7603ad9eb
+  /view/chart/1/value = 4
+  /view/chart/2/value = 3
+  /view/chart/3/value = 5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#52aea831d8
+  /view/s/count = 14
+  /view/s/left = 11
+  /view/s/liquids = 3
+  headless ok "Added what was missing" #9b0129b6d5
+t_city button={} toast=["Added what was missing"] native=[["haptic",null]]
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#10c5c0d586
+  /view/chart/0/value = 3
+  /view/chart/1/value = 6
+  /view/chart/3/value = 3
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#ff1ee9a5ad
+  /view/s/count = 14
+  /view/s/left = 11
+  headless ok "Added what was missing" #6bf070b29e
+t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#90c9ddaa52
+  /view/chart/1/value = 4
+  /view/chart/2/value = 3
+  /view/chart/3/value = 5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#2486158802
+  /view/s/count = 14
+  /view/s/left = 11
+  /view/s/liquids = 3
+  headless ok "Added what was missing" #f5dc940c93
+t_work button={} toast=["Added what was missing"] native=[["haptic",null]]
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#2a6a4e9095
+  /view/chart/1/value = 6
+  /view/chart/3/value = 3
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#f9a31d3bd5
+  /view/s/count = 13
+  /view/s/left = 10
+  headless ok "Added what was missing" #6da7e48475
+toggle button={"id":"s8","v":false} native=[["haptic",null]]
+  /items/7/ok = true
+  /view/list/0/ok = true
+  /view/s/done = 4
+  /view/s/left = 5
+  headless ok "Done" #6cd716b7b0
+unpack button={} toast=["Everything unticked for the next trip"]
+  /items/0/ok = false
+  /items/2/ok = false
+  /items/6/ok = false
+  /view/list/1/ok = false
+  /view/list/3/ok = false
+  /view/list/5/ok = false
+  /view/s/done = 0
+  /view/s/left = 9
+  headless ok "Everything unticked for the next trip" #b069b251fe
+weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"https://geocoding-api.open-meteo.com/v1/search?count=1&name=Lisbon"}]]
+  headless ok "Add where you're going first" #6cd716b7b0
+
+## expressions ×44
+{"@call":"and","args":{"values":[{"@call":…#b9d1cc2a83 → false
+{"@call":"and","args":{"values":[{"@call":…#953df4625b → false
+{"@call":"and","args":{"values":[{"@path":…#fcbf4207b3 → false
+{"@call":"concat","args":{"values":[{"@pat…#bfbbafec90 → "\n☐ ×  ()"
+{"@call":"count","args":{"list":{"@path":"…#6fffb9dd1d → 3
+{"@call":"count","args":{"list":{"@path":"…#89b39040ae → 2
+{"@call":"eq","args":{"a":{"@call":"count"…#7cf14cd9e4 → true
+{"@call":"eq","args":{"a":{"@call":"count"…#1cfa4cf4bc → true
+{"@call":"eq","args":{"a":{"@call":"count"…#1cca2df7ff → false
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/group"}}} → "Other"
+{"@call":"first","args":{"value":{"@path":"/draft/where"}}} → "Backpack"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "3 of 9 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "3/9"
+{"@call":"formatString","args":{"value":"$…#24eaf9f802 → " "
+{"@call":"formatString","args":{"value":"L…#b0daf99d7b → "Liquids: 100 ml or less each, in one clear bag (2 in yours)."
+{"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
+{"@call":"formatString","args":{"value":"S…#96cc12f751 → "Suggest a packing list for a trip to Lisbon. …#fb26c2bcb8
+{"@call":"formatString","args":{"value":"h…#7a2cce3641 → "https://api.open-meteo.com/v1/forecast?latitu…#7563e86535
+{"@call":"formatString","args":{"value":"h…#23c7118340 → "https://geocoding-api.open-meteo.com/v1/searc…#631b14b875
+{"@call":"groupCount","args":{"field":"whe…#285616d13d → [{"label":"Pocket","value":2},{"label":"Backpa…#824062b239
+{"@call":"gt","args":{"a":{"@path":"/ui/wx…#d2c82c82a3 → false
+{"@call":"if","args":{"condition":{"@call"…#21ddd76f78 → "accent"
+{"@call":"if","args":{"condition":{"@call"…#ba0ac04571 → "### Lisbon long weekend"
+{"@call":"if","args":{"condition":{"@call"…#b3f1d858d5 → "Lisbon"
+{"@call":"if","args":{"condition":{"@call"…#bba70c32eb → ""
+{"@call":"if","args":{"condition":{"@call"…#423ca54f9d → "Tap Forecast for the next 4 days there."
+{"@call":"if","args":{"condition":{"@call"…#88444630d9 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 9
+{"@call":"if","args":{"condition":{"@path"…#7cb1d1b109 → "Mark packed"
+{"@call":"if","args":{"condition":{"@path"…#36ab87f813 → "○"
+{"@call":"if","args":{"condition":{"@path"…#7f1c458fd7 → "**× **"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#b5666f7aab → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/place"}}} → false
+{"@call":"join","args":{"list":{"@call":"p…#cd6f1ee6cb → "Passport, Boarding pass, Laptop, Phone charge…#2b05a0a4d9
+{"@call":"join","args":{"list":{"@call":"p…#d5861aaf35 → "Flight to Lisbon, Hotel check-in, Dinner in A…#ce3a92ffc3
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 9
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"group","desc…#55c22f2202 → [{"group":"Clothes","id":"s8","name":"Socks","…#3fd349b0b6
+{"@call":"sub","args":{"a":{"@path":"/view…#fbf8d09752 → 6
+{"@call":"take","args":{"list":{"@call":"s…#c45d9958d4 → [{"address":"","booked":true,"cost":320,"date"…#efcad4746c

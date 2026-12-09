@@ -1,0 +1,115 @@
+# hidden-gems — Hidden Gems
+
+## data
+start #df5343bca4 gems:[3] draft:object ui:object view:object
+computed /view/list = [{"city":"Porto","found":"2026-12-16","id":"s2","name"…#c61891da85
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /gems: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💎 Hidden Gems" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gems"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Gem"
+    Text#tip text="Keep a short why." variant="caption"
+    Row#stats
+      Stat#st_count label="Gems" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Rating" value=4.3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find gems…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Tiny gallery**"
+              Text#r_meta text="Porto · Dec 16 · 4" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit gem"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c75fd5d55c
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Gems by day" data=[{"city":"Lisbon","found":"2026-12-15","id":"s1","name…#fcc9377a86 dateKey="found" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New gem"
+    TextField#in_name label="Gem" variant="shortText" value="" placeholder="e.g. Rooftop garden" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d61349e2c7
+    TextField#in_city label="City" variant="shortText" value="" placeholder="e.g. Lisbon"
+    DateTimeInput#in_found label="Found" enableDate=true value=""
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the found" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit gem"
+    TextField#in_name label="Gem" variant="shortText" value="" placeholder="e.g. Rooftop garden" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d61349e2c7
+    TextField#in_city label="City" variant="shortText" value="" placeholder="e.g. Lisbon"
+    DateTimeInput#in_found label="Found" enableDate=true value=""
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the found" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete gem"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💎 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/city = "Porto"
+  /draft/found = "2026-12-16"
+  /draft/id = "s2"
+  /draft/name = "Tiny gallery"
+  /draft/rating = 4
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/found = "2026-03-14"
+  headless ok "Done" #defede922d
+remove button={} toast=["Gem deleted"]
+  headless ok "Gem deleted" unchanged
+save button={} toast=["Gem is required"]
+  headless ok "Gem is required" unchanged
+share button={} native=[["share","💎 Hidden Gems\n• Tiny gallery\n• Rooftop garden\n• Tile alley"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#c33b48acb0 → false
+{"@call":"concat","args":{"values":["💎 Hid…#f776afcb02 → "💎 Hidden Gems\n• Tiny gallery\n• Rooftop garden\n• Tile alley"
+{"@call":"count","args":{"above":{"found":…#0d54e9b3c3 → 3
+{"@call":"daily","args":{"date":"found","d…#1ea4c1fb98 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#869b521c0c → null
+{"@call":"formatString","args":{"value":"$…#cfa4edd7ca → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"💎…#53ab7641c2 → "💎 "
+{"@call":"formatString","args":{"value":"💎 ${/draft/name}"}} → "💎 "
+{"@call":"if","args":{"condition":{"@call"…#95fad55117 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/gems"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5aba7ebbb1 → 4.3
+{"@call":"round","args":{"digits":2,"value…#52a610adf6 → 13
+{"@call":"sort","args":{"by":"found","desc…#40a745310b → [{"city":"Porto","found":"2026-12-16","id":"s2…#c61891da85
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,126 @@
+# project-resource-plan — Resource Plan
+
+## data
+start #ad23b6808e allocations:[3] draft:object ui:object view:object
+computed /view/list = [{"hours":15,"id":"s3","person":"Mei","project":"Brand…#a11625157b
+computed /view/s/count = 3
+computed /view/s/total = 67
+computed /view/s/avg = 22.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /allocations: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👥 Resource Plan" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share allocations"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Allocation"
+    Text#tip text="Watch overload." variant="caption"
+    Row#stats
+      Stat#st_count label="Allocations" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Hours" value=22.3 caption="h"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find allocations…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Mei"
+            Column#r_info weight=1
+              Text#r_title text="**Mei**"
+              Text#r_meta text="Brand · 15 h · Dec 14" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit allocation"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8c771d1203
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Allocations by day" data=[{"hours":20,"id":"s1","person":"Ana","project":"Site"…#390831e92a dateKey="week" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New allocation"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a97934228c
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Site"
+    Slider#in_hours label="Hours (h)" min=0 max=60 steps=60 value=0
+    DateTimeInput#in_week label="Week of" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the week of" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit allocation"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a97934228c
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Site"
+    Slider#in_hours label="Hours (h)" min=0 max=60 steps=60 value=0
+    DateTimeInput#in_week label="Week of" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the week of" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete allocation"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/hours = 15
+  /draft/id = "s3"
+  /draft/person = "Mei"
+  /draft/photo = ∅
+  /draft/project = "Brand"
+  /draft/remind = ∅
+  /draft/week = "2026-12-14"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/week = "2026-03-14"
+  headless ok "Done" #19a1cf8ae7
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Allocation deleted"]
+  headless ok "Allocation deleted" unchanged
+save button={} toast=["Person is required"]
+  headless ok "Person is required" unchanged
+share button={} native=[["share","👥 Resource Plan\n• Mei\n• Ana\n• Raj"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#8d8b995655 → false
+{"@call":"concat","args":{"values":["👥 Res…#e4e04d6574 → "👥 Resource Plan\n• Mei\n• Ana\n• Raj"
+{"@call":"count","args":{"above":{"week":{…#7339882633 → 3
+{"@call":"daily","args":{"date":"week","da…#8a960c347f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#dc9121d179 → null
+{"@call":"formatString","args":{"value":"${person}"}} → ""
+{"@call":"formatString","args":{"value":"$…#3b1a7d59f0 → " ·  h · "
+{"@call":"formatString","args":{"value":"**${person}**"}} → "****"
+{"@call":"formatString","args":{"value":"👥…#4644471a5d → "👥 "
+{"@call":"formatString","args":{"value":"👥…#fe5f201fe6 → "👥 "
+{"@call":"if","args":{"condition":{"@call"…#cf5258ea07 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#fa70a2ea0c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/allocations"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#165d9d7372 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#fd94786c2a → 22.3
+{"@call":"round","args":{"digits":2,"value…#ba7744e81b → 67
+{"@call":"sort","args":{"by":"week","desc"…#23ead9f53d → [{"hours":15,"id":"s3","person":"Mei","project…#a11625157b
+{"@call":"today","args":{}} → "2026-03-14"

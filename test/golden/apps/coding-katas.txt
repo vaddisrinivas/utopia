@@ -1,0 +1,116 @@
+# coding-katas — Coding Katas
+
+## data
+start #3b08cf9c06 katas:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","kata":"FizzBuzz variants","lang":"Python"…#e96aba5ff7
+computed /view/s/count = 3
+computed /view/s/total = 85
+computed /view/s/avg = 28.3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Python","value":10},{"label":"Rust","value"…#8305ebe26b
+reload same; reopen same
+without /katas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💻 Coding Katas" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share katas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Kata"
+    Text#tip text="Retry the ones that took long." variant="caption"
+    Row#stats
+      Stat#st_count label="Katas" value=3
+      Stat#st_done label="Solved" value="2/3"
+      Stat#st_avg label="Avg Time" value=28.3 caption="min"
+    Progress#progress value=2 max=3 label="2 of 3 solved"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Python","value":…#0b00344e57
+    TextField#search label="Search" placeholder="Find katas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**FizzBuzz variants**"
+              Text#r_meta text="Python · 10 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit kata"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ba47d80784
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Language" data=[{"label":"Python","value":10},{"label":"Rust","value"…#8305ebe26b
+
+## screen add
+  Column#root
+    Text#title text="## New kata"
+    TextField#in_kata label="Kata" variant="shortText" value="" placeholder="e.g. FizzBuzz variants" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2fe5f549ce
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Python"] options=[{"label":"Python","value":"Python"},{"label":"Rust","…#ec551b74be
+    TextField#in_minutes label="Time (min)" variant="number" value=1
+    CheckBox#in_solved label="Solved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit kata"
+    TextField#in_kata label="Kata" variant="shortText" value="" placeholder="e.g. FizzBuzz variants" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2fe5f549ce
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Python"] options=[{"label":"Python","value":"Python"},{"label":"Rust","…#ec551b74be
+    TextField#in_minutes label="Time (min)" variant="number" value=1
+    CheckBox#in_solved label="Solved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete kata"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/kata = "FizzBuzz variants"
+  /draft/lang = "Python"
+  /draft/minutes = 10
+  /draft/solved = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Kata deleted"]
+  headless ok "Kata deleted" unchanged
+save button={} toast=["Kata is required"]
+  headless ok "Kata is required" unchanged
+share button={} native=[["share","💻 Coding Katas\n• FizzBuzz variants\n• LRU cache\n• Window functions"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /katas/0/solved = false
+  /view/list/0/solved = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["💻 Cod…#dc8570caad → "💻 Coding Katas\n• FizzBuzz variants\n• LRU ca…#66bbaf51b2
+{"@call":"count","args":{"list":{"@path":"…#7053e94864 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#c962650054 → null
+{"@call":"first","args":{"value":{"@path":"/draft/lang"}}} → "Python"
+{"@call":"formatString","args":{"value":"$…#d0b01b1e94 → "2 of 3 solved"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#7de6b04d3f → " ·  min"
+{"@call":"formatString","args":{"value":"**${kata}**"}} → "****"
+{"@call":"groupSum","args":{"by":"lang","f…#c135c02ac8 → [{"label":"Python","value":10},{"label":"Rust"…#8305ebe26b
+{"@call":"if","args":{"condition":{"@call"…#049d7c7c45 → ""
+{"@call":"if","args":{"condition":{"@path"…#b381f2c536 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/kata"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/katas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8721508b04 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#81f036a3e8 → 28.3
+{"@call":"round","args":{"digits":2,"value…#471f8c272e → 85
+{"@call":"sort","args":{"by":"kata","desc"…#53d4687add → [{"id":"s1","kata":"FizzBuzz variants","lang":…#e96aba5ff7

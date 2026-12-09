@@ -1,0 +1,133 @@
+# hearth-tenant-screen — Tenant Screening
+
+## data
+start #121a2f9258 applicants:[3] draft:object ui:object view:object
+computed /view/list = [{"applicant":"M. Chen","id":"s2","income":3900,"score…#e465c94d63
+computed /view/s/count = 3
+computed /view/s/total = 13400
+computed /view/s/avg = 4466.7
+computed /view/chart = [{"label":"Approved","value":5200},{"label":"Review","…#17efe15abb
+reload same; reopen same
+without /applicants: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧾 Tenant Screening" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share applicants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Applicant"
+    Text#tip text="Use same criteria for all." variant="caption"
+    Row#stats
+      Stat#st_count label="Applicants" value=3
+      Stat#st_avg label="Avg Income" value=4466.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Review","value":…#1ea95463f1
+    TextField#search label="Search" placeholder="Find applicants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="M. Chen"
+            Column#r_info weight=1
+              Text#r_title text="**M. Chen**"
+              Text#r_meta text="3900 $ · 640 · Review" variant="caption"
+            Badge#r_tag text="Review" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit applicant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ae13860929
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Income by Status" data=[{"label":"Approved","value":5200},{"label":"Review","…#17efe15abb
+
+## screen add
+  Column#root
+    Text#title text="## New applicant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_applicant label="Applicant" variant="shortText" value="" placeholder="e.g. R. Patel" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d16ccb171a
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_income label="Income ($)" variant="number" value=0
+    TextField#in_score label="Score" variant="number" value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Review"] options=[{"label":"Review","value":"Review"},{"label":"Approve…#1fedf6e53c
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit applicant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_applicant label="Applicant" variant="shortText" value="" placeholder="e.g. R. Patel" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d16ccb171a
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_income label="Income ($)" variant="number" value=0
+    TextField#in_score label="Score" variant="number" value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Review"] options=[{"label":"Review","value":"Review"},{"label":"Approve…#1fedf6e53c
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete applicant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/applicant = "M. Chen"
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/income = 3900
+  /draft/photo = ∅
+  /draft/score = 640
+  /draft/status = "Review"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Applicant deleted"]
+  headless ok "Applicant deleted" unchanged
+save button={} toast=["Applicant is required"]
+  headless ok "Applicant is required" unchanged
+share button={} native=[["share","🧾 Tenant Screening\n• M. Chen\n• R. Patel\n• T. Brown"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/applicant = "Ada Lovelace"
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@call":…#7dfb24e3c0 → false
+{"@call":"concat","args":{"values":["🧾 Ten…#2074c11d1d → "🧾 Tenant Screening\n• M. Chen\n• R. Patel\n• T. Brown"
+{"@call":"find","args":{"id":{"@path":"/$e…#28eda728f8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Review"
+{"@call":"formatString","args":{"value":"${applicant}"}} → ""
+{"@call":"formatString","args":{"value":"$…#ec63070764 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${applicant}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#14e2e6e533 → [{"label":"Approved","value":5200},{"label":"R…#17efe15abb
+{"@call":"if","args":{"condition":{"@call"…#ab7a4a4952 → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#dacb7cded4 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/applicants"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#02868c1832 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#eabc030ec9 → 4466.7
+{"@call":"round","args":{"digits":2,"value…#627805abae → 13400
+{"@call":"sort","args":{"by":"applicant","…#83b4db15e7 → [{"applicant":"M. Chen","id":"s2","income":390…#e465c94d63

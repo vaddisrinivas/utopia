@@ -46,6 +46,14 @@ describe("backup", () => {
     expect(asks).toContain(true);
   });
 
+  it("round-trips byte for byte: apps, data and order export the same after a wipe and restore", () => {
+    const bytes = (b: ReturnType<typeof makeBackup>) => JSON.stringify({ order: b.order, apps: b.apps, data: b.data, pinned: b.pinned });
+    const file = JSON.stringify(makeBackup()), before = bytes(JSON.parse(file));
+    wipe();
+    restoreBackup(parseBackup(file), "replace");
+    expect(bytes(makeBackup())).toBe(before); // consent is the one thing that isn't carried: it is asked again per device (above)
+  });
+
   it("merge keeps what you have, adds what's missing, and mine wins a clash", () => {
     const file = parseBackup(JSON.stringify(makeBackup()));
     library.remove("bird-sightings");

@@ -1,0 +1,120 @@
+# readlater-reading-queue — Reading Queue
+
+## data
+start #9c938fadee reads:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"id":"s3","mins":40,"prio":"medium","tit…#ea4fd4ed89
+computed /view/s/count = 3
+computed /view/s/total = 63
+computed /view/s/avg = 21
+computed /view/s/done = 1
+computed /view/chart = [{"label":"high","value":15},{"label":"low","value":8}…#f181d1e6a2
+reload same; reopen same
+without /reads: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📖 Reading Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share reads"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Read"
+    Text#tip text="Read the top one." variant="caption"
+    Row#stats
+      Stat#st_count label="Reads" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Minutes" value=21 caption="min"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"low","value":"lo…#f5dc0a3bc4
+    TextField#search label="Search" placeholder="Find reads…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Deep dive**"
+              Text#r_meta text="40 min · medium" variant="caption"
+            Badge#r_tag text="medium" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit read"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8b63b2255a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Priority" data=[{"label":"high","value":15},{"label":"low","value":8}…#f181d1e6a2
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New read"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Essay on focus" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit read"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Essay on focus" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_mins label="Minutes (min)" variant="number" value=1
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete read"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/done = true
+  /draft/id = "s3"
+  /draft/mins = 40
+  /draft/prio = "medium"
+  /draft/title = "Deep dive"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Read deleted"]
+  headless ok "Read deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","📖 Reading Queue\n• Deep dive\n• Essay on focus\n• Guide to bread"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /reads/2/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📖 Rea…#80b42d9c60 → "📖 Reading Queue\n• Deep dive\n• Essay on focu…#a306b798b6
+{"@call":"count","args":{"list":{"@path":"…#8948d46bfb → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#601d87e234 → null
+{"@call":"first","args":{"value":{"@path":"/draft/prio"}}} → "low"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#b7ddadf2c6 → " min · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"prio","f…#77709602ca → [{"label":"high","value":15},{"label":"low","v…#f181d1e6a2
+{"@call":"if","args":{"condition":{"@call"…#8d8f9a25e7 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/reads"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e394b1fb1c → 21
+{"@call":"round","args":{"digits":2,"value…#b65639d16f → 63
+{"@call":"sort","args":{"by":"title","desc…#ad251b443b → [{"done":true,"id":"s3","mins":40,"prio":"medi…#ea4fd4ed89

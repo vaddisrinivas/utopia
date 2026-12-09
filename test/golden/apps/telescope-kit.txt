@@ -1,0 +1,127 @@
+# telescope-kit — Astro Kit
+
+## data
+start #126cd0ed2d items:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","item":"25mm Plossl","type":"Eyepiece","va…#b313c49679
+computed /view/s/count = 3
+computed /view/s/total = 470
+computed /view/s/avg = 156.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Eyepiece","value":60},{"label":"Filter","va…#9711e823f1
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛰️ Astro Kit" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Note focal length in the name." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_done label="Packed" value="1/3"
+      Stat#st_avg label="Avg Value" value=156.7 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Eyepiece","value…#951ba46804
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="25mm Plossl"
+            Column#r_info weight=1
+              Text#r_title text="**25mm Plossl**"
+              Text#r_meta text="Eyepiece · 60 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0da62afa1b
+    Text#empty text="" variant="caption"
+    Chart#chart title="Value by Type" data=[{"label":"Eyepiece","value":60},{"label":"Filter","va…#9711e823f1
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. 25mm Plossl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Eyepiece"] options=[{"label":"Eyepiece","value":"Eyepiece"},{"label":"Fil…#c58d7c6bbe
+    TextField#in_value label="Value ($)" variant="number" value=0
+    CheckBox#in_withme label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. 25mm Plossl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Eyepiece"] options=[{"label":"Eyepiece","value":"Eyepiece"},{"label":"Fil…#c58d7c6bbe
+    TextField#in_value label="Value ($)" variant="number" value=0
+    CheckBox#in_withme label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/item = "25mm Plossl"
+  /draft/photo = ∅
+  /draft/type = "Eyepiece"
+  /draft/value = 60
+  /draft/withme = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🛰️ Astro Kit\n• 25mm Plossl\n• Star tracker\n• UHC filter"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /items/0/withme = false
+  /view/list/0/withme = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🛰️ As…#f926e5f57f → "🛰️ Astro Kit\n• 25mm Plossl\n• Star tracker\n• UHC filter"
+{"@call":"count","args":{"list":{"@path":"…#59c0b3f5b4 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Eyepiece"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "1 of 3 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#757697e4c3 → " ·  $"
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#8132235523 → [{"label":"Eyepiece","value":60},{"label":"Fil…#9711e823f1
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#107fea52c9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#443c77797e → 156.7
+{"@call":"round","args":{"digits":2,"value…#2f4fc12dca → 470
+{"@call":"sort","args":{"by":"item","desc"…#065c7eb08b → [{"id":"s1","item":"25mm Plossl","type":"Eyepi…#b313c49679

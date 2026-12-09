@@ -1,0 +1,115 @@
+# yoga-flows — Yoga Flows
+
+## data
+start #56c1153062 flows:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s3","min":20,"name":"Bedtime unwi…#5f186a47c6
+computed /view/s/count = 3
+computed /view/s/total = 65
+computed /view/s/avg = 21.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Vinyasa","value":15},{"label":"Yin","value"…#520868aaef
+reload same; reopen same
+without /flows: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧘 Yoga Flows" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share flows"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Flow"
+    Text#tip text="Tick a flow after you practice it." variant="caption"
+    Row#stats
+      Stat#st_count label="Flows" value=3
+      Stat#st_done label="Done today" value="1/3"
+      Stat#st_avg label="Avg Length" value=21.7 caption="min"
+    Progress#progress value=1 max=3 label="1 of 3 done today"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Vinyasa","value"…#d404c92ce5
+    TextField#search label="Search" placeholder="Find flows…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Bedtime unwind**"
+              Text#r_meta text="Restorative · 20 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit flow"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e05f46357d
+    Text#empty text="" variant="caption"
+    Chart#chart title="Length by Style" data=[{"label":"Vinyasa","value":15},{"label":"Yin","value"…#520868aaef
+
+## screen add
+  Column#root
+    Text#title text="## New flow"
+    TextField#in_name label="Flow" variant="shortText" value="" placeholder="e.g. Sun salutations" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a02e6eb276
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Vinyasa"] options=[{"label":"Vinyasa","value":"Vinyasa"},{"label":"Yin",…#8b0877be59
+    Slider#in_min label="Length (min)" min=5 max=90 steps=85 value=5
+    CheckBox#in_done label="Done today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit flow"
+    TextField#in_name label="Flow" variant="shortText" value="" placeholder="e.g. Sun salutations" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a02e6eb276
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Vinyasa"] options=[{"label":"Vinyasa","value":"Vinyasa"},{"label":"Yin",…#8b0877be59
+    Slider#in_min label="Length (min)" min=5 max=90 steps=85 value=5
+    CheckBox#in_done label="Done today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete flow"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/min = 20
+  /draft/name = "Bedtime unwind"
+  /draft/style = "Restorative"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Flow deleted"]
+  headless ok "Flow deleted" unchanged
+save button={} toast=["Flow is required"]
+  headless ok "Flow is required" unchanged
+share button={} native=[["share","🧘 Yoga Flows\n• Bedtime unwind\n• Hip openers\n• Sun salutations"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /flows/2/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🧘 Yog…#3e417afa18 → "🧘 Yoga Flows\n• Bedtime unwind\n• Hip openers…#a1431b0777
+{"@call":"count","args":{"list":{"@path":"…#e4bb58ddae → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#19d2a21a62 → null
+{"@call":"first","args":{"value":{"@path":"/draft/style"}}} → "Vinyasa"
+{"@call":"formatString","args":{"value":"$…#bd47887ffd → "1 of 3 done today"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#fc21d30d79 → " ·  min"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"style","…#b952067ade → [{"label":"Vinyasa","value":15},{"label":"Yin"…#520868aaef
+{"@call":"if","args":{"condition":{"@call"…#b5cdcf0217 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/flows"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#b0213fd9ec → 21.7
+{"@call":"round","args":{"digits":2,"value…#015fcf1afa → 65
+{"@call":"sort","args":{"by":"name","desc"…#542447d296 → [{"done":false,"id":"s3","min":20,"name":"Bedt…#5f186a47c6

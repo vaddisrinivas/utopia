@@ -1,0 +1,112 @@
+# todo-shopping-lists — Errand Runner
+
+## data
+start #30196b8037 errands:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"id":"s3","place":"Hardware","title":"Sc…#d529a88fc7
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Post office","value":1},{"label":"Pharmacy"…#b9a37f3697
+reload same; reopen same
+without /errands: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛒 Errand Runner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share errands"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Errand"
+    Text#tip text="Group by store." variant="caption"
+    Row#stats
+      Stat#st_count label="Errands" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Market","value":…#8b776d80ee
+    TextField#search label="Search" placeholder="Find errands…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Screws**"
+              Text#r_meta text="Hardware" variant="caption"
+            Badge#r_tag text="Hardware" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit errand"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #48f7e19727
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Place" data=[{"label":"Post office","value":1},{"label":"Pharmacy"…#b9a37f3697
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New errand"
+    TextField#in_title label="Errand" variant="shortText" value="" placeholder="e.g. Stamps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c528c98e61
+    ChoicePicker#in_place label="Place" displayStyle="chips" value=["Market"] options=[{"label":"Market","value":"Market"},{"label":"Pharmac…#c10ec35598
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit errand"
+    TextField#in_title label="Errand" variant="shortText" value="" placeholder="e.g. Stamps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c528c98e61
+    ChoicePicker#in_place label="Place" displayStyle="chips" value=["Market"] options=[{"label":"Market","value":"Market"},{"label":"Pharmac…#c10ec35598
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete errand"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/done = true
+  /draft/id = "s3"
+  /draft/place = "Hardware"
+  /draft/title = "Screws"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Errand deleted"]
+  headless ok "Errand deleted" unchanged
+save button={} toast=["Errand is required"]
+  headless ok "Errand is required" unchanged
+share button={} native=[["share","🛒 Errand Runner\n• Screws\n• Stamps\n• Vitamins"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /errands/2/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🛒 Err…#956fea12d8 → "🛒 Errand Runner\n• Screws\n• Stamps\n• Vitamins"
+{"@call":"count","args":{"list":{"@path":"…#d4df778152 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#b77330173e → null
+{"@call":"first","args":{"value":{"@path":"/draft/place"}}} → "Market"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${place}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"pla…#12ce3741c1 → [{"label":"Post office","value":1},{"label":"P…#b9a37f3697
+{"@call":"if","args":{"condition":{"@call"…#4d3639f0f3 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/errands"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#80dd0bbee1 → [{"done":true,"id":"s3","place":"Hardware","ti…#d529a88fc7

@@ -1,0 +1,143 @@
+# mentor-matches — Mentor Matches
+
+## data
+start #bd2e7eb069 pairs:[3] draft:object ui:object view:object
+computed /view/list = [{"goal":"Coding","id":"s3","last":"2026-12-02","mtgs"…#6765ce5273
+computed /view/s/count = 3
+computed /view/s/total = 10
+computed /view/s/avg = 3.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /pairs: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🤝 Mentor Matches" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pairs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pair"
+    Text#tip text="Log last meeting date." variant="caption"
+    Row#stats
+      Stat#st_count label="Pairs" value=3
+      Stat#st_total label="Total Meetings" value=10
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find pairs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cat and Tim**"
+              Text#r_meta text="Coding · Dec 2 · 2" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":2}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pair"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9dbd3da5bf
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New pair"
+    TextField#in_pair label="Pair" variant="shortText" value="" placeholder="e.g. Ava and Raj" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Resume help"
+    DateTimeInput#in_last label="Last met" enableDate=true value=""
+    Slider#in_mtgs label="Meetings" min=0 max=50 steps=50 value=0
+    CheckBox#f_remind label="🔔 Remind me on the last met" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pair"
+    TextField#in_pair label="Pair" variant="shortText" value="" placeholder="e.g. Ava and Raj" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Resume help"
+    DateTimeInput#in_last label="Last met" enableDate=true value=""
+    Slider#in_mtgs label="Meetings" min=0 max=50 steps=50 value=0
+    CheckBox#f_remind label="🔔 Remind me on the last met" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pair"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":2} native=[["haptic",null]]
+  /pairs/2/mtgs = 3
+  /view/list/0/mtgs = 3
+  /view/s/avg = 3.7
+  /view/s/total = 11
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤝 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/goal = "Coding"
+  /draft/id = "s3"
+  /draft/last = "2026-12-02"
+  /draft/mtgs = 2
+  /draft/pair = "Cat and Tim"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/last = "2026-03-14"
+  headless ok "Done" #c45107c186
+remove button={} toast=["Pair deleted"]
+  headless ok "Pair deleted" unchanged
+save button={} toast=["Pair is required"]
+  headless ok "Pair is required" unchanged
+share button={} native=[["share","🤝 Mentor Matches\n• Cat and Tim\n• Ben and Sol\n• Ava and Raj"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/pair = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@call":…#4c9ae1ffc7 → false
+{"@call":"and","args":{"values":[{"@path":…#981d53991e → false
+{"@call":"concat","args":{"values":["🤝 Men…#f92171e695 → "🤝 Mentor Matches\n• Cat and Tim\n• Ben and Sol\n• Ava and Raj"
+{"@call":"count","args":{"above":{"last":{…#8b9a0e2663 → 3
+{"@call":"daily","args":{"date":"last","da…#e36171e79e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5ea003214e → null
+{"@call":"formatString","args":{"value":"$…#9a2db32572 → " ·  · "
+{"@call":"formatString","args":{"value":"**${pair}**"}} → "****"
+{"@call":"formatString","args":{"value":"🤝…#7f774928e6 → "🤝 "
+{"@call":"formatString","args":{"value":"🤝 ${/draft/pair}"}} → "🤝 "
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#0783c1f9ba → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pair"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pairs"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#6b8b154ff9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3681c86c31 → 3.3
+{"@call":"round","args":{"digits":2,"value…#fd6669af8b → 10
+{"@call":"sort","args":{"by":"last","desc"…#a4b7604203 → [{"goal":"Coding","id":"s3","last":"2026-12-02…#6765ce5273
+{"@call":"today","args":{}} → "2026-03-14"

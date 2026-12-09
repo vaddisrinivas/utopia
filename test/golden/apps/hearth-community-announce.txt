@@ -1,0 +1,135 @@
+# hearth-community-announce — Community Notices
+
+## data
+start #000103be97 notices:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-24","details":"Holiday","id":"s3","n…#eda24a63e7
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Event","value":1},{"label":"Need","value":1…#4ddba8a87c
+reload same; reopen same
+without /notices: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📣 Community Notices" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notices"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Notice"
+    Text#tip text="Keep them short." variant="caption"
+    Row#stats
+      Stat#st_count label="Notices" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Event","value":"…#771be0b7c4
+    TextField#search label="Search" placeholder="Find notices…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Hall closed"
+            Column#r_info weight=1
+              Text#r_title text="**Hall closed**"
+              Text#r_meta text="Dec 24 · Info" variant="caption"
+            Badge#r_tag text="Info" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit notice"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1c035b6c14
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Event","value":1},{"label":"Need","value":1…#4ddba8a87c
+    Heatmap#heat title="Notices by day" data=[{"date":"2026-12-13","details":"After service","id":"…#0bc5e91066 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New notice"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_notice label="Notice" variant="shortText" value="" placeholder="e.g. Bake sale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#035f420c43
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Event"] options=[{"label":"Event","value":"Event"},{"label":"Need","va…#956a6ad39e
+    TextField#in_details label="Details" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate details"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit notice"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_notice label="Notice" variant="shortText" value="" placeholder="e.g. Bake sale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#035f420c43
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Event"] options=[{"label":"Event","value":"Event"},{"label":"Need","va…#956a6ad39e
+    TextField#in_details label="Details" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate details"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete notice"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📣 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/details = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-24"
+  /draft/details = "Holiday"
+  /draft/id = "s3"
+  /draft/notice = "Hall closed"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/type = "Info"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Notice deleted"]
+  headless ok "Notice deleted" unchanged
+save button={} toast=["Notice is required"]
+  headless ok "Notice is required" unchanged
+share button={} native=[["share","📣 Community Notices\n• Hall closed\n• Bake sale\n• Need drivers"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📣 Com…#884cb81f1d → "📣 Community Notices\n• Hall closed\n• Bake sa…#20e886e7e7
+{"@call":"concat","args":{"values":[{"@pat…#bdf8f148a2 → ""
+{"@call":"count","args":{"above":{"date":{…#9b4bb8c106 → 3
+{"@call":"daily","args":{"date":"date","da…#53c4d5be71 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5ff8ced897 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Event"
+{"@call":"formatString","args":{"value":"$…#e7e4ba1430 → " · "
+{"@call":"formatString","args":{"value":"${notice}"}} → ""
+{"@call":"formatString","args":{"value":"**${notice}**"}} → "****"
+{"@call":"formatString","args":{"value":"📣…#b29a248f55 → "📣 "
+{"@call":"formatString","args":{"value":"📣…#b15e069878 → "📣 "
+{"@call":"groupCount","args":{"field":"typ…#65325364cd → [{"label":"Event","value":1},{"label":"Need","…#4ddba8a87c
+{"@call":"if","args":{"condition":{"@call"…#270e51879f → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6be0d05ad1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notices"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#9bcad469f8 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#f4f96bf959 → [{"date":"2026-12-24","details":"Holiday","id"…#eda24a63e7
+{"@call":"today","args":{}} → "2026-03-14"

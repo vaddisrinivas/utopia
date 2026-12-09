@@ -1,0 +1,223 @@
+# planner-event-calendar — Event Calendar
+
+## data
+start #3089d6b6e0 events:[6] draft:object ui:object view:object
+computed /view/now = "2026-03-14"
+computed /view/upcoming = [{"date":"2026-12-07","done":false,"id":"s6","kind":"W…#742d43ae04
+computed /view/past = []
+computed /view/day = []
+computed /view/tasks = [{"date":"2026-12-10","done":false,"id":"s5","kind":"P…#e0a66ea225
+computed /view/repeating = [{"date":"2026-12-14","done":false,"id":"s3","kind":"F…#472b21b8de
+computed /view/s/today = 0
+computed /view/s/week = 0
+computed /view/s/tasks = 1
+computed /view/s/hours = 0
+computed /view/s/doneDay = 0
+computed /view/chart/kinds = [{"label":"Health","value":1},{"label":"Work","value":…#5e4a4f404c
+computed /view/chart/hours = []
+reload same; reopen same
+without /events: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="## 📅 Event Calendar" weight=1
+      Button#import variant="borderless" action=import{} @accessibility={"label":"Import from phone calendar"}
+        Icon#import_i name="download"
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share the week"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Event"
+    Row#stats
+      Stat#st_t label="Today" value=0
+      Stat#st_w label="Next 7 days" value=0
+      Stat#st_k label="Open tasks" value=1
+    Calendar#cal data=[{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#45ca497899 dateKey="date" value=""
+    Text#sel_h text="### Today"
+    List#sel
+      rows /view/day ×0
+    Text#sel_e text="Nothing on this day." variant="caption"
+    Tabs#tabs tabs=["Agenda","Tasks","Repeats","Past","Charts"]
+      tab 0:
+        Column#t_up
+          ChoicePicker#kinds displayStyle="chips" value=[] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e
+          Row#frow align="end"
+            TextField#search label="Search" placeholder="Find by title, place or note…" value="" weight=1
+            Button#fall action=all_kinds{} variant="borderless"
+              Text#fall_t text="All"
+          List#up
+            rows /view/upcoming ×6
+              Card#row
+                Row#r_body align="center"
+                  Button#r_tick action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_tick_t text="•"
+                  Column#r_info weight=1
+                    Text#r_title text="**Quarterly review** 🔔"
+                    Text#r_meta text="2026-12-07 · 15:00 · 60 min · 📍 Room 4" variant="caption"
+                  Badge#r_tag text="Work" tone="accent"
+                  Button#r_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
+                    Icon#r_edit_i name="edit"
+              … 5 more rows #7b725b0af0
+          Text#up_e text="" variant="caption"
+      tab 1:
+        Column#t_tasks
+          List#tasks
+            rows /view/tasks ×1
+              Card#row
+                Row#r_body align="center"
+                  Button#r_tick action=tick{"done":false,"id":"s5","task":true} variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_tick_t text="⬜️"
+                  Column#r_info weight=1
+                    Text#r_title text="**Book flights for spring**"
+                    Text#r_meta text="2026-12-10 ·  · 30 min" variant="caption"
+                  Badge#r_tag text="Personal" tone="accent"
+                  Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit event"}
+                    Icon#r_edit_i name="edit"
+          Text#tasks_e text="" variant="caption"
+      tab 2:
+        Column#t_rep
+          List#rep
+            rows /view/repeating ×2
+              Card#row
+                Row#r_body align="center"
+                  Button#r_tick action=tick{"done":false,"id":"s3","task":false} variant="borderless" @accessibility={"label":"Done"}
+                    Text#r_tick_t text="•"
+                  Column#r_info weight=1
+                    Text#r_title text="**Dad's birthday** ↻ 🔔"
+                    Text#r_meta text="2026-12-14 ·  · 60 min · 📍 Home" variant="caption"
+                  Badge#r_tag text="Family" tone="accent"
+                  Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit event"}
+                    Icon#r_edit_i name="edit"
+              … 1 more rows #1e27ed43e9
+          Text#rep_e text="" variant="caption"
+      tab 3:
+        Column#t_past
+          List#past
+            rows /view/past ×0
+          Text#past_e text="Nothing in the past yet." variant="caption"
+      tab 4:
+        Column#t_charts
+          Plot#c_kinds variant="donut" title="Events by category" data=[{"label":"Health","value":1},{"label":"Work","value":…#5e4a4f404c
+          Heatmap#heat title="Busy days" data=[{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#45ca497899 dateKey="date" weeks=17
+
+## screen add
+  Column#root
+    Text#title text="## New event"
+    TextField#in_title label="Title" value="" variant="shortText" placeholder="e.g. Dentist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a
+    DateTimeInput#in_date label="Date" value="" enableDate=true
+    DateTimeInput#in_time label="Starts at" value="" enableDate=false enableTime=true
+    TextField#in_mins label="Length (minutes)" value=60 variant="number"
+    ChoicePicker#in_kind displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e label="Category"
+    TextField#in_place label="Place" value="" variant="shortText" placeholder="e.g. Clinic, 12 High St"
+    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9 label="Repeats"
+    ChoicePicker#in_lead displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed label="Reminder"
+    CheckBox#in_task label="It's a task (tick it off when done)" value=false
+    CheckBox#in_done label="Done" value=false
+    TextField#in_notes label="Notes" value="" variant="longText"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit event"
+    TextField#in_title label="Title" value="" variant="shortText" placeholder="e.g. Dentist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a
+    DateTimeInput#in_date label="Date" value="" enableDate=true
+    DateTimeInput#in_time label="Starts at" value="" enableDate=false enableTime=true
+    TextField#in_mins label="Length (minutes)" value=60 variant="number"
+    ChoicePicker#in_kind displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e label="Category"
+    TextField#in_place label="Place" value="" variant="shortText" placeholder="e.g. Clinic, 12 High St"
+    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9 label="Repeats"
+    ChoicePicker#in_lead displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed label="Reminder"
+    CheckBox#in_task label="It's a task (tick it off when done)" value=false
+    CheckBox#in_done label="Done" value=false
+    TextField#in_notes label="Notes" value="" variant="longText"
+    Row#e_more
+      Button#e_map action=directions{} variant="borderless"
+        Text#e_map_t text="🗺 Directions"
+      Button#e_cal action=to_calendar{} variant="borderless"
+        Text#e_cal_t text="📅 Add to phone calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete event"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+all_kinds button={}
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+directions button={} toast=["Add a place first"]
+edit button={"id":"s6"} →edit
+  /draft/date = "2026-12-07"
+  /draft/id = "s6"
+  /draft/place = "Room 4"
+  /draft/time = "15:00"
+  /draft/title = "Quarterly review"
+  /ui/editing = "s6"
+  headless ok "Done" #c4ba9301d5
+import button={} toast=["Imported 0 events from your phone calendar"] native=[["events",{"days":30}]]
+  headless ok "Imported 0 events from your phone calendar" unchanged
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Event deleted"] native=[["notify",{"cancel":"ev-"}]]
+  headless ok "Event deleted" unchanged
+save button={} toast=["Give it a title"]
+  headless ok "Give it a title" unchanged
+share button={} native=[["share","📅 Event Calendar: next 7 days\n• Quarterly review\n• Yoga class\n• Dentist\n• Book flights for spring\n• Team lunch\n• Dad's birthday"]]
+tick button={"done":false,"id":"s6","task":false} toast=["Open it to make it a task"]
+  headless ok "Done" unchanged
+to_calendar button={} toast=["Pick a date first"]
+
+## expressions ×45
+{"@call":"addSeconds","args":{"date":{"@ca…#3c69108e1c → ! Invalid time value
+{"@call":"and","args":{"values":[{"@call":…#1200f2f091 → false
+{"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#d35b01661e → "📅 Event Calendar: next 7 days\n• Quarterly re…#299ab7cd8a
+{"@call":"concat","args":{"values":[{"@pat…#cc2d91b9b4 → "T09:00"
+{"@call":"count","args":{"above":{"date":{…#ab6a623d7d → 0
+{"@call":"count","args":{"list":{"@path":"…#52cd53ad8c → 0
+{"@call":"count","args":{"list":{"@path":"…#4fd135009c → 0
+{"@call":"filter","args":{"above":{"repeat…#9636c73614 → [{"date":"2026-12-14","done":false,"id":"s3","…#472b21b8de
+{"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Work"
+{"@call":"first","args":{"value":{"@path":"/draft/lead"}}} → "3600"
+{"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
+{"@call":"formatDate","args":{"format":"yy…#ebd1c4eeb4 → ""
+{"@call":"formatString","args":{"value":"#…#27ab046ffc → "### Today"
+{"@call":"formatString","args":{"value":"$…#9d8cda1607 → " "
+{"@call":"formatString","args":{"value":"$…#eec32b2ca1 → " ·  ·  min"
+{"@call":"formatString","args":{"value":"*…#efd9e4e6fc → "**** 🔔"
+{"@call":"formatString","args":{"value":"I…#9d38a7e352 → "Imported 0 events from your phone calendar"
+{"@call":"formatString","args":{"value":"e…#050b6ba2ef → "ev-"
+{"@call":"formatString","args":{"value":"e…#1a6addb48d → "ext-"
+{"@call":"formatString","args":{"value":"📅…#6fa50a745a → "📅 "
+{"@call":"groupCount","args":{"field":"kin…#0f87321d21 → [{"label":"Health","value":1},{"label":"Work",…#5e4a4f404c
+{"@call":"groupSum","args":{"by":"kind","f…#49ca2ab97f → []
+{"@call":"if","args":{"condition":{"@call"…#aa6e44c4b6 → "Nothing on this day."
+{"@call":"if","args":{"condition":{"@call"…#99b6494605 → ""
+{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#695c02c368 → "Nothing in the past yet."
+{"@call":"if","args":{"condition":{"@call"…#445c79aa3c → ""
+{"@call":"if","args":{"condition":{"@call"…#0af6be1a62 → ""
+{"@call":"if","args":{"condition":{"@path"…#18ed3170b1 → ""
+{"@call":"if","args":{"condition":{"@path"…#846e7dd42c → "•"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/view/tasks"}}} → 1
+{"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#49b6aacbdd → 0
+{"@call":"sort","args":{"by":"date","desc"…#875e074135 → []
+{"@call":"sort","args":{"by":"date","list"…#2cb22fb01d → [{"date":"2026-12-07","done":false,"id":"s6","…#742d43ae04
+{"@call":"sort","args":{"by":"date","list"…#d9fd31e867 → [{"date":"2026-12-10","done":false,"id":"s5","…#e0a66ea225
+{"@call":"sort","args":{"by":"time","list"…#93f8990219 → []
+{"@call":"today","args":{}} → "2026-03-14"

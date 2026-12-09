@@ -1,0 +1,122 @@
+# tool-repair-queue — Bike Repair Queue
+
+## data
+start #fdc488c7c8 bikes:[3] draft:object ui:object view:object
+computed /view/list = [{"bike":"Blue Schwinn","done":true,"fix":"Flat","id":…#4e698f2576
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Flat","value":1},{"label":"Brakes","value":…#7cd3ac2fef
+reload same; reopen same
+without /bikes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚲 Bike Repair Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bikes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bike"
+    Text#tip text="Tick when done." variant="caption"
+    Row#stats
+      Stat#st_count label="Bikes" value=3
+      Stat#st_done label="Fixed" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 fixed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Flat","value":"F…#c8d1fcd7a5
+    TextField#search label="Search" placeholder="Find bikes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Blue Schwinn"
+            Column#r_info weight=1
+              Text#r_title text="**Blue Schwinn**"
+              Text#r_meta text="Flat · Tia" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit bike"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #eae71fd238
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Fix needed" data=[{"label":"Flat","value":1},{"label":"Brakes","value":…#7cd3ac2fef
+
+## screen add
+  Column#root
+    Text#title text="## New bike"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bike label="Bike" variant="shortText" value="" placeholder="e.g. Blue Schwinn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91031ea123
+    ChoicePicker#in_fix label="Fix needed" displayStyle="chips" value=["Flat"] options=[{"label":"Flat","value":"Flat"},{"label":"Brakes","va…#66cefc73b2
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Tia"
+    CheckBox#in_done label="Fixed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bike"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bike label="Bike" variant="shortText" value="" placeholder="e.g. Blue Schwinn" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91031ea123
+    ChoicePicker#in_fix label="Fix needed" displayStyle="chips" value=["Flat"] options=[{"label":"Flat","value":"Flat"},{"label":"Brakes","va…#66cefc73b2
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Tia"
+    CheckBox#in_done label="Fixed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bike"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bike = "Blue Schwinn"
+  /draft/done = true
+  /draft/fix = "Flat"
+  /draft/id = "s1"
+  /draft/owner = "Tia"
+  /draft/photo = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Bike deleted"]
+  headless ok "Bike deleted" unchanged
+save button={} toast=["Bike is required"]
+  headless ok "Bike is required" unchanged
+share button={} native=[["share","🚲 Bike Repair Queue\n• Blue Schwinn\n• Kid bike\n• Red Trek"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /bikes/0/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🚲 Bik…#d7774ab028 → "🚲 Bike Repair Queue\n• Blue Schwinn\n• Kid bike\n• Red Trek"
+{"@call":"count","args":{"list":{"@path":"…#41643ea870 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#99c0557679 → null
+{"@call":"first","args":{"value":{"@path":"/draft/fix"}}} → "Flat"
+{"@call":"formatString","args":{"value":"$…#26196bb242 → "1 of 3 fixed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${bike}"}} → ""
+{"@call":"formatString","args":{"value":"$…#274e71fc24 → " · "
+{"@call":"formatString","args":{"value":"**${bike}**"}} → "****"
+{"@call":"groupCount","args":{"field":"fix…#f8962f9c24 → [{"label":"Flat","value":1},{"label":"Brakes",…#7cd3ac2fef
+{"@call":"if","args":{"condition":{"@call"…#e4bcede05e → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/bike"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bikes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#58855be984 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"bike","desc"…#392345c880 → [{"bike":"Blue Schwinn","done":true,"fix":"Fla…#4e698f2576

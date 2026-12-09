@@ -1,0 +1,142 @@
+# ukulele-songs — Uke Songbook
+
+## data
+start #2046de6362 songs:[3] draft:object ui:object view:object
+computed /view/list = [{"chords":4,"ease":"Easy","id":"s3","know":true,"song…#0684784871
+computed /view/s/count = 3
+computed /view/s/total = 14
+computed /view/s/avg = 4.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Easy","value":8},{"label":"Medium","value":6}]
+reload same; reopen same
+without /songs: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎶 Uke Songbook" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share songs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Song"
+    Text#tip text="Start with 3-chord songs." variant="caption"
+    Row#stats
+      Stat#st_count label="Songs" value=3
+      Stat#st_done label="Can play" value="2/3"
+      Stat#st_avg label="Avg Chords" value=4.7
+    Progress#progress value=2 max=3 label="2 of 3 can play"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
+    TextField#search label="Search" placeholder="Find songs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Hey Soul Sister"
+            Column#r_info weight=1
+              Text#r_title text="**Hey Soul Sister**"
+              Text#r_meta text="4 · Easy" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit song"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #06980b1f3f
+    Text#empty text="" variant="caption"
+    Chart#chart title="Chords by Ease" data=[{"label":"Easy","value":8},{"label":"Medium","value":6}]
+
+## screen add
+  Column#root
+    Text#title text="## New song"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_song label="Song" variant="shortText" value="" placeholder="e.g. Riptide" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f04596155f
+    Slider#in_chords label="Chords" min=1 max=12 steps=11 value=1
+    ChoicePicker#in_ease label="Ease" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    CheckBox#in_know label="Can play" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit song"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_song label="Song" variant="shortText" value="" placeholder="e.g. Riptide" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f04596155f
+    Slider#in_chords label="Chords" min=1 max=12 steps=11 value=1
+    ChoicePicker#in_ease label="Ease" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    CheckBox#in_know label="Can play" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete song"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/chords = 4
+  /draft/code = ∅
+  /draft/ease = "Easy"
+  /draft/id = "s3"
+  /draft/know = true
+  /draft/photo = ∅
+  /draft/song = "Hey Soul Sister"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Song deleted"]
+  headless ok "Song deleted" unchanged
+save button={} toast=["Song is required"]
+  headless ok "Song is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🎶 Uke Songbook\n• Hey Soul Sister\n• Riptide\n• Somewhere Over the Rainbow"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /songs/2/know = false
+  /view/list/0/know = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["🎶 Uke…#3abb145ac6 → "🎶 Uke Songbook\n• Hey Soul Sister\n• Riptide\…#12ba350dcb
+{"@call":"count","args":{"list":{"@path":"…#af3f872e83 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#25320854b0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/ease"}}} → "Easy"
+{"@call":"formatString","args":{"value":"$…#bd30adc277 → "2 of 3 can play"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#8b0eb62878 → " · "
+{"@call":"formatString","args":{"value":"${song}"}} → ""
+{"@call":"formatString","args":{"value":"**${song}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"ease","f…#10a5a002ad → [{"label":"Easy","value":8},{"label":"Medium","value":6}]
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#175d950f25 → ""
+{"@call":"if","args":{"condition":{"@path"…#3f66a6cb97 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/song"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/songs"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#90a6dc04cd → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f0c916b20c → 4.7
+{"@call":"round","args":{"digits":2,"value…#2f3a904fd1 → 14
+{"@call":"sort","args":{"by":"song","desc"…#8bf171b602 → [{"chords":4,"ease":"Easy","id":"s3","know":tr…#0684784871

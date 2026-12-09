@@ -1,0 +1,115 @@
+# late-payers — Late Payers
+
+## data
+start #7acce9bfea overdues:[3] draft:object ui:object view:object
+computed /view/list = [{"client":"Harbor Trust","id":"s1","owed":1800,"paid"…#6522fe2f70
+computed /view/s/count = 3
+computed /view/s/total = 3150
+computed /view/s/avg = 1050
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Second","value":1800},{"label":"First","val…#03b5644ea1
+reload same; reopen same
+without /overdues: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐌 Late Payers" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share overdues"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Overdue"
+    Text#tip text="Escalate after the third reminder." variant="caption"
+    Row#stats
+      Stat#st_count label="Overdues" value=3
+      Stat#st_done label="Paid" value="1/3"
+      Stat#st_avg label="Avg Owed" value=1050 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 paid"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"None","value":"N…#a7154c4d4e
+    TextField#search label="Search" placeholder="Find overdues…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Harbor Trust**"
+              Text#r_meta text="1800 $ · Second" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit overdue"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e9a650cf24
+    Text#empty text="" variant="caption"
+    Chart#chart title="Owed by Reminder level" data=[{"label":"Second","value":1800},{"label":"First","val…#03b5644ea1
+
+## screen add
+  Column#root
+    Text#title text="## New overdue"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Harbor Trust" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    TextField#in_owed label="Owed ($)" variant="number" value=0
+    ChoicePicker#in_reminders label="Reminder level" displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"First","val…#edf3a77423
+    CheckBox#in_paid label="Paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit overdue"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Harbor Trust" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    TextField#in_owed label="Owed ($)" variant="number" value=0
+    ChoicePicker#in_reminders label="Reminder level" displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"First","val…#edf3a77423
+    CheckBox#in_paid label="Paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete overdue"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/client = "Harbor Trust"
+  /draft/id = "s1"
+  /draft/owed = 1800
+  /draft/reminders = "Second"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Overdue deleted"]
+  headless ok "Overdue deleted" unchanged
+save button={} toast=["Client is required"]
+  headless ok "Client is required" unchanged
+share button={} native=[["share","🐌 Late Payers\n• Harbor Trust\n• Kite Labs\n• Wavelength"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /overdues/0/paid = true
+  /view/list/0/paid = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🐌 Lat…#6434a0ad80 → "🐌 Late Payers\n• Harbor Trust\n• Kite Labs\n• Wavelength"
+{"@call":"count","args":{"list":{"@path":"…#3ed2bd9643 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#dc50838038 → null
+{"@call":"first","args":{"value":{"@path":…#5ef405dbf0 → "None"
+{"@call":"formatString","args":{"value":"$…#4206e1d8ca → "1 of 3 paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#36d09416ee → " $ · "
+{"@call":"formatString","args":{"value":"**${client}**"}} → "****"
+{"@call":"groupSum","args":{"by":"reminder…#b9f48bf0f7 → [{"label":"Second","value":1800},{"label":"Fir…#03b5644ea1
+{"@call":"if","args":{"condition":{"@call"…#d5381775b7 → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/overdues"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5a11a4304b → 1050
+{"@call":"round","args":{"digits":2,"value…#b59b4b0a7f → 3150
+{"@call":"sort","args":{"by":"client","des…#f319b2ad82 → [{"client":"Harbor Trust","id":"s1","owed":180…#6522fe2f70

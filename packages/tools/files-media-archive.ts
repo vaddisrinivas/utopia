@@ -1,6 +1,6 @@
 // Archive containers: zip, tar (ustar/GNU/pax), ar/deb, cpio, ISO 9660 (with Joliet), cab (MSZIP), and single-file
 // compressors (gzip, bzip2, xz, lzma, zstd, lz4, brotli). Readers give entries with lazy data; zip and tar have writers.
-import { deflateSync, gunzipSync, inflateSync } from "fflate";
+import { Zip, ZipPassThrough, deflateSync, gunzipSync, inflateSync } from "fflate";
 import { unbrotli } from "./files-media-brotli";
 import { bunzip2 } from "./files-media-bzip2";
 import { Buf, crc32 } from "./files-media-codec";
@@ -190,21 +190,19 @@ export function readZip(d: Uint8Array): Entry[] {
   return out;
 }
 
-/** A zip of the given entries (deflated when that helps, UTF-8 names). */
+/** A zip of the given entries (fflate's streaming Zip, so repeated names stay; deflated when that helps; UTF-8 names, unix modes). Dates before 1980 become 1980. */
 export function writeZip(list: NewEntry[], level = 6) {
-  const out = new Buf(list.reduce((n, e) => n + 100 + (e.data?.length ?? 0), 100)), cd = new Buf(list.length * 80 + 22);
+  const out = new Buf(list.reduce((n, e) => n + 100 + (e.data?.length ?? 0), 100)), zip = new Zip((err, chunk) => { if (err) throw err; out.bytes(chunk); });
   for (const e of list) {
-    const name = utf8(e.dir && !e.path.endsWith("/") ? `${e.path}/` : e.path), data = e.dir ? new Uint8Array(0) : e.data ?? new Uint8Array(0);
-    const crc = crc32(data), z = level > 0 && data.length > 0 ? deflateSync(data, { level: Math.min(9, level) as 6 }) : data, deflate = z.length < data.length, body = deflate ? z : data;
-    const t = e.mtime ?? new Date(), time = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), date = (Math.max(0, t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
-    const head = (b: Buf) => { b.u16(20); b.u16(0x800); b.u16(deflate ? 8 : 0); b.u16(time); b.u16(date); b.u32(crc); b.u32(body.length); b.u32(data.length); b.u16(name.length); b.u16(0); };
-    const off = out.n;
-    out.u32(0x04034b50); head(out); out.bytes(name); out.bytes(body);
-    cd.u32(0x02014b50); cd.u16(0x031e); head(cd); cd.u16(0); cd.u16(0); cd.u16(0); cd.u32(((e.mode ?? (e.dir ? 0o40755 : 0o100644)) << 16) >>> 0); cd.u32(off); cd.bytes(name);
+    const data = e.dir ? new Uint8Array(0) : e.data ?? new Uint8Array(0), t = e.mtime ?? new Date(), path = e.dir && !e.path.endsWith("/") ? `${e.path}/` : e.path;
+    // Deflated only when that shrinks the entry, else stored (as before fflate): pre-deflate, then pass the bytes through.
+    const z = level > 0 && data.length ? deflateSync(data, { level: Math.min(9, level) as 6 }) : data, f = new ZipPassThrough(path);
+    if (z.length < data.length) Object.assign(f, { compression: 8, process: (_: Uint8Array, final: boolean) => f.ondata(null, z as Uint8Array<ArrayBuffer>, final) });
+    Object.assign(f, { os: 3, attrs: ((e.mode ?? (e.dir ? 0o40755 : 0o100644)) << 16) >>> 0, mtime: t.getFullYear() < 1980 ? new Date(1980, 0, 1) : t });
+    zip.add(f);
+    f.push(data, true);
   }
-  const cdOff = out.n, cdBytes = cd.done();
-  out.bytes(cdBytes);
-  out.u32(0x06054b50); out.u16(0); out.u16(0); out.u16(list.length); out.u16(list.length); out.u32(cdBytes.length); out.u32(cdOff); out.u16(0);
+  zip.end();
   return out.done();
 }
 

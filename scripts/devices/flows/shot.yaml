@@ -1,0 +1,7 @@
+# One screen, cold (a phone's app is its owner's: never stopped there), shot once it stops moving.
+appId: ${APP}
+---
+- runFlow: {when: {true: '${!PHONE}'}, commands: [stopApp]}
+- runFlow: link.yaml
+- waitForAnimationToEnd: {timeout: 8000}
+- takeScreenshot: shots/${NAME}-${MODE}

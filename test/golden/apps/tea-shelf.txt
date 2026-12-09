@@ -1,0 +1,113 @@
+# tea-shelf — Tea Shelf
+
+## data
+start #5bfad993dd teas:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kind":"Herbal","name":"Chamomile","rating…#e3eb7d2f7f
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+computed /view/chart = [{"label":"Black","value":4},{"label":"Green","value":…#441be3e0a4
+reload same; reopen same
+without /teas: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍵 Tea Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tea"
+    Text#tip text="Mind the water temperature." variant="caption"
+    Row#stats
+      Stat#st_count label="Teas" value=3
+      Stat#st_avg label="Avg Steep" value=4.3 caption="min"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Black","value":"…#9b1a5c1210
+    TextField#search label="Search" placeholder="Find teas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Chamomile"
+            Column#r_info weight=1
+              Text#r_title text="**Chamomile**"
+              Text#r_meta text="Herbal · 6 min · 4" variant="caption"
+            Badge#r_tag text="Herbal" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cc5cde5a68
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Steep by Type" data=[{"label":"Black","value":4},{"label":"Green","value":…#441be3e0a4
+
+## screen add
+  Column#root
+    Text#title text="## New tea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Tea" variant="shortText" value="" placeholder="e.g. Earl grey" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e571b32520
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Black"] options=[{"label":"Black","value":"Black"},{"label":"Green","v…#d3e9d6ea47
+    Slider#in_steep label="Steep (min)" min=0 max=15 steps=15 value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Tea" variant="shortText" value="" placeholder="e.g. Earl grey" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e571b32520
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Black"] options=[{"label":"Black","value":"Black"},{"label":"Green","v…#d3e9d6ea47
+    Slider#in_steep label="Steep (min)" min=0 max=15 steps=15 value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kind = "Herbal"
+  /draft/name = "Chamomile"
+  /draft/photo = ∅
+  /draft/rating = 4
+  /draft/steep = 6
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Tea deleted"]
+  headless ok "Tea deleted" unchanged
+save button={} toast=["Tea is required"]
+  headless ok "Tea is required" unchanged
+share button={} native=[["share","🍵 Tea Shelf\n• Chamomile\n• Earl grey\n• Jasmine"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🍵 Tea…#30ae81b817 → "🍵 Tea Shelf\n• Chamomile\n• Earl grey\n• Jasmine"
+{"@call":"find","args":{"id":{"@path":"/$e…#25802f9240 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Black"
+{"@call":"formatString","args":{"value":"$…#dba2679b0e → " ·  min · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#34eddad262 → [{"label":"Black","value":4},{"label":"Green",…#441be3e0a4
+{"@call":"if","args":{"condition":{"@call"…#8397e89d73 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teas"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6c273959f5 → 4.3
+{"@call":"round","args":{"digits":2,"value…#cc8d306602 → 13
+{"@call":"sort","args":{"by":"name","desc"…#11a379e5cb → [{"id":"s3","kind":"Herbal","name":"Chamomile"…#e3eb7d2f7f

@@ -1,0 +1,78 @@
+# quiz-streak — Quiz Streak
+
+## data
+start #acedf70e35 qs:[20] rounds:[3] ui:object view:object
+computed /view/q = {"a":["Mars","Neptune","Saturn","Jupiter"],"ans":"Satu…#c2782b56a4
+computed /view/right = false
+computed /view/avg = 7.3
+reload same; reopen same
+without /qs: filled
+migrate 0→1: /$golden = 17; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#7c3aed","#db2777"]
+      Row#hero_row align="center"
+        Lottie#trophy url="https://assets9.lottiefiles.com/packages/lf20_touohxv0.json" size=90
+        Column#hero_col weight=1
+          Text#h_t text="## 🔥 0 streak"
+          Text#h_s text="Question 0/10 · score 0"
+          Badge#h_b text="Best 4" tone="warn" icon="mdi:fire"
+    Card#q_card
+      Column#q_col
+        Text#q_text text="### Which planet has the most moons?"
+        Button#o0 action=answer{"t":"Mars"} @accessibility={"label":"Answer"}
+          Text#o0_t text="Mars"
+        Button#o1 action=answer{"t":"Neptune"} @accessibility={"label":"Answer"}
+          Text#o1_t text="Neptune"
+        Button#o2 action=answer{"t":"Saturn"} @accessibility={"label":"Answer"}
+          Text#o2_t text="Saturn"
+        Button#o3 action=answer{"t":"Jupiter"} @accessibility={"label":"Answer"}
+          Text#o3_t text="Jupiter"
+    Text#feedback text="Tap an answer."
+    Row#acts justify="spaceBetween"
+      Button#b_next action=next{} variant="primary"
+        Text#b_next_t text="Next question"
+      Button#b_shuffle action=shuffle{}
+        Text#b_shuffle_t text="New round"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Brag"
+    Confetti#party when=0
+    Row#stats
+      Ring#s_r value=0 max=10 label="this round" size=90
+      Stat#s_avg label="Average round" value=7.3 caption="/10"
+    Plot#trend variant="area" title="Round scores" data=[{"date":"2026-11-30","id":"r0","score":6},{"date":"20…#c688eab645 labelKey="date" valueKey="score"
+    Heatmap#heat title="Quiz days" data=[{"date":"2026-11-30","id":"r0","score":6},{"date":"20…#c688eab645 dateKey="date" weeks=8
+
+## actions
+answer button={"t":"Mars"} native=[["haptic",null]]
+  /ui/asked = 1
+  /ui/picked = "Mars"
+  headless ok "Done" #981d454d78
+next button={} toast=["Pick an answer first"]
+  headless ok "Pick an answer first" unchanged
+share button={} native=[["share","Quiz Streak: best streak 4 🔥 — beat that!"]]
+shuffle button={} toast=["New round of 10"]
+  headless ok "New round of 10" #ca49f2dea7
+
+## expressions ×19
+{"@call":"eq","args":{"a":{"@path":"/$even…#21d6009eeb → false
+{"@call":"eq","args":{"a":{"@path":"/ui/pi…#425e71d799 → false
+{"@call":"find","args":{"id":{"@call":"for…#c5ae173205 → {"a":["Mars","Neptune","Saturn","Jupiter"],"an…#c2782b56a4
+{"@call":"formatString","args":{"value":"#…#c28286cfa4 → "## 🔥 0 streak"
+{"@call":"formatString","args":{"value":"### ${/view/q/q}"}} → "### Which planet has the most moons?"
+{"@call":"formatString","args":{"value":"Best ${/ui/best}"}} → "Best 4"
+{"@call":"formatString","args":{"value":"N…#d81ffa3b79 → "New best streak: 0 🔥"
+{"@call":"formatString","args":{"value":"Q…#3139a72eae → "Question 0/10 · score 0"
+{"@call":"formatString","args":{"value":"Q…#cb07bad309 → "Quiz Streak: best streak 4 🔥 — beat that!"
+{"@call":"formatString","args":{"value":"R…#b2cbbaec02 → "Round over: 0/10"
+{"@call":"gt","args":{"a":{"@path":"/ui/streak"},"b":2}} → false
+{"@call":"gt","args":{"a":{"@path":"/ui/st…#c476d32122 → false
+{"@call":"if","args":{"condition":{"@call"…#fcb9d70960 → "Tap an answer."
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/picked"}}} → true
+{"@call":"not","args":{"value":{"@call":"l…#0b1e413738 → false
+{"@call":"random","args":{"max":19,"min":0}} → 19
+{"@call":"round","args":{"digits":1,"value…#f707a425ee → 7.3
+{"@call":"sub","args":{"a":{"@call":"add",…#1b5e1dcc67 → 7
+{"@call":"today","args":{}} → "2026-03-14"

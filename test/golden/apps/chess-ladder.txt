@@ -1,0 +1,131 @@
+# chess-ladder — Chess Ladder
+
+## data
+start #75bba29e48 players:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","joined":"2026-10-05","name":"Cyd","rating…#97c2d14768
+computed /view/s/count = 3
+computed /view/s/total = 4110
+computed /view/s/avg = 1370
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 4110
+reload same; reopen same
+without /players: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ♟️ Chess Ladder" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share players"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Player"
+    Text#tip text="Update after each match." variant="caption"
+    Row#stats
+      Stat#st_count label="Players" value=3
+      Stat#st_total label="Total Rating" value=4110
+      Stat#st_week label="This week" value=4110
+    Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find players…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cyd**"
+              Text#r_meta text="1210 · Oct 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit player"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #827a3113ca
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Anya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_rating label="Rating" variant="number" value=600
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Anya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_rating label="Rating" variant="number" value=600
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete player"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"♟️ "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/joined = "2026-10-05"
+  /draft/name = "Cyd"
+  /draft/rating = 1210
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/joined = "2026-03-14"
+  headless ok "Done" #fb088bd583
+remove button={} toast=["Player deleted"]
+  headless ok "Player deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","♟️ Chess Ladder\n• Cyd\n• Boris\n• Anya"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#0acfda0189 → false
+{"@call":"concat","args":{"values":["♟️ Ch…#b13ad3e26a → "♟️ Chess Ladder\n• Cyd\n• Boris\n• Anya"
+{"@call":"daily","args":{"date":"joined","…#4a4c45eef6 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#43ae7696f4 → null
+{"@call":"formatString","args":{"value":"$…#9ac7b89802 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"♟…#d275470678 → "♟️ "
+{"@call":"formatString","args":{"value":"♟…#8cb0c1007d → "♟️ "
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#91b155f831 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/players"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#599d13cac0 → 1370
+{"@call":"round","args":{"digits":2,"value…#a847652cdb → 4110
+{"@call":"round","args":{"digits":2,"value…#3a6379c385 → 4110
+{"@call":"sort","args":{"by":"joined","des…#835fbe6916 → [{"id":"s3","joined":"2026-10-05","name":"Cyd"…#97c2d14768
+{"@call":"today","args":{}} → "2026-03-14"

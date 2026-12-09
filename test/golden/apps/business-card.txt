@@ -1,0 +1,302 @@
+# business-card — Business Card
+
+## data
+start #f373fc0a3c me:object cards:[4] draft:object ui:object view:object log:[3]
+computed /view/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a
+computed /view/signature = "Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913
+computed /view/colors = ["#2563eb40","#7c3aed40"]
+computed /view/list = [{"company":"Navy Labs","email":"grace@example.com","e…#7f526ccaa5
+computed /view/due = []
+computed /view/card = ∅
+computed /view/card_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\nTEL;TYPE…#a80fd49c0c
+computed /view/log = [{"card":"c1","date":"2026-12-05","id":"l3","kind":"Em…#cc25030437
+computed /view/s/count = 4
+computed /view/s/month = 4
+computed /view/s/due = 0
+reload same; reopen same
+without /me: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#2563eb40","#7c3aed40"]
+      Column#hero_col
+        Row#hero_top align="center"
+          Avatar#hero_av name="Ada Lovelace" url="" size=64
+          Column#hero_names weight=1
+            Text#hero_name text="## Ada Lovelace"
+            Text#hero_role text="**Founder & CEO** · Analytical Engines"
+        Text#hero_tag text="Making machines think, one punch card at a time." variant="caption"
+        Column#hero_contact
+          Row#hc_phone align="center"
+            Glyph#hc_phone_i name="mdi:phone" size=18 @accessibility={"hidden":true}
+            Text#hc_phone_t text="+1 555 0100"
+          Row#hc_mail align="center"
+            Glyph#hc_mail_i name="mdi:email-outline" size=18 @accessibility={"hidden":true}
+            Text#hc_mail_t text="ada@example.com"
+          Row#hc_web align="center"
+            Glyph#hc_web_i name="mdi:web" size=18 @accessibility={"hidden":true}
+            Text#hc_web_t text="https://example.com"
+    Row#me_actions justify="spaceBetween"
+      Button#b_share action=share{} variant="primary"
+        Text#b_share_t text="Share card"
+      Button#b_edit action=edit_me{}
+        Text#b_edit_t text="Edit"
+      Button#b_copy action=copy_me{} variant="borderless"
+        Text#b_copy_t text="Copy vCard"
+    Card#qr_card
+      Column#qr_col align="center"
+        Text#qr_t text="### Scan to save my contact"
+        QR#qr value="BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a size=200
+        Text#qr_s text="Works with any phone camera — it adds me to contacts." variant="caption"
+    Row#stats
+      Stat#st_cards label="Cards" value=4
+      Stat#st_due label="Follow up" value=0
+      Stat#st_month label="Last 30 days" value=4
+    Card#due_card
+      Column#due_col
+        Text#due_t text="### Follow up"
+        List#due_list
+          rows /view/due ×0
+        Text#due_empty text="Nobody to follow up with today." variant="caption"
+    Row#cards_h align="center"
+      Text#cards_t text="## Cards I got" weight=1
+      Button#b_scan action=scan{} @accessibility={"label":"Scan a card's QR code"}
+        Text#b_scan_t text="Scan"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="+ Add"
+    ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Conference","val…#edad685dda
+    TextField#search label="Search" variant="shortText" value="" placeholder="Name, company, note…"
+    List#list
+      rows /view/list ×4
+        Card#r
+          Row#r_body align="center"
+            Avatar#r_av name="Grace Hopper" size=40
+            Column#r_info weight=1
+              Text#r_name text="**Grace Hopper**"
+              Text#r_meta text="Compiler lead · Navy Labs · met Dec 3" variant="caption"
+            Badge#r_tag text="Conference" tone="accent"
+            Button#r_open action=open{"id":"c1"} variant="borderless" @accessibility={"label":"Open card"}
+              Text#r_open_t text="Open"
+        … 3 more rows #2b74b5af42
+    Text#empty text="" variant="caption"
+
+## screen me
+  Column#root
+    Text#t text="## My card"
+    Row#preview align="center"
+      Avatar#pv_av name="Ada Lovelace" url="" size=72
+      Text#pv_t text="Everyone who scans your QR gets exactly this." weight=1 variant="caption"
+    Button#b_photo action=photo{}
+      Text#b_photo_t text="📷 Photo"
+    TextField#f_name label="Name" variant="shortText" value="Ada Lovelace" @checks=[{"condition":{"valid":true},"message":"Your name is required"}]
+    TextField#f_title label="Title" variant="shortText" value="Founder & CEO" placeholder="e.g. Product designer"
+    TextField#f_company label="Company" variant="shortText" value="Analytical Engines"
+    TextField#f_phone label="Phone" variant="shortText" value="+1 555 0100" placeholder="+1 555 0100"
+    TextField#f_email label="Email" variant="shortText" value="ada@example.com" @checks=[{"condition":{"valid":true},"message":"That email doesn't look right"}]
+    TextField#f_web label="Website" variant="shortText" value="https://example.com" placeholder="https://"
+    TextField#f_tag label="Tagline" variant="longText" value="Making machines think, one punch card at a time."
+    ChoicePicker#f_style label="Card style" displayStyle="chips" value=["Ocean"] options=[{"label":"Ocean","value":"Ocean"},{"label":"Sunset","…#2990e3916c
+    Card#sig_card
+      Column#sig_col
+        Text#sig_t text="### Email signature"
+        Text#sig text="Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913 variant="caption"
+        Button#b_sig action=copy_sig{}
+          Text#b_sig_t text="Copy signature"
+    Button#b_done action=done_me{} variant="primary"
+      Text#b_done_t text="Done"
+
+## screen add
+  Column#root
+    Text#t text="## New card"
+    Text#scanned text="" variant="caption"
+    Button#b_contact action=contact{}
+      Text#b_contact_t text="👤 From my contacts"
+    TextField#f_name label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#f_title label="Title" variant="shortText" value=""
+    TextField#f_company label="Company" variant="shortText" value=""
+    TextField#f_phone label="Phone" variant="shortText" value=""
+    TextField#f_email label="Email" variant="shortText" value="" @checks=[{"condition":true,"message":"That email doesn't look right"}]
+    TextField#f_web label="Website" variant="shortText" value=""
+    ChoicePicker#f_tag label="Tag" displayStyle="chips" value=["Conference"] options=[{"label":"Conference","value":"Conference"},{"label":…#61b3aff5cf
+    DateTimeInput#f_met label="Met on" enableDate=true value=""
+    TextField#f_note label="Note" variant="longText" value="" placeholder="Where you met, what to follow up on"
+    DateTimeInput#f_follow label="Follow up on" enableDate=true value=""
+    ChoicePicker#f_every label="Then keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
+    CheckBox#f_remind label="🔔 Remind me on the follow-up day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen card
+  Column#root
+    Gradient#hero colors=["#0f766e","#2563eb"]
+      Column#hero_col align="center"
+        Avatar#av name=∅ size=80
+        Text#name text="## "
+        Text#role text=" · ****"
+        Text#since text="Met  · " variant="caption"
+    Row#actions justify="spaceBetween"
+      Button#b_call action=call{} variant="primary"
+        Text#b_call_t text="📞 Call"
+      Button#b_mail action=email{}
+        Text#b_mail_t text="✉️ Email"
+      Button#b_copy action=copy{} variant="borderless"
+        Text#b_copy_t text="Copy"
+    Card#fu_card
+      Column#fu_col
+        Text#fu_t text="### Keep in touch"
+        Text#fu_when text="No follow-up set. Edit the card to pick a day." variant="caption"
+        ChoicePicker#fu_kind displayStyle="chips" value=["Call"] options=[{"label":"Call","value":"Call"},{"label":"Meeting","v…#e09a69c2d7
+        TextField#fu_note label="What did you talk about?" variant="shortText" value=""
+        Button#fu_log action=log{} variant="primary"
+          Text#fu_log_t text="Log it"
+    Card#note_card
+      Column#note_col
+        Text#note_h text="### Notes"
+        Text#note text="No notes yet."
+        Text#contact text=" · " variant="caption"
+    Card#hist_card
+      Column#hist_col
+        Text#hist_t text="### History"
+        List#hist
+          rows /view/log ×3
+            Row#h_row align="center"
+              Column#h_info weight=1
+                Text#h_when text="Sat Dec 5 · Email" variant="caption"
+                Text#h_text text="Sent the demo invite for January."
+              Button#h_del variant="borderless" action=log_del{"id":"l3"} @accessibility={"label":"Remove this entry"}
+                Glyph#h_del_i name="mdi:close" size=20
+            … 2 more rows #efc66547fd
+        Text#hist_empty text="" variant="caption"
+    Card#qr_card
+      Column#qr_col align="center"
+        Text#qr_t text="### Pass it on"
+        QR#qr value="BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\nTEL;TYPE…#a80fd49c0c size=180
+    Button#b_edit action=edit{}
+      Text#b_edit_t text="Edit card"
+    Button#del action=remove{}
+      Text#del_t text="Remove card"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Back"
+
+## actions
+call button={} native=[["call",null]]
+cancel button={}
+  headless ok "Done" unchanged
+contact button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
+  /draft/email = "ada@example.com"
+  /draft/name = "Ada Lovelace"
+  /draft/phone = "+15550100"
+  /ui/picked/email = "ada@example.com"
+  /ui/picked/name = "Ada Lovelace"
+  /ui/picked/phone = "+15550100"
+copy button={} toast=["Copied as vCard"] native=[["clipboard","BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\nTEL;TYPE=CELL:\nEMAIL:\nURL:\nEND:VCARD"]]
+copy_me button={} toast=["Card copied as vCard"] native=[["clipboard","BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analytical Engines\nTITLE:Founder & CEO\nTEL;TYPE=CELL:+1 555 0100\nEMAIL:ada@ex…#250320c4d0
+copy_sig button={} toast=["Signature copied: paste it into your email settings"] native=[["clipboard","Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 555 0100 · ada@example.com\nhttps://example.com"],["haptic",null]]
+done_me button={} toast=["Your card is updated"] native=[["haptic",null]]
+  headless ok "Your card is updated" unchanged
+edit button={} →add
+  /draft/company = ∅
+  /draft/email = ∅
+  /draft/every/0 = ""
+  /draft/follow = ∅
+  /draft/last = ∅
+  /draft/met = ∅
+  /draft/name = ∅
+  /draft/note = ∅
+  /draft/phone = ∅
+  /draft/raw = ∅
+  /draft/tag = ∅
+  /draft/title = ∅
+  /draft/website = ∅
+  headless ok "Done" #8d82d74985
+edit_me button={} →me
+  headless ok "Done" unchanged
+email button={} native=[["email",{"subject":"Great to meet you","text":"Hi ,\n\nGreat meeting you! Here's my card:\nAda Lovelace — Founder & CEO, Analytical Engines\…#5b153cf786
+log button={} toast=["Write a line about it first"]
+  headless ok "Write a line about it first" unchanged
+log_del button={"id":"l3"}
+  /log = [{"card":"c1","date":"2026-12-03","id":"l1","kind":"Me…#a99d66eb48
+  /view/log = [{"card":"c1","date":"2026-12-03","id":"l1","kind":"Me…#a99d66eb48
+  headless ok "Done" unchanged
+new button={} →add
+  /draft/met = "2026-03-14"
+  headless ok "Done" #06402c2d25
+open button={"id":"c1"} →card
+  /ui/open = "c1"
+  /view/card = {"company":"Navy Labs","email":"grace@example.com","ev…#a12af9a3e5
+  /view/card_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Grace Hopper\nORG:Navy L…#164f45abf2
+  /view/log = [{"card":"c1","date":"2026-12-05","id":"l3","kind":"Em…#57d7935acc
+  headless ok "Done" #0d8ed76203
+photo button={} native=[["pickImage",{"camera":true}]]
+  /me/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Card removed"]
+  /log = []
+  /view/log = []
+  headless ok "Card removed" #d6205715e5
+save button={} toast=["Add their name first"]
+  headless ok "Add their name first" unchanged
+scan button={} →add toast=["Scanned: check the details and save"] native=[["scan",null],["haptic",null]]
+  /draft/met = "2026-03-14"
+  /draft/raw = "https://utopia.dev"
+  /ui/scanned = "https://utopia.dev"
+share button={} native=[["share","Ada Lovelace — Founder & CEO, Analytical Engines\n📞 +1 555 0100\n✉️ ada@example.com\n🌐 https://example.com"]]
+snooze args={} toast=["Follow-up moved a week out"]
+  headless ok "Follow-up moved a week out" unchanged
+
+## expressions ×52
+{"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
+{"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
+{"@call":"and","args":{"values":[{"@path":…#9296c5f732 → false
+{"@call":"concat","args":{"values":[{"@pat…#69e3247b22 → ""
+{"@call":"count","args":{"above":{"met":{"…#c6dcae238e → 4
+{"@call":"email","args":{"value":{"@path":"/me/email"}}} → {"valid":true}
+{"@call":"find","args":{"id":{"@path":"/ui…#d4901d879b → null
+{"@call":"first","args":{"value":{"@path":"/draft/tag"}}} → "Conference"
+{"@call":"first","args":{"value":{"@path":"/ui/kind"}}} → "Call"
+{"@call":"formatString","args":{"value":"## ${/me/name}"}} → "## Ada Lovelace"
+{"@call":"formatString","args":{"value":"#…#1c234e5276 → "## "
+{"@call":"formatString","args":{"value":"$…#d98d00df16 → "Ada Lovelace — Founder & CEO, Analytical Engi…#79093185a3
+{"@call":"formatString","args":{"value":"$…#7fefbfa0a2 → "Ada Lovelace\nFounder & CEO · Analytical Engi…#0a41494913
+{"@call":"formatString","args":{"value":"$…#a7c4ef1f6e → " · "
+{"@call":"formatString","args":{"value":"$…#98a06d106d → " · ****"
+{"@call":"formatString","args":{"value":"$…#7adf134d50 → " · "
+{"@call":"formatString","args":{"value":"$…#8896d633c3 → " ·  · met "
+{"@call":"formatString","args":{"value":"*…#d4266a891c → "**Founder & CEO** · Analytical Engines"
+{"@call":"formatString","args":{"value":"*…#f104a8c8e2 → "**** · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"B…#6feadbaeae → "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nOR…#83722e746a
+{"@call":"formatString","args":{"value":"B…#d540eb9a06 → "BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\n…#a80fd49c0c
+{"@call":"formatString","args":{"value":"D…#9eefce896e → "Due  · last talked "
+{"@call":"formatString","args":{"value":"H…#66f86873e0 → "Hi ,\n\nGreat meeting you! Here's my card:\nA…#6efdf7921f
+{"@call":"formatString","args":{"value":"M…#dd128874e1 → "Met  · "
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
+{"@call":"formatString","args":{"value":"🪪…#2a3860595a → "🪪 Follow up with "
+{"@call":"if","args":{"condition":{"@call"…#cf963deee5 → ["#2563eb40","#7c3aed40"]
+{"@call":"if","args":{"condition":{"@call"…#4633ff5c10 → "Logged"
+{"@call":"if","args":{"condition":{"@call"…#d231601b97 → null
+{"@call":"if","args":{"condition":{"@call"…#8f49c63261 → ""
+{"@call":"if","args":{"condition":{"@call"…#037dbbbff3 → ""
+{"@call":"if","args":{"condition":{"@call"…#ec8cf6e657 → "## New card"
+{"@call":"if","args":{"condition":{"@call"…#018d3b13f1 → "Card saved"
+{"@call":"if","args":{"condition":{"@call"…#df1af2d7a8 → "No follow-up set. Edit the card to pick a day."
+{"@call":"if","args":{"condition":{"@call"…#e4be055851 → "No notes yet."
+{"@call":"if","args":{"condition":{"@call"…#1ffc8e1db6 → "Nobody to follow up with today."
+{"@call":"if","args":{"condition":{"@call"…#87e133110a → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/note"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/view/due"}}} → 0
+{"@call":"not","args":{"value":{"@call":"i…#9ae80b4f25 → false
+{"@call":"not","args":{"value":{"@call":"i…#131ab774f8 → false
+{"@call":"or","args":{"values":[{"@call":"…#bda6b04486 → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/me/name"}}} → {"valid":true}
+{"@call":"sort","args":{"by":"date","desc"…#a31e72b8a7 → [{"card":"c1","date":"2026-12-05","id":"l3","k…#cc25030437
+{"@call":"sort","args":{"by":"follow","des…#cea508e331 → []
+{"@call":"sort","args":{"by":"met","desc":…#448383c81c → [{"company":"Navy Labs","email":"grace@example…#7f526ccaa5
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,121 @@
+# quizzard-streak — Trivia Streak Log
+
+## data
+start #5ca5c2f969 games:[3] draft:object ui:object view:object
+computed /view/list = [{"cat":"Geography","day":"2026-12-05","id":"s3","scor…#dd723e86d0
+computed /view/s/count = 3
+computed /view/s/total = 23
+computed /view/s/avg = 7.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 23
+computed /view/chart = [{"label":"Science","value":8},{"label":"History","val…#01f217e560
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Trivia Streak Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Aim for 7 in a row." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_total label="Total Score" value=23
+      Stat#st_week label="This week" value=23
+    Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Science","value"…#7e5b6eef21
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Rivers**"
+              Text#r_meta text="Dec 5 · 9 · Geography" variant="caption"
+            Badge#r_tag text="Geography" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #075913fe49
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Score by Category" data=[{"label":"Science","value":8},{"label":"History","val…#01f217e560
+    Heatmap#heat title="Games by day" data=[{"cat":"Science","day":"2026-12-03","id":"s1","score"…#3ef6e96fe8 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Space" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Space" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cat = "Geography"
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/score = 9
+  /draft/topic = "Rivers"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Topic is required"]
+  headless ok "Topic is required" unchanged
+share button={} native=[["share","🔥 Trivia Streak Log\n• Rivers\n• Kings\n• Space"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🔥 Tri…#d952ed6d7f → "🔥 Trivia Streak Log\n• Rivers\n• Kings\n• Space"
+{"@call":"daily","args":{"date":"day","day…#91c74ef923 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Science"
+{"@call":"formatString","args":{"value":"$…#086c60dde8 → " ·  · "
+{"@call":"formatString","args":{"value":"**${topic}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔥…#bd2b31b9a9 → "🔥 "
+{"@call":"formatString","args":{"value":"🔥…#9cf6903886 → "🔥 "
+{"@call":"groupSum","args":{"by":"cat","fi…#8ab411c33d → [{"label":"Science","value":8},{"label":"Histo…#01f217e560
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#16498c9a48 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f7d8f8183d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bde27b0d65 → 7.7
+{"@call":"round","args":{"digits":2,"value…#ccc7dc0144 → 23
+{"@call":"round","args":{"digits":2,"value…#d1add2a38c → 23
+{"@call":"sort","args":{"by":"day","desc":…#06075031af → [{"cat":"Geography","day":"2026-12-05","id":"s…#dd723e86d0
+{"@call":"today","args":{}} → "2026-03-14"

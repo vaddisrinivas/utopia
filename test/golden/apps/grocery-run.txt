@@ -1,0 +1,358 @@
+# grocery-run — Grocery Run
+
+## data
+start #ce13856085 items:[10] staples:[47] meals:[7] draft:object sdraft:object mdraft:object ui:object view:object
+computed /view/guess = ""
+computed /view/sugg = []
+computed /view/todo = [{"aisle":"Bakery","code":"","got":false,"id":"i3","na…#96f7b34c00
+computed /view/got = [{"aisle":"Dairy","code":"","got":true,"id":"i5","name…#c691226f1d
+computed /view/byaisle = [{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
+computed /view/staples = [{"aisle":"Bakery","id":"k14","name":"Bagels"},{"aisle…#1468aa3ff6
+computed /view/week = []
+computed /view/s/count = 10
+computed /view/s/done = 3
+computed /view/s/left = 7
+computed /view/s/aisles = 5
+computed /view/s/week = 0
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 47; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛒 Grocery Run" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share what's left to get"}
+        Icon#b_share_i name="share"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="+ Item"
+    Text#tip text="Sorted by aisle, so you walk the store once." variant="caption"
+    Tabs#tabs tabs=["List","Meals","Staples"]
+      tab 0:
+        Column#list_tab
+          Card#hero
+            Column#hero_col
+              Progress#prog value=3 max=10 label="3 of 10 in the trolley"
+              Row#stats align="center"
+                Stat#st_left label="To get" value=7
+                Stat#st_done label="In trolley" value=3
+                Stat#st_aisles label="Aisles left" value=5
+          Card#add_card
+            Column#add_col
+              Row#add_row align="center"
+                TextField#in_q label="Add an item" variant="shortText" value="" placeholder="e.g. Milk" weight=1
+                Button#b_mic variant="borderless" action=dictate{} @accessibility={"label":"Say an item"}
+                  Icon#b_mic_i name="mic"
+                Button#b_scan variant="borderless" action=scan{} @accessibility={"label":"Scan a barcode"}
+                  Icon#b_scan_i name="qr-code-scanner"
+              Text#guess text="Type an item — its aisle fills in for you." variant="caption"
+              List#sugg direction="horizontal"
+                rows /view/sugg ×0
+              Row#add_btns align="center"
+                Button#b_add action=quick{} variant="primary"
+                  Text#b_add_t text="+ Add to list"
+                Button#b_more action=more{} variant="borderless"
+                  Text#b_more_t text="Qty, note, photo…"
+          ChoicePicker#f_store displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All stores","value":""},{"label":"Market","…#50338a7dfe
+          ChoicePicker#f_aisle displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All aisles","value":""},{"label":"🥬 Produce…#e7317cb23b
+          Text#todo_h text="### To get · 7"
+          List#todo
+            rows /view/todo ×7
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"id":"i3","v":false} variant="borderless" @accessibility={"label":"Tick off Sourdough"}
+                    Text#r_check_t text="⬜"
+                  Image#r_photo variant="avatar" url="" description="Photo of Sourdough"
+                  Column#r_info weight=1
+                    Text#r_name text="**Sourdough**"
+                    Text#r_meta text="Bakery · Market · Sliced" variant="caption"
+                  Button#r_edit variant="borderless" action=edit{"aisle":"Bakery","id":"i3","store":"Market"} @accessibility={"label":"Edit item"}
+                    Icon#r_edit_i name="edit"
+              … 6 more rows #e821fb0076
+          Text#empty text="" variant="caption"
+          Row#got_h align="center"
+            Text#got_t text="### In trolley · 3" weight=1
+            Button#b_clear action=clear{} variant="borderless"
+              Text#b_clear_t text="Clear ticked"
+          List#got
+            rows /view/got ×3
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"id":"i5","v":true} variant="borderless" @accessibility={"label":"Tick off Eggs"}
+                    Text#r_check_t text="✅"
+                  Image#r_photo variant="avatar" url="" description="Photo of Eggs"
+                  Column#r_info weight=1
+                    Text#r_name text="**Eggs**"
+                    Text#r_meta text="Dairy · Market · Free range, dozen" variant="caption"
+                  Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"i5","store":"Market"} @accessibility={"label":"Edit item"}
+                    Icon#r_edit_i name="edit"
+              … 2 more rows #c5eada2da5
+          Card#aisle_card
+            Plot#aisle_plot variant="bar" title="Left to get, by aisle" data=[{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
+      tab 1:
+        Column#meals_tab
+          Row#m_head align="center"
+            Text#m_title text="### This week" weight=1
+            Button#b_meal action=meal_new{} variant="primary"
+              Text#b_meal_t text="+ Meal"
+          Calendar#cal data=[{"date":"2026-11-30","id":"m0","ings":["Mince","Tinne…#6958bad4c1 dateKey="date" value=""
+          Row#m_btns align="center"
+            Button#b_cookweek action=cook_week{}
+              Text#b_cookweek_t text="🛒 Add the week's ingredients"
+            Button#b_showweek action=show_week{} variant="borderless"
+              Text#b_showweek_t text="Whole week"
+          List#week
+            rows /view/week ×0
+          Text#m_empty text="Nothing planned for these days — pick another day or add a meal." variant="caption"
+      tab 2:
+        Column#st_tab
+          Text#st_tip text="Your usual items and their aisles. Typing one sets it…#20bee8d043 variant="caption"
+          TextField#st_q label="Find a staple" variant="shortText" value="" placeholder="e.g. rice"
+          List#st_list
+            rows /view/staples ×47
+              Row#sr align="center"
+                Column#sr_info weight=1
+                  Text#sr_name text="**Bagels**"
+                  Text#sr_aisle text="Bakery" variant="caption"
+                Button#sr_add action=stock{"aisle":"Bakery","name":"Bagels"} @accessibility={"label":"Add Bagels to the list"}
+                  Text#sr_add_t text="+ List"
+                Button#sr_del variant="borderless" action=staple_del{"id":"k14","name":"Bagels"} @accessibility={"label":"Remove staple"}
+                  Icon#sr_del_i name="delete"
+              … 46 more rows #0de95dd617
+          Text#st_empty text="" variant="caption"
+          Card#st_new
+            Column#sn_col
+              Text#sn_t text="#### New staple"
+              TextField#sn_name label="Item" variant="shortText" value="" placeholder="e.g. Hummus"
+              ChoicePicker#sn_aisle displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🥬 Produce","value":"Produce"},{"label":"🍞 B…#5d8c0db90c label="Aisle"
+              Button#sn_save action=staple_save{}
+                Text#sn_save_t text="Save staple"
+
+## screen item
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo of "
+    Row#media align="center" justify="spaceBetween"
+      Button#b_photo action=photo{}
+        Text#b_photo_t text="📷 Photo"
+      Button#b_scan action=scan{}
+        Text#b_scan_t text="🔳 Scan"
+      Button#b_mic action=dictate{}
+        Text#b_mic_t text="🎤 Say it"
+    Text#f_code text="" variant="caption"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Bananas" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    Text#guess text="Type an item — its aisle fills in for you." variant="caption"
+    List#sugg direction="horizontal"
+      rows /view/sugg ×0
+    ChoicePicker#in_aisle displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🥬 Produce","value":"Produce"},{"label":"🍞 B…#5d8c0db90c label="Aisle (leave empty for auto)"
+    ChoicePicker#in_store displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Market","value":"Market"},{"label":"Corner …#a10ca5800a label="Store"
+    TextField#in_qty label="Quantity" variant="number" value=1
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="Brand, size, ripeness…"
+    CheckBox#in_got label="Already in the trolley" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen meal
+  Column#root
+    Text#title text="## Plan a meal"
+    TextField#in_mname label="Meal" variant="shortText" value="" placeholder="e.g. Veggie tacos"
+    DateTimeInput#in_mdate label="Day" enableDate=true value=""
+    Row#ing_row align="center"
+      TextField#in_ing label="Ingredient" variant="shortText" value="" placeholder="e.g. Garlic" weight=1
+      Button#b_ing action=ing_add{}
+        Text#b_ing_t text="+ Add"
+    ChoicePicker#in_ings label="Ingredients" displayStyle="chips" variant="multipleSelection" value=[] options=[]
+    Text#ing_tip text="No ingredients yet — add them one at a time." variant="caption"
+    Button#m_save action=meal_save{} variant="primary"
+      Text#m_save_t text="Save meal"
+    Button#m_cook action=cook{"ings":[],"name":""}
+      Text#m_cook_t text="🛒 Add ingredients to list"
+    Button#m_del action=meal_del{}
+      Text#m_del_t text="Delete meal"
+    Button#m_cancel action=meal_cancel{} variant="borderless"
+      Text#m_cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+clear button={} toast=["Cleared 3 ticked items"]
+  /items = [{"aisle":"Produce","code":"","got":false,"id":"i1","n…#7453f66221
+  /view/got = []
+  /view/s/count = 7
+  /view/s/done = 0
+  headless ok "Cleared 3 ticked items" #ab45c5eea5
+cook button={"ings":[],"name":""} toast=["No ingredients on this meal yet"]
+  headless ok "Everything's already on the list" #a8e4781615
+cook_week button={} toast=["No meals planned for these days"]
+  headless ok "No meals planned for these days" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/name = "two lattes and a croissant"
+  /view/guess = "Other"
+edit button={"aisle":"Bakery","id":"i3","store":"Market"} →item
+  /draft/aisle = ["Bakery"]
+  /draft/id = "i3"
+  /draft/name = "Sourdough"
+  /draft/note = "Sliced"
+  /draft/store = ["Market"]
+  /ui/editing = "i3"
+  /view/guess = "Bakery"
+  /view/sugg = [{"aisle":"Bakery","id":"k13","name":"Sourdough"}]
+  headless ok "Done" #667b83e69e
+ing_add button={} toast=["Type an ingredient first"]
+  headless ok "Type an ingredient first" unchanged
+meal_cancel button={}
+  headless ok "Done" unchanged
+meal_del button={} toast=["Nothing to delete yet"]
+  headless ok "Nothing to delete yet" unchanged
+meal_edit args={} →meal
+  /mdraft/date = ∅
+  /mdraft/ings = ∅
+  /mdraft/name = ∅
+  /ui/medit = ∅
+  headless ok "Done" #79c3f4dc9d
+meal_new button={} →meal
+  /mdraft/date = "2026-03-14"
+  headless ok "Done" #9456846081
+meal_save button={} toast=["Name the meal first"]
+  headless ok "Name the meal first" unchanged
+more button={} →item
+  headless ok "Done" unchanged
+new button={} →item
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+pick args={} native=[["haptic",null]]
+  /draft/aisle = [null]
+  /draft/name = ∅
+  headless ok "Done" #23a9f94cd7
+quick button={} toast=["Type an item first"]
+  headless ok "Type an item first" unchanged
+remove button={} toast=["Nothing to delete yet"]
+  headless ok "Nothing to delete yet" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} toast=["Code saved — no product name found, type it in"] native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🛒 Grocery Run — 7 to get\n• Sourdough\n• Milk\n• Sparkling water\n• Coffee\n• Pasta\n• Bananas\n• Spinach"]]
+show_week button={}
+  headless ok "Done" unchanged
+staple_del button={"id":"k14","name":"Bagels"} toast=["Removed Bagels from staples"]
+  /staples = [{"aisle":"Produce","id":"k01","name":"Bananas"},{"ais…#4634018449
+  /view/staples = [{"aisle":"Bakery","id":"k12","name":"Bread"},{"aisle"…#94fe93709b
+  headless ok "Removed Sample from staples" unchanged
+staple_save button={} toast=["Name the staple first"]
+  headless ok "Name the staple first" unchanged
+stock button={"aisle":"Bakery","name":"Bagels"} toast=["Added Bagels"] native=[["haptic",null]]
+  /items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#028c3795c0
+  /view/byaisle/0/label = "Bakery"
+  /view/byaisle/1/label = "Produce"
+  /view/byaisle/1/value = 2
+  /view/s/count = 11
+  /view/s/left = 8
+  /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#4d020234ba
+  headless ok "Added Sample" #782393e36b
+toggle button={"id":"i3","v":false} native=[["haptic",null]]
+  /items/2/got = true
+  /view/byaisle = [{"label":"Produce","value":2},{"label":"Dairy","value…#881a1404a0
+  /view/got = [{"aisle":"Bakery","code":"","got":true,"id":"i3","nam…#47398fd2ad
+  /view/s/aisles = 4
+  /view/s/done = 4
+  /view/s/left = 6
+  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"i4","nam…#f48a560c9c
+  headless ok "Done" unchanged
+
+## expressions ×89
+{"@call":"add","args":{"a":{"@call":"first…#9b25f626ec → 7
+{"@call":"and","args":{"values":[{"@call":…#77a3e1fecc → false
+{"@call":"concat","args":{"values":["Added…#608a99725a → "Added "
+{"@call":"concat","args":{"values":["Added…#0d5103f41d → "Added  · "
+{"@call":"concat","args":{"values":["Clear…#636ea97e94 → "Cleared 3 ticked items"
+{"@call":"concat","args":{"values":["For "…#bd631c7f67 → "For "
+{"@call":"concat","args":{"values":["Found…#b074e23f09 → "Found "
+{"@call":"concat","args":{"values":["Plann…#fc3cb2a7aa → "Planned "
+{"@call":"concat","args":{"values":["Remov…#20f2106e30 → "Removed  from staples"
+{"@call":"concat","args":{"values":["Saved…#a584be1a7c → "Saved "
+{"@call":"concat","args":{"values":["Stapl…#2ce4bd083a → "Staple saved: "
+{"@call":"concat","args":{"values":["🛒 Gro…#37b7ab8416 → "🛒 Grocery Run — 7 to get\n• Sourdough\n• Milk…#b1eb726bf1
+{"@call":"concat","args":{"values":["🧾 ",{…#bca96a9af7 → "🧾 "
+{"@call":"concat","args":{"values":[{"@pat…#690b65cc34 → " is already on the list"
+{"@call":"concat","args":{"values":[{"@pat…#25bbd2c41f → " is already on the list — qty bumped"
+{"@call":"concat","args":{"values":[{"@pat…#1ea9895824 → ""
+{"@call":"count","args":{"list":{"@path":"…#9219ef25ac → 7
+{"@call":"count","args":{"list":{"@path":"…#947151e3ae → 3
+{"@call":"count","args":{"list":{"@path":"…#fbf6d349bf → 0
+{"@call":"count","args":{"list":{"@path":"…#9d705fb1a8 → 47
+{"@call":"count","args":{"list":{"@path":"…#868cf11e47 → 47
+{"@call":"eq","args":{"a":{"@call":"count"…#c1c0db5ec5 → false
+{"@call":"eq","args":{"a":{"@path":"/draft/got"},"b":true}} → false
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@call":…#4af6470568 → "i1"
+{"@call":"first","args":{"value":{"@call":…#13983abf7d → "k01"
+{"@call":"first","args":{"value":{"@call":…#9f4c2c1364 → "k01"
+{"@call":"formatDate","args":{"format":"EE…#1cfbddf9b2 → ""
+{"@call":"formatString","args":{"value":"#…#c0c6300c79 → "### In trolley · 3"
+{"@call":"formatString","args":{"value":"#…#8c526a81f6 → "### To get · 7"
+{"@call":"formatString","args":{"value":"$…#b586b4283b → "3 of 10 in the trolley"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#d23d8f09e5 → "Add  to the list"
+{"@call":"formatString","args":{"value":"P…#27b574e06a → "Photo of "
+{"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
+{"@call":"formatString","args":{"value":"Tick off ${name}"}} → "Tick off "
+{"@call":"formatString","args":{"value":"Use ${name}"}} → "Use "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"groupCount","args":{"field":"ais…#c842c44bf0 → [{"label":"Produce","value":2},{"label":"Baker…#6442828562
+{"@call":"if","args":{"condition":{"@call"…#6f7cb121fc → 1
+{"@call":"if","args":{"condition":{"@call"…#e3c357d5d5 → "****"
+{"@call":"if","args":{"condition":{"@call"…#20d4add30f → ""
+{"@call":"if","args":{"condition":{"@call"…#d1bd33b575 → "Market"
+{"@call":"if","args":{"condition":{"@call"…#19171f9c82 → "Other"
+{"@call":"if","args":{"condition":{"@call"…#69ea3a0a5a → "Market"
+{"@call":"if","args":{"condition":{"@call"…#9894ac9b95 → ""
+{"@call":"if","args":{"condition":{"@call"…#d9c38aeec6 → "Type an item — its aisle fills in for you."
+{"@call":"if","args":{"condition":{"@call"…#a6e56391c1 → ""
+{"@call":"if","args":{"condition":{"@call"…#09ac0d27a0 → []
+{"@call":"if","args":{"condition":{"@call"…#0259bc2bc3 → ""
+{"@call":"if","args":{"condition":{"@call"…#74e94d5daa → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#cba5d0903e → "No ingredients yet — add them one at a time."
+{"@call":"if","args":{"condition":{"@call"…#a9b04101d8 → "Nothing planned for these days — pick another…#6f83e12d16
+{"@call":"if","args":{"condition":{"@call"…#0da26ad36d → ""
+{"@call":"if","args":{"condition":{"@call"…#4d0944f64c → "🛒 Add the week's ingredients"
+{"@call":"if","args":{"condition":{"@call"…#68a19eb2b4 → "### This week"
+{"@call":"if","args":{"condition":{"@call"…#2ae90f766a → []
+{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#46fe511344 → "## New item"
+{"@call":"if","args":{"condition":{"@call"…#38ce0c2d9e → "## Plan a meal"
+{"@call":"if","args":{"condition":{"@call"…#48b61e809d → "Produce"
+{"@call":"if","args":{"condition":{"@path"…#ceaaae079a → "Everything's already on the list"
+{"@call":"if","args":{"condition":{"@path"…#0b3d9be787 → "Everything's already on the list"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 10
+{"@call":"if","args":{"condition":{"@path"…#eb435aa711 → "⬜"
+{"@call":"isEmpty","args":{"value":{"@call…#bc61faab28 → false
+{"@call":"isEmpty","args":{"value":{"@path…#d58ad56de3 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/code"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/mdraft/ing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#5f05244993 → true
+{"@call":"isEmpty","args":{"value":{"@path…#ffb2a79f48 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#2cd63dd21b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/medit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/got"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/week"}}} → true
+{"@call":"length","args":{"value":{"@call"…#9fa46ad878 → 5
+{"@call":"length","args":{"value":{"@call"…#0748d1655c → 0
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 10
+{"@call":"not","args":{"value":{"@call":"i…#ea2903c897 → true
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"aisle","desc…#471fbfe740 → [{"aisle":"Dairy","code":"","got":true,"id":"i…#c691226f1d
+{"@call":"sort","args":{"by":"aisle","desc…#abc4a7c6e0 → [{"aisle":"Bakery","code":"","got":false,"id":…#96f7b34c00
+{"@call":"sort","args":{"by":"aisle","desc…#b6caa84d5d → [{"aisle":"Bakery","id":"k14","name":"Bagels"}…#1468aa3ff6
+{"@call":"sub","args":{"a":{"@call":"lengt…#a53a0017b3 → 7

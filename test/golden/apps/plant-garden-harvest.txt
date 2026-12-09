@@ -1,0 +1,132 @@
+# plant-garden-harvest — Garden Harvest Log
+
+## data
+start #a19531cdce harvests:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","kg":0.9,"name":"Beans…#08be93c851
+computed /view/s/count = 3
+computed /view/s/total = 5.1
+computed /view/s/avg = 1.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 5.1
+computed /view/chart = [{"label":"Great","value":1.8},{"label":"Good","value"…#d8d9bdde46
+reload same; reopen same
+without /harvests: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍅 Garden Harvest Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share harvests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Harvest"
+    Text#tip text="Pick often to encourage growth." variant="caption"
+    Row#stats
+      Stat#st_count label="Harvests" value=3
+      Stat#st_total label="Total Weight" value=5.1 caption="kg"
+      Stat#st_week label="This week" value=5.1 caption="kg"
+    Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fair","value":"F…#3d188bebdc
+    TextField#search label="Search" placeholder="Find harvests…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Beans"
+            Column#r_info weight=1
+              Text#r_title text="**Beans**"
+              Text#r_meta text="Dec 5 · 0.9 kg · Fair" variant="caption"
+            Badge#r_tag text="Fair" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit harvest"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #086774953f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Weight by Quality" data=[{"label":"Great","value":1.8},{"label":"Good","value"…#d8d9bdde46
+    Heatmap#heat title="Harvests by day" data=[{"date":"2026-12-01","id":"s1","kg":1.8,"name":"Tomat…#f9e1012f60 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New harvest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Crop" variant="shortText" value="" placeholder="e.g. Tomatoes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kg label="Weight (kg)" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_quality label="Quality" displayStyle="chips" value=["Fair"] options=[{"label":"Fair","value":"Fair"},{"label":"Good","valu…#0b535f52a4
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit harvest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Crop" variant="shortText" value="" placeholder="e.g. Tomatoes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7671be309
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kg label="Weight (kg)" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_quality label="Quality" displayStyle="chips" value=["Fair"] options=[{"label":"Fair","value":"Fair"},{"label":"Good","valu…#0b535f52a4
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete harvest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/kg = 0.9
+  /draft/name = "Beans"
+  /draft/photo = ∅
+  /draft/quality = "Fair"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Harvest deleted"]
+  headless ok "Harvest deleted" unchanged
+save button={} toast=["Crop is required"]
+  headless ok "Crop is required" unchanged
+share button={} native=[["share","🍅 Garden Harvest Log\n• Beans\n• Courgettes\n• Tomatoes"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍅 Gar…#e5cd26e39e → "🍅 Garden Harvest Log\n• Beans\n• Courgettes\n• Tomatoes"
+{"@call":"daily","args":{"date":"date","da…#cf0f0f14c4 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#0cc9e9fadb → null
+{"@call":"first","args":{"value":{"@path":…#dfa15acf46 → "Fair"
+{"@call":"formatString","args":{"value":"$…#b75930063b → " ·  kg · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍅…#6027a8a7a0 → "🍅 "
+{"@call":"formatString","args":{"value":"🍅 ${/draft/name}"}} → "🍅 "
+{"@call":"groupSum","args":{"by":"quality"…#cc21e9711e → [{"label":"Great","value":1.8},{"label":"Good"…#d8d9bdde46
+{"@call":"if","args":{"condition":{"@call"…#20341022ac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/harvests"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#78bed5ae3a → 1.7
+{"@call":"round","args":{"digits":2,"value…#da5f71df64 → 5.1
+{"@call":"round","args":{"digits":2,"value…#f1fd4252e7 → 5.1
+{"@call":"sort","args":{"by":"date","desc"…#9a7b4e8582 → [{"date":"2026-12-05","id":"s3","kg":0.9,"name…#08be93c851
+{"@call":"today","args":{}} → "2026-03-14"

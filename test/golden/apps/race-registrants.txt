@@ -1,0 +1,116 @@
+# race-registrants — Race Entries
+
+## data
+start #c69f67c888 runners:[3] draft:object ui:object view:object
+computed /view/list = [{"bib":101,"dist":"5K","id":"s1","name":"Ellis R.","p…#a0d8528251
+computed /view/s/count = 3
+computed /view/s/total = 620
+computed /view/s/avg = 206.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"5K","value":101},{"label":"10K","value":214…#03c30c5c69
+reload same; reopen same
+without /runners: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏃 Race Entries" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share runners"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Runner"
+    Text#tip text="Tick when bib is picked up." variant="caption"
+    Row#stats
+      Stat#st_count label="Runners" value=3
+      Stat#st_done label="Bib picked up" value="1/3"
+      Stat#st_avg label="Avg Bib #" value=206.7
+    Progress#progress value=1 max=3 label="1 of 3 bib picked up"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"5K","value":"5K"…#a070d40ae9
+    TextField#search label="Search" placeholder="Find runners…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Ellis R.**"
+              Text#r_meta text="5K · 101" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit runner"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #51478d0c4c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Bib # by Distance" data=[{"label":"5K","value":101},{"label":"10K","value":214…#03c30c5c69
+
+## screen add
+  Column#root
+    Text#title text="## New runner"
+    TextField#in_name label="Runner" variant="shortText" value="" placeholder="e.g. Ellis R." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e41a5a2785
+    ChoicePicker#in_dist label="Distance" displayStyle="chips" value=["5K"] options=[{"label":"5K","value":"5K"},{"label":"10K","value":"1…#2a33eb18f6
+    TextField#in_bib label="Bib #" variant="number" value=1
+    CheckBox#in_picked label="Bib picked up" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit runner"
+    TextField#in_name label="Runner" variant="shortText" value="" placeholder="e.g. Ellis R." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e41a5a2785
+    ChoicePicker#in_dist label="Distance" displayStyle="chips" value=["5K"] options=[{"label":"5K","value":"5K"},{"label":"10K","value":"1…#2a33eb18f6
+    TextField#in_bib label="Bib #" variant="number" value=1
+    CheckBox#in_picked label="Bib picked up" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete runner"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bib = 101
+  /draft/dist = "5K"
+  /draft/id = "s1"
+  /draft/name = "Ellis R."
+  /draft/picked = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Runner deleted"]
+  headless ok "Runner deleted" unchanged
+save button={} toast=["Runner is required"]
+  headless ok "Runner is required" unchanged
+share button={} native=[["share","🏃 Race Entries\n• Ellis R.\n• Fran K.\n• Gil M."]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /runners/0/picked = false
+  /view/list/0/picked = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🏃 Rac…#99294243a0 → "🏃 Race Entries\n• Ellis R.\n• Fran K.\n• Gil M."
+{"@call":"count","args":{"list":{"@path":"…#72bbfd81a9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#884f6e9814 → null
+{"@call":"first","args":{"value":{"@path":"/draft/dist"}}} → "5K"
+{"@call":"formatString","args":{"value":"$…#15cef4ebb6 → "1 of 3 bib picked up"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${dist} · ${bib}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"dist","f…#259948a8be → [{"label":"5K","value":101},{"label":"10K","va…#03c30c5c69
+{"@call":"if","args":{"condition":{"@call"…#a1dd0a5e0f → ""
+{"@call":"if","args":{"condition":{"@path"…#8d6450c528 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/runners"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#40619516e5 → 206.7
+{"@call":"round","args":{"digits":2,"value…#4ec514c523 → 620
+{"@call":"sort","args":{"by":"name","desc"…#4498e58a0a → [{"bib":101,"dist":"5K","id":"s1","name":"Elli…#a0d8528251

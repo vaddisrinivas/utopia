@@ -1,3 +1,4 @@
+import { converter, formatHex, formatHex8, formatHsl, formatRgb, parse } from "culori";
 import { file, tool, type Tool } from "./kit";
 import { withDefaults } from "./chef-a-f-lib";
 
@@ -106,31 +107,15 @@ const reqIn = [{ name: "method", kind: "choice" as const, options: ["GET", "POST
 const reqOf = (i: Record<string, unknown>): Req => ({ method: String(i.method ?? "GET"), url: String(i.url ?? ""), headers: headersOf(String(i.headers ?? "")), body: String(i.body ?? "").trim() ? String(i.body) : undefined });
 
 // ---- colours
-function parseColor(s: string): [number, number, number, number] {
-  const t = s.trim().toLowerCase(), NAMED: Record<string, string> = { black: "#000", white: "#fff", red: "#f00", lime: "#0f0", green: "#008000", blue: "#00f", yellow: "#ff0", cyan: "#0ff", aqua: "#0ff", magenta: "#f0f", fuchsia: "#f0f", gray: "#808080", grey: "#808080", silver: "#c0c0c0", maroon: "#800000", olive: "#808000", purple: "#800080", teal: "#008080", navy: "#000080", orange: "#ffa500", pink: "#ffc0cb", tomato: "#ff6347", gold: "#ffd700", rebeccapurple: "#663399", transparent: "#0000" };
-  const h = (NAMED[t] ?? t).match(/^#?([0-9a-f]{3,8})$/);
-  if (h && [3, 4, 6, 8].includes(h[1].length)) { const x = h[1].length < 5 ? [...h[1]].map((c) => c + c).join("") : h[1]; return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16), x.length === 8 ? parseInt(x.slice(6), 16) / 255 : 1]; }
-  const m = t.match(/^(rgba?|hsla?|hsv|hwb|cmyk)\(([^)]*)\)$/);
-  if (!m) throw new Error(`Can't read the colour "${s}" (try #ff8000, rgb(…), hsl(…), hsv(…), hwb(…) or cmyk(…))`);
-  const v = m[2].split(/[\s,/]+/).filter(Boolean).map((x) => parseFloat(x)), a = v[m[1] === "cmyk" ? 4 : 3] ?? 1;
-  if (m[1].startsWith("rgb")) return [v[0], v[1], v[2], a];
-  if (m[1] === "cmyk") { const [c, mm, y, k] = v.map((x) => x / 100); return [255 * (1 - c) * (1 - k), 255 * (1 - mm) * (1 - k), 255 * (1 - y) * (1 - k), 1].map((x, i) => (i < 3 ? Math.round(x) : x)) as [number, number, number, number]; }
-  const [hh, p1, p2] = [v[0], v[1] / 100, v[2] / 100];
-  const f = (n: number, l: number, sat: number) => { const k = (n + hh / 30) % 12; return l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
-  const fromHsl = (sat: number, l: number) => [f(0, l, sat), f(8, l, sat), f(4, l, sat)].map((x) => Math.round(x * 255));
-  if (m[1].startsWith("hsl")) return [...fromHsl(p1, p2), a] as [number, number, number, number];
-  if (m[1] === "hsv") { const l = p2 * (1 - p1 / 2), sat = l === 0 || l === 1 ? 0 : (p2 - l) / Math.min(l, 1 - l); return [...fromHsl(sat, l), a] as [number, number, number, number]; }
-  const sum = p1 + p2, [wh, bl] = sum > 1 ? [p1 / sum, p2 / sum] : [p1, p2], base = fromHsl(1, 0.5).map((x) => x / 255);
-  return [...base.map((x) => Math.round((x * (1 - wh - bl) + wh) * 255)), a] as [number, number, number, number];
-}
+const rgbOf = converter("rgb"), hsvOf = converter("hsv"), hwbOf = converter("hwb");
 function colorFormats(s: string) {
-  const [r, g, b, a] = parseColor(s), R = r / 255, G = g / 255, B = b / 255, max = Math.max(R, G, B), min = Math.min(R, G, B), d = max - min;
-  const hue = d === 0 ? 0 : max === R ? 60 * (((G - B) / d) % 6) : max === G ? 60 * ((B - R) / d + 2) : 60 * ((R - G) / d + 4), H = Math.round((hue + 360) % 360);
-  const L = (max + min) / 2, S = d === 0 ? 0 : d / (1 - Math.abs(2 * L - 1)), K = 1 - max, pc = (x: number) => `${Math.round(x * 100)}%`;
-  const hx = (n: number) => Math.round(n).toString(16).padStart(2, "0"), alpha = a < 1 ? `, ${+a.toFixed(3)}` : "";
+  const t = s.trim(), m = t.match(/^(cmyk|hsv)\(([^)]*)\)$/i), v = (m?.[2] ?? "").split(/[\s,/]+/).filter(Boolean).map(parseFloat);
+  const c = !m ? parse(t) : m[1].toLowerCase() === "hsv" ? { mode: "hsv" as const, h: v[0], s: v[1] / 100, v: v[2] / 100 } : { mode: "rgb" as const, r: (1 - v[0] / 100) * (1 - v[3] / 100), g: (1 - v[1] / 100) * (1 - v[3] / 100), b: (1 - v[2] / 100) * (1 - v[3] / 100) };
+  if (!c) throw new Error(`Can't read the colour "${s}" (try #ff8000, rgb(…), hsl(…), hsv(…), hwb(…) or cmyk(…))`);
+  const rgb = rgbOf(c), hsv = hsvOf(c), hwb = hwbOf(c), k = 1 - Math.max(rgb.r, rgb.g, rgb.b), pc = (x = 0) => `${Math.round(x * 100)}%`, ch = (x: number) => pc(k === 1 ? 0 : (1 - x - k) / (1 - k));
   return {
-    hex: `#${hx(r)}${hx(g)}${hx(b)}${a < 1 ? hx(a * 255) : ""}`, rgb: `rgb${a < 1 ? "a" : ""}(${r}, ${g}, ${b}${alpha})`, hsl: `hsl${a < 1 ? "a" : ""}(${H}, ${pc(S)}, ${pc(L)}${alpha})`,
-    hsv: `hsv(${H}, ${pc(max ? d / max : 0)}, ${pc(max)})`, hwb: `hwb(${H} ${pc(min)} ${pc(1 - max)})`, cmyk: K === 1 ? "cmyk(0%, 0%, 0%, 100%)" : `cmyk(${pc((1 - R - K) / (1 - K))}, ${pc((1 - G - K) / (1 - K))}, ${pc((1 - B - K) / (1 - K))}, ${pc(K)})`,
+    hex: (rgb.alpha ?? 1) < 1 ? formatHex8(rgb) : formatHex(rgb), rgb: formatRgb(rgb), hsl: formatHsl(rgb), hsv: `hsv(${Math.round(hsv.h ?? 0)}, ${pc(hsv.s)}, ${pc(hsv.v)})`,
+    hwb: `hwb(${Math.round(hwb.h ?? 0)} ${pc(hwb.w)} ${pc(hwb.b)})`, cmyk: `cmyk(${ch(rgb.r)}, ${ch(rgb.g)}, ${ch(rgb.b)}, ${pc(k)})`,
   };
 }
 
@@ -365,7 +350,7 @@ export const tools: Tool[] = ([
     id: "color-tools", name: "Color Converter", group: "design", summary: "Convert a colour between hex, RGB, HSL, HSV, HWB and CMYK.", in: [{ name: "input", label: "Colour", value: "#ff8000" }],
     run: (i) => colorFormats(String(i.input ?? "")),
     tests: [
-      [{ input: "#ff8000" }, { hex: "#ff8000", rgb: "rgb(255, 128, 0)", hsl: "hsl(30, 100%, 50%)", hsv: "hsv(30, 100%, 100%)", hwb: "hwb(30 0% 0%)", cmyk: "cmyk(0%, 50%, 100%, 0%)" }],
+      [{ input: "#ff8000" }, { hex: "#ff8000", rgb: "rgb(255, 128, 0)", hsl: "hsl(30.12, 100%, 50%)", hsv: "hsv(30, 100%, 100%)", hwb: "hwb(30 0% 0%)", cmyk: "cmyk(0%, 50%, 100%, 0%)" }],
       [{ input: "hsl(210, 50%, 40%)" }, (o) => (o as { hex: string }).hex === "#336699"],
       [{ input: "rgba(0, 0, 0, 0.5)" }, (o) => (o as { hex: string; hsl: string }).hex === "#00000080" && (o as { hsl: string }).hsl === "hsla(0, 0%, 0%, 0.5)"],
       [{ input: "cmyk(0%, 50%, 100%, 0%)" }, (o) => (o as { rgb: string }).rgb === "rgb(255, 128, 0)"],

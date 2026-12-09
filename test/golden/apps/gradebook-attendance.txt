@@ -1,0 +1,158 @@
+# gradebook-attendance — Roll Call
+
+## data
+start #fc39d1bba4 students:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","here":true,"id":"s1","note":"","…#795a291f21
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /students: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🙋 Roll Call" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share students"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Student"
+    Text#tip text="Tick present students." variant="caption"
+    Row#stats
+      Stat#st_count label="Students" value=3
+      Stat#st_done label="Present" value="2/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Ring#progress value=2 max=3 size=92 label="2 of 3 present"
+    TextField#search label="Search" placeholder="Find students…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Ava Lee"
+            Column#r_info weight=1
+              Text#r_title text="**Ava Lee**"
+              Text#r_meta text="Dec 5 · " variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit student"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #fcc0885ec3
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Students by day" data=[{"day":"2026-12-05","here":true,"id":"s1","note":"","…#795a291f21 dateKey="day" weeks=12
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New student"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    CheckBox#in_here label="Present" value=false
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. "
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit student"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    CheckBox#in_here label="Present" value=false
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. "
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete student"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙋 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/day = "2026-12-05"
+  /draft/here = true
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/student = "Ava Lee"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Student deleted"]
+  headless ok "Student deleted" unchanged
+save button={} toast=["Student is required"]
+  headless ok "Student is required" unchanged
+share button={} native=[["share","🙋 Roll Call\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /students/0/here = false
+  /view/list/0/here = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/student = "Ada Lovelace"
+
+## expressions ×27
+{"@call":"and","args":{"values":[{"@call":…#f0baf78eb7 → false
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🙋 Rol…#aeb79a87cd → "🙋 Roll Call\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"
+{"@call":"count","args":{"above":{"day":{"…#8c65cc7c5e → 3
+{"@call":"count","args":{"list":{"@path":"…#d3bffa868c → 2
+{"@call":"daily","args":{"date":"day","day…#dc5197e239 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#af978869f5 → null
+{"@call":"formatString","args":{"value":"$…#856d45bedf → "2 of 3 present"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#7dedf8dee4 → " · "
+{"@call":"formatString","args":{"value":"${student}"}} → ""
+{"@call":"formatString","args":{"value":"**${student}**"}} → "****"
+{"@call":"formatString","args":{"value":"🙋…#67a47dbc15 → "🙋 "
+{"@call":"formatString","args":{"value":"🙋…#5c22dad430 → "🙋 "
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#9b94e990d6 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#2d276b8421 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#7eb4c3c7ea → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/students"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"day","desc":…#e80943c8b4 → [{"day":"2026-12-05","here":true,"id":"s1","no…#795a291f21
+{"@call":"today","args":{}} → "2026-03-14"

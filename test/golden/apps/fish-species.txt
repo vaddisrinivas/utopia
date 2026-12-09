@@ -1,0 +1,126 @@
+# fish-species — Fish Species
+
+## data
+start #d3344a8bd2 fish:[3] draft:object ui:object view:object
+computed /view/list = [{"best":1,"id":"s2","pb":false,"species":"Perch","whe…#4b1f2b9116
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/s/done = 2
+reload same; reopen same
+without /fish: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐟 Fish Species" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share fish"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Fish"
+    Text#tip text="Weigh before release." variant="caption"
+    Row#stats
+      Stat#st_count label="Fish" value=3
+      Stat#st_done label="Personal best" value="2/3"
+      Stat#st_avg label="Avg Best weight" value=3 caption="kg"
+    Progress#progress value=2 max=3 label="2 of 3 personal best"
+    TextField#search label="Search" placeholder="Find fish…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Perch**"
+              Text#r_meta text="1 kg · River mouth" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit fish"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f75cecfad1
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New fish"
+    TextField#in_species label="Species" variant="shortText" value="" placeholder="e.g. Rainbow trout" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b77f63d1f5
+    Slider#in_best label="Best weight (kg)" min=0 max=50 steps=50 value=0
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Lake Aldo"
+    CheckBox#in_pb label="Personal best" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit fish"
+    TextField#in_species label="Species" variant="shortText" value="" placeholder="e.g. Rainbow trout" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b77f63d1f5
+    Slider#in_best label="Best weight (kg)" min=0 max=50 steps=50 value=0
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Lake Aldo"
+    CheckBox#in_pb label="Personal best" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete fish"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/best = 1
+  /draft/id = "s2"
+  /draft/place = ∅
+  /draft/species = "Perch"
+  /draft/where = "River mouth"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Fish deleted"]
+  headless ok "Fish deleted" unchanged
+save button={} toast=["Species is required"]
+  headless ok "Species is required" unchanged
+share button={} native=[["share","🐟 Fish Species\n• Perch\n• Pike\n• Rainbow trout"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /fish/1/pb = true
+  /view/list/0/pb = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🐟 Fis…#03b0ce94ba → "🐟 Fish Species\n• Perch\n• Pike\n• Rainbow trout"
+{"@call":"count","args":{"list":{"@path":"…#ff624d80c9 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#a386c1cdc3 → null
+{"@call":"formatString","args":{"value":"$…#39a925b19b → "2 of 3 personal best"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#c65b5487d4 → " kg · "
+{"@call":"formatString","args":{"value":"**${species}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#176318eac9 → ""
+{"@call":"if","args":{"condition":{"@path"…#4225fca578 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#ec2b10e751 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/fish"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#2318044d6c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6572e71f58 → 3
+{"@call":"round","args":{"digits":2,"value…#f40b9350ee → 9
+{"@call":"sort","args":{"by":"species","de…#52dc70e0b3 → [{"best":1,"id":"s2","pb":false,"species":"Per…#4b1f2b9116

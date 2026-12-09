@@ -2,10 +2,9 @@
  * Face ID / Touch ID / Windows Hello on the web: a platform passkey made on first use (WebAuthn, no server).
  * It proves someone passed the device's own check just now, and nothing more. Only the credential id is kept.
  */
+import { b64, unb64 } from "./base64";
 const KEY = "utopia:passkey", ON = "utopia:passkey:on";
 const bytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
-const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b)));
-const unb64 = (s: string) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
 let failed = false; // the last check failed with a kept id: it may be gone from the device
 
 /** Off until turned on in Settings: making a passkey asks to save it in the device's passwords (iCloud Keychain, Windows Hello). */

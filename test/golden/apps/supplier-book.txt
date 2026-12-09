@@ -1,0 +1,141 @@
+# supplier-book — Supplier Book
+
+## data
+start #53043a553f suppliers:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","lead":5,"name":"Bean Brothers","notes":"D…#02c3ab91cb
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/chart = [{"label":"Great","value":1},{"label":"OK","value":3},…#354afccf1b
+reload same; reopen same
+without /suppliers: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚚 Supplier Book" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share suppliers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supplier"
+    Text#tip text="Note lead time in days." variant="caption"
+    Row#stats
+      Stat#st_count label="Suppliers" value=3
+      Stat#st_total label="Total Lead time" value=9 caption="days"
+      Stat#st_avg label="Avg Lead time" value=3 caption="days"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Great","value":"…#fc8fb4102b
+    TextField#search label="Search" placeholder="Find suppliers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Bean Brothers"
+            Column#r_info weight=1
+              Text#r_title text="**Bean Brothers**"
+              Text#r_meta text="5 days · Risky" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit supplier"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0496ee937e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Lead time by Reliability" data=[{"label":"Great","value":1},{"label":"OK","value":3},…#354afccf1b
+
+## screen add
+  Column#root
+    Text#title text="## New supplier"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Supplier" variant="shortText" value="" placeholder="e.g. Fresh Dairy Co." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1caca85ad5
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Slider#in_lead label="Lead time (days)" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_rating label="Reliability" displayStyle="chips" value=["Great"] options=[{"label":"Great","value":"Great"},{"label":"OK","valu…#292da3885f
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supplier"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Supplier" variant="shortText" value="" placeholder="e.g. Fresh Dairy Co." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1caca85ad5
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    Slider#in_lead label="Lead time (days)" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_rating label="Reliability" displayStyle="chips" value=["Great"] options=[{"label":"Great","value":"Great"},{"label":"OK","valu…#292da3885f
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supplier"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/lead = 5
+  /draft/name = "Bean Brothers"
+  /draft/notes = "Delays near holidays."
+  /draft/photo = ∅
+  /draft/rating = "Risky"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Supplier deleted"]
+  headless ok "Supplier deleted" unchanged
+save button={} toast=["Supplier is required"]
+  headless ok "Supplier is required" unchanged
+share button={} native=[["share","🚚 Supplier Book\n• Bean Brothers\n• Fresh Dairy Co.\n• Metro Wholesale"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🚚 Sup…#14dfd9ac55 → "🚚 Supplier Book\n• Bean Brothers\n• Fresh Dai…#6f9375a6ed
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#9e72d8a446 → null
+{"@call":"first","args":{"value":{"@path":"/draft/rating"}}} → "Great"
+{"@call":"formatString","args":{"value":"$…#695cea6b94 → " days · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"rating",…#1201645a3a → [{"label":"Great","value":1},{"label":"OK","va…#354afccf1b
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#ae5ffda1bf → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/suppliers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c403a1e0cf → 3
+{"@call":"round","args":{"digits":2,"value…#ee387009b5 → 9
+{"@call":"sort","args":{"by":"name","desc"…#6f9409b247 → [{"id":"s3","lead":5,"name":"Bean Brothers","n…#02c3ab91cb

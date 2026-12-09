@@ -1,0 +1,121 @@
+# net-glance — Net Glance
+
+## data
+start #abc944a6f1 accounts:[4] draft:object ui:object view:object
+computed /view/list = [{"balance":900,"id":"s3","kind":"Debt","name":"Credit…#ffc9a2bfa3
+computed /view/s/count = 4
+computed /view/s/total = 24500
+computed /view/s/avg = 6125
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 4
+computed /view/chart = [{"label":"Asset","value":11600},{"label":"Debt","value":12900}]
+reload same; reopen same
+without /accounts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📈 Net Glance" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share accounts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Account"
+    Text#tip text="Update balances monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Accounts" value=4
+      Stat#st_week label="This week" value=4
+      Stat#st_avg label="Avg Balance" value=6125 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Asset","value":"…#8083f89b08
+    TextField#search label="Search" placeholder="Find accounts…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Credit card**"
+              Text#r_meta text="Debt · 900 $ · Dec 2" variant="caption"
+            Badge#r_tag text="Debt" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit account"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #caa5214f0d
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Balance by Type" data=[{"label":"Asset","value":11600},{"label":"Debt","value":12900}]
+    Heatmap#heat title="Accounts by day" data=[{"balance":3200,"id":"s1","kind":"Asset","name":"Chec…#a27f914a14 dateKey="updated" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New account"
+    TextField#in_name label="Account" variant="shortText" value="" placeholder="e.g. Checking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b5c4c871da
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Asset"] options=[{"label":"Asset","value":"Asset"},{"label":"Debt","value":"Debt"}]
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_updated label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit account"
+    TextField#in_name label="Account" variant="shortText" value="" placeholder="e.g. Checking" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b5c4c871da
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Asset"] options=[{"label":"Asset","value":"Asset"},{"label":"Debt","value":"Debt"}]
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    DateTimeInput#in_updated label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete account"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📈 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/balance = 900
+  /draft/id = "s3"
+  /draft/kind = "Debt"
+  /draft/name = "Credit card"
+  /draft/remind = ∅
+  /draft/updated = "2026-12-02"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/updated = "2026-03-14"
+  headless ok "Done" #6f88d7ffd1
+remove button={} toast=["Account deleted"]
+  headless ok "Account deleted" unchanged
+save button={} toast=["Account is required"]
+  headless ok "Account is required" unchanged
+share button={} native=[["share","📈 Net Glance\n• Credit card\n• Student loan\n• Checking\n• Savings"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#b9013e6c3c → false
+{"@call":"concat","args":{"values":["📈 Net…#7cc7fc75f5 → "📈 Net Glance\n• Credit card\n• Student loan\n…#78e91764ca
+{"@call":"count","args":{"above":{"updated…#3b04f1e5b6 → 4
+{"@call":"daily","args":{"date":"updated",…#bde4430c7f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Asset"
+{"@call":"formatString","args":{"value":"$…#0ee7f81103 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"📈…#33d53becf6 → "📈 "
+{"@call":"formatString","args":{"value":"📈 ${/draft/name}"}} → "📈 "
+{"@call":"groupSum","args":{"by":"kind","f…#73f57bcaf4 → [{"label":"Asset","value":11600},{"label":"Debt","value":12900}]
+{"@call":"if","args":{"condition":{"@call"…#eb2a6557ac → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/accounts"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2f4dec94f1 → 6125
+{"@call":"round","args":{"digits":2,"value…#44b5f50024 → 24500
+{"@call":"sort","args":{"by":"updated","de…#69c9760f1f → [{"balance":900,"id":"s3","kind":"Debt","name"…#ffc9a2bfa3
+{"@call":"today","args":{}} → "2026-03-14"

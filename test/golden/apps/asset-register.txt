@@ -1,0 +1,134 @@
+# asset-register — Asset Register
+
+## data
+start #cb8ad018bf assets:[3] draft:object ui:object view:object
+computed /view/list = [{"bought":"2026-10-05","condition":"New","id":"s2","n…#ccb7493b65
+computed /view/s/count = 3
+computed /view/s/total = 3380
+computed /view/s/avg = 1126.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 380
+computed /view/chart = [{"label":"Good","value":2400},{"label":"New","value":…#db9ca430d8
+reload same; reopen same
+without /assets: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🖥️ Asset Register" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share assets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Asset"
+    Text#tip text="Add serial numbers in the name." variant="caption"
+    Row#stats
+      Stat#st_count label="Assets" value=3
+      Stat#st_total label="Total Value" value=3380 caption="$"
+      Stat#st_week label="This week" value=380 caption="$"
+    Chart#trend variant="columns" title="Value · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#2ceefbdddd
+    TextField#search label="Search" placeholder="Find assets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**POS tablet**"
+              Text#r_meta text="380 $ · New · Oct 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit asset"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #48dc733ba2
+    Text#empty text="" variant="caption"
+    Chart#chart title="Value by Condition" data=[{"label":"Good","value":2400},{"label":"New","value":…#db9ca430d8
+
+## screen add
+  Column#root
+    Text#title text="## New asset"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Asset" variant="shortText" value="" placeholder="e.g. Espresso machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a0efc4e769
+    TextField#in_value label="Value ($)" variant="number" value=0
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Good","value"…#2cfad4ac9e
+    DateTimeInput#in_bought label="Purchased" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the purchased" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit asset"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Asset" variant="shortText" value="" placeholder="e.g. Espresso machine" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a0efc4e769
+    TextField#in_value label="Value ($)" variant="number" value=0
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Good","value"…#2cfad4ac9e
+    DateTimeInput#in_bought label="Purchased" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the purchased" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete asset"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖥️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/bought = "2026-10-05"
+  /draft/code = ∅
+  /draft/condition = "New"
+  /draft/id = "s2"
+  /draft/name = "POS tablet"
+  /draft/remind = ∅
+  /draft/value = 380
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/bought = "2026-03-14"
+  headless ok "Done" #9c650ccd13
+remove button={} toast=["Asset deleted"]
+  headless ok "Asset deleted" unchanged
+save button={} toast=["Asset is required"]
+  headless ok "Asset is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🖥️ Asset Register\n• POS tablet\n• Espresso machine\n• Display shelves"]]
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#73ba20849c → false
+{"@call":"concat","args":{"values":["🖥️ As…#26f0a74920 → "🖥️ Asset Register\n• POS tablet\n• Espresso m…#b022dcd284
+{"@call":"daily","args":{"date":"bought","…#9f53d268f7 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#8ab1d9e8a8 → null
+{"@call":"first","args":{"value":{"@path":…#8bd46acda5 → "New"
+{"@call":"formatString","args":{"value":"$…#3abb4ec78a → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🖥…#0bcb4949d1 → "🖥️ "
+{"@call":"formatString","args":{"value":"🖥…#e20196d827 → "🖥️ "
+{"@call":"groupSum","args":{"by":"conditio…#9738625306 → [{"label":"Good","value":2400},{"label":"New",…#db9ca430d8
+{"@call":"if","args":{"condition":{"@call"…#ac835380a5 → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/assets"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c576dd90e6 → 1126.7
+{"@call":"round","args":{"digits":2,"value…#710ba899a5 → 380
+{"@call":"round","args":{"digits":2,"value…#371cad87fa → 3380
+{"@call":"sort","args":{"by":"bought","des…#c4672426df → [{"bought":"2026-10-05","condition":"New","id"…#ccb7493b65
+{"@call":"today","args":{}} → "2026-03-14"

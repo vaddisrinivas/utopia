@@ -1,148 +1,28 @@
 import { file, tool, type Tool } from "./kit";
+import { selectAll } from "css-select";
+import { isTag, type AnyNode } from "domhandler";
+import { parseDocument } from "htmlparser2";
 import { withDefaults } from "./chef-a-f-lib";
+import jsb from "js-beautify";
+import * as csso from "csso";
 
-// CSS formatting/minifying, a tiny HTML parser with CSS selectors, and HTML/CSS previews.
+// CSS formatting/minifying (js-beautify, csso), CSS selectors over HTML, and HTML/CSS previews.
 
-type CssTok = { t: "{" | "}" | ";" | "c" | "s"; v: string };
-/** Split CSS into braces, semicolons, comments and text runs (strings and parentheses kept whole). */
-function cssTokens(css: string) {
-  const out: CssTok[] = [];
-  let buf = "", paren = 0;
-  const flush = () => { if (buf) out.push({ t: "s", v: buf }); buf = ""; };
-  for (let i = 0; i < css.length; i++) {
-    const c = css[i];
-    if (c === "/" && css[i + 1] === "*") { const e = css.indexOf("*/", i + 2), end = e < 0 ? css.length : e + 2; flush(); out.push({ t: "c", v: css.slice(i, end) }); i = end - 1; }
-    else if (c === "\"" || c === "'") { let j = i + 1; while (j < css.length && css[j] !== c) j += css[j] === "\\" ? 2 : 1; buf += css.slice(i, j + 1); i = j; }
-    else if (c === "(") (paren++, (buf += c));
-    else if (c === ")") (paren--, (buf += c));
-    else if (paren <= 0 && (c === "{" || c === "}" || c === ";")) { flush(); out.push({ t: c, v: c }); }
-    else buf += c;
-  }
-  flush();
-  return out;
-}
-const squash = (s: string) => s.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\s+/g, (m, q) => q ?? " ").trim(); // strings keep their spaces
-const decl = (s: string, min: boolean) => { const t = squash(s), m = t.match(/^(-?[\w-]+|\$[\w-]+|--[\w-]+)\s*:\s*([\s\S]*)$/); return m ? `${m[1]}:${min ? "" : " "}${m[2]}` : t; };
-const selector = (s: string, min: boolean) => (min ? squash(s).replace(/\s*([,>~+])\s*/g, "$1") : squash(s).replace(/\s*,\s*/g, ", ").replace(/\s*([>~+])\s*/g, " $1 "));
+/** js-beautify's CSS, shaped to one declaration per line with a closing semicolon. */
+export const beautify = (css: string, indent = "  ") =>
+  jsb.css(css, { indent_size: indent.length, indent_with_tabs: indent === "\t", selector_separator_newline: false, space_around_combinator: true }).replace(/([^;{}\s/])(\n\s*})/g, "$1;$2");
+// csso with structure kept (no rule merging); "important" comments survive on request.
+export const minify = (css: string, keepImportant = true) => csso.minify(css, { restructure: false, comments: keepImportant ? "exclamation" : false }).css.replace(/\*\/\n/g, "*/");
 
-export function beautify(css: string, indent = "  ") {
-  let o = "", depth = 0, buf = "";
-  const pad = () => indent.repeat(Math.max(0, depth));
-  for (const k of cssTokens(css)) {
-    if (k.t === "s") buf += k.v;
-    else if (k.t === "c") { if (squash(buf)) (o += pad() + decl(buf, false) + "\n"), (buf = ""); o += pad() + k.v.trim() + "\n"; }
-    else if (k.t === "{") { o += pad() + selector(buf, false) + " {\n"; depth++; buf = ""; }
-    else if (k.t === ";") { if (squash(buf)) o += pad() + decl(buf, false) + ";\n"; buf = ""; }
-    else { if (squash(buf)) o += pad() + decl(buf, false) + ";\n"; buf = ""; depth--; o += pad() + "}\n" + (depth === 0 ? "\n" : ""); }
-  }
-  if (squash(buf)) o += squash(buf);
-  return o.trim();
-}
-export function minify(css: string, keepImportant = true) {
-  const parts: string[] = [];
-  let buf = "";
-  for (const k of cssTokens(css)) {
-    if (k.t === "s") buf += k.v;
-    else if (k.t === "c") { if (keepImportant && k.v.startsWith("/*!")) parts.push(k.v); }
-    else if (k.t === "{") { parts.push(selector(buf, true) + "{"); buf = ""; }
-    else { if (squash(buf)) parts.push(decl(buf, true) + (k.t === ";" ? ";" : "")); buf = ""; if (k.t === "}") { if (parts[parts.length - 1]?.endsWith(";")) parts[parts.length - 1] = parts[parts.length - 1].slice(0, -1); parts.push("}"); } }
-  }
-  if (squash(buf)) parts.push(squash(buf));
-  return parts.join("");
-}
-
-// ---- minimal HTML tree + CSS selector matching
-type El = { tag: string; attrs: Record<string, string>; kids: El[]; parent?: El; start: number; end: number };
-const AUTO_CLOSE = new Set(["li", "p", "option", "tr", "td", "th", "dt", "dd"]); // an open one of these ends when the next starts
-const VOID = new Set("area base br col embed hr img input link meta param source track wbr".split(" "));
-function parseHtml(html: string): El {
-  const root: El = { tag: "#root", attrs: {}, kids: [], start: 0, end: html.length };
-  let cur = root;
-  const re = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\/([a-zA-Z][\w:-]*)\s*>|<([a-zA-Z][\w:-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
-  for (let m: RegExpExecArray | null; (m = re.exec(html)); ) {
-    if (m[1]) {
-      const t = m[1].toLowerCase();
-      let e: El | undefined = cur;
-      while (e && e.tag !== t) e = e.parent;
-      if (e && e !== root) { for (let x: El | undefined = cur; x && x !== e.parent; x = x.parent) if (x.end < 0) x.end = m.index; e.end = re.lastIndex; cur = e.parent!; }
-    } else if (m[2]) {
-      const tag = m[2].toLowerCase(), attrs: Record<string, string> = {};
-      if (AUTO_CLOSE.has(tag) && (cur.tag === tag || (/^t[dh]$/.test(tag) && /^t[dh]$/.test(cur.tag)))) { cur.end = m.index; cur = cur.parent!; }
-      for (const a of m[3].matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? "";
-      const el: El = { tag, attrs, kids: [], parent: cur, start: m.index, end: -1 };
-      cur.kids.push(el);
-      if (VOID.has(tag) || m[4]) el.end = re.lastIndex;
-      else if (tag === "script" || tag === "style" || tag === "textarea" || tag === "title") {
-        const close = html.toLowerCase().indexOf(`</${tag}`, re.lastIndex), stop = close < 0 ? html.length : html.indexOf(">", close) + 1;
-        el.end = stop; re.lastIndex = stop;
-      } else cur = el;
-    }
-  }
-  for (let x: El | undefined = cur; x && x !== root; x = x.parent) if (x.end < 0) x.end = html.length;
-  return root;
-}
-type Compound = { tag?: string; id?: string; classes: string[]; attrs: [string, string, string?][]; pseudo: [string, string?][] };
-function parseSelector(sel: string) {
-  return sel.split(",").map((part) => {
-    const steps: { comb: string; c: Compound }[] = [];
-    const toks = part.trim().replace(/\s*([>+~])\s*/g, " $1 ").split(/\s+/).filter(Boolean);
-    let comb = " ";
-    for (const t of toks) {
-      if (">+~".includes(t)) { comb = t; continue; }
-      const c: Compound = { classes: [], attrs: [], pseudo: [] };
-      for (const m of t.matchAll(/(^[\w-]+|^\*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:([~^$*|]?=)["']?([^"'\]]*)["']?)?\]|:([\w-]+)(?:\(([^)]*)\))?/g)) {
-        if (m[1]) c.tag = m[1] === "*" ? undefined : m[1].toLowerCase();
-        else if (m[2]) c.id = m[2];
-        else if (m[3]) c.classes.push(m[3]);
-        else if (m[4]) c.attrs.push([m[4].toLowerCase(), m[5] ?? "", m[6]]);
-        else if (m[7]) c.pseudo.push([m[7], m[8]]);
-      }
-      steps.push({ comb, c });
-      comb = " ";
-    }
-    return steps;
-  });
-}
-function matches(e: El, c: Compound) {
-  if (c.tag && e.tag !== c.tag) return false;
-  if (c.id && e.attrs.id !== c.id) return false;
-  const cls = (e.attrs.class ?? "").split(/\s+/);
-  if (c.classes.some((x) => !cls.includes(x))) return false;
-  for (const [n, op, v = ""] of c.attrs) {
-    const a = e.attrs[n];
-    if (a === undefined) return false;
-    if ((op === "=" && a !== v) || (op === "~=" && !a.split(/\s+/).includes(v)) || (op === "^=" && !a.startsWith(v)) || (op === "$=" && !a.endsWith(v)) || (op === "*=" && !a.includes(v)) || (op === "|=" && a !== v && !a.startsWith(v + "-"))) return false;
-  }
-  const sibs = e.parent?.kids ?? [e], k = sibs.indexOf(e);
-  for (const [p, arg] of c.pseudo) {
-    if (p === "first-child" && k !== 0) return false;
-    if (p === "last-child" && k !== sibs.length - 1) return false;
-    if (p === "only-child" && sibs.length !== 1) return false;
-    if (p === "empty" && e.kids.length) return false;
-    if (p === "nth-child") {
-      const a = String(arg ?? "").replace(/\s/g, "").toLowerCase(), n = k + 1;
-      const m = a === "odd" ? [2, 1] : a === "even" ? [2, 0] : a.includes("n") ? [Number(a.split("n")[0].replace(/^(-?)$/, "$11")) || 0, Number(a.split("n")[1] || 0)] : [0, Number(a)];
-      if (m[0] === 0 ? n !== m[1] : (n - m[1]) / m[0] < 0 || (n - m[1]) % m[0] !== 0) return false;
-    }
-    if (p === "not" && parseSelector(arg ?? "").some((s) => s.length === 1 && matches(e, s[0].c))) return false;
-  }
-  return true;
-}
-function matchesSteps(e: El, steps: { comb: string; c: Compound }[], i: number): boolean {
-  if (!matches(e, steps[i].c)) return false;
-  if (i === 0) return true;
-  const comb = steps[i].comb, sibs = e.parent?.kids ?? [], k = sibs.indexOf(e);
-  if (comb === ">") return !!e.parent && e.parent.tag !== "#root" && matchesSteps(e.parent, steps, i - 1);
-  if (comb === "+") return k > 0 && matchesSteps(sibs[k - 1], steps, i - 1);
-  if (comb === "~") return sibs.slice(0, k).some((s) => matchesSteps(s, steps, i - 1));
-  for (let p = e.parent; p && p.tag !== "#root"; p = p.parent) if (matchesSteps(p, steps, i - 1)) return true;
-  return false;
-}
+// ---- CSS selector matching over htmlparser2's tree; matches come back as their source text
+/** Source end of a node; an implicitly closed element ends where its last child does. */
+const endOf = (html: string, n: AnyNode): number => {
+  const raw = html.slice(n.startIndex!, n.endIndex! + 1);
+  if (!isTag(n) || /\/>$/.test(raw) || new RegExp(`</${n.name}\\s*>$`, "i").test(raw) || raw.indexOf(">") === raw.length - 1) return n.endIndex! + 1;
+  return n.lastChild ? endOf(html, n.lastChild) : n.startIndex! + raw.indexOf(">") + 1;
+};
 export function select(html: string, sel: string) {
-  const root = parseHtml(html), groups = parseSelector(sel), found: El[] = [];
-  const walk = (e: El) => { for (const k of e.kids) { if (groups.some((g) => g.length && matchesSteps(k, g, g.length - 1))) found.push(k); walk(k); } };
-  walk(root);
-  return found.map((e) => html.slice(e.start, e.end));
+  return selectAll(sel, parseDocument(html, { withStartIndices: true, withEndIndices: true })).map((e) => html.slice(e.startIndex!, endOf(html, e)));
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

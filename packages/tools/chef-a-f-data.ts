@@ -1,53 +1,42 @@
+import Papa from "papaparse";
+import BSONSerialise from "cyberchef/src/core/operations/BSONSerialise.mjs";
+import BSONDeserialise from "cyberchef/src/core/operations/BSONDeserialise.mjs";
+import CBOREncode from "cyberchef/src/core/operations/CBOREncode.mjs";
+import AnalyseUUID from "cyberchef/src/core/operations/AnalyseUUID.mjs";
+import { chef } from "./cc";
+import FromBase45 from "cyberchef/src/core/operations/FromBase45.mjs";
+import FromBase58 from "cyberchef/src/core/operations/FromBase58.mjs";
+import FromBase62 from "cyberchef/src/core/operations/FromBase62.mjs";
+import FromBase85 from "cyberchef/src/core/operations/FromBase85.mjs";
+import FromBinary from "cyberchef/src/core/operations/FromBinary.mjs";
+import FromDecimal from "cyberchef/src/core/operations/FromDecimal.mjs";
+import FromOctal from "cyberchef/src/core/operations/FromOctal.mjs";
+import FromHexContent from "cyberchef/src/core/operations/FromHexContent.mjs";
+import FromModhex from "cyberchef/src/core/operations/FromModhex.mjs";
+import FromFloat from "cyberchef/src/core/operations/FromFloat.mjs";
+import FromCharcode from "cyberchef/src/core/operations/FromCharcode.mjs";
+import ChangeIPFormat from "cyberchef/src/core/operations/ChangeIPFormat.mjs";
+import Adler32Checksum from "cyberchef/src/core/operations/Adler32Checksum.mjs";
+import CRCChecksum from "cyberchef/src/core/operations/CRCChecksum.mjs";
+import Fletcher16Checksum from "cyberchef/src/core/operations/Fletcher16Checksum.mjs";
+import Fletcher32Checksum from "cyberchef/src/core/operations/Fletcher32Checksum.mjs";
+import Fletcher64Checksum from "cyberchef/src/core/operations/Fletcher64Checksum.mjs";
+import Fletcher8Checksum from "cyberchef/src/core/operations/Fletcher8Checksum.mjs";
 import { hex, str, tool, unhex, utf8, type Field, type Inputs, type Tool } from "./kit";
-import { bin, binIn, concat, decode, encode, FORMATS, out, outIn, withDefaults } from "./chef-a-f-lib";
+import { bin, binIn, concat, decode, FORMATS, out, outIn, withDefaults } from "./chef-a-f-lib";
+import { BECH, polymod, regroup } from "./chef-q-z-encode";
 
 // Byte arithmetic, checksums, statistics, binary serialisation formats and number/text encodings.
 
 const DELIMS: Record<string, string> = { Space: " ", Comma: ",", "Semi-colon": ";", Colon: ":", "Line feed": "\n", CRLF: "\r\n", None: "" };
 const delimIn = (value = "Space", options = Object.keys(DELIMS)): Field => ({ name: "delimiter", kind: "choice", options, value });
 const split = (s: string, d?: string) => (d && d !== "Auto" ? s.split(DELIMS[d] ?? d) : s.split(/[\s,;:]+/)).map((x) => x.trim()).filter(Boolean);
+const json = async (Op: unknown, d: Uint8Array, named: Record<string, unknown> = {}) => JSON.parse(await chef(Op as never, d, named) as string) as never;
 const textIn: Field = { name: "input", kind: "long" };
 const hexOut = (n: number | bigint, w: number) => n.toString(16).padStart(w, "0");
 
 // ---- checksums
-const crcPresets: Record<string, [number, string, string, boolean, boolean, string]> = {
-  "CRC-32": [32, "04C11DB7", "FFFFFFFF", true, true, "FFFFFFFF"], "CRC-32C": [32, "1EDC6F41", "FFFFFFFF", true, true, "FFFFFFFF"], "CRC-32/BZIP2": [32, "04C11DB7", "FFFFFFFF", false, false, "FFFFFFFF"],
-  "CRC-32/MPEG-2": [32, "04C11DB7", "FFFFFFFF", false, false, "0"], "CRC-32/CKSUM": [32, "04C11DB7", "0", false, false, "FFFFFFFF"], "CRC-32/JAMCRC": [32, "04C11DB7", "FFFFFFFF", true, true, "0"],
-  "CRC-16/ARC": [16, "8005", "0", true, true, "0"], "CRC-16/MODBUS": [16, "8005", "FFFF", true, true, "0"], "CRC-16/USB": [16, "8005", "FFFF", true, true, "FFFF"],
-  "CRC-16/CCITT-FALSE": [16, "1021", "FFFF", false, false, "0"], "CRC-16/XMODEM": [16, "1021", "0", false, false, "0"], "CRC-16/KERMIT": [16, "1021", "0", true, true, "0"],
-  "CRC-16/X-25": [16, "1021", "FFFF", true, true, "FFFF"], "CRC-16/GENIBUS": [16, "1021", "FFFF", false, false, "FFFF"], "CRC-16/DNP": [16, "3D65", "0", true, true, "FFFF"],
-  "CRC-8": [8, "07", "0", false, false, "0"], "CRC-8/MAXIM-DOW": [8, "31", "0", true, true, "0"], "CRC-8/AUTOSAR": [8, "2F", "FF", false, false, "FF"],
-  "CRC-24/OPENPGP": [24, "864CFB", "B704CE", false, false, "0"], "CRC-64/ECMA-182": [64, "42F0E1EBA9EA3693", "0", false, false, "0"],
-  "CRC-64/XZ": [64, "42F0E1EBA9EA3693", "FFFFFFFFFFFFFFFF", true, true, "FFFFFFFFFFFFFFFF"], "CRC-64/GO-ISO": [64, "1B", "FFFFFFFFFFFFFFFF", true, true, "FFFFFFFFFFFFFFFF"],
-};
-/** Bit-at-a-time CRC over any width (BigInt keeps it simple for 64-bit). */
-function crc(data: Uint8Array, width: number, poly: bigint, init: bigint, refin: boolean, refout: boolean, xorout: bigint) {
-  const W = BigInt(width), top = 1n << (W - 1n), mask = (1n << W) - 1n;
-  const reflect = (v: bigint, n: number) => { let r = 0n; for (let k = 0; k < n; k++) (r = (r << 1n) | (v & 1n)), (v >>= 1n); return r; };
-  let c = init;
-  for (const byte of data) {
-    const b = BigInt(refin ? Number(reflect(BigInt(byte), 8)) : byte);
-    for (let k = 7; k >= 0; k--) {
-      const bit = ((b >> BigInt(k)) & 1n) === 1n, hi = (c & top) !== 0n;
-      c = (c << 1n) & mask;
-      if (hi !== bit) c ^= poly;
-    }
-  }
-  if (refout) c = reflect(c, width);
-  return hexOut((c ^ xorout) & mask, Math.ceil(width / 4));
-}
-const fletcher = (data: Uint8Array, word: number) => {
-  // Wikipedia definitions: 8 = bytes mod 15 (4-bit sums), 16 = bytes mod 255, 32/64 = little-endian 16/32-bit words.
-  const m = word === 0 ? 15 : word === 1 ? 255 : word === 2 ? 65535 : 4294967295, step = Math.max(1, word === 3 ? 4 : word === 2 ? 2 : 1);
-  let a = 0, b = 0;
-  for (let i = 0; i < data.length; i += step) {
-    let v = 0;
-    for (let k = step - 1; k >= 0; k--) v = v * 256 + (data[i + k] ?? 0);
-    a = (a + v) % m; b = (b + a) % m;
-  }
-  const bits = [4, 8, 16, 32][word];
-  return hexOut((BigInt(b) << BigInt(bits)) | BigInt(a), bits / 2);
-};
+const CRCS: string[] = new (CRCChecksum as never as new () => { args: { value: { name: string }[] }[] })().args[0].value.map((a) => a.name).filter((n) => n !== "Custom");
 
 // ---- statistics
 const counts = (b: Uint8Array) => { const c = new Array(256).fill(0); for (const x of b) c[x]++; return c; };
@@ -142,89 +131,6 @@ function amf3Dec(r: R, refs = { s: [] as string[], o: [] as J[], t: [] as { dyn:
 }
 
 // ---- BSON
-function bsonEnc(doc: Record<string, J> | J[]): Uint8Array {
-  const parts: Uint8Array[] = [], cs = (s: string) => concat(utf8(s), Uint8Array.of(0));
-  const le = (n: number, size: 4 | 8, f = false) => { const d = new DataView(new ArrayBuffer(size)); if (f) d.setFloat64(0, n, true); else if (size === 8) d.setBigInt64(0, BigInt(n), true); else d.setInt32(0, n, true); return new Uint8Array(d.buffer); };
-  for (const [k, v] of Object.entries(doc)) {
-    const key = cs(k);
-    if (v === null) parts.push(Uint8Array.of(0x0a), key);
-    else if (typeof v === "boolean") parts.push(Uint8Array.of(8), key, Uint8Array.of(v ? 1 : 0));
-    else if (typeof v === "number") {
-      if (Number.isInteger(v) && Math.abs(v) < 2 ** 31) parts.push(Uint8Array.of(0x10), key, le(v, 4));
-      else if (Number.isSafeInteger(v)) parts.push(Uint8Array.of(0x12), key, le(v, 8));
-      else parts.push(Uint8Array.of(1), key, le(v, 8, true));
-    } else if (typeof v === "string") { const s = cs(v); parts.push(Uint8Array.of(2), key, le(s.length, 4), s); }
-    else parts.push(Uint8Array.of(Array.isArray(v) ? 4 : 3), key, bsonEnc(v));
-  }
-  const body = concat(...parts), len = body.length + 5, o = new Uint8Array(len);
-  new DataView(o.buffer).setInt32(0, len, true);
-  o.set(body, 4);
-  return o;
-}
-function bsonDec(b: Uint8Array, p = 0, array = false): J {
-  const d = new DataView(b.buffer, b.byteOffset, b.length), end = p + d.getInt32(p, true), o: Record<string, J> = {};
-  if (end > b.length || end < 5) throw new Error("Bad BSON document length");
-  const cstr = () => { const z = b.indexOf(0, p); const s = str(b.subarray(p, z)); p = z + 1; return s; };
-  for (p += 4; p < end - 1; ) {
-    const t = b[p++], k = cstr();
-    switch (t) {
-      case 1: o[k] = d.getFloat64(p, true); p += 8; break;
-      case 2: case 0x0d: case 0x0e: { const n = d.getInt32(p, true); o[k] = str(b.subarray(p + 4, p + 3 + n)); p += 4 + n; break; }
-      case 3: case 4: o[k] = bsonDec(b, p, t === 4); p += d.getInt32(p, true); break;
-      case 5: { const n = d.getInt32(p, true); o[k] = { $binary: hex(b.subarray(p + 5, p + 5 + n)), subtype: b[p + 4] }; p += 5 + n; break; }
-      case 6: case 0x7f: case 0xff: o[k] = t === 6 ? null : { [t === 0x7f ? "$maxKey" : "$minKey"]: 1 }; break;
-      case 7: o[k] = { $oid: hex(b.subarray(p, p + 12)) }; p += 12; break;
-      case 8: o[k] = b[p++] !== 0; break;
-      case 9: o[k] = { $date: new Date(Number(d.getBigInt64(p, true))).toISOString() }; p += 8; break;
-      case 0x0a: o[k] = null; break;
-      case 0x0b: { const pat = cstr(); o[k] = { $regex: pat, $options: cstr() }; break; }
-      case 0x10: o[k] = d.getInt32(p, true); p += 4; break;
-      case 0x11: o[k] = { $timestamp: { t: d.getUint32(p + 4, true), i: d.getUint32(p, true) } }; p += 8; break;
-      case 0x12: { const n = d.getBigInt64(p, true); o[k] = Number.isSafeInteger(Number(n)) ? Number(n) : n.toString(); p += 8; break; }
-      case 0x13: o[k] = { $numberDecimal128: hex(b.subarray(p, p + 16)) }; p += 16; break;
-      default: throw new Error(`Unsupported BSON type 0x${t.toString(16)}`);
-    }
-  }
-  return array ? Object.values(o) : o;
-}
-
-// ---- CBOR (RFC 8949)
-function cborEnc(v: J): Uint8Array {
-  const head = (major: number, n: number | bigint) => {
-    const m = major << 5, x = BigInt(n);
-    if (x < 24n) return Uint8Array.of(m | Number(x));
-    const [ai, size] = x < 256n ? [24, 1] : x < 65536n ? [25, 2] : x < 4294967296n ? [26, 4] : [27, 8];
-    const o = new Uint8Array(1 + size); o[0] = m | ai;
-    for (let k = 0; k < size; k++) o[size - k] = Number((x >> BigInt(8 * k)) & 255n);
-    return o;
-  };
-  if (v === null) return Uint8Array.of(0xf6);
-  if (v === true || v === false) return Uint8Array.of(v ? 0xf5 : 0xf4);
-  if (typeof v === "number") {
-    if (Number.isInteger(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER && !Object.is(v, -0)) return v >= 0 ? head(0, v) : head(1, -1 - v);
-    const d = new DataView(new ArrayBuffer(8));
-    const half = toHalf(v);
-    if (half !== undefined) { d.setUint16(0, half); return Uint8Array.of(0xf9, d.getUint8(0), d.getUint8(1)); }
-    if (Math.fround(v) === v || Number.isNaN(v)) { d.setFloat32(0, v); return concat(Uint8Array.of(0xfa), new Uint8Array(d.buffer, 0, 4)); }
-    d.setFloat64(0, v); return concat(Uint8Array.of(0xfb), new Uint8Array(d.buffer));
-  }
-  if (typeof v === "string") { const s = utf8(v); return concat(head(3, s.length), s); }
-  if (Array.isArray(v)) return concat(head(4, v.length), ...v.map(cborEnc));
-  const e = Object.entries(v);
-  return concat(head(5, e.length), ...e.flatMap(([k, x]) => [cborEnc(k), cborEnc(x)]));
-}
-/** The exact 16-bit float for v, if there is one. */
-function toHalf(v: number) {
-  if (Number.isNaN(v)) return 0x7e00;
-  if (!Number.isFinite(v)) return v > 0 ? 0x7c00 : 0xfc00;
-  const s = v < 0 || Object.is(v, -0) ? 0x8000 : 0, a = Math.abs(v);
-  if (a === 0) return s;
-  let e = Math.floor(Math.log2(a));
-  if (2 ** e > a) e--;
-  if (e < -14) { const m = a / 2 ** -24; return Number.isInteger(m) && m < 1024 ? s | m : undefined; }
-  const m = (a / 2 ** e - 1) * 1024;
-  return e <= 15 && Number.isInteger(m) ? s | ((e + 15) << 10) | m : undefined;
-}
 function cborDec(r: R): J {
   const ib = r.u8(), major = ib >> 5, ai = ib & 31;
   const arg = (): number => {
@@ -307,58 +213,6 @@ function mpDec(r: R): J {
 }
 
 // ---- CSV
-function csv(s: string, d: string, q = "\"") {
-  const rows: string[][] = [];
-  let row: string[] = [], f = "", inq = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (inq) { if (c === q && s[i + 1] === q) (f += q), i++; else if (c === q) inq = false; else f += c; }
-    else if (c === q && !f) inq = true;
-    else if (s.startsWith(d, i)) (row.push(f), (f = ""), (i += d.length - 1));
-    else if (c === "\n" || c === "\r") { if (c === "\r" && s[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
-    else f += c;
-  }
-  if (f || row.length) (row.push(f), rows.push(row));
-  return rows;
-}
-
-// ---- base encodings
-const bigOf = (digits: number[], base: number) => digits.reduce((n, x) => n * BigInt(base) + BigInt(x), 0n);
-const bigBytes = (n: bigint) => { const o: number[] = []; for (; n > 0n; n >>= 8n) o.unshift(Number(n & 255n)); return o; };
-function fromAlphabet(s: string, alpha: string, keepZeros: boolean) {
-  const t = s.replace(/\s/g, ""), digits = [...t].map((c) => { const v = alpha.indexOf(c); if (v < 0) throw new Error(`"${c}" is not in the alphabet`); return v; });
-  const zeros = keepZeros ? digits.findIndex((x) => x !== 0) : 0;
-  return Uint8Array.from([...new Array(zeros < 0 ? digits.length : zeros).fill(0), ...bigBytes(bigOf(digits, alpha.length))]);
-}
-const B58: Record<string, string> = { Bitcoin: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", Ripple: "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz" };
-const B45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
-function fromBase45(s: string) {
-  const v = [...s.trim()].map((c) => { const x = B45.indexOf(c); if (x < 0) throw new Error(`"${c}" is not Base45`); return x; }), o: number[] = [];
-  for (let i = 0; i < v.length; i += 3) {
-    if (i + 1 >= v.length) throw new Error("Base45 length is wrong");
-    const n = v[i] + v[i + 1] * 45 + (i + 2 < v.length ? v[i + 2] * 2025 : 0);
-    if (i + 2 < v.length) { if (n > 0xffff) throw new Error("Invalid Base45 triplet"); o.push(n >> 8, n & 255); }
-    else { if (n > 255) throw new Error("Invalid Base45 pair"); o.push(n); }
-  }
-  return Uint8Array.from(o);
-}
-const B85: Record<string, string> = {
-  "Standard (Ascii85)": Array.from({ length: 85 }, (_, i) => String.fromCharCode(33 + i)).join(""),
-  Z85: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#",
-  "IPv6 (RFC 1924)": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~",
-};
-function fromBase85(s: string, alphabet: string) {
-  const alpha = B85[alphabet] ?? B85["Standard (Ascii85)"], std = alpha === B85["Standard (Ascii85)"];
-  let t = s.replace(/\s/g, "");
-  if (std) t = t.replace(/^<~/, "").replace(/~>$/, "").replace(/z/g, "!!!!!");
-  const o: number[] = [];
-  for (let i = 0; i < t.length; i += 5) {
-    const g = t.slice(i, i + 5), n = g.length, v = [...g.padEnd(5, alpha[84])].reduce((a, c) => { const x = alpha.indexOf(c); if (x < 0) throw new Error(`"${c}" is not in the Base85 alphabet`); return a * 85 + x; }, 0);
-    if (n === 1 || v > 0xffffffff) throw new Error("Invalid Base85 group");
-    o.push(...[v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].slice(0, n - 1));
-  }
-  return Uint8Array.from(o);
-}
 function fromBase92(s: string) {
   const t = s.trim();
   if (t === "~") return new Uint8Array();
@@ -368,7 +222,6 @@ function fromBase92(s: string) {
   if (t.length % 2) bits += val(t[t.length - 1]).toString(2).padStart(6, "0");
   return Uint8Array.from(bits.match(/.{8}/g) ?? [], (b) => parseInt(b, 2));
 }
-
 // ---- BCD
 const BCD: Record<string, number[]> = {
   "8421": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "7421": [0, 1, 2, 3, 4, 5, 6, 8, 9, 10], "Aiken/2421": [0, 1, 2, 3, 4, 11, 12, 13, 14, 15],
@@ -376,56 +229,28 @@ const BCD: Record<string, number[]> = {
 };
 
 // ---- Bech32 / Bech32m
-const BECH = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 function bech32Decode(s: string) {
   const t = s.trim();
   if (t !== t.toLowerCase() && t !== t.toUpperCase()) throw new Error("Bech32 strings must not mix upper and lower case");
   const l = t.toLowerCase(), at = l.lastIndexOf("1");
   if (at < 1 || at + 7 > l.length) throw new Error("No valid separator / too short");
   const hrp = l.slice(0, at), data = [...l.slice(at + 1)].map((c) => { const v = BECH.indexOf(c); if (v < 0) throw new Error(`"${c}" is not a Bech32 character`); return v; });
-  const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
-  let chk = 1;
-  for (const v of [...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31), ...data]) { const b = chk >>> 25; chk = ((chk & 0x1ffffff) << 5) ^ v; for (let k = 0; k < 5; k++) if ((b >> k) & 1) chk ^= G[k]; }
+  const chk = polymod([...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31), ...data]);
   const enc = chk === 1 ? "Bech32" : chk === 0x2bc830a3 ? "Bech32m" : undefined;
   if (!enc) throw new Error("Invalid checksum");
   return { hrp, enc, words: data.slice(0, -6) };
-}
-const regroup = (w: number[], from: number, to: number) => { let acc = 0, bits = 0; const o: number[] = []; for (const v of w) { acc = (acc << from) | v; bits += from; while (bits >= to) { bits -= to; o.push((acc >> bits) & ((1 << to) - 1)); } acc &= (1 << bits) - 1; } return o; };
-
-// ---- IP and MAC formats
-function ipToInt(s: string, f: string) {
-  const t = s.trim();
-  if (f === "Dotted Decimal") { const p = t.split("."); if (p.length !== 4 || p.some((x) => !/^\d+$/.test(x) || +x > 255)) throw new Error(`"${t}" is not a dotted-decimal IPv4 address`); return p.reduce((n, x) => n * 256 + +x, 0); }
-  const n = f === "Decimal" ? Number(t) : f === "Hex" ? parseInt(t.replace(/^0x/i, "").replace(/[.:]/g, ""), 16) : parseInt(t.replace(/^0o?/i, ""), 8);
-  if (!Number.isInteger(n) || n < 0 || n > 0xffffffff) throw new Error(`"${t}" is not a valid ${f} IPv4 address`);
-  return n;
-}
-const intToIp = (n: number, f: string) => (f === "Dotted Decimal" ? [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".") : f === "Decimal" ? String(n) : f === "Hex" ? n.toString(16).padStart(8, "0") : "0" + n.toString(8));
-
-// ---- UUIDs
-function uuidInfo(s: string) {
-  const h = s.trim().replace(/^urn:uuid:/i, "").replace(/[{}-]/g, "").toLowerCase();
-  if (!/^[0-9a-f]{32}$/.test(h)) throw new Error("Not a UUID");
-  const v = parseInt(h[12], 16), vb = parseInt(h[16], 16), variant = vb < 8 ? "NCS (reserved)" : vb < 12 ? "RFC 9562 (RFC 4122)" : vb < 14 ? "Microsoft (reserved)" : "Future (reserved)";
-  const info: Record<string, unknown> = { uuid: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`, version: v, variant };
-  const desc: Record<number, string> = { 1: "time-based (Gregorian, MAC node)", 2: "DCE security", 3: "name-based (MD5)", 4: "random", 5: "name-based (SHA-1)", 6: "reordered time-based", 7: "Unix-time-based", 8: "custom" };
-  info.description = h === "0".repeat(32) ? "nil UUID" : h === "f".repeat(32) ? "max UUID" : desc[v] ?? "unknown version";
-  const greg = (t: bigint) => new Date(Number((t - 122192928000000000n) / 10000n)).toISOString();
-  if (v === 1 || v === 6) {
-    const t = v === 1 ? BigInt("0x" + h.slice(13, 16) + h.slice(8, 12) + h.slice(0, 8)) : BigInt("0x" + h.slice(0, 12) + h.slice(13, 16));
-    Object.assign(info, { timestamp: greg(t), clockSequence: parseInt(h.slice(16, 20), 16) & 0x3fff, node: h.slice(20).match(/../g)!.join(":") });
-  }
-  if (v === 7) info.timestamp = new Date(parseInt(h.slice(0, 12), 16)).toISOString();
-  return info;
 }
 
 // ---- tools
 const bytesTool = (id: string, name: string, summary: string, group: Tool["group"], extra: Field[], f: (b: Uint8Array, i: Inputs) => Uint8Array, outFmt: string, tests: Tool["tests"]): Tool =>
   tool({ id, name, summary, group, in: [...binIn(), ...extra, outIn(outFmt)], run: (i) => out(f(bin(i), i), i), tests });
-const checksum = (id: string, name: string, summary: string, f: (b: Uint8Array) => string, tests: [string, string][]): Tool =>
-  tool({ id, name, summary, group: "crypto", in: binIn(), run: (i) => f(bin(i)), tests: tests.map(([a, b]) => [{ input: a }, b]) });
-const decoder = (id: string, name: string, summary: string, extra: Field[], f: (s: string, i: Inputs) => Uint8Array, outFmt: string, tests: Tool["tests"]): Tool =>
-  tool({ id, name, summary, group: "encode", in: [textIn, ...extra, outIn(outFmt)], run: (i) => out(f(String(i.input ?? ""), i), i), tests });
+const checksum = (id: string, name: string, summary: string, Op: unknown, tests: [string, string][]): Tool =>
+  tool({ id, name, summary, group: "crypto", in: binIn(), run: (i) => chef(Op as never, bin(i)) as Promise<string>, tests: tests.map(([a, b]) => [{ input: a }, b]) });
+const decoder = (id: string, name: string, summary: string, extra: Field[], f: (s: string, i: Inputs) => Uint8Array | Promise<Uint8Array>, outFmt: string, tests: Tool["tests"]): Tool =>
+  tool({ id, name, summary, group: "encode", in: [textIn, ...extra, outIn(outFmt)], run: async (i) => out(await f(String(i.input ?? ""), i), i), tests });
+const cc = (Op: unknown, named: (i: Inputs) => Record<string, unknown> = () => ({})) => (s: string, i: Inputs) => chef(Op as never, s, named(i)) as Promise<Uint8Array>;
+const B58: Record<string, string> = { Bitcoin: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", Ripple: "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz" };
+const B85: Record<string, string> = { "Standard (Ascii85)": "Standard", Z85: "Z85 (ZeroMQ)", "IPv6 (RFC 1924)": "IPv6" };
 const UNITS: Record<string, number> = { bits: 1 / 8, bytes: 1, kB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12, PB: 1e15, KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4, PiB: 1024 ** 5, kbit: 125, Mbit: 125e3, Gbit: 125e6, Kibit: 128, Mibit: 131072 };
 
 export const tools: Tool[] = ([
@@ -437,25 +262,20 @@ export const tools: Tool[] = ([
     run: (i) => { const n = split(String(i.input ?? ""), i.delimiter).map(Number).filter((x) => !Number.isNaN(x)); return n.length ? n.reduce((a, b) => a / b) : ""; },
     tests: [[{ input: "100 2 5" }, 10], [{ input: "1,x,4", delimiter: "Comma" }, 0.25]],
   }),
-  checksum("adler32-checksum", "Adler-32 Checksum", "Adler-32 checksum (as used by zlib).", (b) => { let a = 1, s = 0; for (const x of b) (a = (a + x) % 65521), (s = (s + a) % 65521); return hexOut(((s << 16) | a) >>> 0, 8); }, [["Wikipedia", "11e60398"], ["", "00000001"]]),
-  checksum("fletcher8-checksum", "Fletcher-8 Checksum", "Fletcher checksum with 4-bit sums (mod 15).", (b) => fletcher(b, 0), [["abcde", "50"], ["", "00"]]),
-  checksum("fletcher16-checksum", "Fletcher-16 Checksum", "Fletcher checksum over bytes (mod 255).", (b) => fletcher(b, 1), [["abcde", "c8f0"], ["abcdefgh", "0627"]]),
-  checksum("fletcher32-checksum", "Fletcher-32 Checksum", "Fletcher checksum over 16-bit little-endian words (mod 65535).", (b) => fletcher(b, 2), [["abcde", "f04fc729"], ["abcdef", "56502d2a"], ["abcdefgh", "ebe19591"]]),
-  checksum("fletcher64-checksum", "Fletcher-64 Checksum", "Fletcher checksum over 32-bit little-endian words (mod 2³²−1).", (b) => fletcher(b, 3), [["abcde", "c8c6c527646362c6"], ["abcdef", "c8c72b276463c8c6"], ["abcdefgh", "312e2b28cccac8c6"]]),
+  checksum("adler32-checksum", "Adler-32 Checksum", "Adler-32 checksum (as used by zlib).", Adler32Checksum, [["Wikipedia", "11e60398"], ["", "00000001"]]),
+  checksum("fletcher8-checksum", "Fletcher-8 Checksum", "Fletcher checksum with 4-bit sums (mod 15).", Fletcher8Checksum, [["abcde", "50"], ["", "00"]]),
+  checksum("fletcher16-checksum", "Fletcher-16 Checksum", "Fletcher checksum over bytes (mod 255).", Fletcher16Checksum, [["abcde", "c8f0"], ["abcdefgh", "0627"]]),
+  checksum("fletcher32-checksum", "Fletcher-32 Checksum", "Fletcher checksum over 16-bit little-endian words (mod 65535).", Fletcher32Checksum, [["abcde", "f04fc729"], ["abcdef", "56502d2a"], ["abcdefgh", "ebe19591"]]),
+  checksum("fletcher64-checksum", "Fletcher-64 Checksum", "Fletcher checksum over 32-bit little-endian words (mod 2³²−1).", Fletcher64Checksum, [["abcde", "c8c6c527646362c6"], ["abcdef", "c8c72b276463c8c6"], ["abcdefgh", "312e2b28cccac8c6"]]),
   tool({
     id: "crcchecksum", name: "CRC Checksum", group: "crypto", summary: "Any CRC: common presets (CRC-8/16/24/32/64) or your own width, polynomial, init, reflection and XOR-out.",
-    in: [...binIn(), { name: "algorithm", kind: "choice", options: [...Object.keys(crcPresets), "Custom"], value: "CRC-32" }, { name: "width", label: "Custom width (bits)", kind: "number", value: 32 },
+    in: [...binIn(), { name: "algorithm", kind: "choice", options: [...CRCS, "CRC-32C", "Custom"], value: "CRC-32" }, { name: "width", label: "Custom width (bits)", kind: "number", value: 32 },
       { name: "poly", label: "Custom polynomial (hex)", value: "04C11DB7" }, { name: "init", label: "Custom init (hex)", value: "FFFFFFFF" }, { name: "refin", label: "Custom reflect in", kind: "bool", value: true },
       { name: "refout", label: "Custom reflect out", kind: "bool", value: true }, { name: "xorout", label: "Custom XOR out (hex)", value: "FFFFFFFF" }],
-    run: (i) => {
-      const p = i.algorithm === "Custom" ? [Number(i.width), i.poly, i.init, !!i.refin, !!i.refout, i.xorout] as const : crcPresets[i.algorithm ?? "CRC-32"];
-      if (!p) throw new Error("Unknown CRC");
-      const h = (s: string) => BigInt("0x" + (String(s ?? "0").replace(/^0x/i, "") || "0"));
-      return crc(bin(i), p[0], h(p[1]), h(p[2]), p[3], p[4], h(p[5]));
-    },
+    run: (i) => chef(CRCChecksum as never, bin(i), { Algorithm: i.algorithm === "CRC-32C" ? "CRC-32/C" : i.algorithm, "Width (bits)": { string: String(i.width), option: "Decimal" }, Polynomial: { string: i.poly, option: "Hex" }, Initialization: { string: i.init, option: "Hex" }, "Reflect input": i.refin ? "True" : "False", "Reflect output": i.refout ? "True" : "False", "Xor Output": { string: i.xorout, option: "Hex" } }) as Promise<string>,
     tests: [
       [{ input: "123456789" }, "cbf43926"],
-      ...([["CRC-32C", "e3069283"], ["CRC-32/BZIP2", "fc891918"], ["CRC-32/MPEG-2", "0376e6e7"], ["CRC-32/CKSUM", "765e7680"], ["CRC-32/JAMCRC", "340bc6d9"], ["CRC-16/ARC", "bb3d"], ["CRC-16/MODBUS", "4b37"],
+      ...([["CRC-32/C", "e3069283"], ["CRC-32/BZIP2", "fc891918"], ["CRC-32/MPEG-2", "0376e6e7"], ["CRC-32/CKSUM", "765e7680"], ["CRC-32/JAMCRC", "340bc6d9"], ["CRC-16/ARC", "bb3d"], ["CRC-16/MODBUS", "4b37"],
         ["CRC-16/USB", "b4c8"], ["CRC-16/CCITT-FALSE", "29b1"], ["CRC-16/XMODEM", "31c3"], ["CRC-16/KERMIT", "2189"], ["CRC-16/X-25", "906e"], ["CRC-16/GENIBUS", "d64e"], ["CRC-16/DNP", "ea82"],
         ["CRC-8", "f4"], ["CRC-8/MAXIM-DOW", "a1"], ["CRC-8/AUTOSAR", "df"], ["CRC-24/OPENPGP", "21cf02"], ["CRC-64/ECMA-182", "6c40df5f0b497347"], ["CRC-64/XZ", "995dc9bbdf1939fa"], ["CRC-64/GO-ISO", "b90956c775a41001"]] as const)
         .map(([algorithm, v]) => [{ input: "123456789", algorithm }, v] as Tool["tests"][number]),
@@ -515,18 +335,18 @@ export const tools: Tool[] = ([
   }),
   tool({
     id: "bsonserialise", name: "BSON Serialise", group: "data", summary: "Turn a JSON object into BSON (MongoDB's binary JSON).", in: [{ name: "input", kind: "long", label: "JSON" }, outIn("Hex")],
-    run: (i) => { const v = JSON.parse(String(i.input ?? "{}")); if (!v || typeof v !== "object") throw new Error("BSON needs a JSON object or array"); return out(bsonEnc(v), i); },
+    run: async (i) => out(await chef(BSONSerialise, String(i.input ?? "{}")) as Uint8Array, i),
     tests: [[{ input: "{\"hello\":\"world\"}" }, "160000000268656c6c6f0006000000776f726c640000"], [{ input: "{\"BSON\":[\"awesome\",5.05,1986]}" }, "310000000442534f4e002600000002300008000000617765736f6d65000131003333333333331440103200c20700000000"]],
   }),
   tool({
     id: "bsondeserialise", name: "BSON Deserialise", group: "data", summary: "Read BSON (MongoDB's binary JSON) as JSON.", in: binIn("input", "Hex"),
-    run: (i) => bsonDec(bin(i)) as never,
+    run: (i) => json(BSONDeserialise, bin(i)),
     tests: [[{ input: "160000000268656c6c6f0006000000776f726c640000" }, { hello: "world" }], [{ input: "310000000442534f4e002600000002300008000000617765736f6d65000131003333333333331440103200c20700000000" }, { BSON: ["awesome", 5.05, 1986] }],
-      [{ input: "2400000007696400" + "0102030405060708090a0b0c" + "08740001" + "126e00ffffffffffffffff" + "00" }, { id: { $oid: "0102030405060708090a0b0c" }, t: true, n: -1 }]],
+      [{ input: "2400000007696400" + "0102030405060708090a0b0c" + "08740001" + "126e00ffffffffffffffff" + "00" }, { id: "0102030405060708090a0b0c", t: true, n: -1 }]],
   }),
   tool({
     id: "cborencode", name: "CBOR Encode", group: "data", summary: "Encode JSON as CBOR (RFC 8949), using the shortest exact float size.", in: [{ name: "input", kind: "long", label: "JSON" }, outIn("Hex")],
-    run: (i) => out(cborEnc(JSON.parse(String(i.input ?? "null"))), i),
+    run: async (i) => out(await chef(CBOREncode, String(i.input ?? "null")) as Uint8Array, i),
     tests: [[{ input: "{\"a\":1,\"b\":[2,3]}" }, "a26161016162820203"], [{ input: "[0,100,1000000,-1,1.5,3.4028234663852886e+38,1.1,\"ü\",null,true]" }, "8a0018641a000f424020f93e00fa7f7ffffffb3ff199999999999a62c3bcf6f5"]],
   }),
   tool({
@@ -543,7 +363,7 @@ export const tools: Tool[] = ([
     id: "csvto-json", name: "CSV to JSON", group: "data", summary: "Convert CSV to JSON: an array of objects (first row as keys) or of arrays.",
     in: [textIn, { name: "delimiter", label: "Cell delimiter", value: "," }, { name: "format", kind: "choice", options: ["Array of dictionaries", "Array of arrays"], value: "Array of dictionaries" }],
     run: (i) => {
-      const rows = csv(String(i.input ?? ""), String(i.delimiter || ","));
+      const rows = Papa.parse<string[]>(String(i.input ?? ""), { delimiter: String(i.delimiter || ","), skipEmptyLines: true }).data;
       if (i.format === "Array of arrays") return rows;
       const [head = [], ...rest] = rows;
       return rest.map((r) => Object.fromEntries(head.map((h, k) => [h, r[k] ?? ""])));
@@ -593,7 +413,7 @@ export const tools: Tool[] = ([
   tool({
     id: "change-ipformat", name: "Change IP Format", group: "network", summary: "Convert IPv4 addresses between dotted decimal, decimal, hex and octal.",
     in: [textIn, { name: "from", kind: "choice", options: ["Dotted Decimal", "Decimal", "Hex", "Octal"], value: "Dotted Decimal" }, { name: "to", kind: "choice", options: ["Dotted Decimal", "Decimal", "Hex", "Octal"], value: "Decimal" }],
-    run: (i) => String(i.input ?? "").split(/\r?\n/).filter((l) => l.trim()).map((l) => intToIp(ipToInt(l, i.from ?? "Dotted Decimal"), i.to ?? "Decimal")).join("\n"),
+    run: async (i) => (await chef(ChangeIPFormat as never, String(i.input ?? ""), { "Input format": i.from, "Output format": i.to }) as string).trim(),
     tests: [[{ input: "192.168.1.1\n10.0.0.255" }, "3232235777\n167772415"], [{ input: "c0a80101", from: "Hex", to: "Octal" }, "030052000401"], [{ input: "030052000401", from: "Octal", to: "Dotted Decimal" }, "192.168.1.1"]],
   }),
   tool({
@@ -618,15 +438,15 @@ export const tools: Tool[] = ([
     },
     tests: [[{ input: "ff", radix: 16 }, "255"], [{ input: "-101.1", radix: 2 }, "-5.5"], [{ input: "zzzzzzzzzzzzzzz", radix: 36 }, "221073919720733357899775"]],
   }),
-  decoder("from-base45", "From Base45", "Decode Base45 (RFC 9285, used in EU COVID QR codes).", [], (s) => fromBase45(s), "UTF-8",
+  decoder("from-base45", "From Base45", "Decode Base45 (RFC 9285, used in EU COVID QR codes).", [], cc(FromBase45), "UTF-8",
     [[{ input: "BB8" }, "AB"], [{ input: "%69 VD92EX0" }, "Hello!!"], [{ input: "QED8WEX0" }, "ietf!"]]),
   decoder("from-base58", "From Base58", "Decode Base58 (Bitcoin or Ripple alphabet); leading 1s become zero bytes.", [{ name: "alphabet", kind: "choice", options: Object.keys(B58), value: "Bitcoin" }],
-    (s, i) => fromAlphabet(s, B58[i.alphabet ?? "Bitcoin"], true), "UTF-8", [[{ input: "2NEpo7TZRRrLZSi2U" }, "Hello World!"], [{ input: "11233QC4", output: "Hex" }, "0000287fb4cd"]]),
+    cc(FromBase58, (i) => ({ Alphabet: B58[i.alphabet ?? "Bitcoin"] })), "UTF-8", [[{ input: "2NEpo7TZRRrLZSi2U" }, "Hello World!"], [{ input: "11233QC4", output: "Hex" }, "0000287fb4cd"]]),
   decoder("from-base62", "From Base62", "Decode Base62 (a big number in digits 0-9, A-Z, a-z).", [{ name: "alphabet", value: "0-9A-Za-z" }],
-    (s, i) => fromAlphabet(s, String(i.alphabet ?? "0-9A-Za-z").replace(/(.)-(.)/g, (_, a: string, b: string) => Array.from({ length: b.charCodeAt(0) - a.charCodeAt(0) + 1 }, (_x, k) => String.fromCharCode(a.charCodeAt(0) + k)).join("")), false), "UTF-8",
+    cc(FromBase62, (i) => ({ Alphabet: i.alphabet })), "UTF-8",
     [[{ input: "5TP3P3v" }, "Hello"], [{ input: "1", output: "Hex" }, "01"]]),
   decoder("from-base85", "From Base85", "Decode Base85: Ascii85 (with z and <~ ~>), Z85 or RFC 1924.", [{ name: "alphabet", kind: "choice", options: Object.keys(B85), value: "Standard (Ascii85)" }],
-    (s, i) => fromBase85(s, i.alphabet), "UTF-8", [[{ input: "87cURD_*#4DfTZ)+T" }, "Hello, World!"], [{ input: "<~z@:B~>", output: "Hex" }, "000000006162"], [{ input: "HelloWorld", alphabet: "Z85", output: "Hex" }, "864fd26fb559f75b"], [{ input: "NM&qnZ!92JZ*pv8Ap", alphabet: "IPv6 (RFC 1924)" }, "Hello, World!"]]),
+    cc(FromBase85, (i) => ({ Alphabet: (new (FromBase85 as never as new () => { args: { value: { name: string; value: string }[] }[] })().args[0].value).find((o) => o.name === B85[i.alphabet ?? "Standard (Ascii85)"])!.value, "All-zero group char": (i.alphabet ?? "Standard (Ascii85)").startsWith("Standard") ? "z" : "" })), "UTF-8", [[{ input: "87cURD_*#4DfTZ)+T" }, "Hello, World!"], [{ input: "<~z@:B~>", output: "Hex" }, "000000006162"], [{ input: "HelloWorld", alphabet: "Z85", output: "Hex" }, "864fd26fb559f75b"], [{ input: "NM&qnZ!92JZ*pv8Ap", alphabet: "IPv6 (RFC 1924)" }, "Hello, World!"]]),
   decoder("from-base92", "From Base92", "Decode Base92 text.", [], (s) => fromBase92(s), "UTF-8", [[{ input: "Fc_$aOTdKnsM*k" }, "hello world"], [{ input: "~" }, ""]]),
   tool({
     id: "from-bcd", name: "From BCD", group: "number", summary: "Decode binary-coded decimal (8421, 7421, Aiken, 4221, Excess-3; packed or not; signed).",
@@ -647,7 +467,7 @@ export const tools: Tool[] = ([
     in: [{ name: "input" }, { name: "segwit", label: "Treat first word as SegWit version", kind: "choice", options: ["Auto", "Yes", "No"], value: "Auto" }, outIn("Hex")],
     run: (i) => {
       const { hrp, enc, words } = bech32Decode(String(i.input ?? "")), sw = i.segwit === "Yes" || (i.segwit !== "No" && /^(bc|tb|bcrt|ltc|tltc)$/.test(hrp) && words.length > 0 && words[0] <= 16);
-      const prog = Uint8Array.from(regroup(sw ? words.slice(1) : words, 5, 8));
+      const prog = Uint8Array.from(regroup(sw ? words.slice(1) : words, 5, 8, false));
       return { hrp, encoding: enc, ...(sw && { witnessVersion: words[0] }), data: out(prog, i) };
     },
     tests: [
@@ -657,12 +477,12 @@ export const tools: Tool[] = ([
     ],
   }),
   decoder("from-binary", "From Binary", "Turn groups of 0s and 1s back into bytes.", [delimIn("Auto", ["Auto", ...Object.keys(DELIMS)]), { name: "bits", label: "Bits per byte", kind: "number", value: 8 }],
-    (s, i) => { const n = Number(i.bits ?? 8), t = i.delimiter === "Auto" || i.delimiter === "None" || !i.delimiter ? [s.replace(/[^01]/g, "")] : split(s, i.delimiter); return Uint8Array.from(t.flatMap((g) => g.replace(/[^01]/g, "").match(new RegExp(`.{1,${n}}`, "g")) ?? []), (b) => parseInt(b, 2)); }, "UTF-8",
+    cc(FromBinary, (i) => ({ Delimiter: i.delimiter === "Auto" ? "Space" : i.delimiter, "Byte Length": i.bits })), "UTF-8",
     [[{ input: "01001000 01101001" }, "Hi"], [{ input: "0100100001101001" }, "Hi"]]),
   tool({
     id: "from-charcode", name: "From Charcode", group: "encode", summary: "Turn character codes (in any base) back into text.",
     in: [textIn, delimIn("Space", ["Auto", ...Object.keys(DELIMS)]), { name: "base", kind: "number", value: 16 }],
-    run: (i) => String.fromCodePoint(...split(String(i.input ?? ""), i.delimiter).map((x) => { const n = parseInt(x.replace(/^(0x|\\u|u\+)/i, ""), Number(i.base ?? 16)); if (Number.isNaN(n) || n > 0x10ffff) throw new Error(`"${x}" is not a character code`); return n; })),
+    run: async (i) => str(await chef(FromCharcode as never, String(i.input ?? ""), { Delimiter: i.delimiter === "Auto" ? "Space" : i.delimiter, Base: i.base }) as Uint8Array),
     tests: [[{ input: "48 65 6c 6c 6f" }, "Hello"], [{ input: "963,1f600", delimiter: "Comma", base: 16 }, "ॣ😀"], [{ input: "72 105", base: 10 }, "Hi"]],
   }),
   decoder("from-cobs", "From COBS", "Decode Consistent Overhead Byte Stuffing (zero-free framing).", [],
@@ -672,33 +492,29 @@ export const tools: Tool[] = ([
       return Uint8Array.from(o);
     }, "Hex", [[{ input: "03 11 22 02 33" }, "11220033"], [{ input: "0101" }, "00"], [{ input: "0211" + "0101" + "00" }, "110000"]]),
   decoder("from-decimal", "From Decimal", "Turn decimal byte values back into data.", [delimIn("Space", ["Auto", ...Object.keys(DELIMS)]), { name: "signed", label: "Support signed values", kind: "bool", value: false }],
-    (s, i) => Uint8Array.from(split(s, i.delimiter).map((x) => { let n = Number(x); if (!Number.isInteger(n) || n > 255 || n < (i.signed ? -128 : 0)) throw new Error(`"${x}" is not a byte value`); if (n < 0) n += 256; return n; })), "UTF-8",
+    cc(FromDecimal, (i) => ({ Delimiter: i.delimiter, "Support signed values": !!i.signed })), "UTF-8",
     [[{ input: "72 101 108 108 111" }, "Hello"], [{ input: "-1,0,127", delimiter: "Comma", signed: true, output: "Hex" }, "ff007f"]]),
   tool({
     id: "from-float", name: "From Float", group: "number", summary: "Write numbers as IEEE 754 float or double bytes.",
     in: [textIn, { name: "size", kind: "choice", options: ["Double (64-bit)", "Float (32-bit)"], value: "Double (64-bit)" }, { name: "endian", kind: "choice", options: ["Big Endian", "Little Endian"], value: "Big Endian" }, delimIn("Space", ["Auto", ...Object.keys(DELIMS)]), outIn("Hex")],
-    run: (i) => {
-      const d = (i.size ?? "Double (64-bit)").startsWith("Double"), le = i.endian === "Little Endian", nums = split(String(i.input ?? ""), i.delimiter).map(Number), b = new Uint8Array(nums.length * (d ? 8 : 4)), v = new DataView(b.buffer);
-      nums.forEach((n, k) => (d ? v.setFloat64(k * 8, n, le) : v.setFloat32(k * 4, n, le)));
-      return out(b, i);
-    },
+    run: async (i) => out(await chef(FromFloat as never, String(i.input ?? ""), { Size: String(i.size ?? "").startsWith("Float") ? "Float (4 bytes)" : "Double (8 bytes)", Endianness: i.endian, Delimiter: i.delimiter === "Auto" ? "Space" : i.delimiter }) as Uint8Array, i),
     tests: [[{ input: "1 -2.5" }, "3ff0000000000000c004000000000000"], [{ input: "0.1", size: "Float (32-bit)", endian: "Little Endian" }, "cdcccc3d"]],
   }),
   decoder("from-hex-content", "From Hex Content", "Decode Snort-style |hex| sections inside text, e.g. foo|41 42|bar.", [],
-    (s) => concat(...s.split("|").map((part, k) => (k % 2 ? unhex(part) : utf8(part)))), "UTF-8", [[{ input: "foo|41 42|bar" }, "fooABbar"], [{ input: "|00|x", output: "Hex" }, "0078"]]),
+cc(FromHexContent), "UTF-8", [[{ input: "foo|41 42|bar" }, "fooABbar"], [{ input: "|00|x", output: "Hex" }, "0078"]]),
   decoder("from-modhex", "From Modhex", "Decode YubiKey modhex (cbdefghijklnrtuv = 0–f).", [],
-    (s) => { const t = s.replace(/\s/g, "").toLowerCase(), A = "cbdefghijklnrtuv"; if (t.length % 2 || [...t].some((c) => !A.includes(c))) throw new Error("Modhex uses only cbdefghijklnrtuv, in pairs"); return unhex([...t].map((c) => A.indexOf(c).toString(16)).join("")); }, "Hex",
+    cc(FromModhex), "Hex",
     [[{ input: "hknhfjbb" }, "69b64811"], [{ input: "fjhghrhrhvdb", output: "UTF-8" }, "Hello!"]]),
   decoder("from-octal", "From Octal", "Turn octal byte values back into data.", [delimIn("Space", ["Auto", ...Object.keys(DELIMS)])],
-    (s, i) => Uint8Array.from(split(s, i.delimiter).map((x) => { const n = parseInt(x, 8); if (Number.isNaN(n) || n > 255) throw new Error(`"${x}" is not an octal byte`); return n; })), "UTF-8",
+    cc(FromOctal, (i) => ({ Delimiter: i.delimiter })), "UTF-8",
     [[{ input: "110 151" }, "Hi"], [{ input: "377,0", delimiter: "Comma", output: "Hex" }, "ff00"]]),
   tool({
     id: "analyse-uuid", name: "Analyse UUID", group: "dev", summary: "Show a UUID's version, variant and, for time-based UUIDs, when it was made.", in: [{ name: "input", label: "UUID" }],
-    run: (i) => uuidInfo(String(i.input ?? "")) as never,
+    run: (i) => chef(AnalyseUUID as never, String(i.input ?? "").trim()) as Promise<string>,
     tests: [
-      [{ input: "C232AB00-9414-11EC-B3C8-9F6BDECED846" }, { uuid: "c232ab00-9414-11ec-b3c8-9f6bdeced846", version: 1, variant: "RFC 9562 (RFC 4122)", description: "time-based (Gregorian, MAC node)", timestamp: "2022-02-22T19:22:22.000Z", clockSequence: 13256, node: "9f:6b:de:ce:d8:46" }],
-      [{ input: "017F22E2-79B0-7CC3-98C4-DC0C0C07398F" }, { uuid: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f", version: 7, variant: "RFC 9562 (RFC 4122)", description: "Unix-time-based", timestamp: "2022-02-22T19:22:22.000Z" }],
-      [{ input: "1EC9414C-232A-6B00-B3C8-9F6BDECED846" }, (o) => (o as { timestamp: string }).timestamp === "2022-02-22T19:22:22.000Z"],
+      [{ input: "C232AB00-9414-11EC-B3C8-9F6BDECED846" }, "Version:\n1\n\nTimestamp:\n1645557742000\n\nTimestamp (ISO):\n2022-02-22T19:22:22.000Z\n\nNode:\n9F:6B:DE:CE:D8:46\n\nClock:\n13256\n\nUUID Integer:\n258133314363070689776975542038781941830"],
+      [{ input: "017F22E2-79B0-7CC3-98C4-DC0C0C07398F" }, "Version:\n7\n\nTimestamp:\n1645557742000\n\nTimestamp (ISO):\n2022-02-22T19:22:22.000Z\n\nRand A:\n3267\n\nRand B:\n98C4DC0C0C07398F\n\nUUID Integer:\n1989357241971137676463954034883508623"],
+      [{ input: "1EC9414C-232A-6B00-B3C8-9F6BDECED846" }, (o) => String(o).includes("2022-02-22T19:22:22.000Z")],
     ],
   }),
   tool({

@@ -1,0 +1,132 @@
+# hearth-device-batteries — Device Batteries
+
+## data
+start #32b1ef3583 devices:[3] draft:object ui:object view:object
+computed /view/list = [{"changed":"2026-11-20","device":"Remote","id":"s3","…#3f339b7e2e
+computed /view/s/count = 3
+computed /view/s/total = 180
+computed /view/s/avg = 60
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Garage","value":60},{"label":"Bath","value"…#9a85791e99
+reload same; reopen same
+without /devices: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔋 Device Batteries" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share devices"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Device"
+    Text#tip text="Replace at 20 percent." variant="caption"
+    Row#stats
+      Stat#st_count label="Devices" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Level" value=60 caption="%"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
+    TextField#search label="Search" placeholder="Find devices…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Remote"
+            Column#r_info weight=1
+              Text#r_title text="**Remote**"
+              Text#r_meta text="Living · Nov 20 · 90 %" variant="caption"
+            Badge#r_tag text="Living" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit device"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #df46cd76dc
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Level by Room" data=[{"label":"Garage","value":60},{"label":"Bath","value"…#9a85791e99
+    Heatmap#heat title="Devices by day" data=[{"changed":"2026-09-01","device":"Door sensor","id":"…#eda5c9beee dateKey="changed" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New device"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_device label="Device" variant="shortText" value="" placeholder="e.g. Door sensor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a878decd1d
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    DateTimeInput#in_changed label="Changed" enableDate=true value=""
+    Slider#in_level label="Level (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the changed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit device"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_device label="Device" variant="shortText" value="" placeholder="e.g. Door sensor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a878decd1d
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    DateTimeInput#in_changed label="Changed" enableDate=true value=""
+    Slider#in_level label="Level (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the changed" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete device"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔋 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/changed = "2026-11-20"
+  /draft/device = "Remote"
+  /draft/id = "s3"
+  /draft/level = 90
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/room = "Living"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/changed = "2026-03-14"
+  headless ok "Done" #b2a31c933b
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Device deleted"]
+  headless ok "Device deleted" unchanged
+save button={} toast=["Device is required"]
+  headless ok "Device is required" unchanged
+share button={} native=[["share","🔋 Device Batteries\n• Remote\n• Door sensor\n• Leak sensor"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#85694208a5 → false
+{"@call":"concat","args":{"values":["🔋 Dev…#7b8f8ecc2c → "🔋 Device Batteries\n• Remote\n• Door sensor\n• Leak sensor"
+{"@call":"count","args":{"above":{"changed…#0c4634caad → 3
+{"@call":"daily","args":{"date":"changed",…#352d7be9e3 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a7897666bd → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"${device}"}} → ""
+{"@call":"formatString","args":{"value":"$…#be7cfa2fe6 → " ·  ·  %"
+{"@call":"formatString","args":{"value":"**${device}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔋…#280c7b0dae → "🔋 "
+{"@call":"formatString","args":{"value":"🔋…#bac2588e29 → "🔋 "
+{"@call":"groupSum","args":{"by":"room","f…#e014291b80 → [{"label":"Garage","value":60},{"label":"Bath"…#9a85791e99
+{"@call":"if","args":{"condition":{"@call"…#b490cdb818 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#0f49c830d2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/devices"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#84c6b3e20a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#39dd90d2bd → 60
+{"@call":"round","args":{"digits":2,"value…#e25362c963 → 180
+{"@call":"sort","args":{"by":"changed","de…#7b72c2b347 → [{"changed":"2026-11-20","device":"Remote","id…#3f339b7e2e
+{"@call":"today","args":{}} → "2026-03-14"

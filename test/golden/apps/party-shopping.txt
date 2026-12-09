@@ -1,0 +1,143 @@
+# party-shopping — Party Shopping
+
+## data
+start #c5806f0d18 items:[4] draft:object ui:object view:object
+computed /view/list = [{"cost":8,"got":true,"id":"s1","kind":"Decor","name":…#dd5da0a121
+computed /view/s/count = 4
+computed /view/s/total = 94
+computed /view/s/avg = 23.5
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Decor","value":8},{"label":"Food","value":5…#a6ff4849de
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎈 Party Shopping" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Tick things as they're bought." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=4
+      Stat#st_done label="Bought" value="1/4"
+      Stat#st_avg label="Avg Cost" value=23.5 caption="$"
+    Progress#progress value=1 max=4 label="1 of 4 bought"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#aa768f871f
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Balloons"
+            Column#r_info weight=1
+              Text#r_title text="**Balloons**"
+              Text#r_meta text="Decor · 8 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #fc794ccb2a
+    Text#empty text="" variant="caption"
+    Chart#chart title="Cost by Type" data=[{"label":"Decor","value":8},{"label":"Food","value":5…#a6ff4849de
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Balloons" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Drink","val…#077d97f400
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_got label="Bought" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Balloons" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Drink","val…#077d97f400
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_got label="Bought" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/cost = 8
+  /draft/got = true
+  /draft/id = "s1"
+  /draft/kind = "Decor"
+  /draft/name = "Balloons"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🎈 Party Shopping\n• Balloons\n• Juice boxes\n• Party bags\n• Pizza x6"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /items/0/got = false
+  /view/list/0/got = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["🎈 Par…#44deeb0a89 → "🎈 Party Shopping\n• Balloons\n• Juice boxes\n…#e4faf8ad52
+{"@call":"count","args":{"list":{"@path":"…#947151e3ae → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Food"
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 4 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"$…#59d12b9fa0 → " ·  $"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"kind","f…#4649649854 → [{"label":"Decor","value":8},{"label":"Food","…#a6ff4849de
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"if","args":{"condition":{"@path"…#3371c0af37 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f068596cc6 → 23.5
+{"@call":"round","args":{"digits":2,"value…#fc5960f989 → 94
+{"@call":"sort","args":{"by":"name","desc"…#e73e27502a → [{"cost":8,"got":true,"id":"s1","kind":"Decor"…#dd5da0a121

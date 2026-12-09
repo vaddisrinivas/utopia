@@ -1,0 +1,6 @@
+# A deep link (TO); iOS asks "Open in Utopia?" for a link from outside the app, so Open is tapped when it asks; the first-run intro is closed.
+appId: ${APP}
+---
+- openLink: ${SCHEME}://${TO}
+- runFlow: {when: {platform: iOS}, commands: [{tapOn: {text: "Open", optional: true}}]}
+- runFlow: {when: {visible: "Welcome to Utopia"}, commands: [{tapOn: "Start"}]}

@@ -1,0 +1,136 @@
+# lead-tracker — Lead Tracker
+
+## data
+start #72da1c5bcf leads:[3] draft:object ui:object view:object
+computed /view/list = [{"company":"Pixel Print","id":"s2","next":"2026-12-07…#b0bf823ef3
+computed /view/s/count = 3
+computed /view/s/total = 10400
+computed /view/s/avg = 3466.7
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Demo","value":5400},{"label":"New","value":…#d3ecddacb2
+reload same; reopen same
+without /leads: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧲 Lead Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share leads"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Lead"
+    Text#tip text="Log the next step in each lead." variant="caption"
+    Row#stats
+      Stat#st_count label="Leads" value=3
+      Stat#st_total label="Total Deal value" value=10400 caption="$"
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#bb90658927
+    TextField#search label="Search" placeholder="Find leads…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Pixel Print**"
+              Text#r_meta text="New · 1200 $ · Dec 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit lead"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a25162965d
+    Text#empty text="" variant="caption"
+    Chart#chart title="Deal value by Stage" data=[{"label":"Demo","value":5400},{"label":"New","value":…#d3ecddacb2
+
+## screen add
+  Column#root
+    Text#title text="## New lead"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Greenway Foods" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Contacted","v…#d7b343d429
+    TextField#in_value label="Deal value ($)" variant="number" value=0
+    DateTimeInput#in_next label="Next step" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit lead"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Greenway Foods" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Contacted","v…#d7b343d429
+    TextField#in_value label="Deal value ($)" variant="number" value=0
+    DateTimeInput#in_next label="Next step" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete lead"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧲 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/company = "Pixel Print"
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/next = "2026-12-07"
+  /draft/remind = ∅
+  /draft/stage = "New"
+  /draft/value = 1200
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/next = "2026-03-14"
+  headless ok "Done" #b752415a51
+remove button={} toast=["Lead deleted"]
+  headless ok "Lead deleted" unchanged
+save button={} toast=["Company is required"]
+  headless ok "Company is required" unchanged
+share button={} native=[["share","🧲 Lead Tracker\n• Pixel Print\n• Greenway Foods\n• Halo Gym"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/company = "Ada Lovelace"
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#bd8f19e4fe → false
+{"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
+{"@call":"concat","args":{"values":["🧲 Lea…#4d9851e081 → "🧲 Lead Tracker\n• Pixel Print\n• Greenway Foods\n• Halo Gym"
+{"@call":"count","args":{"above":{"next":{…#f9b825fbba → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#222e2d7267 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "New"
+{"@call":"formatString","args":{"value":"$…#ee104c3944 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${company}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧲…#5d199253bc → "🧲 "
+{"@call":"formatString","args":{"value":"🧲…#eaa9f791fb → "🧲 "
+{"@call":"groupSum","args":{"by":"stage","…#ab51c7bd8b → [{"label":"Demo","value":5400},{"label":"New",…#d3ecddacb2
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#8d3efb826a → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#150a113553 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/leads"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0e209bb9ed → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3b0d9fe3f6 → 3466.7
+{"@call":"round","args":{"digits":2,"value…#0894abd303 → 10400
+{"@call":"sort","args":{"by":"next","desc"…#da5a98c6ff → [{"company":"Pixel Print","id":"s2","next":"20…#b0bf823ef3
+{"@call":"today","args":{}} → "2026-03-14"

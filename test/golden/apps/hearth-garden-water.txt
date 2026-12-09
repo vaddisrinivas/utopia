@@ -1,0 +1,132 @@
+# hearth-garden-water — Garden Watering
+
+## data
+start #96a59ce2ca waterings:[3] draft:object ui:object view:object
+computed /view/list = [{"bed":"Bed B","date":"2026-12-05","id":"s2","method"…#781e9399f2
+computed /view/s/count = 3
+computed /view/s/total = 45
+computed /view/s/avg = 15
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 45
+computed /view/chart = [{"label":"Drip","value":15},{"label":"Can","value":10…#9eec605859
+reload same; reopen same
+without /waterings: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚿 Garden Watering" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share waterings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Watering"
+    Text#tip text="Water early morning." variant="caption"
+    Row#stats
+      Stat#st_count label="Waterings" value=3
+      Stat#st_total label="Total Minutes" value=45 caption="min"
+      Stat#st_week label="This week" value=45 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Hose","value":"H…#474abaad17
+    TextField#search label="Search" placeholder="Find waterings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Bed B"
+            Column#r_info weight=1
+              Text#r_title text="**Bed B**"
+              Text#r_meta text="Dec 5 · 10 min · Can" variant="caption"
+            Badge#r_tag text="Can" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit watering"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #7863d77599
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Method" data=[{"label":"Drip","value":15},{"label":"Can","value":10…#9eec605859
+    Heatmap#heat title="Waterings by day" data=[{"bed":"Bed A","date":"2026-12-04","id":"s1","method"…#068b706ae3 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New watering"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bed label="Bed" variant="shortText" value="" placeholder="e.g. Bed A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d1922de973
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_minutes label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["Hose"] options=[{"label":"Hose","value":"Hose"},{"label":"Drip","valu…#254d80d835
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit watering"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bed label="Bed" variant="shortText" value="" placeholder="e.g. Bed A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d1922de973
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_minutes label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_method label="Method" displayStyle="chips" value=["Hose"] options=[{"label":"Hose","value":"Hose"},{"label":"Drip","valu…#254d80d835
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete watering"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚿 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/bed = "Bed B"
+  /draft/date = "2026-12-05"
+  /draft/id = "s2"
+  /draft/method = "Can"
+  /draft/minutes = 10
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Watering deleted"]
+  headless ok "Watering deleted" unchanged
+save button={} toast=["Bed is required"]
+  headless ok "Bed is required" unchanged
+share button={} native=[["share","🚿 Garden Watering\n• Bed B\n• Bed C\n• Bed A"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🚿 Gar…#34f633da5b → "🚿 Garden Watering\n• Bed B\n• Bed C\n• Bed A"
+{"@call":"daily","args":{"date":"date","da…#76ef4520d8 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a03b094ec0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/method"}}} → "Hose"
+{"@call":"formatString","args":{"value":"${bed}"}} → ""
+{"@call":"formatString","args":{"value":"$…#009aa56ddb → " ·  min · "
+{"@call":"formatString","args":{"value":"**${bed}**"}} → "****"
+{"@call":"formatString","args":{"value":"🚿…#bb8a531cb4 → "🚿 "
+{"@call":"formatString","args":{"value":"🚿 ${/draft/bed}"}} → "🚿 "
+{"@call":"groupSum","args":{"by":"method",…#5ab89ddd0a → [{"label":"Drip","value":15},{"label":"Can","v…#9eec605859
+{"@call":"if","args":{"condition":{"@call"…#3beb714d38 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/bed"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/waterings"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/bed"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3bb69b03ea → 15
+{"@call":"round","args":{"digits":2,"value…#94aca4ecc0 → 45
+{"@call":"round","args":{"digits":2,"value…#de2afda3cd → 45
+{"@call":"sort","args":{"by":"date","desc"…#7565220d5d → [{"bed":"Bed B","date":"2026-12-05","id":"s2",…#781e9399f2
+{"@call":"today","args":{}} → "2026-03-14"

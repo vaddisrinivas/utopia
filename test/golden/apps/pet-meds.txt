@@ -1,0 +1,136 @@
+# pet-meds — Pet Meds
+
+## data
+start #571acf33fd medicines:[3] draft:object ui:object view:object
+computed /view/list = [{"dose":1,"given":true,"id":"s1","med":"Joint chew","…#80ab0f45cd
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/s/done = 1
+reload same; reopen same
+without /medicines: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💊 Pet Meds" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share medicines"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Medicine"
+    Text#tip text="Tick each dose given." variant="caption"
+    Row#stats
+      Stat#st_count label="Medicines" value=3
+      Stat#st_done label="Given today" value="1/3"
+      Stat#st_avg label="Avg Doses per day" value=2
+    Progress#progress value=1 max=3 label="1 of 3 given today"
+    TextField#search label="Search" placeholder="Find medicines…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Biscuit"
+            Column#r_info weight=1
+              Text#r_title text="**Biscuit**"
+              Text#r_meta text="Joint chew · 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit medicine"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #84a493afe6
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New medicine"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    TextField#in_med label="Medicine" variant="shortText" value="" placeholder="e.g. Joint chew"
+    Slider#in_dose label="Doses per day" min=1 max=4 steps=3 value=1
+    CheckBox#in_given label="Given today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit medicine"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Biscuit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    TextField#in_med label="Medicine" variant="shortText" value="" placeholder="e.g. Joint chew"
+    Slider#in_dose label="Doses per day" min=1 max=4 steps=3 value=1
+    CheckBox#in_given label="Given today" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete medicine"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/given = true
+  /draft/id = "s1"
+  /draft/med = "Joint chew"
+  /draft/pet = "Biscuit"
+  /draft/photo = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Medicine deleted"]
+  headless ok "Medicine deleted" unchanged
+save button={} toast=["Pet is required"]
+  headless ok "Pet is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","💊 Pet Meds\n• Biscuit\n• Mittens\n• Pip"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /medicines/0/given = false
+  /view/list/0/given = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"concat","args":{"values":["💊 Pet…#49ed7628af → "💊 Pet Meds\n• Biscuit\n• Mittens\n• Pip"
+{"@call":"count","args":{"list":{"@path":"…#86e1d28f13 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7df5caecc6 → null
+{"@call":"formatString","args":{"value":"$…#e81bb16953 → "1 of 3 given today"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${med} · ${dose}"}} → " · "
+{"@call":"formatString","args":{"value":"${pet}"}} → ""
+{"@call":"formatString","args":{"value":"**${pet}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#3abb32960d → ""
+{"@call":"if","args":{"condition":{"@path"…#dbeb2c000d → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pet"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/medicines"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/pet"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#50dc052e70 → 2
+{"@call":"round","args":{"digits":2,"value…#9b0f623c6d → 6
+{"@call":"sort","args":{"by":"pet","desc":…#6ced5776b4 → [{"dose":1,"given":true,"id":"s1","med":"Joint…#80ab0f45cd

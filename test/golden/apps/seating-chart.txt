@@ -1,0 +1,109 @@
+# seating-chart — Seating Chart
+
+## data
+start #0f985e344e seats:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","need":"None","student":"Gabe","table":1},…#a4452e0dd8
+computed /view/s/count = 4
+computed /view/s/total = 7
+computed /view/s/avg = 1.8
+computed /view/chart = [{"label":"None","value":4},{"label":"Front","value":1…#1f8c0d76cc
+reload same; reopen same
+without /seats: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💺 Seating Chart" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share seats"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Seat"
+    Text#tip text="Rotate seats monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Seats" value=4
+      Stat#st_total label="Total Table" value=7
+      Stat#st_avg label="Avg Table" value=1.8
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"None","value":"N…#e94bdef7b0
+    TextField#search label="Search" placeholder="Find seats…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Gabe"
+            Column#r_info weight=1
+              Text#r_title text="**Gabe**"
+              Text#r_meta text="1 · None" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit seat"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #885de2921b
+    Text#empty text="" variant="caption"
+    Chart#chart title="Table by Needs" data=[{"label":"None","value":4},{"label":"Front","value":1…#1f8c0d76cc
+
+## screen add
+  Column#root
+    Text#title text="## New seat"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Gabe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Slider#in_table label="Table" min=1 max=12 steps=11 value=1
+    ChoicePicker#in_need label="Needs" displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"Front","val…#1c2da01e0c
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit seat"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Gabe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Slider#in_table label="Table" min=1 max=12 steps=11 value=1
+    ChoicePicker#in_need label="Needs" displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"Front","val…#1c2da01e0c
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete seat"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/need = "None"
+  /draft/photo = ∅
+  /draft/student = "Gabe"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Seat deleted"]
+  headless ok "Seat deleted" unchanged
+save button={} toast=["Student is required"]
+  headless ok "Student is required" unchanged
+share button={} native=[["share","💺 Seating Chart\n• Gabe\n• Hope\n• Ivy\n• Jai"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["💺 Sea…#8a00e56f5d → "💺 Seating Chart\n• Gabe\n• Hope\n• Ivy\n• Jai"
+{"@call":"find","args":{"id":{"@path":"/$e…#471ed986fb → null
+{"@call":"first","args":{"value":{"@path":"/draft/need"}}} → "None"
+{"@call":"formatString","args":{"value":"${student}"}} → ""
+{"@call":"formatString","args":{"value":"$…#fc28938d88 → " · "
+{"@call":"formatString","args":{"value":"**${student}**"}} → "****"
+{"@call":"groupSum","args":{"by":"need","f…#3c7d467322 → [{"label":"None","value":4},{"label":"Front","…#1f8c0d76cc
+{"@call":"if","args":{"condition":{"@call"…#a359f723aa → ""
+{"@call":"isEmpty","args":{"value":{"@path…#7eb4c3c7ea → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/seats"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4d2be97491 → 1.8
+{"@call":"round","args":{"digits":2,"value…#f9eee5eb1a → 7
+{"@call":"sort","args":{"by":"student","de…#97f8f6dd8e → [{"id":"s1","need":"None","student":"Gabe","ta…#a4452e0dd8

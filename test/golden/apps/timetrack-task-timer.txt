@@ -1,0 +1,115 @@
+# timetrack-task-timer — Task Timer
+
+## data
+start #e813b3de8f entries:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","id":"s3","mins":45,"proj":"App"…#d06008ffc9
+computed /view/s/count = 3
+computed /view/s/total = 165
+computed /view/s/avg = 55
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 165
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏱️ Task Timer" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Log right after." variant="caption"
+    Row#stats
+      Stat#st_count label="Entries" value=3
+      Stat#st_total label="Total Minutes" value=165 caption="min"
+      Stat#st_week label="This week" value=165 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find entries…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Review PR**"
+              Text#r_meta text="Dec 2 · 45 min · App" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #914129441d
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Entries by day" data=[{"date":"2026-12-01","id":"s1","mins":90,"proj":"Site…#17e06ea02b dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Wireframes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    TextField#in_proj label="Project" variant="shortText" value="" placeholder="e.g. Site"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Wireframes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    TextField#in_proj label="Project" variant="shortText" value="" placeholder="e.g. Site"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏱️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/mins = 45
+  /draft/proj = "App"
+  /draft/remind = ∅
+  /draft/task = "Review PR"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["Task is required"]
+  headless ok "Task is required" unchanged
+share button={} native=[["share","⏱️ Task Timer\n• Review PR\n• Wireframes\n• Email"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⏱️ Ta…#5bcd4f7348 → "⏱️ Task Timer\n• Review PR\n• Wireframes\n• Email"
+{"@call":"daily","args":{"date":"date","da…#710c0c6aaf → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"formatString","args":{"value":"$…#7e87460067 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${task}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏱…#3f2acb4a81 → "⏱️ "
+{"@call":"formatString","args":{"value":"⏱…#d2390d474a → "⏱️ "
+{"@call":"if","args":{"condition":{"@call"…#14abaa8058 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/task"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#4a36b2a1c1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9626bcfdf4 → 55
+{"@call":"round","args":{"digits":2,"value…#3c591cc6a2 → 165
+{"@call":"round","args":{"digits":2,"value…#34a90e2f14 → 165
+{"@call":"sort","args":{"by":"date","desc"…#87d30d4d64 → [{"date":"2026-12-02","id":"s3","mins":45,"pro…#d06008ffc9
+{"@call":"today","args":{}} → "2026-03-14"

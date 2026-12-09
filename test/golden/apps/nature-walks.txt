@@ -1,0 +1,119 @@
+# nature-walks — Nature Walks
+
+## data
+start #2108ac1bd2 walks:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-12","id":"s3","min":30,"mood":"Energ…#52035baf73
+computed /view/s/count = 3
+computed /view/s/total = 170
+computed /view/s/avg = 56.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 170
+computed /view/chart = [{"label":"Calmer","value":50},{"label":"Joyful","valu…#d4002b21ff
+reload same; reopen same
+without /walks: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌳 Nature Walks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share walks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Walk"
+    Text#tip text="Phone on silent, eyes up." variant="caption"
+    Row#stats
+      Stat#st_count label="Walks" value=3
+      Stat#st_total label="Total Time" value=170 caption="min"
+      Stat#st_week label="This week" value=170 caption="min"
+    Chart#trend variant="columns" title="Time · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Calmer","value":…#778eb9978a
+    TextField#search label="Search" placeholder="Find walks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Canal path**"
+              Text#r_meta text="Nov 12 · 30 min · Energized" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit walk"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0c86a598ae
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by Mood after" data=[{"label":"Calmer","value":50},{"label":"Joyful","valu…#d4002b21ff
+
+## screen add
+  Column#root
+    Text#title text="## New walk"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Botanical garden" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_min label="Time (min)" variant="number" value=5
+    ChoicePicker#in_mood label="Mood after" displayStyle="chips" value=["Calmer"] options=[{"label":"Calmer","value":"Calmer"},{"label":"Same","…#e1fa045082
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit walk"
+    TextField#in_place label="Place" variant="shortText" value="" placeholder="e.g. Botanical garden" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#794b7ae659
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_min label="Time (min)" variant="number" value=5
+    ChoicePicker#in_mood label="Mood after" displayStyle="chips" value=["Calmer"] options=[{"label":"Calmer","value":"Calmer"},{"label":"Same","…#e1fa045082
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete walk"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌳 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-12"
+  /draft/id = "s3"
+  /draft/min = 30
+  /draft/mood = "Energized"
+  /draft/place = "Canal path"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Walk deleted"]
+  headless ok "Walk deleted" unchanged
+save button={} toast=["Place is required"]
+  headless ok "Place is required" unchanged
+share button={} native=[["share","🌳 Nature Walks\n• Canal path\n• Woods trail\n• Botanical garden"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌳 Nat…#990a386033 → "🌳 Nature Walks\n• Canal path\n• Woods trail\n…#3ae0887d72
+{"@call":"daily","args":{"date":"date","da…#8b7f5bcd5e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99b241653f → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Calmer"
+{"@call":"formatString","args":{"value":"$…#84eaa8aaa9 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${place}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌳…#386fb0a89b → "🌳 "
+{"@call":"formatString","args":{"value":"🌳…#2e2be05118 → "🌳 "
+{"@call":"groupSum","args":{"by":"mood","f…#b4cddfe2b2 → [{"label":"Calmer","value":50},{"label":"Joyfu…#d4002b21ff
+{"@call":"if","args":{"condition":{"@call"…#e94ff3cbce → ""
+{"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/walks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#034c7fe84b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5707cc5018 → 56.7
+{"@call":"round","args":{"digits":2,"value…#c91b49f8df → 170
+{"@call":"round","args":{"digits":2,"value…#48a5139e1b → 170
+{"@call":"sort","args":{"by":"date","desc"…#3c320da8ae → [{"date":"2026-11-12","id":"s3","min":30,"mood…#52035baf73
+{"@call":"today","args":{}} → "2026-03-14"

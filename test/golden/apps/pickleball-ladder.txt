@@ -1,0 +1,140 @@
+# pickleball-ladder — Court Rankings
+
+## data
+start #96721ea408 players:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","joined":"2026-10-01","name":"Rae","wins":…#1bdc6b22ca
+computed /view/s/count = 3
+computed /view/s/total = 20
+computed /view/s/avg = 6.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /players: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏓 Court Rankings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share players"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Player"
+    Text#tip text="Add wins after each match." variant="caption"
+    Row#stats
+      Stat#st_count label="Players" value=3
+      Stat#st_total label="Total Wins" value=20
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find players…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Rae**"
+              Text#r_meta text="4 · Oct 1" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":4}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit player"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #15c828a272
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Pete" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Slider#in_wins label="Wins" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Pete" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    Slider#in_wins label="Wins" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete player"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":4} native=[["haptic",null]]
+  /players/2/wins = 5
+  /view/list/0/wins = 5
+  /view/s/avg = 7
+  /view/s/total = 21
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏓 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/joined = "2026-10-01"
+  /draft/name = "Rae"
+  /draft/remind = ∅
+  /draft/wins = 4
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/joined = "2026-03-14"
+  headless ok "Done" #fb088bd583
+remove button={} toast=["Player deleted"]
+  headless ok "Player deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","🏓 Court Rankings\n• Rae\n• Quin\n• Pete"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#0acfda0189 → false
+{"@call":"concat","args":{"values":["🏓 Cou…#cdac16e219 → "🏓 Court Rankings\n• Rae\n• Quin\n• Pete"
+{"@call":"count","args":{"above":{"joined"…#8ee80de312 → 3
+{"@call":"daily","args":{"date":"joined","…#9387f47ae0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#43ae7696f4 → null
+{"@call":"formatString","args":{"value":"$…#15358ffadc → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏓…#eefc428a36 → "🏓 "
+{"@call":"formatString","args":{"value":"🏓 ${/draft/name}"}} → "🏓 "
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#91b155f831 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/players"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#18a7961b42 → 6.7
+{"@call":"round","args":{"digits":2,"value…#f25ca86520 → 20
+{"@call":"sort","args":{"by":"joined","des…#835fbe6916 → [{"id":"s3","joined":"2026-10-01","name":"Rae"…#1bdc6b22ca
+{"@call":"today","args":{}} → "2026-03-14"

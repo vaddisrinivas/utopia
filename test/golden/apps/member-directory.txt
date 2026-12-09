@@ -1,0 +1,116 @@
+# member-directory — Member Directory
+
+## data
+start #31690140b6 members:[3] draft:object ui:object view:object
+computed /view/list = [{"email":"ken@example.org","id":"s2","name":"Ken Ito"…#57587285ad
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Officer","value":1},{"label":"Member","valu…#1b46a67f30
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👥 Member Directory" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share members"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Member"
+    Text#tip text="Keep phone and email current." variant="caption"
+    Row#stats
+      Stat#st_count label="Members" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Member","value":…#e618a2d922
+    TextField#search label="Search" placeholder="Find members…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Ken Ito**"
+              Text#r_meta text="Member · 555-0102 · ken@example.org" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit member"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d4b8e18368
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Role" data=[{"label":"Officer","value":1},{"label":"Member","valu…#1b46a67f30
+
+## screen add
+  Column#root
+    Text#title text="## New member"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Rosa Diaz" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Member"] options=[{"label":"Member","value":"Member"},{"label":"Officer…#a9d8990b93
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0101"
+    TextField#in_email label="Email" variant="shortText" value="" placeholder="e.g. rosa@example.org"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit member"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Rosa Diaz" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Member"] options=[{"label":"Member","value":"Member"},{"label":"Officer…#a9d8990b93
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0101"
+    TextField#in_email label="Email" variant="shortText" value="" placeholder="e.g. rosa@example.org"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete member"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/email = "ken@example.org"
+  /draft/id = "s2"
+  /draft/name = "Ken Ito"
+  /draft/phone = "555-0102"
+  /draft/role = "Member"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Member deleted"]
+  headless ok "Member deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","👥 Member Directory\n• Ken Ito\n• Lia Fox\n• Rosa Diaz"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×15
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["👥 Mem…#2db226aade → "👥 Member Directory\n• Ken Ito\n• Lia Fox\n• Rosa Diaz"
+{"@call":"find","args":{"id":{"@path":"/$e…#6a2ad1bb98 → null
+{"@call":"first","args":{"value":{"@path":"/draft/role"}}} → "Member"
+{"@call":"formatString","args":{"value":"$…#ac63669b39 → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"rol…#ade80e1b5a → [{"label":"Officer","value":1},{"label":"Membe…#1b46a67f30
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#bfe7ebb7dd → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/members"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#85e3548840 → [{"email":"ken@example.org","id":"s2","name":"…#57587285ad

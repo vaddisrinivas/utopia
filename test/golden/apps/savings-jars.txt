@@ -1,0 +1,112 @@
+# savings-jars — Savings Jars
+
+## data
+start #4e986bd247 jars:[3] draft:object ui:object view:object
+computed /view/list = [{"by":"2027-03-20","goal":1500,"id":"s2","name":"New …#c0c58905b2
+computed /view/s/count = 3
+computed /view/s/total = 8500
+computed /view/s/avg = 2833.3
+computed /view/s/soon = 0
+reload same; reopen same
+without /jars: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏺 Savings Jars" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share jars"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Jar"
+    Text#tip text="Top up every payday." variant="caption"
+    Row#stats
+      Stat#st_count label="Jars" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Goal" value=2833.3 caption="$"
+    TextField#search label="Search" placeholder="Find jars…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**New laptop**"
+              Text#r_meta text="1500 $ · 600 $ · Mar 20" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit jar"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #68fd3b5134
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"by":"2027-06-28","goal":2000,"id":"s1","name":"Vaca…#4ddd4b2b4f dateKey="by" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New jar"
+    TextField#in_name label="Jar" variant="shortText" value="" placeholder="e.g. Vacation" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ab23e02e4c
+    TextField#in_goal label="Goal ($)" variant="number" value=0
+    TextField#in_saved label="Saved ($)" variant="number" value=0
+    DateTimeInput#in_by label="Target date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the target date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit jar"
+    TextField#in_name label="Jar" variant="shortText" value="" placeholder="e.g. Vacation" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ab23e02e4c
+    TextField#in_goal label="Goal ($)" variant="number" value=0
+    TextField#in_saved label="Saved ($)" variant="number" value=0
+    DateTimeInput#in_by label="Target date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the target date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete jar"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏺 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/by = "2027-03-20"
+  /draft/goal = 1500
+  /draft/id = "s2"
+  /draft/name = "New laptop"
+  /draft/remind = ∅
+  /draft/saved = 600
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/by = "2026-03-14"
+  headless ok "Done" #eaedb255f1
+remove button={} toast=["Jar deleted"]
+  headless ok "Jar deleted" unchanged
+save button={} toast=["Jar is required"]
+  headless ok "Jar is required" unchanged
+share button={} native=[["share","🏺 Savings Jars\n• New laptop\n• Vacation\n• Rainy day"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#399f742008 → false
+{"@call":"concat","args":{"values":["🏺 Sav…#cf3b655ace → "🏺 Savings Jars\n• New laptop\n• Vacation\n• Rainy day"
+{"@call":"count","args":{"above":{"by":{"@…#a6c6e39dab → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#d4e4e5ab9f → null
+{"@call":"formatString","args":{"value":"$…#52a8bad336 → " $ ·  $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏺…#71250ff55a → "🏺 "
+{"@call":"formatString","args":{"value":"🏺 ${/draft/name}"}} → "🏺 "
+{"@call":"if","args":{"condition":{"@call"…#7b49b0b270 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/jars"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#14d480e96e → 2833.3
+{"@call":"round","args":{"digits":2,"value…#a0ecaff685 → 8500
+{"@call":"sort","args":{"by":"by","desc":f…#14a8314a28 → [{"by":"2027-03-20","goal":1500,"id":"s2","nam…#c0c58905b2
+{"@call":"today","args":{}} → "2026-03-14"

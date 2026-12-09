@@ -1,0 +1,115 @@
+# baby-growth-checks — Baby Growth Checks
+
+## data
+start #20ca593cb4 checks:[3] draft:object ui:object view:object
+computed /view/list = [{"cm":61,"date":"2026-12-03","id":"s3","kg":6.1,"name…#70849efb19
+computed /view/s/count = 3
+computed /view/s/total = 14.4
+computed /view/s/avg = 4.8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 14.4
+reload same; reopen same
+without /checks: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📐 Baby Growth Checks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share checks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Check"
+    Text#tip text="Compare with growth charts." variant="caption"
+    Row#stats
+      Stat#st_count label="Checks" value=3
+      Stat#st_total label="Total Weight" value=14.4 caption="kg"
+      Stat#st_week label="This week" value=14.4 caption="kg"
+    Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find checks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**3 months**"
+              Text#r_meta text="Dec 3 · 6.1 kg · 61 cm" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit check"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #12416e0f40
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Checks by day" data=[{"cm":50,"date":"2026-12-01","id":"s1","kg":3.4,"name…#d5236b1dbf dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New check"
+    TextField#in_name label="Check" variant="shortText" value="" placeholder="e.g. Birth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#699332e3b0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kg label="Weight (kg)" min=2 max=20 steps=18 value=2
+    Slider#in_cm label="Length (cm)" min=40 max=100 steps=60 value=40
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit check"
+    TextField#in_name label="Check" variant="shortText" value="" placeholder="e.g. Birth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#699332e3b0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_kg label="Weight (kg)" min=2 max=20 steps=18 value=2
+    Slider#in_cm label="Length (cm)" min=40 max=100 steps=60 value=40
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete check"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📐 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cm = 61
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/kg = 6.1
+  /draft/name = "3 months"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Check deleted"]
+  headless ok "Check deleted" unchanged
+save button={} toast=["Check is required"]
+  headless ok "Check is required" unchanged
+share button={} native=[["share","📐 Baby Growth Checks\n• 3 months\n• 6 weeks\n• Birth"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📐 Bab…#529b7e65a5 → "📐 Baby Growth Checks\n• 3 months\n• 6 weeks\n• Birth"
+{"@call":"daily","args":{"date":"date","da…#a73844a51f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#db6444a505 → null
+{"@call":"formatString","args":{"value":"$…#5f831a530b → " ·  kg ·  cm"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"📐…#e27f17d98b → "📐 "
+{"@call":"formatString","args":{"value":"📐 ${/draft/name}"}} → "📐 "
+{"@call":"if","args":{"condition":{"@call"…#2593d42375 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/checks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#485339e8b7 → 4.8
+{"@call":"round","args":{"digits":2,"value…#0540413d2e → 14.4
+{"@call":"round","args":{"digits":2,"value…#7a96e416d0 → 14.4
+{"@call":"sort","args":{"by":"date","desc"…#a3a515bb29 → [{"cm":61,"date":"2026-12-03","id":"s3","kg":6…#70849efb19
+{"@call":"today","args":{}} → "2026-03-14"

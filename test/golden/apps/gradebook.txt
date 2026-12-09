@@ -1,0 +1,208 @@
+# gradebook — Gradebook
+
+## data
+start #12eb17959c grades:[5] tasks:[4] draft:object ui:object profile:object view:object validation:object
+computed /view/list = [{"assignment":"Quiz 4","date":"2026-12-05","id":"g5",…#f0eb7ee7d6
+computed /view/s/count = 5
+computed /view/s/avg_raw = 83.6
+computed /view/s/avg = 83.6
+computed /view/s/week_start = "2026-03-08"
+computed /view/week/list = [{"assignment":"Argument Essay","date":"2026-12-01","i…#c17c6dec57
+computed /view/s/week_count = 5
+computed /view/s/week_avg_raw = 83.6
+computed /view/s/week_avg = 83.6
+computed /view/low/list = [{"assignment":"Lab Reflection","date":"2026-12-04","i…#0015eb6cdf
+computed /view/s/low_count = 1
+computed /view/chart/assignments = [{"label":"Argument Essay","value":2},{"label":"Quiz 4…#55891e678b
+computed /view/s/last_date = 0
+computed /view/s/days_since_last = 20526
+computed /view/tasks/open = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#38d10ce905
+computed /view/tasks/overdue = []
+computed /view/tasks/next = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#38d10ce905
+computed /view/tasks/overdue_count = 0
+computed /view/tasks/open_submissions = 31
+computed /view/tasks/due_soon = []
+computed /view/tasks/due_soon_count = 0
+computed /view/action_text = "Grade 31 remaining submission(s), soonest due first."
+computed /validation/grade_ready = false
+reload same; reopen same
+without /grades: filled
+migrate 0→1: /$golden = 45; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📝 Gradebook" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Grade"
+    Card#now_card
+      Column#now_body
+        Text#now_label text="## Do next"
+        Text#now_text text="Grade 31 remaining submission(s), soonest due first."
+        Text#now_meta variant="caption" text="31 ungraded submissions · 0 batch(es) due soon"
+    Text#task_title text="## Grading queue"
+    List#task_list
+      rows /view/tasks/next ×3
+        Card#task_row
+          Row#task_body align="center"
+            Column#task_info weight=1
+              Text#task_name text="**Lab Reflection**"
+              Text#task_due variant="caption" text="Due Dec 4"
+              Text#task_count variant="caption" text="4 of 26 left"
+            Button#task_done variant="borderless" action=task_done{"id":"t1"}
+              Text#task_done_t text="Done"
+        … 2 more rows #199eacbc45
+    Text#task_empty variant="caption" text=""
+    Row#stats
+      Stat#st_avg label="Class avg" value=83.6 caption="%"
+      Stat#st_week label="This week" value=5 caption="grades"
+      Stat#st_low label="Below 70" value=1 caption="need review"
+    Progress#progress label="Open submissions remaining" value=31 max=50
+    TextField#search label="Search grades" placeholder="Try “Quiz” or “Maya”" value=""
+    List#list
+      rows /view/list ×5
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Quiz 4**"
+              Text#r_meta text="Ava Johnson · 78%" variant="caption"
+              Text#r_date text="Graded Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"g5"} @accessibility={"label":"Edit grade"}
+              Text#r_edit_t text="Edit"
+        … 4 more rows #3b5573262f
+    Text#empty text="" variant="caption"
+    Text#low_title text="## Needs review"
+    List#low_list
+      rows /view/low/list ×1
+        Card#low_row
+          Row#low_body align="center"
+            Column#low_info weight=1
+              Text#low_assignment text="Lab Reflection"
+              Text#low_student variant="caption" text="Eli Rivera"
+            Text#low_score text="**68%**"
+    Chart#chart title="Grades by assignment" data=[{"label":"Argument Essay","value":2},{"label":"Quiz 4…#55891e678b labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Text#title text="## New grade"
+    Text#intro variant="caption" text="Required fields are checked before saving. Score star…#7aa310f8d9
+    Text#assignment_head text="### Assignment"
+    TextField#in_assignment label="Assignment name" variant="shortText" value="" placeholder="e.g. Argument Essay" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8eb655c359
+    Text#assignment_help variant="caption" text="Enter the work being graded, not the student name."
+    Text#student_head text="### Student"
+    TextField#in_student label="Student name" variant="shortText" value="" placeholder="e.g. Maya Chen" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Text#student_help variant="caption" text="Use the learner’s name or roster name."
+    Text#score_head text="### Score"
+    Row#score_row align="center"
+      Stat#score_now label="Current" value=85 caption="%"
+      Text#score_hint weight=1 variant="caption" text="Type a number or adjust the slider. Valid range: 1–100."
+    TextField#in_score_number label="Score percent" variant="number" value=85 placeholder="85" @checks=[{"condition":{"valid":true},"message":"Enter a score from 1 to 100"}]
+    Slider#in_score_slider label="Adjust score" min=1 max=100 steps=99 value=85
+    Text#date_head text="### Date"
+    DateTimeInput#in_date label="Graded date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    Text#notes_head text="### Notes"
+    TextField#in_notes label="Private note" variant="longText" value="" placeholder="Optional feedback note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save grade"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit grade"
+    Text#intro variant="caption" text="Assignment, student, score, and date are required so …#5882449967
+    Text#assignment_head text="### Assignment"
+    TextField#in_assignment label="Assignment name" variant="shortText" value="" placeholder="e.g. Argument Essay" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8eb655c359
+    Text#student_head text="### Student"
+    TextField#in_student label="Student name" variant="shortText" value="" placeholder="e.g. Maya Chen" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    Text#score_head text="### Score"
+    Row#score_row align="center"
+      Stat#score_now label="Current" value=85 caption="%"
+      Text#score_hint weight=1 variant="caption" text="Type a number or adjust the slider. Valid range: 1–100."
+    TextField#in_score_number label="Score percent" variant="number" value=85 placeholder="85" @checks=[{"condition":{"valid":true},"message":"Enter a score from 1 to 100"}]
+    Slider#in_score_slider label="Adjust score" min=1 max=100 steps=99 value=85
+    Text#date_head text="### Date"
+    DateTimeInput#in_date label="Graded date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    Text#notes_head text="### Notes"
+    TextField#in_notes label="Private note" variant="longText" value="" placeholder="Optional feedback note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete grade"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+clear_search args={}
+  headless ok "Done" unchanged
+edit button={"id":"g5"} →edit
+  /draft/assignment = "Quiz 4"
+  /draft/date = "2026-12-05"
+  /draft/id = "g5"
+  /draft/notes = "Review question 6."
+  /draft/score = 78
+  /draft/student = "Ava Johnson"
+  /ui/editing = "g5"
+  /validation/grade_ready = true
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Grade deleted"]
+  headless ok "Grade deleted" unchanged
+save button={} toast=["Complete assignment, student, score, and date before saving"]
+  headless ok "Complete assignment, student, score, and date before saving" unchanged
+task_done button={"id":"t1"} toast=["Marked grading batch complete"]
+  /tasks/0/ungraded = 0
+  /view/action_text = "Grade 27 remaining submission(s), soonest due first."
+  /view/tasks/next = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
+  /view/tasks/open = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
+  /view/tasks/open_submissions = 27
+  headless ok "Marked grading batch complete" unchanged
+
+## expressions ×42
+{"@call":"addDays","args":{"date":{"@call"…#08e1edc25c → "2026-03-08"
+{"@call":"and","args":{"values":[{"@call":…#341f4922ed → false
+{"@call":"and","args":{"values":[{"@call":…#2ee5907647 → false
+{"@call":"avg","args":{"field":"score","li…#a1d983b2de → 83.6
+{"@call":"avg","args":{"field":"score","li…#4e502b9adc → 83.6
+{"@call":"concat","args":{"values":["Grade…#d1758b1d41 → "Graded "
+{"@call":"concat","args":{"values":[{"@cal…#b24feb61d5 → "Due "
+{"@call":"count","args":{"below":{"score":…#fda8aafe27 → 1
+{"@call":"daysBetween","args":{"from":{"@p…#7e262edd1c → 20526
+{"@call":"filter","args":{"above":{"date":…#c3e6aa91d7 → [{"assignment":"Argument Essay","date":"2026-1…#c17c6dec57
+{"@call":"filter","args":{"above":{"ungrad…#4621993163 → []
+{"@call":"find","args":{"id":{"@path":"/$e…#dff8b969ad → null
+{"@call":"formatString","args":{"value":"$…#647248211b → "31 ungraded submissions · 0 batch(es) due soon"
+{"@call":"formatString","args":{"value":"$…#4c6de8db44 → " · %"
+{"@call":"formatString","args":{"value":"$…#5237136e5e → " of  left"
+{"@call":"formatString","args":{"value":"*…#00fa30fdee → "****"
+{"@call":"formatString","args":{"value":"**${score}%**"}} → "**%**"
+{"@call":"groupCount","args":{"field":"ass…#4bac60169c → [{"label":"Argument Essay","value":2},{"label"…#55891e678b
+{"@call":"if","args":{"condition":{"@call"…#82da239bbd → 83.6
+{"@call":"if","args":{"condition":{"@call"…#f9215b52e7 → 83.6
+{"@call":"if","args":{"condition":{"@call"…#b3dea5a408 → "Grade 31 remaining submission(s), soonest due first."
+{"@call":"if","args":{"condition":{"@call"…#620b55104a → ""
+{"@call":"if","args":{"condition":{"@call"…#0be59d9e66 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/grades"}}} → 5
+{"@call":"length","args":{"value":{"@path"…#db266dba76 → 0
+{"@call":"length","args":{"value":{"@path"…#597e2d178f → 0
+{"@call":"length","args":{"value":{"@path"…#227a47fc97 → 5
+{"@call":"max","args":{"field":"date","lis…#88150f9803 → 0
+{"@call":"not","args":{"value":{"@path":"/…#46e863db26 → true
+{"@call":"numeric","args":{"max":100,"min"…#3553df9cbe → {"valid":true}
+{"@call":"required","args":{"value":{"@pat…#4aa8045485 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#d158a88058 → [{"assignment":"Quiz 4","date":"2026-12-05","i…#f0eb7ee7d6
+{"@call":"sort","args":{"by":"due","desc":…#cb9013a338 → []
+{"@call":"sort","args":{"by":"due","desc":…#ff25527016 → [{"assignment":"Lab Reflection","due":"2026-12…#38d10ce905
+{"@call":"sub","args":{"a":{"@path":"/$eve…#44f334c5b7 → -1
+{"@call":"sum","args":{"field":"ungraded",…#e5eabd8329 → 31
+{"@call":"take","args":{"list":{"@call":"s…#96ed92c27e → [{"assignment":"Lab Reflection","date":"2026-1…#0015eb6cdf
+{"@call":"take","args":{"list":{"@path":"/…#91f4513055 → [{"assignment":"Lab Reflection","due":"2026-12…#38d10ce905
+{"@call":"today","args":{}} → "2026-03-14"

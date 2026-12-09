@@ -1,0 +1,150 @@
+# meeting-decision-record — Decision Records
+
+## data
+start #e46d6e9fb6 decisions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","decision":"Pause hiring","id":"…#33fe3b7b14
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Accepted","value":2},{"label":"Proposed","value":1}]
+reload same; reopen same
+without /decisions: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚖️ Decision Records" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share decisions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Decision"
+    Text#tip text="Capture the why." variant="caption"
+    Row#stats
+      Stat#st_count label="Decisions" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Proposed","value…#b9f34e0ce6
+    TextField#search label="Search" placeholder="Find decisions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Pause hiring"
+            Column#r_info weight=1
+              Text#r_title text="**Pause hiring**"
+              Text#r_meta text="Dec 5 · Accepted" variant="caption"
+            Badge#r_tag text="Accepted" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit decision"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #49ea54b0e3
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Accepted","value":2},{"label":"Proposed","value":1}]
+    Heatmap#heat title="Decisions by day" data=[{"date":"2026-12-01","decision":"Use weekly sprints",…#20a53f1ff0 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New decision"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_decision label="Decision" variant="shortText" value="" placeholder="e.g. Use weekly sprints" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#188b94bf54
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Proposed"] options=[{"label":"Proposed","value":"Proposed"},{"label":"Acc…#b356834541
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit decision"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_decision label="Decision" variant="shortText" value="" placeholder="e.g. Use weekly sprints" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#188b94bf54
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Proposed"] options=[{"label":"Proposed","value":"Proposed"},{"label":"Acc…#b356834541
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete decision"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/date = "2026-12-05"
+  /draft/decision = "Pause hiring"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/status = "Accepted"
+  /draft/why = "Budget"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Decision deleted"]
+  headless ok "Decision deleted" unchanged
+save button={} toast=["Decision is required"]
+  headless ok "Decision is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","⚖️ Decision Records\n• Pause hiring\n• Drop beta tag\n• Use weekly sprints"]]
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚖️ De…#7f11ae09fc → "⚖️ Decision Records\n• Pause hiring\n• Drop b…#cd46fe8ed7
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"count","args":{"above":{"date":{…#3e8b23d0da → 3
+{"@call":"daily","args":{"date":"date","da…#01b89e6366 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#d4b2fb7fbf → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Proposed"
+{"@call":"formatString","args":{"value":"${decision}"}} → ""
+{"@call":"formatString","args":{"value":"$…#9a67b1b9f0 → " · "
+{"@call":"formatString","args":{"value":"**${decision}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"⚖…#061b9e99f8 → "⚖️ "
+{"@call":"formatString","args":{"value":"⚖…#b301435c75 → "⚖️ "
+{"@call":"groupCount","args":{"field":"sta…#586ca5e41e → [{"label":"Accepted","value":2},{"label":"Proposed","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#54c7cd5aa0 → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#4160f8ada4 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/decisions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d396783c14 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#fba5bd73fb → [{"date":"2026-12-05","decision":"Pause hiring…#33fe3b7b14
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,152 @@
+# thera-thought-record — Thought Record
+
+## data
+start #b1260f2fc0 records:[3] draft:object ui:object view:object
+computed /view/list = [{"balanced":"One day is fine","belief":30,"date":"202…#63421cf585
+computed /view/s/count = 3
+computed /view/s/total = 130
+computed /view/s/avg = 43.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /records: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧠 Thought Record" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share records"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Record"
+    Text#tip text="Fill in when mood dips." variant="caption"
+    Row#stats
+      Stat#st_count label="Records" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Belief" value=43.3 caption="%"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find records…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Skipped gym"
+            Column#r_info weight=1
+              Text#r_title text="**Skipped gym**"
+              Text#r_meta text="Dec 5 · 30 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit record"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6943ee0953
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Records by day" data=[{"balanced":"They are busy","belief":60,"date":"2026-…#f3d20e8e13 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Situation" variant="shortText" value="" placeholder="e.g. Late reply" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8a5d8d6720
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_thought label="Automatic thought" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate automatic thought"
+    TextField#in_balanced label="Balanced thought" variant="longText" value=""
+    Slider#in_belief label="Belief (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Situation" variant="shortText" value="" placeholder="e.g. Late reply" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8a5d8d6720
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_thought label="Automatic thought" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate automatic thought"
+    TextField#in_balanced label="Balanced thought" variant="longText" value=""
+    Slider#in_belief label="Belief (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete record"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧠 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/thought = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/balanced = "One day is fine"
+  /draft/belief = 30
+  /draft/code = ∅
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/name = "Skipped gym"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/thought = "I've blown it"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Record deleted"]
+  headless ok "Record deleted" unchanged
+save button={} toast=["Situation is required"]
+  headless ok "Situation is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🧠 Thought Record\n• Skipped gym\n• Mistake at work\n• Late reply"]]
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧠 Tho…#c969f225e0 → "🧠 Thought Record\n• Skipped gym\n• Mistake at…#fe87e944ab
+{"@call":"concat","args":{"values":[{"@pat…#3037c21a43 → ""
+{"@call":"count","args":{"above":{"date":{…#bd969d80d0 → 3
+{"@call":"daily","args":{"date":"date","da…#ddfa062c6e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4d0fdf1fd4 → null
+{"@call":"formatString","args":{"value":"$…#681730c150 → " ·  %"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🧠…#936cda2903 → "🧠 "
+{"@call":"formatString","args":{"value":"🧠 ${/draft/name}"}} → "🧠 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#18f7550974 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/records"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a8bee3f1fd → 43.3
+{"@call":"round","args":{"digits":2,"value…#1ede0f3805 → 130
+{"@call":"sort","args":{"by":"date","desc"…#7e84c0f626 → [{"balanced":"One day is fine","belief":30,"da…#63421cf585
+{"@call":"today","args":{}} → "2026-03-14"

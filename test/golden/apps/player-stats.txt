@@ -1,0 +1,233 @@
+# player-stats — Player Stats
+
+## data
+start #feb3db5f05 stats:[6] draft:object ui:object view:object player:object
+computed /view/base = [{"ast":4,"date":"2026-11-14","id":"s1","min":30,"note…#11a28ecba4
+computed /view/team = [{"ast":4,"date":"2026-11-14","id":"s1","min":30,"note…#11a28ecba4
+computed /view/list = [{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#f4850ebc19
+computed /view/recent = [{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#b1c67b91de
+computed /view/games = 6
+computed /view/total_pts = 102
+computed /view/avg_pts = 17
+computed /view/avg_reb = 7
+computed /view/avg_ast = 4.7
+computed /view/week = []
+computed /view/week_games = 0
+computed /view/week_pts = 0
+computed /view/points_by_player = [{"label":"Maya Johnson","value":63},{"label":"Leo Mar…#ce356dfaa2
+computed /view/games_by_player = [{"label":"Maya Johnson","value":3},{"label":"Leo Mart…#29aed75be4
+computed /player/history = [{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#f4850ebc19
+computed /player/games = 6
+computed /player/pts = 102
+computed /player/reb = 42
+computed /player/ast = 28
+computed /player/stl = 12
+computed /player/ppg = 17
+computed /player/rpg = 7
+computed /player/apg = 4.7
+computed /player/week = []
+computed /player/week_pts = 0
+reload same; reopen same
+without /stats: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📈 Player Stats" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Box scores with opponent, minutes, notes, and per-player history." variant="caption"
+    Card#filters
+      Column#filter_body
+        TextField#search label="Search players or opponents" placeholder="Maya, Lakeside, Eastside, 2026…" value=""
+        Row#filter_row
+          TextField#season_filter label="Season" placeholder="All" value="" weight=1
+          TextField#team_filter label="Team" placeholder="All" value="" weight=1
+    Row#summary1
+      Stat#st_games label="Games" value=6 caption="matching entries"
+      Stat#st_ppg label="Avg PTS" value=17 caption="per game"
+      Stat#st_week label="7-day PTS" value=0 caption="0 games"
+    Row#summary2
+      Stat#st_total label="Total PTS" value=102
+      Stat#st_reb label="Avg REB" value=7
+      Stat#st_ast label="Avg AST" value=4.7
+    Chart#chart_pts title="Points by player" data=[{"label":"Maya Johnson","value":63},{"label":"Leo Mar…#ce356dfaa2 labelKey="label" valueKey="value"
+    Chart#chart_games title="Games logged by player" data=[{"label":"Maya Johnson","value":3},{"label":"Leo Mart…#29aed75be4 labelKey="label" valueKey="value"
+    Text#recent_title text="## Recent games"
+    List#list
+      rows /view/recent ×5
+        Card#row
+          Column#r_body
+            Text#r_top text="**Leo Martinez** vs Lakeside"
+            Text#r_date text="Eastside Hawks · 2026 · 2026-12-04" variant="caption"
+            Text#r_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
+            Text#r_notes text="Double-double; boxed out their center consistently." variant="caption"
+            Row#r_actions justify="spaceBetween"
+              Button#r_profile variant="borderless" action=open_player{"player":"Leo Martinez"}
+                Text#r_profile_t text="Player history"
+              Button#r_edit variant="borderless" action=edit{"id":"s5"}
+                Text#r_edit_t text="Edit"
+        … 4 more rows #d20a863b0e
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New game stat"
+    Text#help text="Required: player, opponent, date, points, and minutes…#1839847ccc variant="caption"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Maya Johnson" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_team label="Team" variant="shortText" value="Eastside Hawks" placeholder="e.g. Eastside Hawks"
+    TextField#in_opponent label="Opponent" variant="shortText" value="" placeholder="e.g. Lakeside" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4f68392b59
+    Row#row_game
+      DateTimeInput#in_date label="Game date" enableDate=true enableTime=false value="" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8b8e807783
+      TextField#in_season label="Season" variant="shortText" value="2026" placeholder="2026" weight=1
+    Row#row_stats1
+      TextField#in_pts label="Points" variant="number" value="" placeholder="0" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3b245bcb20
+      TextField#in_min label="Minutes" variant="number" value="" placeholder="28" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#72ed69816c
+    Row#row_stats2
+      TextField#in_reb label="Reb" variant="number" value=0 placeholder="0" weight=1
+      TextField#in_ast label="Ast" variant="number" value=0 placeholder="0" weight=1
+      TextField#in_stl label="Stl" variant="number" value=0 placeholder="0" weight=1
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="What mattered in this game?"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game stat"
+    Text#help text="Keep required fields filled. 0 points is valid for a played game." variant="caption"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Maya Johnson" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_team label="Team" variant="shortText" value="Eastside Hawks" placeholder="e.g. Eastside Hawks"
+    TextField#in_opponent label="Opponent" variant="shortText" value="" placeholder="e.g. Lakeside" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4f68392b59
+    Row#row_game
+      DateTimeInput#in_date label="Game date" enableDate=true enableTime=false value="" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8b8e807783
+      TextField#in_season label="Season" variant="shortText" value="2026" placeholder="2026" weight=1
+    Row#row_stats1
+      TextField#in_pts label="Points" variant="number" value="" placeholder="0" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3b245bcb20
+      TextField#in_min label="Minutes" variant="number" value="" placeholder="28" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#72ed69816c
+    Row#row_stats2
+      TextField#in_reb label="Reb" variant="number" value=0 placeholder="0" weight=1
+      TextField#in_ast label="Ast" variant="number" value=0 placeholder="0" weight=1
+      TextField#in_stl label="Stl" variant="number" value=0 placeholder="0" weight=1
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="What mattered in this game?"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen player
+  Column#root
+    Row#top align="center"
+      Button#back variant="borderless" action=back{}
+        Text#back_t text="‹ Back"
+      Text#title text="# " weight=1
+    Text#sub text="Player totals, averages, and game history." variant="caption"
+    Row#p_stats1
+      Stat#p_games label="Games" value=6
+      Stat#p_ppg label="PPG" value=17
+      Stat#p_week label="7-day PTS" value=0
+    Row#p_stats2
+      Stat#p_pts label="Total PTS" value=102
+      Stat#p_reb label="RPG" value=7
+      Stat#p_ast label="APG" value=4.7
+    Chart#p_chart title="Points by game" data=[{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#f4850ebc19 labelKey="date" valueKey="pts"
+    Text#history_title text="## Game history"
+    List#history
+      rows /player/history ×6
+        Card#p_row
+          Column#p_body
+            Text#p_game text="**Eastside Hawks** vs Lakeside"
+            Text#p_date text="2026 · 2026-12-04" variant="caption"
+            Text#p_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
+            Text#p_notes text="Double-double; boxed out their center consistently." variant="caption"
+            Button#p_edit variant="borderless" action=edit{"id":"s5"}
+              Text#p_edit_t text="Edit game"
+        … 5 more rows #60967f71df
+    Text#empty text="" variant="caption"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s5"} →edit
+  /draft/ast = 2
+  /draft/date = "2026-12-04"
+  /draft/id = "s5"
+  /draft/min = 29
+  /draft/notes = "Double-double; boxed out their center consistently."
+  /draft/opponent = "Lakeside"
+  /draft/player = "Leo Martinez"
+  /draft/pts = 16
+  /draft/reb = 11
+  /ui/editing = "s5"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+open_player button={"player":"Leo Martinez"} →player
+  /player/apg = 2.5
+  /player/ast = 5
+  /player/games = 2
+  /player/history = [{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#ca2ca1823c
+  /player/ppg = 14
+  /player/pts = 28
+  /player/reb = 20
+  /player/rpg = 10
+  /player/stl = 1
+  /ui/player = "Leo Martinez"
+  headless ok "Done" #bf452d5ede
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Player, opponent, points, minutes, and date are required. 0 points is OK."]
+  headless ok "Player, opponent, points, minutes, and date are required. 0 points is OK." unchanged
+
+## expressions ×45
+{"@call":"filter","args":{"above":{"date":…#3cabc3e44c → []
+{"@call":"filter","args":{"above":{"date":…#b559b78aeb → []
+{"@call":"find","args":{"id":{"@path":"/$e…#a697ad3139 → null
+{"@call":"formatString","args":{"value":"# ${/ui/player}"}} → "# "
+{"@call":"formatString","args":{"value":"$…#6312e27f03 → "0 games"
+{"@call":"formatString","args":{"value":"$…#3daa99ab8c → " PTS ·  REB ·  AST ·  STL ·  MIN"
+{"@call":"formatString","args":{"value":"$…#96d0155250 → " · "
+{"@call":"formatString","args":{"value":"$…#af1d5ec974 → " ·  · "
+{"@call":"formatString","args":{"value":"*…#7683b92bcf → "**{\"history\":[{\"id\":\"s5\",\"player\":\"L…#e574d28dda
+{"@call":"formatString","args":{"value":"*…#2d043cfd3c → "**** vs "
+{"@call":"if","args":{"condition":{"@call"…#56b48aa3f0 → 4.7
+{"@call":"if","args":{"condition":{"@call"…#1e2b87859b → 17
+{"@call":"if","args":{"condition":{"@call"…#f9106b0670 → 7
+{"@call":"if","args":{"condition":{"@call"…#a5ac6a179b → 4.7
+{"@call":"if","args":{"condition":{"@call"…#6c439a6c64 → 17
+{"@call":"if","args":{"condition":{"@call"…#bd9a71ece6 → 7
+{"@call":"if","args":{"condition":{"@call"…#b269b84ccb → ""
+{"@call":"if","args":{"condition":{"@call"…#c60dbe8842 → ""
+{"@call":"if","args":{"condition":{"@call"…#686bbc541f → [{"ast":4,"date":"2026-11-14","id":"s1","min":…#11a28ecba4
+{"@call":"if","args":{"condition":{"@call"…#aa4ba97a49 → [{"ast":4,"date":"2026-11-14","id":"s1","min":…#11a28ecba4
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#f175b48bac → 6
+{"@call":"length","args":{"value":{"@path":"/view/list"}}} → 6
+{"@call":"length","args":{"value":{"@path":"/view/week"}}} → 0
+{"@call":"numeric","args":{"max":200,"min"…#9007e8b7f8 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":80,"min":…#59be32b876 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"or","args":{"values":[{"@call":"…#9bb9f3ac8d → true
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/draft/min"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#f918c8e849 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#f169c75d38 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/draft/pts"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#280ba04cd8 → [{"ast":2,"date":"2026-12-04","id":"s5","min":…#f4850ebc19
+{"@call":"sort","args":{"by":"date","desc"…#2c9ea1cdf6 → [{"ast":2,"date":"2026-12-04","id":"s5","min":…#f4850ebc19
+{"@call":"sort","args":{"by":"value","desc…#6839f23e5b → [{"label":"Maya Johnson","value":3},{"label":"…#29aed75be4
+{"@call":"sort","args":{"by":"value","desc…#0cf2740fd2 → [{"label":"Maya Johnson","value":63},{"label":…#ce356dfaa2
+{"@call":"sum","args":{"field":"ast","list…#524abf4313 → 28
+{"@call":"sum","args":{"field":"pts","list…#98de276a44 → 102
+{"@call":"sum","args":{"field":"pts","list…#cedf9fe809 → 0
+{"@call":"sum","args":{"field":"pts","list…#d7685d0790 → 102
+{"@call":"sum","args":{"field":"pts","list…#3ef9caaf33 → 0
+{"@call":"sum","args":{"field":"reb","list…#f773ef216b → 42
+{"@call":"sum","args":{"field":"stl","list…#44faf63006 → 12
+{"@call":"take","args":{"list":{"@path":"/…#d6db3831f6 → [{"ast":2,"date":"2026-12-04","id":"s5","min":…#b1c67b91de
+{"@call":"today","args":{}} → "2026-03-14"

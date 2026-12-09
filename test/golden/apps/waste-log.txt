@@ -1,0 +1,119 @@
+# waste-log — Waste Log
+
+## data
+start #8d37061116 entries:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-06","id":"s3","item":"Cups","qty":12…#4bc7f6bb33
+computed /view/s/count = 3
+computed /view/s/total = 23
+computed /view/s/avg = 7.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 23
+computed /view/chart = [{"label":"Overmade","value":8},{"label":"Expired","va…#315a2038f0
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗑️ Waste Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Note the reason every time." variant="caption"
+    Row#stats
+      Stat#st_count label="Entries" value=3
+      Stat#st_total label="Total Quantity" value=23 caption="pcs"
+      Stat#st_week label="This week" value=23 caption="pcs"
+    Chart#trend variant="columns" title="Quantity · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Expired","value"…#c648ac9901
+    TextField#search label="Search" placeholder="Find entries…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cups**"
+              Text#r_meta text="12 pcs · Dropped · Dec 6" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1393463541
+    Text#empty text="" variant="caption"
+    Chart#chart title="Quantity by Reason" data=[{"label":"Overmade","value":8},{"label":"Expired","va…#315a2038f0
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Croissants" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="Quantity (pcs)" variant="number" value=0
+    ChoicePicker#in_reason label="Reason" displayStyle="chips" value=["Expired"] options=[{"label":"Expired","value":"Expired"},{"label":"Dropp…#7abad444e6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Croissants" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="Quantity (pcs)" variant="number" value=0
+    ChoicePicker#in_reason label="Reason" displayStyle="chips" value=["Expired"] options=[{"label":"Expired","value":"Expired"},{"label":"Dropp…#7abad444e6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗑️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-06"
+  /draft/id = "s3"
+  /draft/item = "Cups"
+  /draft/qty = 12
+  /draft/reason = "Dropped"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🗑️ Waste Log\n• Cups\n• Milk cartons\n• Croissants"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🗑️ Wa…#4e94aa73a3 → "🗑️ Waste Log\n• Cups\n• Milk cartons\n• Croissants"
+{"@call":"daily","args":{"date":"date","da…#5beacad4c5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/reason"}}} → "Expired"
+{"@call":"formatString","args":{"value":"$…#f2f490d4e3 → " pcs ·  · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"🗑…#3cc21f4fc5 → "🗑️ "
+{"@call":"formatString","args":{"value":"🗑…#22d87d9762 → "🗑️ "
+{"@call":"groupSum","args":{"by":"reason",…#48ab00913b → [{"label":"Overmade","value":8},{"label":"Expi…#315a2038f0
+{"@call":"if","args":{"condition":{"@call"…#14abaa8058 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6eab2475b4 → 7.7
+{"@call":"round","args":{"digits":2,"value…#2899859e39 → 23
+{"@call":"round","args":{"digits":2,"value…#10dd5afd20 → 23
+{"@call":"sort","args":{"by":"date","desc"…#6153d25ac3 → [{"date":"2026-12-06","id":"s3","item":"Cups",…#4bc7f6bb33
+{"@call":"today","args":{}} → "2026-03-14"

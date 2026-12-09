@@ -1,0 +1,145 @@
+# hearth-vendor-contacts — Wedding Vendors
+
+## data
+start #cdbcaf4f57 vendors:[3] draft:object ui:object view:object
+computed /view/list = [{"deposit":true,"id":"s3","quote":900,"service":"DJ",…#0e21e409d5
+computed /view/s/count = 3
+computed /view/s/total = 4600
+computed /view/s/avg = 1533.3
+computed /view/s/done = 2
+reload same; reopen same
+without /vendors: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📇 Wedding Vendors" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share vendors"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Vendor"
+    Text#tip text="Get contracts in writing." variant="caption"
+    Row#stats
+      Stat#st_count label="Vendors" value=3
+      Stat#st_done label="Deposit" value="2/3"
+      Stat#st_avg label="Avg Quote" value=1533.3 caption="$"
+    Ring#progress value=2 max=3 size=92 label="2 of 3 deposit"
+    TextField#search label="Search" placeholder="Find vendors…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Beat Box"
+            Column#r_info weight=1
+              Text#r_title text="**Beat Box**"
+              Text#r_meta text="DJ · 900 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit vendor"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #909ea780b9
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New vendor"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_vendor label="Vendor" variant="shortText" value="" placeholder="e.g. Bloom Co" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#228ebda9ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_service label="Service" variant="shortText" value="" placeholder="e.g. Flowers"
+    TextField#in_quote label="Quote ($)" variant="number" value=0
+    CheckBox#in_deposit label="Deposit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit vendor"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_vendor label="Vendor" variant="shortText" value="" placeholder="e.g. Bloom Co" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#228ebda9ec
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_service label="Service" variant="shortText" value="" placeholder="e.g. Flowers"
+    TextField#in_quote label="Quote ($)" variant="number" value=0
+    CheckBox#in_deposit label="Deposit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete vendor"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/deposit = true
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/quote = 900
+  /draft/service = "DJ"
+  /draft/vendor = "Beat Box"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Vendor deleted"]
+  headless ok "Vendor deleted" unchanged
+save button={} toast=["Vendor is required"]
+  headless ok "Vendor is required" unchanged
+share button={} native=[["share","📇 Wedding Vendors\n• Beat Box\n• Bloom Co\n• Lens & Light"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /vendors/2/deposit = false
+  /view/list/0/deposit = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/vendor = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#0a047e7150 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📇 Wed…#a38af36b7e → "📇 Wedding Vendors\n• Beat Box\n• Bloom Co\n• Lens & Light"
+{"@call":"count","args":{"list":{"@path":"…#3eb0e7b00c → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#1aeb251cac → null
+{"@call":"formatString","args":{"value":"$…#84145057b1 → "2 of 3 deposit"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#8fe77eaf3f → " ·  $"
+{"@call":"formatString","args":{"value":"${vendor}"}} → ""
+{"@call":"formatString","args":{"value":"**${vendor}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#577d4df046 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#9dd29b5dbd → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#296efcc702 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/vendors"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#cea6b23b77 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6f9a2715de → 1533.3
+{"@call":"round","args":{"digits":2,"value…#475ca3506f → 4600
+{"@call":"sort","args":{"by":"vendor","des…#af4863c1ee → [{"deposit":true,"id":"s3","quote":900,"servic…#0e21e409d5

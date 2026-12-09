@@ -1,0 +1,106 @@
+# project-release-checklist — Release Checklist
+
+## data
+start #3745b99478 steps:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"id":"s1","owner":"Ana","step":"Run test…#0de9ad53e6
+computed /view/s/count = 3
+computed /view/s/done = 1
+reload same; reopen same
+without /steps: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚀 Release Checklist" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share steps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Step"
+    Text#tip text="Do not skip steps." variant="caption"
+    Row#stats
+      Stat#st_count label="Steps" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    TextField#search label="Search" placeholder="Find steps…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Run tests**"
+              Text#r_meta text="Ana" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit step"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #297c193b8f
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New step"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Run tests" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit step"
+    TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Run tests" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete step"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/done = true
+  /draft/id = "s1"
+  /draft/owner = "Ana"
+  /draft/step = "Run tests"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Step deleted"]
+  headless ok "Step deleted" unchanged
+save button={} toast=["Step is required"]
+  headless ok "Step is required" unchanged
+share button={} native=[["share","🚀 Release Checklist\n• Run tests\n• Tag release\n• Update notes"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /steps/0/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🚀 Rel…#39b0cf65a4 → "🚀 Release Checklist\n• Run tests\n• Tag relea…#cdfd33f5dd
+{"@call":"count","args":{"list":{"@path":"…#4e90d61a8b → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#7dce87f634 → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${owner}"}} → ""
+{"@call":"formatString","args":{"value":"**${step}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#4b31296449 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/step"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/steps"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#66f9eb6e0b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"step","desc"…#4a8f9b1b11 → [{"done":true,"id":"s1","owner":"Ana","step":"…#0de9ad53e6

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const SCRIPTS = ["scripts/release-android.sh", "scripts/release-ios.sh", "scripts/mac.sh"];
-const expo = JSON.parse(readFileSync("app.json", "utf8")).expo;
+const expo = JSON.parse(readFileSync("app.json", "utf8")).expo, brand = JSON.parse(readFileSync("brand.json", "utf8")); // the ids live in brand.json (app.config.ts)
 
 describe("release builds", () => {
   it("the scripts parse, and none uses EAS or uploads to a store", () => {
@@ -21,9 +21,9 @@ describe("release builds", () => {
     expect(readFileSync(".gitignore", "utf8")).toMatch(/^\*\.jks$/m);
   });
 
-  it("app.json has the ids, build numbers and privacy manifest stores ask for", () => {
-    expect(expo.ios.bundleIdentifier).toMatch(/^[a-z][\w-]*(\.[a-z][\w-]*)+$/);
-    expect(expo.android.package).toMatch(/^[a-z]\w*(\.[a-z]\w*)+$/);
+  it("the ids, build numbers and privacy manifest stores ask for", () => {
+    expect(brand.id).toMatch(/^[a-z]\w*(\.[a-z]\w*)+$/); // iOS bundle id and Android package both
+    expect(expo.ios.bundleIdentifier ?? expo.android.package).toBeUndefined(); // only brand.json names them
     expect(expo.ios.buildNumber).toMatch(/^\d+$/);
     expect(Number.isInteger(expo.android.versionCode)).toBe(true);
     expect(expo.ios.privacyManifests.NSPrivacyTracking).toBe(false);

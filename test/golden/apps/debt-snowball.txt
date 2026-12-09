@@ -1,0 +1,115 @@
+# debt-snowball — Debt Snowball
+
+## data
+start #187e183c7c debts:[3] draft:object ui:object view:object
+computed /view/list = [{"balance":6400,"cleared":false,"id":"s2","lender":"C…#e3de83980d
+computed /view/s/count = 3
+computed /view/s/total = 6870
+computed /view/s/avg = 2290
+computed /view/s/done = 1
+computed /view/chart = [{"label":"High","value":320},{"label":"Medium","value…#67f1a20bca
+reload same; reopen same
+without /debts: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⛄ Debt Snowball" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share debts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Debt"
+    Text#tip text="Tick a debt when it hits zero." variant="caption"
+    Row#stats
+      Stat#st_count label="Debts" value=3
+      Stat#st_done label="Cleared" value="1/3"
+      Stat#st_avg label="Avg Balance" value=2290 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 cleared"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
+    TextField#search label="Search" placeholder="Find debts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Car loan**"
+              Text#r_meta text="6400 $ · Medium" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit debt"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5393bdc131
+    Text#empty text="" variant="caption"
+    Chart#chart title="Balance by Interest" data=[{"label":"High","value":320},{"label":"Medium","value…#67f1a20bca
+
+## screen add
+  Column#root
+    Text#title text="## New debt"
+    TextField#in_lender label="Lender" variant="shortText" value="" placeholder="e.g. Store card" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cb8c1b2c4b
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    ChoicePicker#in_rate label="Interest" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    CheckBox#in_cleared label="Cleared" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit debt"
+    TextField#in_lender label="Lender" variant="shortText" value="" placeholder="e.g. Store card" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cb8c1b2c4b
+    TextField#in_balance label="Balance ($)" variant="number" value=0
+    ChoicePicker#in_rate label="Interest" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    CheckBox#in_cleared label="Cleared" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete debt"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/balance = 6400
+  /draft/id = "s2"
+  /draft/lender = "Car loan"
+  /draft/rate = "Medium"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Debt deleted"]
+  headless ok "Debt deleted" unchanged
+save button={} toast=["Lender is required"]
+  headless ok "Lender is required" unchanged
+share button={} native=[["share","⛄ Debt Snowball\n• Car loan\n• Friend loan\n• Store card"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /debts/1/cleared = true
+  /view/list/0/cleared = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["⛄ Deb…#162f09ae32 → "⛄ Debt Snowball\n• Car loan\n• Friend loan\n• Store card"
+{"@call":"count","args":{"list":{"@path":"…#a51a9111da → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#e81f7095b4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/rate"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#d397988a2b → "1 of 3 cleared"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#390987e811 → " $ · "
+{"@call":"formatString","args":{"value":"**${lender}**"}} → "****"
+{"@call":"groupSum","args":{"by":"rate","f…#1687712792 → [{"label":"High","value":320},{"label":"Medium…#67f1a20bca
+{"@call":"if","args":{"condition":{"@call"…#19d0c57a53 → ""
+{"@call":"if","args":{"condition":{"@path"…#a39a4bce87 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#14aae398e1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/debts"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#b33d14db10 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#efb07d83c6 → 2290
+{"@call":"round","args":{"digits":2,"value…#2a555ec3ce → 6870
+{"@call":"sort","args":{"by":"lender","des…#8602291c79 → [{"balance":6400,"cleared":false,"id":"s2","le…#e3de83980d

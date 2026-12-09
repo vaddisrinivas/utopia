@@ -1,0 +1,112 @@
+# fx-wallet — FX Wallet
+
+## data
+start #19e70fbb2e holdings:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":500,"id":"s1","name":"Euro","rate":1.08,"wh…#8729aca235
+computed /view/s/count = 3
+computed /view/s/total = 43500
+computed /view/s/avg = 14500
+computed /view/s/soon = 0
+reload same; reopen same
+without /holdings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💱 FX Wallet" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share holdings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Holding"
+    Text#tip text="Update the rate before you travel." variant="caption"
+    Row#stats
+      Stat#st_count label="Holdings" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Amount" value=14500
+    TextField#search label="Search" placeholder="Find holdings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Euro**"
+              Text#r_meta text="500 · 1.08 · Dec 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit holding"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f4fecab466
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"amount":500,"id":"s1","name":"Euro","rate":1.08,"wh…#8729aca235 dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New holding"
+    TextField#in_name label="Currency" variant="shortText" value="" placeholder="e.g. Euro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0a0e5fcf65
+    TextField#in_amount label="Amount" variant="number" value=0
+    TextField#in_rate label="Rate to home" variant="number" value=0
+    DateTimeInput#in_when label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit holding"
+    TextField#in_name label="Currency" variant="shortText" value="" placeholder="e.g. Euro" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0a0e5fcf65
+    TextField#in_amount label="Amount" variant="number" value=0
+    TextField#in_rate label="Rate to home" variant="number" value=0
+    DateTimeInput#in_when label="Updated" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the updated" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete holding"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💱 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/amount = 500
+  /draft/id = "s1"
+  /draft/name = "Euro"
+  /draft/rate = 1.08
+  /draft/remind = ∅
+  /draft/when = "2026-12-03"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+remove button={} toast=["Holding deleted"]
+  headless ok "Holding deleted" unchanged
+save button={} toast=["Currency is required"]
+  headless ok "Currency is required" unchanged
+share button={} native=[["share","💱 FX Wallet\n• Euro\n• Yen\n• Peso"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["💱 FX …#b83d4f2848 → "💱 FX Wallet\n• Euro\n• Yen\n• Peso"
+{"@call":"count","args":{"above":{"when":{…#f4cb982ece → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#f8a24fc0fa → null
+{"@call":"formatString","args":{"value":"$…#8d8c2a91c7 → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"💱…#2fbdb37f55 → "💱 "
+{"@call":"formatString","args":{"value":"💱 ${/draft/name}"}} → "💱 "
+{"@call":"if","args":{"condition":{"@call"…#0567feaa38 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/holdings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4faa01fa87 → 14500
+{"@call":"round","args":{"digits":2,"value…#21036cdcf6 → 43500
+{"@call":"sort","args":{"by":"when","desc"…#a744295e4d → [{"amount":500,"id":"s1","name":"Euro","rate":…#8729aca235
+{"@call":"today","args":{}} → "2026-03-14"

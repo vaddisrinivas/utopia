@@ -1,0 +1,134 @@
+# interview-prep — Interview Prep
+
+## data
+start #6877e29f4b questions:[3] draft:object ui:object view:object
+computed /view/list = [{"answer":"Missed launch; fixed process.","id":"s2","…#f462cfc48d
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Behavioral","value":2},{"label":"Salary","value":1}]
+reload same; reopen same
+without /questions: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎤 Interview Prep" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share questions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Question"
+    Text#tip text="Tick once you can answer it smoothly." variant="caption"
+    Row#stats
+      Stat#st_count label="Questions" value=3
+      Stat#st_done label="Ready" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 ready"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Behavioral","val…#19a689aabf
+    TextField#search label="Search" placeholder="Find questions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**A time you failed**"
+              Text#r_meta text="Behavioral" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit question"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4c20320753
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Behavioral","value":2},{"label":"Salary","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New question"
+    TextField#in_question label="Question" variant="shortText" value="" placeholder="e.g. Tell me about yourself" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f1583605c
+    TextField#in_answer label="Key points" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate key points"
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Behavioral"] options=[{"label":"Behavioral","value":"Behavioral"},{"label":…#2352f03880
+    CheckBox#in_ready label="Ready" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit question"
+    TextField#in_question label="Question" variant="shortText" value="" placeholder="e.g. Tell me about yourself" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f1583605c
+    TextField#in_answer label="Key points" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate key points"
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Behavioral"] options=[{"label":"Behavioral","value":"Behavioral"},{"label":…#2352f03880
+    CheckBox#in_ready label="Ready" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete question"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/answer = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/answer = "Missed launch; fixed process."
+  /draft/id = "s2"
+  /draft/place = ∅
+  /draft/question = "A time you failed"
+  /draft/type = "Behavioral"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Question deleted"]
+  headless ok "Question deleted" unchanged
+save button={} toast=["Question is required"]
+  headless ok "Question is required" unchanged
+share button={} native=[["share","🎤 Interview Prep\n• A time you failed\n• Salary expectations\n• Tell me about yourself"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /questions/1/ready = true
+  /view/list/0/ready = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"concat","args":{"values":["🎤 Int…#9a70feb1e6 → "🎤 Interview Prep\n• A time you failed\n• Sala…#6974ac2ae8
+{"@call":"concat","args":{"values":[{"@pat…#c109220a65 → ""
+{"@call":"count","args":{"list":{"@path":"…#db75747f09 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#efddee17ab → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Behavioral"
+{"@call":"formatString","args":{"value":"$…#f9f3786301 → "1 of 3 ready"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${type}"}} → ""
+{"@call":"formatString","args":{"value":"**${question}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupCount","args":{"field":"typ…#450641795a → [{"label":"Behavioral","value":2},{"label":"Salary","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#323a2b5722 → ""
+{"@call":"if","args":{"condition":{"@path"…#a418d05dd5 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#71b6b3de18 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/questions"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#8ea0ad9f3b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"question","d…#d538929d6f → [{"answer":"Missed launch; fixed process.","id…#f462cfc48d

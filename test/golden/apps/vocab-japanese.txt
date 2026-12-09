@@ -1,0 +1,111 @@
+# vocab-japanese — Kanji Tracker
+
+## data
+start #5c8de68951 kanji:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kanji":"勉強","reading":"benkyou","recall":…#92a0b02df4
+computed /view/s/count = 3
+computed /view/s/total = 11
+computed /view/s/avg = 3.7
+computed /view/s/done = 1
+reload same; reopen same
+without /kanji: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🈶 Kanji Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share kanji"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Kanji"
+    Text#tip text="Rate recall 1-5." variant="caption"
+    Row#stats
+      Stat#st_count label="Kanji" value=3
+      Stat#st_done label="Needs review" value="1/3"
+      Stat#st_avg label="Avg Recall" value=3.7
+    Progress#progress value=1 max=3 label="1 of 3 needs review"
+    TextField#search label="Search" placeholder="Find kanji…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**勉強**"
+              Text#r_meta text="benkyou · 2" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit kanji"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #faffd4288b
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New kanji"
+    TextField#in_kanji label="Kanji" variant="shortText" value="" placeholder="e.g. 水" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3afe9cad00
+    TextField#in_reading label="Reading" variant="shortText" value="" placeholder="e.g. mizu / sui"
+    Slider#in_recall label="Recall" min=1 max=5 steps=4 value=1
+    CheckBox#in_review label="Needs review" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit kanji"
+    TextField#in_kanji label="Kanji" variant="shortText" value="" placeholder="e.g. 水" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3afe9cad00
+    TextField#in_reading label="Reading" variant="shortText" value="" placeholder="e.g. mizu / sui"
+    Slider#in_recall label="Recall" min=1 max=5 steps=4 value=1
+    CheckBox#in_review label="Needs review" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete kanji"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kanji = "勉強"
+  /draft/reading = "benkyou"
+  /draft/recall = 2
+  /draft/review = true
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Kanji deleted"]
+  headless ok "Kanji deleted" unchanged
+save button={} toast=["Kanji is required"]
+  headless ok "Kanji is required" unchanged
+share button={} native=[["share","🈶 Kanji Tracker\n• 勉強\n• 水\n• 食べる"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /kanji/2/review = false
+  /view/list/0/review = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🈶 Kan…#033ed9dd20 → "🈶 Kanji Tracker\n• 勉強\n• 水\n• 食べる"
+{"@call":"count","args":{"list":{"@path":"…#4fc3e8b5c4 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#bb819988f4 → null
+{"@call":"formatString","args":{"value":"$…#00f76d59e5 → "1 of 3 needs review"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#bdf69c5dac → " · "
+{"@call":"formatString","args":{"value":"**${kanji}**"}} → "**[{\"id\":\"s1\",\"kanji\":\"水\",\"reading\"…#162d5991a4
+{"@call":"if","args":{"condition":{"@call"…#9c5a3dfe2f → ""
+{"@call":"if","args":{"condition":{"@path"…#3a16e710e2 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#cbb74b068f → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/kanji"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#f442ef5a9f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bc5de3e498 → 3.7
+{"@call":"round","args":{"digits":2,"value…#2dc074d5d1 → 11
+{"@call":"sort","args":{"by":"kanji","desc…#42d8669f35 → [{"id":"s3","kanji":"勉強","reading":"benkyou","…#92a0b02df4

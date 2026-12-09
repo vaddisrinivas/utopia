@@ -1,0 +1,119 @@
+# music-theory — Theory Concepts
+
+## data
+start #0620d49ebe concepts:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Scales","concept":"Circle of fifths","explai…#8508129780
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Scales","value":1},{"label":"Harmony","valu…#422e61bdc9
+reload same; reopen same
+without /concepts: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎵 Theory Concepts" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share concepts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Concept"
+    Text#tip text="Write a one-line explanation." variant="caption"
+    Row#stats
+      Stat#st_count label="Concepts" value=3
+      Stat#st_done label="Solid" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 solid"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Harmony","value"…#e879fb4d6d
+    TextField#search label="Search" placeholder="Find concepts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Circle of fifths**"
+              Text#r_meta text="Scales" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit concept"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b57abe95d3
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Area" data=[{"label":"Scales","value":1},{"label":"Harmony","valu…#422e61bdc9
+
+## screen add
+  Column#root
+    Text#title text="## New concept"
+    TextField#in_concept label="Concept" variant="shortText" value="" placeholder="e.g. Circle of fifths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#319afbe30f
+    TextField#in_explain label="In my words" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate in my words"
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Harmony"] options=[{"label":"Harmony","value":"Harmony"},{"label":"Rhyth…#d0b94318ed
+    CheckBox#in_solid label="Solid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit concept"
+    TextField#in_concept label="Concept" variant="shortText" value="" placeholder="e.g. Circle of fifths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#319afbe30f
+    TextField#in_explain label="In my words" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate in my words"
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Harmony"] options=[{"label":"Harmony","value":"Harmony"},{"label":"Rhyth…#d0b94318ed
+    CheckBox#in_solid label="Solid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete concept"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/explain = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/area = "Scales"
+  /draft/concept = "Circle of fifths"
+  /draft/explain = "Keys sorted by sharps and flats"
+  /draft/id = "s1"
+  /draft/solid = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Concept deleted"]
+  headless ok "Concept deleted" unchanged
+save button={} toast=["Concept is required"]
+  headless ok "Concept is required" unchanged
+share button={} native=[["share","🎵 Theory Concepts\n• Circle of fifths\n• Hemiola\n• Secondary dominants"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /concepts/0/solid = false
+  /view/list/0/solid = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🎵 The…#f6e9677caa → "🎵 Theory Concepts\n• Circle of fifths\n• Hemi…#66b8a9bc94
+{"@call":"concat","args":{"values":[{"@pat…#9c292d6464 → ""
+{"@call":"count","args":{"list":{"@path":"…#ee2045ab78 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#68e1753dc9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Harmony"
+{"@call":"formatString","args":{"value":"$…#8219794e9f → "1 of 3 solid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${area}"}} → ""
+{"@call":"formatString","args":{"value":"**${concept}**"}} → "****"
+{"@call":"groupCount","args":{"field":"are…#bd06e1fdca → [{"label":"Scales","value":1},{"label":"Harmon…#422e61bdc9
+{"@call":"if","args":{"condition":{"@call"…#8e3223bf16 → ""
+{"@call":"if","args":{"condition":{"@path"…#7775632d03 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#b8810bfdee → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/concepts"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#f351eecaf9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"concept","de…#d8f37e3543 → [{"area":"Scales","concept":"Circle of fifths"…#8508129780

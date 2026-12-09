@@ -30,13 +30,30 @@
 set -eu
 cd "$(dirname "$0")/.."
 OUT=${OUT:-dist-mac}
-APP="$OUT/Utopia.app"
+# who this build is: brand.json (docs/guide/fork.md). Swift reads it as Brand.swift, made here for each build.
+brand() { node -p "const b=require('./brand.json'); $1"; }
+NAME=$(brand "b.name") SCHEME=$(brand "b.scheme") MACID=$(brand "b.macId") APPID=$(brand "b.id")
+HOSTED=$(brand "b.domain ? 'https://'+b.domain+'/' : 'https://'+b.repo.split('/')[0].toLowerCase()+'.github.io/'+b.repo.split('/')[1]+'/'")
+REPO=$(brand "'https://github.com/'+b.repo")
+APP="$OUT/$NAME.app"
 VERSION=$(node -p "require('./app.json').expo.version")
+BRAND_SWIFT=$(mktemp -d)/Brand.swift
+swift_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+cat > "$BRAND_SWIFT" <<EOF
+import Foundation
+/// Made by scripts/mac.sh from brand.json.
+enum Brand {
+  static let name = "$(swift_str "$NAME")"
+  static let scheme = "$(swift_str "$SCHEME")"
+  static let hosted = URL(string: "$(swift_str "$HOSTED")")!
+  static let repo = "$(swift_str "$REPO")"
+}
+EOF
 TARGET="$(uname -m)-apple-macos12"
 
 # First the page ↔ app bridge: the app's page gets answers; iframes and other origins get an error and run nothing.
 CHECK=$(mktemp -d)
-swiftc -parse-as-library desktop/mac/bridge.swift desktop/mac/site.swift desktop/mac/check.swift -o "$CHECK/check" -framework Cocoa -framework WebKit -target "$TARGET"
+swiftc -parse-as-library "$BRAND_SWIFT" desktop/mac/bridge.swift desktop/mac/site.swift desktop/mac/check.swift -o "$CHECK/check" -framework Cocoa -framework WebKit -target "$TARGET"
 "$CHECK/check" desktop/mac/shim.js
 rm -rf "$CHECK"
 [ "${1:-}" = check ] && exit 0
@@ -48,7 +65,7 @@ cp desktop/mac/shim.js "$APP/Contents/Resources/"
 # the web build's own id (pwa.mjs), shown in the app menu beside the version
 BUILD=$(sed -n 's/.*name="utopia-build" content="\([^"]*\)".*/\1/p' "$APP/Contents/Resources/web/index.html" | head -1)
 
-swiftc -O desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift -o "$APP/Contents/MacOS/Utopia" -framework Cocoa -framework WebKit -target "$TARGET"
+swiftc -O "$BRAND_SWIFT" desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift -o "$APP/Contents/MacOS/Utopia" -framework Cocoa -framework WebKit -target "$TARGET"
 
 ICONSET="$OUT/Utopia.iconset" && mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
@@ -61,9 +78,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Utopia</string>
-  <key>CFBundleDisplayName</key><string>Utopia</string>
-  <key>CFBundleIdentifier</key><string>${ID:-dev.utopia.mac}</string>
+  <key>CFBundleName</key><string>$NAME</string>
+  <key>CFBundleDisplayName</key><string>$NAME</string>
+  <key>CFBundleIdentifier</key><string>${ID:-$MACID}</string>
   <key>CFBundleExecutable</key><string>Utopia</string>
   <key>CFBundleIconFile</key><string>Utopia</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -79,11 +96,11 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>NSLocationUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
   <key>NSLocationWhenInUseUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
   <key>CFBundleURLTypes</key><array><dict>
-    <key>CFBundleURLName</key><string>Utopia app link</string>
-    <key>CFBundleURLSchemes</key><array><string>utopia</string></array>
+    <key>CFBundleURLName</key><string>$NAME app link</string>
+    <key>CFBundleURLSchemes</key><array><string>$SCHEME</string></array>
   </dict></array>
   <key>UTExportedTypeDeclarations</key><array><dict>
-    <key>UTTypeIdentifier</key><string>dev.utopia.app-file</string>
+    <key>UTTypeIdentifier</key><string>$APPID-file</string>
     <key>UTTypeDescription</key><string>Utopia app</string>
     <key>UTTypeConformsTo</key><array><string>public.json</string></array>
     <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>utopia.json</string></array></dict>
@@ -93,7 +110,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
       <key>CFBundleTypeName</key><string>Utopia app</string>
       <key>CFBundleTypeRole</key><string>Viewer</string>
       <key>LSHandlerRank</key><string>Owner</string>
-      <key>LSItemContentTypes</key><array><string>dev.utopia.app-file</string></array>
+      <key>LSItemContentTypes</key><array><string>$APPID-file</string></array>
     </dict>
     <dict>
       <key>CFBundleTypeName</key><string>JSON</string>
@@ -111,14 +128,15 @@ else
   codesign --force --deep -s - "$APP"
 fi
 STAGE="$OUT/stage" && mkdir -p "$STAGE" && cp -R "$APP" "$STAGE/" && ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname Utopia -srcfolder "$STAGE" -ov -format UDZO "$OUT/Utopia.dmg" >/dev/null && rm -rf "$STAGE"
+DMG="$OUT/$NAME.dmg"
+hdiutil create -volname "$NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null && rm -rf "$STAGE"
 if [ -n "${MAC_SIGN_IDENTITY:-}" ]; then
-  codesign --force --timestamp -s "$MAC_SIGN_IDENTITY" "$OUT/Utopia.dmg"
+  codesign --force --timestamp -s "$MAC_SIGN_IDENTITY" "$DMG"
   if [ -n "${MAC_NOTARY_PROFILE:-}" ]; then # sends the DMG to Apple's notary service (not a store upload) and staples the ticket
-    xcrun notarytool submit "$OUT/Utopia.dmg" --keychain-profile "$MAC_NOTARY_PROFILE" --wait
-    xcrun stapler staple "$OUT/Utopia.dmg"
+    xcrun notarytool submit "$DMG" --keychain-profile "$MAC_NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG"
   else
     echo "signed, not notarised: set MAC_NOTARY_PROFILE to notarise"
   fi
 fi
-echo "$OUT/Utopia.dmg ($(du -h "$OUT/Utopia.dmg" | cut -f1))"
+echo "$DMG ($(du -h "$DMG" | cut -f1))"

@@ -1,4 +1,5 @@
-// Shared image basics: the RGBA image type, a growable byte writer, colours and colour quantization.
+// Shared image basics: the RGBA image type, a growable byte writer, colours, and colour quantization (gifenc).
+import { applyPalette, quantize as pnnQuantize } from "gifenc";
 
 /** An RGBA image: 4 bytes per pixel, rows top to bottom. */
 export type Img = { w: number; h: number; d: Uint8ClampedArray };
@@ -10,10 +11,8 @@ export const newImg = (w: number, h: number, fill?: RGBA): Img => {
   if (fill && fill.some((v) => v)) new Uint32Array(d.buffer).fill(pack(fill));
   return { w, h, d };
 };
-export const clone = (im: Img): Img => ({ w: im.w, h: im.h, d: im.d.slice() });
 /** RGBA as one little-endian 32-bit word (the layout of a Uint32Array view on the pixels). */
 export const pack = ([r, g, b, a]: RGBA) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
-export const px = (im: Img, x: number, y: number): RGBA => { const i = (y * im.w + x) * 4, d = im.d; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
 export const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
 export const clamp = (v: number, lo = 0, hi = 255) => (v < lo ? lo : v > hi ? hi : v);
 export const opaque = (im: Img) => { for (let i = 3; i < im.d.length; i += 4) if (im.d[i] !== 255) return false; return true; };
@@ -65,57 +64,19 @@ export const le32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o
 export const ascii = (b: Uint8Array, o: number, n: number) => String.fromCharCode(...b.subarray(o, o + n));
 export const concat = (parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) (out.set(p, o), (o += p.length)); return out; };
 
-// ---- Colour quantization: histogram (5 bits per colour, 3 for alpha) → median cut → k-means polish.
+// ---- Colour quantization (gifenc's PnnQuant) and palette mapping
 
 /** A palette of RGBA colours, 4 bytes each, plus how many pixels went to each. */
 export type Palette = { colors: Uint8Array; counts: number[] };
 const KEY = (r: number, g: number, b: number, a: number) => ((r >> 3) << 13) | ((g >> 3) << 8) | ((b >> 3) << 3) | (a >> 5);
 
+/** Up to n colours, most used first. */
 export function quantize(im: Img, n: number): Palette {
-  n = Math.max(2, Math.min(256, n | 0));
-  const cnt = new Uint32Array(1 << 18), sum = new Float64Array(4 << 18), d = im.d;
-  for (let i = 0; i < d.length; i += 4) {
-    const a = d[i + 3] < 8 ? 0 : d[i + 3], k = a ? KEY(d[i], d[i + 1], d[i + 2], a) : 0;
-    cnt[k]++; const s = k * 4; sum[s] += a ? d[i] : 0; sum[s + 1] += a ? d[i + 1] : 0; sum[s + 2] += a ? d[i + 2] : 0; sum[s + 3] += a;
-  }
-  const keys: number[] = [];
-  for (let k = 0; k < cnt.length; k++) if (cnt[k]) keys.push(k);
-  const col = new Float64Array(keys.length * 4), w = new Float64Array(keys.length);
-  keys.forEach((k, j) => { w[j] = cnt[k]; for (let c = 0; c < 4; c++) col[j * 4 + c] = sum[k * 4 + c] / cnt[k]; });
-  // Median cut: split the box with the widest weighted range at its weighted median.
-  let boxes: number[][] = [keys.map((_, j) => j)];
-  while (boxes.length < n) {
-    let best = -1, bc = 0, br = 0;
-    boxes.forEach((bx, bi) => {
-      if (bx.length < 2) return;
-      for (let c = 0; c < 4; c++) { let lo = 1e9, hi = -1; for (const j of bx) { const v = col[j * 4 + c]; if (v < lo) lo = v; if (v > hi) hi = v; } let tw = 0; for (const j of bx) tw += w[j]; const r = (hi - lo) * Math.sqrt(tw); if (r > br) (br = r), (best = bi), (bc = c); }
-    });
-    if (best < 0) break;
-    const bx = boxes[best].sort((p, q) => col[p * 4 + bc] - col[q * 4 + bc]);
-    let tw = 0, acc = 0, cut = 1; for (const j of bx) tw += w[j];
-    for (let t = 0; t < bx.length - 1; t++) { acc += w[bx[t]]; if (acc >= tw / 2) { cut = t + 1; break; } }
-    boxes = [...boxes.slice(0, best), bx.slice(0, cut), bx.slice(cut), ...boxes.slice(best + 1)];
-  }
-  let pal = boxes.map((bx) => { const m = [0, 0, 0, 0]; let tw = 0; for (const j of bx) { tw += w[j]; for (let c = 0; c < 4; c++) m[c] += col[j * 4 + c] * w[j]; } return m.map((v) => v / tw); });
-  // A few k-means rounds over the histogram buckets.
-  const assign = new Int32Array(keys.length);
-  for (let it = 0; it < 4; it++) {
-    const acc = pal.map(() => [0, 0, 0, 0, 0]);
-    for (let j = 0; j < keys.length; j++) { const p = nearestF(pal, col[j * 4], col[j * 4 + 1], col[j * 4 + 2], col[j * 4 + 3]); assign[j] = p; const a = acc[p]; for (let c = 0; c < 4; c++) a[c] += col[j * 4 + c] * w[j]; a[4] += w[j]; }
-    pal = pal.map((p, i) => (acc[i][4] ? acc[i].slice(0, 4).map((v) => v / acc[i][4]) : p));
-  }
-  const counts = pal.map(() => 0);
-  for (let j = 0; j < keys.length; j++) counts[assign[j]] += w[j];
-  const order = pal.map((_, i) => i).filter((i) => counts[i] > 0).sort((a, b) => counts[b] - counts[a]);
-  const colors = new Uint8Array(order.length * 4);
-  order.forEach((p, i) => colors.set(pal[p].map((v) => Math.round(v)), i * 4));
-  return { colors, counts: order.map((p) => counts[p]) };
+  const pal = pnnQuantize(im.d, Math.max(2, Math.min(256, n | 0)), { format: "rgba4444" }), cnt = pal.map(() => 0);
+  for (const i of applyPalette(im.d, pal, "rgba4444")) cnt[i]++;
+  const order = pal.map((_, i) => i).filter((i) => cnt[i]).sort((a, b) => cnt[b] - cnt[a]);
+  return { colors: Uint8Array.from(order.flatMap((i) => [pal[i][0], pal[i][1], pal[i][2], pal[i][3] ?? 255])), counts: order.map((i) => cnt[i]) };
 }
-const nearestF = (pal: number[][], r: number, g: number, b: number, a: number) => {
-  let bi = 0, bd = Infinity;
-  for (let i = 0; i < pal.length; i++) { const p = pal[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, da = p[3] - a, dd = dr * dr * 2 + dg * dg * 4 + db * db * 3 + da * da * 3; if (dd < bd) (bd = dd), (bi = i); }
-  return bi;
-};
 
 /** Map every pixel to its nearest palette entry, optionally with Floyd–Steinberg error diffusion. */
 export function remap(im: Img, colors: Uint8Array, dither = false): Uint8Array {

@@ -1,0 +1,121 @@
+# followup-waiting-on — Waiting On
+
+## data
+start #08b618f253 items:[3] draft:object ui:object view:object
+computed /view/list = [{"asked":"2026-12-04","due":"2026-12-12","id":"s3","w…#56fb771e16
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🕰️ Waiting On" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Review every Friday." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Budget"
+            Column#r_info weight=1
+              Text#r_title text="**Budget**"
+              Text#r_meta text="Finance · Dec 4 · Dec 12" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #59863aa68d
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Items by day" data=[{"asked":"2026-12-01","due":"2026-12-09","id":"s1","w…#ca5b841d14 dateKey="asked" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_what label="Waiting for" variant="shortText" value="" placeholder="e.g. Contract" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#990b034338
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Legal"
+    DateTimeInput#in_asked label="Asked on" enableDate=true value=""
+    DateTimeInput#in_due label="Expected" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the asked on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_what label="Waiting for" variant="shortText" value="" placeholder="e.g. Contract" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#990b034338
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Legal"
+    DateTimeInput#in_asked label="Asked on" enableDate=true value=""
+    DateTimeInput#in_due label="Expected" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the asked on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕰️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/asked = "2026-12-04"
+  /draft/due = "2026-12-12"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/what = "Budget"
+  /draft/who = "Finance"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/asked = "2026-03-14"
+  headless ok "Done" #70a62825ff
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Waiting for is required"]
+  headless ok "Waiting for is required" unchanged
+share button={} native=[["share","🕰️ Waiting On\n• Budget\n• Assets\n• Contract"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#a8cfb24dd8 → false
+{"@call":"concat","args":{"values":["🕰️ Wa…#dfe5d1216d → "🕰️ Waiting On\n• Budget\n• Assets\n• Contract"
+{"@call":"count","args":{"above":{"asked":…#3c9ac4a73b → 3
+{"@call":"daily","args":{"date":"asked","d…#fe35ebb130 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"formatString","args":{"value":"${what}"}} → ""
+{"@call":"formatString","args":{"value":"$…#65a33d2839 → " ·  · "
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"🕰…#22c1a0e668 → "🕰️ "
+{"@call":"formatString","args":{"value":"🕰…#f030ac7830 → "🕰️ "
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"asked","desc…#c0fdfe4c60 → [{"asked":"2026-12-04","due":"2026-12-12","id"…#56fb771e16
+{"@call":"today","args":{}} → "2026-03-14"

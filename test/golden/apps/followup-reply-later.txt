@@ -1,0 +1,113 @@
+# followup-reply-later — Reply Later
+
+## data
+start #c91c311589 messages:[3] draft:object ui:object view:object
+computed /view/list = [{"due":"2026-12-07","from":"Ana","id":"s1","prio":"hi…#e197c26726
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"high","value":1},{"label":"low","value":1},…#ee528086f3
+reload same; reopen same
+without /messages: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏳ Reply Later" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share messages"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Message"
+    Text#tip text="Reply within a day." variant="caption"
+    Row#stats
+      Stat#st_count label="Messages" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"low","value":"lo…#f5dc0a3bc4
+    TextField#search label="Search" placeholder="Find messages…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Ana**"
+              Text#r_meta text="Contract · Dec 7 · high" variant="caption"
+            Badge#r_tag text="high" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit message"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9d5c95255b
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Priority" data=[{"label":"high","value":1},{"label":"low","value":1},…#ee528086f3
+    Calendar#cal data=[{"due":"2026-12-07","from":"Ana","id":"s1","prio":"hi…#7b16abe4df dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New message"
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c3997b0646
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Contract"
+    DateTimeInput#in_due label="Reply by" enableDate=true value=""
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit message"
+    TextField#in_from label="From" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c3997b0646
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Contract"
+    DateTimeInput#in_due label="Reply by" enableDate=true value=""
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    CheckBox#f_remind label="🔔 Remind me on the reply by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete message"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏳ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/due = "2026-12-07"
+  /draft/from = "Ana"
+  /draft/id = "s1"
+  /draft/prio = "high"
+  /draft/remind = ∅
+  /draft/topic = "Contract"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Message deleted"]
+  headless ok "Message deleted" unchanged
+save button={} toast=["From is required"]
+  headless ok "From is required" unchanged
+share button={} native=[["share","⏳ Reply Later\n• Ana\n• Mei\n• Raj"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["⏳ Rep…#42a54fd2c1 → "⏳ Reply Later\n• Ana\n• Mei\n• Raj"
+{"@call":"count","args":{"above":{"due":{"…#040617f7f7 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#8c2436052a → null
+{"@call":"first","args":{"value":{"@path":"/draft/prio"}}} → "low"
+{"@call":"formatString","args":{"value":"$…#f874d4b7f6 → " ·  · "
+{"@call":"formatString","args":{"value":"**${from}**"}} → "****"
+{"@call":"formatString","args":{"value":"⏳…#a372c10d5d → "⏳ "
+{"@call":"formatString","args":{"value":"⏳ ${/draft/from}"}} → "⏳ "
+{"@call":"groupCount","args":{"field":"pri…#5256f0e14d → [{"label":"high","value":1},{"label":"low","va…#ee528086f3
+{"@call":"if","args":{"condition":{"@call"…#98fe40d7db → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/from"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/messages"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#b4496a1f83 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#58eb0b47b8 → [{"due":"2026-12-07","from":"Ana","id":"s1","p…#e197c26726
+{"@call":"today","args":{}} → "2026-03-14"

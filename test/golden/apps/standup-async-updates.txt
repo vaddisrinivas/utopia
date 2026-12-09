@@ -1,0 +1,118 @@
+# standup-async-updates — Async Updates
+
+## data
+start #d21113d1a0 updates:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","done":"Icons","id":"s3","next":…#a613ac65dc
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /updates: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💻 Async Updates" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share updates"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Update"
+    Text#tip text="Write for readers." variant="caption"
+    Row#stats
+      Stat#st_count label="Updates" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find updates…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Mei**"
+              Text#r_meta text="Dec 2 · Review" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit update"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f032b3c9c0
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Updates by day" data=[{"date":"2026-12-01","done":"Login done","id":"s1","n…#78a3b1696e dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New update"
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#880aaa7ae7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_done label="Done" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate done"
+    TextField#in_next label="Next" variant="shortText" value="" placeholder="e.g. Signup"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit update"
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#880aaa7ae7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_done label="Done" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate done"
+    TextField#in_next label="Next" variant="shortText" value="" placeholder="e.g. Signup"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete update"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💻 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/done = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/done = "Icons"
+  /draft/id = "s3"
+  /draft/next = "Review"
+  /draft/remind = ∅
+  /draft/who = "Mei"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Update deleted"]
+  headless ok "Update deleted" unchanged
+save button={} toast=["Who is required"]
+  headless ok "Who is required" unchanged
+share button={} native=[["share","💻 Async Updates\n• Mei\n• Ana\n• Raj"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💻 Asy…#5b8cb69c58 → "💻 Async Updates\n• Mei\n• Ana\n• Raj"
+{"@call":"concat","args":{"values":[{"@pat…#f80b1f6aaa → ""
+{"@call":"count","args":{"above":{"date":{…#9407fdcb3b → 3
+{"@call":"daily","args":{"date":"date","da…#3a0a346d32 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#71e7539e5d → null
+{"@call":"formatString","args":{"value":"$…#3e5a6e6b32 → " · "
+{"@call":"formatString","args":{"value":"**${who}**"}} → "****"
+{"@call":"formatString","args":{"value":"💻…#9a0caa3668 → "💻 "
+{"@call":"formatString","args":{"value":"💻 ${/draft/who}"}} → "💻 "
+{"@call":"if","args":{"condition":{"@call"…#64273208c2 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/who"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/updates"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/who"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#4cc28a8a40 → [{"date":"2026-12-02","done":"Icons","id":"s3"…#a613ac65dc
+{"@call":"today","args":{}} → "2026-03-14"

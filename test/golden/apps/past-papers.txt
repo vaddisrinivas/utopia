@@ -1,0 +1,119 @@
+# past-papers — Past Papers
+
+## data
+start #6f1424196a papers:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-20","id":"s3","paper":"2024 Paper 2"…#ce1da425e9
+computed /view/s/count = 3
+computed /view/s/total = 225
+computed /view/s/avg = 75
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 225
+computed /view/chart = [{"label":"Math","value":78},{"label":"Physics","value…#138e5a0231
+reload same; reopen same
+without /papers: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📄 Past Papers" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share papers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Paper"
+    Text#tip text="Record the score right away." variant="caption"
+    Row#stats
+      Stat#st_count label="Papers" value=3
+      Stat#st_total label="Total Score" value=225 caption="%"
+      Stat#st_week label="This week" value=225 caption="%"
+    Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Math","value":"M…#38facb1d4b
+    TextField#search label="Search" placeholder="Find papers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**2024 Paper 2**"
+              Text#r_meta text="Chem · 82 % · Nov 20" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit paper"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a9bbcc476d
+    Text#empty text="" variant="caption"
+    Chart#chart title="Score by Subject" data=[{"label":"Math","value":78},{"label":"Physics","value…#138e5a0231
+
+## screen add
+  Column#root
+    Text#title text="## New paper"
+    TextField#in_paper label="Paper" variant="shortText" value="" placeholder="e.g. 2024 Paper 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8873be2ce9
+    ChoicePicker#in_subject label="Subject" displayStyle="chips" value=["Math"] options=[{"label":"Math","value":"Math"},{"label":"Physics","v…#cdb4e4d527
+    Slider#in_score label="Score (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit paper"
+    TextField#in_paper label="Paper" variant="shortText" value="" placeholder="e.g. 2024 Paper 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8873be2ce9
+    ChoicePicker#in_subject label="Subject" displayStyle="chips" value=["Math"] options=[{"label":"Math","value":"Math"},{"label":"Physics","v…#cdb4e4d527
+    Slider#in_score label="Score (%)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete paper"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📄 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-20"
+  /draft/id = "s3"
+  /draft/paper = "2024 Paper 2"
+  /draft/remind = ∅
+  /draft/score = 82
+  /draft/subject = "Chem"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Paper deleted"]
+  headless ok "Paper deleted" unchanged
+save button={} toast=["Paper is required"]
+  headless ok "Paper is required" unchanged
+share button={} native=[["share","📄 Past Papers\n• 2024 Paper 2\n• 2023 Paper 2\n• 2024 Paper 1"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📄 Pas…#ede9562869 → "📄 Past Papers\n• 2024 Paper 2\n• 2023 Paper 2\n• 2024 Paper 1"
+{"@call":"daily","args":{"date":"date","da…#25b7ac1502 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#c314cd49c6 → null
+{"@call":"first","args":{"value":{"@path":…#d076c749e7 → "Math"
+{"@call":"formatString","args":{"value":"$…#f9548f4d89 → " ·  % · "
+{"@call":"formatString","args":{"value":"**${paper}**"}} → "****"
+{"@call":"formatString","args":{"value":"📄…#b27f8e2fc8 → "📄 "
+{"@call":"formatString","args":{"value":"📄…#6d4cbadb04 → "📄 "
+{"@call":"groupSum","args":{"by":"subject"…#e9e2f9843b → [{"label":"Math","value":78},{"label":"Physics…#138e5a0231
+{"@call":"if","args":{"condition":{"@call"…#eeb528c296 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#63938280fe → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/papers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#24b4381277 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2950e6ac2b → 75
+{"@call":"round","args":{"digits":2,"value…#cca14e9e5b → 225
+{"@call":"round","args":{"digits":2,"value…#5b235f4ff2 → 225
+{"@call":"sort","args":{"by":"date","desc"…#77cbea32c5 → [{"date":"2026-11-20","id":"s3","paper":"2024 …#ce1da425e9
+{"@call":"today","args":{}} → "2026-03-14"

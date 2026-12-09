@@ -1,0 +1,142 @@
+# photo-spots — Photo Spots
+
+## data
+start #c1f58b720c spots:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Harbor","id":"s1","name":"Harbor bridge","sh…#7de97a04fe
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Golden hour","value":1},{"label":"Sunrise",…#f17bf02d96
+reload same; reopen same
+without /spots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📸 Photo Spots" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share spots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Spot"
+    Text#tip text="Golden hour is best." variant="caption"
+    Row#stats
+      Stat#st_count label="Spots" value=3
+      Stat#st_done label="Shot" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 shot"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sunrise","value"…#b2f21d0c58
+    TextField#search label="Search" placeholder="Find spots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Harbor bridge"
+            Column#r_info weight=1
+              Text#r_title text="**Harbor bridge**"
+              Text#r_meta text="Golden hour · Harbor" variant="caption"
+            Badge#r_tag text="Golden hour" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit spot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ae17f69e23
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Best time" data=[{"label":"Golden hour","value":1},{"label":"Sunrise",…#f17bf02d96
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New spot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Spot" variant="shortText" value="" placeholder="e.g. Harbor bridge" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ffce0c0c62
+    ChoicePicker#in_time label="Best time" displayStyle="chips" value=["Sunrise"] options=[{"label":"Sunrise","value":"Sunrise"},{"label":"Midda…#22a8d57642
+    TextField#in_area label="Area" variant="shortText" value="" placeholder="e.g. Harbor"
+    CheckBox#in_shot label="Shot" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit spot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Spot" variant="shortText" value="" placeholder="e.g. Harbor bridge" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ffce0c0c62
+    ChoicePicker#in_time label="Best time" displayStyle="chips" value=["Sunrise"] options=[{"label":"Sunrise","value":"Sunrise"},{"label":"Midda…#22a8d57642
+    TextField#in_area label="Area" variant="shortText" value="" placeholder="e.g. Harbor"
+    CheckBox#in_shot label="Shot" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete spot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/area = "Harbor"
+  /draft/id = "s1"
+  /draft/name = "Harbor bridge"
+  /draft/photo = ∅
+  /draft/place = ∅
+  /draft/shot = true
+  /draft/time = "Golden hour"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Spot deleted"]
+  headless ok "Spot deleted" unchanged
+save button={} toast=["Spot is required"]
+  headless ok "Spot is required" unchanged
+share button={} native=[["share","📸 Photo Spots\n• Harbor bridge\n• Neon street\n• Old tower"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /spots/0/shot = false
+  /view/list/0/shot = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📸 Pho…#21caeddea3 → "📸 Photo Spots\n• Harbor bridge\n• Neon street\n• Old tower"
+{"@call":"count","args":{"list":{"@path":"…#5d6f48c851 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#47510acddc → null
+{"@call":"first","args":{"value":{"@path":"/draft/time"}}} → "Sunrise"
+{"@call":"formatString","args":{"value":"$…#76c771b1d2 → "1 of 3 shot"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#8b5314d5fe → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupCount","args":{"field":"tim…#19476781ec → [{"label":"Golden hour","value":1},{"label":"S…#f17bf02d96
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#1b071b5951 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#ffb4394303 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/spots"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#0f0fad1c39 → [{"area":"Harbor","id":"s1","name":"Harbor bri…#7de97a04fe

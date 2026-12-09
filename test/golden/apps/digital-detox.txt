@@ -1,0 +1,116 @@
+# digital-detox — Digital Detox
+
+## data
+start #f7f789a54b windows:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","kept":true,"min":45,"name":"Dinner no scr…#6e46149afb
+computed /view/s/count = 3
+computed /view/s/total = 435
+computed /view/s/avg = 145
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Morning","value":30},{"label":"Meals","valu…#6ef3d0d3f5
+reload same; reopen same
+without /windows: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📵 Digital Detox" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share windows"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Window"
+    Text#tip text="Start with one hour after waking." variant="caption"
+    Row#stats
+      Stat#st_count label="Windows" value=3
+      Stat#st_done label="Kept" value="2/3"
+      Stat#st_avg label="Avg Length" value=145 caption="min"
+    Progress#progress value=2 max=3 label="2 of 3 kept"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#6b2fdc72e8
+    TextField#search label="Search" placeholder="Find windows…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Dinner no screens**"
+              Text#r_meta text="Meals · 45 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit window"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ad312863e3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Length by When" data=[{"label":"Morning","value":30},{"label":"Meals","valu…#6ef3d0d3f5
+
+## screen add
+  Column#root
+    Text#title text="## New window"
+    TextField#in_name label="Window" variant="shortText" value="" placeholder="e.g. Phone-free breakfast" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91b81eacc5
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Meals…#201a352403
+    TextField#in_min label="Length (min)" variant="number" value=10
+    CheckBox#in_kept label="Kept" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit window"
+    TextField#in_name label="Window" variant="shortText" value="" placeholder="e.g. Phone-free breakfast" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91b81eacc5
+    ChoicePicker#in_when label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Meals…#201a352403
+    TextField#in_min label="Length (min)" variant="number" value=10
+    CheckBox#in_kept label="Kept" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete window"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/kept = true
+  /draft/min = 45
+  /draft/name = "Dinner no screens"
+  /draft/when = "Meals"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Window deleted"]
+  headless ok "Window deleted" unchanged
+save button={} toast=["Window is required"]
+  headless ok "Window is required" unchanged
+share button={} native=[["share","📵 Digital Detox\n• Dinner no screens\n• Phone-free breakfast\n• Sunday offline"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /view/list/0/kept = false
+  /view/s/done = 1
+  /windows/1/kept = false
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["📵 Dig…#4b6e741a28 → "📵 Digital Detox\n• Dinner no screens\n• Phone…#ddb7d1b196
+{"@call":"count","args":{"list":{"@path":"…#c2d5cea96a → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#a36a91741e → null
+{"@call":"first","args":{"value":{"@path":"/draft/when"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#2db2d20513 → "2 of 3 kept"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#66fdb38c88 → " ·  min"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"when","f…#3b5587f921 → [{"label":"Morning","value":30},{"label":"Meal…#6ef3d0d3f5
+{"@call":"if","args":{"condition":{"@call"…#29da5667c5 → ""
+{"@call":"if","args":{"condition":{"@path"…#a583287755 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/windows"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2ee5e5b3a3 → 145
+{"@call":"round","args":{"digits":2,"value…#aa27733ae4 → 435
+{"@call":"sort","args":{"by":"name","desc"…#9b39e3661b → [{"id":"s2","kept":true,"min":45,"name":"Dinne…#6e46149afb

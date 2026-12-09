@@ -1,0 +1,110 @@
+# neighbour-favours — Neighbour Favours
+
+## data
+start #0565f55974 favours:[3] draft:object ui:object view:object
+computed /view/list = [{"dir":"I owe","id":"s1","settled":false,"what":"Borr…#e49e97652d
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"I owe","value":1},{"label":"They owe","value":2}]
+reload same; reopen same
+without /favours: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🤝 Neighbour Favours" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share favours"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Favour"
+    Text#tip text="Tick when returned." variant="caption"
+    Row#stats
+      Stat#st_count label="Favours" value=3
+      Stat#st_done label="Settled" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 settled"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"I owe","value":"…#01d5e381c3
+    TextField#search label="Search" placeholder="Find favours…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Borrowed ladder**"
+              Text#r_meta text="Mr Patel · I owe" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit favour"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b755859195
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Direction" data=[{"label":"I owe","value":1},{"label":"They owe","value":2}]
+
+## screen add
+  Column#root
+    Text#title text="## New favour"
+    TextField#in_what label="Favour" variant="shortText" value="" placeholder="e.g. Borrowed ladder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9b7a79f4de
+    TextField#in_who label="Neighbour" variant="shortText" value="" placeholder="e.g. Mr Patel"
+    ChoicePicker#in_dir label="Direction" displayStyle="chips" value=["I owe"] options=[{"label":"I owe","value":"I owe"},{"label":"They owe"…#6b9f294769
+    CheckBox#in_settled label="Settled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit favour"
+    TextField#in_what label="Favour" variant="shortText" value="" placeholder="e.g. Borrowed ladder" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9b7a79f4de
+    TextField#in_who label="Neighbour" variant="shortText" value="" placeholder="e.g. Mr Patel"
+    ChoicePicker#in_dir label="Direction" displayStyle="chips" value=["I owe"] options=[{"label":"I owe","value":"I owe"},{"label":"They owe"…#6b9f294769
+    CheckBox#in_settled label="Settled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete favour"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/dir = "I owe"
+  /draft/id = "s1"
+  /draft/what = "Borrowed ladder"
+  /draft/who = "Mr Patel"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Favour deleted"]
+  headless ok "Favour deleted" unchanged
+save button={} toast=["Favour is required"]
+  headless ok "Favour is required" unchanged
+share button={} native=[["share","🤝 Neighbour Favours\n• Borrowed ladder\n• Fed the cat\n• Took in parcel"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /favours/0/settled = true
+  /view/list/0/settled = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🤝 Nei…#89699061d8 → "🤝 Neighbour Favours\n• Borrowed ladder\n• Fed…#fa3f3a31d9
+{"@call":"count","args":{"list":{"@path":"…#4fcfadbff0 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#db149054f3 → null
+{"@call":"first","args":{"value":{"@path":"/draft/dir"}}} → "I owe"
+{"@call":"formatString","args":{"value":"$…#0eb72700c4 → "1 of 3 settled"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${who} · ${dir}"}} → " · "
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"groupCount","args":{"field":"dir…#e86d454f19 → [{"label":"I owe","value":1},{"label":"They owe","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#b9abd89671 → ""
+{"@call":"if","args":{"condition":{"@path"…#0c52891f03 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/favours"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"what","desc"…#d347ec422a → [{"dir":"I owe","id":"s1","settled":false,"wha…#e49e97652d

@@ -1,0 +1,130 @@
+# coach-drills — Drill Library
+
+## data
+start #e757f32180 drills:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","name":"Corner shots","notes":"Two lines",…#62ddaf16ff
+computed /view/s/count = 3
+computed /view/s/total = 26
+computed /view/s/avg = 8.7
+computed /view/chart = [{"label":"Passing","value":6},{"label":"Shooting","va…#257d03569d
+reload same; reopen same
+without /drills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧠 Drill Library" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drill"
+    Text#tip text="Rate each drill after use." variant="caption"
+    Row#stats
+      Stat#st_count label="Drills" value=3
+      Stat#st_total label="Total Players" value=26
+      Stat#st_avg label="Avg Players" value=8.7
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Passing","value"…#4a00f588b5
+    TextField#search label="Search" placeholder="Find drills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Corner shots**"
+              Text#r_meta text="Shooting · 8" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit drill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d6e9efbd7e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Players by Skill" data=[{"label":"Passing","value":6},{"label":"Shooting","va…#257d03569d
+
+## screen add
+  Column#root
+    Text#title text="## New drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Rondo" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Passing"] options=[{"label":"Passing","value":"Passing"},{"label":"Shoot…#7e4ce657de
+    Slider#in_players label="Players" min=1 max=30 steps=29 value=1
+    TextField#in_notes label="Setup" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate setup"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Rondo" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Passing"] options=[{"label":"Passing","value":"Passing"},{"label":"Shoot…#7e4ce657de
+    Slider#in_players label="Players" min=1 max=30 steps=29 value=1
+    TextField#in_notes label="Setup" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate setup"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/name = "Corner shots"
+  /draft/notes = "Two lines"
+  /draft/players = 8
+  /draft/skill = "Shooting"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Drill deleted"]
+  headless ok "Drill deleted" unchanged
+save button={} toast=["Drill is required"]
+  headless ok "Drill is required" unchanged
+share button={} native=[["share","🧠 Drill Library\n• Corner shots\n• Rondo\n• Shuttle runs"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🧠 Dri…#56c3e9b404 → "🧠 Drill Library\n• Corner shots\n• Rondo\n• Shuttle runs"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#4344cfccc6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/skill"}}} → "Passing"
+{"@call":"formatString","args":{"value":"$…#a05cf8d84d → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"skill","…#fdda900db1 → [{"label":"Passing","value":6},{"label":"Shoot…#257d03569d
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#7e8b108e17 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drills"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d74210bc7f → 8.7
+{"@call":"round","args":{"digits":2,"value…#40a76ef63e → 26
+{"@call":"sort","args":{"by":"name","desc"…#15e977f1d3 → [{"id":"s2","name":"Corner shots","notes":"Two…#62ddaf16ff

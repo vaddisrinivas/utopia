@@ -1,0 +1,130 @@
+# referral-ledger — Referral Ledger
+
+## data
+start #47ec79b5c3 referrals:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","lead":"Pixel Print","referrer":"Dan K.","…#cb1d1ecef8
+computed /view/s/count = 3
+computed /view/s/total = 8200
+computed /view/s/avg = 2733.3
+computed /view/s/done = 1
+reload same; reopen same
+without /referrals: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔗 Referral Ledger" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share referrals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Referral"
+    Text#tip text="Tick when you have said thanks." variant="caption"
+    Row#stats
+      Stat#st_count label="Referrals" value=3
+      Stat#st_done label="Thanked" value="1/3"
+      Stat#st_avg label="Avg Deal value" value=2733.3 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 thanked"
+    TextField#search label="Search" placeholder="Find referrals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Dan K.**"
+              Text#r_meta text="Pixel Print · 1200 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit referral"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9cae302cc1
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New referral"
+    TextField#in_referrer label="Referred by" variant="shortText" value="" placeholder="e.g. Sara Lopez" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b40bb81fa9
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_lead label="New contact" variant="shortText" value="" placeholder="e.g. Orbit Labs"
+    TextField#in_value label="Deal value ($)" variant="number" value=0
+    CheckBox#in_thanked label="Thanked" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit referral"
+    TextField#in_referrer label="Referred by" variant="shortText" value="" placeholder="e.g. Sara Lopez" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b40bb81fa9
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_lead label="New contact" variant="shortText" value="" placeholder="e.g. Orbit Labs"
+    TextField#in_value label="Deal value ($)" variant="number" value=0
+    CheckBox#in_thanked label="Thanked" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete referral"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/lead = "Pixel Print"
+  /draft/referrer = "Dan K."
+  /draft/value = 1200
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Referral deleted"]
+  headless ok "Referral deleted" unchanged
+save button={} toast=["Referred by is required"]
+  headless ok "Referred by is required" unchanged
+share button={} native=[["share","🔗 Referral Ledger\n• Dan K.\n• Nora\n• Sara Lopez"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /referrals/1/thanked = true
+  /view/list/0/thanked = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/referrer = "Ada Lovelace"
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@call":…#ae26e51b9e → false
+{"@call":"concat","args":{"values":["🔗 Ref…#ec0b1fd032 → "🔗 Referral Ledger\n• Dan K.\n• Nora\n• Sara Lopez"
+{"@call":"count","args":{"list":{"@path":"…#ce9f9cdee0 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#b71aa11cd7 → null
+{"@call":"formatString","args":{"value":"$…#890ddbd15a → "1 of 3 thanked"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#67ccc690f6 → " ·  $"
+{"@call":"formatString","args":{"value":"**${referrer}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#91685aa25e → ""
+{"@call":"if","args":{"condition":{"@path"…#b114cae81a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#e1dfa96183 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/referrals"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#210a5b900d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#99b1fa1423 → 2733.3
+{"@call":"round","args":{"digits":2,"value…#ce447e9e94 → 8200
+{"@call":"sort","args":{"by":"referrer","d…#82f8cce34f → [{"id":"s2","lead":"Pixel Print","referrer":"D…#cb1d1ecef8

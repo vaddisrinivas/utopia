@@ -1,0 +1,124 @@
+# thera-session-prep — Therapy Session Prep
+
+## data
+start #661aeaf8d7 topics:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-10","id":"s1","name":"Sleep and worr…#7956052930
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"High","value":1},{"label":"Medium","value":…#4e85696b79
+reload same; reopen same
+without /topics: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛋️ Therapy Session Prep" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share topics"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Topic"
+    Text#tip text="Write as things come up." variant="caption"
+    Row#stats
+      Stat#st_count label="Topics" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
+    TextField#search label="Search" placeholder="Find topics…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Sleep and worry**"
+              Text#r_meta text="Dec 10 · High" variant="caption"
+            Badge#r_tag text="High" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit topic"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8fe68799ca
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Priority" data=[{"label":"High","value":1},{"label":"Medium","value":…#4e85696b79
+    Heatmap#heat title="Topics by day" data=[{"date":"2026-12-10","id":"s1","name":"Sleep and worr…#7956052930 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New topic"
+    TextField#in_name label="Topic" variant="shortText" value="" placeholder="e.g. Sleep and worry" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    DateTimeInput#in_date label="Session" enableDate=true value=""
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the session" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit topic"
+    TextField#in_name label="Topic" variant="shortText" value="" placeholder="e.g. Sleep and worry" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    DateTimeInput#in_date label="Session" enableDate=true value=""
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"Medium","valu…#c428b08cca
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the session" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete topic"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛋️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-12-10"
+  /draft/id = "s1"
+  /draft/name = "Sleep and worry"
+  /draft/notes = "Waking at 3am"
+  /draft/priority = "High"
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Topic deleted"]
+  headless ok "Topic deleted" unchanged
+save button={} toast=["Topic is required"]
+  headless ok "Topic is required" unchanged
+share button={} native=[["share","🛋️ Therapy Session Prep\n• Sleep and worry\n• Work boundaries\n• Family call"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🛋️ Th…#0559512cfa → "🛋️ Therapy Session Prep\n• Sleep and worry\n•…#1dcc40aa7a
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"above":{"date":{…#4105d78e60 → 3
+{"@call":"daily","args":{"date":"date","da…#6520c85834 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#87f2e7ceaa → null
+{"@call":"first","args":{"value":{"@path":…#41752816f8 → "Low"
+{"@call":"formatString","args":{"value":"$…#19b36df61d → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛋…#03b9ecad24 → "🛋️ "
+{"@call":"formatString","args":{"value":"🛋…#4ddebff843 → "🛋️ "
+{"@call":"groupCount","args":{"field":"pri…#15332a32e9 → [{"label":"High","value":1},{"label":"Medium",…#4e85696b79
+{"@call":"if","args":{"condition":{"@call"…#5612f0a08c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/topics"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#8bcede48f8 → [{"date":"2026-12-10","id":"s1","name":"Sleep …#7956052930
+{"@call":"today","args":{}} → "2026-03-14"

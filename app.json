@@ -1,7 +1,5 @@
 {
   "expo": {
-    "name": "Utopia",
-    "slug": "utopia-next",
     "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -9,7 +7,6 @@
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.utopia.app",
       "buildNumber": "2",
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -43,7 +40,6 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.utopia.app",
       "versionCode": 2,
       "permissions": [
         "POST_NOTIFICATIONS",
@@ -68,7 +64,7 @@
         {
           "action": "android.nfc.action.NDEF_DISCOVERED",
           "category": ["android.intent.category.DEFAULT"],
-          "data": [{ "scheme": "utopia", "host": "run" }]
+          "data": [{ "host": "run" }]
         }
       ]
     },
@@ -205,7 +201,6 @@
       [
         "expo-widgets",
         {
-          "groupIdentifier": "group.dev.utopia.app",
           "enableAndroid": true,
           "widgets": [
             {
@@ -225,16 +220,8 @@
         }
       ]
     ],
-    "scheme": "utopia",
     "experiments": {
       "typedRoutes": true
-    },
-    "extra": {
-      "googleClientId": {
-        "web": "",
-        "ios": "",
-        "android": ""
-      }
     }
   }
 }

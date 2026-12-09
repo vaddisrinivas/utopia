@@ -1,0 +1,113 @@
+# promo-cal — Promo Calendar
+
+## data
+start #4f3c1025fe sales:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kind":"Flash","name":"Flash 24h","store":…#e7a4c8e749
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Clearance","value":1},{"label":"Seasonal","…#dcccb19fb8
+reload same; reopen same
+without /sales: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📅 Promo Calendar" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sales"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sale"
+    Text#tip text="Plan purchases for sale days." variant="caption"
+    Row#stats
+      Stat#st_count label="Sales" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Seasonal","value…#06c478d07d
+    TextField#search label="Search" placeholder="Find sales…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Flash 24h**"
+              Text#r_meta text="Dec 9 · Gadget shop · Flash" variant="caption"
+            Badge#r_tag text="Flash" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sale"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #67147db0ed
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Clearance","value":1},{"label":"Seasonal","…#dcccb19fb8
+    Calendar#cal data=[{"id":"s1","kind":"Clearance","name":"Winter clearanc…#52796c73db dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New sale"
+    TextField#in_name label="Sale" variant="shortText" value="" placeholder="e.g. Winter clearance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#93db9791a3
+    DateTimeInput#in_when label="Starts" enableDate=true value=""
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Department store"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Seasonal"] options=[{"label":"Seasonal","value":"Seasonal"},{"label":"Cle…#a3a0cedef4
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sale"
+    TextField#in_name label="Sale" variant="shortText" value="" placeholder="e.g. Winter clearance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#93db9791a3
+    DateTimeInput#in_when label="Starts" enableDate=true value=""
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Department store"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Seasonal"] options=[{"label":"Seasonal","value":"Seasonal"},{"label":"Cle…#a3a0cedef4
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sale"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kind = "Flash"
+  /draft/name = "Flash 24h"
+  /draft/remind = ∅
+  /draft/store = "Gadget shop"
+  /draft/when = "2026-12-09"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+remove button={} toast=["Sale deleted"]
+  headless ok "Sale deleted" unchanged
+save button={} toast=["Sale is required"]
+  headless ok "Sale is required" unchanged
+share button={} native=[["share","📅 Promo Calendar\n• Flash 24h\n• Winter clearance\n• Boxing sale"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["📅 Pro…#d479d3da55 → "📅 Promo Calendar\n• Flash 24h\n• Winter clear…#f25ad09bab
+{"@call":"count","args":{"above":{"when":{…#efbd2747d4 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#1bd6d99663 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Seasonal"
+{"@call":"formatString","args":{"value":"$…#986accec60 → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
+{"@call":"formatString","args":{"value":"📅 ${/draft/name}"}} → "📅 "
+{"@call":"groupCount","args":{"field":"kin…#48f248a0d8 → [{"label":"Clearance","value":1},{"label":"Sea…#dcccb19fb8
+{"@call":"if","args":{"condition":{"@call"…#9cf22af44f → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sales"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"when","desc"…#7b3545e2e9 → [{"id":"s3","kind":"Flash","name":"Flash 24h",…#e7a4c8e749
+{"@call":"today","args":{}} → "2026-03-14"

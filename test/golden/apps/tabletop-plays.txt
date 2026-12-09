@@ -1,0 +1,141 @@
+# tabletop-plays — Play Record
+
+## data
+start #2081198439 plays:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","game":"Azul","id":"s3","players"…#00dd244a59
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 13
+reload same; reopen same
+without /plays: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📅 Play Record" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plays"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Play"
+    Text#tip text="Add the winner immediately." variant="caption"
+    Row#stats
+      Stat#st_count label="Plays" value=3
+      Stat#st_total label="Total Players" value=13
+      Stat#st_week label="This week" value=13
+    Chart#trend variant="columns" title="Players · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find plays…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Azul"
+            Column#r_info weight=1
+              Text#r_title text="**Azul**"
+              Text#r_meta text="Dec 5 · Ben · 4" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit play"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f01d52225d
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Plays by day" data=[{"day":"2026-12-01","game":"Wingspan","id":"s1","play…#86b45466d4 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New play"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Wingspan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_winner label="Winner" variant="shortText" value="" placeholder="e.g. Ana"
+    Slider#in_players label="Players" min=1 max=12 steps=11 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit play"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Wingspan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_winner label="Winner" variant="shortText" value="" placeholder="e.g. Ana"
+    Slider#in_players label="Players" min=1 max=12 steps=11 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete play"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/day = "2026-12-05"
+  /draft/game = "Azul"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/players = 4
+  /draft/remind = ∅
+  /draft/winner = "Ben"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Play deleted"]
+  headless ok "Play deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📅 Play Record\n• Azul\n• Codenames\n• Wingspan"]]
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["📅 Pla…#aeb9beca23 → "📅 Play Record\n• Azul\n• Codenames\n• Wingspan"
+{"@call":"daily","args":{"date":"day","day…#cc4ae60307 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4df18764cc → null
+{"@call":"formatString","args":{"value":"$…#aea59a0fad → " ·  · "
+{"@call":"formatString","args":{"value":"${game}"}} → ""
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
+{"@call":"formatString","args":{"value":"📅 ${/draft/game}"}} → "📅 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#415c597d10 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plays"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c6a01d1605 → 4.3
+{"@call":"round","args":{"digits":2,"value…#d020f4ab80 → 13
+{"@call":"round","args":{"digits":2,"value…#5576d6453b → 13
+{"@call":"sort","args":{"by":"day","desc":…#1b0f3e7445 → [{"day":"2026-12-05","game":"Azul","id":"s3","…#00dd244a59
+{"@call":"today","args":{}} → "2026-03-14"

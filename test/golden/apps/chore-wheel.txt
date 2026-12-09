@@ -1,0 +1,115 @@
+# chore-wheel — Chore Wheel
+
+## data
+start #8cf371f85a chores:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"effort":1,"id":"s1","name":"Empty dishw…#8be4762e42
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Sam","value":1},{"label":"Dad","value":3},{…#8a24ee03be
+reload same; reopen same
+without /chores: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧹 Chore Wheel" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share chores"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Chore"
+    Text#tip text="Tick a chore when it's done." variant="caption"
+    Row#stats
+      Stat#st_count label="Chores" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Effort" value=2 caption="pts"
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mum","value":"Mu…#774ecc0010
+    TextField#search label="Search" placeholder="Find chores…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Empty dishwasher**"
+              Text#r_meta text="Sam · 1 pts" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit chore"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e5e1acff28
+    Text#empty text="" variant="caption"
+    Chart#chart title="Effort by Who" data=[{"label":"Sam","value":1},{"label":"Dad","value":3},{…#8a24ee03be
+
+## screen add
+  Column#root
+    Text#title text="## New chore"
+    TextField#in_name label="Chore" variant="shortText" value="" placeholder="e.g. Empty dishwasher" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    ChoicePicker#in_who label="Who" displayStyle="chips" value=["Mum"] options=[{"label":"Mum","value":"Mum"},{"label":"Dad","value":…#112aec5c1c
+    Slider#in_effort label="Effort (pts)" min=1 max=5 steps=4 value=1
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit chore"
+    TextField#in_name label="Chore" variant="shortText" value="" placeholder="e.g. Empty dishwasher" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    ChoicePicker#in_who label="Who" displayStyle="chips" value=["Mum"] options=[{"label":"Mum","value":"Mum"},{"label":"Dad","value":…#112aec5c1c
+    Slider#in_effort label="Effort (pts)" min=1 max=5 steps=4 value=1
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete chore"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/done = true
+  /draft/id = "s1"
+  /draft/name = "Empty dishwasher"
+  /draft/who = "Sam"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Chore deleted"]
+  headless ok "Chore deleted" unchanged
+save button={} toast=["Chore is required"]
+  headless ok "Chore is required" unchanged
+share button={} native=[["share","🧹 Chore Wheel\n• Empty dishwasher\n• Mop kitchen\n• Take out bins"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /chores/0/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🧹 Cho…#06aa8dd1aa → "🧹 Chore Wheel\n• Empty dishwasher\n• Mop kitc…#47093127a2
+{"@call":"count","args":{"list":{"@path":"…#5081373cd6 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#0a717aca71 → null
+{"@call":"first","args":{"value":{"@path":"/draft/who"}}} → "Mum"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#d9735d5086 → " ·  pts"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"who","fi…#17e154e78f → [{"label":"Sam","value":1},{"label":"Dad","val…#8a24ee03be
+{"@call":"if","args":{"condition":{"@call"…#64eba1e859 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/chores"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#96cc6fe930 → 2
+{"@call":"round","args":{"digits":2,"value…#99d034b8ba → 6
+{"@call":"sort","args":{"by":"name","desc"…#1b461a6f6e → [{"done":true,"effort":1,"id":"s1","name":"Emp…#8be4762e42

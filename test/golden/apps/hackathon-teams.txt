@@ -1,0 +1,113 @@
+# hackathon-teams — Hackathon Teams
+
+## data
+start #23533a95db teams:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","project":"Bus tracker","size":3,"status":…#9ba4b6df87
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/chart = [{"label":"Building","value":4},{"label":"Idea","value…#70f19f4d5e
+reload same; reopen same
+without /teams: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💻 Hackathon Teams" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teams"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Team"
+    Text#tip text="Update status as teams ship." variant="caption"
+    Row#stats
+      Stat#st_count label="Teams" value=3
+      Stat#st_total label="Total Members" value=12
+      Stat#st_avg label="Avg Members" value=4
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Idea","value":"I…#31f6d024ab
+    TextField#search label="Search" placeholder="Find teams…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="404 Found"
+            Column#r_info weight=1
+              Text#r_title text="**404 Found**"
+              Text#r_meta text="Bus tracker · Idea · 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit team"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1a0f9735cb
+    Text#empty text="" variant="caption"
+    Chart#chart title="Members by Status" data=[{"label":"Building","value":4},{"label":"Idea","value…#70f19f4d5e
+
+## screen add
+  Column#root
+    Text#title text="## New team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Byte Me" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Recipe scanner"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Building","…#738c34cf99
+    Slider#in_size label="Members" min=1 max=6 steps=5 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Byte Me" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Recipe scanner"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Building","…#738c34cf99
+    Slider#in_size label="Members" min=1 max=6 steps=5 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete team"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/project = "Bus tracker"
+  /draft/size = 3
+  /draft/status = "Idea"
+  /draft/team = "404 Found"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Team deleted"]
+  headless ok "Team deleted" unchanged
+save button={} toast=["Team is required"]
+  headless ok "Team is required" unchanged
+share button={} native=[["share","💻 Hackathon Teams\n• 404 Found\n• Byte Me\n• Null Pointers"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["💻 Hac…#4ddbabd5f6 → "💻 Hackathon Teams\n• 404 Found\n• Byte Me\n• Null Pointers"
+{"@call":"find","args":{"id":{"@path":"/$e…#dac3abf8c8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Idea"
+{"@call":"formatString","args":{"value":"$…#284bd6f752 → " ·  · "
+{"@call":"formatString","args":{"value":"${team}"}} → ""
+{"@call":"formatString","args":{"value":"**${team}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#41868562f6 → [{"label":"Building","value":4},{"label":"Idea…#70f19f4d5e
+{"@call":"if","args":{"condition":{"@call"…#41c525bf62 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/team"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teams"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#b9665e864a → 4
+{"@call":"round","args":{"digits":2,"value…#6007974113 → 12
+{"@call":"sort","args":{"by":"team","desc"…#6ddee927ed → [{"id":"s2","project":"Bus tracker","size":3,"…#9ba4b6df87

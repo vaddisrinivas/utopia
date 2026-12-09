@@ -1,0 +1,130 @@
+# gym-bookings — Court Bookings
+
+## data
+start #5d6c83ca2b bookings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","group":"Seniors","hrs":3,"id":"…#9b825a346f
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 6
+computed /view/chart = [{"label":"Court A","value":2},{"label":"Studio","valu…#1b6a3916c2
+reload same; reopen same
+without /bookings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏀 Court Bookings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bookings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Booking"
+    Text#tip text="Avoid double booking." variant="caption"
+    Row#stats
+      Stat#st_count label="Bookings" value=3
+      Stat#st_total label="Total Hours" value=6 caption="h"
+      Stat#st_week label="This week" value=6 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Court A","value"…#134282d7f0
+    TextField#search label="Search" placeholder="Find bookings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Seniors"
+            Column#r_info weight=1
+              Text#r_title text="**Seniors**"
+              Text#r_meta text="Hall · Dec 4 · 3 h" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit booking"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a88ed4c489
+    Text#empty text="" variant="caption"
+    Chart#chart title="Hours by Room" data=[{"label":"Court A","value":2},{"label":"Studio","valu…#1b6a3916c2
+
+## screen add
+  Column#root
+    Text#title text="## New booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_group label="Group" variant="shortText" value="" placeholder="e.g. U12 Girls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9736a84a25
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Court A"] options=[{"label":"Court A","value":"Court A"},{"label":"Court…#f3be4e2374
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hrs label="Hours (h)" min=1 max=8 steps=7 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_group label="Group" variant="shortText" value="" placeholder="e.g. U12 Girls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9736a84a25
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Court A"] options=[{"label":"Court A","value":"Court A"},{"label":"Court…#f3be4e2374
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hrs label="Hours (h)" min=1 max=8 steps=7 value=1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete booking"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏀 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-04"
+  /draft/group = "Seniors"
+  /draft/hrs = 3
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/room = "Hall"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Booking deleted"]
+  headless ok "Booking deleted" unchanged
+save button={} toast=["Group is required"]
+  headless ok "Group is required" unchanged
+share button={} native=[["share","🏀 Court Bookings\n• Seniors\n• Yoga club\n• U12 Girls"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏀 Cou…#eb9ab72950 → "🏀 Court Bookings\n• Seniors\n• Yoga club\n• U12 Girls"
+{"@call":"daily","args":{"date":"date","da…#dd77246f25 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7447e051ba → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Court A"
+{"@call":"formatString","args":{"value":"${group}"}} → ""
+{"@call":"formatString","args":{"value":"$…#db4a875ec4 → " ·  ·  h"
+{"@call":"formatString","args":{"value":"**${group}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏀…#0151695093 → "🏀 "
+{"@call":"formatString","args":{"value":"🏀…#245ca72fb0 → "🏀 "
+{"@call":"groupSum","args":{"by":"room","f…#e131c096da → [{"label":"Court A","value":2},{"label":"Studi…#1b6a3916c2
+{"@call":"if","args":{"condition":{"@call"…#2775417a99 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#0fa57386a5 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bookings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#b3ea4e3e89 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7c9a7a1082 → 2
+{"@call":"round","args":{"digits":2,"value…#6c46157f1a → 6
+{"@call":"round","args":{"digits":2,"value…#965d7c21c3 → 6
+{"@call":"sort","args":{"by":"date","desc"…#1ee978592c → [{"date":"2026-12-04","group":"Seniors","hrs":…#9b825a346f
+{"@call":"today","args":{}} → "2026-03-14"

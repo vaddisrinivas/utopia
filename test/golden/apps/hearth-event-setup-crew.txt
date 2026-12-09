@@ -1,0 +1,117 @@
+# hearth-event-setup-crew — Setup Crew
+
+## data
+start #20415f9115 duties:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"duty":"Coffee station","id":"s2","who":…#2f701a1fdb
+computed /view/s/count = 3
+computed /view/s/done = 1
+reload same; reopen same
+without /duties: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪑 Setup Crew" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share duties"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Duty"
+    Text#tip text="Arrive 30 minutes early." variant="caption"
+    Row#stats
+      Stat#st_count label="Duties" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    TextField#search label="Search" placeholder="Find duties…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Coffee station"
+            Column#r_info weight=1
+              Text#r_title text="**Coffee station**"
+              Text#r_meta text="Maya" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit duty"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4795c9177f
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New duty"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_duty label="Duty" variant="shortText" value="" placeholder="e.g. Set chairs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9675d06b5a
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Sam"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit duty"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_duty label="Duty" variant="shortText" value="" placeholder="e.g. Set chairs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9675d06b5a
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Sam"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete duty"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/done = true
+  /draft/duty = "Coffee station"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/who = "Maya"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Duty deleted"]
+  headless ok "Duty deleted" unchanged
+save button={} toast=["Duty is required"]
+  headless ok "Duty is required" unchanged
+share button={} native=[["share","🪑 Setup Crew\n• Coffee station\n• Set chairs\n• Sound check"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /duties/1/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🪑 Set…#dedd6c6849 → "🪑 Setup Crew\n• Coffee station\n• Set chairs\n• Sound check"
+{"@call":"count","args":{"list":{"@path":"…#16320d1179 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#69d59848d2 → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${duty}"}} → ""
+{"@call":"formatString","args":{"value":"${who}"}} → ""
+{"@call":"formatString","args":{"value":"**${duty}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#ffe0ae9c8c → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/duty"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/duties"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#ac17c3d642 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"duty","desc"…#5951ce5452 → [{"done":true,"duty":"Coffee station","id":"s2…#2f701a1fdb

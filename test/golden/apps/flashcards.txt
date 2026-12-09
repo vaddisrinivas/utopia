@@ -1,0 +1,312 @@
+# flashcards — Flashcard Deck
+
+## data
+start #f787374d16 cards:[8] decks:[4] reviews:[30] draft:object quiz:object ui:object view:object
+computed /view/gf = ""
+computed /view/list = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#3767c8e34b
+computed /view/due = []
+computed /view/cur = ∅
+computed /view/s/count = 8
+computed /view/s/due = 0
+computed /view/s/mastered = 2
+computed /view/s/today = 0
+computed /view/s/right = 0
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/byGroup = [{"label":"Science","value":3},{"label":"History","val…#e40d73b0d5
+computed /view/byLevel = [{"label":"0","value":2},{"label":"1","value":1},{"lab…#56e813d054
+reload same; reopen same
+without /cards: filled
+migrate 0→1: /$golden = 38; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🃏 Flashcard Deck" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share these cards"}
+        Glyph#share_i name="mdi:share-variant" size=20
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Card"
+    Card#hero
+      Column#hero_col
+        Text#hero_t text="### All caught up"
+        Text#hero_s text="Reviewed today: 0 · right 0. Each card comes back lat…#c2a13c46bb variant="caption"
+        Row#hero_row align="center"
+          Button#b_study action=study{} variant="primary"
+            Text#b_study_t text="Study"
+          Button#b_quiz action=quiz{}
+            Text#b_quiz_t text="Quiz me"
+    Row#stats align="center"
+      Stat#st_count label="Cards" value=8
+      Stat#st_due label="Due" value=0
+      Stat#st_mast label="Mastered" value=2
+    Progress#mastery value=2 max=8 label="2 of 8 at level 4 or more"
+    Row#groups align="center"
+      ChoicePicker#g_pick displayStyle="chips" value=[] options=[{"label":"Science","value":"Science"},{"label":"Histo…#0d112fb575 weight=1
+      Button#g_all action=all_groups{} variant="borderless" @accessibility={"label":"Show every deck"}
+        Text#g_all_t text="All"
+    TextField#search label="Search" placeholder="Find cards…" value=""
+    List#list
+      rows /view/list ×8
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url="" description="Picture for Capital of Peru?"
+            Column#r_info weight=1
+              Text#r_title text="**Capital of Peru?**"
+              Text#r_meta text="Lima" variant="caption"
+              Row#r_tags align="center"
+                Badge#r_group text="Geography" tone="accent"
+                Badge#r_level text="Level 3 · next Dec 10" tone="muted"
+            Button#r_say variant="borderless" action=say{"text":"Capital of Peru?"} @accessibility={"label":"Read Capital of Peru? aloud"}
+              Glyph#r_say_i name="mdi:volume-high" size=20
+            Button#r_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit card"}
+              Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 7 more rows #9570111613
+    Text#empty text="" variant="caption"
+    Column#charts
+      Chart#ch_trend variant="columns" title="Reviews · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+      Plot#ch_group variant="donut" title="By deck" data=[{"label":"Science","value":3},{"label":"History","val…#e40d73b0d5
+      Plot#ch_level variant="bar" title="By level (0 new, 6 known)" data=[{"label":"0","value":2},{"label":"1","value":1},{"lab…#56e813d054
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New card"
+    TextField#in_front label="Question" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6ecb464b27
+    TextField#in_back label="Answer" variant="longText" value="" placeholder="e.g. Mitochondria"
+    Button#f_dict action=dictate{} variant="borderless"
+      Text#f_dict_t text="🎙 Dictate the answer"
+    TextField#in_extra label="Hint or example" variant="longText" value="" placeholder="e.g. It makes ATP."
+    ChoicePicker#in_group label="Deck" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#0d112fb575
+    Row#g_new align="center"
+      TextField#g_in label="New deck" variant="shortText" value="" weight=1
+      Button#g_add action=add_group{}
+        Text#g_add_t text="Add"
+    Image#f_photo variant="mediumFeature" url="" description="Picture on the card"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Picture"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit card"
+    TextField#in_front label="Question" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6ecb464b27
+    TextField#in_back label="Answer" variant="longText" value="" placeholder="e.g. Mitochondria"
+    Button#f_dict action=dictate{} variant="borderless"
+      Text#f_dict_t text="🎙 Dictate the answer"
+    TextField#in_extra label="Hint or example" variant="longText" value="" placeholder="e.g. It makes ATP."
+    ChoicePicker#in_group label="Deck" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#0d112fb575
+    Row#g_new align="center"
+      TextField#g_in label="New deck" variant="shortText" value="" weight=1
+      Button#g_add action=add_group{}
+        Text#g_add_t text="Add"
+    Image#f_photo variant="mediumFeature" url="" description="Picture on the card"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Picture"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen study
+  Column#root
+    Text#title text="## Study"
+    Text#left text="0 due · 0 reviewed today" variant="caption"
+    Card#q_card
+      Column#q_col align="center"
+        Badge#q_group text=∅ tone="accent"
+        Text#q text="### Nothing to review"
+        Image#q_photo variant="mediumFeature" url=∅ description="Picture for "
+        Button#q_say variant="borderless" action=say{} @accessibility={"label":"Read it aloud"}
+          Glyph#q_say_i name="mdi:volume-high" size=20
+        Divider#q_div
+        Text#a text="…"
+        Text#q_x text="" variant="caption"
+        Button#q_show action=show{} variant="primary"
+          Text#q_show_t text="Show answer"
+    Row#rate align="center" justify="spaceBetween"
+      Button#r_again action=again{}
+        Text#r_again_t text="Again"
+      Button#r_good action=good{} variant="primary"
+        Text#r_good_t text="Good"
+      Button#r_easy action=easy{}
+        Text#r_easy_t text="Easy"
+    Text#done_note text="Nothing due. Come back tomorrow, or study ahead." variant="caption"
+    Button#ahead action=ahead{} variant="borderless"
+      Text#ahead_t text="Study ahead"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Done"
+
+## screen quiz
+  Column#root
+    Text#title text="## Quiz"
+    Text#score text="0 of 0 right" variant="caption"
+    Card#q_card
+      Column#q_col align="center"
+        Text#q_hint text="Pick the answer" variant="caption"
+        Text#q text="## "
+    List#opts
+      rows /quiz/opts ×0
+    Text#opts_empty text="Add at least two cards to quiz yourself." variant="caption"
+    Button#next action=quiz_next{} variant="primary"
+      Text#next_t text="Next"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="Done"
+
+## actions
+add_group button={} toast=["Type a deck name"]
+  headless ok "Type a deck name" unchanged
+again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#203066f355
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #596aae9387
+ahead button={} toast=["Studying ahead: every card counts"]
+  /ui/ahead = true
+  /view/cur = {"answer":"Augustus","deck":"History","due":"2026-12-0…#1ae0ff9d8f
+  /view/due = [{"answer":"Augustus","deck":"History","due":"2026-12-…#6e2c1ebf7d
+  headless ok "Studying ahead: every card counts" #ef0b74b898
+all_groups button={}
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/answer = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#6bb2cadd45
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #4aa82a5210
+edit button={"id":"s6"} →edit
+  /draft/answer = "Lima"
+  /draft/deck = "Geography"
+  /draft/due = "2026-12-10"
+  /draft/hint = "On the Pacific coast."
+  /draft/id = "s6"
+  /draft/level = 3
+  /draft/question = "Capital of Peru?"
+  /draft/seen = ""
+  /ui/editing = "s6"
+  headless ok "Done" #93a3106355
+good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#cde33228f2
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "All done for now 🎉" #dd47023e87
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+quiz button={} →quiz
+  /quiz/opts = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#704949e311
+  /quiz/q/answer = "Lima"
+  /quiz/q/deck = "Geography"
+  /quiz/q/due = "2026-12-10"
+  /quiz/q/hint = "On the Pacific coast."
+  /quiz/q/id = "s6"
+  /quiz/q/level = 3
+  /quiz/q/photo = ""
+  /quiz/q/question = "Capital of Peru?"
+  /quiz/q/seen = ""
+  headless ok "Done" #1c53559f3c
+quiz_next button={}
+  /quiz/opts = [{"answer":"Mitochondria","deck":"Science","due":"2026…#712993e0d3
+  /quiz/q/answer = "About 300,000 km/s"
+  /quiz/q/deck = "Science"
+  /quiz/q/due = "2026-12-07"
+  /quiz/q/hint = "In a vacuum."
+  /quiz/q/id = "s3"
+  /quiz/q/level = 0
+  /quiz/q/photo = ""
+  /quiz/q/question = "Speed of light?"
+  /quiz/q/seen = ""
+  headless ok "Done" #d8964d1b13
+quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
+  /quiz/picked = ∅
+  /quiz/right = 1
+  /quiz/total = 1
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#9ba81b1bc9
+  /view/s/right = 1
+  /view/s/today = 1
+  /view/trend/13/value = 1
+  headless ok "✗ It's “”" #ae7877bfb9
+remove button={} toast=["Card deleted"]
+  headless ok "Card deleted" unchanged
+save button={} toast=["Write the question first"]
+  headless ok "Write the question first" unchanged
+say button={"text":"Capital of Peru?"} native=[["speak","Capital of Peru?"]]
+  headless ok "Done" unchanged
+share button={} native=[["share","🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemical symbol for gold? — Au\n• First emperor of Rome? — Augustus\n• Longest river…#2608b4f21f
+  /ui/out = "🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemic…#7ff9b6cdf1
+show button={}
+  /ui/shown = true
+  headless ok "Done" #6f094c71f4
+study button={} →study
+  headless ok "Done" unchanged
+
+## expressions ×57
+{"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"
+{"@call":"addDays","args":{"date":{"@call"…#3f9a94a16c → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@call"…#b5852dcf74 → "2026-03-18"
+{"@call":"and","args":{"values":[{"@call":…#b50a905e8c → false
+{"@call":"concat","args":{"values":["Level…#e083a45152 → "Level  · next "
+{"@call":"concat","args":{"values":[{"@pat…#c109220a65 → ""
+{"@call":"concat","args":{"values":[{"@pat…#7ed1bf2c50 → "\n•  — "
+{"@call":"count","args":{"above":{"level":…#7454150106 → 2
+{"@call":"count","args":{"below":{"due":{"…#e60f6e4543 → 0
+{"@call":"count","args":{"list":{"@path":"…#0f15b39220 → 0
+{"@call":"count","args":{"list":{"@path":"…#2f23182cd8 → 0
+{"@call":"daily","args":{"date":"date","da…#084ce8ead0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/$even…#85bc39d661 → true
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"first","args":{"value":{"@path":"/draft/deck"}}} → "Science"
+{"@call":"first","args":{"value":{"@path":"/view/due"}}} → null
+{"@call":"formatString","args":{"value":"$…#e9d8565cc2 → "0 of 0 right"
+{"@call":"formatString","args":{"value":"$…#d88e94bf1f → "0 due · 0 reviewed today"
+{"@call":"formatString","args":{"value":"$…#0443903851 → "2 of 8 at level 4 or more"
+{"@call":"formatString","args":{"value":"${answer}"}} → ""
+{"@call":"formatString","args":{"value":"**${question}**"}} → "****"
+{"@call":"formatString","args":{"value":"P…#72f0a75b2f → "Picture for "
+{"@call":"formatString","args":{"value":"P…#dbd8c9f67c → "Picture for "
+{"@call":"formatString","args":{"value":"R…#f6ea37d4d6 → "Read  aloud"
+{"@call":"formatString","args":{"value":"R…#5fec2b7b5e → "Reviewed today: 0 · right 0. Each card comes …#c2a13c46bb
+{"@call":"formatString","args":{"value":"✗…#782e78f95c → "✗ It's “”"
+{"@call":"groupCount","args":{"field":"dec…#69ae7fe1d8 → [{"label":"Science","value":3},{"label":"Histo…#e40d73b0d5
+{"@call":"gt","args":{"a":{"@call":"count"…#4286791ab7 → true
+{"@call":"gt","args":{"a":{"@call":"length…#63614833a0 → true
+{"@call":"if","args":{"condition":{"@call"…#e2dfdb0b38 → null
+{"@call":"if","args":{"condition":{"@call"…#9b13f48ace → "### All caught up"
+{"@call":"if","args":{"condition":{"@call"…#83619218e9 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#171114a009 → ""
+{"@call":"if","args":{"condition":{"@call"…#5ac8acb7ca → "Add at least two cards to quiz yourself."
+{"@call":"if","args":{"condition":{"@call"…#7ea5e851a5 → "## "
+{"@call":"if","args":{"condition":{"@call"…#c26f693bfd → ""
+{"@call":"if","args":{"condition":{"@call"…#2635e77489 → "### Nothing to review"
+{"@call":"if","args":{"condition":{"@call"…#bbd1dd78ba → "Nothing due. Come back tomorrow, or study ahead."
+{"@call":"if","args":{"condition":{"@path"…#3672151516 → ""
+{"@call":"if","args":{"condition":{"@path"…#7ec74973fc → "…"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 8
+{"@call":"isEmpty","args":{"value":{"@path…#71b6b3de18 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/newG"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/due"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 8
+{"@call":"min","args":{"list":[{"@call":"a…#df619d3c1d → 1
+{"@call":"min","args":{"list":[{"@call":"a…#485609932d → 2
+{"@call":"not","args":{"value":{"@call":"i…#b426659c38 → false
+{"@call":"not","args":{"value":{"@call":"i…#3e7e1a859f → false
+{"@call":"pick","args":{"list":{"@path":"/quiz/opts"}}} → null
+{"@call":"required","args":{"value":{"@pat…#8ea0ad9f3b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#26190133d1 → []
+{"@call":"sort","args":{"by":"label","desc…#c6e8a662a1 → [{"label":"0","value":2},{"label":"1","value":…#56e813d054
+{"@call":"sort","args":{"by":"question","d…#a610ac31e5 → [{"answer":"Lima","deck":"Geography","due":"20…#3767c8e34b
+{"@call":"take","args":{"list":{"@call":"s…#bdf781322b → [{"answer":"About 300,000 km/s","deck":"Scienc…#63b7b1ac4c
+{"@call":"today","args":{}} → "2026-03-14"

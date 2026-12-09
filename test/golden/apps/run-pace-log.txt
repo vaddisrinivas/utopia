@@ -1,0 +1,525 @@
+# run-pace-log — Pace Log
+
+## data
+start #6b9fb326b7 runs:[28] cfg:object stats:object draft:object ui:object view:object
+computed /view/mname = "March"
+computed /view/done = []
+computed /view/runs = []
+computed /view/ahead = [{"date":"2026-10-18","feel":"Steady","id":"r1","km":1…#36ca961816
+computed /view/list = []
+computed /view/plan = []
+computed /view/s/count = 0
+computed /view/s/total = 0
+computed /view/s/week = 0
+computed /view/s/lastweek = 0
+computed /view/s/wruns = 0
+computed /view/mabove = "2026-02-28"
+computed /view/s/month = 0
+computed /view/s/elapsed = 14
+computed /view/s/days_left = 18
+computed /view/streak = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/bytype = []
+computed /view/pr/l5 = []
+computed /view/pr/p5 = 0
+computed /view/pr/r5 = ∅
+computed /view/pr/l10 = []
+computed /view/pr/p10 = 0
+computed /view/pr/r10 = ∅
+computed /view/pr/maxkm = 0
+computed /view/pr/rl = ∅
+computed /view/x = []
+computed /view/s/xcount = 0
+computed /view/s/xmins = 0
+computed /view/s/need = 6.7
+computed /view/pace_wk_S = 0
+computed /view/pace_wk_m = 0
+computed /view/pace_wk_s = 0
+computed /view/pace_wk = "–"
+computed /view/pace_p5_S = 0
+computed /view/pace_p5_m = 0
+computed /view/pace_p5_s = 0
+computed /view/pace_p5 = "–"
+computed /view/pace_p10_S = 0
+computed /view/pace_p10_m = 0
+computed /view/pace_p10_s = 0
+computed /view/pace_p10 = "–"
+computed /view/pace_draft_S = 360
+computed /view/pace_draft_m = 6
+computed /view/pace_draft_s = 0
+computed /view/pace_draft = "6:00"
+computed /view/s/expected = 54.2
+computed /view/wk/w0 = []
+computed /view/wk/w1 = []
+computed /view/wk/w2 = []
+computed /view/wk/w3 = []
+computed /view/wk/w4 = []
+computed /view/wk/w5 = []
+computed /view/wk/w6 = []
+computed /view/wk/w7 = []
+computed /view/weeks = [{"km":0,"label":"Jan 18","pace":0},{"km":0,"label":"J…#16652b466e
+computed /view/m1 = "2026-02-01"
+computed /view/m2 = "2026-01-01"
+computed /view/months = [{"km":0,"label":"Jan"},{"km":0,"label":"Feb"},{"km":0,"label":"Mar"}]
+computed /view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"mdi:sh…#3c8649b26d
+computed /view/iv/total = 38
+computed /view/iv/label = "Ready"
+reload same; reopen same
+without /runs: filled
+migrate 0→1: /$golden = 28; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏲️ Pace Log" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my week"}
+        Icon#b_share_i name="share"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="+ Run"
+    Gradient#hero colors=["#0284c7","#0e7490"]
+      Row#hero_row align="center"
+        Ring#ring value=0 max=40 label="of goal" size=104 color="#ffffff"
+        Column#hero_col weight=1
+          Text#hero_k text="Last 7 days"
+          Text#hero_v text="# 0 km"
+          Text#hero_s text="– /km avg · 3-day streak"
+    Row#nav justify="spaceBetween"
+      Button#b_iv action=go{"to":"intervals"} weight=1
+        Text#b_iv_t text="⏱ Interval workout"
+      Button#b_ai action=go{"to":"coach"} weight=1
+        Text#b_ai_t text="🧠 AI coach"
+    Card#plan_card
+      Column#plan_col
+        Text#plan_h text="### Today's plan"
+        List#plan_list
+          rows /view/plan ×0
+        Text#plan_empty text="Nothing planned today. Rest or run by feel." variant="caption"
+    Tabs#tabs tabs=["Runs","Trends","Goals","Records"]
+      tab 0:
+        Column#t_runs
+          Text#quick_h text="### Quick add"
+          Row#quick justify="spaceBetween"
+            Button#q1 action=quick{"km":5,"mins":32,"type":"Easy"}
+              Text#q1_t text="Easy 5k"
+            Button#q2 action=quick{"km":8,"mins":43,"type":"Tempo"}
+              Text#q2_t text="Tempo 8k"
+            Button#q3 action=quick{"km":15,"mins":92,"type":"Long"}
+              Text#q3_t text="Long 15k"
+          Text#ahead_h text="### Coming up"
+          List#ahead
+            rows /view/ahead ×28
+              Card#row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Long run** · Long"
+                    Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
+                  Badge#r_tag text="6:15 /km" tone="accent"
+                  Button#r_edit variant="borderless" action=edit{"id":"r1"} @accessibility={"label":"Edit run"}
+                    Icon#r_edit_i name="edit"
+                  Button#r_share variant="borderless" action=shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
+                    Icon#r_share_i name="share"
+              … 27 more rows #27705f8567
+          Text#ahead_empty text="" variant="caption"
+          Text#hist_h text="### History"
+          ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
+          TextField#search label="Search" placeholder="Find runs…" value=""
+          List#list
+            rows /view/list ×0
+          Text#empty text="No runs match." variant="caption"
+      tab 1:
+        Column#t_trends
+          Row#tr_a
+            Stat#st_week label="Last 7 days" value=0 caption="km"
+            Stat#st_last label="Week before" value=0 caption="km"
+            Stat#st_month label="March" value=0 caption="km"
+          Row#tr_b
+            Stat#st_runs label="Runs this week" value=0
+            Stat#st_pace label="Pace this week" value="–" caption="/km"
+            Stat#st_total label="All-time" value=0 caption="km"
+          Card#trend_card
+            Plot#trend variant="bar" title="Daily distance · last 2 weeks (km)" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Card#weeks_card
+            Plot#weeks variant="bar" title="Weekly distance · last 8 weeks (km)" data=[{"km":0,"label":"Jan 18","pace":0},{"km":0,"label":"J…#16652b466e valueKey="km"
+          Card#pace_card
+            Plot#pace variant="line" title="Average pace by week (min/km, lower is faster)" data=[{"km":0,"label":"Jan 18","pace":0},{"km":0,"label":"J…#16652b466e valueKey="pace"
+          Card#months_card
+            Plot#months variant="bar" title="Monthly distance (km)" data=[{"km":0,"label":"Jan"},{"km":0,"label":"Feb"},{"km":0,"label":"Mar"}] valueKey="km"
+          Card#type_card
+            Plot#bytype variant="donut" title="Distance by run type" data=[]
+          Heatmap#heat title="Active days" data=[] dateKey="date" weeks=12
+          Button#tr_share action=share{} variant="borderless"
+            Text#tr_share_t text="Share my week"
+      tab 2:
+        Column#t_goals
+          Text#g1 text="### Weekly distance"
+          Progress#g_week label="0 of 40 km in the last 7 days" value=0 max=40
+          Slider#g_week_s label="Weekly goal (km)" min=10 max=120 steps=22 value=40
+          Text#g2 text="### Runs per week"
+          Progress#g_runs label="0 of 4 runs in the last 7 days" value=0 max=4
+          Slider#g_runs_s label="Runs per week" min=1 max=7 steps=6 value=4
+          Text#g3 text="### March challenge"
+          Gradient#chal colors=["#0284c7","#0e7490"]
+            Row#chal_row align="center"
+              Ring#chal_ring value=0 max=120 label="of goal" size=96 color="#ffffff"
+              Column#chal_col weight=1
+                Text#chal_v text="# 0 / 120 km"
+                Text#chal_t text="6.7 km a day for the next 18 days to finish"
+                Text#chal_b text="Behind pace"
+          Slider#chal_s label="Monthly challenge (km)" min=40 max=300 steps=26 value=120
+      tab 3:
+        Column#t_rec
+          Text#rc_h text="### Streaks"
+          Row#rc_streak
+            Stat#st_cur label="Current streak" value=3 caption="days"
+            Stat#st_best label="Best streak" value=6 caption="days"
+            Stat#st_act label="Active days (2 wks)" value=0
+          Text#pr_h text="### Personal records"
+          Row#pr_row
+            Stat#pr5 label="Fastest 5K+" value="–" caption="Not yet"
+            Stat#pr10 label="Fastest 10K+" value="–" caption="Not yet"
+            Stat#prl label="Longest run" value=0 caption="Not yet"
+          Text#pr_note text="Pace records are min:sec per km, over runs of at least 5 km and 10 km." variant="caption"
+          Text#bd_h text="### Badges"
+          List#badges
+            rows /view/badges ×8
+              Row#bd align="center"
+                Badge#bd_badge text="First 5K" tone="muted" icon="mdi:shoe-sneaker"
+                Text#bd_hint text="Locked · Run 5 km or more" weight=1 variant="caption"
+              … 7 more rows #c1adc484eb
+          Text#x_h text="### Cross-training"
+          Row#x_row align="center"
+            Stat#x_c label="Sessions" value=0
+            Stat#x_m label="Total time" value=0 caption="min"
+            Button#x_add action=quick{"km":0,"mins":40,"type":"Cross-training"}
+              Text#x_add_t text="+ Cross"
+
+## screen add
+  Column#root
+    Text#title text="## New run"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Park loop"
+    DateTimeInput#in_date label="Date (a future date plans a run)" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" variant="mutuallyExclusive" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Tempo","val…#3ede977153
+    TextField#in_km label="Distance (km)" variant="number" value=5
+    TextField#in_mins label="Time (minutes)" variant="number" value=30
+    Text#in_pace text="Pace 6:00 /km" variant="caption"
+    ChoicePicker#in_feel label="How it felt" displayStyle="chips" variant="mutuallyExclusive" value=["Steady"] options=[{"label":"Rough","value":"Rough"},{"label":"Steady","…#9ae6cf2de6
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, weather, shoes…"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit run"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Park loop"
+    DateTimeInput#in_date label="Date (a future date plans a run)" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" variant="mutuallyExclusive" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Tempo","val…#3ede977153
+    TextField#in_km label="Distance (km)" variant="number" value=5
+    TextField#in_mins label="Time (minutes)" variant="number" value=30
+    Text#in_pace text="Pace 6:00 /km" variant="caption"
+    ChoicePicker#in_feel label="How it felt" displayStyle="chips" variant="mutuallyExclusive" value=["Steady"] options=[{"label":"Rough","value":"Rough"},{"label":"Steady","…#9ae6cf2de6
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, weather, shoes…"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete run"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen intervals
+  Column#root
+    Row#iv_head align="center"
+      Button#iv_back action=back{} variant="borderless"
+        Text#iv_back_t text="← Back"
+      Text#iv_title text="## Interval workout" weight=1
+    Card#iv_run
+      Column#iv_run_col
+        Text#iv_phase text="# Ready"
+        Countdown#iv_cd label="No workout running" to="" action=timeup{}
+        Row#iv_btns justify="spaceBetween"
+          Button#iv_go action=ivstart{} variant="primary"
+            Text#iv_go_t text="▶ Start"
+          Button#iv_skip action=timeup{}
+            Text#iv_skip_t text="Skip phase"
+          Button#iv_stop action=ivstop{}
+            Text#iv_stop_t text="Stop"
+        Button#iv_log action=ivlog{} variant="borderless"
+          Text#iv_log_t text="Finish & log this session"
+    Text#iv_note text="About 38 min in all. Spoken cues and the screen-awake…#1adb5eb410 variant="caption"
+    Text#iv_pre_h text="### Presets"
+    Row#iv_pre justify="spaceBetween"
+      Button#iv_p1 action=ivpreset{"rec":60,"reps":6,"run":20}
+        Text#iv_p1_t text="6 × 20 s"
+      Button#iv_p2 action=ivpreset{"rec":90,"reps":5,"run":180}
+        Text#iv_p2_t text="5 × 3 min"
+      Button#iv_p3 action=ivpreset{"rec":60,"reps":8,"run":60}
+        Text#iv_p3_t text="8 × 1 min"
+    Card#iv_set
+      Column#iv_set_col
+        Slider#s_warm label="Warm-up (min)" min=1 max=15 steps=14 value=10
+        Slider#s_reps label="Reps" min=1 max=10 steps=9 value=5
+        Slider#s_run label="Run (seconds)" min=10 max=600 steps=59 value=180
+        Slider#s_rec label="Recover (seconds)" min=10 max=600 steps=59 value=90
+        Slider#s_cool label="Cool-down (min)" min=1 max=15 steps=14 value=5
+        CheckBox#s_cues label="🔊 Spoken cues at every phase" value=true
+
+## screen coach
+  Column#root
+    Row#co_head align="center"
+      Button#co_back action=back{} variant="borderless"
+        Text#co_back_t text="← Back"
+      Text#co_title text="## AI coach" weight=1
+    Text#co_hint text="Asks Utopia's AI about your recent weeks. It only see…#bdc7983e9e variant="caption"
+    TextField#co_q label="Ask your coach" variant="longText" value="What should I focus on next week?" placeholder="What should I focus on next week?"
+    Button#co_ask action=ask{} variant="primary"
+      Text#co_ask_t text="Ask coach"
+    Card#co_card
+      Markdown#co_ans text="Ask a question to get advice based on your recent weeks."
+
+## actions
+ask button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"r1"} →edit
+  /draft/date = "2026-10-18"
+  /draft/feel = "Steady"
+  /draft/id = "r1"
+  /draft/km = 12
+  /draft/mins = 75
+  /draft/name = "Long run"
+  /draft/notes = ∅
+  /draft/pace = 6.25
+  /draft/ptxt = "6:15"
+  /draft/type = "Long"
+  /ui/editing = "r1"
+  /view/pace_draft = "6:15"
+  /view/pace_draft_S = 375
+  /view/pace_draft_s = 15
+  headless ok "Done" #94667f298e
+ivlog button={} →add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
+  /draft/date = "2026-03-14"
+  /draft/km = 0
+  /draft/mins = 38
+  /draft/name = "Interval workout"
+  /draft/type/0 = "Intervals"
+  /view/pace_draft = "–"
+  /view/pace_draft_S = 0
+  /view/pace_draft_m = 0
+ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
+  /cfg/rec = 60
+  /cfg/reps = 6
+  /cfg/run = 20
+  /view/iv/total = 23
+  headless ok "Done" #be455c93a6
+ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"⏲️ …#a5253e38a8
+  /ui/end = "2026-03-14T15:19:26.000Z"
+  /ui/phase = "warm"
+  /view/iv/label = "Warm-up"
+ivstop button={} toast=["Stopped. Nothing logged."] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
+logplan args={} →add
+  /draft/date = "2026-03-14"
+  /draft/km = ∅
+  /draft/mins = 0
+  /draft/name = ∅
+  /draft/type/0 = ∅
+  /view/pace_draft = "–"
+  /view/pace_draft_S = 0
+  /view/pace_draft_m = 0
+  headless ok "Done" #d0e545dd2e
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+quick button={"km":5,"mins":32,"type":"Easy"} →add
+  /draft/date = "2026-03-14"
+  /draft/mins = 32
+  /view/pace_draft = "6:24"
+  /view/pace_draft_S = 384
+  /view/pace_draft_s = 24
+  headless ok "Done" #d1013c2d71
+remove button={} toast=["Run deleted"]
+  headless ok "Run deleted" unchanged
+save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["haptic",null]]
+  /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c6779c6401
+  /view/badges/0/got = true
+  /view/bytype = [{"label":"Easy","value":5}]
+  /view/done = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#28c090602a
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#28c090602a
+  /view/pace_p5 = "6:00"
+  /view/pace_p5_S = 360
+  /view/pace_p5_m = 6
+  /view/pr/l5 = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#28c090602a
+  /view/pr/maxkm = 5
+  /view/pr/p5 = 6
+  /view/pr/r5 = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#35e7a62172
+  /view/pr/rl = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#35e7a62172
+  /view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#28c090602a
+  /view/s/count = 1
+  /view/s/total = 5
+  headless ok "Run saved" #591c0f170f
+share button={} native=[["share","🏃 My week in Pace Log: 0 km in 0 runs, avg pace – /km, 3-day streak. March challenge: 0 of 120 km."]]
+shareRun button={"text":"🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"} native=[["share","🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"]]
+timeup button={}
+
+## expressions ×158
+{"@call":"add","args":{"a":{"@call":"daysB…#d0cfcd7237 → 18
+{"@call":"add","args":{"a":{"@call":"forma…#9819df8f6c → 14
+{"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
+{"@call":"addSeconds","args":{"seconds":{"…#cd702102a0 → "2026-03-14T15:14:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#50670a0624 → "2026-03-14T15:19:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#8e6dec2862 → "2026-03-14T15:10:56.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#7e186d736e → "2026-03-14T15:12:26.000Z"
+{"@call":"and","args":{"values":[{"@call":…#b64a8b12c7 → true
+{"@call":"concat","args":{"values":["Round…#f0e224f76f → "Round 1 of 5"
+{"@call":"concat","args":{"values":["You a…#898fea41f9 → "You are a friendly running coach. A recreatio…#dd45356998
+{"@call":"concat","args":{"values":["⏲️"," ","Run"]}} → "⏲️ Run"
+{"@call":"concat","args":{"values":["⏲️","…#588152ee78 → "⏲️ Warm-up done"
+{"@call":"concat","args":{"values":["⏲️","…#4888a1d221 → "⏲️ Workout complete"
+{"@call":"concat","args":{"values":["⏲️","…#4f7c5080c0 → "⏲️ Recover"
+{"@call":"concat","args":{"values":["🏃 ",{…#375ff9d797 → "🏃  · :  km in  min #PaceLog"
+{"@call":"concat","args":{"values":[{"@cal…#8dedd9e971 → " ·  min · "
+{"@call":"concat","args":{"values":[{"@cal…#659cda7515 → " min · "
+{"@call":"count","args":{"above":{"value":…#2b26c98bea → 0
+{"@call":"daily","args":{"date":"date","da…#81d11c670e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@call":"daysBe…#c88ae1d47b → false
+{"@call":"eq","args":{"a":{"@path":"/stats…#55f672fcaf → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"cool"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"rec"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"run"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"warm"}} → false
+{"@call":"filter","args":{"above":{"date":…#98c076beb1 → []
+{"@call":"filter","args":{"above":{"date":…#50e96221ae → []
+{"@call":"filter","args":{"above":{"date":…#508ec6c1d2 → []
+{"@call":"filter","args":{"above":{"date":…#ec373eee54 → []
+{"@call":"filter","args":{"above":{"date":…#80d439c4ad → []
+{"@call":"filter","args":{"above":{"date":…#39a0cd69c7 → []
+{"@call":"filter","args":{"above":{"date":…#2488a2c741 → []
+{"@call":"filter","args":{"above":{"date":…#f69ea14188 → []
+{"@call":"filter","args":{"above":{"km":0.…#99cf3fd7d1 → []
+{"@call":"filter","args":{"above":{"km":4.…#27878dfc18 → []
+{"@call":"filter","args":{"above":{"km":9.…#ee286b6d57 → []
+{"@call":"filter","args":{"below":{"date":…#97b76f0e4e → []
+{"@call":"filter","args":{"list":{"@path":…#5243aec954 → []
+{"@call":"filter","args":{"list":{"@path":…#612fc3172e → []
+{"@call":"find","args":{"id":{"@path":"/$e…#09b755ff15 → null
+{"@call":"first","args":{"value":{"@call":…#eeabe0010f → null
+{"@call":"first","args":{"value":{"@call":…#1bf732a64d → null
+{"@call":"first","args":{"value":{"@call":…#8d21a8d8a0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/feel"}}} → "Steady"
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Easy"
+{"@call":"formatDate","args":{"format":"MM…#bd97513104 → "Mar 1"
+{"@call":"formatDate","args":{"format":"MM…#d8040c7e09 → "Feb 22"
+{"@call":"formatDate","args":{"format":"MM…#c536505b01 → "Feb 15"
+{"@call":"formatDate","args":{"format":"MM…#77ea3b2698 → "Feb 8"
+{"@call":"formatDate","args":{"format":"MM…#b1fa59c5db → "Feb 1"
+{"@call":"formatDate","args":{"format":"MM…#3e1420f4f6 → "Jan 25"
+{"@call":"formatDate","args":{"format":"MM…#8428884dc1 → "Jan 18"
+{"@call":"formatDate","args":{"format":"MM…#86ee81da16 → "Mar 8"
+{"@call":"formatDate","args":{"format":"MM…#4aaaa25a90 → "Mar"
+{"@call":"formatDate","args":{"format":"MM…#aba7e0fa23 → "Feb"
+{"@call":"formatDate","args":{"format":"MM…#c412437aba → "Jan"
+{"@call":"formatDate","args":{"format":"MM…#aafacf4974 → "March"
+{"@call":"formatDate","args":{"format":"yy…#68e7753623 → "2026-02-01"
+{"@call":"formatDate","args":{"format":"yy…#010a26cc6d → "2026-01-01"
+{"@call":"formatString","args":{"value":"#…#4e2ee677bb → "# Ready"
+{"@call":"formatString","args":{"value":"#…#84f386768c → "# 0 / 120 km"
+{"@call":"formatString","args":{"value":"#…#d5910d1ff7 → "# 0 km"
+{"@call":"formatString","args":{"value":"#…#d63b094742 → "### March challenge"
+{"@call":"formatString","args":{"value":"$…#9abdf1221a → "– /km avg · 3-day streak"
+{"@call":"formatString","args":{"value":"$…#ae1c363ccc → "0 of 40 km in the last 7 days"
+{"@call":"formatString","args":{"value":"$…#2befcc8b2b → "0 of 4 runs in the last 7 days"
+{"@call":"formatString","args":{"value":"*…#902c07a833 → "**** · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#5b6efbaab7 → "About 38 min in all. Spoken cues and the scre…#1adb5eb410
+{"@call":"formatString","args":{"value":"C…#d883167f9b → "Cool down for 5 minutes"
+{"@call":"formatString","args":{"value":"F…#fbfb6be959 → "First rep: run for 180 seconds"
+{"@call":"formatString","args":{"value":"R…#00683dd3dd → "Round 0 of 5 done"
+{"@call":"formatString","args":{"value":"R…#a9c460041e → "Run. Round 0 of 5"
+{"@call":"formatString","args":{"value":"W…#f86c7a21f1 → "Warm up for 10 minutes"
+{"@call":"formatString","args":{"value":"🏃…#ea61030430 → "🏃 My week in Pace Log: 0 km in 0 runs, avg pa…#ec755abba7
+{"@call":"groupSum","args":{"by":"type","f…#57b4becd7e → []
+{"@call":"gt","args":{"a":{"@call":"count"…#3ee540b8d3 → false
+{"@call":"gt","args":{"a":{"@call":"count"…#0ac610c7c0 → false
+{"@call":"gt","args":{"a":{"@call":"count"…#5c7cc1799a → false
+{"@call":"gt","args":{"a":{"@call":"count"…#ac7379c2e1 → false
+{"@call":"gt","args":{"a":{"@call":"count"…#2e098eba58 → false
+{"@call":"gt","args":{"a":{"@call":"daysBe…#c3080e1fa0 → false
+{"@call":"gt","args":{"a":{"@path":"/stats…#cc5b802820 → false
+{"@call":"if","args":{"condition":{"@call"…#57914dd576 → "Ready"
+{"@call":"if","args":{"condition":{"@call"…#ab4215d3d0 → 3
+{"@call":"if","args":{"condition":{"@call"…#d5a0967ca6 → 0
+{"@call":"if","args":{"condition":{"@call"…#dc6be524f0 → "Pace 6:00 /km"
+{"@call":"if","args":{"condition":{"@call"…#61f7e58dec → 6
+{"@call":"if","args":{"condition":{"@call"…#5777c96d5d → "6:00"
+{"@call":"if","args":{"condition":{"@call"…#f2f3fbfa49 → "–"
+{"@call":"if","args":{"condition":{"@call"…#9de48d7dcc → "–"
+{"@call":"if","args":{"condition":{"@call"…#2ebb1459fe → "–"
+{"@call":"if","args":{"condition":{"@call"…#f16d706efa → 6.7
+{"@call":"if","args":{"condition":{"@call"…#a0127579fa → "6.7 km a day for the next 18 days to finish"
+{"@call":"if","args":{"condition":{"@call"…#964a4a607b → "Cross"
+{"@call":"if","args":{"condition":{"@call"…#682a2bde0c → ""
+{"@call":"if","args":{"condition":{"@call"…#b369ccab09 → "Nothing planned today. Rest or run by feel."
+{"@call":"if","args":{"condition":{"@call"…#21f39c1891 → "No runs match."
+{"@call":"if","args":{"condition":{"@call"…#9b4f970b69 → "Ask a question to get advice based on your recent weeks."
+{"@call":"if","args":{"condition":{"@call"…#27628e4445 → ""
+{"@call":"if","args":{"condition":{"@call"…#c6ef1f50e2 → "Not yet"
+{"@call":"if","args":{"condition":{"@call"…#a1f76137bc → "Not yet"
+{"@call":"if","args":{"condition":{"@call"…#6d1a556873 → "Not yet"
+{"@call":"if","args":{"condition":{"@call"…#e829cd0763 → "Behind pace"
+{"@call":"if","args":{"condition":{"@call"…#7ab8502129 → "No workout running"
+{"@call":"if","args":{"condition":{"@path"…#b5b8f006b1 → "muted"
+{"@call":"if","args":{"condition":{"@path"…#6c999febdf → "Locked · "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/view/runs"}}} → 0
+{"@call":"length","args":{"value":{"@path":"/view/wk/w0"}}} → 0
+{"@call":"length","args":{"value":{"@path":"/view/x"}}} → 0
+{"@call":"lt","args":{"a":{"@path":"/ui/ro…#e42097a57b → true
+{"@call":"max","args":{"field":"km","list"…#122e519826 → 0
+{"@call":"min","args":{"field":"pace","lis…#f95280860b → 0
+{"@call":"min","args":{"field":"pace","lis…#cbac738265 → 0
+{"@call":"not","args":{"value":{"@call":"g…#5d407826e0 → false
+{"@call":"not","args":{"value":{"@call":"l…#dfe7d6d154 → true
+{"@call":"not","args":{"value":{"@call":"l…#e88829d214 → false
+{"@call":"not","args":{"value":{"@call":"l…#63a1dd8dce → false
+{"@call":"round","args":{"digits":0,"value…#f301180927 → 38
+{"@call":"round","args":{"digits":0,"value…#9c89b08dda → 0
+{"@call":"round","args":{"digits":0,"value…#1bb1bfbc52 → 360
+{"@call":"round","args":{"digits":0,"value…#349d5ecdae → 0
+{"@call":"round","args":{"digits":0,"value…#fceb110de8 → 0
+{"@call":"round","args":{"digits":0,"value…#3909140aee → 6
+{"@call":"round","args":{"digits":0,"value…#1e5c15e493 → 0
+{"@call":"round","args":{"digits":0,"value…#dc08f32921 → 0
+{"@call":"round","args":{"digits":0,"value…#8372d13902 → 0
+{"@call":"round","args":{"digits":1,"value…#9677b23dd9 → 54.2
+{"@call":"round","args":{"digits":1,"value…#3267a315e8 → 0
+{"@call":"round","args":{"digits":1,"value…#129f6d039d → 0
+{"@call":"round","args":{"digits":1,"value…#67095e6a7a → 0
+{"@call":"round","args":{"digits":1,"value…#f3f213e230 → 0
+{"@call":"round","args":{"digits":1,"value…#ff93c18261 → 0
+{"@call":"round","args":{"digits":1,"value…#f541ad6673 → 0
+{"@call":"round","args":{"digits":1,"value…#41c6e14fa0 → 0
+{"@call":"round","args":{"digits":1,"value…#d4580fe7a4 → 0
+{"@call":"round","args":{"digits":1,"value…#485a04679b → 0
+{"@call":"round","args":{"digits":1,"value…#42771c38d5 → 0
+{"@call":"round","args":{"digits":1,"value…#8846e78fea → 0
+{"@call":"round","args":{"digits":1,"value…#409870fe9b → 0
+{"@call":"round","args":{"digits":2,"value…#96019d6804 → 0
+{"@call":"round","args":{"digits":2,"value…#e44a04baf0 → 0
+{"@call":"round","args":{"digits":2,"value…#aa74587a00 → 0
+{"@call":"round","args":{"digits":2,"value…#fb06b1d43c → 0
+{"@call":"round","args":{"digits":2,"value…#dc9fdc3a99 → 0
+{"@call":"round","args":{"digits":2,"value…#b70e6bd500 → 0
+{"@call":"round","args":{"digits":2,"value…#0396a1ae90 → 0
+{"@call":"round","args":{"digits":2,"value…#bb2fd03f19 → 0
+{"@call":"sort","args":{"by":"date","desc"…#a06969abbd → []
+{"@call":"sort","args":{"by":"date","list"…#eec9ae83c4 → [{"date":"2026-10-18","feel":"Steady","id":"r1…#36ca961816
+{"@call":"sub","args":{"a":{"@path":"/view…#5d0110c9c1 → 0
+{"@call":"sub","args":{"a":{"@path":"/view…#72a092a93f → 0
+{"@call":"sub","args":{"a":{"@path":"/view…#15b07e031b → 0
+{"@call":"sub","args":{"a":{"@path":"/view…#3f33f8a22a → 0
+{"@call":"sum","args":{"field":"mins","lis…#ac30776b57 → 0
+{"@call":"today","args":{}} → "2026-03-14"

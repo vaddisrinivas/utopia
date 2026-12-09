@@ -1,0 +1,96 @@
+# garage-pricing — Garage Prices
+
+## data
+start #00203af3af garages:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Mall","day":25,"hr":4,"id":"s1","name":"City…#4a678f1bbc
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+reload same; reopen same
+without /garages: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏢 Garage Prices" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share garages"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Garage"
+    Text#tip text="Prebook for discounts." variant="caption"
+    Row#stats
+      Stat#st_count label="Garages" value=3
+      Stat#st_avg label="Avg Per hour" value=4.3 caption="$"
+    TextField#search label="Search" placeholder="Find garages…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**City Park**"
+              Text#r_meta text="Mall · 4 $ · 25 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit garage"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3da54a0804
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New garage"
+    TextField#in_name label="Garage" variant="shortText" value="" placeholder="e.g. City Park" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0955ebb433
+    TextField#in_area label="Near" variant="shortText" value="" placeholder="e.g. Mall"
+    Slider#in_hr label="Per hour ($)" min=0 max=50 steps=50 value=0
+    TextField#in_day label="Day max ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit garage"
+    TextField#in_name label="Garage" variant="shortText" value="" placeholder="e.g. City Park" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0955ebb433
+    TextField#in_area label="Near" variant="shortText" value="" placeholder="e.g. Mall"
+    Slider#in_hr label="Per hour ($)" min=0 max=50 steps=50 value=0
+    TextField#in_day label="Day max ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete garage"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/area = "Mall"
+  /draft/day = 25
+  /draft/hr = 4
+  /draft/id = "s1"
+  /draft/name = "City Park"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Garage deleted"]
+  headless ok "Garage deleted" unchanged
+save button={} toast=["Garage is required"]
+  headless ok "Garage is required" unchanged
+share button={} native=[["share","🏢 Garage Prices\n• City Park\n• Dock Deck\n• North Lot"]]
+
+## expressions ×12
+{"@call":"concat","args":{"values":["🏢 Gar…#3a9b966543 → "🏢 Garage Prices\n• City Park\n• Dock Deck\n• North Lot"
+{"@call":"find","args":{"id":{"@path":"/$e…#9480347133 → null
+{"@call":"formatString","args":{"value":"$…#ee7c38282a → " ·  $ ·  $"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#6105defc89 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/garages"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#17ea629bbc → 4.3
+{"@call":"round","args":{"digits":2,"value…#f44a160f6d → 13
+{"@call":"sort","args":{"by":"name","desc"…#393ad4f70d → [{"area":"Mall","day":25,"hr":4,"id":"s1","nam…#4a678f1bbc

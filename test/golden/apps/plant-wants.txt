@@ -1,0 +1,127 @@
+# plant-wants — Plant Wishlist
+
+## data
+start #4a8156e696 plants:[3] draft:object ui:object view:object
+computed /view/list = [{"difficulty":"Easy","id":"s3","petsafe":true,"plant"…#fcb9ba1720
+computed /view/s/count = 3
+computed /view/s/total = 60
+computed /view/s/avg = 20
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Medium","value":30},{"label":"Easy","value":30}]
+reload same; reopen same
+without /plants: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪴 Plant Wishlist" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Plant"
+    Text#tip text="Check pet safety first." variant="caption"
+    Row#stats
+      Stat#st_count label="Plants" value=3
+      Stat#st_done label="Pet safe" value="2/3"
+      Stat#st_avg label="Avg Est. price" value=20 caption="$"
+    Progress#progress value=2 max=3 label="2 of 3 pet safe"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
+    TextField#search label="Search" placeholder="Find plants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Hoya"
+            Column#r_info weight=1
+              Text#r_title text="**Hoya**"
+              Text#r_meta text="Easy · 18 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit plant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f040e74169
+    Text#empty text="" variant="caption"
+    Chart#chart title="Est. price by Difficulty" data=[{"label":"Medium","value":30},{"label":"Easy","value":30}]
+
+## screen add
+  Column#root
+    Text#title text="## New plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Philodendron pink" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    TextField#in_price label="Est. price ($)" variant="number" value=0
+    CheckBox#in_petsafe label="Pet safe" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Philodendron pink" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    TextField#in_price label="Est. price ($)" variant="number" value=0
+    CheckBox#in_petsafe label="Pet safe" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete plant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/difficulty = "Easy"
+  /draft/id = "s3"
+  /draft/petsafe = true
+  /draft/photo = ∅
+  /draft/plant = "Hoya"
+  /draft/price = 18
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Plant deleted"]
+  headless ok "Plant deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+share button={} native=[["share","🪴 Plant Wishlist\n• Hoya\n• Peperomia\n• Philodendron pink"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /plants/2/petsafe = false
+  /view/list/0/petsafe = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🪴 Pla…#4ba744fb36 → "🪴 Plant Wishlist\n• Hoya\n• Peperomia\n• Philodendron pink"
+{"@call":"count","args":{"list":{"@path":"…#e43ae80d30 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#5a3e2c51b5 → null
+{"@call":"first","args":{"value":{"@path":…#0415169a02 → "Easy"
+{"@call":"formatString","args":{"value":"$…#b989440f51 → "2 of 3 pet safe"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#7006e72530 → " ·  $"
+{"@call":"formatString","args":{"value":"${plant}"}} → ""
+{"@call":"formatString","args":{"value":"**${plant}**"}} → "****"
+{"@call":"groupSum","args":{"by":"difficul…#403c957492 → [{"label":"Medium","value":30},{"label":"Easy","value":30}]
+{"@call":"if","args":{"condition":{"@call"…#14f0362799 → ""
+{"@call":"if","args":{"condition":{"@path"…#169e1dae8a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#dd6e6a016b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plants"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4231e31765 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#85e130c46d → 20
+{"@call":"round","args":{"digits":2,"value…#92db04fb80 → 60
+{"@call":"sort","args":{"by":"plant","desc…#61ff13413c → [{"difficulty":"Easy","id":"s3","petsafe":true…#fcb9ba1720

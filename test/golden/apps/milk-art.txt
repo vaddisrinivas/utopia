@@ -1,0 +1,144 @@
+# milk-art — Latte Art Practice
+
+## data
+start #069b3352fe pours:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","notes":"Too fast","pa…#d867aa6868
+computed /view/s/count = 3
+computed /view/s/total = 18
+computed /view/s/avg = 6
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 18
+computed /view/chart = [{"label":"Heart","value":6},{"label":"Tulip","value":…#3399b2d424
+reload same; reopen same
+without /pours: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎨 Latte Art Practice" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pours"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pour"
+    Text#tip text="Steam the milk silky." variant="caption"
+    Row#stats
+      Stat#st_count label="Pours" value=3
+      Stat#st_total label="Total Score" value=18
+      Stat#st_week label="This week" value=18
+    Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Heart","value":"…#381812ce58
+    TextField#search label="Search" placeholder="Find pours…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Rosetta"
+            Column#r_info weight=1
+              Text#r_title text="**Rosetta**"
+              Text#r_meta text="Dec 5 · 5" variant="caption"
+            Badge#r_tag text="Rosetta" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pour"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b5df29f3d4
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Score by Pattern" data=[{"label":"Heart","value":6},{"label":"Tulip","value":…#3399b2d424
+    Heatmap#heat title="Pours by day" data=[{"date":"2026-12-01","id":"s1","notes":"Wobbly","patt…#34a766b384 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New pour"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    ChoicePicker#in_pattern label="Pattern" displayStyle="chips" value=["Heart"] options=[{"label":"Heart","value":"Heart"},{"label":"Tulip","v…#4a0ff66e00 @checks=[{"condition":{"valid":true},"message":"Pattern is required"}]
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=10 steps=10 value=0
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pour"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    ChoicePicker#in_pattern label="Pattern" displayStyle="chips" value=["Heart"] options=[{"label":"Heart","value":"Heart"},{"label":"Tulip","v…#4a0ff66e00 @checks=[{"condition":{"valid":true},"message":"Pattern is required"}]
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=10 steps=10 value=0
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":["Heart"]}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pour"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":["Heart"]} native=[["addEvent",{"at":"","title":"🎨 [\"Heart\"]"}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/notes = "Too fast"
+  /draft/pattern = "Rosetta"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/score = 5
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pour deleted"]
+  headless ok "Pour deleted" unchanged
+save button={} toast=["Pour saved"] native=[["haptic",null]]
+  /pours = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"020f…#e6785565c4
+  /view/list = [{"date":"2026-12-05","id":"s3","notes":"Too fast","pa…#571c1ad45c
+  /view/s/avg = 4.5
+  /view/s/count = 4
+  headless ok "Pour saved" #0d96337271
+share button={} native=[["share","🎨 Latte Art Practice\n• Rosetta\n• Tulip\n• Heart"]]
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🎨 Lat…#d351f783b8 → "🎨 Latte Art Practice\n• Rosetta\n• Tulip\n• Heart"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"daily","args":{"date":"date","da…#98226684b5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#5a8a29ee47 → null
+{"@call":"first","args":{"value":{"@path":…#0407e966cc → "Heart"
+{"@call":"formatString","args":{"value":"$…#8b884aa37e → " · "
+{"@call":"formatString","args":{"value":"${pattern}"}} → ""
+{"@call":"formatString","args":{"value":"**${pattern}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎨…#c046627e04 → "🎨 "
+{"@call":"formatString","args":{"value":"🎨…#79c8d9f804 → "🎨 [\"Heart\"]"
+{"@call":"groupSum","args":{"by":"pattern"…#3ff5eb9c5b → [{"label":"Heart","value":6},{"label":"Tulip",…#3399b2d424
+{"@call":"if","args":{"condition":{"@call"…#567ae38a7d → ""
+{"@call":"isEmpty","args":{"value":{"@path…#3073113093 → false
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pours"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#d2324d53b6 → {"valid":true}
+{"@call":"round","args":{"digits":1,"value…#1cdb12c1c4 → 6
+{"@call":"round","args":{"digits":2,"value…#638a3f08a2 → 18
+{"@call":"round","args":{"digits":2,"value…#6a40405247 → 18
+{"@call":"sort","args":{"by":"date","desc"…#766e6a745f → [{"date":"2026-12-05","id":"s3","notes":"Too f…#d867aa6868
+{"@call":"today","args":{}} → "2026-03-14"

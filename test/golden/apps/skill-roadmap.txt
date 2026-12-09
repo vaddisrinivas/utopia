@@ -1,0 +1,127 @@
+# skill-roadmap — Skill Roadmap
+
+## data
+start #b755ac2df7 skills:[3] draft:object ui:object view:object
+computed /view/list = [{"achieved":true,"id":"s2","level":5,"milestone":"Ope…#ba06f6c4f5
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/s/done = 1
+reload same; reopen same
+without /skills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗺️ Skill Roadmap" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share skills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Skill"
+    Text#tip text="Break big skills into milestones." variant="caption"
+    Row#stats
+      Stat#st_count label="Skills" value=3
+      Stat#st_done label="Milestone hit" value="1/3"
+      Stat#st_avg label="Avg Level" value=4
+    Progress#progress value=1 max=3 label="1 of 3 milestone hit"
+    TextField#search label="Search" placeholder="Find skills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Bread baking**"
+              Text#r_meta text="Open crumb loaf · 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit skill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a34f5c275f
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New skill"
+    TextField#in_skill label="Skill" variant="shortText" value="" placeholder="e.g. Watercolor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ff37c9e9c0
+    TextField#in_milestone label="Next milestone" variant="shortText" value="" placeholder="e.g. Paint a landscape"
+    Slider#in_level label="Level" min=1 max=10 steps=9 value=1
+    CheckBox#in_achieved label="Milestone hit" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit skill"
+    TextField#in_skill label="Skill" variant="shortText" value="" placeholder="e.g. Watercolor" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ff37c9e9c0
+    TextField#in_milestone label="Next milestone" variant="shortText" value="" placeholder="e.g. Paint a landscape"
+    Slider#in_level label="Level" min=1 max=10 steps=9 value=1
+    CheckBox#in_achieved label="Milestone hit" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete skill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/achieved = true
+  /draft/id = "s2"
+  /draft/level = 5
+  /draft/milestone = "Open crumb loaf"
+  /draft/place = ∅
+  /draft/skill = "Bread baking"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Skill deleted"]
+  headless ok "Skill deleted" unchanged
+save button={} toast=["Skill is required"]
+  headless ok "Skill is required" unchanged
+share button={} native=[["share","🗺️ Skill Roadmap\n• Bread baking\n• French\n• Watercolor"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /skills/1/achieved = false
+  /view/list/0/achieved = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🗺️ Sk…#d9fd50349b → "🗺️ Skill Roadmap\n• Bread baking\n• French\n• Watercolor"
+{"@call":"count","args":{"list":{"@path":"…#8bf8bd9096 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#ee17b91e2a → null
+{"@call":"formatString","args":{"value":"$…#13b848cd3f → "1 of 3 milestone hit"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#e3374813fe → " · "
+{"@call":"formatString","args":{"value":"**${skill}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#d0759c6a10 → ""
+{"@call":"if","args":{"condition":{"@path"…#c8e989bb71 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#527c07c4f7 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/skills"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a5c7deda8b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f88cb38d97 → 4
+{"@call":"round","args":{"digits":2,"value…#6cd2f59b95 → 12
+{"@call":"sort","args":{"by":"skill","desc…#d3f9290d7e → [{"achieved":true,"id":"s2","level":5,"milesto…#ba06f6c4f5

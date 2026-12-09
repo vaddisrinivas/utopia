@@ -1,0 +1,392 @@
+# food — Food
+
+## data
+start #c3b604c39c pantry:[7] shopping:[3] meals:[3] recipes:[4] ui:object draft:object ai:object sel:object view:object stats:object
+computed /view/soon = []
+computed /view/pantry = [{"expires":"2027-09-01","id":"p5","name":"Chickpeas",…#b5d001607e
+computed /view/toBuy = [{"done":false,"id":"s1","name":"Lemons"},{"done":fals…#63feee6735
+computed /view/bought = [{"done":true,"id":"s3","name":"Olive oil"}]
+computed /view/byWhere = [{"label":"fridge","value":3},{"label":"pantry","value…#52c17e15ed
+computed /view/names = ["Eggs","Spinach","Greek yogurt","Rice","Chickpeas","F…#2c502a2974
+computed /view/buyNames = ["Lemons","Feta"]
+computed /stats/items = 7
+computed /stats/soon = 0
+computed /stats/toBuy = 9
+computed /stats/meals = 3
+computed /view/recipes = [{"id":"r3","ingredients":[{"name":"Tortillas","qty":4…#28ac199a64
+computed /view/scale = 0
+computed /stats/recipes = 4
+computed /view/grTodo = [{"aisle":"Produce","code":"","got":false,"id":"i1","n…#7453f66221
+computed /view/grNames = ["Bananas","Spinach","Sourdough","Milk","Pasta","Spark…#e71445c7e2
+reload same; reopen same
+without /pantry: filled
+migrate 0→1: /$golden = 56; /$version = 1
+newer data kept: 2
+
+## screen home
+  Tabs#root tabs=["Today","Pantry","Shop","Plan","Recipes"]
+    tab 0:
+      Column#today
+        Text#today_title text="# What's cooking"
+        Row#today_quick
+          Button#today_add_item action=go{"to":"add_item"} variant="primary"
+            Text#today_add_item_t text="+ Pantry item"
+          Button#today_add_meal action=go{"to":"add_meal"}
+            Text#today_add_meal_t text="+ Plan a meal"
+        Row#stats_row
+          Stat#st_items label="In stock" value=7
+          Stat#st_soon label="Use soon" value=0
+          Stat#st_buy label="To buy" value=9
+        Card#soon_card
+          Column#soon_col
+            Text#soon_title text="### ⏳ Use these first"
+            List#soon_list
+              rows /view/soon ×0
+            Text#soon_empty text="Nothing runs out in the next few days." variant="caption"
+        Card#ai_card
+          Column#ai_col
+            Text#ai_title text="### 🤖 What can I make tonight?"
+            Text#ai_text text=""
+            Button#ai_btn variant="primary" action=suggest{}
+              Text#ai_btn_t text="Ask the AI cook"
+        Chart#where_chart title="Where things are" data=[{"label":"fridge","value":3},{"label":"pantry","value…#52c17e15ed
+    tab 1:
+      Column#pantry
+        ChoicePicker#pantry_filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"🧊 Fridge","value…#1270258839
+        TextField#pantry_search label="Search" placeholder="eggs, rice…" value=""
+        List#pantry_list
+          rows /view/pantry ×7
+            Card#p_row
+              Row#p_body align="center"
+                Column#p_info weight=1
+                  Text#p_name text="**Chickpeas** ×4"
+                  Text#p_meta variant="caption" text="pantry · until Sep 1"
+                Button#p_use action=use_item{"id":"p5","name":"Chickpeas","qty":4}
+                  Text#p_use_t text="Use 1"
+                Button#p_del variant="borderless" action=delete_item{"id":"p5"} @accessibility={"label":"Remove from pantry"}
+                  Icon#p_del_i name="delete"
+            … 6 more rows #3f4811b1ca
+        Text#pantry_empty text="" variant="caption"
+        Button#pantry_add variant="primary" action=go{"to":"add_item"}
+          Text#pantry_add_t text="Add to pantry"
+    tab 2:
+      Column#shop
+        Row#shop_new align="end"
+          TextField#shop_field weight=1 label="Need" placeholder="Add an item" value=""
+          Button#shop_add action=add_shop{} @accessibility={"label":"Add to shopping"}
+            Icon#shop_add_i name="add"
+        List#shop_list
+          rows /shopping ×3
+            CheckBox#s_row label="Lemons" value=false
+            … 2 more rows #410650b74b
+        Text#shop_empty text="" variant="caption"
+        Card#gr_card
+          Column#gr_col
+            Text#gr_h text="### 🛒 Still to get on Grocery Run"
+            Text#gr_text text="Bananas, Spinach, Sourdough, Milk, Pasta, Sparkling water, Coffee"
+        Row#shop_actions justify="spaceBetween"
+          Button#shop_stock variant="primary" action=stock_bought{}
+            Text#shop_stock_t text="Put bought items away"
+          Button#shop_share action=share_list{}
+            Text#shop_share_t text="Share list"
+    tab 3:
+      Column#plan
+        Text#plan_title text="## This week"
+        List#plan_list
+          rows /meals ×3
+            Card#m_row
+              Row#m_body align="center"
+                Text#m_day variant="caption" text="Mon"
+                Text#m_meal weight=1 text="Chickpea curry"
+                Button#m_del variant="borderless" action=delete_meal{"id":"m1"} @accessibility={"label":"Remove from plan"}
+                  Icon#m_del_i name="close"
+            … 2 more rows #fa8eff96b2
+        Text#plan_empty text="" variant="caption"
+        Button#plan_add variant="primary" action=go{"to":"add_meal"}
+          Text#plan_add_t text="Plan a meal"
+    tab 4:
+      Column#recipes_tab
+        Row#rec_head
+          Button#rec_new action=new_recipe{} variant="primary"
+            Text#rec_new_t text="+ Recipe"
+          Button#rec_find action=go{"to":"cookbook"}
+            Text#rec_find_t text="📖 Browse cookbook"
+        TextField#rec_search label="Search recipes" value="" placeholder="curry, eggs…"
+        ChoicePicker#rec_types displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
+        List#rec_list
+          rows /view/recipes ×4
+            Card#r_row
+              Row#r_body align="center"
+                Image#r_photo variant="avatar" url="" description="Bean tacos"
+                Button#r_btn variant="borderless" action=open_recipe{"id":"r3"}
+                  Text#r_text text="**Bean tacos**\nDinner · 15 min · 520 kcal"
+            … 3 more rows #4ecc313572
+        Text#rec_empty text="" variant="caption"
+
+## screen add_item
+  Column#root
+    Text#t text="## Add to pantry"
+    TextField#name label="Item" placeholder="e.g. Oat milk" value=""
+    Slider#qty label="How many" min=1 max=12 steps=11 value=1
+    ChoicePicker#where label="Where" displayStyle="chips" value=["fridge"] options=[{"label":"🧊 Fridge","value":"fridge"},{"label":"🥫 Pan…#1fa4976c58
+    DateTimeInput#expires label="Use by" enableDate=true value=""
+    Button#save variant="primary" action=add_item{}
+      Text#save_t text="Add"
+    Button#cancel variant="borderless" action=back{}
+      Text#cancel_t text="Cancel"
+
+## screen add_meal
+  Column#root
+    Text#t text="## Plan a meal"
+    ChoicePicker#day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
+    TextField#name label="Meal" placeholder="e.g. Pea risotto" value=""
+    Button#save variant="primary" action=add_meal{}
+      Text#save_t text="Add to plan"
+    Button#cancel variant="borderless" action=back{}
+      Text#cancel_t text="Cancel"
+
+## screen recipe
+  Column#root
+    Image#photo url=∅ variant="mediumFeature" description=""
+    Text#name text="# "
+    Text#time variant="caption" text="⏱  min · 🔥  kcal a serving · "
+    Row#serves align="center"
+      Text#serves_t text="**Serves 1**" weight=1
+      Button#serves_less variant="borderless" action=serves_less{} @accessibility={"label":"Fewer servings"}
+        Icon#serves_less_i name="remove"
+      Button#serves_more variant="borderless" action=serves_more{} @accessibility={"label":"More servings"}
+        Icon#serves_more_i name="add"
+    Text#ing_t text="### Ingredients"
+    List#ing
+      rows /sel/ingredients ×0
+    Text#steps_t text="### Steps"
+    Markdown#steps text=∅
+    Row#actions
+      Button#to_shop action=recipe_to_shop{}
+        Text#to_shop_t text="Add to shopping"
+      Button#to_plan variant="primary" action=recipe_to_plan{}
+        Text#to_plan_t text="Cook tonight"
+    Card#cook_card
+      Column#cook_col
+        Text#cook_h text="### 👩‍🍳 Cook mode"
+        Text#cook_tip text="Start runs a timer for the recipe's time and keeps the screen on." variant="caption"
+        Countdown#cook_timer to="" label="Timer: not started" action=timer_done{}
+        Row#cook_row
+          Button#cook_go action=cook{} variant="primary"
+            Text#cook_go_t text="Start"
+          Button#cook_stop action=cook_stop{} variant="borderless"
+            Text#cook_stop_t text="Stop"
+    Row#more justify="spaceBetween"
+      Button#share_r action=share_recipe{}
+        Text#share_r_t text="Share"
+      Button#edit_r action=edit_recipe{}
+        Text#edit_r_t text="Edit"
+      Button#del_r action=delete_recipe{} variant="borderless"
+        Text#del_r_t text="Delete"
+    Button#back variant="borderless" action=back{}
+      Text#back_t text="← Recipes"
+
+## screen add_recipe
+  Column#root
+    Text#t text="## New recipe"
+    Image#photo url="" variant="mediumFeature" description="The recipe's photo"
+    Button#photo_b action=recipe_photo{}
+      Text#photo_b_t text="📷 Photo"
+    TextField#name label="Recipe" value="" placeholder="e.g. Lentil soup"
+    ChoicePicker#type displayStyle="chips" variant="mutuallyExclusive" value=["Dinner"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 label="Meal"
+    Row#nums
+      TextField#minutes label="Minutes" value=20 variant="number" weight=1
+      TextField#servings label="Serves" value=2 variant="number" weight=1
+      TextField#kcal label="kcal a serving" value=0 variant="number" weight=1
+    Text#ing_h text="### Ingredients"
+    List#ing_list
+      rows /draft/recipe/ingredients ×0
+    Text#ing_empty text="No ingredients yet: add them one at a time." variant="caption"
+    Row#ing_new align="end"
+      TextField#ing_qty label="Qty" value=1 variant="number" weight=1
+      TextField#ing_unit label="Unit" value="" placeholder="g, cup…" weight=1
+      TextField#ing_name label="Ingredient" value="" placeholder="Lentils" weight=2
+    Button#ing_add action=add_ing{}
+      Text#ing_add_t text="+ Ingredient"
+    TextField#steps label="Steps (markdown)" value="" variant="longText" placeholder="1. Chop…\n2. Simmer…"
+    Button#save action=save_recipe{} variant="primary"
+      Text#save_t text="Save recipe"
+    Button#cancel action=back{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen cookbook
+  Column#root
+    Text#t text="## 📖 Cookbook"
+    Text#about text="Search the Wikibooks Cookbook: thousands of free reci…#a1eeb5dac8 variant="caption"
+    Row#q_row align="end"
+      TextField#q label="Dish or ingredient" value="" placeholder="e.g. dal" weight=1
+      Button#q_go action=find_recipes{} variant="primary"
+        Text#q_go_t text="Search"
+    List#found
+      rows /ui/found/query/search ×0
+    Text#f_empty text="Results show here." variant="caption"
+    Button#back action=back{} variant="borderless"
+      Text#back_t text="← Recipes"
+
+## actions
+add_ing button={} toast=["Name the ingredient"]
+  headless ok "Name the ingredient" #d71cbbb56e
+add_item button={} toast=["What is it called?"]
+  headless ok "What is it called?" #d71cbbb56e
+add_meal button={} toast=["Name the meal"]
+  headless ok "Name the meal" #d71cbbb56e
+add_shop button={}
+  headless ok "Done" #d71cbbb56e
+cook button={} toast=["Cook mode: the screen stays on"] native=[["awake",null]]
+  /ui/timer = "2026-03-14T15:09:26.000Z"
+cook_stop button={} native=[["awake",false]]
+delete_item button={"id":"p5"}
+  /pantry = [{"expires":"2026-12-12","id":"p1","name":"Eggs","qty"…#3d554431ec
+  /stats/items = 6
+  /view/byWhere/1/value = 2
+  /view/names = ["Eggs","Spinach","Greek yogurt","Rice","Frozen peas","Tortillas"]
+  /view/pantry = [{"expires":"2026-12-12","id":"p1","name":"Eggs","qty"…#c0b8758e34
+  headless ok "Done" #d71cbbb56e
+delete_meal button={"id":"m1"}
+  /meals = [{"day":"Tue","id":"m2","meal":"Spinach omelette"},{"d…#b3fcb323c6
+  /stats/meals = 2
+  headless ok "Done" #d71cbbb56e
+delete_recipe button={} toast=["Recipe deleted"]
+  headless ok "Recipe deleted" #d71cbbb56e
+drop_ing args={}
+  headless ok "Done" #d71cbbb56e
+edit_recipe button={} →add_recipe
+  /draft/recipe/ingredients = ∅
+  /draft/recipe/kcal = ∅
+  /draft/recipe/minutes = ∅
+  /draft/recipe/name = ∅
+  /draft/recipe/photo = ∅
+  /draft/recipe/servings = ∅
+  /draft/recipe/steps = ∅
+  /draft/recipe/type = ∅
+  /ui/editing = ∅
+  headless ok "Done" #323a9068db
+find_recipes button={} toast=["Type a dish or an ingredient"]
+  headless ok "Type a dish or an ingredient" #d71cbbb56e
+keep_found args={} toast=["Saved to your recipes: add its ingredients when you cook it"]
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#e9a938735d
+  /stats/recipes = 5
+  /view/recipes = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#c3b50345ef
+  headless ok "Saved to your recipes: add its ingredients when you cook it" #5c5277152a
+new_recipe button={} →add_recipe
+  headless ok "Done" #d71cbbb56e
+open_found event={"title":"Sample"} native=[["openUrl",{"url":"https://en.wikibooks.org/wiki/Sample"}]]
+open_recipe button={"id":"r3"} →recipe
+  /sel/id = "r3"
+  /sel/ingredients = [{"name":"Tortillas","qty":4,"unit":""},{"name":"Black…#2e8d2aba7d
+  /sel/kcal = 520
+  /sel/minutes = 15
+  /sel/name = "Bean tacos"
+  /sel/photo = ""
+  /sel/servings = 2
+  /sel/steps = "1. Warm the beans with cumin and paprika.\n2. Fill wa…#63fec23bb3
+  /sel/type = "Dinner"
+  /ui/serves = 2
+  /view/scale = 1
+  headless ok "Done" #cc46871ebd
+recipe_photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/recipe/photo = "data:image/jpeg;base64,/9j/AAAA"
+recipe_to_plan button={} toast=["Planned for tonight"]
+  /meals = [{"day":"Mon","id":"m1","meal":"Chickpea curry"},{"day…#e7b37b5645
+  /stats/meals = 4
+  headless ok "Planned for tonight" #52a311da77
+recipe_to_shop button={} toast=["Ingredients added to shopping"]
+  headless ok "Ingredients added to shopping" #d71cbbb56e
+save_recipe button={} toast=["Name the recipe"]
+  headless ok "Name the recipe" #d71cbbb56e
+serves_less button={}
+  headless ok "Done" #d71cbbb56e
+serves_more button={}
+  /ui/serves = 2
+  headless ok "Done" #3ec2cd65dc
+share_list button={} native=[["share","Shopping list: Lemons, Feta"]]
+share_recipe button={} native=[["share"," ( min, serves )\n\n\n\n"]]
+stock_bought button={} toast=["Put away 1 items"]
+  /pantry = [{"expires":"2026-12-12","id":"p1","name":"Eggs","qty"…#7fd4513430
+  /shopping = [{"done":false,"id":"s1","name":"Lemons"},{"done":fals…#63feee6735
+  /stats/items = 8
+  /view/bought = []
+  /view/byWhere/1/value = 4
+  /view/names = ["Eggs","Spinach","Greek yogurt","Rice","Chickpeas","F…#f445065f74
+  /view/pantry = [{"expires":"2027-09-01","id":"p5","name":"Chickpeas",…#bf0ce057ba
+  headless ok "Put away 1 items" #85782ff51c
+suggest button={}
+  /ai/idea = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+timer_done button={} toast=["⏰  should be ready"] native=[["haptic",null]]
+  headless ok "⏰  should be ready" #d71cbbb56e
+use_item button={"id":"p5","name":"Chickpeas","qty":4}
+  /pantry/4/qty = 3
+  /view/pantry/0/qty = 3
+  headless ok "Done" #d71cbbb56e
+
+## expressions ×64
+{"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 9
+{"@call":"addDays","args":{"date":{"@call"…#0bd0f396b9 → "2026-03-21"
+{"@call":"addSeconds","args":{"seconds":{"…#2138c6ed63 → "2026-03-14T15:09:26.000Z"
+{"@call":"div","args":{"a":{"@path":"/ui/s…#74143b1f96 → 0
+{"@call":"filter","args":{"list":{"@path":…#31a957056a → [{"aisle":"Produce","code":"","got":false,"id"…#7453f66221
+{"@call":"filter","args":{"list":{"@path":…#366e957b99 → [{"done":false,"id":"s1","name":"Lemons"},{"do…#63feee6735
+{"@call":"filter","args":{"list":{"@path":…#2e3ec7dcb0 → [{"done":true,"id":"s3","name":"Olive oil"}]
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"find","args":{"id":{"@path":"/ui…#e7fbf70e15 → null
+{"@call":"first","args":{"value":{"@path":…#99b01c1475 → "Dinner"
+{"@call":"formatDate","args":{"format":"EE…#5947b3937e → ""
+{"@call":"formatString","args":{"value":"# ${/sel/name}"}} → "# "
+{"@call":"formatString","args":{"value":"$…#393195cac9 → " is in the fridge"
+{"@call":"formatString","args":{"value":"$…#d9b1af9c31 → " saved"
+{"@call":"formatString","args":{"value":"$…#df752b0385 → " ( min, serves )\n\n\n\n"
+{"@call":"formatString","args":{"value":"${/sel/name}"}} → ""
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#9d4fac19b4 → "  "
+{"@call":"formatString","args":{"value":"$…#f0e34077c5 → " · until "
+{"@call":"formatString","args":{"value":"*…#2ea61b118e → "**** ×"
+{"@call":"formatString","args":{"value":"*…#1b43112bd7 → "****\n ·  min ·  kcal"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"*…#37895eb0bc → "**Serves 1**"
+{"@call":"formatString","args":{"value":"F…#b6ef3b326c → "From the Wikibooks Cookbook: https://en.wikibooks.org/wiki/"
+{"@call":"formatString","args":{"value":"M…#d0d64c3545 → "My pantry: Eggs, Spinach, Greek yogurt, Rice,…#58903b5a4d
+{"@call":"formatString","args":{"value":"O…#97fc68f694 → "Out of  — added to shopping"
+{"@call":"formatString","args":{"value":"P…#e4d87f189c → "Put away 1 items"
+{"@call":"formatString","args":{"value":"S…#80ceb4e02f → "Shopping list: Lemons, Feta"
+{"@call":"formatString","args":{"value":"h…#129930acbc → "https://en.wikibooks.org/w/api.php?action=que…#3eb4766fab
+{"@call":"formatString","args":{"value":"h…#698aceb300 → "https://en.wikibooks.org/wiki/"
+{"@call":"formatString","args":{"value":"•…#9629daa978 → "• 0  "
+{"@call":"formatString","args":{"value":"⏰…#f34de0aacc → "⏰  should be ready"
+{"@call":"formatString","args":{"value":"⏱…#a1d13af2c3 → "⏱  min · 🔥  kcal a serving · "
+{"@call":"groupCount","args":{"field":"whe…#d3ee40b43b → [{"label":"fridge","value":3},{"label":"pantry…#52c17e15ed
+{"@call":"gt","args":{"a":{"@path":"/ui/serves"},"b":1}} → false
+{"@call":"if","args":{"condition":{"@call"…#cd1ad4a7a9 → "Bananas, Spinach, Sourdough, Milk, Pasta, Spa…#83499ab71c
+{"@call":"if","args":{"condition":{"@call"…#ca128105c2 → "No ingredients yet: add them one at a time."
+{"@call":"if","args":{"condition":{"@call"…#0c84c3024b → ""
+{"@call":"if","args":{"condition":{"@call"…#d55fcdfb90 → ""
+{"@call":"if","args":{"condition":{"@call"…#63077c7449 → ""
+{"@call":"if","args":{"condition":{"@call"…#6fb12cfcdf → ""
+{"@call":"if","args":{"condition":{"@call"…#6a7755ad44 → "## New recipe"
+{"@call":"if","args":{"condition":{"@call"…#af4191e30c → "Results show here."
+{"@call":"if","args":{"condition":{"@call"…#39755bd2ce → "Timer: not started"
+{"@call":"if","args":{"condition":{"@call"…#dda0c0f4e5 → "Nothing runs out in the next few days."
+{"@call":"isEmpty","args":{"value":{"@path…#fbc3d52915 → true
+{"@call":"isEmpty","args":{"value":{"@path…#5e1d024eb9 → true
+{"@call":"isEmpty","args":{"value":{"@path…#c96e5e81ef → true
+{"@call":"isEmpty","args":{"value":{"@path…#4c2a6893f6 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/shop"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/cq"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 3
+{"@call":"length","args":{"value":{"@path":"/pantry"}}} → 7
+{"@call":"length","args":{"value":{"@path":"/recipes"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/view/soon"}}} → 0
+{"@call":"lt","args":{"a":{"@path":"/$event/qty"},"b":2}} → true
+{"@call":"pluck","args":{"field":"name","l…#5b417b2d81 → ["Eggs","Spinach","Greek yogurt","Rice","Chick…#2c502a2974
+{"@call":"pluck","args":{"field":"name","l…#9fcefc6301 → ["Bananas","Spinach","Sourdough","Milk","Pasta…#e71445c7e2
+{"@call":"pluck","args":{"field":"name","l…#d927a54f78 → ["Lemons","Feta"]
+{"@call":"sort","args":{"by":"expires","li…#a447103e94 → []
+{"@call":"sort","args":{"by":"name","list"…#92c7c30882 → [{"expires":"2027-09-01","id":"p5","name":"Chi…#b5d001607e
+{"@call":"sort","args":{"by":"name","list"…#7dc188316c → [{"id":"r3","ingredients":[{"name":"Tortillas"…#28ac199a64
+{"@call":"sub","args":{"a":{"@path":"/$event/qty"},"b":1}} → -1

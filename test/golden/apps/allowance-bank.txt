@@ -1,0 +1,121 @@
+# allowance-bank — Allowance Bank
+
+## data
+start #a5625e8277 entries:[4] draft:object ui:object view:object
+computed /view/list = [{"amt":12,"date":"2026-12-06","id":"s4","kind":"Earne…#3044e3762f
+computed /view/s/count = 4
+computed /view/s/total = 43
+computed /view/s/avg = 10.8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 43
+computed /view/chart = [{"label":"Earned","value":17},{"label":"Spent","value…#8403a72714
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏦 Allowance Bank" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Log each deposit and spend." variant="caption"
+    Row#stats
+      Stat#st_count label="Entries" value=4
+      Stat#st_total label="Total Amount" value=43 caption="$"
+      Stat#st_week label="This week" value=43 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Earned","value":…#201d99f9c6
+    TextField#search label="Search" placeholder="Find entries…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Lemonade stand**"
+              Text#r_meta text="Dec 6 · 12 $ · Earned" variant="caption"
+            Badge#r_tag text="Earned" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #914e2e632c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by Kind" data=[{"label":"Earned","value":17},{"label":"Spent","value…#8403a72714
+    Heatmap#heat title="Entries by day" data=[{"amt":5,"date":"2026-12-01","id":"s1","kind":"Earned…#9844987a30 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_what label="What" variant="shortText" value="" placeholder="e.g. Chores" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#d2d3f48a3d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_what label="What" variant="shortText" value="" placeholder="e.g. Chores" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#d2d3f48a3d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏦 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/amt = 12
+  /draft/date = "2026-12-06"
+  /draft/id = "s4"
+  /draft/kind = "Earned"
+  /draft/remind = ∅
+  /draft/what = "Lemonade stand"
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["What is required"]
+  headless ok "What is required" unchanged
+share button={} native=[["share","🏦 Allowance Bank\n• Lemonade stand\n• Birthday card\n• Comic book\n• Chores"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏦 All…#6253fb3413 → "🏦 Allowance Bank\n• Lemonade stand\n• Birthda…#6aba47615d
+{"@call":"daily","args":{"date":"date","da…#15b71dc446 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Earned"
+{"@call":"formatString","args":{"value":"$…#224ca48d5a → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏦…#90ad9b7646 → "🏦 "
+{"@call":"formatString","args":{"value":"🏦 ${/draft/what}"}} → "🏦 "
+{"@call":"groupSum","args":{"by":"kind","f…#58daa936c1 → [{"label":"Earned","value":17},{"label":"Spent…#8403a72714
+{"@call":"if","args":{"condition":{"@call"…#14abaa8058 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entries"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6f4e0954a7 → 10.8
+{"@call":"round","args":{"digits":2,"value…#9889ab35ae → 43
+{"@call":"round","args":{"digits":2,"value…#d2171ca0f7 → 43
+{"@call":"sort","args":{"by":"date","desc"…#eacf7bd9f4 → [{"amt":12,"date":"2026-12-06","id":"s4","kind…#3044e3762f
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,754 @@
+# sleep-wind-down — Wind-down Routine
+
+## data
+start #15f66d1302 steps:[6] evenings:[16] naps:[2] cfg:object draft:object sd:object nd:object ui:object view:object
+computed /view/n_steps = 6
+computed /view/n_done = 3
+computed /view/total_mins = 34
+computed /view/done_mins = 15
+computed /view/left_mins = 19
+computed /view/area = [{"label":"Environment","value":2},{"label":"Digital",…#23d2ce29c9
+computed /view/rated = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#a1e6907a0e
+computed /view/w7 = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#a1e6907a0e
+computed /view/w14 = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#a1e6907a0e
+computed /view/n7 = 16
+computed /view/h7 = 121.5
+computed /view/avg7 = 7.6
+computed /view/score7 = 85
+computed /view/debt = 6.5
+computed /view/debt_abs = 6.5
+computed /view/in_debt = true
+computed /view/debt_min = 56
+computed /view/debt_txt = "Sleep debt: 6.5 h this week"
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/strend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/byq = [{"label":"Fair","value":6},{"label":"Good","value":6}…#60d9a0bd59
+computed /view/last = {"alcohol":false,"bed":"22:55","bedm":655,"caffeine":f…#086292b31a
+computed /view/last_h = 7.75
+computed /view/c/n = 16
+computed /view/c/bedm = 690
+computed /view/c/wakem = 426
+computed /view/c/hrs = 7.59375
+computed /view/c/midm = 918
+computed /view/c/bed_c_x = 1410
+computed /view/c/bed_c_h = 23
+computed /view/c/bed_c_m = 30
+computed /view/c/bed_c = "23:30"
+computed /view/c/wake_c_x = 426
+computed /view/c/wake_c_h = 7
+computed /view/c/wake_c_m = 6
+computed /view/c/wake_c = "07:06"
+computed /view/c/mid_c_x = 198
+computed /view/c/mid_c_h = 3
+computed /view/c/mid_c_m = 18
+computed /view/c/mid_c = "03:18"
+computed /view/c/bed = "23:30"
+computed /view/c/wake = "07:06"
+computed /view/c/mid = "03:18"
+computed /view/c/range = 120
+computed /view/c/steady = "Irregular schedule"
+computed /view/c/tone = "bad"
+computed /view/c/type = "🕊️ Intermediate (midpoint 2:30 to 4:30)"
+computed /view/c/txt = "Bed **23:30**, wake **07:06**, sleep midpoint **03:18…#e6e52444f2
+computed /view/fx/caffeine/with = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#633628a30d
+computed /view/fx/caffeine/without = [{"alcohol":false,"bed":"23:00","bedm":660,"caffeine":…#a77db8c8ef
+computed /view/fx/caffeine/ok = true
+computed /view/fx/caffeine/a = 7.3
+computed /view/fx/caffeine/b = 7.7
+computed /view/fx/caffeine/diff = -0.4
+computed /view/fx/caffeine/text = "☕ Caffeine late: **7.3 h** with vs 7.7 h without (-0.4 h)"
+computed /view/fx/alcohol/with = [{"alcohol":true,"bed":"00:15","bedm":735,"caffeine":f…#b14b42212c
+computed /view/fx/alcohol/without = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#c0c9b53bdc
+computed /view/fx/alcohol/ok = true
+computed /view/fx/alcohol/a = 6.9
+computed /view/fx/alcohol/b = 7.8
+computed /view/fx/alcohol/diff = -0.9
+computed /view/fx/alcohol/text = "🍷 Alcohol: **6.9 h** with vs 7.8 h without (-0.9 h)"
+computed /view/fx/screen/with = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#6f5763ae98
+computed /view/fx/screen/without = [{"alcohol":false,"bed":"23:00","bedm":660,"caffeine":…#76f0e574ce
+computed /view/fx/screen/ok = true
+computed /view/fx/screen/a = 7.3
+computed /view/fx/screen/b = 7.8
+computed /view/fx/screen/diff = -0.5
+computed /view/fx/screen/text = "📱 Late screen: **7.3 h** with vs 7.8 h without (-0.5 h)"
+computed /view/fx/exercise/with = [{"alcohol":false,"bed":"23:00","bedm":660,"caffeine":…#9e4d4d49e7
+computed /view/fx/exercise/without = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#6e7b65cea8
+computed /view/fx/exercise/ok = true
+computed /view/fx/exercise/a = 7.8
+computed /view/fx/exercise/b = 7.5
+computed /view/fx/exercise/diff = 0.3
+computed /view/fx/exercise/text = "🏃 Exercise: **7.8 h** with vs 7.5 h without (0.3 h)"
+computed /view/fx/stress/with = [{"alcohol":true,"bed":"00:15","bedm":735,"caffeine":f…#b356b59d0d
+computed /view/fx/stress/without = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#72c6fcea6c
+computed /view/fx/stress/ok = true
+computed /view/fx/stress/a = 6.6
+computed /view/fx/stress/b = 7.7
+computed /view/fx/stress/diff = -1.1
+computed /view/fx/stress/text = "😰 Stress: **6.6 h** with vs 7.7 h without (-1.1 h)"
+computed /view/fx/chart = [{"label":"☕ Caffeine late","value":-0.4},{"label":"🍷 …#52562ed097
+computed /view/fx/worst = {"label":"😰 Stress","value":-1.1}
+computed /view/fx/worst_txt = "Biggest drag on your sleep: **😰 Stress** (-1.1 h). Tr…#5eaf68043b
+computed /view/tip/debt = "You are **6.5 h** short of your goal this week. Add *…#dcd0b9aeec
+computed /view/tip/steady = "Your bedtime moves **120 min**. Pick one time and sta…#3e7dddc844
+computed /view/ev_list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#75355c5814
+computed /view/ev_recent = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#63dc294a55
+computed /view/last_ev = {"alcohol":false,"bed":"22:55","bedm":655,"caffeine":f…#086292b31a
+computed /view/naps = [{"date":"2026-12-06","id":"p2","mins":20,"note":"Powe…#2da1bb406d
+computed /view/nap_week = 50
+computed /view/fp/full = [{"alcohol":false,"bed":"23:00","bedm":660,"caffeine":…#5cf9372f19
+computed /view/fp/part = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#6b9d84022f
+computed /view/fp/fn = 6
+computed /view/fp/pn = 10
+computed /view/fp/a = 8
+computed /view/fp/b = 7.4
+computed /view/fp/ok = true
+computed /view/fp/diff = 0.6
+computed /view/fp/chart = [{"label":"Full routine","value":8},{"label":"Partial …#33ffabbe21
+computed /view/fp/txt = "After a **full routine** you slept **8 h** (6 nights)…#df162138e5
+computed /view/fp/badge = "Full routine: +0.6 h of sleep"
+computed /view/bt/m = 1331
+computed /view/bt/rem_x = 1331
+computed /view/bt/rem_h = 22
+computed /view/bt/rem_m = 11
+computed /view/bt/rem = "22:11"
+computed /view/remind_at = "2026-03-14T22:11"
+computed /view/sl/main = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#760d2ed0be
+computed /view/sl/sorted = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#4127aebb69
+computed /view/sl/last = {"alcohol":false,"bed":"22:55","bedm":655,"caffeine":f…#63b675a890
+computed /view/sl/last_h = 7.75
+computed /view/sl/avg7 = 7.6
+computed /view/sl/txt = "Sleep Log says last night was **7.75 h** (Good, score…#18288ac082
+computed /view/d/hours = 8
+computed /view/d/bedm = 645
+computed /view/d/wakem = 405
+computed /view/d/rating = 3
+computed /view/d/score = 0
+computed /view/d/tags = ""
+computed /view/d/full = false
+computed /view/br/in = 4
+computed /view/br/hold = 7
+computed /view/br/out = 8
+reload same; reopen same
+without /steps: filled
+migrate 0→1: /$golden = 43; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌙 Wind-down" weight=1
+      Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share tonight"}
+        Icon#b_share_i name="share"
+      Button#b_step action=new_step{} variant="primary"
+        Text#b_step_t text="+ Step"
+    Gradient#hero colors=["#0e7490","#6366f1"]
+      Row#hero_row align="center"
+        Ring#ring value=3 max=6 label="steps" size=110 color="#ffffff"
+        Column#hero_col weight=1
+          Text#hk text="Tonight"
+          Text#hv text="# 3 of 6 done"
+          Text#hs text="34 min routine · bed **22:45** · reminder **22:11**"
+    Countdown#cd label="Tap Start wind-down to count down to bed" to="" action=bed_time{}
+    Row#wd_btns
+      Button#b_start action=start_wind{} variant="primary" weight=1
+        Text#b_start_t text="▶ Start wind-down"
+      Button#b_stop action=stop_wind{} weight=1
+        Text#b_stop_t text="Stop"
+    Row#lm_btns
+      Button#b_lights action=lights_out{} variant="primary" weight=1
+        Text#b_lights_t text="🌙 Lights out"
+      Button#b_morning action=morning{} weight=1
+        Text#b_morning_t text="☀️ Morning check-in"
+    Row#stats
+      Stat#st_min label="Min left" value=19
+      Stat#st_avg label="Avg sleep (h)" value=7.6
+      Stat#st_debt label="Debt (h)" value=6.5
+    Badge#status text="Full routine: +0.6 h of sleep" tone="good" icon="mdi:sleep"
+    Text#sl_txt text="Sleep Log says last night was **7.75 h** (Good, score…#18288ac082 variant="caption"
+    Row#steps_h align="center"
+      Text#steps_t text="### Tonight's routine" weight=1
+      Button#b_reset action=reset_steps{} variant="borderless" @accessibility={"label":"Reset the checklist"}
+        Text#b_reset_t text="Reset"
+    List#steps
+      rows /steps ×6
+        Row#step align="center"
+          Button#step_tog variant="borderless" action=toggle{"done":true,"id":"w1"} @accessibility={"label":"Mark step done or not done"}
+            Text#step_tog_t text="✅"
+          Column#step_c weight=1
+            Text#step_n text="Dim the lights"
+            Text#step_m text="2 min · Environment" variant="caption"
+          Button#step_edit action=edit_step{"area":"Environment","id":"w1"} variant="borderless" @accessibility={"label":"Edit step"}
+            Icon#step_edit_i name="edit"
+        … 5 more rows #a5c3d29a06
+    Text#steps_empty text="" variant="caption"
+    Row#tools justify="spaceBetween"
+      Button#t_ins action=go{"to":"insights"} weight=1
+        Text#t_ins_t text="💡 Insights"
+      Button#t_wind action=go{"to":"wind"} weight=1
+        Text#t_wind_t text="🌬️ Breathe"
+    Row#tools2 justify="spaceBetween"
+      Button#t_nap action=go{"to":"naps"} weight=1
+        Text#t_nap_t text="💤 Naps"
+      Button#t_set action=go{"to":"settings"} weight=1
+        Text#t_set_t text="⚙️ Goal"
+    Card#area_card
+      Plot#area variant="donut" title="Routine minutes by area" data=[{"label":"Environment","value":2},{"label":"Digital",…#23d2ce29c9
+    Card#trend_card
+      Plot#trend variant="line" title="Hours slept · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Card#fp_card
+      Plot#fp variant="bar" title="Average hours slept after…" data=[{"label":"Full routine","value":8},{"label":"Partial …#33ffabbe21
+    Card#heat_card
+      Heatmap#heat title="Evenings logged" data=[{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#a1e6907a0e dateKey="date" weeks=12
+    Text#list_h text="### Evenings"
+    ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Great","value":"…#3056d53904
+    TextField#search label="Search evenings" variant="shortText" value="" placeholder="e.g. caffeine, book"
+    List#list
+      rows /view/ev_recent ×6
+        Button#row variant="borderless" action=edit_ev{"id":"e16","quality":"Good"}
+          Row#row_c align="center"
+            Column#row_l weight=1
+              Text#row_t text="**2026-12-06** · bed 22:55"
+              Text#row_s text="6 of 6 steps · 34 min · 7.75 h slept" variant="caption"
+              Text#row_g text="🏃 " variant="caption"
+            Badge#row_r text="Good 90" tone="good"
+        … 5 more rows #a54c471498
+    Button#b_more action=more{} variant="borderless"
+      Text#b_more_t text="Show more"
+    Text#empty text="" variant="caption"
+
+## screen step
+  Column#root
+    Text#title text="## New step"
+    TextField#f_name label="Step" variant="shortText" value="" placeholder="e.g. Stretch for five minutes"
+    Slider#f_mins label="Minutes: 5" min=1 max=45 steps=44 value=5
+    ChoicePicker#f_area label="Area" displayStyle="chips" variant="mutuallyExclusive" value=["Mind"] options=[{"label":"Environment","value":"Environment"},{"label…#ffe2b3db0b
+    Button#save action=save_step{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove_step{} variant="borderless"
+      Text#del_t text=""
+    Button#cancel action=cancel_step{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen evening
+  Column#root
+    Text#title text="## Lights out"
+    DateTimeInput#f_date label="Evening of" enableDate=true value=""
+    Text#routine text="Routine: **0** of 0 steps, 0 min" variant="caption"
+    DateTimeInput#f_bed label="Lights out" enableDate=false enableTime=true value="22:45"
+    Text#morn_h text="**In the morning** (leave hours at 0 until you wake)"
+    DateTimeInput#f_wake label="Woke up" enableDate=false enableTime=true value="06:45"
+    Slider#f_hours label="Hours slept: 0" min=0 max=14 steps=56 value=0
+    Row#fill_row
+      Button#b_clock action=use_clock{} weight=1
+        Text#b_clock_t text="⏱ Use bed to wake time"
+      Button#b_fill action=fill_sl{} weight=1
+        Text#b_fill_t text="😴 From Sleep Log"
+    Text#clock_hint text="Bed to wake works out to **8 h**. Score: **0**." variant="caption"
+    ChoicePicker#f_q label="How did you sleep?" displayStyle="chips" variant="mutuallyExclusive" value=["Good"] options=[{"label":"Great","value":"Great"},{"label":"Good","va…#847cc62b3c
+    Text#tags_h text="**Tonight's tags**"
+    CheckBox#f_caffeine label="☕ Caffeine late" value=false
+    CheckBox#f_alcohol label="🍷 Alcohol" value=false
+    CheckBox#f_screen label="📱 Late screen" value=false
+    CheckBox#f_exercise label="🏃 Exercise" value=false
+    CheckBox#f_stress label="😰 Stress" value=false
+    TextField#f_note label="Note" variant="longText" value=""
+    Button#save action=save_ev{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove_ev{} variant="borderless"
+      Text#del_t text=""
+    Button#cancel action=cancel_ev{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen insights
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Text#b_back_t text="‹ Back"
+      Text#title text="# 💡 Insights" weight=1
+    Text#rt_h text="### 🌙 Does the routine work?"
+    Text#rt_t text="After a **full routine** you slept **8 h** (6 nights)…#df162138e5
+    Card#fp_card
+      Plot#fp variant="bar" title="Average hours slept after…" data=[{"label":"Full routine","value":8},{"label":"Partial …#33ffabbe21
+    Text#sl_t text="Sleep Log says last night was **7.75 h** (Good, score…#18288ac082
+    Text#cons_h text="### 🕰️ Schedule consistency"
+    Row#cons
+      Stat#st_bed label="Avg bedtime" value="23:30"
+      Stat#st_wake label="Avg wake" value="07:06"
+      Stat#st_mid label="Midpoint" value="03:18"
+    Badge#b_type text="🕊️ Intermediate (midpoint 2:30 to 4:30)" tone="accent" icon="mdi:weather-night"
+    Badge#b_steady text="Irregular schedule" tone="bad" icon="mdi:clock-outline"
+    Text#cons_t text="Bed **23:30**, wake **07:06**, sleep midpoint **03:18…#e6e52444f2
+    Text#fx_h text="### 🔎 What affects your sleep"
+    Card#fx_card
+      Plot#fx variant="bar" title="Hours gained or lost on evenings with each tag" data=[{"label":"☕ Caffeine late","value":-0.4},{"label":"🍷 …#52562ed097
+    Text#fx_caffeine text="☕ Caffeine late: **7.3 h** with vs 7.7 h without (-0.4 h)"
+    Text#fx_alcohol text="🍷 Alcohol: **6.9 h** with vs 7.8 h without (-0.9 h)"
+    Text#fx_screen text="📱 Late screen: **7.3 h** with vs 7.8 h without (-0.5 h)"
+    Text#fx_exercise text="🏃 Exercise: **7.8 h** with vs 7.5 h without (0.3 h)"
+    Text#fx_stress text="😰 Stress: **6.6 h** with vs 7.7 h without (-1.1 h)"
+    Text#fx_worst text="Biggest drag on your sleep: **😰 Stress** (-1.1 h). Tr…#5eaf68043b
+    Card#sc_card
+      Plot#sc variant="bar" title="Sleep score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Text#ch_h text="### 🧠 Coaching"
+    Text#tip_debt text="You are **6.5 h** short of your goal this week. Add *…#dcd0b9aeec
+    Text#tip_steady text="Your bedtime moves **120 min**. Pick one time and sta…#3e7dddc844
+    Button#b_coach action=coach{} variant="primary"
+      Text#b_coach_t text="Ask the AI coach"
+    Markdown#ai text="Tap **Ask the AI coach** for tips on tonight's routin…#5387351ec5
+
+## screen wind
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Text#b_back_t text="‹ Back"
+      Text#title text="# 🌬️ Breathe and sounds" weight=1
+    Text#br_h text="### 🌬️ Breathing exercise"
+    Text#br_sub text="Paced breathing slows your heart rate. Keep this scre…#94ab7e6434 variant="caption"
+    ChoicePicker#br_pat label="Pattern" displayStyle="chips" variant="mutuallyExclusive" value=["478"] options=[{"label":"4-7-8","value":"478"},{"label":"Box 4-4-4",…#a0fa924344
+    Slider#br_rounds label="Rounds" min=2 max=10 steps=8 value=4
+    Gradient#br_gr colors=["#2563eb","#8b5cf6"]
+      Column#br_gc
+        Text#br_phase text="## Ready when you are"
+        Text#br_round text="3 sessions done so far"
+    Countdown#br_cd label="Not running" to="" action=breathe_next{}
+    Row#br_btns
+      Button#br_go action=breathe_start{} variant="primary" weight=1
+        Text#br_go_t text="Start breathing"
+      Button#br_stop action=breathe_stop{} weight=1
+        Text#br_stop_t text="Stop"
+    Divider#divider
+    Text#sn_h text="### 🎧 Sleep sounds"
+    Text#sn_sub text="Your own file loops with the screen off and stops on the sleep timer." variant="caption"
+    Text#sn_name text="No sound picked yet"
+    Button#sn_pick action=pick_sound{}
+      Text#sn_pick_t text="🎵 Choose a sound file"
+    ChoicePicker#sn_for label="Sleep timer" displayStyle="chips" variant="mutuallyExclusive" value=["45m"] options=[{"label":"30 min","value":"30m"},{"label":"45 min","v…#81d42d23bc
+    Row#sn_btns
+      Button#sn_play action=sound_play{} variant="primary" weight=1
+        Text#sn_play_t text="▶ Play"
+      Button#sn_stop action=sound_stop{} weight=1
+        Text#sn_stop_t text="Stop"
+    Text#sn_msg text="" variant="caption"
+    Text#yt_h text="**Or a YouTube soundscape** (loops until you stop it)"
+    ChoicePicker#yt_pick displayStyle="chips" variant="mutuallyExclusive" value=["https://www.youtube.com/watch?v=mPZkdNFkNps"] options=[{"label":"🌧️ Rain on window","value":"https://www.you…#33ba8875f7
+    TextField#yt_own label="Or paste your own YouTube link" variant="shortText" value="" placeholder="https://www.youtube.com/watch?v="
+    Row#yt_btns
+      Button#yt_go action=yt_play{} variant="primary" weight=1
+        Text#yt_go_t text="▶ Play soundscape"
+      Button#yt_off action=yt_stop{} weight=1
+        Text#yt_off_t text="Stop"
+    Media#yt_media url="" title="Sleep soundscape" loop=true height=200
+
+## screen naps
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Text#b_back_t text="‹ Back"
+      Text#title text="# 💤 Naps" weight=1
+    Text#np_h text="### ⏱️ Nap timer"
+    Text#np_sub text="A short nap (10 to 30 min) refreshes you without wrec…#32066548d8 variant="caption"
+    ChoicePicker#np_pick label="Length" displayStyle="chips" variant="mutuallyExclusive" value=["20"] options=[{"label":"10 min","value":"10"},{"label":"20 min","va…#47b8eb347a
+    Countdown#np_cd label="No nap running" to="" action=nap_done{}
+    Row#np_btns
+      Button#np_go action=nap_start{} variant="primary" weight=1
+        Text#np_go_t text="Start nap"
+      Button#np_fin action=nap_done{} weight=1
+        Text#np_fin_t text="Finish & log"
+      Button#np_x action=nap_cancel{} variant="borderless" weight=1
+        Text#np_x_t text="Cancel"
+    Stat#st_nap label="Napped this week (min)" value=50
+    Text#nh text="### Log a nap by hand"
+    Slider#nd_mins label="Length: 20 min" min=5 max=120 steps=23 value=20
+    TextField#nd_note label="Note" variant="shortText" value="" placeholder="e.g. after lunch"
+    Button#nd_add action=nap_add{} variant="primary"
+      Text#nd_add_t text="Add nap"
+    Text#nl_h text="### Recent naps"
+    List#nlist
+      rows /view/naps ×2
+        Row#nrow align="center"
+          Column#nrow_c weight=1
+            Text#nrow_t text="**2026-12-06** · 20 min"
+            Text#nrow_s text="Power nap" variant="caption"
+          Button#nrow_del action=nap_del{"id":"p2"} variant="borderless" @accessibility={"label":"Delete nap"}
+            Icon#nrow_del_i name="delete"
+        … 1 more rows #424b81f314
+    Text#nempty text="" variant="caption"
+
+## screen settings
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Text#b_back_t text="‹ Back"
+      Text#title text="# ⚙️ Goal and reminders" weight=1
+    Slider#g_goal label="Sleep goal: 8 h a night" min=5 max=11 steps=24 value=8
+    DateTimeInput#g_bed label="Target bedtime" enableDate=false enableTime=true value="22:45"
+    CheckBox#g_remind label="Remind me when the routine should start" value=true
+    Text#g_when text="Reminder fires at **22:11**: bedtime minus your 34 minute routine." variant="caption"
+    DateTimeInput#g_wake label="Usual wake time" enableDate=false enableTime=true value="06:45"
+    CheckBox#g_nudge label="Nudge me to rate my sleep when I wake" value=false
+    Text#g_note text="Reminders repeat daily and also land in your Utopia i…#7fe5a1ffc4 variant="caption"
+    Button#g_save action=save_settings{} variant="primary"
+      Text#g_save_t text="Save"
+
+## actions
+bed_time button={}
+  headless ok "Done" #a06fd2f41a
+breathe_next button={}
+breathe_start button={} native=[["speak","Breathe in"],["haptic",null],["awake",null]]
+  /ui/br_end = "2026-03-14T15:09:30.000Z"
+  /ui/br_on = true
+  /ui/br_phase = "Breathe in"
+breathe_stop button={} native=[["awake",false]]
+cancel_ev button={}
+  headless ok "Done" #a06fd2f41a
+cancel_step button={}
+  headless ok "Done" #a06fd2f41a
+coach button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+edit_ev button={"id":"e16","quality":"Good"} →evening
+  /draft/bed = "22:55"
+  /draft/bedm = 655
+  /draft/date = "2026-12-06"
+  /draft/done = 6
+  /draft/exercise = true
+  /draft/full = true
+  /draft/hours = 7.75
+  /draft/id = "e16"
+  /draft/mins = 34
+  /draft/rating = 3
+  /draft/score = 90
+  /draft/tags = "🏃 "
+  /draft/total = 6
+  /draft/wake = "06:40"
+  /draft/wakem = 400
+  /ui/editing = "e16"
+  /view/d/bedm = 655
+  /view/d/full = true
+  /view/d/hours = 7.75
+  /view/d/score = 90
+  /view/d/tags = "🏃 "
+  /view/d/wakem = 400
+  headless ok "Done" #b9ed8aba1e
+edit_step button={"area":"Environment","id":"w1"} →step
+  /sd/area/0 = "Environment"
+  /sd/done = true
+  /sd/id = "w1"
+  /sd/mins = 2
+  /sd/name = "Dim the lights"
+  /ui/editing_step = "w1"
+  headless ok "Done" #50d673ab92
+fill_sl button={} toast=["Filled from Sleep Log"]
+  /draft/hours = 7.75
+  /draft/wake = "06:40"
+  /view/d/score = 90
+  /view/d/wakem = 400
+  headless ok "Sleep Log has no nights yet" #a06fd2f41a
+lights_out button={} →evening
+  /draft/bed = "15:09"
+  /draft/date = "2026-03-14"
+  /draft/done = 3
+  /draft/mins = 15
+  /draft/total = 6
+  /view/d/bedm = 189
+  /view/d/hours = 15.5
+  headless ok "Done" #680a386e98
+more button={}
+  /ui/shown = 12
+  /view/ev_recent = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#05faf4e927
+  headless ok "Done" #6913a8ac93
+morning button={} →evening
+  /draft/bed = "22:55"
+  /draft/bedm = 655
+  /draft/date = "2026-12-06"
+  /draft/done = 6
+  /draft/exercise = true
+  /draft/full = true
+  /draft/hours = 7.75
+  /draft/id = "e16"
+  /draft/mins = 34
+  /draft/rating = 3
+  /draft/score = 90
+  /draft/tags = "🏃 "
+  /draft/total = 6
+  /draft/wake = "15:09"
+  /draft/wakem = 400
+  /ui/editing = "e16"
+  /view/d/bedm = 655
+  /view/d/full = true
+  /view/d/hours = 16.25
+  /view/d/score = 90
+  /view/d/tags = "🏃 "
+  /view/d/wakem = 909
+  headless ok "Done" #f70901720c
+nap_add button={} toast=["Nap logged"] native=[["haptic",null]]
+  /naps = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#de49f8b2a9
+  /view/nap_week = 70
+  /view/naps = [{"date":"2026-12-06","id":"p2","mins":20,"note":"Powe…#68fe2f830f
+  headless ok "Nap logged" #cdda2738ce
+nap_cancel button={} native=[["notify",{"cancel":"nap"}]]
+  headless ok "Done" #a06fd2f41a
+nap_del button={"id":"p2"}
+  /naps = [{"date":"2026-12-02","id":"p1","mins":30,"note":"Afte…#dc02afa746
+  /view/nap_week = 30
+  /view/naps = [{"date":"2026-12-02","id":"p1","mins":30,"note":"Afte…#dc02afa746
+  headless ok "Done" #a06fd2f41a
+nap_done button={}
+  headless ok "Done" #a06fd2f41a
+nap_start button={} toast=["Nap timer started. Sleep well."] native=[["notify",{"at":"2026-03-14T15:29:26.000Z","body":"Your 20 minute nap is up.","id":"nap","title":"⏰ Nap over"}],["haptic",null]]
+  /ui/nap_end = "2026-03-14T15:29:26.000Z"
+  /ui/nap_mins = "20"
+  headless ok "Nap timer started. Sleep well." #2de49565d9
+new_step button={} →step
+  headless ok "Done" #a06fd2f41a
+pick_sound button={} toast=["Sound ready"] native=[["pickFile",null]]
+  /cfg/sound_name = "a.pdf"
+  /cfg/sound_uri = "file:///docs/a.pdf"
+  /ui/pf/name = "a.pdf"
+  /ui/pf/size = 1200
+  /ui/pf/uri = "file:///docs/a.pdf"
+remove_ev button={} toast=["Evening deleted"]
+  headless ok "Evening deleted" #a06fd2f41a
+remove_step button={} toast=["Step removed"]
+  headless ok "Step removed" #a06fd2f41a
+reset_steps button={} toast=["Checklist reset"]
+  /steps/0/done = false
+  /steps/1/done = false
+  /steps/2/done = false
+  /view/done_mins = 0
+  /view/left_mins = 34
+  /view/n_done = 0
+  headless ok "Checklist reset" #ca5f205cc1
+save_ev button={} toast=["Evening saved. The checklist is reset for tomorrow."] native=[["notify",{"cancel":"lightsout"}],["haptic",null]]
+  /evenings = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#2bf5f782a9
+  /steps/0/done = false
+  /steps/1/done = false
+  /steps/2/done = false
+  /view/done_mins = 0
+  /view/ev_list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#664892421f
+  /view/left_mins = 34
+  /view/n_done = 0
+  headless ok "Evening saved. The checklist is reset for tomorrow." #1b956b9a5a
+save_settings button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T22:11","body":"34 minute routine, then lights out at 22:45.","id":"bedtime","repeat":"day","title":"🌙 Start your …#5f71d9506c
+  headless ok "Reminders saved" #a06fd2f41a
+save_step button={} toast=["Name the step"]
+  headless ok "Name the step" #a06fd2f41a
+share button={} native=[["share","🌙 Wind-down: 3 of 6 steps done tonight (34 min routine, bed 22:45). 7-night sleep 7.6 h, score 85. Full routine: +0.6 h of sleep."]]
+sound_play button={} toast=["Pick a sound file first"]
+  headless ok "Pick a sound file first" #a06fd2f41a
+sound_stop button={} native=[["loop",{"stop":true}]]
+  /ui/sound_msg = "Stopped"
+  headless ok "Done" #7f583d377e
+start_wind button={} toast=["Wind-down started. Work through the steps."] native=[["notify",{"at":"2026-03-14T22:45:26.000Z","body":"Lights out. Sleep well.","id":"lightsout","title":"🌙 Bedtime"}],["haptic",null]]
+  /ui/end = "2026-03-14T22:45:26.000Z"
+  /ui/winding = true
+  headless ok "Wind-down started. Work through the steps." #a35c4478b5
+stop_wind button={} native=[["notify",{"cancel":"lightsout"}]]
+  headless ok "Done" #a06fd2f41a
+toggle button={"done":true,"id":"w1"} native=[["haptic",null]]
+  /steps/0/done = false
+  /view/done_mins = 13
+  /view/left_mins = 21
+  /view/n_done = 2
+  headless ok "Done" #a06fd2f41a
+use_clock button={}
+  /draft/hours = 8
+  /view/d/score = 93
+  headless ok "Done" #246f1d58f6
+yt_play button={}
+  /ui/yt_url = "https://www.youtube.com/watch?v=mPZkdNFkNps"
+  headless ok "Done" #489a309066
+yt_stop button={}
+  headless ok "Done" #a06fd2f41a
+
+## expressions ×190
+{"@call":"add","args":{"a":{"@call":"mul",…#cf59f66ac1 → 405
+{"@call":"addSeconds","args":{"seconds":{"…#a0e54e2312 → "2026-03-14T15:29:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#6e09975af8 → "2026-03-14T22:45:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#281d7a0304 → "2026-03-14T15:09:33.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#b80f57f70d → "2026-03-14T15:09:30.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#333845ae59 → "2026-03-14T15:09:34.000Z"
+{"@call":"and","args":{"values":[{"@call":…#f071c1e16a → true
+{"@call":"and","args":{"values":[{"@call":…#a7da4ba7b8 → true
+{"@call":"and","args":{"values":[{"@call":…#ceaaca9c5e → true
+{"@call":"and","args":{"values":[{"@call":…#4602cb0be6 → true
+{"@call":"and","args":{"values":[{"@call":…#3f0ccb16d3 → true
+{"@call":"and","args":{"values":[{"@call":…#c2d1c24b91 → true
+{"@call":"avg","args":{"field":"hours","li…#49583418d1 → 7.75
+{"@call":"avg","args":{"field":"hours","li…#310119eb76 → 7.75
+{"@call":"avg","args":{"field":"hours","li…#9ee4527693 → 7.59375
+{"@call":"concat","args":{"values":[{"@cal…#3878654694 → "22:11"
+{"@call":"concat","args":{"values":[{"@cal…#204d0f54f3 → "23:30"
+{"@call":"concat","args":{"values":[{"@cal…#8b74ab7610 → "03:18"
+{"@call":"concat","args":{"values":[{"@cal…#3629c173d9 → "07:06"
+{"@call":"concat","args":{"values":[{"@cal…#098266ee82 → ""
+{"@call":"concat","args":{"values":[{"@cal…#80a3a2c76a → "2026-03-14T06:45"
+{"@call":"concat","args":{"values":[{"@cal…#a5c89689d9 → "2026-03-14T22:11"
+{"@call":"concat","args":{"values":[{"@pat…#72811cc488 → ""
+{"@call":"count","args":{"list":{"@call":"…#96782c0482 → 3
+{"@call":"count","args":{"list":{"@path":"/steps"}}} → 6
+{"@call":"count","args":{"list":{"@path":"/view/fp/full"}}} → 6
+{"@call":"count","args":{"list":{"@path":"/view/fp/part"}}} → 10
+{"@call":"count","args":{"list":{"@path":"/view/w14"}}} → 16
+{"@call":"count","args":{"list":{"@path":"/view/w7"}}} → 16
+{"@call":"daily","args":{"date":"date","da…#9b7a5f3ce0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"daily","args":{"date":"date","da…#2b4e94c01b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/ui/br…#669ce6bb96 → false
+{"@call":"eq","args":{"a":{"@path":"/ui/br…#f0a35675dc → false
+{"@call":"filter","args":{"above":{"date":…#a4134be104 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#a1e6907a0e
+{"@call":"filter","args":{"above":{"date":…#67fc30f7d7 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#a1e6907a0e
+{"@call":"filter","args":{"above":{"hours"…#839aa3ba79 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#a1e6907a0e
+{"@call":"filter","args":{"list":{"@path":…#cfad901879 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#760d2ed0be
+{"@call":"filter","args":{"list":{"@path":…#40aec5e8fa → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#c0c9b53bdc
+{"@call":"filter","args":{"list":{"@path":…#965c031f84 → [{"alcohol":true,"bed":"00:15","bedm":735,"caf…#b14b42212c
+{"@call":"filter","args":{"list":{"@path":…#fca2eb93f8 → [{"alcohol":false,"bed":"23:00","bedm":660,"ca…#a77db8c8ef
+{"@call":"filter","args":{"list":{"@path":…#aafd0d271e → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#633628a30d
+{"@call":"filter","args":{"list":{"@path":…#97df6441cb → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#6e7b65cea8
+{"@call":"filter","args":{"list":{"@path":…#76494353d1 → [{"alcohol":false,"bed":"23:00","bedm":660,"ca…#9e4d4d49e7
+{"@call":"filter","args":{"list":{"@path":…#f4cd353beb → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#6b9d84022f
+{"@call":"filter","args":{"list":{"@path":…#caa540d67c → [{"alcohol":false,"bed":"23:00","bedm":660,"ca…#5cf9372f19
+{"@call":"filter","args":{"list":{"@path":…#00bef01dfa → [{"alcohol":false,"bed":"23:00","bedm":660,"ca…#76f0e574ce
+{"@call":"filter","args":{"list":{"@path":…#a9344ff778 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#6f5763ae98
+{"@call":"filter","args":{"list":{"@path":…#80b05dd399 → [{"alcohol":false,"bed":"23:15","bedm":675,"ca…#72c6fcea6c
+{"@call":"filter","args":{"list":{"@path":…#147bc80b3b → [{"alcohol":true,"bed":"00:15","bedm":735,"caf…#b356b59d0d
+{"@call":"find","args":{"id":{"@path":"/$e…#937b67a7c8 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#7dce87f634 → null
+{"@call":"first","args":{"value":{"@call":…#4c14081bd2 → {"alcohol":false,"bed":"22:55","bedm":655,"caf…#086292b31a
+{"@call":"first","args":{"value":{"@call":…#ff920bc2d8 → {"alcohol":false,"bed":"22:55","bedm":655,"caf…#086292b31a
+{"@call":"first","args":{"value":{"@call":…#9338b44e53 → {"label":"😰 Stress","value":-1.1}
+{"@call":"first","args":{"value":{"@path":…#dfa15acf46 → "Good"
+{"@call":"first","args":{"value":{"@path":"/sd/area"}}} → "Mind"
+{"@call":"first","args":{"value":{"@path":"/ui/for"}}} → "45m"
+{"@call":"first","args":{"value":{"@path":"/ui/nap_pick"}}} → "20"
+{"@call":"first","args":{"value":{"@path":…#ed63b39403 → {"alcohol":false,"bed":"22:55","bedm":655,"caf…#63b675a890
+{"@call":"formatDate","args":{"format":"HH…#f0e25bf9b5 → "15:09"
+{"@call":"formatString","args":{"value":"#…#c2f1524d59 → "# 3 of 6 done"
+{"@call":"formatString","args":{"value":"$…#5191bf80ca → "34 min routine · bed **22:45** · reminder **22:11**"
+{"@call":"formatString","args":{"value":"$…#71c1d2841c → "34 minute routine, then lights out at 22:45."
+{"@call":"formatString","args":{"value":"$…#695e3619c5 → " of  steps ·  min ·  h slept"
+{"@call":"formatString","args":{"value":"$…#1cd71b6f2c → " min · "
+{"@call":"formatString","args":{"value":"*…#8e8217f4ae → "**** ·  min"
+{"@call":"formatString","args":{"value":"*…#2b275eb003 → "**** · bed "
+{"@call":"formatString","args":{"value":"B…#fd606afe8d → "Bed to wake works out to **8 h**. Score: **0**."
+{"@call":"formatString","args":{"value":"H…#323cff3644 → "Hours slept: 0"
+{"@call":"formatString","args":{"value":"L…#3e34f91718 → "Length: 20 min"
+{"@call":"formatString","args":{"value":"L…#179f68f6a7 → "Looping **** for 45m"
+{"@call":"formatString","args":{"value":"M…#c07451ff94 → "Minutes: 5"
+{"@call":"formatString","args":{"value":"R…#c8e4fd0a5f → "Reminder fires at **22:11**: bedtime minus yo…#2584b7898f
+{"@call":"formatString","args":{"value":"R…#8af7870e70 → "Routine: **0** of 0 steps, 0 min"
+{"@call":"formatString","args":{"value":"S…#27ba92e922 → "Sleep goal: 8 h a night"
+{"@call":"formatString","args":{"value":"Y…#c00490eb1d → "You are a friendly sleep coach. Goal 8 h. Eve…#0cf6164f26
+{"@call":"formatString","args":{"value":"Y…#e8c8c45074 → "Your 0 minute nap is up."
+{"@call":"formatString","args":{"value":"🌙…#429ebddc53 → "🌙 Wind-down: 3 of 6 steps done tonight (34 mi…#d31d85178d
+{"@call":"groupCount","args":{"field":"qua…#92442763bb → [{"label":"Fair","value":6},{"label":"Good","v…#60d9a0bd59
+{"@call":"groupSum","args":{"by":"area","f…#311f6e6ea7 → [{"label":"Environment","value":2},{"label":"D…#23d2ce29c9
+{"@call":"gt","args":{"a":{"@path":"/view/debt"},"b":0.5}} → true
+{"@call":"if","args":{"condition":{"@call"…#d8100f4821 → 3
+{"@call":"if","args":{"condition":{"@call"…#99dbb807dc → 4
+{"@call":"if","args":{"condition":{"@call"…#f1ce1ba58a → 7
+{"@call":"if","args":{"condition":{"@call"…#169886b449 → 8
+{"@call":"if","args":{"condition":{"@call"…#c3ba25268d → false
+{"@call":"if","args":{"condition":{"@call"…#0ee53c9447 → "Rate it"
+{"@call":"if","args":{"condition":{"@call"…#6e5d576005 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#477cea0e0a → "No sound picked yet"
+{"@call":"if","args":{"condition":{"@call"…#a63b359973 → ""
+{"@call":"if","args":{"condition":{"@call"…#30bb47e24a → ""
+{"@call":"if","args":{"condition":{"@call"…#8c155a3de0 → ""
+{"@call":"if","args":{"condition":{"@call"…#57c322fa93 → "Tap **Ask the AI coach** for tips on tonight'…#5387351ec5
+{"@call":"if","args":{"condition":{"@call"…#bd3ed9b464 → "## Ready when you are"
+{"@call":"if","args":{"condition":{"@call"…#a6c3ceab89 → "## Lights out"
+{"@call":"if","args":{"condition":{"@call"…#174f762b2d → ""
+{"@call":"if","args":{"condition":{"@call"…#0ed38a644a → "## New step"
+{"@call":"if","args":{"condition":{"@call"…#69fbe2b1e9 → ""
+{"@call":"if","args":{"condition":{"@call"…#93741e9549 → "No nap running"
+{"@call":"if","args":{"condition":{"@call"…#c0583eae4e → ""
+{"@call":"if","args":{"condition":{"@call"…#47c1804359 → "https://www.youtube.com/watch?v=mPZkdNFkNps"
+{"@call":"if","args":{"condition":{"@call"…#9fec3c731e → "Sleep Log says last night was **7.75 h** (Goo…#18288ac082
+{"@call":"if","args":{"condition":{"@call"…#20474f8248 → "Sleep debt: 6.5 h this week"
+{"@call":"if","args":{"condition":{"@call"…#24a7b85fd0 → 1410
+{"@call":"if","args":{"condition":{"@call"…#f5ce8e53e1 → 198
+{"@call":"if","args":{"condition":{"@call"…#84c30b25de → 645
+{"@call":"if","args":{"condition":{"@call"…#4a27a16040 → 0
+{"@call":"if","args":{"condition":{"@call"…#7dcfb23629 → 1331
+{"@call":"if","args":{"condition":{"@call"…#ea2e203169 → "23:30"
+{"@call":"if","args":{"condition":{"@call"…#480fc23e3f → "03:18"
+{"@call":"if","args":{"condition":{"@call"…#9317d9e0b4 → "07:06"
+{"@call":"if","args":{"condition":{"@call"…#59022dce65 → 120
+{"@call":"if","args":{"condition":{"@call"…#4f73b6084d → "Bed **23:30**, wake **07:06**, sleep midpoint…#e6e52444f2
+{"@call":"if","args":{"condition":{"@call"…#c17a1a92f2 → "🕊️ Intermediate (midpoint 2:30 to 4:30)"
+{"@call":"if","args":{"condition":{"@call"…#c62641bbbb → "Your bedtime moves **120 min**. Pick one time…#3e7dddc844
+{"@call":"if","args":{"condition":{"@call"…#62d1d7b3a5 → "Irregular schedule"
+{"@call":"if","args":{"condition":{"@call"…#9cc5d34b56 → "bad"
+{"@call":"if","args":{"condition":{"@call"…#225bc25f6d → 6.5
+{"@call":"if","args":{"condition":{"@call"…#4582c1aa7d → "Biggest drag on your sleep: **😰 Stress** (-1.…#5eaf68043b
+{"@call":"if","args":{"condition":{"@path"…#01f484d4fd → "Reminders saved"
+{"@call":"if","args":{"condition":{"@path"…#4fd6a671fe → "Not running"
+{"@call":"if","args":{"condition":{"@path"…#4e273ceea6 → "3 sessions done so far"
+{"@call":"if","args":{"condition":{"@path"…#dc3a89c530 → "Tap Start wind-down to count down to bed"
+{"@call":"if","args":{"condition":{"@path"…#43f1193c31 → "After a **full routine** you slept **8 h** (6…#df162138e5
+{"@call":"if","args":{"condition":{"@path"…#51f7234eca → "Full routine: +0.6 h of sleep"
+{"@call":"if","args":{"condition":{"@path"…#8e3c317996 → "good"
+{"@call":"if","args":{"condition":{"@path"…#c760ba1ca8 → 0.6
+{"@call":"if","args":{"condition":{"@path"…#ea5bc0c473 → "🍷 Alcohol: **6.9 h** with vs 7.8 h without (-0.9 h)"
+{"@call":"if","args":{"condition":{"@path"…#17fd7419e0 → -0.9
+{"@call":"if","args":{"condition":{"@path"…#ba75b2e560 → "☕ Caffeine late: **7.3 h** with vs 7.7 h without (-0.4 h)"
+{"@call":"if","args":{"condition":{"@path"…#5513224b05 → -0.4
+{"@call":"if","args":{"condition":{"@path"…#f68940c9b2 → "🏃 Exercise: **7.8 h** with vs 7.5 h without (0.3 h)"
+{"@call":"if","args":{"condition":{"@path"…#02669e16ab → 0.3
+{"@call":"if","args":{"condition":{"@path"…#30c3974fce → "📱 Late screen: **7.3 h** with vs 7.8 h without (-0.5 h)"
+{"@call":"if","args":{"condition":{"@path"…#77ddca53bb → -0.5
+{"@call":"if","args":{"condition":{"@path"…#aeb39ad03b → "😰 Stress: **6.6 h** with vs 7.7 h without (-1.1 h)"
+{"@call":"if","args":{"condition":{"@path"…#af7df173f9 → -1.1
+{"@call":"if","args":{"condition":{"@path"…#1dfcdd4a29 → "You are **6.5 h** short of your goal this wee…#dcd0b9aeec
+{"@call":"if","args":{"condition":{"@path"…#ea0bdcc4e3 → "⬜"
+{"@call":"if","args":{"condition":{"@path"…#991468522b → "****"
+{"@call":"isEmpty","args":{"value":{"@path…#3cac06df5a → true
+{"@call":"isEmpty","args":{"value":{"@path":"/evenings"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/sd/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#c4c41f4f29 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/nap_end"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/pf/uri"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#19a9be3a6d → false
+{"@call":"lt","args":{"a":{"@path":"/ui/br…#17ee5f6268 → true
+{"@call":"mul","args":{"a":{"@call":"round…#2ced5f3354 → 8
+{"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"round","args":{"digits":0,"value…#d19efae141 → 918
+{"@call":"round","args":{"digits":0,"value…#6fa5d7d65d → 690
+{"@call":"round","args":{"digits":0,"value…#60dd0b5f31 → 85
+{"@call":"round","args":{"digits":0,"value…#490b44d1fa → 426
+{"@call":"round","args":{"digits":0,"value…#090a0522a8 → 56
+{"@call":"round","args":{"digits":0,"value…#5a37b59998 → 22
+{"@call":"round","args":{"digits":0,"value…#a7250ae803 → 23
+{"@call":"round","args":{"digits":0,"value…#9942da01c6 → 3
+{"@call":"round","args":{"digits":0,"value…#9140927f7c → 7
+{"@call":"round","args":{"digits":1,"value…#2c5b95b5e2 → 7.6
+{"@call":"round","args":{"digits":1,"value…#290dd9730f → 8
+{"@call":"round","args":{"digits":1,"value…#ed58f6cc90 → 7.4
+{"@call":"round","args":{"digits":1,"value…#fdc66297e4 → 6.9
+{"@call":"round","args":{"digits":1,"value…#da583f719f → 7.8
+{"@call":"round","args":{"digits":1,"value…#0c44ee93f9 → 7.3
+{"@call":"round","args":{"digits":1,"value…#b9dd8e9c21 → 7.7
+{"@call":"round","args":{"digits":1,"value…#de89f92dc0 → 7.8
+{"@call":"round","args":{"digits":1,"value…#d19096245e → 7.5
+{"@call":"round","args":{"digits":1,"value…#c429c71edb → 7.3
+{"@call":"round","args":{"digits":1,"value…#35e7029e76 → 7.8
+{"@call":"round","args":{"digits":1,"value…#b4608adaa7 → 6.6
+{"@call":"round","args":{"digits":1,"value…#2faf549c4f → 7.7
+{"@call":"round","args":{"digits":1,"value…#f885f67dc4 → 7.6
+{"@call":"round","args":{"digits":1,"value…#8e4755326c → 6.5
+{"@call":"sort","args":{"by":"date","desc"…#bdae7e8c17 → [{"alcohol":false,"bed":"22:55","bedm":655,"ca…#75355c5814
+{"@call":"sort","args":{"by":"date","desc"…#8a2bcd5623 → [{"date":"2026-12-06","id":"p2","mins":20,"not…#2da1bb406d
+{"@call":"sort","args":{"by":"date","desc"…#a7aca0451a → [{"alcohol":false,"bed":"22:55","bedm":655,"ca…#4127aebb69
+{"@call":"sub","args":{"a":{"@call":"add",…#9ae55c7a59 → 1331
+{"@call":"sub","args":{"a":{"@path":"/view…#17b15bed71 → 11
+{"@call":"sub","args":{"a":{"@path":"/view…#97eded9ff3 → 30
+{"@call":"sub","args":{"a":{"@path":"/view…#9d182bada6 → 18
+{"@call":"sub","args":{"a":{"@path":"/view…#aea5287028 → 6
+{"@call":"sub","args":{"a":{"@path":"/view…#34c7af0e4d → 19
+{"@call":"sum","args":{"field":"hours","li…#14ce42d2c0 → 121.5
+{"@call":"sum","args":{"field":"mins","lis…#c86ff6b0d7 → 50
+{"@call":"sum","args":{"field":"mins","lis…#568f1d3f57 → 15
+{"@call":"sum","args":{"field":"mins","lis…#b756caa489 → 34
+{"@call":"take","args":{"list":{"@path":"/…#f47c179979 → [{"alcohol":false,"bed":"22:55","bedm":655,"ca…#63dc294a55
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,102 @@
+# tabletop-shelf — Tabletop Shelf
+
+## data
+start #5ab9cc9d04 games:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","max":8,"min":2,"title":"Codenames","weigh…#551c99a6c9
+computed /view/s/count = 3
+computed /view/s/total = 4
+computed /view/s/avg = 1.3
+computed /view/chart = [{"label":"Medium","value":1},{"label":"Light","value"…#47bfb67d68
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎲 Tabletop Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Note player counts." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_avg label="Avg Players min" value=1.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#3fa8ef0397
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Codenames**"
+              Text#r_meta text="2 · 8 · Light" variant="caption"
+            Badge#r_tag text="Light" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9f9104f8b6
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Players min by Weight" data=[{"label":"Medium","value":1},{"label":"Light","value"…#47bfb67d68
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Wingspan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    Slider#in_min label="Players min" min=1 max=12 steps=11 value=1
+    Slider#in_max label="Players max" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_weight label="Weight" displayStyle="chips" value=["Light"] options=[{"label":"Light","value":"Light"},{"label":"Medium","…#5330e3774f
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Wingspan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    Slider#in_min label="Players min" min=1 max=12 steps=11 value=1
+    Slider#in_max label="Players max" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_weight label="Weight" displayStyle="chips" value=["Light"] options=[{"label":"Light","value":"Light"},{"label":"Medium","…#5330e3774f
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/max = 8
+  /draft/min = 2
+  /draft/title = "Codenames"
+  /draft/weight = "Light"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🎲 Tabletop Shelf\n• Codenames\n• Gloomhaven\n• Wingspan"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🎲 Tab…#2fa889e836 → "🎲 Tabletop Shelf\n• Codenames\n• Gloomhaven\n• Wingspan"
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":"/draft/weight"}}} → "Light"
+{"@call":"formatString","args":{"value":"$…#685b19e73f → " ·  · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"weight",…#a32721149d → [{"label":"Medium","value":1},{"label":"Light"…#47bfb67d68
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#db3bc3b973 → 1.3
+{"@call":"round","args":{"digits":2,"value…#dd43ddce6f → 4
+{"@call":"sort","args":{"by":"title","desc…#5c39308ec6 → [{"id":"s2","max":8,"min":2,"title":"Codenames…#551c99a6c9

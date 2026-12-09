@@ -1,0 +1,142 @@
+# hearth-warranty-claims — Warranty Claims
+
+## data
+start #09009bd71e claims:[3] draft:object ui:object view:object
+computed /view/list = [{"filed":"2026-11-22","id":"s2","product":"Headphones…#e5a3ecb6f9
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Approved","value":1},{"label":"Filed","valu…#b1d0deef67
+reload same; reopen same
+without /claims: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📨 Warranty Claims" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share claims"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Claim"
+    Text#tip text="Note claim numbers." variant="caption"
+    Row#stats
+      Stat#st_count label="Claims" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Filed","value":"…#7f6a50ed88
+    TextField#search label="Search" placeholder="Find claims…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Headphones"
+            Column#r_info weight=1
+              Text#r_title text="**Headphones**"
+              Text#r_meta text="Nov 22 · Filed · CL-5120" variant="caption"
+            Badge#r_tag text="Filed" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit claim"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3f54b21b56
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Approved","value":1},{"label":"Filed","valu…#b1d0deef67
+    Heatmap#heat title="Claims by day" data=[{"filed":"2026-11-10","id":"s1","product":"Blender","…#56af868cd1 dateKey="filed" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New claim"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Blender" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    DateTimeInput#in_filed label="Filed" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Filed"] options=[{"label":"Filed","value":"Filed"},{"label":"Approved"…#6f014deafa
+    TextField#in_ref label="Ref" variant="shortText" value="" placeholder="e.g. CL-4471"
+    CheckBox#f_remind label="🔔 Remind me on the filed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit claim"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_product label="Product" variant="shortText" value="" placeholder="e.g. Blender" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    DateTimeInput#in_filed label="Filed" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Filed"] options=[{"label":"Filed","value":"Filed"},{"label":"Approved"…#6f014deafa
+    TextField#in_ref label="Ref" variant="shortText" value="" placeholder="e.g. CL-4471"
+    CheckBox#f_remind label="🔔 Remind me on the filed" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete claim"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/filed = "2026-11-22"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/product = "Headphones"
+  /draft/ref = "CL-5120"
+  /draft/remind = ∅
+  /draft/status = "Filed"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/filed = "2026-03-14"
+  headless ok "Done" #c16e95041f
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Claim deleted"]
+  headless ok "Claim deleted" unchanged
+save button={} toast=["Product is required"]
+  headless ok "Product is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📨 Warranty Claims\n• Headphones\n• Blender\n• Dryer belt"]]
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#59b4da69f0 → false
+{"@call":"concat","args":{"values":["📨 War…#b962c104aa → "📨 Warranty Claims\n• Headphones\n• Blender\n• Dryer belt"
+{"@call":"count","args":{"above":{"filed":…#284ef4657c → 3
+{"@call":"daily","args":{"date":"filed","d…#51905100af → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7933971a8f → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Filed"
+{"@call":"formatString","args":{"value":"$…#debaafa509 → " ·  · "
+{"@call":"formatString","args":{"value":"${product}"}} → ""
+{"@call":"formatString","args":{"value":"**${product}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"📨…#ae6efd970e → "📨 "
+{"@call":"formatString","args":{"value":"📨…#82f6e4b3e0 → "📨 "
+{"@call":"groupCount","args":{"field":"sta…#eb6569f83e → [{"label":"Approved","value":1},{"label":"File…#b1d0deef67
+{"@call":"if","args":{"condition":{"@call"…#e0b226a513 → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#07acb4e117 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/claims"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0762f7af76 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"filed","desc…#cbfab970df → [{"filed":"2026-11-22","id":"s2","product":"He…#e5a3ecb6f9
+{"@call":"today","args":{}} → "2026-03-14"

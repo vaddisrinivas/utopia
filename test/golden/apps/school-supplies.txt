@@ -1,0 +1,114 @@
+# school-supplies — School Supplies
+
+## data
+start #174c833833 supplies:[3] draft:object ui:object view:object
+computed /view/list = [{"bought":false,"id":"s2","item":"Geometry set","kid"…#682b793434
+computed /view/s/count = 3
+computed /view/s/total = 8
+computed /view/s/avg = 2.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Ava","value":3},{"label":"Sam","value":5}]
+reload same; reopen same
+without /supplies: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✏️ School Supplies" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share supplies"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supply"
+    Text#tip text="Check the teacher's list first." variant="caption"
+    Row#stats
+      Stat#st_count label="Supplies" value=3
+      Stat#st_done label="Bought" value="1/3"
+      Stat#st_avg label="Avg Qty" value=2.7
+    Progress#progress value=1 max=3 label="1 of 3 bought"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sam","value":"Sa…#6dbb9d35bb
+    TextField#search label="Search" placeholder="Find supplies…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Geometry set**"
+              Text#r_meta text="Sam · 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit supply"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c5e91e89fa
+    Text#empty text="" variant="caption"
+    Chart#chart title="Qty by Child" data=[{"label":"Ava","value":3},{"label":"Sam","value":5}]
+
+## screen add
+  Column#root
+    Text#title text="## New supply"
+    TextField#in_item label="Supply" variant="shortText" value="" placeholder="e.g. Glue sticks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
+    Slider#in_qty label="Qty" min=1 max=30 steps=29 value=1
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supply"
+    TextField#in_item label="Supply" variant="shortText" value="" placeholder="e.g. Glue sticks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
+    Slider#in_qty label="Qty" min=1 max=30 steps=29 value=1
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supply"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/item = "Geometry set"
+  /draft/kid = "Sam"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Supply deleted"]
+  headless ok "Supply deleted" unchanged
+save button={} toast=["Supply is required"]
+  headless ok "Supply is required" unchanged
+share button={} native=[["share","✏️ School Supplies\n• Geometry set\n• Glue sticks\n• Highlighters"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /supplies/1/bought = true
+  /view/list/0/bought = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["✏️ Sc…#bef831fa2f → "✏️ School Supplies\n• Geometry set\n• Glue st…#f0b5c9dee0
+{"@call":"count","args":{"list":{"@path":"…#87cc95f37f → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2097f18a8b → null
+{"@call":"first","args":{"value":{"@path":"/draft/kid"}}} → "Sam"
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 3 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${kid} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kid","fi…#d6930326cd → [{"label":"Ava","value":3},{"label":"Sam","value":5}]
+{"@call":"if","args":{"condition":{"@call"…#400b371226 → ""
+{"@call":"if","args":{"condition":{"@path"…#a90180b0a7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/supplies"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5e66f8c977 → 2.7
+{"@call":"round","args":{"digits":2,"value…#7da8edf595 → 8
+{"@call":"sort","args":{"by":"item","desc"…#8313a6d352 → [{"bought":false,"id":"s2","item":"Geometry se…#682b793434

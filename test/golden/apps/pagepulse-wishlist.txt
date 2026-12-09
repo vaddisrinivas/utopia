@@ -1,0 +1,134 @@
+# pagepulse-wishlist — Book Hold Shelf
+
+## data
+start #986109237a recommendations:[3] draft:object ui:object view:object
+computed /view/list = [{"from":"Priya","genre":"Romance","id":"s3","title":"…#29fb52137e
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Sci-Fi","value":1},{"label":"History","valu…#b24f9d63e5
+reload same; reopen same
+without /recommendations: filled
+migrate 0→1: /$golden = 29; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔖 Book Hold Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recommendations"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recommendation"
+    Text#tip text="Note who suggested it." variant="caption"
+    Row#stats
+      Stat#st_count label="Recommendations" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fantasy","value"…#83257872f9
+    TextField#search label="Search" placeholder="Find recommendations…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Normal People"
+            Column#r_info weight=1
+              Text#r_title text="**Normal People**"
+              Text#r_meta text="Priya · Romance" variant="caption"
+            Badge#r_tag text="Romance" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit recommendation"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cd709c5355
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Genre" data=[{"label":"Sci-Fi","value":1},{"label":"History","valu…#b24f9d63e5
+
+## screen add
+  Column#root
+    Text#title text="## New recommendation"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_title label="Book" variant="shortText" value="" placeholder="e.g. Project Hail Mary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_from label="Suggested by" variant="shortText" value="" placeholder="e.g. Sam"
+    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fantasy"] options=[{"label":"Fantasy","value":"Fantasy"},{"label":"Myste…#3d3a97e956
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recommendation"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_title label="Book" variant="shortText" value="" placeholder="e.g. Project Hail Mary" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_from label="Suggested by" variant="shortText" value="" placeholder="e.g. Sam"
+    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fantasy"] options=[{"label":"Fantasy","value":"Fantasy"},{"label":"Myste…#3d3a97e956
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recommendation"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/from = "Priya"
+  /draft/genre = "Romance"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/title = "Normal People"
+  /draft/why = "Quick read"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recommendation deleted"]
+  headless ok "Recommendation deleted" unchanged
+save button={} toast=["Book is required"]
+  headless ok "Book is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🔖 Book Hold Shelf\n• Normal People\n• Project Hail Mary\n• Wolf Hall"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@call":…#b53654816a → false
+{"@call":"concat","args":{"values":["🔖 Boo…#7689092a66 → "🔖 Book Hold Shelf\n• Normal People\n• Project…#e843ff94bf
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#9cdccf7d5c → null
+{"@call":"first","args":{"value":{"@path":"/draft/genre"}}} → "Fantasy"
+{"@call":"formatString","args":{"value":"$…#1b65698f43 → " · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#d67d270101 → "Found "
+{"@call":"formatString","args":{"value":"h…#02b6d2a1e1 → "https://openlibrary.org/isbn/.json"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"gen…#37b36b856b → [{"label":"Sci-Fi","value":1},{"label":"Histor…#b24f9d63e5
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#9736c4ddf8 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#b784870299 → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#548f183cae → [{"from":"Priya","genre":"Romance","id":"s3","…#29fb52137e

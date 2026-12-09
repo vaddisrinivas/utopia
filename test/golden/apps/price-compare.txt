@@ -1,0 +1,115 @@
+# price-compare — Price Compare
+
+## data
+start #0273de6ca7 quotes:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","id":"s3","name":"Olive oil","pr…#bdc98b80a4
+computed /view/s/count = 3
+computed /view/s/total = 25.6
+computed /view/s/avg = 8.5
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /quotes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚖️ Price Compare" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share quotes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Quote"
+    Text#tip text="Compare unit price, not shelf price." variant="caption"
+    Row#stats
+      Stat#st_count label="Quotes" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Price" value=8.5 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find quotes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Olive oil**"
+              Text#r_meta text="Online · 7.9 $ · Dec 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit quote"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c7a71fbd9c
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Quotes by day" data=[{"date":"2026-12-02","id":"s1","name":"Olive oil","pr…#196383d431 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New quote"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Olive oil" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Mart A"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    DateTimeInput#in_date label="Seen" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the seen" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit quote"
+    TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Olive oil" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_store label="Store" variant="shortText" value="" placeholder="e.g. Mart A"
+    TextField#in_price label="Price ($)" variant="number" value=0
+    DateTimeInput#in_date label="Seen" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the seen" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete quote"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/name = "Olive oil"
+  /draft/price = 7.9
+  /draft/remind = ∅
+  /draft/store = "Online"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Quote deleted"]
+  headless ok "Quote deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","⚖️ Price Compare\n• Olive oil\n• Olive oil\n• Olive oil"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚖️ Pr…#2a816fd2e9 → "⚖️ Price Compare\n• Olive oil\n• Olive oil\n• Olive oil"
+{"@call":"count","args":{"above":{"date":{…#a44d6f506f → 3
+{"@call":"daily","args":{"date":"date","da…#f5e0903766 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#33d844009f → null
+{"@call":"formatString","args":{"value":"$…#763de75649 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚖…#061b9e99f8 → "⚖️ "
+{"@call":"formatString","args":{"value":"⚖…#17fee16e04 → "⚖️ "
+{"@call":"if","args":{"condition":{"@call"…#ef3384468c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/quotes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8952270ad → 8.5
+{"@call":"round","args":{"digits":2,"value…#d25f1c85f2 → 25.6
+{"@call":"sort","args":{"by":"date","desc"…#f3d256c17c → [{"date":"2026-12-03","id":"s3","name":"Olive …#bdc98b80a4
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,110 @@
+# reelnote-episodes-left — Binge Meter
+
+## data
+start #3526b37ad4 seriess:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","left":12,"service":"StreamB","show":"Ando…#bcf1110142
+computed /view/s/count = 3
+computed /view/s/total = 26
+computed /view/s/avg = 8.7
+computed /view/chart = [{"label":"StreamA","value":8},{"label":"StreamB","val…#7d9d164508
+reload same; reopen same
+without /seriess: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛋️ Binge Meter" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share seriess"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Series"
+    Text#tip text="Tap - after each episode." variant="caption"
+    Row#stats
+      Stat#st_count label="Seriess" value=3
+      Stat#st_total label="Total Episodes left" value=26 caption="eps"
+      Stat#st_avg label="Avg Episodes left" value=8.7 caption="eps"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"StreamA","value"…#8649916e50
+    TextField#search label="Search" placeholder="Find seriess…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Andor**"
+              Text#r_meta text="12 eps · StreamB" variant="caption"
+            Badge#r_tag text="StreamB" tone="accent"
+            Button#r_inc action=bump{"id":"s2","v":12}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit series"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a806a963d2
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Episodes left by Service" data=[{"label":"StreamA","value":8},{"label":"StreamB","val…#7d9d164508
+
+## screen add
+  Column#root
+    Text#title text="## New series"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Slow Horses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    TextField#in_left label="Episodes left (eps)" variant="number" value=0
+    ChoicePicker#in_service label="Service" displayStyle="chips" value=["StreamA"] options=[{"label":"StreamA","value":"StreamA"},{"label":"Strea…#2cf73b157e
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit series"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Slow Horses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    TextField#in_left label="Episodes left (eps)" variant="number" value=0
+    ChoicePicker#in_service label="Service" displayStyle="chips" value=["StreamA"] options=[{"label":"StreamA","value":"StreamA"},{"label":"Strea…#2cf73b157e
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete series"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":12} native=[["haptic",null]]
+  /seriess/1/left = 13
+  /view/chart/1/value = 13
+  /view/list/0/left = 13
+  /view/s/avg = 9
+  /view/s/total = 27
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/left = 12
+  /draft/service = "StreamB"
+  /draft/show = "Andor"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Series deleted"]
+  headless ok "Series deleted" unchanged
+save button={} toast=["Show is required"]
+  headless ok "Show is required" unchanged
+share button={} native=[["share","🛋️ Binge Meter\n• Andor\n• Slow Horses\n• The Bear"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🛋️ Bi…#22c57d9ede → "🛋️ Binge Meter\n• Andor\n• Slow Horses\n• The Bear"
+{"@call":"find","args":{"id":{"@path":"/$e…#5c2e23ba1b → null
+{"@call":"first","args":{"value":{"@path":…#6376a6582f → "StreamA"
+{"@call":"formatString","args":{"value":"$…#419e0ef629 → " eps · "
+{"@call":"formatString","args":{"value":"**${show}**"}} → "****"
+{"@call":"groupSum","args":{"by":"service"…#b33784b0db → [{"label":"StreamA","value":8},{"label":"Strea…#7d9d164508
+{"@call":"if","args":{"condition":{"@call"…#d67cf933ef → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/show"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/seriess"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0450d0eff4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#986057556a → 8.7
+{"@call":"round","args":{"digits":2,"value…#d2cec9b7fa → 26
+{"@call":"sort","args":{"by":"show","desc"…#b521d79a70 → [{"id":"s2","left":12,"service":"StreamB","sho…#bcf1110142

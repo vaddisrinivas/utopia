@@ -1,0 +1,118 @@
+# raffle-tickets — Raffle Tickets
+
+## data
+start #1648c252e4 sellers:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","seller":"Maya","sold":18,"team":"Scouts"}…#9a02d98bd4
+computed /view/s/count = 3
+computed /view/s/total = 52
+computed /view/s/avg = 17.3
+reload same; reopen same
+without /sellers: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎟️ Raffle Tickets" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sellers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Seller"
+    Text#tip text="Tap + for each ticket sold." variant="caption"
+    Row#stats
+      Stat#st_count label="Sellers" value=3
+      Stat#st_total label="Total Tickets sold" value=52
+      Stat#st_avg label="Avg Tickets sold" value=17.3
+    TextField#search label="Search" placeholder="Find sellers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Maya**"
+              Text#r_meta text="18 · Scouts" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":18}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit seller"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2e40d5d762
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New seller"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_seller label="Seller" variant="shortText" value="" placeholder="e.g. Maya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a5a89b1ea
+    TextField#in_sold label="Tickets sold" variant="number" value=0
+    TextField#in_team label="Group" variant="shortText" value="" placeholder="e.g. Scouts"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit seller"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_seller label="Seller" variant="shortText" value="" placeholder="e.g. Maya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a5a89b1ea
+    TextField#in_sold label="Tickets sold" variant="number" value=0
+    TextField#in_team label="Group" variant="shortText" value="" placeholder="e.g. Scouts"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete seller"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":18} native=[["haptic",null]]
+  /sellers/0/sold = 19
+  /view/list/0/sold = 19
+  /view/s/avg = 17.7
+  /view/s/total = 53
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/id = "s1"
+  /draft/seller = "Maya"
+  /draft/sold = 18
+  /draft/team = "Scouts"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Seller deleted"]
+  headless ok "Seller deleted" unchanged
+save button={} toast=["Seller is required"]
+  headless ok "Seller is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🎟️ Raffle Tickets\n• Maya\n• Noel\n• Pat"]]
+
+## expressions ×16
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🎟️ Ra…#76271f77db → "🎟️ Raffle Tickets\n• Maya\n• Noel\n• Pat"
+{"@call":"find","args":{"id":{"@path":"/$e…#918b69af1e → null
+{"@call":"formatString","args":{"value":"$…#52e6a28d7f → " · "
+{"@call":"formatString","args":{"value":"**${seller}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#bb5de26398 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#e3feb24ab4 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sellers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#cc8e6027a0 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#603104c736 → 17.3
+{"@call":"round","args":{"digits":2,"value…#579a20e303 → 52
+{"@call":"sort","args":{"by":"seller","des…#a8a882fa74 → [{"id":"s1","seller":"Maya","sold":18,"team":"…#9a02d98bd4

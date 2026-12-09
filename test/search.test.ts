@@ -43,6 +43,12 @@ describe("indexApp", () => {
 });
 
 describe("buildIndex", () => {
+  it("never holds a locked app's items, open or not (nor hands them to the OS)", () => {
+    library.save("habits", { habits: [{ id: "a", name: "run" }] });
+    store.set("utopia:locks", JSON.stringify({ habits: {} }));
+    expect(buildIndex([habits])).toEqual([]);
+    expect(osItems(buildIndex([habits]))).toEqual([]);
+  });
   it("reads only apps you allowed", () => {
     library.save("habits", { habits: [{ id: "a", name: "run" }] });
     expect(buildIndex([habits])).toHaveLength(1);

@@ -1,0 +1,122 @@
+# hearth-prune-calendar — Pruning Calendar
+
+## data
+start #ea21c923e4 plants:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s1","month":"Feb","plant":"Apple …#70b98e1492
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Feb","value":1},{"label":"Jan","value":1},{…#e84f9bc14e
+reload same; reopen same
+without /plants: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✂️ Pruning Calendar" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Plant"
+    Text#tip text="Prune when dormant." variant="caption"
+    Row#stats
+      Stat#st_count label="Plants" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Jan","value":"Ja…#569d33b0e9
+    TextField#search label="Search" placeholder="Find plants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Apple tree"
+            Column#r_info weight=1
+              Text#r_title text="**Apple tree**"
+              Text#r_meta text="Feb" variant="caption"
+            Badge#r_tag text="Feb" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit plant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ea1e745128
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Month" data=[{"label":"Feb","value":1},{"label":"Jan","value":1},{…#e84f9bc14e
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Apple tree" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_month label="Month" displayStyle="chips" value=["Jan"] options=[{"label":"Jan","value":"Jan"},{"label":"Feb","value":…#2d2414d41a
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit plant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Apple tree" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a34b2d2efc
+    ChoicePicker#in_month label="Month" displayStyle="chips" value=["Jan"] options=[{"label":"Jan","value":"Jan"},{"label":"Feb","value":…#2d2414d41a
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete plant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/month = "Feb"
+  /draft/photo = ∅
+  /draft/plant = "Apple tree"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Plant deleted"]
+  headless ok "Plant deleted" unchanged
+save button={} toast=["Plant is required"]
+  headless ok "Plant is required" unchanged
+share button={} native=[["share","✂️ Pruning Calendar\n• Apple tree\n• Grape vine\n• Roses"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /plants/0/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["✂️ Pr…#ede34a2fcf → "✂️ Pruning Calendar\n• Apple tree\n• Grape vine\n• Roses"
+{"@call":"count","args":{"list":{"@path":"…#3cec1e80d1 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#5a3e2c51b5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/month"}}} → "Jan"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${month}"}} → ""
+{"@call":"formatString","args":{"value":"${plant}"}} → ""
+{"@call":"formatString","args":{"value":"**${plant}**"}} → "****"
+{"@call":"groupCount","args":{"field":"mon…#962e843842 → [{"label":"Feb","value":1},{"label":"Jan","val…#e84f9bc14e
+{"@call":"if","args":{"condition":{"@call"…#14f0362799 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#dd6e6a016b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plants"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#4231e31765 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"plant","desc…#bdba344a50 → [{"done":false,"id":"s1","month":"Feb","plant"…#70b98e1492

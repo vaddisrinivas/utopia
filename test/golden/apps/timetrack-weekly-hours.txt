@@ -1,0 +1,112 @@
+# timetrack-weekly-hours — Weekly Hours
+
+## data
+start #fe9d5a4ece days:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","hours":4,"id":"s3","note":"Ligh…#602b6a1095
+computed /view/s/count = 3
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 17
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🕒 Weekly Hours" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Aim for target." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=3
+      Stat#st_total label="Total Hours" value=17 caption="h"
+      Stat#st_week label="This week" value=17 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Light day**"
+              Text#r_meta text="Dec 3 · 4 h" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #741b2cc1ed
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Days by day" data=[{"date":"2026-12-01","hours":7,"id":"s1","note":"Deep…#01692e0fa2 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Deep work" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=16 steps=16 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Deep work" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=16 steps=16 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕒 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/hours = 4
+  /draft/id = "s3"
+  /draft/note = "Light day"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","🕒 Weekly Hours\n• Light day\n• Meetings\n• Deep work"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🕒 Wee…#5329a2363d → "🕒 Weekly Hours\n• Light day\n• Meetings\n• Deep work"
+{"@call":"daily","args":{"date":"date","da…#b8fea9a36d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"formatString","args":{"value":"$…#5eb4518f57 → " ·  h"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"🕒…#656afd8e17 → "🕒 "
+{"@call":"formatString","args":{"value":"🕒 ${/draft/note}"}} → "🕒 "
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1a1f1b2531 → 5.7
+{"@call":"round","args":{"digits":2,"value…#3718e24ce6 → 17
+{"@call":"round","args":{"digits":2,"value…#a785785a6b → 17
+{"@call":"sort","args":{"by":"date","desc"…#e9bc8d475f → [{"date":"2026-12-03","hours":4,"id":"s3","not…#602b6a1095
+{"@call":"today","args":{}} → "2026-03-14"

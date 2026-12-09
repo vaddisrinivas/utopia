@@ -1,0 +1,120 @@
+# tech-kit — Tech Kit
+
+## data
+start #cbe8b82ece gadgets:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kind":"Audio","name":"Headphones","packed…#82b9c0bbd9
+computed /view/s/count = 3
+computed /view/s/total = 4
+computed /view/s/avg = 1.3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Charger","value":1},{"label":"Adapter","val…#c74ae071f2
+reload same; reopen same
+without /gadgets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔌 Tech Kit" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gadgets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Gadget"
+    Text#tip text="Pack adapters per country." variant="caption"
+    Row#stats
+      Stat#st_count label="Gadgets" value=3
+      Stat#st_done label="Packed" value="2/3"
+      Stat#st_avg label="Avg Qty" value=1.3
+    Ring#progress value=2 max=3 size=92 label="2 of 3 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Charger","value"…#f253630c62
+    TextField#search label="Search" placeholder="Find gadgets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Headphones**"
+              Text#r_meta text="Audio · 1" variant="caption"
+            Badge#r_tag text="Audio" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit gadget"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d41dd2eb90
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Qty by Type" data=[{"label":"Charger","value":1},{"label":"Adapter","val…#c74ae071f2
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New gadget"
+    TextField#in_name label="Gadget" variant="shortText" value="" placeholder="e.g. Phone charger" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7b56032f6f
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Charger"] options=[{"label":"Charger","value":"Charger"},{"label":"Adapt…#65ab6e188e
+    Slider#in_qty label="Qty" min=0 max=10 steps=10 value=0
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit gadget"
+    TextField#in_name label="Gadget" variant="shortText" value="" placeholder="e.g. Phone charger" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7b56032f6f
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Charger"] options=[{"label":"Charger","value":"Charger"},{"label":"Adapt…#65ab6e188e
+    Slider#in_qty label="Qty" min=0 max=10 steps=10 value=0
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete gadget"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kind = "Audio"
+  /draft/name = "Headphones"
+  /draft/packed = true
+  /draft/qty = 1
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Gadget deleted"]
+  headless ok "Gadget deleted" unchanged
+save button={} toast=["Gadget is required"]
+  headless ok "Gadget is required" unchanged
+share button={} native=[["share","🔌 Tech Kit\n• Headphones\n• Phone charger\n• Plug adapter"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /gadgets/2/packed = false
+  /view/list/0/packed = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🔌 Tec…#3468f29df9 → "🔌 Tech Kit\n• Headphones\n• Phone charger\n• Plug adapter"
+{"@call":"count","args":{"list":{"@path":"…#f475f8ea9a → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#47b827527d → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Charger"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "2 of 3 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"${kind} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#58ed9d7c3b → [{"label":"Charger","value":1},{"label":"Adapt…#c74ae071f2
+{"@call":"if","args":{"condition":{"@call"…#2cca02bd46 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/gadgets"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7c61b4a642 → 1.3
+{"@call":"round","args":{"digits":2,"value…#02ab419bc6 → 4
+{"@call":"sort","args":{"by":"name","desc"…#a3cb54ab05 → [{"id":"s3","kind":"Audio","name":"Headphones"…#82b9c0bbd9

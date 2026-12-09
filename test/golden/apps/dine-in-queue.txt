@@ -1,0 +1,129 @@
+# dine-in-queue — Dine-In Queue
+
+## data
+start #df35bacf53 bookings:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","name":"Trattoria","party":4,"status":"Con…#9679afc1a7
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Confirmed","value":10},{"label":"Waitlist","value":2}]
+reload same; reopen same
+without /bookings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪑 Dine-In Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bookings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Booking"
+    Text#tip text="Arrive ten minutes early." variant="caption"
+    Row#stats
+      Stat#st_count label="Bookings" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Party" value=4
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Waitlist","value…#53b781d503
+    TextField#search label="Search" placeholder="Find bookings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Trattoria"
+            Column#r_info weight=1
+              Text#r_title text="**Trattoria**"
+              Text#r_meta text="Dec 5 · 4 · Confirmed" variant="caption"
+            Badge#r_tag text="Confirmed" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit booking"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #82d925561c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Party by Status" data=[{"label":"Confirmed","value":10},{"label":"Waitlist","value":2}]
+    Calendar#cal data=[{"id":"s1","name":"Trattoria","party":4,"status":"Con…#9679afc1a7 dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Restaurant" variant="shortText" value="" placeholder="e.g. Trattoria" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f753343255
+    DateTimeInput#in_when label="Date" enableDate=true value=""
+    Slider#in_party label="Party" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Waitlist"] options=[{"label":"Waitlist","value":"Waitlist"},{"label":"Con…#a8c911d1ed
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Restaurant" variant="shortText" value="" placeholder="e.g. Trattoria" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f753343255
+    DateTimeInput#in_when label="Date" enableDate=true value=""
+    Slider#in_party label="Party" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Waitlist"] options=[{"label":"Waitlist","value":"Waitlist"},{"label":"Con…#a8c911d1ed
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete booking"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪑 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/name = "Trattoria"
+  /draft/party = 4
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/status = "Confirmed"
+  /draft/when = "2026-12-05"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Booking deleted"]
+  headless ok "Booking deleted" unchanged
+save button={} toast=["Restaurant is required"]
+  headless ok "Restaurant is required" unchanged
+share button={} native=[["share","🪑 Dine-In Queue\n• Trattoria\n• Ramen Lab\n• Steakhouse"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["🪑 Din…#fbf9d05afb → "🪑 Dine-In Queue\n• Trattoria\n• Ramen Lab\n• Steakhouse"
+{"@call":"count","args":{"above":{"when":{…#5def08f632 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#7447e051ba → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Waitlist"
+{"@call":"formatString","args":{"value":"$…#799279609b → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🪑…#749b73586f → "🪑 "
+{"@call":"formatString","args":{"value":"🪑 ${/draft/name}"}} → "🪑 "
+{"@call":"groupSum","args":{"by":"status",…#389fc60560 → [{"label":"Confirmed","value":10},{"label":"Wa…#15054e5421
+{"@call":"if","args":{"condition":{"@call"…#2775417a99 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bookings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#df4167ddc2 → 4
+{"@call":"round","args":{"digits":2,"value…#7432e0c79e → 12
+{"@call":"sort","args":{"by":"when","desc"…#2a4145adfa → [{"id":"s1","name":"Trattoria","party":4,"stat…#9679afc1a7
+{"@call":"today","args":{}} → "2026-03-14"

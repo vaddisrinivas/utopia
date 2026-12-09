@@ -1,0 +1,114 @@
+# lineup-planner — Lineup Planner
+
+## data
+start #2020ac747a slots:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","game":"vs Hawks","id":"s1","pla…#66b3e05573
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Start","value":2},{"label":"Bench","value":1}]
+reload same; reopen same
+without /slots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Lineup Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share slots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Slot"
+    Text#tip text="Rotate bench fairly." variant="caption"
+    Row#stats
+      Stat#st_count label="Slots" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Start","value":"…#b970cffd5f
+    TextField#search label="Search" placeholder="Find slots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Maya**"
+              Text#r_meta text="Start · vs Hawks · Dec 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit slot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #49679926c1
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Position" data=[{"label":"Start","value":2},{"label":"Bench","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New slot"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Maya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    ChoicePicker#in_pos label="Position" displayStyle="chips" value=["Start"] options=[{"label":"Start","value":"Start"},{"label":"Bench","v…#a24788ad33
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. vs Hawks"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit slot"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Maya" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    ChoicePicker#in_pos label="Position" displayStyle="chips" value=["Start"] options=[{"label":"Start","value":"Start"},{"label":"Bench","v…#a24788ad33
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. vs Hawks"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete slot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧩 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-12-05"
+  /draft/game = "vs Hawks"
+  /draft/id = "s1"
+  /draft/player = "Maya"
+  /draft/pos = "Start"
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Slot deleted"]
+  headless ok "Slot deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","🧩 Lineup Planner\n• Maya\n• Leo\n• Ana"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧩 Lin…#628f35529e → "🧩 Lineup Planner\n• Maya\n• Leo\n• Ana"
+{"@call":"count","args":{"above":{"date":{…#66aecceb15 → 3
+{"@call":"daily","args":{"date":"date","da…#9c098704f0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3bf76624b4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/pos"}}} → "Start"
+{"@call":"formatString","args":{"value":"$…#1006464d21 → " ·  · "
+{"@call":"formatString","args":{"value":"**${player}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧩…#d297f57a95 → "🧩 "
+{"@call":"formatString","args":{"value":"🧩…#766306d324 → "🧩 "
+{"@call":"groupCount","args":{"field":"pos…#589fab38fb → [{"label":"Start","value":2},{"label":"Bench","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#00a3132e26 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#bef069701d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/slots"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f169c75d38 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#fcff16c825 → [{"date":"2026-12-05","game":"vs Hawks","id":"…#66b3e05573
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,122 @@
+# hearth-move-in-inspect — Move-In Inspection
+
+## data
+start #8a078c6fd5 areas:[4] draft:object ui:object view:object
+computed /view/list = [{"area":"Bathroom tile","condition":"Damaged","done":…#bad50d4c69
+computed /view/s/count = 4
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Good","value":1},{"label":"Fair","value":2}…#947c2fb734
+reload same; reopen same
+without /areas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔍 Move-In Inspection" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share areas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Area"
+    Text#tip text="Photo every wall." variant="caption"
+    Row#stats
+      Stat#st_count label="Areas" value=4
+      Stat#st_done label="Done" value="2/4"
+    Ring#progress value=2 max=4 size=92 label="2 of 4 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Good","value":"G…#62f6861e1a
+    TextField#search label="Search" placeholder="Find areas…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Bathroom tile"
+            Column#r_info weight=1
+              Text#r_title text="**Bathroom tile**"
+              Text#r_meta text="Damaged" variant="caption"
+            Badge#r_tag text="Damaged" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit area"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #8f30a72a4d
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Condition" data=[{"label":"Good","value":1},{"label":"Fair","value":2}…#947c2fb734
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New area"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_area label="Area" variant="shortText" value="" placeholder="e.g. Living room walls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f4ae63c37c
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["Good"] options=[{"label":"Good","value":"Good"},{"label":"Fair","valu…#bb8790f9bc
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit area"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_area label="Area" variant="shortText" value="" placeholder="e.g. Living room walls" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f4ae63c37c
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["Good"] options=[{"label":"Good","value":"Good"},{"label":"Fair","valu…#bb8790f9bc
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete area"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/area = "Bathroom tile"
+  /draft/condition = "Damaged"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Area deleted"]
+  headless ok "Area deleted" unchanged
+save button={} toast=["Area is required"]
+  headless ok "Area is required" unchanged
+share button={} native=[["share","🔍 Move-In Inspection\n• Bathroom tile\n• Carpet\n• Kitchen sink\n• Living room walls"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /areas/2/done = true
+  /view/list/0/done = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🔍 Mov…#d455edf0cd → "🔍 Move-In Inspection\n• Bathroom tile\n• Carp…#fe1ae048c2
+{"@call":"count","args":{"list":{"@path":"…#4ca04ca4de → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#29dbf9dcad → null
+{"@call":"first","args":{"value":{"@path":…#8bd46acda5 → "Good"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "2 of 4 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"${area}"}} → ""
+{"@call":"formatString","args":{"value":"${condition}"}} → ""
+{"@call":"formatString","args":{"value":"**${area}**"}} → "****"
+{"@call":"groupCount","args":{"field":"con…#3f8988f473 → [{"label":"Good","value":1},{"label":"Fair","v…#947c2fb734
+{"@call":"if","args":{"condition":{"@call"…#7e8bac2276 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/area"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/areas"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#70182884f5 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"area","desc"…#1f8e327d26 → [{"area":"Bathroom tile","condition":"Damaged"…#bad50d4c69

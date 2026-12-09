@@ -1,0 +1,119 @@
+# injury-recovery — Injury Recovery
+
+## data
+start #076401e0ba days:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-24","id":"s3","injury":"Left ankle s…#dd98a41124
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 12
+computed /view/chart = [{"label":"Acute","value":7},{"label":"Healing","value…#f53a323677
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🩹 Injury Recovery" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Rate pain at the same time daily." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=3
+      Stat#st_total label="Total Pain" value=12
+      Stat#st_week label="This week" value=12
+    Chart#trend variant="columns" title="Pain · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Acute","value":"…#96af50fb90
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Left ankle sprain**"
+              Text#r_meta text="Nov 24 · 1 · Return to play" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6385dc70da
+    Text#empty text="" variant="caption"
+    Chart#chart title="Pain by Status" data=[{"label":"Acute","value":7},{"label":"Healing","value…#f53a323677
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_injury label="Injury" variant="shortText" value="" placeholder="e.g. Left ankle sprain" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a5e98b81cd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_pain label="Pain" min=0 max=10 steps=10 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Acute"] options=[{"label":"Acute","value":"Acute"},{"label":"Healing",…#7cb47543d1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_injury label="Injury" variant="shortText" value="" placeholder="e.g. Left ankle sprain" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a5e98b81cd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_pain label="Pain" min=0 max=10 steps=10 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Acute"] options=[{"label":"Acute","value":"Acute"},{"label":"Healing",…#7cb47543d1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩹 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-24"
+  /draft/id = "s3"
+  /draft/injury = "Left ankle sprain"
+  /draft/pain = 1
+  /draft/remind = ∅
+  /draft/status = "Return to play"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Injury is required"]
+  headless ok "Injury is required" unchanged
+share button={} native=[["share","🩹 Injury Recovery\n• Left ankle sprain\n• Left ankle sprain\n• Left ankle sprain"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🩹 Inj…#d493e22197 → "🩹 Injury Recovery\n• Left ankle sprain\n• Lef…#baf505a54f
+{"@call":"daily","args":{"date":"date","da…#3dd66592bb → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Acute"
+{"@call":"formatString","args":{"value":"$…#6ce3e53cb6 → " ·  · "
+{"@call":"formatString","args":{"value":"**${injury}**"}} → "****"
+{"@call":"formatString","args":{"value":"🩹…#01aab69327 → "🩹 "
+{"@call":"formatString","args":{"value":"🩹…#5eed162730 → "🩹 "
+{"@call":"groupSum","args":{"by":"status",…#8072f48f19 → [{"label":"Acute","value":7},{"label":"Healing…#f53a323677
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#bcded03ed6 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#8be49d9a48 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#eff490756f → 4
+{"@call":"round","args":{"digits":2,"value…#c631ebf2fa → 12
+{"@call":"round","args":{"digits":2,"value…#13335caf87 → 12
+{"@call":"sort","args":{"by":"date","desc"…#097698c31a → [{"date":"2026-11-24","id":"s3","injury":"Left…#dd98a41124
+{"@call":"today","args":{}} → "2026-03-14"

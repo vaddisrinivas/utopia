@@ -1,0 +1,116 @@
+# tackle-box — Tackle Box
+
+## data
+start #64a38444d3 tackle:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","item":"Mono 10lb","qty":1,"restock":true,…#f0d71087f5
+computed /view/s/count = 3
+computed /view/s/total = 29
+computed /view/s/avg = 9.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Lure","value":8},{"label":"Line","value":1}…#c04548fdae
+reload same; reopen same
+without /tackle: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪝 Tackle Box" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tackle"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tackle"
+    Text#tip text="Mark low stock." variant="caption"
+    Row#stats
+      Stat#st_count label="Tackle" value=3
+      Stat#st_done label="Restock" value="1/3"
+      Stat#st_avg label="Avg Qty" value=9.7
+    Progress#progress value=1 max=3 label="1 of 3 restock"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Lure","value":"L…#dbeb7c4428
+    TextField#search label="Search" placeholder="Find tackle…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Mono 10lb**"
+              Text#r_meta text="Line · 1" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tackle"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #68c2307a82
+    Text#empty text="" variant="caption"
+    Chart#chart title="Qty by Type" data=[{"label":"Lure","value":8},{"label":"Line","value":1}…#c04548fdae
+
+## screen add
+  Column#root
+    Text#title text="## New tackle"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Spinner 5g" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Lure"] options=[{"label":"Lure","value":"Lure"},{"label":"Line","valu…#4f5f04a8d4
+    Slider#in_qty label="Qty" min=0 max=100 steps=100 value=0
+    CheckBox#in_restock label="Restock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tackle"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Spinner 5g" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Lure"] options=[{"label":"Lure","value":"Lure"},{"label":"Line","valu…#4f5f04a8d4
+    Slider#in_qty label="Qty" min=0 max=100 steps=100 value=0
+    CheckBox#in_restock label="Restock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tackle"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/item = "Mono 10lb"
+  /draft/qty = 1
+  /draft/restock = true
+  /draft/type = "Line"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Tackle deleted"]
+  headless ok "Tackle deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🪝 Tackle Box\n• Mono 10lb\n• Size 8 hooks\n• Spinner 5g"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /tackle/1/restock = false
+  /view/list/0/restock = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🪝 Tac…#c2891f6460 → "🪝 Tackle Box\n• Mono 10lb\n• Size 8 hooks\n• Spinner 5g"
+{"@call":"count","args":{"list":{"@path":"…#3b9b776cf9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#447383d9de → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Lure"
+{"@call":"formatString","args":{"value":"$…#2854d499a0 → "1 of 3 restock"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${type} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#706ccbb9d3 → [{"label":"Lure","value":8},{"label":"Line","v…#c04548fdae
+{"@call":"if","args":{"condition":{"@call"…#5df2a53816 → ""
+{"@call":"if","args":{"condition":{"@path"…#a95a8326ef → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tackle"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0a120852c4 → 9.7
+{"@call":"round","args":{"digits":2,"value…#b268519ecc → 29
+{"@call":"sort","args":{"by":"item","desc"…#1932ea0436 → [{"id":"s2","item":"Mono 10lb","qty":1,"restoc…#f0d71087f5

@@ -1,0 +1,111 @@
+# pottery-pieces — Pottery Pieces
+
+## data
+start #0c88b78bbc pieces:[3] draft:object ui:object view:object
+computed /view/list = [{"gift":true,"glaze":"Shino","id":"s2","piece":"Mug",…#05e5d7bcaf
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Glazed","value":1},{"label":"Bisque","value…#5caedba402
+reload same; reopen same
+without /pieces: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏺 Pottery Pieces" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pieces"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Piece"
+    Text#tip text="Note glaze recipe." variant="caption"
+    Row#stats
+      Stat#st_count label="Pieces" value=3
+      Stat#st_done label="Gift" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 gift"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Thrown","value":…#b966bb7cd2
+    TextField#search label="Search" placeholder="Find pieces…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Mug**"
+              Text#r_meta text="Bisque · Shino" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit piece"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bd7fdb4585
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Stage" data=[{"label":"Glazed","value":1},{"label":"Bisque","value…#5caedba402
+
+## screen add
+  Column#root
+    Text#title text="## New piece"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Tea bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Thrown"] options=[{"label":"Thrown","value":"Thrown"},{"label":"Trimmed…#eaca7fd9a4
+    TextField#in_glaze label="Glaze" variant="shortText" value="" placeholder="e.g. Celadon"
+    CheckBox#in_gift label="Gift" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit piece"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Tea bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Thrown"] options=[{"label":"Thrown","value":"Thrown"},{"label":"Trimmed…#eaca7fd9a4
+    TextField#in_glaze label="Glaze" variant="shortText" value="" placeholder="e.g. Celadon"
+    CheckBox#in_gift label="Gift" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete piece"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/gift = true
+  /draft/glaze = "Shino"
+  /draft/id = "s2"
+  /draft/piece = "Mug"
+  /draft/stage = "Bisque"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Piece deleted"]
+  headless ok "Piece deleted" unchanged
+save button={} toast=["Piece is required"]
+  headless ok "Piece is required" unchanged
+share button={} native=[["share","🏺 Pottery Pieces\n• Mug\n• Tea bowl\n• Vase"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /pieces/1/gift = false
+  /view/list/0/gift = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🏺 Pot…#5ee38f6726 → "🏺 Pottery Pieces\n• Mug\n• Tea bowl\n• Vase"
+{"@call":"count","args":{"list":{"@path":"…#7f5b53b54c → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#fbd56289a7 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Thrown"
+{"@call":"formatString","args":{"value":"$…#2eefd021d1 → "1 of 3 gift"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#1af4ee3405 → " · "
+{"@call":"formatString","args":{"value":"**${piece}**"}} → "****"
+{"@call":"groupCount","args":{"field":"sta…#1b5806844b → [{"label":"Glazed","value":1},{"label":"Bisque…#5caedba402
+{"@call":"if","args":{"condition":{"@call"…#297f58d4cc → ""
+{"@call":"if","args":{"condition":{"@path"…#4bcea6f06d → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#133d448578 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pieces"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#045343e1fd → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"piece","desc…#b8378b8c72 → [{"gift":true,"glaze":"Shino","id":"s2","piece…#05e5d7bcaf

@@ -1,0 +1,119 @@
+# pitch-practice — Pitch Practice
+
+## data
+start #c84c7c5c72 rehearsals:[3] draft:object ui:object view:object
+computed /view/list = [{"feedback":"Crisp. Keep it.","good":true,"id":"s3","…#0fb31fe98a
+computed /view/s/count = 3
+computed /view/s/total = 19
+computed /view/s/avg = 6.3
+computed /view/s/done = 1
+reload same; reopen same
+without /rehearsals: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎬 Pitch Practice" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rehearsals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Rehearsal"
+    Text#tip text="Time yourself each run." variant="caption"
+    Row#stats
+      Stat#st_count label="Rehearsals" value=3
+      Stat#st_done label="Ready" value="1/3"
+      Stat#st_avg label="Avg Length" value=6.3 caption="min"
+    Progress#progress value=1 max=3 label="1 of 3 ready"
+    TextField#search label="Search" placeholder="Find rehearsals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Customer pitch**"
+              Text#r_meta text="4 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit rehearsal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #482a9cc3ff
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New rehearsal"
+    TextField#in_version label="Version" variant="shortText" value="" placeholder="e.g. Investor v1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b2a1a28dd5
+    Slider#in_minutes label="Length (min)" min=1 max=20 steps=19 value=1
+    TextField#in_feedback label="Feedback" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate feedback"
+    CheckBox#in_good label="Ready" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit rehearsal"
+    TextField#in_version label="Version" variant="shortText" value="" placeholder="e.g. Investor v1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b2a1a28dd5
+    Slider#in_minutes label="Length (min)" min=1 max=20 steps=19 value=1
+    TextField#in_feedback label="Feedback" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate feedback"
+    CheckBox#in_good label="Ready" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete rehearsal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/feedback = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/feedback = "Crisp. Keep it."
+  /draft/good = true
+  /draft/id = "s3"
+  /draft/minutes = 4
+  /draft/version = "Customer pitch"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Rehearsal deleted"]
+  headless ok "Rehearsal deleted" unchanged
+save button={} toast=["Version is required"]
+  headless ok "Version is required" unchanged
+share button={} native=[["share","🎬 Pitch Practice\n• Customer pitch\n• Investor v1\n• Investor v2"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /rehearsals/2/good = false
+  /view/list/0/good = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🎬 Pit…#56df26d06b → "🎬 Pitch Practice\n• Customer pitch\n• Investo…#13b3879d9f
+{"@call":"concat","args":{"values":[{"@pat…#19587a2704 → ""
+{"@call":"count","args":{"list":{"@path":"…#f370e120da → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#619884811f → null
+{"@call":"formatString","args":{"value":"$…#f9f3786301 → "1 of 3 ready"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${minutes} min"}} → " min"
+{"@call":"formatString","args":{"value":"**${version}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#a8dc5e3c61 → ""
+{"@call":"if","args":{"condition":{"@path"…#442f8f13af → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9884cce295 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rehearsals"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#927a543023 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d50fb59dab → 6.3
+{"@call":"round","args":{"digits":2,"value…#c5984d54c5 → 19
+{"@call":"sort","args":{"by":"version","de…#b271dd4c91 → [{"feedback":"Crisp. Keep it.","good":true,"id…#0fb31fe98a

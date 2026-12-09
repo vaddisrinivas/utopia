@@ -1,0 +1,113 @@
+# lucky-climb — Lucky Climb
+
+## data
+start #fd3b13e12c p:[2] rolls:[12] games:[3] ui:object view:object
+computed /view/curName = "Mia"
+computed /view/curScore = 12
+computed /view/dist = [{"label":"1","value":2},{"label":"2","value":2},{"lab…#cd6a4479f5
+computed /view/wins = [{"label":"Mia","value":2},{"label":"Leo","value":1}]
+computed /view/need = 38
+reload same; reopen same
+without /p: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#f59e0b","#ef4444"]
+      Column#hero_col
+        Text#h_t text="## Mia's turn"
+        Text#h_s text="Pot: **0** · 38 to the top. Roll again or bank it — a 1 loses the pot." variant="caption"
+    Button#b_setup action=go{"to":"setup"} variant="borderless"
+      Text#b_setup_t text="Players & goal"
+    Row#players
+      Card#pl0
+        Column#pl0_col align="center"
+          Row#pl0_top align="center"
+            Avatar#pl0_av name="Mia" size=36
+            Text#pl0_n text="**Mia**"
+            Badge#pl0_b text="rolling" tone="good"
+          Ring#pl0_ring value=12 max=50 label="12 / 50" size=110
+      Card#pl1
+        Column#pl1_col align="center"
+          Row#pl1_top align="center"
+            Avatar#pl1_av name="Leo" size=36
+            Text#pl1_n text="**Leo**"
+            Badge#pl1_b text="waiting" tone="muted"
+          Ring#pl1_ring value=18 max=50 label="18 / 50" size=110
+    Card#die_card
+      Column#die_col align="center"
+        Glyph#die name="mdi:dice-6" size=96
+        Text#die_t text="Last roll: **6**" variant="caption"
+    Row#acts justify="spaceBetween"
+      Button#b_roll action=roll{} variant="primary"
+        Text#b_roll_t text="🎲 Roll"
+      Button#b_shake action=shake{} variant="borderless" @accessibility={"label":"Shake the phone to roll"}
+        Text#b_shake_t text="📳 Shake"
+      Button#b_hold action=hold{}
+        Text#b_hold_t text="Bank it"
+      Button#b_new action=new{} variant="borderless"
+        Text#b_new_t text="New game"
+    Confetti#party when=0
+    Text#dist_h text="### Is the die fair?"
+    Plot#dist variant="bar" data=[{"label":"1","value":2},{"label":"2","value":2},{"lab…#cd6a4479f5 labelKey="label" valueKey="value"
+    Plot#wins variant="donut" title="Wins" data=[{"label":"Mia","value":2},{"label":"Leo","value":1}] labelKey="label" valueKey="value"
+
+## screen setup
+  Column#root
+    Text#t text="## Players & goal"
+    TextField#n0 label="Player 1" variant="shortText" value="Mia"
+    TextField#n1 label="Player 2" variant="shortText" value="Leo"
+    Slider#target label="Points to win" min=20 max=100 steps=8 value=50
+    Button#done action=back{} variant="primary"
+      Text#done_t text="Done"
+
+## actions
+hold button={} toast=["Roll at least once before banking"]
+  headless ok "Roll at least once before banking" unchanged
+new button={} toast=["Fresh climb!"]
+  /p/0/score = 0
+  /p/1/score = 0
+  /view/curScore = 0
+  /view/need = 50
+  headless ok "Fresh climb!" #f72d500a26
+roll button={} toast=["Rolled a 1 — Mia drops 0 points"] native=[["haptic",null]]
+  /rolls = [{"id":"x0","v":3},{"id":"x1","v":5},{"id":"x2","v":1}…#5707388964
+  /ui/cur = 1
+  /ui/die = 1
+  /view/curName = "Leo"
+  /view/curScore = 18
+  /view/dist/0/value = 3
+  /view/need = 32
+  headless ok "Done" #27463acb6f
+shake button={} toast=["Shake to roll…","No shake felt — tap Roll"] native=[["motion",{"shake":5}]]
+  headless ok "No shake felt — tap Roll" unchanged
+
+## expressions ×27
+{"@call":"and","args":{"values":[{"@call":…#7bc62e9c54 → false
+{"@call":"eq","args":{"a":{"@path":"/ui/die"},"b":1}} → false
+{"@call":"formatString","args":{"value":"$…#8b258cb9b3 → "12 / 50"
+{"@call":"formatString","args":{"value":"$…#cc6e43dfcc → "18 / 50"
+{"@call":"formatString","args":{"value":"$…#501d929e72 → "Mia reaches the top!"
+{"@call":"formatString","args":{"value":"**${/p/0/name}**"}} → "**Mia**"
+{"@call":"formatString","args":{"value":"**${/p/1/name}**"}} → "**Leo**"
+{"@call":"formatString","args":{"value":"B…#afa4bcf725 → "Banked. Mia's turn"
+{"@call":"formatString","args":{"value":"L…#9ce6079f5a → "Last roll: **6**"
+{"@call":"formatString","args":{"value":"R…#571ca38f1d → "Rolled a 1 — Mia drops 0 points"
+{"@call":"formatString","args":{"value":"m…#e31df64aa0 → "mdi:dice-6"
+{"@call":"groupCount","args":{"field":"win…#5ec60e65bc → [{"label":"Mia","value":2},{"label":"Leo","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#40fd8df18e → "good"
+{"@call":"if","args":{"condition":{"@call"…#e1f7ddfe1a → "rolling"
+{"@call":"if","args":{"condition":{"@call"…#2c942952a8 → "Mia"
+{"@call":"if","args":{"condition":{"@call"…#ddd7226226 → 12
+{"@call":"if","args":{"condition":{"@call"…#2a714c32d1 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#9487bb5cdc → "waiting"
+{"@call":"if","args":{"condition":{"@call"…#ae6b68a686 → "## Mia's turn"
+{"@call":"if","args":{"condition":{"@call"…#ebb6f04f6b → "Pot: **0** · 38 to the top. Roll again or ban…#a4919659f2
+{"@call":"not","args":{"value":{"@call":"i…#5842f941bc → false
+{"@call":"not","args":{"value":{"@call":"l…#35ba3ff44d → false
+{"@call":"random","args":{"max":6,"min":1}} → 2
+{"@call":"sort","args":{"by":"label","list…#aef48530ea → [{"label":"1","value":2},{"label":"2","value":…#cd6a4479f5
+{"@call":"sub","args":{"a":1,"b":{"@path":"/ui/cur"}}} → 1
+{"@call":"sub","args":{"a":{"@path":"/ui/t…#ddd58a39b3 → 38
+{"@call":"today","args":{}} → "2026-03-14"

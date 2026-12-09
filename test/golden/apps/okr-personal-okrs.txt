@@ -1,0 +1,123 @@
+# okr-personal-okrs — Personal OKRs
+
+## data
+start #e929f840f7 objectives:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Health","id":"s1","objective":"Get fit","pct…#d6c4014cf0
+computed /view/s/count = 3
+computed /view/s/total = 145
+computed /view/s/avg = 48.3
+computed /view/chart = [{"label":"Health","value":50},{"label":"Career","valu…#a93fa0c0f2
+reload same; reopen same
+without /objectives: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌟 Personal OKRs" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share objectives"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Objective"
+    Text#tip text="Measure it." variant="caption"
+    Row#stats
+      Stat#st_count label="Objectives" value=3
+      Stat#st_avg label="Avg Progress" value=48.3 caption="%"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Health","value":…#e3dacdb18c
+    TextField#search label="Search" placeholder="Find objectives…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Avatar#r_av name="Get fit" size=36
+            Column#r_info weight=1
+              Text#r_title text="**Get fit**"
+              Text#r_meta text="Run 20 km/wk · 50 % · Health" variant="caption"
+            Badge#r_tag text="Health" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit objective"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6f0188590f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Progress by Area" data=[{"label":"Health","value":50},{"label":"Career","valu…#a93fa0c0f2
+
+## screen add
+  Column#root
+    Text#title text="## New objective"
+    TextField#in_objective label="Objective" variant="shortText" value="" placeholder="e.g. Get fit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2a1ad79f6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_result label="Key result" variant="shortText" value="" placeholder="e.g. Run 20 km/wk"
+    Slider#in_pct label="Progress (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Health"] options=[{"label":"Health","value":"Health"},{"label":"Career"…#033ddf9aac
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit objective"
+    TextField#in_objective label="Objective" variant="shortText" value="" placeholder="e.g. Get fit" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2a1ad79f6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_result label="Key result" variant="shortText" value="" placeholder="e.g. Run 20 km/wk"
+    Slider#in_pct label="Progress (%)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Health"] options=[{"label":"Health","value":"Health"},{"label":"Career"…#033ddf9aac
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete objective"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/area = "Health"
+  /draft/contact = ∅
+  /draft/id = "s1"
+  /draft/objective = "Get fit"
+  /draft/pct = 50
+  /draft/result = "Run 20 km/wk"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Objective deleted"]
+  headless ok "Objective deleted" unchanged
+save button={} toast=["Objective is required"]
+  headless ok "Objective is required" unchanged
+share button={} native=[["share","🌟 Personal OKRs\n• Get fit\n• Level up\n• Save"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/objective = "Ada Lovelace"
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@call":…#ed6b35e253 → false
+{"@call":"concat","args":{"values":["🌟 Per…#4850ef04ef → "🌟 Personal OKRs\n• Get fit\n• Level up\n• Save"
+{"@call":"find","args":{"id":{"@path":"/$e…#4b97bead6c → null
+{"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Health"
+{"@call":"formatString","args":{"value":"$…#e0286751e1 → " ·  % · "
+{"@call":"formatString","args":{"value":"**${objective}**"}} → "****"
+{"@call":"groupSum","args":{"by":"area","f…#4e816f1cc6 → [{"label":"Health","value":50},{"label":"Caree…#a93fa0c0f2
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#46793b0dc3 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#3cea17157b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/objectives"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#4dfba9c580 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f888c84aad → 48.3
+{"@call":"round","args":{"digits":2,"value…#d235ed865b → 145
+{"@call":"sort","args":{"by":"objective","…#aad0a873b1 → [{"area":"Health","id":"s1","objective":"Get f…#d6c4014cf0

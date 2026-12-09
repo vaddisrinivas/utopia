@@ -1,0 +1,130 @@
+# shelfmark-reads — Shelfmark
+
+## data
+start #3ee92be2fc books:[3] draft:object ui:object view:object
+computed /view/list = [{"author":"Madeline Miller","id":"s3","pages":0,"stat…#2f57c004ea
+computed /view/s/count = 3
+computed /view/s/total = 484
+computed /view/s/avg = 161.3
+computed /view/chart = [{"label":"Reading","value":212},{"label":"Finished","…#ed6c8f17ec
+reload same; reopen same
+without /books: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📚 Shelfmark" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share books"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Book"
+    Text#tip text="Update pages as you read." variant="caption"
+    Row#stats
+      Stat#st_count label="Books" value=3
+      Stat#st_avg label="Avg Pages read" value=161.3 caption="pp"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Want","value":"W…#8fdb020476
+    TextField#search label="Search" placeholder="Find books…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Circe"
+            Column#r_info weight=1
+              Text#r_title text="**Circe**"
+              Text#r_meta text="Madeline Miller · Want · 0 pp" variant="caption"
+            Badge#r_tag text="Want" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit book"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3307656c4b
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Pages read by Status" data=[{"label":"Reading","value":212},{"label":"Finished","…#ed6c8f17ec
+
+## screen add
+  Column#root
+    Text#title text="## New book"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_title label="Book" variant="shortText" value="" placeholder="e.g. Dune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Frank Herbert"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Want"] options=[{"label":"Want","value":"Want"},{"label":"Reading","v…#d86d0493b3
+    TextField#in_pages label="Pages read (pp)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit book"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_title label="Book" variant="shortText" value="" placeholder="e.g. Dune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Frank Herbert"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Want"] options=[{"label":"Want","value":"Want"},{"label":"Reading","v…#d86d0493b3
+    TextField#in_pages label="Pages read (pp)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete book"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/author = "Madeline Miller"
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/status = "Want"
+  /draft/title = "Circe"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Book deleted"]
+  headless ok "Book deleted" unchanged
+save button={} toast=["Book is required"]
+  headless ok "Book is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📚 Shelfmark\n• Circe\n• Dune\n• Piranesi"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@call":…#b53654816a → false
+{"@call":"concat","args":{"values":["📚 She…#d5560e097b → "📚 Shelfmark\n• Circe\n• Dune\n• Piranesi"
+{"@call":"find","args":{"id":{"@path":"/$e…#adc81eacdd → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Want"
+{"@call":"formatString","args":{"value":"$…#7f23e95c26 → " ·  ·  pp"
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#d67d270101 → "Found "
+{"@call":"formatString","args":{"value":"h…#02b6d2a1e1 → "https://openlibrary.org/isbn/.json"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"status",…#0cd2b18924 → [{"label":"Reading","value":212},{"label":"Fin…#ed6c8f17ec
+{"@call":"if","args":{"condition":{"@call"…#92bba88ad4 → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/books"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#271db79dde → 161.3
+{"@call":"round","args":{"digits":2,"value…#1926b00f5c → 484
+{"@call":"sort","args":{"by":"title","desc…#3eefe0fad9 → [{"author":"Madeline Miller","id":"s3","pages"…#2f57c004ea

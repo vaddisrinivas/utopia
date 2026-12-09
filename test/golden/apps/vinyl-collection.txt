@@ -1,0 +1,136 @@
+# vinyl-collection — Vinyl Crate
+
+## data
+start #95a8c7c11d records:[3] draft:object ui:object view:object
+computed /view/list = [{"album":"Blue Train","artist":"John Coltrane","condi…#badfba9d81
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"VG+","value":1},{"label":"VG","value":1},{"…#881c1cdbcc
+reload same; reopen same
+without /records: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💿 Vinyl Crate" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share records"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Record"
+    Text#tip text="Grade the sleeve honestly." variant="caption"
+    Row#stats
+      Stat#st_count label="Records" value=3
+      Stat#st_done label="Spun lately" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 spun lately"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#d4e96d1c82
+    TextField#search label="Search" placeholder="Find records…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Blue Train"
+            Column#r_info weight=1
+              Text#r_title text="**Blue Train**"
+              Text#r_meta text="John Coltrane · Mint" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit record"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a8feb37f65
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Condition" data=[{"label":"VG+","value":1},{"label":"VG","value":1},{"…#881c1cdbcc
+
+## screen add
+  Column#root
+    Text#title text="## New record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_album label="Album" variant="shortText" value="" placeholder="e.g. Kind of Blue" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1812869d51
+    TextField#in_artist label="Artist" variant="shortText" value="" placeholder="e.g. Miles Davis"
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"VG+","value…#8e662adb44
+    CheckBox#in_playedLately label="Spun lately" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit record"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_album label="Album" variant="shortText" value="" placeholder="e.g. Kind of Blue" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1812869d51
+    TextField#in_artist label="Artist" variant="shortText" value="" placeholder="e.g. Miles Davis"
+    ChoicePicker#in_condition label="Condition" displayStyle="chips" value=["Mint"] options=[{"label":"Mint","value":"Mint"},{"label":"VG+","value…#8e662adb44
+    CheckBox#in_playedLately label="Spun lately" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete record"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/album = "Blue Train"
+  /draft/artist = "John Coltrane"
+  /draft/code = ∅
+  /draft/condition = "Mint"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Record deleted"]
+  headless ok "Record deleted" unchanged
+save button={} toast=["Album is required"]
+  headless ok "Album is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","💿 Vinyl Crate\n• Blue Train\n• Kind of Blue\n• Rumours"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /records/2/playedLately = true
+  /view/list/0/playedLately = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"concat","args":{"values":["💿 Vin…#979f8e4bfc → "💿 Vinyl Crate\n• Blue Train\n• Kind of Blue\n• Rumours"
+{"@call":"count","args":{"list":{"@path":"…#a8a3b1fbb6 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4d0fdf1fd4 → null
+{"@call":"first","args":{"value":{"@path":…#8bd46acda5 → "Mint"
+{"@call":"formatString","args":{"value":"$…#b1d66785d4 → "1 of 3 spun lately"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${album}"}} → ""
+{"@call":"formatString","args":{"value":"$…#1e6a67aa04 → " · "
+{"@call":"formatString","args":{"value":"**${album}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"con…#1654e98d4d → [{"label":"VG+","value":1},{"label":"VG","valu…#881c1cdbcc
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#18f7550974 → ""
+{"@call":"if","args":{"condition":{"@path"…#9977d3d72c → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#c9b72ac677 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/records"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#542f2bb87e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"album","desc…#df6fe745b2 → [{"album":"Blue Train","artist":"John Coltrane…#badfba9d81

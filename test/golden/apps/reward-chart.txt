@@ -1,0 +1,123 @@
+# reward-chart — Reward Chart
+
+## data
+start #663afef39b stars:[3] draft:object ui:object view:object
+computed /view/list = [{"goal":"Brush teeth","id":"s3","kid":"Leo","note":"S…#f9db735e9c
+computed /view/s/count = 3
+computed /view/s/total = 19
+computed /view/s/avg = 6.3
+computed /view/chart = [{"label":"Sam","value":6},{"label":"Ava","value":9},{…#c73e63d5d6
+reload same; reopen same
+without /stars: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏆 Reward Chart" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share stars"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Star"
+    Text#tip text="Tap +1 for each star earned." variant="caption"
+    Row#stats
+      Stat#st_count label="Stars" value=3
+      Stat#st_total label="Total Stars" value=19
+      Stat#st_avg label="Avg Stars" value=6.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sam","value":"Sa…#6dbb9d35bb
+    TextField#search label="Search" placeholder="Find stars…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Brush teeth"
+            Column#r_info weight=1
+              Text#r_title text="**Brush teeth**"
+              Text#r_meta text="Leo · 4 · Sticker pack" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":4}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit star"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9acef783bb
+    Text#empty text="" variant="caption"
+    Chart#chart title="Stars by Child" data=[{"label":"Sam","value":6},{"label":"Ava","value":9},{…#c73e63d5d6
+
+## screen add
+  Column#root
+    Text#title text="## New star"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Tidy room" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#37f387470a
+    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
+    Slider#in_stars label="Stars" min=0 max=50 steps=50 value=0
+    TextField#in_note label="Reward" variant="shortText" value="" placeholder="e.g. Movie night at 10"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit star"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Tidy room" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#37f387470a
+    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
+    Slider#in_stars label="Stars" min=0 max=50 steps=50 value=0
+    TextField#in_note label="Reward" variant="shortText" value="" placeholder="e.g. Movie night at 10"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete star"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":4} native=[["haptic",null]]
+  /stars/2/stars = 5
+  /view/chart/2/value = 5
+  /view/list/0/stars = 5
+  /view/s/avg = 6.7
+  /view/s/total = 20
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/goal = "Brush teeth"
+  /draft/id = "s3"
+  /draft/kid = "Leo"
+  /draft/note = "Sticker pack"
+  /draft/photo = ∅
+  /draft/stars = 4
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Star deleted"]
+  headless ok "Star deleted" unchanged
+save button={} toast=["Goal is required"]
+  headless ok "Goal is required" unchanged
+share button={} native=[["share","🏆 Reward Chart\n• Brush teeth\n• Reading\n• Tidy room"]]
+
+## expressions ×16
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🏆 Rew…#a5f5f362f6 → "🏆 Reward Chart\n• Brush teeth\n• Reading\n• Tidy room"
+{"@call":"find","args":{"id":{"@path":"/$e…#8843571d4e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kid"}}} → "Sam"
+{"@call":"formatString","args":{"value":"${goal}"}} → ""
+{"@call":"formatString","args":{"value":"$…#f7260df3c3 → " · [{\"id\":\"s1\",\"goal\":\"Tidy room\",\"k…#2b56a05726
+{"@call":"formatString","args":{"value":"**${goal}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kid","fi…#bbed1930e3 → [{"label":"Sam","value":6},{"label":"Ava","val…#c73e63d5d6
+{"@call":"if","args":{"condition":{"@call"…#cd037fd3ab → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/goal"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/stars"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#9290e2db69 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#057ad143e7 → 6.3
+{"@call":"round","args":{"digits":2,"value…#a73a163b34 → 19
+{"@call":"sort","args":{"by":"goal","desc"…#2d0ef784e5 → [{"goal":"Brush teeth","id":"s3","kid":"Leo","…#f9db735e9c

@@ -1,13 +1,19 @@
 # Utopia
 
-**Apps you describe instead of code.** Every Utopia app is one JSON file. It runs on iPhone, Android and the web, works offline, and anyone can open one you share as a file or link. There's no code inside, only a UI description, data and actions, so a shared app can't do more than its consent screen says.
+**Ask or tell your apps what to do.** Type "add oat milk to my shopping list", "what did I eat today?" or "install a habit tracker" on Home, and Utopia does it across your apps: every change can be undone, and removals ask first. It uses the AI you bring (Claude, Gemini, OpenAI, OpenRouter, or your own server such as Ollama), straight from your device, with no Utopia server in between.
+
+**Apps you describe instead of code.** Every Utopia app is one JSON file. It runs on iPhone, Android, the Mac and the web, works offline, and anyone can open one you share as a file or link. There's no code inside, only a UI description, data and actions, so a shared app can't do more than its consent screen says.
 
 1,000+ apps ship in this repo, plus **1,115 built-in offline tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
 
-**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen, works offline) · [Demo video (2 min)](docs/demo/utopia-demo.mp4)
+**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen, works offline) · [Demo video (1 min)](docs/demo/utopia-demo.mp4)
 
-<p align="center"><img src="docs/demo/utopia-demo-poster.png" width="720" alt="The three home screens: Springboard, Index and Command" /></p>
+<p align="center"><img src="docs/demo/utopia-demo-poster.png" width="720" alt="Home with the Ask bar, a chat that adds oat milk to the shopping list, and the list in the Food app" /></p>
 
+<p align="center">
+  <img src="docs/guide/img/home.png" width="240" alt="Home: apps, widgets and the Ask bar above the dock" />
+  <img src="docs/guide/img/chat.png" width="240" alt="Ask Utopia: ask, add, change, install or open anything" />
+</p>
 <p align="center">
   <img src="docs/img/showcase.png" width="240" alt="Showcase: gradient header, countdown, rings, donut chart" />
   <img src="docs/img/clone.png" width="240" alt="An expense app: stats, bar chart, category chips, badges" />
@@ -22,6 +28,7 @@
 
 Full guide: **[Help](https://apps.thetechcruise.com/docs)** in the web app (Settings → Help), or [docs/guide](docs/guide/index.md) here. Each feature has a page that says what works on which device.
 
+- **Chat runs everything**: the Ask bar on Home (or the search box: press Enter when no app matches) hands your words to an agent that can read, add, change and remove items in any app you allowed, run app actions, find, install, create and open apps. Each change shows an Undo; anything that deletes waits for your Allow. [Making apps](docs/guide/making-apps.md).
 - **One file runs everywhere**: an [A2UI v1.0](https://github.com/a2ui-project/a2ui) surface plus a small `utopia` block, native on iOS and Android, and in the browser.
 - **A real component kit**: charts, calendars, maps, video, QR, markdown and 20k icons. [Components](docs/reference/components.md).
 - **Phone features behind consent**: camera, location, reminders, contacts, calendar, biometrics, health, NFC and more, each behind a permission you approve. [Native ops](docs/reference/native.md).
@@ -29,7 +36,7 @@ Full guide: **[Help](https://apps.thetechcruise.com/docs)** in the web app (Sett
 - **Apps that work together**: shared data with consent, [workflows](docs/guide/workflows.md) on items, time, battery, network, place and outside services, [connectors](docs/guide/connectors.md) (Notion, GitHub, Linear, Google, n8n…), [action links and NFC](docs/guide/action-links.md), [MCP](docs/guide/mcp.md).
 - **Sharing and signing**: send a file, link or QR; live shared data with roles; ed25519-signed apps pinned to their publisher. [Sharing](docs/guide/sharing.md), [publisher keys](docs/guide/publisher-keys.md).
 - **Make it yours**: three home screens, widgets, folders, themes, accessibility, one app only. [Home](docs/guide/home.md), [themes](docs/guide/themes-accessibility.md).
-- **1,115 offline tools**: PDFs, images, audio, archives, data formats, crypto; our own TypeScript, no server. [Coverage](docs/tools/COVERAGE.md).
+- **1,115 offline tools**: PDFs, images, audio, archives, data formats, crypto, on proven open-source libraries (CyberChef, pdf-lib, pdf.js, ZXing, fflate and more, all permissively licensed), run on your device with no server. [Coverage](docs/tools/COVERAGE.md).
 - **Bring-your-own AI**: Claude, Gemini, OpenAI, OpenRouter or any OpenAI-style server (LiteLLM, Ollama), or the browser's on-device model. [Making apps](docs/guide/making-apps.md).
 
 ## Quickstart
@@ -209,8 +216,9 @@ flowchart LR
 | `src/a2ui/` | A2UI v1.0 protocol core with no React: types, message processor, JSON Pointer, expressions, basic functions |
 | `src/renderer/` | The A2UI surface, the basic catalog, the kit (`kit.tsx`) and theme |
 | `src/utopia/` | Package format and validation, runtime, device bridge (`device.ts`), signing, relay sync (`sync.ts`), folder sync (`folder.ts`, `store*.ts`), workflows (`flows.ts`), QR (`qr.ts`), AI client, catalog |
-| `packages/tools/` | The built-in tools, optional: `register.ts` plugs them in through `src/utopia/toolhost.ts` (one import in `src/app/_layout.tsx`); `kit.ts` (the `Tool` shape), one file per group, `app.ts` (a tool → an app), `run.ts` (files in and out) |
-| `src/app/` | Shell screens (expo-router): home (three layouts), app, create, chat, settings, open, scan, share, discover, inbox, data |
+| `packages/tools/` | The built-in tools, optional, as glue over open-source libraries (phones run them in a hidden web view, off the UI thread): `register.ts` plugs them in through `src/utopia/toolhost.ts` (one import in `src/app/_layout.tsx`); `kit.ts` (the `Tool` shape), one file per group, `app.ts` (a tool → an app), `run.ts` (files in and out) |
+| `src/utopia/agent.ts` | The chat agent: Vercel AI SDK's `ToolLoopAgent` on the same tools the MCP server offers (`runner/mcp.ts`), plus search, list edits with undo, install, create and open; deletes need approval |
+| `src/app/` | Shell screens (expo-router): home (three layouts, each with the Ask bar or box), app, create, chat, settings, open, scan, share, discover, inbox, data |
 | `desktop/mac/` | The Mac app: `main.swift` serves the web build from inside the app (or the hosted build kept in a cache folder, `site.swift`: swapped in whole, offline falls back to the built-in copy), has the menu bar, and takes `utopia://open` links and app files; `bridge.swift` + `shim.js` give its own pages native ops (`window.utopiaMac`, `src/utopia/mac.ts`: reminders through the system, print, camera and microphone for its own pages), checked by `check.swift` |
 | `apps/` | Every app, one `.utopia.json` each |
 | `specs/` | App specs that `npm run forge` compiles into apps |
@@ -222,9 +230,8 @@ flowchart LR
 - Shared spaces for families and small groups (today sync is per person)
 - Approve-before-apply AI edits to installed apps
 - OS home-screen widgets (today's widgets live on Utopia's own home), background tasks, Bluetooth, Apple Health on iOS
-- Run heavy tools (big photos, bcrypt, RSA keys) off the UI thread
 - Signed and notarized Mac and iOS builds
-- An MCP endpoint so agents can read and drive your apps
+- An on-device model for chat (today: the AI you bring)
 
 ## Contributing
 

@@ -1,0 +1,110 @@
+# chess-games — Chess Games
+
+## data
+start #e7338f1745 games:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","lesson":"Castled too late but won","oppon…#240fcc3a18
+computed /view/s/count = 3
+computed /view/s/total = 4310
+computed /view/s/avg = 1436.7
+computed /view/chart = [{"label":"Win","value":1420},{"label":"Loss","value":…#fd89eb38e4
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ♟ Chess Games" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Write one lesson each." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_total label="Total Opp rating" value=4310
+      Stat#st_avg label="Avg Opp rating" value=1436.7
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Win","value":"Wi…#a276b0f15b
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Alex**"
+              Text#r_meta text="Win · 1420" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #205b86501e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Opp rating by Result" data=[{"label":"Win","value":1420},{"label":"Loss","value":…#fd89eb38e4
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_opponent label="Opponent" variant="shortText" value="" placeholder="e.g. Alex" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4f68392b59
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Win"] options=[{"label":"Win","value":"Win"},{"label":"Draw","value"…#c05e1740c2
+    TextField#in_rating label="Opp rating" variant="number" value=400
+    TextField#in_lesson label="Lesson" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate lesson"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_opponent label="Opponent" variant="shortText" value="" placeholder="e.g. Alex" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4f68392b59
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Win"] options=[{"label":"Win","value":"Win"},{"label":"Draw","value"…#c05e1740c2
+    TextField#in_rating label="Opp rating" variant="number" value=400
+    TextField#in_lesson label="Lesson" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate lesson"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/lesson = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/lesson = "Castled too late but won"
+  /draft/opponent = "Alex"
+  /draft/rating = 1420
+  /draft/result = "Win"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Opponent is required"]
+  headless ok "Opponent is required" unchanged
+share button={} native=[["share","♟ Chess Games\n• Alex\n• Club Sam\n• Online 1500"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["♟ Che…#23dd1858b2 → "♟ Chess Games\n• Alex\n• Club Sam\n• Online 1500"
+{"@call":"concat","args":{"values":[{"@pat…#9c1ba10e5b → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":"/draft/result"}}} → "Win"
+{"@call":"formatString","args":{"value":"$…#65c2027795 → " · "
+{"@call":"formatString","args":{"value":"**${opponent}**"}} → "****"
+{"@call":"groupSum","args":{"by":"result",…#9061c02c6b → [{"label":"Win","value":1420},{"label":"Loss",…#fd89eb38e4
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#328a897fcd → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f918c8e849 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8c0e7b939 → 1436.7
+{"@call":"round","args":{"digits":2,"value…#46d2a08361 → 4310
+{"@call":"sort","args":{"by":"opponent","d…#047f34b0e0 → [{"id":"s1","lesson":"Castled too late but won…#240fcc3a18

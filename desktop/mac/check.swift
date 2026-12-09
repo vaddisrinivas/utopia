@@ -139,8 +139,9 @@ enum Check {
 
     // Links and files for the open screen.
     let h = { (s: String) in Bridge.hash(of: URL(string: s)!) }
-    expect(h("utopia://open#zAbC-_1") == "zAbC-_1" && h("utopia:///open#zAbC") == "zAbC" && h("UTOPIA://open/#eyJ9") == "eyJ9", "a utopia://open link gives its hash")
-    expect([h("utopia://settings#zAbC"), h("utopia://open"), h("utopia://open#"), h("https://example.com/open#zAbC"), h("utopia://open#a'b")].allSatisfy { $0 == nil }, "another route, no hash, another scheme or odd characters: nothing")
+    let sc = Brand.scheme
+    expect(h("\(sc)://open#zAbC-_1") == "zAbC-_1" && h("\(sc):///open#zAbC") == "zAbC" && h("\(sc.uppercased())://open/#eyJ9") == "eyJ9", "a <scheme>://open link gives its hash")
+    expect([h("\(sc)://settings#zAbC"), h("\(sc)://open"), h("\(sc)://open#"), h("https://example.com/open#zAbC"), h("\(sc)://open#a'b")].allSatisfy { $0 == nil }, "another route, no hash, another scheme or odd characters: nothing")
     let file = FileManager.default.temporaryDirectory.appendingPathComponent("check-\(ProcessInfo.processInfo.processIdentifier).utopia.json")
     let json = Data(#"{"name":"Notes","utopia":{"id":"notes"}}"#.utf8)
     try? json.write(to: file)
@@ -204,7 +205,7 @@ enum Check {
     expect(count == 1, "only the app's own call ran (count \(count))")
 
     // The hosted build (site.swift): the hosted page's origin is never trusted, and the cache is whole or not used.
-    expect(!Bridge.trusted(scheme: "https", host: "apps.thetechcruise.com", mainFrame: true), "a hosted https page is not trusted: it is served through utopia-app://")
+    expect(!Bridge.trusted(scheme: "https", host: Brand.hosted.host!, mainFrame: true), "a hosted https page is not trusted: it is served through utopia-app://")
     expect(!Bridge.trusted(scheme: "http", host: "localhost", mainFrame: true), "nor a local http page")
     expect(Site.local("/_expo/static/js/web/a.js?x=1") == "_expo/static/js/web/a.js" && Site.local("favicon.ico") == "favicon.ico", "a build path loses its query and leading slash")
     expect(["../x", "/a/../b", "https://x/y.js", "//x/y.js", "a\\b", "data:text/plain,x", "#top", "/", "a//b", ""].allSatisfy { Site.local($0) == nil }, "paths that leave the folder or the build are dropped")

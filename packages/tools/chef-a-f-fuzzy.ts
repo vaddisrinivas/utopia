@@ -95,7 +95,6 @@ const pair = (i: Inputs): [string, string] => {
 };
 // Test data: a ~4 KB word text, and a copy with 25 of every 60 words (after the first 50) replaced.
 const TXT = Array.from({ length: 600 }, (_, i) => WORDS[(i * 37 + i * i) % 2048]).join(" ");
-const EDIT = Array.from({ length: 600 }, (_, i) => (i >= 50 && i % 60 < 25 ? "zzz" : WORDS[(i * 37 + i * i) % 2048])).join(" ");
 const H = { // hashes from the independent Python port
   txt: "96:Nx4BizNGziYwdkwPJLButj5g5dxN9OUbUoiX63:D4B4ihAkwPC5g1qUbvD", edit: "48:VXxZO1yMtLyPzNy+bzqydGLZwPJVj5rdsf589yO3CzmUYCrlx:Nx4BizNZzLdIwPJVj5W29vbUYC3", other: "96:V8Lgk0fyJGaaZgK/N0N9/xucFiO3EnL1q1DtUL8:V8E1aJGa0gKBUUL1qDtF" };
 const cmp = (id: string, name: string): Tool =>

@@ -1,0 +1,5 @@
+# A push lands while the app is open (ios.sh pushes on a timer): its banner's title shows (the body isn't in the simulator's hierarchy).
+appId: ${APP}
+---
+- runFlow: {file: link.yaml, env: {TO: settings}}
+- extendedWaitUntil: {visible: "Utopia", timeout: 25000}

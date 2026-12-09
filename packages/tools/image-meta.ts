@@ -1,72 +1,23 @@
-// Metadata: EXIF (camera, dates, GPS), PNG text, HEIF/AVIF box structure, per-format info, and lossless metadata stripping.
+// Metadata: EXIF/GPS/XMP/PNG text via exifr; our own HEIF/AVIF item structure, per-format info, and lossless metadata stripping.
+import exifr from "exifr";
 import { ascii, be16, be32, Buf, le16, le32 } from "./image-core";
 import { decodeGif } from "./image-gif";
 import { encodeTiff, decodeTiff, icoEntries, sniff, tiffTags, type Format } from "./image-formats";
 import { jpegQuality, jpegSegments, parseJpeg } from "./image-jpeg";
 import { pngChunks, pngHeader, writeChunks } from "./image-png";
 import { webpChunks, webpInfo } from "./image-webp";
-import { unzlibSync } from "fflate";
 
-const TAGS: Record<number, string> = {
-  0x100: "ImageWidth", 0x101: "ImageHeight", 0x10e: "ImageDescription", 0x10f: "Make", 0x110: "Model", 0x112: "Orientation", 0x11a: "XResolution", 0x11b: "YResolution", 0x128: "ResolutionUnit",
-  0x131: "Software", 0x132: "DateTime", 0x13b: "Artist", 0x213: "YCbCrPositioning", 0x8298: "Copyright", 0x829a: "ExposureTime", 0x829d: "FNumber", 0x8822: "ExposureProgram", 0x8827: "ISO",
-  0x9000: "ExifVersion", 0x9003: "DateTimeOriginal", 0x9004: "DateTimeDigitized", 0x9010: "OffsetTime", 0x9011: "OffsetTimeOriginal", 0x9101: "ComponentsConfiguration", 0x9201: "ShutterSpeedValue",
-  0x9202: "ApertureValue", 0x9203: "BrightnessValue", 0x9204: "ExposureBiasValue", 0x9205: "MaxApertureValue", 0x9207: "MeteringMode", 0x9209: "Flash", 0x920a: "FocalLength", 0x9286: "UserComment",
-  0x9290: "SubSecTime", 0x9291: "SubSecTimeOriginal", 0xa000: "FlashpixVersion", 0xa001: "ColorSpace", 0xa002: "PixelXDimension", 0xa003: "PixelYDimension", 0xa217: "SensingMethod", 0xa402: "ExposureMode",
-  0xa403: "WhiteBalance", 0xa404: "DigitalZoomRatio", 0xa405: "FocalLengthIn35mmFilm", 0xa406: "SceneCaptureType", 0xa420: "ImageUniqueID", 0xa430: "CameraOwnerName", 0xa431: "BodySerialNumber",
-  0xa432: "LensSpecification", 0xa433: "LensMake", 0xa434: "LensModel", 0x201: "ThumbnailOffset", 0x202: "ThumbnailLength",
-};
-const GPS: Record<number, string> = { 0: "GPSVersionID", 1: "GPSLatitudeRef", 2: "GPSLatitude", 3: "GPSLongitudeRef", 4: "GPSLongitude", 5: "GPSAltitudeRef", 6: "GPSAltitude", 7: "GPSTimeStamp", 12: "GPSSpeedRef", 13: "GPSSpeed", 16: "GPSImgDirectionRef", 17: "GPSImgDirection", 18: "GPSMapDatum", 29: "GPSDateStamp" };
-const SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
-
-/** Parse a TIFF-structured EXIF block (starting at "II*\0" / "MM\0*"). */
-export function parseExif(t: Uint8Array): { exif: Record<string, unknown>; gps?: { latitude?: number; longitude?: number; altitude?: number } } {
-  const le = t[0] === 0x49, u16 = (o: number) => (le ? le16(t, o) : be16(t, o)), u32 = (o: number) => (le ? le32(t, o) : be32(t, o));
-  const exif: Record<string, unknown> = {}, gpsRaw: Record<string, unknown> = {}, seen = new Set<number>();
-  const ifd = (at: number, names: Record<number, string>, into: Record<string, unknown>, first = false) => {
-    if (!at || at + 2 > t.length || seen.has(at)) return;
-    seen.add(at);
-    const n = u16(at);
-    for (let i = 0; i < n; i++) {
-      const e = at + 2 + i * 12;
-      if (e + 12 > t.length) break;
-      const tag = u16(e), type = u16(e + 2), count = u32(e + 4), size = (SIZE[type] ?? 1) * count, vo = size <= 4 ? e + 8 : u32(e + 8);
-      if (tag === 0x8769 || tag === 0x8825) { ifd(u32(e + 8), tag === 0x8825 ? GPS : TAGS, tag === 0x8825 ? gpsRaw : exif); continue; }
-      const name = names[tag];
-      if (!name || vo + size > t.length) continue;
-      let v: unknown;
-      if (type === 2) v = ascii(t, vo, count).replace(/\0+$/, "").trim();
-      else if (type === 7) { const raw = t.subarray(vo, vo + Math.min(count, 64)); v = name === "UserComment" ? ascii(raw, 8, raw.length - 8).replace(/\0+$/, "").trim() : /^[\x20-\x7e]*$/.test(ascii(raw, 0, raw.length)) ? ascii(raw, 0, raw.length) : Array.from(raw); }
-      else {
-        const vals: number[] = [];
-        for (let k = 0; k < Math.min(count, 32); k++) {
-          const o = vo + k * (SIZE[type] ?? 1);
-          vals.push(type === 3 ? u16(o) : type === 4 ? u32(o) : type === 8 ? (u16(o) << 16) >> 16 : type === 9 ? u32(o) | 0 : type === 5 ? u32(o) / (u32(o + 4) || 1) : type === 10 ? (u32(o) | 0) / ((u32(o + 4) | 0) || 1) : t[o]);
-        }
-        v = vals.length === 1 ? +vals[0].toFixed(6) : vals.map((x) => +x.toFixed(6));
-      }
-      into[name] = v;
-    }
-    if (first) { const next = u32(at + 2 + n * 12); if (next) ifd(next, TAGS, (exif.Thumbnail = {}) as Record<string, unknown>); }
-  };
-  ifd(u32(4), TAGS, exif, true);
-  if (typeof exif.ExposureTime === "number" && exif.ExposureTime < 1) exif.ExposureTime = `1/${Math.round(1 / exif.ExposureTime)}`;
-  const dms = (v: unknown, ref: unknown) => (Array.isArray(v) && v.length === 3 ? +((v[0] + v[1] / 60 + v[2] / 3600) * (ref === "S" || ref === "W" ? -1 : 1)).toFixed(7) : undefined);
-  const gps = Object.keys(gpsRaw).length ? { latitude: dms(gpsRaw.GPSLatitude, gpsRaw.GPSLatitudeRef), longitude: dms(gpsRaw.GPSLongitude, gpsRaw.GPSLongitudeRef), altitude: typeof gpsRaw.GPSAltitude === "number" ? (gpsRaw.GPSAltitudeRef === 1 ? -1 : 1) * gpsRaw.GPSAltitude : undefined, ...gpsRaw } : undefined;
-  return { exif, ...(gps && { gps }) };
+type Exif = { exif?: Record<string, unknown>; gps?: Record<string, unknown>; xmp?: unknown; jfif?: Record<string, number>; ihdr?: Record<string, unknown>; icc?: unknown };
+/** exifr on the file (WebP: on its EXIF chunk): IFD0 + Exif + thumbnail IFD as `exif`, GPS with decimal latitude/longitude. */
+export async function readExif(b: Uint8Array): Promise<Exif> {
+  const f = sniff(b), w = f === "webp" ? webpChunks(b).find((x) => x.id === "EXIF")?.data : b, src = w && ascii(w, 0, 6) === "Exif\0\0" ? w.subarray(6) : w;
+  if (!src || (f !== "jpeg" && f !== "png" && f !== "tiff" && f !== "webp" && f !== "heif" && f !== "avif")) return {};
+  const m = await exifr.parse(src, { mergeOutput: false, translateValues: false, reviveValues: false, ifd1: true, jfif: true, ihdr: true, xmp: true, icc: true }).catch(() => null);
+  if (!m) return {};
+  const exif = { ...m.ifd0, ...m.exif, ...(m.ifd1 && { Thumbnail: m.ifd1 }) };
+  return { ...m, ...(Object.keys(exif).length ? { exif } : {}) };
 }
-
-/** The raw EXIF (TIFF) block of a JPEG, PNG, WebP or HEIF file, if any. */
-export function exifBlock(b: Uint8Array): Uint8Array | null {
-  const f = sniff(b);
-  if (f === "jpeg") { const s = jpegSegments(b).segments.find((x) => x.marker === 0xe1 && ascii(x.data, 0, 6) === "Exif\0\0"); return s ? s.data.subarray(6) : null; }
-  if (f === "png") return pngChunks(b).find((c) => c.type === "eXIf")?.data ?? null;
-  if (f === "webp") { const c = webpChunks(b).find((x) => x.id === "EXIF"); return c ? (ascii(c.data, 0, 6) === "Exif\0\0" ? c.data.subarray(6) : c.data) : null; }
-  if (f === "tiff") return b;
-  if (f === "heif" || f === "avif") { const h = heifInfo(b), it = h.items.find((i) => i.type === "Exif"); if (!it?.extent) return null; const [o, n] = it.extent, d = b.subarray(o, o + n); return d.subarray(4 + be32(d, 0)); }
-  return null;
-}
-export const exifOrientation = (b: Uint8Array) => { const e = exifBlock(b); if (!e || sniff(b) === "tiff") return 1; try { return Number(parseExif(e).exif.Orientation) || 1; } catch { return 1; } };
+export const exifOrientation = async (b: Uint8Array) => (sniff(b) === "tiff" ? 1 : Number((await readExif(b)).exif?.Orientation) || 1);
 
 // ---- HEIF / AVIF (ISO base media file format boxes)
 
@@ -168,44 +119,27 @@ export function imageInfo(b: Uint8Array): Record<string, unknown> {
     case "jpeg": {
       const j = parseJpeg(b), mh = Math.max(...j.comps.map((c) => c.h)), mv = Math.max(...j.comps.map((c) => c.v));
       const sub = j.comps.length < 3 ? "n/a" : mh === 2 && mv === 2 ? "4:2:0" : mh === 2 && mv === 1 ? "4:2:2" : mh === 1 && mv === 1 ? "4:4:4" : `${mh}x${mv}`;
-      return { ...base, width: j.w, height: j.h, bitDepth: 8, colorspace: j.comps.length === 1 ? "grayscale" : j.comps.length === 4 ? "CMYK" : "YCbCr", components: j.comps.length, chromaSubsampling: sub, progressive: j.progressive, estimatedQuality: jpegQuality(j), hasExif: !!exifBlock(b) };
+      return { ...base, width: j.w, height: j.h, bitDepth: 8, colorspace: j.comps.length === 1 ? "grayscale" : j.comps.length === 4 ? "CMYK" : "YCbCr", components: j.comps.length, chromaSubsampling: sub, progressive: j.progressive, estimatedQuality: jpegQuality(j), hasExif: jpegSegments(b).segments.some((x) => x.marker === 0xe1 && ascii(x.data, 0, 6) === "Exif\0\0") };
     }
     case "gif": { const g = decodeGif(b); return { ...base, width: g.w, height: g.h, version: g.version, frames: g.frames.length, globalColors: g.globalColors, loop: g.loop === null ? "once" : g.loop || "forever", delays: g.raw.map((r) => r.delay) }; }
     case "webp": return { ...base, ...webpInfo(b) };
     case "bmp": return { ...base, width: le32(b, 18) | 0, height: Math.abs(le32(b, 22) | 0), bitDepth: le16(b, 28), compression: ["none", "RLE8", "RLE4", "bitfields"][le32(b, 30)] ?? le32(b, 30) };
-    case "tiff": { const { tags } = tiffTags(b), t = (k: number) => tags.get(k); return { ...base, width: t(256)?.[0], height: t(257)?.[0], bitsPerSample: t(258), samplesPerPixel: t(277)?.[0] ?? 1, compression: ({ 1: "none", 5: "LZW", 7: "JPEG", 8: "Deflate", 32946: "Deflate", 32773: "PackBits" } as Record<number, string>)[t(259)?.[0] ?? 1] ?? t(259)?.[0] }; }
+    case "tiff": { const ifd = tiffTags(b), t = (k: number) => ifd[`t${k}`]; return { ...base, width: t(256)?.[0], height: t(257)?.[0], bitsPerSample: t(258), samplesPerPixel: t(277)?.[0] ?? 1, compression: ({ 1: "none", 5: "LZW", 7: "JPEG", 8: "Deflate", 32946: "Deflate", 32773: "PackBits" } as Record<number, string>)[t(259)?.[0] ?? 1] ?? t(259)?.[0] }; }
     case "ico": return { ...base, images: icoEntries(b).map((e) => ({ width: e.w, height: e.h, bitDepth: e.bpp, png: ascii(b, e.offset + 1, 3) === "PNG" })) };
     case "heif": case "avif": { const h = heifInfo(b), p = h.items.find((i) => i.primary); return { ...base, brand: h.brand, width: p?.width, height: p?.height, bitDepth: p?.bits?.[0], images: h.items.filter((i) => /hvc1|av01|grid|jpeg/.test(i.type)).length }; }
     default: throw new Error("Not a recognised image");
   }
 }
 
-export function metadata(b: Uint8Array): Record<string, unknown> {
-  const f = sniff(b), out: Record<string, unknown> = { ...imageInfo(b) };
-  const ex = exifBlock(b);
-  if (ex) Object.assign(out, f === "tiff" ? { exif: parseExif(b).exif } : parseExif(ex));
-  if (f === "png") {
-    const text: Record<string, string> = {};
-    for (const c of pngChunks(b)) {
-      const z = c.data.indexOf(0), key = ascii(c.data, 0, Math.max(0, z));
-      if (c.type === "tEXt") text[key] = new TextDecoder("latin1").decode(c.data.subarray(z + 1));
-      else if (c.type === "zTXt") text[key] = new TextDecoder("latin1").decode(unzlibSync(c.data.subarray(z + 2)));
-      else if (c.type === "iTXt") { let p = z + 3; p = c.data.indexOf(0, p) + 1; p = c.data.indexOf(0, p) + 1; const body = c.data.subarray(p); text[key] = new TextDecoder().decode(c.data[z + 1] ? unzlibSync(body) : body); }
-      else if (c.type === "pHYs" && c.data[8] === 1) out.dpi = Math.round(be32(c.data, 0) * 0.0254);
-      else if (c.type === "tIME") out.modified = `${be16(c.data, 0)}-${String(c.data[2]).padStart(2, "0")}-${String(c.data[3]).padStart(2, "0")} ${c.data[4]}:${String(c.data[5]).padStart(2, "0")}`;
-    }
-    if (Object.keys(text).length) out.text = text;
-  }
-  if (f === "jpeg") {
-    const segs = jpegSegments(b).segments, jfif = segs.find((s) => s.marker === 0xe0 && ascii(s.data, 0, 4) === "JFIF");
-    if (jfif && jfif.data[7]) out.dpi = be16(jfif.data, 8);
-    const com = segs.filter((s) => s.marker === 0xfe).map((s) => new TextDecoder().decode(s.data));
-    if (com.length) out.comments = com;
-    const xmp = segs.find((s) => s.marker === 0xe1 && ascii(s.data, 0, 28) === "http://ns.adobe.com/xap/1.0/");
-    if (xmp) out.xmp = new TextDecoder().decode(xmp.data.subarray(29)).slice(0, 4000);
-    if (segs.some((s) => s.marker === 0xe2 && ascii(s.data, 0, 11) === "ICC_PROFILE")) out.iccProfile = true;
-  }
-  if (f === "gif") { const c = decodeGif(b).comments; if (c.length) out.comments = c; }
+export async function metadata(b: Uint8Array): Promise<Record<string, unknown>> {
+  const f = sniff(b), out: Record<string, unknown> = { ...imageInfo(b) }, { exif, gps, xmp, jfif, ihdr, icc } = await readExif(b);
+  Object.assign(out, exif && { exif }, gps && { gps }, xmp ? { xmp } : {}, icc ? { iccProfile: true } : {}, jfif?.ResolutionUnit === 1 && { dpi: jfif.XResolution });
+  const text = Object.fromEntries(Object.entries(ihdr ?? {}).filter(([k]) => !/^(ImageWidth|ImageHeight|BitDepth|ColorType|Compression|Filter|Interlace)$/.test(k)));
+  if (Object.keys(text).length) out.text = text;
+  const phys = f === "png" && pngChunks(b).find((c) => c.type === "pHYs" && c.data[8] === 1);
+  if (phys) out.dpi = Math.round(be32(phys.data, 0) * 0.0254);
+  const com = f === "jpeg" ? jpegSegments(b).segments.filter((s) => s.marker === 0xfe).map((s) => new TextDecoder().decode(s.data)) : f === "gif" ? decodeGif(b).comments : [];
+  if (com.length) out.comments = com;
   if (f === "heif" || f === "avif") out.items = heifInfo(b).items;
   return out;
 }

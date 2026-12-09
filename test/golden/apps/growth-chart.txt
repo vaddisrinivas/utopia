@@ -1,0 +1,125 @@
+# growth-chart — Growth Chart
+
+## data
+start #52658dca2b measurements:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-01","height":132,"id":"s1","kid":"Sa…#0ec5119328
+computed /view/s/count = 3
+computed /view/s/total = 342
+computed /view/s/avg = 114
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 342
+reload same; reopen same
+without /measurements: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📏 Growth Chart" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share measurements"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Measurement"
+    Text#tip text="Measure barefoot against a wall." variant="caption"
+    Row#stats
+      Stat#st_count label="Measurements" value=3
+      Stat#st_total label="Total Height" value=342 caption="cm"
+      Stat#st_week label="This week" value=342 caption="cm"
+    Chart#trend variant="columns" title="Height · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find measurements…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Sam"
+            Column#r_info weight=1
+              Text#r_title text="**Sam**"
+              Text#r_meta text="132 cm · Nov 1 · After summer" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit measurement"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8806f8efe0
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New measurement"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Sam" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f8d3de312
+    TextField#in_height label="Height (cm)" variant="number" value=40
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. After summer"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit measurement"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Sam" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5f8d3de312
+    TextField#in_height label="Height (cm)" variant="number" value=40
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. After summer"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete measurement"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📏 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-11-01"
+  /draft/height = 132
+  /draft/id = "s1"
+  /draft/kid = "Sam"
+  /draft/note = "After summer"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Measurement deleted"]
+  headless ok "Measurement deleted" unchanged
+save button={} toast=["Child is required"]
+  headless ok "Child is required" unchanged
+share button={} native=[["share","📏 Growth Chart\n• Sam\n• Ava\n• Leo"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📏 Gro…#fe33a86f9b → "📏 Growth Chart\n• Sam\n• Ava\n• Leo"
+{"@call":"daily","args":{"date":"date","da…#ef5f88618f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a9b25de870 → null
+{"@call":"formatString","args":{"value":"$…#ada2f332a4 → " cm ·  · "
+{"@call":"formatString","args":{"value":"${kid}"}} → ""
+{"@call":"formatString","args":{"value":"**${kid}**"}} → "****"
+{"@call":"formatString","args":{"value":"📏…#d2ff14c0c1 → "📏 "
+{"@call":"formatString","args":{"value":"📏 ${/draft/kid}"}} → "📏 "
+{"@call":"if","args":{"condition":{"@call"…#818f9775e5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/kid"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#2e05e66c18 → 3
+{"@call":"required","args":{"value":{"@path":"/draft/kid"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e10f082101 → 114
+{"@call":"round","args":{"digits":2,"value…#91e01eeb6f → 342
+{"@call":"round","args":{"digits":2,"value…#6c4ffff15e → 342
+{"@call":"sort","args":{"by":"date","desc"…#fd6d3ab9d8 → [{"date":"2026-11-01","height":132,"id":"s1","…#0ec5119328
+{"@call":"today","args":{}} → "2026-03-14"

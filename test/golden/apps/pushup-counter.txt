@@ -1,0 +1,241 @@
+# pushup-counter — Push-ups
+
+## data
+start #0bb1c9282c sets:[6] draft:object ui:object settings:object view:object
+computed /view/today = "2026-03-14"
+computed /view/week_start = "2026-03-07"
+computed /view/today_sets = []
+computed /view/week_sets = [{"at":"2026-12-06T07:12:00Z","day":"2026-12-06","id":…#0fbc2e51b3
+computed /view/recent_sets = [{"at":"2026-12-06T07:26:00Z","day":"2026-12-06","id":…#dc5f99bcb8
+computed /view/latest = [{"at":"2026-12-06T07:26:00Z","day":"2026-12-06","id":…#d3f3fb15b0
+computed /view/today_count = 0
+computed /view/today_total = 0
+computed /view/week_total = 95
+computed /view/week_avg = 15.8
+computed /view/active_days = 3
+computed /view/all_total = 95
+computed /view/last_day = 0
+computed /view/days_since = 20526
+computed /view/remaining = 60
+computed /view/today_progress = 0
+computed /view/next_reps = 20
+computed /view/is_overdue = true
+computed /view/due_title = "Overdue: start now"
+computed /view/due_body = "Do 20 reps now. 60 left to reach today’s goal."
+computed /view/chart = [{"label":"2026-12-03","value":16},{"label":"2026-12-0…#36b0fc7e94
+reload same; reopen same
+without /sets: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💪 Push-ups" weight=1
+      Button#settings_btn variant="borderless" action=go{"to":"settings"}
+        Icon#settings_icon name="settings"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="Log set"
+    Card#hero
+      Column#hero_col
+        Text#hero_title text="## Overdue: start now"
+        Text#hero_body text="Do 20 reps now. 60 left to reach today’s goal."
+        Progress#hero_progress label="Today’s goal" value=0 max=60
+    Text#quick_label text="### Quick log"
+    Row#quick_actions
+      Button#q5 variant="primary" action=quick_add{"reps":5}
+        Text#q5_t text="+5 reps"
+      Button#q10 variant="primary" action=quick_add{"reps":10}
+        Text#q10_t text="+10 reps"
+      Button#q_custom action=new{}
+        Text#q_custom_t text="Custom"
+    List#latest_list
+      rows /view/latest ×1
+        Card#latest_card
+          Row#latest_row align="center"
+            Column#latest_info weight=1
+              Text#latest_title text="Latest: **12 reps**"
+              Text#latest_meta variant="caption" text="Sun, Dec 6"
+            Button#latest_add5 action=bump_set{"by":5,"id":"s3","reps":12}
+              Text#latest_add5_t text="+5"
+            Button#latest_undo variant="borderless" action=undo_latest{"id":"s3"}
+              Text#latest_undo_t text="Undo"
+    Row#stats_primary
+      Stat#st_today label="Today" value=0 caption="0 sets"
+      Stat#st_remaining label="Left" value=60 caption="goal 60"
+    Row#stats_secondary
+      Stat#st_week label="7 days" value=95 caption="avg set 15.8"
+      Stat#st_active label="Active days" value=3 caption="20526 days since last"
+    Text#today_title text="### Today’s workout"
+    Text#today_hint variant="caption" text="Tap any set to edit reps, note, or date."
+    List#today_list
+      rows /view/today_sets ×0
+    Text#today_empty variant="caption" text="No sets today yet. Use +5, +10, or Log set to start."
+    Chart#chart title="Last 7 days" data=[{"label":"2026-12-03","value":16},{"label":"2026-12-0…#36b0fc7e94 labelKey="label" valueKey="value"
+    Text#history_title text="### Recent sets"
+    List#recent_list
+      rows /view/recent_sets ×6
+        Button#recent_button variant="borderless" action=edit{"id":"s3"}
+          Card#recent_card
+            Row#recent_row align="center"
+              Column#recent_info weight=1
+                Text#recent_note text="Finisher"
+                Text#recent_day variant="caption" text="Sun, Dec 6"
+              Text#recent_reps text="12 reps"
+        … 5 more rows #88fa8d965f
+
+## screen add
+  Column#root
+    Text#title text="## Log push-ups"
+    Text#help variant="caption" text="Enter the reps you actually completed. 0-rep sets are not saved."
+    TextField#in_reps label="Reps completed" variant="number" value=0 placeholder="e.g. 15" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#5803a6b212
+    Row#adjust
+      Button#minus1 action=draft_add{"by":-1}
+        Text#minus1_t text="−1"
+      Button#plus5 action=draft_add{"by":5}
+        Text#plus5_t text="+5"
+      Button#plus10 action=draft_add{"by":10}
+        Text#plus10_t text="+10"
+    TextField#in_note label="Note optional" variant="shortText" value="" placeholder="e.g. Set 1, warm-up, finisher"
+    DateTimeInput#in_day label="Workout date" enableDate=true enableTime=false value="2026-12-06" @checks=[{"condition":{"valid":true},"message":"Choose a date"}]
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save set"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit set"
+    Text#help variant="caption" text="Change the reps, note, or workout date for this logged set."
+    TextField#in_reps label="Reps completed" variant="number" value=0 placeholder="e.g. 15" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#5803a6b212
+    Row#adjust
+      Button#minus1 action=draft_add{"by":-1}
+        Text#minus1_t text="−1"
+      Button#plus5 action=draft_add{"by":5}
+        Text#plus5_t text="+5"
+      Button#plus10 action=draft_add{"by":10}
+        Text#plus10_t text="+10"
+    TextField#in_note label="Note optional" variant="shortText" value="" placeholder="e.g. Set 1, warm-up, finisher"
+    DateTimeInput#in_day label="Workout date" enableDate=true enableTime=false value="2026-12-06" @checks=[{"condition":{"valid":true},"message":"Choose a date"}]
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete set"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen settings
+  Column#root
+    Text#title text="## Goal"
+    TextField#goal label="Daily push-up goal" variant="number" value=60 placeholder="60" @checks=[{"condition":{"valid":true},"message":"Goal must be at least 1"}]
+    Text#expl variant="caption" text="This goal powers the Today progress, remaining reps, …#056399e698
+    Button#reset action=reset_goal{}
+      Text#reset_t text="Reset to 60"
+    Button#back variant="primary" action=back{}
+      Text#back_t text="Done"
+
+## actions
+bump_set button={"by":5,"id":"s3","reps":12} toast=["Updated latest set"]
+  /sets/2/reps = 17
+  /view/all_total = 100
+  /view/chart/2/value = 50
+  /view/latest/0/reps = 17
+  /view/recent_sets/0/reps = 17
+  /view/week_avg = 16.7
+  /view/week_sets/2/reps = 17
+  /view/week_total = 100
+  headless ok "Updated latest set" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+draft_add button={"by":-1}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/at = "2026-12-06T07:26:00Z"
+  /draft/id = "s3"
+  /draft/note = "Finisher"
+  /draft/reps = 12
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+quick_add button={"reps":5} toast=["Logged 5 reps"]
+  /sets = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-03-14","…#fcae69d9da
+  /view/active_days = 4
+  /view/all_total = 100
+  /view/chart = [{"label":"2026-03-14","value":5},{"label":"2026-12-03…#731afaa78e
+  /view/due_body = "Do 20 reps now. 55 left to reach today’s goal."
+  /view/recent_sets = [{"at":"2026-12-06T07:26:00Z","day":"2026-12-06","id":…#8d5a1fb4af
+  /view/remaining = 55
+  /view/today_count = 1
+  /view/today_progress = 5
+  /view/today_sets = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-03-14","…#83b0d3c318
+  /view/today_total = 5
+  /view/week_avg = 14.3
+  /view/week_sets = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-03-14","…#fcae69d9da
+  /view/week_total = 100
+  headless ok "Logged 3 reps" #148f32869f
+remove button={} toast=["Set deleted"]
+  headless ok "Set deleted" unchanged
+reset_goal button={} toast=["Goal reset to 60"]
+  headless ok "Goal reset to 60" unchanged
+save button={} toast=["Enter reps greater than 0 and choose a date"]
+  headless ok "Enter reps greater than 0 and choose a date" unchanged
+undo_latest button={"id":"s3"} toast=["Latest set removed"]
+  /sets = [{"at":"2026-12-06T07:12:00Z","day":"2026-12-06","id":…#f3431366b1
+  /view/all_total = 83
+  /view/chart/2/value = 33
+  /view/latest/0/at = "2026-12-06T07:18:00Z"
+  /view/latest/0/id = "s2"
+  /view/latest/0/note = "Set 2"
+  /view/latest/0/reps = 15
+  /view/recent_sets = [{"at":"2026-12-06T07:18:00Z","day":"2026-12-06","id":…#721dce5571
+  /view/week_avg = 16.6
+  /view/week_sets = [{"at":"2026-12-06T07:12:00Z","day":"2026-12-06","id":…#f3431366b1
+  /view/week_total = 83
+  headless ok "Latest set removed" unchanged
+
+## expressions ×43
+{"@call":"add","args":{"a":{"@path":"/$eve…#f8efe77da3 → 0
+{"@call":"addDays","args":{"date":{"@call"…#417d84382a → "2026-03-07"
+{"@call":"and","args":{"values":[{"@call":…#7d73df7736 → true
+{"@call":"daysBetween","args":{"from":{"@p…#df2238ae52 → 20526
+{"@call":"filter","args":{"above":{"day":{…#e877abc282 → [{"at":"2026-12-06T07:12:00Z","day":"2026-12-0…#0fbc2e51b3
+{"@call":"find","args":{"id":{"@path":"/$e…#6fcec21d13 → null
+{"@call":"formatDate","args":{"format":"EE…#64c3d9e232 → ""
+{"@call":"formatDate","args":{"format":"h:…#1def78197f → ""
+{"@call":"formatString","args":{"value":"#…#d57c246b57 → "## Overdue: start now"
+{"@call":"formatString","args":{"value":"$…#be2ca540b3 → "20526 days since last"
+{"@call":"formatString","args":{"value":"$…#f28adfc72d → "0 sets"
+{"@call":"formatString","args":{"value":"${reps} reps"}} → " reps"
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"L…#386c63371f → "Latest: ** reps**"
+{"@call":"formatString","args":{"value":"L…#1c449d590e → "Logged  reps"
+{"@call":"formatString","args":{"value":"Q…#3d91c55488 → "Quick "
+{"@call":"formatString","args":{"value":"a…#52a4c00173 → "avg set 15.8"
+{"@call":"formatString","args":{"value":"g…#d8bd58542b → "goal 60"
+{"@call":"if","args":{"condition":{"@call"…#012e64c32a → "Do 20 reps now. 60 left to reach today’s goal."
+{"@call":"if","args":{"condition":{"@call"…#a368112d87 → "Overdue: start now"
+{"@call":"if","args":{"condition":{"@call"…#df1fbe08ee → 20
+{"@call":"if","args":{"condition":{"@call"…#d2e7625a66 → 60
+{"@call":"if","args":{"condition":{"@call"…#ba603eae21 → 0
+{"@call":"if","args":{"condition":{"@call"…#9c648ebc3e → "Push-up set"
+{"@call":"if","args":{"condition":{"@call"…#e02723eba4 → 0
+{"@call":"if","args":{"condition":{"@call"…#e94dbbbcac → "No sets today yet. Use +5, +10, or Log set to start."
+{"@call":"if","args":{"condition":{"@call"…#11521110d5 → 15.8
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@call"…#d0e84adb92 → 3
+{"@call":"length","args":{"value":{"@path"…#5425b9ee55 → 0
+{"@call":"lt","args":{"a":{"@call":"add","…#e1f3986ac4 → false
+{"@call":"numeric","args":{"max":1000,"min…#7c226e3e44 → {"valid":true}
+{"@call":"numeric","args":{"max":500,"min"…#0f19c312bd → {"code":"OUT_OF_RANGE","message":"Must be at l…#42eade6774
+{"@call":"or","args":{"values":[{"@call":"…#fbab86ebca → true
+{"@call":"required","args":{"value":{"@path":"/draft/day"}}} → {"valid":true}
+{"@call":"round","args":{"digits":0,"value…#96fce37718 → 95
+{"@call":"round","args":{"digits":0,"value…#9c8ca31a4a → 0
+{"@call":"round","args":{"digits":0,"value…#8e7e51d0f6 → 95
+{"@call":"sort","args":{"by":"at","desc":t…#68f540b05a → []
+{"@call":"take","args":{"list":{"@call":"s…#eb6eccac31 → [{"at":"2026-12-06T07:26:00Z","day":"2026-12-0…#d3f3fb15b0
+{"@call":"take","args":{"list":{"@call":"s…#6942ba4c71 → [{"at":"2026-12-06T07:26:00Z","day":"2026-12-0…#dc5f99bcb8
+{"@call":"take","args":{"list":{"@call":"s…#d476c2090a → [{"label":"2026-12-03","value":16},{"label":"2…#36b0fc7e94
+{"@call":"today","args":{}} → "2026-03-14"

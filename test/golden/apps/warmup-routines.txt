@@ -1,0 +1,115 @@
+# warmup-routines — Warm-up Routines
+
+## data
+start #68d4a6b7d1 drills:[3] draft:object ui:object view:object
+computed /view/list = [{"fav":false,"for":"Swimming","id":"s3","min":2,"name…#8251a26855
+computed /view/s/count = 3
+computed /view/s/total = 7
+computed /view/s/avg = 2.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Running","value":2},{"label":"Lifting","val…#7730b7985b
+reload same; reopen same
+without /drills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Warm-up Routines" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drill"
+    Text#tip text="Always 5 minutes before hard efforts." variant="caption"
+    Row#stats
+      Stat#st_count label="Drills" value=3
+      Stat#st_done label="Favorite" value="1/3"
+      Stat#st_avg label="Avg Time" value=2.3 caption="min"
+    Progress#progress value=1 max=3 label="1 of 3 favorite"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Running","value"…#1b33173c8c
+    TextField#search label="Search" placeholder="Find drills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Arm circles**"
+              Text#r_meta text="Swimming · 2 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit drill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9cbfb0c696
+    Text#empty text="" variant="caption"
+    Chart#chart title="Time by For" data=[{"label":"Running","value":2},{"label":"Lifting","val…#7730b7985b
+
+## screen add
+  Column#root
+    Text#title text="## New drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Leg swings" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    ChoicePicker#in_for label="For" displayStyle="chips" value=["Running"] options=[{"label":"Running","value":"Running"},{"label":"Lifti…#a669258498
+    Slider#in_min label="Time (min)" min=1 max=20 steps=19 value=1
+    CheckBox#in_fav label="Favorite" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Leg swings" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    ChoicePicker#in_for label="For" displayStyle="chips" value=["Running"] options=[{"label":"Running","value":"Running"},{"label":"Lifti…#a669258498
+    Slider#in_min label="Time (min)" min=1 max=20 steps=19 value=1
+    CheckBox#in_fav label="Favorite" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/for = "Swimming"
+  /draft/id = "s3"
+  /draft/min = 2
+  /draft/name = "Arm circles"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Drill deleted"]
+  headless ok "Drill deleted" unchanged
+save button={} toast=["Drill is required"]
+  headless ok "Drill is required" unchanged
+share button={} native=[["share","🔥 Warm-up Routines\n• Arm circles\n• Band pull-aparts\n• Leg swings"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /drills/2/fav = true
+  /view/list/0/fav = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🔥 War…#99c41b8ebc → "🔥 Warm-up Routines\n• Arm circles\n• Band pul…#1e685f6d99
+{"@call":"count","args":{"list":{"@path":"…#38bce5b79a → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4344cfccc6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/for"}}} → "Running"
+{"@call":"formatString","args":{"value":"$…#3be47b290c → "1 of 3 favorite"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#7dcd9367b4 → " ·  min"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"for","fi…#1b88c3eb46 → [{"label":"Running","value":2},{"label":"Lifti…#7730b7985b
+{"@call":"if","args":{"condition":{"@call"…#7e8b108e17 → ""
+{"@call":"if","args":{"condition":{"@path"…#cc5b01198c → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drills"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6390efa941 → 2.3
+{"@call":"round","args":{"digits":2,"value…#e6f1589857 → 7
+{"@call":"sort","args":{"by":"name","desc"…#6384cfa4a6 → [{"fav":false,"for":"Swimming","id":"s3","min"…#8251a26855

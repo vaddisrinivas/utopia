@@ -1,0 +1,129 @@
+# hearth-diy-projects — DIY Projects
+
+## data
+start #2639e6891e projects:[3] draft:object ui:object view:object
+computed /view/list = [{"budget":300,"due":"2026-12-15","id":"s2","project":…#815f272209
+computed /view/s/count = 3
+computed /view/s/total = 440
+computed /view/s/avg = 146.7
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Planned","value":80},{"label":"Active","val…#e296e2eaac
+reload same; reopen same
+without /projects: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔨 DIY Projects" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share projects"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Project"
+    Text#tip text="Add 20 percent to budget." variant="caption"
+    Row#stats
+      Stat#st_count label="Projects" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Budget" value=146.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Idea","value":"I…#71a6128848
+    TextField#search label="Search" placeholder="Find projects…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Tile backsplash"
+            Column#r_info weight=1
+              Text#r_title text="**Tile backsplash**"
+              Text#r_meta text="Active · 300 $ · Dec 15" variant="caption"
+            Badge#r_tag text="Active" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit project"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #90c91829a6
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Budget by Status" data=[{"label":"Planned","value":80},{"label":"Active","val…#e296e2eaac
+    Calendar#cal data=[{"budget":80,"due":"2026-12-20","id":"s1","project":"…#af58e8b8c2 dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New project"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Build shelf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Planned","v…#5f58c9b293
+    TextField#in_budget label="Budget ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit project"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Build shelf" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1e240ecb2e
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Planned","v…#5f58c9b293
+    TextField#in_budget label="Budget ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete project"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔨 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/budget = 300
+  /draft/due = "2026-12-15"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/project = "Tile backsplash"
+  /draft/remind = ∅
+  /draft/status = "Active"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Project deleted"]
+  headless ok "Project deleted" unchanged
+save button={} toast=["Project is required"]
+  headless ok "Project is required" unchanged
+share button={} native=[["share","🔨 DIY Projects\n• Tile backsplash\n• Build shelf\n• Paint hallway"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🔨 DIY…#dc961c898d → "🔨 DIY Projects\n• Tile backsplash\n• Build sh…#9176a50a0f
+{"@call":"count","args":{"above":{"due":{"…#67dfb9abda → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#6c58926da9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Idea"
+{"@call":"formatString","args":{"value":"${project}"}} → ""
+{"@call":"formatString","args":{"value":"$…#9899184090 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${project}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔨…#91f9334b87 → "🔨 "
+{"@call":"formatString","args":{"value":"🔨…#63ea1516f9 → "🔨 "
+{"@call":"groupSum","args":{"by":"status",…#6c3f8db109 → [{"label":"Planned","value":80},{"label":"Acti…#e296e2eaac
+{"@call":"if","args":{"condition":{"@call"…#8bacc35a03 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#2b76b53095 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/projects"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#3fb963b0f9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#392522c536 → 146.7
+{"@call":"round","args":{"digits":2,"value…#3402eca667 → 440
+{"@call":"sort","args":{"by":"due","desc":…#609ab857fd → [{"budget":300,"due":"2026-12-15","id":"s2","p…#815f272209
+{"@call":"today","args":{}} → "2026-03-14"

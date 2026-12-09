@@ -1,27 +1,18 @@
-import { file, stem, str, tool, utf8, type Bytes, type Tool } from "./kit";
+import { file, stem, tool, utf8, type Bytes, type Tool } from "./kit";
 
-// Character sets: single-byte tables written out (upper half, 0x80–0xFF), UTF-8/16 by hand; CJK decoding uses the platform TextDecoder.
-const LATIN1 = Array.from({ length: 128 }, (_, i) => String.fromCharCode(128 + i)).join("");
-const CP1252 = "€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ" + LATIN1.slice(32);
-const ISO15 = [...LATIN1].map((c) => ({ "¤": "€", "¦": "Š", "¨": "š", "´": "Ž", "¸": "ž", "¼": "Œ", "½": "œ", "¾": "Ÿ" })[c] ?? c).join("");
-const MAC = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\xa0ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ";
-const KOI8R = "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥\xa0⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ";
-const SINGLE: Record<string, string> = { "ISO-8859-1": LATIN1, "ISO-8859-15": ISO15, "WINDOWS-1252": CP1252, MACROMAN: MAC, "KOI8-R": KOI8R, ASCII: "�".repeat(128) };
+// Character sets: decoding is the platform TextDecoder (WHATWG labels); the single-byte tables for encoding are read back from it.
+const HIGH = Uint8Array.from({ length: 128 }, (_, i) => 128 + i);
+const table = (label: string) => new TextDecoder(label).decode(HIGH);
+const SINGLE: Record<string, string> = { "ISO-8859-1": String.fromCharCode(...HIGH), "ISO-8859-15": table("iso-8859-15"), "WINDOWS-1252": table("windows-1252"), MACROMAN: table("macintosh"), "KOI8-R": table("koi8-r"), ASCII: "�".repeat(128) };
 const CJK: Record<string, string> = { SHIFT_JIS: "shift_jis", GB18030: "gb18030", BIG5: "big5", "EUC-KR": "euc-kr", "EUC-JP": "euc-jp" };
 export const ENCODINGS = ["UTF-8", "UTF-16", "UTF-16LE", "UTF-16BE", ...Object.keys(SINGLE)];
 
-const u16 = (b: Uint8Array, le: boolean) => { let s = ""; for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]); return s; };
 export function decode(b: Uint8Array, enc: string): string {
-  const t = SINGLE[enc];
-  if (t) { let s = ""; for (const x of b) s += x < 128 ? String.fromCharCode(x) : t[x - 128]; return s; }
-  if (enc === "UTF-8") return str(b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf ? b.subarray(3) : b);
-  if (enc === "UTF-16LE") return u16(b, true);
-  if (enc === "UTF-16BE") return u16(b, false);
-  if (enc === "UTF-16") return b[0] === 0xff && b[1] === 0xfe ? u16(b.subarray(2), true) : u16(b[0] === 0xfe && b[1] === 0xff ? b.subarray(2) : b, false);
-  if (CJK[enc]) {
-    try { return new TextDecoder(CJK[enc]).decode(b); } catch { throw new Error(`${enc} decoding isn't available on this device`); }
-  }
-  throw new Error(`Unknown encoding ${enc}`);
+  const t = SINGLE[enc], bom = (x: number, y: number) => b[0] === x && b[1] === y, even = (x: Uint8Array) => x.subarray(0, x.length & ~1);
+  if (t) return Array.from(b, (x) => (x < 128 ? String.fromCharCode(x) : t[x - 128])).join("");
+  const label = enc === "UTF-16" ? (bom(0xff, 0xfe) ? "utf-16le" : "utf-16be") : enc === "UTF-8" ? "utf-8" : enc === "UTF-16LE" ? "utf-16le" : enc === "UTF-16BE" ? "utf-16be" : CJK[enc];
+  if (!label) throw new Error(`Unknown encoding ${enc}`);
+  try { return new TextDecoder(label).decode(label.startsWith("utf-16") ? even(b) : b); } catch { throw new Error(`${enc} decoding isn't available on this device`); }
 }
 /** Encodes text; characters the target can't hold become "?". */
 export function encode(s: string, enc: string): { data: Uint8Array; lost: number } {
@@ -40,29 +31,7 @@ export function encode(s: string, enc: string): { data: Uint8Array; lost: number
   return { data: out, lost: 0 };
 }
 
-const validUtf8 = (b: Uint8Array) => {
-  let multi = 0;
-  for (let i = 0; i < b.length; i++) {
-    const x = b[i];
-    if (x < 0x80) continue;
-    const n = x >= 0xf0 && x <= 0xf4 ? 3 : x >= 0xe0 ? 2 : x >= 0xc2 && x <= 0xdf ? 1 : -1;
-    if (n < 0 || x > 0xf4) return -1;
-    for (let j = 1; j <= n; j++) if ((b[i + j] & 0xc0) !== 0x80) return -1;
-    (i += n), multi++;
-  }
-  return multi;
-};
-/** Share of high bytes that form valid pairs in a double-byte encoding. */
-const pairs = (b: Uint8Array, lead: (x: number) => boolean, trail: (x: number) => boolean) => {
-  let ok = 0, bad = 0;
-  for (let i = 0; i < b.length; i++) {
-    if (b[i] < 0x80) continue;
-    if (lead(b[i]) && i + 1 < b.length && trail(b[i + 1])) (ok++, i++);
-    else if (!(b[i] >= 0xa1 && b[i] <= 0xdf && lead === sjisLead)) bad++; // half-width katakana is single-byte in Shift_JIS
-  }
-  return ok / (ok + bad || 1) - (bad ? 0.01 : 0);
-};
-const sjisLead = (x: number) => (x >= 0x81 && x <= 0x9f) || (x >= 0xe0 && x <= 0xfc);
+const valid = (b: Uint8Array, label: string) => { try { new TextDecoder(label, { fatal: true }).decode(b); return true; } catch { return false; } };
 const cyrillicShare = (b: Uint8Array) => { let c = 0, h = 0; for (const x of b) if (x >= 0x80) (h++, x >= 0xc0 && c++); return h ? c / h : 0; };
 
 export function detect(b: Uint8Array): { encoding: string; confidence: number; bom: boolean } {
@@ -70,21 +39,15 @@ export function detect(b: Uint8Array): { encoding: string; confidence: number; b
   if (b[0] === 0xff && b[1] === 0xfe) return { encoding: "UTF-16LE", confidence: 1, bom: true };
   if (b[0] === 0xfe && b[1] === 0xff) return { encoding: "UTF-16BE", confidence: 1, bom: true };
   const n = Math.min(b.length, 4096);
-  let z0 = 0, z1 = 0, high = 0, c1 = 0;
-  for (let i = 0; i < n; i++) { if (!b[i]) i % 2 ? z1++ : z0++; if (b[i] >= 0x80) high++; if (b[i] >= 0x80 && b[i] < 0xa0) c1++; }
+  let z0 = 0, z1 = 0, high = 0, c1 = 0, multi = 0;
+  for (let i = 0; i < n; i++) { if (!b[i]) i % 2 ? z1++ : z0++; if (b[i] >= 0x80) high++; if (b[i] >= 0x80 && b[i] < 0xa0) c1++; if (b[i] >= 0xc2 && b[i] < 0xf5) multi++; }
   if (z1 > n / 4 && z0 < n / 20) return { encoding: "UTF-16LE", confidence: 0.9, bom: false };
   if (z0 > n / 4 && z1 < n / 20) return { encoding: "UTF-16BE", confidence: 0.9, bom: false };
   if (!high) return { encoding: "ASCII", confidence: 1, bom: false };
-  const m = validUtf8(b);
-  if (m > 0) return { encoding: "UTF-8", confidence: m > 3 ? 0.99 : 0.9, bom: false };
-  const cands: [string, number][] = [
-    ["SHIFT_JIS", pairs(b, sjisLead, (x) => (x >= 0x40 && x <= 0x7e) || (x >= 0x80 && x <= 0xfc))],
-    ["GB18030", pairs(b, (x) => x >= 0x81 && x <= 0xfe, (x) => (x >= 0x40 && x <= 0x7e) || (x >= 0x80 && x <= 0xfe)) - 0.02],
-    ["BIG5", pairs(b, (x) => x >= 0xa1 && x <= 0xf9, (x) => (x >= 0x40 && x <= 0x7e) || (x >= 0xa1 && x <= 0xfe)) - 0.03],
-  ];
-  const best = cands.sort((x, y) => y[1] - x[1])[0];
+  if (valid(b, "utf-8")) return { encoding: "UTF-8", confidence: multi > 3 ? 0.99 : 0.9, bom: false };
   // Western text has few high bytes, mostly lone; CJK text is mostly valid pairs.
-  if (best[1] >= 0.98 && high / n > 0.3) return { encoding: best[0], confidence: 0.7, bom: false };
+  const cjk = high / n > 0.3 && (["SHIFT_JIS", "GB18030", "BIG5"] as const).find((e) => valid(b, CJK[e]));
+  if (cjk) return { encoding: cjk, confidence: 0.7, bom: false };
   if (cyrillicShare(b) > 0.9 && high / n > 0.3) return { encoding: "KOI8-R", confidence: 0.5, bom: false };
   return { encoding: c1 ? "WINDOWS-1252" : "ISO-8859-1", confidence: 0.6, bom: false };
 }

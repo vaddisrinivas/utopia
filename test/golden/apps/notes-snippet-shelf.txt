@@ -1,0 +1,113 @@
+# notes-snippet-shelf — Snippet Shelf
+
+## data
+start #e37a0c51a6 snippets:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","kind":"Address","text":"12 Elm St","title…#a015c33e78
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Email","value":1},{"label":"Quote","value":…#2e20f6ffc6
+reload same; reopen same
+without /snippets: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✂️ Snippet Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share snippets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Snippet"
+    Text#tip text="Tag by use." variant="caption"
+    Row#stats
+      Stat#st_count label="Snippets" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Email","value":"…#0dc11419e0
+    TextField#search label="Search" placeholder="Find snippets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Home address"
+            Column#r_info weight=1
+              Text#r_title text="**Home address**"
+              Text#r_meta text="Address" variant="caption"
+            Badge#r_tag text="Address" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit snippet"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8dce1cbde1
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Kind" data=[{"label":"Email","value":1},{"label":"Quote","value":…#2e20f6ffc6
+
+## screen add
+  Column#root
+    Text#title text="## New snippet"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Name" variant="shortText" value="" placeholder="e.g. Out of office" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Email"] options=[{"label":"Email","value":"Email"},{"label":"Quote","v…#6d4eefb408
+    TextField#in_text label="Text" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate text"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit snippet"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Name" variant="shortText" value="" placeholder="e.g. Out of office" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Email"] options=[{"label":"Email","value":"Email"},{"label":"Quote","v…#6d4eefb408
+    TextField#in_text label="Text" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate text"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete snippet"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/text = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kind = "Address"
+  /draft/photo = ∅
+  /draft/text = "12 Elm St"
+  /draft/title = "Home address"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Snippet deleted"]
+  headless ok "Snippet deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","✂️ Snippet Shelf\n• Home address\n• Out of office\n• Stoic line"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["✂️ Sn…#03d465040b → "✂️ Snippet Shelf\n• Home address\n• Out of of…#6ed0056554
+{"@call":"concat","args":{"values":[{"@pat…#da81395b36 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#dd28de9368 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Email"
+{"@call":"formatString","args":{"value":"${kind}"}} → ""
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"kin…#e5a548e595 → [{"label":"Email","value":1},{"label":"Quote",…#2e20f6ffc6
+{"@call":"if","args":{"condition":{"@call"…#3feede83d7 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/snippets"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#e6dc657bc9 → [{"id":"s3","kind":"Address","text":"12 Elm St…#a015c33e78

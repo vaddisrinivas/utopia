@@ -1,0 +1,141 @@
+# meds-reminder — Medication Doses
+
+## data
+start #1ec916299d doses:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","med":"Antihistamine","mg":10,"taken":fals…#f1f6df3f9d
+computed /view/s/count = 3
+computed /view/s/total = 235
+computed /view/s/avg = 78.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Morning","value":25},{"label":"Evening","va…#2f22935b6a
+reload same; reopen same
+without /doses: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💊 Medication Doses" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share doses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Dose"
+    Text#tip text="Reset ticks each morning." variant="caption"
+    Row#stats
+      Stat#st_count label="Doses" value=3
+      Stat#st_done label="Taken" value="1/3"
+      Stat#st_avg label="Avg Dose" value=78.3 caption="mg"
+    Progress#progress value=1 max=3 label="1 of 3 taken"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#74e4a18ce7
+    TextField#search label="Search" placeholder="Find doses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Antihistamine"
+            Column#r_info weight=1
+              Text#r_title text="**Antihistamine**"
+              Text#r_meta text="Evening · 10 mg" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit dose"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #457f5a87aa
+    Text#empty text="" variant="caption"
+    Chart#chart title="Dose by When" data=[{"label":"Morning","value":25},{"label":"Evening","va…#2f22935b6a
+
+## screen add
+  Column#root
+    Text#title text="## New dose"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_med label="Medication" variant="shortText" value="" placeholder="e.g. Vitamin D" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f85a9fbdca
+    ChoicePicker#in_time label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#598e9a254f
+    TextField#in_mg label="Dose (mg)" variant="number" value=0
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit dose"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_med label="Medication" variant="shortText" value="" placeholder="e.g. Vitamin D" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f85a9fbdca
+    ChoicePicker#in_time label="When" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Noon"…#598e9a254f
+    TextField#in_mg label="Dose (mg)" variant="number" value=0
+    CheckBox#in_taken label="Taken" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete dose"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/id = "s2"
+  /draft/med = "Antihistamine"
+  /draft/mg = 10
+  /draft/photo = ∅
+  /draft/time = "Evening"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Dose deleted"]
+  headless ok "Dose deleted" unchanged
+save button={} toast=["Medication is required"]
+  headless ok "Medication is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","💊 Medication Doses\n• Antihistamine\n• Magnesium\n• Vitamin D"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /doses/1/taken = true
+  /view/list/0/taken = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["💊 Med…#a166f999a5 → "💊 Medication Doses\n• Antihistamine\n• Magnesium\n• Vitamin D"
+{"@call":"count","args":{"list":{"@path":"…#2b2315e21c → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#758cc69692 → null
+{"@call":"first","args":{"value":{"@path":"/draft/time"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#9c051c447a → "1 of 3 taken"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${med}"}} → ""
+{"@call":"formatString","args":{"value":"$…#af4047395c → " ·  mg"
+{"@call":"formatString","args":{"value":"**${med}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"time","f…#fa15e4bc56 → [{"label":"Morning","value":25},{"label":"Even…#2f22935b6a
+{"@call":"if","args":{"condition":{"@call"…#d54a5a0d73 → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@path"…#b811baaa3f → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/med"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/doses"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/med"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a592e8524a → 78.3
+{"@call":"round","args":{"digits":2,"value…#4933ac0f1f → 235
+{"@call":"sort","args":{"by":"med","desc":…#d6ec9ae562 → [{"id":"s2","med":"Antihistamine","mg":10,"tak…#f1f6df3f9d

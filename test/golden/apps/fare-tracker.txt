@@ -1,0 +1,121 @@
+# fare-tracker — Fare Tracker
+
+## data
+start #654b58f9b8 fares:[3] draft:object ui:object view:object
+computed /view/list = [{"airline":"Budget","date":"2026-12-08","id":"s3","pr…#6526381ff1
+computed /view/s/count = 3
+computed /view/s/total = 1463
+computed /view/s/avg = 487.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 1463
+computed /view/chart = [{"label":"Standard","value":1008},{"label":"Budget","value":455}]
+reload same; reopen same
+without /fares: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏷️ Fare Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share fares"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Fare"
+    Text#tip text="Buy when it dips under target." variant="caption"
+    Row#stats
+      Stat#st_count label="Fares" value=3
+      Stat#st_total label="Total Fare" value=1463 caption="$"
+      Stat#st_week label="This week" value=1463 caption="$"
+    Chart#trend variant="columns" title="Fare · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Budget","value":…#599696f42b
+    TextField#search label="Search" placeholder="Find fares…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**NYC-LIS**"
+              Text#r_meta text="Dec 8 · 455 $ · Budget" variant="caption"
+            Badge#r_tag text="Budget" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit fare"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #de97870794
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Fare by Airline type" data=[{"label":"Standard","value":1008},{"label":"Budget","value":455}]
+    Heatmap#heat title="Fares by day" data=[{"airline":"Standard","date":"2026-12-01","id":"s1","…#f3ef56913d dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New fare"
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. NYC-LIS" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_price label="Fare ($)" variant="number" value=0
+    ChoicePicker#in_airline label="Airline type" displayStyle="chips" value=["Budget"] options=[{"label":"Budget","value":"Budget"},{"label":"Standar…#88d05c6d4f
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit fare"
+    TextField#in_route label="Route" variant="shortText" value="" placeholder="e.g. NYC-LIS" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_price label="Fare ($)" variant="number" value=0
+    ChoicePicker#in_airline label="Airline type" displayStyle="chips" value=["Budget"] options=[{"label":"Budget","value":"Budget"},{"label":"Standar…#88d05c6d4f
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete fare"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏷️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/airline = "Budget"
+  /draft/date = "2026-12-08"
+  /draft/id = "s3"
+  /draft/price = 455
+  /draft/remind = ∅
+  /draft/route = "NYC-LIS"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Fare deleted"]
+  headless ok "Fare deleted" unchanged
+save button={} toast=["Route is required"]
+  headless ok "Route is required" unchanged
+share button={} native=[["share","🏷️ Fare Tracker\n• NYC-LIS\n• NYC-LIS\n• NYC-LIS"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🏷️ Fa…#d664523c6e → "🏷️ Fare Tracker\n• NYC-LIS\n• NYC-LIS\n• NYC-LIS"
+{"@call":"daily","args":{"date":"date","da…#c4b69c85ba → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#e014ddf01f → null
+{"@call":"first","args":{"value":{"@path":…#42e290e28d → "Budget"
+{"@call":"formatString","args":{"value":"$…#5a05742f3d → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${route}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏷…#0f375efd47 → "🏷️ "
+{"@call":"formatString","args":{"value":"🏷…#3c6f94c486 → "🏷️ "
+{"@call":"groupSum","args":{"by":"airline"…#49752c96f2 → [{"label":"Standard","value":1008},{"label":"B…#519235d966
+{"@call":"if","args":{"condition":{"@call"…#b0948e328c → ""
+{"@call":"isEmpty","args":{"value":{"@path…#853d3a83f2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/fares"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#419b6f08a9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#49ae6e003f → 487.7
+{"@call":"round","args":{"digits":2,"value…#428b9dc0c3 → 1463
+{"@call":"round","args":{"digits":2,"value…#9148f042de → 1463
+{"@call":"sort","args":{"by":"date","desc"…#1610b9d4b6 → [{"airline":"Budget","date":"2026-12-08","id":…#6526381ff1
+{"@call":"today","args":{}} → "2026-03-14"

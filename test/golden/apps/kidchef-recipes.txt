@@ -1,0 +1,113 @@
+# kidchef-recipes — Kid Chef
+
+## data
+start #b0803a90ab recipes:[3] draft:object ui:object view:object
+computed /view/list = [{"easy":5,"id":"s1","mins":20,"name":"Banana pancakes…#91c0cad83c
+computed /view/s/count = 3
+computed /view/s/total = 60
+computed /view/s/avg = 20
+computed /view/chart = [{"label":"Breakfast","value":20},{"label":"Dinner","v…#a466b07636
+reload same; reopen same
+without /recipes: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧑‍🍳 Kid Chef" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recipe"
+    Text#tip text="Rate how easy it was." variant="caption"
+    Row#stats
+      Stat#st_count label="Recipes" value=3
+      Stat#st_avg label="Avg Time" value=20 caption="min"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#a6195f8ab8
+    TextField#search label="Search" placeholder="Find recipes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Banana pancakes"
+            Column#r_info weight=1
+              Text#r_title text="**Banana pancakes**"
+              Text#r_meta text="Breakfast · 20 min · 5 ★" variant="caption"
+            Badge#r_tag text="Breakfast" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit recipe"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4457d41154
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Time by Meal" data=[{"label":"Breakfast","value":20},{"label":"Dinner","v…#a466b07636
+
+## screen add
+  Column#root
+    Text#title text="## New recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Banana pancakes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    ChoicePicker#in_type label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#12c4c8f9fd
+    TextField#in_mins label="Time (min)" variant="number" value=5
+    Slider#in_easy label="Easy (★)" min=1 max=5 steps=4 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Banana pancakes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    ChoicePicker#in_type label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#12c4c8f9fd
+    TextField#in_mins label="Time (min)" variant="number" value=5
+    Slider#in_easy label="Easy (★)" min=1 max=5 steps=4 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recipe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/easy = 5
+  /draft/id = "s1"
+  /draft/mins = 20
+  /draft/name = "Banana pancakes"
+  /draft/photo = ∅
+  /draft/type = "Breakfast"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recipe deleted"]
+  headless ok "Recipe deleted" unchanged
+save button={} toast=["Recipe is required"]
+  headless ok "Recipe is required" unchanged
+share button={} native=[["share","🧑‍🍳 Kid Chef\n• Banana pancakes\n• Fruit skewers\n• Mini pizzas"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🧑‍🍳 K…#fcbb4c1f94 → "🧑‍🍳 Kid Chef\n• Banana pancakes\n• Fruit skew…#c276872417
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Breakfast"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#03fdb7ba90 → " ·  min ·  ★"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#29b520f5d7 → [{"label":"Breakfast","value":20},{"label":"Di…#a466b07636
+{"@call":"if","args":{"condition":{"@call"…#71255dcee1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/recipes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7bacb36e60 → 20
+{"@call":"round","args":{"digits":2,"value…#0609550e46 → 60
+{"@call":"sort","args":{"by":"name","desc"…#935e1b53ff → [{"easy":5,"id":"s1","mins":20,"name":"Banana …#91c0cad83c

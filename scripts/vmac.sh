@@ -9,7 +9,7 @@
 # and keeps its own data apart from an installed Utopia. Build dist-mac first (SKIP_WEB=1 scripts/mac.sh reuses dist).
 set -eu
 cd "$(dirname "$0")/.."
-DIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)/utopia-vmac" ID=dev.utopia.mac.vcheck
+DIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)/utopia-vmac" ID="$(node -p "require('./brand.json').macId").vcheck"
 APP="$DIR/UtopiaCheck.app"
 mkdir -p "$DIR"
 front() { lsappinfo info -only name "$(lsappinfo front)" | head -1; }
@@ -24,7 +24,7 @@ start)
   SCREEN=$(cat "$DIR/display")
   # Through LaunchServices with -g: started from a shell the daemon comes to the front once.
   cua-driver status >/dev/null 2>&1 || { open -g -a CuaDriver --args serve; sleep 2; }
-  rm -rf "$APP" && cp -R dist-mac/Utopia.app "$APP"
+  rm -rf "$APP" && cp -R "dist-mac/$(node -p "require('./brand.json').name").app" "$APP"
   for k in CFBundleURLTypes CFBundleDocumentTypes UTExportedTypeDeclarations; do /usr/libexec/PlistBuddy -c "Delete :$k" "$APP/Contents/Info.plist" 2>/dev/null || true; done
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $ID" "$APP/Contents/Info.plist"
   codesign -f -s - "$APP" 2>/dev/null

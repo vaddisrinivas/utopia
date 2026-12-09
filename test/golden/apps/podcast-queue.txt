@@ -1,0 +1,111 @@
+# podcast-queue — Podcast Queue
+
+## data
+start #219ef10f0c episodes:[3] draft:object ui:object view:object
+computed /view/list = [{"episode":"Ep 112","heard":true,"id":"s3","length":3…#395c54b1e2
+computed /view/s/count = 3
+computed /view/s/total = 295
+computed /view/s/avg = 98.3
+computed /view/s/done = 1
+reload same; reopen same
+without /episodes: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎙️ Podcast Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share episodes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Episode"
+    Text#tip text="Tick after listening." variant="caption"
+    Row#stats
+      Stat#st_count label="Episodes" value=3
+      Stat#st_done label="Heard" value="1/3"
+      Stat#st_avg label="Avg Length" value=98.3 caption="min"
+    Progress#progress value=1 max=3 label="1 of 3 heard"
+    TextField#search label="Search" placeholder="Find episodes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Ep 112**"
+              Text#r_meta text="99% Invisible · 30 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit episode"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #81695b81ef
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New episode"
+    TextField#in_episode label="Episode" variant="shortText" value="" placeholder="e.g. The Ocean's Memory" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Radiolab"
+    TextField#in_length label="Length (min)" variant="number" value=5
+    CheckBox#in_heard label="Heard" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit episode"
+    TextField#in_episode label="Episode" variant="shortText" value="" placeholder="e.g. The Ocean's Memory" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Radiolab"
+    TextField#in_length label="Length (min)" variant="number" value=5
+    CheckBox#in_heard label="Heard" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete episode"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/episode = "Ep 112"
+  /draft/heard = true
+  /draft/id = "s3"
+  /draft/length = 30
+  /draft/show = "99% Invisible"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Episode deleted"]
+  headless ok "Episode deleted" unchanged
+save button={} toast=["Episode is required"]
+  headless ok "Episode is required" unchanged
+share button={} native=[["share","🎙️ Podcast Queue\n• Ep 112\n• Hardcore History 70\n• The Ocean's Memory"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /episodes/2/heard = false
+  /view/list/0/heard = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🎙️ Po…#5a582ceaf9 → "🎙️ Podcast Queue\n• Ep 112\n• Hardcore Histor…#f3ed692335
+{"@call":"count","args":{"list":{"@path":"…#a3309c4ee9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#771331ad50 → null
+{"@call":"formatString","args":{"value":"$…#85d0cc432f → "1 of 3 heard"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#4a0a1cf7da → " ·  min"
+{"@call":"formatString","args":{"value":"**${episode}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#661ca2732c → ""
+{"@call":"if","args":{"condition":{"@path"…#00a72d87bb → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#87253aaba1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/episodes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#9c06a30e9f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e29347e704 → 98.3
+{"@call":"round","args":{"digits":2,"value…#947ccc1867 → 295
+{"@call":"sort","args":{"by":"episode","de…#5513a046f0 → [{"episode":"Ep 112","heard":true,"id":"s3","l…#395c54b1e2

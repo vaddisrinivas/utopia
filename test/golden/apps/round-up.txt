@@ -1,0 +1,115 @@
+# round-up — Round Up
+
+## data
+start #8bede56c8f purchases:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","id":"s4","price":13.1,"spare":0…#5c4d49e368
+computed /view/s/count = 4
+computed /view/s/total = 27.45
+computed /view/s/avg = 6.9
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 27.45
+reload same; reopen same
+without /purchases: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔄 Round Up" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share purchases"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Purchase"
+    Text#tip text="Spare change adds up fast." variant="caption"
+    Row#stats
+      Stat#st_count label="Purchases" value=4
+      Stat#st_total label="Total Price" value=27.45 caption="$"
+      Stat#st_week label="This week" value=27.45 caption="$"
+    Chart#trend variant="columns" title="Price · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find purchases…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Paperback**"
+              Text#r_meta text="Dec 4 · 13.1 $ · 0.9 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit purchase"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #3fbbf4564e
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Purchases by day" data=[{"date":"2026-12-01","id":"s1","price":4.2,"spare":0.…#1e485ea54e dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New purchase"
+    TextField#in_what label="Purchase" variant="shortText" value="" placeholder="e.g. Coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d93fd5a235
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_price label="Price ($)" variant="number" value=0
+    Slider#in_spare label="Spare change ($)" min=0 max=1 steps=1 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit purchase"
+    TextField#in_what label="Purchase" variant="shortText" value="" placeholder="e.g. Coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d93fd5a235
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_price label="Price ($)" variant="number" value=0
+    Slider#in_spare label="Spare change ($)" min=0 max=1 steps=1 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete purchase"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔄 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-04"
+  /draft/id = "s4"
+  /draft/price = 13.1
+  /draft/remind = ∅
+  /draft/spare = 0.9
+  /draft/what = "Paperback"
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Purchase deleted"]
+  headless ok "Purchase deleted" unchanged
+save button={} toast=["Purchase is required"]
+  headless ok "Purchase is required" unchanged
+share button={} native=[["share","🔄 Round Up\n• Paperback\n• Sandwich\n• Bus ticket\n• Coffee"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🔄 Rou…#07f42acba1 → "🔄 Round Up\n• Paperback\n• Sandwich\n• Bus ticket\n• Coffee"
+{"@call":"daily","args":{"date":"date","da…#2c84781f45 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#1a02300d30 → null
+{"@call":"formatString","args":{"value":"$…#e371bf673c → " ·  $ ·  $"
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔄…#4c7d64509c → "🔄 "
+{"@call":"formatString","args":{"value":"🔄 ${/draft/what}"}} → "🔄 "
+{"@call":"if","args":{"condition":{"@call"…#3a7a169d0c → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/purchases"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6846975d9b → 6.9
+{"@call":"round","args":{"digits":2,"value…#69ff2d5af8 → 27.45
+{"@call":"round","args":{"digits":2,"value…#c6e4417465 → 27.45
+{"@call":"sort","args":{"by":"date","desc"…#6ef491e000 → [{"date":"2026-12-04","id":"s4","price":13.1,"…#5c4d49e368
+{"@call":"today","args":{}} → "2026-03-14"

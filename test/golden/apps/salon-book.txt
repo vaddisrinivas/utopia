@@ -1,0 +1,154 @@
+# salon-book — Salon Book
+
+## data
+start #7c67c4801b appointments:[3] draft:object ui:object view:object
+computed /view/list = [{"client":"Maya R.","date":"2026-12-07","done":false,…#6e822d716e
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Colour","value":1},{"label":"Cut","value":1…#cd1212d37c
+reload same; reopen same
+without /appointments: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💇 Salon Book" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share appointments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Appointment"
+    Text#tip text="Tick when the client has been served." variant="caption"
+    Row#stats
+      Stat#st_count label="Appointments" value=3
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Progress#progress value=1 max=3 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cut","value":"Cu…#d499cf7213
+    TextField#search label="Search" placeholder="Find appointments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Maya R."
+            Column#r_info weight=1
+              Text#r_title text="**Maya R.**"
+              Text#r_meta text="Colour · Dec 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit appointment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a6d75fa5d1
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Service" data=[{"label":"Colour","value":1},{"label":"Cut","value":1…#cd1212d37c
+
+## screen add
+  Column#root
+    Text#title text="## New appointment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Maya R." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    ChoicePicker#in_service label="Service" displayStyle="chips" value=["Cut"] options=[{"label":"Cut","value":"Cut"},{"label":"Colour","valu…#5a1fedb7fd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#in_done label="Done" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit appointment"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Maya R." @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
+    ChoicePicker#in_service label="Service" displayStyle="chips" value=["Cut"] options=[{"label":"Cut","value":"Cut"},{"label":"Colour","valu…#5a1fedb7fd
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    CheckBox#in_done label="Done" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete appointment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💇 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/client = "Maya R."
+  /draft/code = ∅
+  /draft/date = "2026-12-07"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/service = "Colour"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Appointment deleted"]
+  headless ok "Appointment deleted" unchanged
+save button={} toast=["Client is required"]
+  headless ok "Client is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","💇 Salon Book\n• Maya R.\n• Tom B.\n• Priya S."]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /appointments/0/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×27
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💇 Sal…#ab4120721f → "💇 Salon Book\n• Maya R.\n• Tom B.\n• Priya S."
+{"@call":"count","args":{"above":{"date":{…#ba753f4cd6 → 3
+{"@call":"count","args":{"list":{"@path":"…#2a2cbd22c7 → 1
+{"@call":"daily","args":{"date":"date","da…#9bbbbbe162 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3c337386f5 → null
+{"@call":"first","args":{"value":{"@path":…#6376a6582f → "Cut"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${client}"}} → ""
+{"@call":"formatString","args":{"value":"$…#480bbfb494 → " · "
+{"@call":"formatString","args":{"value":"**${client}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"💇…#1f01af4eb0 → "💇 "
+{"@call":"formatString","args":{"value":"💇…#65d41ee49d → "💇 "
+{"@call":"groupCount","args":{"field":"ser…#daed9104bf → [{"label":"Colour","value":1},{"label":"Cut","…#cd1212d37c
+{"@call":"if","args":{"condition":{"@call"…#92f90e47ef → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#ae23c6b7de → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#bdd4a0d244 → [{"client":"Maya R.","date":"2026-12-07","done…#6e822d716e
+{"@call":"today","args":{}} → "2026-03-14"

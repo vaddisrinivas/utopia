@@ -66,7 +66,7 @@ export const tools: Tool[] = [
   ]),
   tool({
     id: "image.auto-orient", name: "Auto-Orient (EXIF)", summary: "Rotate the pixels to match the camera's EXIF orientation, then drop the tag.", group: "image", in: [IMG],
-    run: (i) => save(op.orient(load(i.image), exifOrientation(i.image.data)), i.image, "oriented"),
+    run: async (i) => save(op.orient(load(i.image), await exifOrientation(i.image.data)), i.image, "oriented"),
     tests: [[{ image: exifJpg() }, isImg(8, 16, (im) => near(at(im, 4, 2), RED, 12) && near(at(im, 4, 13), BLUE, 12))], [{ image: halves() }, isImg(8, 4)]],
   }),
   imgTool("image.trim", "Auto-Trim Borders", "Crop away uniform borders (the colour of the top-left corner).", [num("fuzz", 5, "% tolerance")], (im, i) => op.trim(im, pct(i.fuzz, 5)), [
@@ -161,7 +161,7 @@ export const tools: Tool[] = [
     tests: [[{ image: pngOf(paintImg(8, 4, (x) => (x < 5 ? RED : BLUE))), n: 2 }, [{ hex: "#ff0000", pixels: 20, percent: 62.5 }, { hex: "#0000ff", pixels: 12, percent: 37.5 }]], [{ image: photo(), n: 5 }, (o) => Array.isArray(o) && o.length === 5]],
   }),
   tool({ id: "image.info", name: "Image Format Info", summary: "Format, size, colour type, bit depth, estimated JPEG quality and file size.", group: "image", in: [IMG], run: (i) => imageInfo(i.image.data), tests: [
-    [{ image: halves() }, (o) => { const r = o as Record<string, unknown>; return r.format === "png" && r.width === 8 && r.colorType === "palette"; }], [{ image: photoJpg() }, (o) => { const r = o as Record<string, unknown>; return r.format === "jpeg" && r.estimatedQuality === 95 && r.chromaSubsampling === "4:2:0"; }], [{ image: heifFx() }, (o) => (o as Record<string, unknown>).width === 640],
+    [{ image: halves() }, (o) => { const r = o as Record<string, unknown>; return r.format === "png" && r.width === 8 && r.colorType === "palette"; }], [{ image: photoJpg() }, (o) => { const r = o as Record<string, unknown>; return r.format === "jpeg" && r.estimatedQuality === 95 && r.chromaSubsampling === "4:4:4"; }], [{ image: heifFx() }, (o) => (o as Record<string, unknown>).width === 640],
   ] }),
   tool({ id: "image.metadata", name: "Image Metadata (EXIF)", summary: "All metadata as JSON: camera, lens, dates, GPS, text chunks, comments.", group: "image", in: [IMG], run: (i) => metadata(i.image.data), tests: [
     [{ image: exifJpg() }, (o) => { const r = o as { exif: Record<string, unknown>; gps: Record<string, number>; comments: string[] }; return r.exif.Make === "Utopia" && r.exif.Model === "TestCam 1" && r.exif.FNumber === 2.8 && Math.abs(r.gps.latitude - 37.775) < 1e-3 && Math.abs(r.gps.longitude + 122.4192) < 1e-3 && r.comments[0] === "hello"; }],
@@ -187,8 +187,8 @@ export const tools: Tool[] = [
     [{ image: photoJpg(), quality: 40 }, (o) => (firstFile(o)?.data.length ?? 1e9) < photoJpg().data.length && isImg(32, 24)(o)], [{ image: photo(), quality: 60 }, (o) => firstFile(o)?.mime === "image/png" && (firstFile(o)?.data.length ?? 1e9) <= photo().data.length],
   ] }),
   tool({ id: "image.strip-meta", name: "Strip Image Metadata", summary: "A copy without EXIF, GPS, XMP and comments; image data untouched.", group: "image", in: [IMG], run: (i) => file(i.image.name || "image", stripMetadata(i.image.data), MIME[sniff(i.image.data) ?? "png"]), tests: [
-    [{ image: exifJpg() }, (o) => { const f = firstFile(o)!, m = metadata(f.data); return !m.exif && !m.comments && f.data.length < exifJpg().data.length && near(at(decodeJpeg(f.data), 2, 2), at(decodeJpeg(exifJpg().data), 2, 2), 0); }],
-    [{ image: file("t.png", encodePng(photoImg(), { text: { Author: "me" } })) }, (o) => !metadata(firstFile(o)!.data).text],
+    [{ image: exifJpg() }, async (o) => { const f = firstFile(o)!, m = await metadata(f.data); return !m.exif && !m.comments && f.data.length < exifJpg().data.length && near(at(decodeJpeg(f.data), 2, 2), at(decodeJpeg(exifJpg().data), 2, 2), 0); }],
+    [{ image: file("t.png", encodePng(photoImg(), { text: { Author: "me" } })) }, async (o) => !(await metadata(firstFile(o)!.data)).text],
   ] }),
   tool({ id: "image.to-ico", name: "Image to ICO / Favicon", summary: "A multi-size .ico (16–256 px) from a square image.", group: "image", in: [IMG], run: (i) => { const im = load(i.image), s = op.cover(im, Math.min(im.w, im.h), Math.min(im.w, im.h)); return file(`${stem(i.image.name || "icon")}.ico`, encodeImage(s, "ico"), "image/x-icon"); }, tests: [
     [{ image: photo() }, (o) => { const r = imageInfo(firstFile(o)!.data) as { images: { width: number }[] }; return r.images.length === 1 && r.images[0].width === 24; }], [{ image: solid(40, 20, RED) }, (o) => firstFile(o)?.name === "solid.ico" && isImg(20, 20, (im) => near(at(im, 10, 10), RED, 0))(o)],
@@ -212,9 +212,9 @@ export const tools: Tool[] = [
     const j = parseJpeg(i.image.data), keep = j.segments.filter((s) => s.marker === 0xe2 || s.marker === 0xee), a = writeJpeg(j, { segments: keep }), b = writeJpeg(j, { segments: keep, progressive: true });
     return file(i.image.name || "image.jpg", b.length <= a.length ? b : a, "image/jpeg");
   }, tests: [[{ image: exifJpg() }, (o) => { const f = firstFile(o)!; return f.data.length < exifJpg().data.length && decodeJpeg(f.data).d.every((v, k) => v === decodeJpeg(exifJpg().data).d[k]); }], [{ image: photoJpg() }, (o) => firstFile(o)!.data.length <= photoJpg().data.length && decodeJpeg(firstFile(o)!.data).d.every((v, k) => v === decodeJpeg(photoJpg().data).d[k])]] }),
-  tool({ id: "image.jpeg-compress", name: "Compress JPEG (Max Quality)", summary: "Re-encode a JPEG only if it's above a maximum quality; always strips metadata.", group: "image", in: [{ ...IMG, accept: "image/jpeg" }, num("quality", 80)], run: (i) => {
+  tool({ id: "image.jpeg-compress", name: "Compress JPEG (Max Quality)", summary: "Re-encode a JPEG only if it's above a maximum quality; always strips metadata.", group: "image", in: [{ ...IMG, accept: "image/jpeg" }, num("quality", 80)], run: async (i) => {
     const max = clamp(n(i.quality, 80), 1, 100), j = parseJpeg(i.image.data);
-    return file(i.image.name || "image.jpg", jpegQuality(j) > max ? encodeJpeg(op.orient(decodeJpeg(i.image.data), exifOrientation(i.image.data)), max) : stripMetadata(i.image.data), "image/jpeg");
+    return file(i.image.name || "image.jpg", jpegQuality(j) > max ? encodeJpeg(op.orient(decodeJpeg(i.image.data), await exifOrientation(i.image.data)), max) : stripMetadata(i.image.data), "image/jpeg");
   }, tests: [
     [{ image: photoJpg(), quality: 70 }, (o) => jpegQuality(parseJpeg(firstFile(o)!.data)) === 70], [{ image: photoJpg(), quality: 98 }, (o) => jpegQuality(parseJpeg(firstFile(o)!.data)) === 95],
   ] }),
@@ -290,8 +290,8 @@ export const tools: Tool[] = [
 ];
 
 /** Smaller re-encode: JPEG at a quality, PNG as a palette PNG, WebP near-lossless, others to JPEG/PNG. Keeps the original if that is smaller. */
-export function compress(b: Bytes, quality: number): Bytes {
-  const f = sniff(b.data), q = clamp(quality, 1, 100), im = op.orient(load(b), exifOrientation(b.data)), base = stem(b.name || "image");
+export async function compress(b: Bytes, quality: number): Promise<Bytes> {
+  const f = sniff(b.data), q = clamp(quality, 1, 100), im = op.orient(load(b), await exifOrientation(b.data)), base = stem(b.name || "image");
   let out: Bytes;
   if (f === "png" || f === "gif" || (!opaque(im) && f !== "webp")) {
     const colors = clamp(Math.round(2 ** (1 + (q / 100) * 7)), 2, 256), p = quantize(im, colors).colors, data = encodeIndexed(im.w, im.h, remap(im, p, true), p, { level: 9 });

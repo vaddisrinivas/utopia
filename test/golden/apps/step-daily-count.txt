@@ -1,0 +1,132 @@
+# step-daily-count — Daily Step Count
+
+## data
+start #11dadbd71f days:[4] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","goal":true,"id":"s4","name":"Hi…#404e9e1ba3
+computed /view/s/count = 4
+computed /view/s/total = 38500
+computed /view/s/avg = 9625
+computed /view/s/done = 2
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 38500
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👣 Daily Step Count" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Aim for 8,000 steps." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=4
+      Stat#st_done label="Goal met" value="2/4"
+      Stat#st_total label="Total Steps" value=38500 caption="steps"
+    Chart#trend variant="columns" title="Steps · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Ring#progress value=2 max=4 size=92 label="2 of 4 goal met"
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s4","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Hike**"
+              Text#r_meta text="Dec 5 · 18400 steps" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #817ae4393b
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Days by day" data=[{"date":"2026-12-01","goal":false,"id":"s1","name":"O…#f433fa1099 dateKey="date" weeks=12
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Office day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_steps label="Steps (steps)" variant="number" value=0
+    CheckBox#in_goal label="Goal met" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Office day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_steps label="Steps (steps)" variant="number" value=0
+    CheckBox#in_goal label="Goal met" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👣 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/date = "2026-12-05"
+  /draft/goal = true
+  /draft/id = "s4"
+  /draft/name = "Hike"
+  /draft/remind = ∅
+  /draft/steps = 18400
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","👣 Daily Step Count\n• Hike\n• Rainy\n• Park walk\n• Office day"]]
+toggle button={"id":"s4","v":true} native=[["haptic",null]]
+  /days/3/goal = false
+  /view/list/0/goal = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["👣 Dai…#665199dabf → "👣 Daily Step Count\n• Hike\n• Rainy\n• Park walk\n• Office day"
+{"@call":"count","args":{"list":{"@path":"…#40c634bdd7 → 2
+{"@call":"daily","args":{"date":"date","da…#136d613fcd → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"formatString","args":{"value":"$…#02a6d62d7c → "2 of 4 goal met"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"$…#fe6e035bdd → " ·  steps"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"👣…#d5c5a2fc7f → "👣 "
+{"@call":"formatString","args":{"value":"👣 ${/draft/name}"}} → "👣 "
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#6d86ae0124 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d9349e5a33 → 9625
+{"@call":"round","args":{"digits":2,"value…#50479badfd → 38500
+{"@call":"round","args":{"digits":2,"value…#351b495706 → 38500
+{"@call":"sort","args":{"by":"date","desc"…#e9bc8d475f → [{"date":"2026-12-05","goal":true,"id":"s4","n…#404e9e1ba3
+{"@call":"today","args":{}} → "2026-03-14"

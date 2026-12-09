@@ -1,0 +1,130 @@
+# hearth-party-rsvp — Party RSVP
+
+## data
+start #8424aed9de guests:[4] draft:object ui:object view:object
+computed /view/list = [{"guest":"Dana","id":"s1","plus":1,"rsvp":"Yes"},{"gu…#d2e33ea5c5
+computed /view/s/count = 4
+computed /view/s/total = 3
+computed /view/s/avg = 0.8
+computed /view/chart = [{"label":"Yes","value":1},{"label":"Maybe","value":0}…#a79981a136
+reload same; reopen same
+without /guests: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎉 Party RSVP" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share guests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Guest"
+    Text#tip text="Ask for plus-ones." variant="caption"
+    Row#stats
+      Stat#st_count label="Guests" value=4
+      Stat#st_avg label="Avg Plus" value=0.8
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pending","value"…#452117cbe8
+    TextField#search label="Search" placeholder="Find guests…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Dana"
+            Column#r_info weight=1
+              Text#r_title text="**Dana**"
+              Text#r_meta text="Yes · 1" variant="caption"
+            Badge#r_tag text="Yes" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit guest"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #3d598ddba2
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Plus by Rsvp" data=[{"label":"Yes","value":1},{"label":"Maybe","value":0}…#a79981a136
+
+## screen add
+  Column#root
+    Text#title text="## New guest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_guest label="Guest" variant="shortText" value="" placeholder="e.g. Dana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b47205b2a0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_rsvp label="Rsvp" displayStyle="chips" value=["Pending"] options=[{"label":"Pending","value":"Pending"},{"label":"Yes",…#ea5458a133
+    Slider#in_plus label="Plus" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit guest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_guest label="Guest" variant="shortText" value="" placeholder="e.g. Dana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b47205b2a0
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_rsvp label="Rsvp" displayStyle="chips" value=["Pending"] options=[{"label":"Pending","value":"Pending"},{"label":"Yes",…#ea5458a133
+    Slider#in_plus label="Plus" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete guest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/guest = "Dana"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/plus = 1
+  /draft/rsvp = "Yes"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Guest deleted"]
+  headless ok "Guest deleted" unchanged
+save button={} toast=["Guest is required"]
+  headless ok "Guest is required" unchanged
+share button={} native=[["share","🎉 Party RSVP\n• Dana\n• Eli\n• Marcus\n• Priya"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/guest = "Ada Lovelace"
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@call":…#486af6a0df → false
+{"@call":"concat","args":{"values":["🎉 Par…#d6e2f8261d → "🎉 Party RSVP\n• Dana\n• Eli\n• Marcus\n• Priya"
+{"@call":"find","args":{"id":{"@path":"/$e…#6382ffcab2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/rsvp"}}} → "Pending"
+{"@call":"formatString","args":{"value":"${guest}"}} → ""
+{"@call":"formatString","args":{"value":"$…#013360ec2d → " · "
+{"@call":"formatString","args":{"value":"**${guest}**"}} → "****"
+{"@call":"groupSum","args":{"by":"rsvp","f…#819bc1b1f2 → [{"label":"Yes","value":1},{"label":"Maybe","v…#a79981a136
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#e4be897ca5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#93c9244c49 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/guests"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#46daeeb3b4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#c448fe4022 → 0.8
+{"@call":"round","args":{"digits":2,"value…#f339d0cc79 → 3
+{"@call":"sort","args":{"by":"guest","desc…#0817ed2d72 → [{"guest":"Dana","id":"s1","plus":1,"rsvp":"Ye…#d2e33ea5c5

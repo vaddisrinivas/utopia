@@ -1,0 +1,127 @@
+# pet-feeding-times — Pet Feeding Schedule
+
+## data
+start #a52d3e1cd6 meals:[4] draft:object ui:object view:object
+computed /view/list = [{"fed":true,"id":"s1","name":"Kibble","pet":"Dog","ti…#1586156c4c
+computed /view/s/count = 4
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Dog","value":1},{"label":"Cat","value":1},{…#3c58c8c321
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐕 Pet Feeding Schedule" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Measure portions with a scoop." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=4
+      Stat#st_done label="Fed" value="2/4"
+    Ring#progress value=2 max=4 size=92 label="2 of 4 fed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dog","value":"Do…#42aebb1512
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Kibble"
+            Column#r_info weight=1
+              Text#r_title text="**Kibble**"
+              Text#r_meta text="Dog · Morning" variant="caption"
+            Badge#r_tag text="Dog" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #448be9a0c1
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Pet" data=[{"label":"Dog","value":1},{"label":"Cat","value":1},{…#3c58c8c321
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Pet meal" variant="shortText" value="" placeholder="e.g. Kibble" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#12bbd03a1b
+    ChoicePicker#in_pet label="Pet" displayStyle="chips" value=["Dog"] options=[{"label":"Dog","value":"Dog"},{"label":"Cat","value":…#fe0f00961f
+    ChoicePicker#in_time label="Time" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Midda…#46c41ac3c7
+    CheckBox#in_fed label="Fed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Pet meal" variant="shortText" value="" placeholder="e.g. Kibble" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#12bbd03a1b
+    ChoicePicker#in_pet label="Pet" displayStyle="chips" value=["Dog"] options=[{"label":"Dog","value":"Dog"},{"label":"Cat","value":…#fe0f00961f
+    ChoicePicker#in_time label="Time" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"Midda…#46c41ac3c7
+    CheckBox#in_fed label="Fed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/fed = true
+  /draft/id = "s1"
+  /draft/name = "Kibble"
+  /draft/pet = "Dog"
+  /draft/photo = ∅
+  /draft/time = "Morning"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Pet meal is required"]
+  headless ok "Pet meal is required" unchanged
+share button={} native=[["share","🐕 Pet Feeding Schedule\n• Kibble\n• Pellets\n• Seed mix\n• Wet food"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /meals/0/fed = false
+  /view/list/0/fed = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🐕 Pet…#15dc1d50bc → "🐕 Pet Feeding Schedule\n• Kibble\n• Pellets\n…#1229213c99
+{"@call":"count","args":{"list":{"@path":"…#354099f4db → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@path":"/draft/pet"}}} → "Dog"
+{"@call":"first","args":{"value":{"@path":"/draft/time"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#acca2f0738 → "2 of 4 fed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"${pet} · ${time}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"pet…#bfd7e0fe3b → [{"label":"Dog","value":1},{"label":"Cat","val…#3c58c8c321
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#6eb5799851 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#94cf68181e → [{"fed":true,"id":"s1","name":"Kibble","pet":"…#1586156c4c

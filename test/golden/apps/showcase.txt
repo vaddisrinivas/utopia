@@ -1,0 +1,66 @@
+# showcase — Showcase
+
+## data
+start #3e742a1e56 launch:string goals:object spend:[5] week:[7] log:[64] picked:string picks:[4] team:[3] notes:string shipped:number
+reload same; reopen same
+without /launch: filled
+migrate 0→1: /$golden = 59; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#7c9cff","#c08bff","#ff6b81"]
+      Column#hero_col
+        Glyph#hero_icon name="mdi:rocket-launch" size=40 color="#ffffff"
+        Text#hero_t text="# Launch Week"
+        Text#hero_s text="Every element here is a few lines over a library: cha…#83854a2440
+    Countdown#countdown label="Ships in" to="2026-12-24T09:00:00"
+    Row#rings justify="spaceAround"
+      Ring#ring1 value=82 max=100 label="Move" size=96
+      Ring#ring2 value=64 max=100 label="Focus" size=96 color="#5fd4a0"
+      Ring#ring3 value=91 max=100 label="Sleep" size=96 color="#f7c948"
+    Card#spend_card
+      Plot#spend variant="donut" title="Where the money went" data=[{"label":"Rent","value":1450},{"label":"Food","value"…#f818d443a3
+    Card#trend_card
+      Plot#trend variant="area" title="Minutes this week" data=[{"label":"Mon","value":30},{"label":"Tue","value":45}…#2acdc86c34
+    Card#heat_card
+      Heatmap#heat title="Workouts · last 17 weeks" data=[{"date":"2026-12-02","id":"w0","minutes":35},{"date":…#b0f5552e8c
+    Card#cal_card
+      Column#cal_col
+        Calendar#cal data=[{"date":"2026-12-02","id":"w0","minutes":35},{"date":…#b0f5552e8c value="2026-12-06"
+        Text#cal_pick variant="caption" text="Picked: 2026-12-06"
+    Text#picks_h text="## Picks"
+    Carousel#picks data=[{"caption":"Discovery Park loop, 5 mi","icon":"🏃","id…#3e16400462 titleKey="name" captionKey="caption"
+    Card#team_card
+      List#team
+        rows /team ×3
+          Row#member align="center"
+            Avatar#m_av name="Ada Lovelace"
+            Text#m_name text="Ada Lovelace" weight=1
+            Badge#m_badge text="Shipping" tone="good" icon="mdi:check-circle"
+          … 2 more rows #1f31d4e8bc
+    Card#qr_card
+      Column#qr_col align="center"
+        Text#qr_t text="### Scan to get this app"
+        QR#qr value="https://utopia.dev/a/showcase"
+    Card#notes_card
+      Markdown#notes text="### Launch notes\n- **Charts** by gifted-charts\n- **…#93b9e958f1
+    Card#map_card
+      Map#map lat=47.6205 lng=-122.3493 zoom=15
+    Card#win_card
+      Column#win_col align="center"
+        Lottie#trophy url="https://assets9.lottiefiles.com/packages/lf20_touohxv0.json" size=150
+        Button#win_btn action=celebrate{}
+          Text#win_txt text="🎉 Ship it"
+        Confetti#confetti when=0
+    Text#video_h text="## Trailer"
+    Video#video url="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/…#d8599555c9 height=200
+    Embed#embed url="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" height=200
+
+## actions
+celebrate button={} toast=["Shipped 🎉"] native=[["haptic",null]]
+  /shipped = 1
+  headless ok "Shipped 🎉" #b4caeeb2d4
+
+## expressions ×1
+{"@call":"formatString","args":{"value":"P…#a12a448323 → "Picked: 2026-12-06"

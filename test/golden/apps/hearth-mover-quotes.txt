@@ -1,0 +1,126 @@
+# hearth-mover-quotes — Mover Quotes
+
+## data
+start #c954ed214e quotes:[3] draft:object ui:object view:object
+computed /view/list = [{"company":"Budget Haul","date":"2026-12-29","id":"s2…#b9bcaa4ce3
+computed /view/s/count = 3
+computed /view/s/total = 4200
+computed /view/s/avg = 1400
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /quotes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💬 Mover Quotes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share quotes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Quote"
+    Text#tip text="Get three written quotes." variant="caption"
+    Row#stats
+      Stat#st_count label="Quotes" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Price" value=1400 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find quotes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Budget Haul"
+            Column#r_info weight=1
+              Text#r_title text="**Budget Haul**"
+              Text#r_meta text="1100 $ · Dec 29 · 3 /5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit quote"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6edf0c1ea3
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Quotes by day" data=[{"company":"Swift Movers","date":"2026-12-28","id":"s…#bbc164bd83 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New quote"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Swift Movers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_price label="Price ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rating label="Rating (/5)" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit quote"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Swift Movers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_price label="Price ($)" variant="number" value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rating label="Rating (/5)" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete quote"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💬 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/company = "Budget Haul"
+  /draft/date = "2026-12-29"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/price = 1100
+  /draft/rating = 3
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Quote deleted"]
+  headless ok "Quote deleted" unchanged
+save button={} toast=["Company is required"]
+  headless ok "Company is required" unchanged
+share button={} native=[["share","💬 Mover Quotes\n• Budget Haul\n• Swift Movers\n• Careful Crew"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["💬 Mov…#0c99ff7b03 → "💬 Mover Quotes\n• Budget Haul\n• Swift Movers\n• Careful Crew"
+{"@call":"count","args":{"above":{"date":{…#a44d6f506f → 3
+{"@call":"daily","args":{"date":"date","da…#f5e0903766 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#33d844009f → null
+{"@call":"formatString","args":{"value":"${company}"}} → ""
+{"@call":"formatString","args":{"value":"$…#a008f820e3 → " $ ·  ·  /5"
+{"@call":"formatString","args":{"value":"**${company}**"}} → "****"
+{"@call":"formatString","args":{"value":"💬…#0dd727f88c → "💬 "
+{"@call":"formatString","args":{"value":"💬…#bfdf5cb69d → "💬 "
+{"@call":"if","args":{"condition":{"@call"…#ef3384468c → ""
+{"@call":"isEmpty","args":{"value":{"@path…#150a113553 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/quotes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0e209bb9ed → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8952270ad → 1400
+{"@call":"round","args":{"digits":2,"value…#d25f1c85f2 → 4200
+{"@call":"sort","args":{"by":"date","desc"…#f3d256c17c → [{"company":"Budget Haul","date":"2026-12-29",…#b9bcaa4ce3
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,129 @@
+# ev-trip-stops — EV Trip Stops
+
+## data
+start #4eec509fb9 stops:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s1","km":160,"mins":25,"name":"Hi…#2904601391
+computed /view/s/count = 3
+computed /view/s/total = 1020
+computed /view/s/avg = 340
+computed /view/s/done = 0
+reload same; reopen same
+without /stops: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛣️ EV Trip Stops" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share stops"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Stop"
+    Text#tip text="Aim to arrive with 10 percent." variant="caption"
+    Row#stats
+      Stat#st_count label="Stops" value=3
+      Stat#st_done label="Done" value="0/3"
+      Stat#st_avg label="Avg At km" value=340 caption="km"
+    Ring#progress value=0 max=3 size=92 label="0 of 3 done"
+    TextField#search label="Search" placeholder="Find stops…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Highway hub**"
+              Text#r_meta text="160 km · 25 min" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit stop"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a71d2ed742
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New stop"
+    TextField#in_name label="Stop" variant="shortText" value="" placeholder="e.g. Highway hub" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a4f4350bda
+    TextField#in_km label="At km (km)" variant="number" value=0
+    Slider#in_mins label="Charge time (min)" min=0 max=90 steps=90 value=0
+    CheckBox#in_done label="Done" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit stop"
+    TextField#in_name label="Stop" variant="shortText" value="" placeholder="e.g. Highway hub" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a4f4350bda
+    TextField#in_km label="At km (km)" variant="number" value=0
+    Slider#in_mins label="Charge time (min)" min=0 max=90 steps=90 value=0
+    CheckBox#in_done label="Done" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete stop"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/km = 160
+  /draft/mins = 25
+  /draft/name = "Highway hub"
+  /draft/place = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Stop deleted"]
+  headless ok "Stop deleted" unchanged
+save button={} toast=["Stop is required"]
+  headless ok "Stop is required" unchanged
+share button={} native=[["share","🛣️ EV Trip Stops\n• Highway hub\n• Lake services\n• Valley plaza"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /stops/0/done = true
+  /view/list/0/done = true
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🛣️ EV…#7bb3918014 → "🛣️ EV Trip Stops\n• Highway hub\n• Lake servi…#6ee10dbdfe
+{"@call":"count","args":{"list":{"@path":"…#829582e7ef → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#a93666c75b → null
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "0 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "0/3"
+{"@call":"formatString","args":{"value":"$…#72e6a0bdd9 → " km ·  min"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#566bb300e6 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/stops"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#465e0108ef → 340
+{"@call":"round","args":{"digits":2,"value…#ff46bbba8f → 1020
+{"@call":"sort","args":{"by":"name","desc"…#d7d987c176 → [{"done":false,"id":"s1","km":160,"mins":25,"n…#2904601391

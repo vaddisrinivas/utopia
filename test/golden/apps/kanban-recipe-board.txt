@@ -1,0 +1,110 @@
+# kanban-recipe-board — Cook Board
+
+## data
+start #3c6a5e8822 recipes:[3] draft:object ui:object view:object
+computed /view/list = [{"col":"Cooking","id":"s3","mins":60,"title":"Banh mi…#4d6b1d1ca8
+computed /view/s/count = 3
+computed /view/s/total = 135
+computed /view/s/avg = 45
+computed /view/chart = [{"label":"To try","value":30},{"label":"Favorite","va…#43e4b33a68
+reload same; reopen same
+without /recipes: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍳 Cook Board" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recipe"
+    Text#tip text="Move to favorites after cooking." variant="caption"
+    Row#stats
+      Stat#st_count label="Recipes" value=3
+      Stat#st_avg label="Avg Minutes" value=45 caption="min"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"To try","value":…#e598aa2b3a
+    TextField#search label="Search" placeholder="Find recipes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Banh mi"
+            Column#r_info weight=1
+              Text#r_title text="**Banh mi**"
+              Text#r_meta text="Cooking · 60 min" variant="caption"
+            Badge#r_tag text="Cooking" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit recipe"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bf56eb9e4e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Column" data=[{"label":"To try","value":30},{"label":"Favorite","va…#43e4b33a68
+
+## screen add
+  Column#root
+    Text#title text="## New recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Recipe" variant="shortText" value="" placeholder="e.g. Shakshuka" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    ChoicePicker#in_col label="Column" displayStyle="chips" value=["To try"] options=[{"label":"To try","value":"To try"},{"label":"Cooking…#d597cf915c
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recipe"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Recipe" variant="shortText" value="" placeholder="e.g. Shakshuka" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    ChoicePicker#in_col label="Column" displayStyle="chips" value=["To try"] options=[{"label":"To try","value":"To try"},{"label":"Cooking…#d597cf915c
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recipe"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/col = "Cooking"
+  /draft/id = "s3"
+  /draft/mins = 60
+  /draft/photo = ∅
+  /draft/title = "Banh mi"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recipe deleted"]
+  headless ok "Recipe deleted" unchanged
+save button={} toast=["Recipe is required"]
+  headless ok "Recipe is required" unchanged
+share button={} native=[["share","🍳 Cook Board\n• Banh mi\n• Lentil soup\n• Shakshuka"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🍳 Coo…#2d3de26ba9 → "🍳 Cook Board\n• Banh mi\n• Lentil soup\n• Shakshuka"
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@path":"/draft/col"}}} → "To try"
+{"@call":"formatString","args":{"value":"$…#0a3fcf4bfd → " ·  min"
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"col","fi…#1fa8cf896b → [{"label":"To try","value":30},{"label":"Favor…#43e4b33a68
+{"@call":"if","args":{"condition":{"@call"…#71255dcee1 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/recipes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7bacb36e60 → 45
+{"@call":"round","args":{"digits":2,"value…#0609550e46 → 135
+{"@call":"sort","args":{"by":"title","desc…#95fd68e588 → [{"col":"Cooking","id":"s3","mins":60,"title":…#4d6b1d1ca8

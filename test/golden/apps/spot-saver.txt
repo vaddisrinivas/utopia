@@ -1,0 +1,240 @@
+# spot-saver — Spot Saver
+
+## data
+start #c3b6efadc2 spots:[4] draft:object editing:object goals:object stats:object count:number spots_by_revisit:[4] due_spots:[0] next_due:[0] todo_text:string category_chart:[4] empty_help:[0]
+computed /count = 4
+computed /stats/total = 4
+computed /stats/favorites = 2
+computed /stats/this_week = 4
+computed /stats/due = 0
+computed /spots_by_revisit = [{"address":"Jardim da Estrela, Lisbon","at":"2026-09-…#3502db6bef
+computed /due_spots = []
+computed /next_due = []
+computed /todo_text = "You are up to date. Add a new spot when you find one."
+computed /category_chart = [{"label":"Viewpoint","value":1},{"label":"Cafe","valu…#1ceb9c323a
+computed /empty_help = []
+reload same; reopen same
+without /spots: filled
+migrate 0→1: /$golden = 109; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#top_bar align="center" justify="spaceBetween"
+      Column#title_block weight=1
+        Text#title text="# Spot Saver"
+        Text#subtitle variant="caption" text="Photo, address, and map for every place."
+      Button#add_button variant="primary" action=new_spot{}
+        Row#add_child align="center"
+          Icon#add_icon name="add"
+          Text#add_text text="Add spot"
+    Card#todo_card
+      Row#todo_body align="center"
+        Icon#todo_icon name="info"
+        Text#todo_text weight=1 text="You are up to date. Add a new spot when you find one."
+    Row#stats_row
+      Stat#stat_total label="Saved" value=4 caption="Total"
+      Stat#stat_due label="Revisit" value=0 caption="30+ days"
+      Stat#stat_week label="This week" value=4 caption="New"
+    Progress#week_progress label="Weekly save goal" value=4 max=3
+    List#empty_list
+      rows /empty_help ×0
+    Text#section_title text="## Places to revisit"
+    List#spot_list
+      rows /spots_by_revisit ×4
+        Card#spot_card
+          Column#spot_body
+            Image#spot_image variant="mediumFeature" url="https://staticmap.openstreetmap.de/staticmap.php?cent…#19a575efec
+            Row#spot_head align="center"
+              Text#spot_name weight=1 text="**Jardim da Estrela Bench**"
+              Button#favorite_button variant="borderless" action=toggle_favorite{"favorite":true,"id":"s3"}
+                Text#favorite_icon text="★"
+            Text#spot_address text="Jardim da Estrela, Lisbon"
+            Text#spot_meta variant="caption" text="Park · Last visit 2026-09-30 · 3 visits"
+            Text#spot_notes variant="caption" text="Shaded bench near the kiosk. Good reading spot."
+            Row#spot_actions
+              Button#map_btn action=open_map{"lat":38.7153,"lng":-9.1604}
+                Row#map_child align="center"
+                  Icon#map_icon name="locationOn"
+                  Text#map_text text="Map"
+              Button#visit_btn action=mark_visit{"id":"s3","visitCount":3}
+                Row#visit_child align="center"
+                  Icon#visit_icon name="check"
+                  Text#visit_text text="Visited"
+              Button#edit_btn action=start_edit{"address":"Jardim da Estrela, Lisbon","catego…#ce1c545f76
+                Row#edit_child align="center"
+                  Icon#edit_icon name="edit"
+                  Text#edit_text text="Edit"
+              Button#delete_btn variant="borderless" action=remove{"id":"s3"}
+                Row#delete_child align="center"
+                  Icon#delete_icon name="delete"
+                  Text#delete_text text="Remove"
+        … 3 more rows #0be26f8011
+    Text#chart_title text="## Types of places"
+    Chart#category_chart title="Saved by type" data=[{"label":"Viewpoint","value":1},{"label":"Cafe","valu…#1ceb9c323a labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Row#top align="center" justify="spaceBetween"
+      Text#title text="## Add spot"
+      Button#back_btn variant="borderless" action=back{}
+        Text#back_text text="Cancel"
+    Text#help variant="caption" text="Save a place with a readable address, exact GPS, and …#8f6a3245e2
+    TextField#name label="Name" placeholder="e.g. Sunny corner table" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#category label="Type" placeholder="Cafe, park, viewpoint, shop" value="Place" variant="shortText"
+    CheckBox#favorite label="Favorite" value=false
+    Card#location_card
+      Column#location_body
+        Text#location_title text="### Location"
+        Text#location_status variant="caption" text="Tap Use location to save exact GPS and fill the address."
+        TextField#address label="Address" placeholder="Filled from location, editable" value="" variant="shortText"
+        Text#gps_text variant="caption" text="GPS: 0, 0"
+        Button#here_btn variant="primary" action=here{}
+          Row#here_child align="center"
+            Icon#here_icon name="locationOn"
+            Text#here_text text="Use location"
+    Card#photo_card
+      Column#photo_body
+        Text#photo_title text="### Photo"
+        Text#photo_status variant="caption" text="Add a photo, or Spot Saver will show a map preview."
+        Row#photo_actions
+          Button#photo_btn action=photo{}
+            Row#photo_child align="center"
+              Icon#photo_icon name="photo"
+              Text#photo_text text="Add photo"
+          Button#clear_photo_btn variant="borderless" action=clear_photo{}
+            Text#clear_photo_text text="Use map preview"
+    TextField#notes label="Notes" placeholder="Why this place matters" value="" variant="longText"
+    Image#preview variant="mediumFeature" url="https://staticmap.openstreetmap.de/staticmap.php?cent…#f51a7ecaa7
+    Button#save variant="primary" action=save{}
+      Text#save_text text="Add spot"
+    Button#cancel variant="borderless" action=back{}
+      Text#cancel_text text="Cancel"
+
+## screen edit
+  Column#root
+    Row#top align="center" justify="spaceBetween"
+      Text#title text="## Edit spot"
+      Button#back_btn variant="borderless" action=back{}
+        Text#back_text text="Cancel"
+    TextField#name label="Name" placeholder="Spot name" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#category label="Type" placeholder="Cafe, park, viewpoint, shop" value="Place" variant="shortText"
+    CheckBox#favorite label="Favorite" value=false
+    Card#location_card
+      Column#location_body
+        Text#location_title text="### Location"
+        Text#location_status variant="caption" text="Tap Use location to save exact GPS and fill the address."
+        TextField#address label="Address" placeholder="Readable address" value="" variant="shortText"
+        Text#gps_text variant="caption" text="GPS: 0, 0"
+        Button#here_btn action=here{}
+          Row#here_child align="center"
+            Icon#here_icon name="locationOn"
+            Text#here_text text="Refresh location"
+    Card#photo_card
+      Column#photo_body
+        Text#photo_title text="### Photo"
+        Text#photo_status variant="caption" text="Add a photo, or Spot Saver will show a map preview."
+        Row#photo_actions
+          Button#photo_btn action=photo{}
+            Row#photo_child align="center"
+              Icon#photo_icon name="photo"
+              Text#photo_text text="Change photo"
+          Button#clear_photo_btn variant="borderless" action=clear_photo{}
+            Text#clear_photo_text text="Use map preview"
+    TextField#notes label="Notes" placeholder="Why this place matters" value="" variant="longText"
+    Image#preview variant="mediumFeature" url="https://staticmap.openstreetmap.de/staticmap.php?cent…#f51a7ecaa7
+    Button#save variant="primary" action=save_edit{}
+      Text#save_text text="Save changes"
+    Button#delete action=remove_edit{}
+      Row#delete_child align="center"
+        Icon#delete_icon name="delete"
+        Text#delete_text text="Delete spot"
+    Button#cancel variant="borderless" action=back{}
+      Text#cancel_text text="Cancel"
+
+## actions
+clear_photo button={}
+  /draft/photoStatus = "Photo removed. A map preview will be shown instead."
+  headless ok "Done" #ce49bd4f41
+here button={} toast=["Location added"] native=[["location",null]]
+  /draft/address = "AI says hi"
+  /draft/locationStatus = "Address added. You can edit it before saving."
+  /draft/pos/lat = 47.6062
+  /draft/pos/lng = -122.3321
+  headless refused "AI is not connected — add a key in Utopia settings"
+mark_visit button={"id":"s3","visitCount":3} toast=["Visit logged"]
+  /spots/2/lastVisited = "2026-03-14"
+  /spots/2/updatedAt = "2026-03-14T15:09:26.000Z"
+  /spots/2/visitCount = 4
+  /spots_by_revisit/0/lastVisited = "2026-03-14"
+  /spots_by_revisit/0/updatedAt = "2026-03-14T15:09:26.000Z"
+  /spots_by_revisit/0/visitCount = 4
+  headless ok "Visit logged" unchanged
+new_spot button={} →add
+  headless ok "Done" unchanged
+open_map button={"lat":38.7153,"lng":-9.1604} native=[["openUrl","https://www.openstreetmap.org/?mlat=38.7153&mlon=-9.1604&zoom=17"]]
+photo button={} toast=["Photo added"] native=[["pickImage",{"camera":false}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+  /draft/photoStatus = "Photo added."
+remove button={"id":"s3"} toast=["Spot removed"]
+  /category_chart = [{"label":"Viewpoint","value":1},{"label":"Cafe","valu…#626566cd68
+  /count = 3
+  /spots = [{"address":"Largo da Graça, Lisbon","at":"2026-09-18T…#f3b1b8054f
+  /spots_by_revisit = [{"address":"Largo da Graça, Lisbon","at":"2026-09-18T…#f3b1b8054f
+  /stats/favorites = 1
+  /stats/this_week = 3
+  /stats/total = 3
+  headless ok "Spot removed" unchanged
+remove_edit button={} toast=["Spot removed"]
+  headless ok "Spot removed" unchanged
+save button={} toast=["Name the spot first"]
+  headless ok "Name the spot first" unchanged
+save_edit button={} toast=["Name the spot first"]
+  headless ok "Name the spot first" unchanged
+start_edit button={"address":"Jardim da Estrela, Lisbon","category":"Park","favo…#ce1c545f76 →edit
+  /draft/address = "Jardim da Estrela, Lisbon"
+  /draft/category = "Park"
+  /draft/favorite = true
+  /draft/locationStatus = "Edit the address or refresh location if needed."
+  /draft/name = "Jardim da Estrela Bench"
+  /draft/notes = "Shaded bench near the kiosk. Good reading spot."
+  /draft/photoStatus = "Add a new photo or keep the current preview."
+  /draft/pos/lat = 38.7153
+  /draft/pos/lng = -9.1604
+  /editing/id = "s3"
+  headless ok "Done" #3384d6c505
+toggle_favorite button={"favorite":true,"id":"s3"}
+  /spots/2/favorite = false
+  /spots/2/updatedAt = "2026-03-14T15:09:26.000Z"
+  /spots_by_revisit/0/favorite = false
+  /spots_by_revisit/0/updatedAt = "2026-03-14T15:09:26.000Z"
+  /stats/favorites = 1
+  headless ok "Done" unchanged
+
+## expressions ×26
+{"@call":"add","args":{"a":{"@path":"/$eve…#5b6aa3fa06 → 1
+{"@call":"and","args":{"values":[{"@call":…#c19b740fd0 → true
+{"@call":"count","args":{"above":{"at":{"@…#200c1453ab → 4
+{"@call":"count","args":{"below":{"lastVis…#21cc46b385 → 0
+{"@call":"count","args":{"list":{"@path":"…#28ae670704 → 2
+{"@call":"formatString","args":{"value":"$…#ffc48bae76 → " · Last visit  ·  visits"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"G…#a14235dff8 → "GPS: 0, 0"
+{"@call":"formatString","args":{"value":"R…#e0dcef0df0 → "Reverse-geocode these coordinates into one sh…#dc086306ee
+{"@call":"formatString","args":{"value":"h…#88818bdd10 → "https://www.openstreetmap.org/?mlat=&mlon=&zoom=17"
+{"@call":"groupCount","args":{"field":"cat…#fe1c69109c → [{"label":"Viewpoint","value":1},{"label":"Caf…#1ceb9c323a
+{"@call":"if","args":{"condition":{"@call"…#ae33a26ba8 → []
+{"@call":"if","args":{"condition":{"@call"…#ffff02f7db → "You are up to date. Add a new spot when you find one."
+{"@call":"if","args":{"condition":{"@call"…#034823a706 → "https://staticmap.openstreetmap.de/staticmap.…#f51a7ecaa7
+{"@call":"if","args":{"condition":{"@call"…#6dac28e86e → "https://staticmap.openstreetmap.de/staticmap.…#59e4bb404c
+{"@call":"if","args":{"condition":{"@path"…#9620be9f1c → "☆"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
+{"@call":"length","args":{"value":{"@path":"/spots"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/…#6ef321f7e2 → true
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"lastVisited"…#d2b82efa45 → []
+{"@call":"sort","args":{"by":"lastVisited"…#0461b14558 → [{"address":"Jardim da Estrela, Lisbon","at":"…#3502db6bef
+{"@call":"take","args":{"list":{"@path":"/…#73c56d00c3 → []
+{"@call":"today","args":{}} → "2026-03-14"

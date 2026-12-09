@@ -1,0 +1,684 @@
+# billable-hours — Billable Hours
+
+## data
+start #88f90ce367 entries:[11] invoices:[5] lines:[8] clients:[4] projects:[3] expenses:[2] timer:object settings:object inv:object ed:object cd:object pd:object xd:object ui:object view:object
+computed /view/s/owed = 1648.6
+computed /view/s/paid = 300
+computed /view/s/billed = 1948.6
+computed /view/s/overdue = 0
+computed /view/s/week = 33.5
+computed /view/s/unbilled = 18.5
+computed /view/list = [{"amount":3808,"client":"Kite Labs","currency":"EUR",…#2e4d75a8b4
+computed /view/time = [{"client":"Bloom Studio","date":"2026-12-07","hours":…#1452733158
+computed /view/costs = [{"amount":49,"billable":true,"client":"Northwind","da…#87f67f0a50
+computed /view/run = []
+computed /view/def = "USD"
+computed /view/inv/cur = "USD"
+computed /view/inv/kind = "Invoice"
+computed /view/inv/status = "Draft"
+computed /view/inv/tone = "warn"
+computed /view/inv/lines = []
+computed /view/inv/sub = 0
+computed /view/inv/tax = 0
+computed /view/inv/total = 0
+computed /view/inv/time = []
+computed /view/inv/hours = 0
+computed /view/inv/costs = []
+computed /view/r/bvp = [{"label":"Paid","value":300},{"label":"Outstanding","value":1648.6}]
+computed /view/r/byClient = [{"label":"Northwind","value":1128.6},{"label":"Junipe…#a97e871256
+computed /view/r/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/r/hbc = [{"label":"Northwind","value":17.25},{"label":"Kite La…#5c18ee3509
+reload same; reopen same
+without /entries: filled
+migrate 0→1: /$golden = 87; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⏱️ Billable Hours" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share the last 7 days"}
+        Icon#b_share_i name="share"
+      Button#b_new action=newEntry{} variant="primary"
+        Text#b_new_t text="+ Entry"
+    Row#stats
+      Stat#st_week label="Last 7 days" value=33.5 caption="h"
+      Stat#st_unb label="Unbilled" value=18.5 caption="h"
+      Stat#st_owed label="Unpaid" value="$1,649"
+    Card#tm_card
+      Column#tm_col
+        Text#tm_head text="**⏱ Timer.** Pick a project, then start. It keeps run…#11598799fa
+        List#tm_run
+          rows /view/run ×0
+        TextField#tm_task label="Working on" value="" placeholder="e.g. Homepage build"
+        Text#tm_ph text="Project" variant="caption"
+        List#tm_proj direction="horizontal"
+          rows /projects ×3
+            Button#tm_proj_b action=pickTmProject{"client":"Northwind","name":"Northwind website","rate":95}
+              Text#tm_proj_t text="Northwind website"
+            … 2 more rows #dd0b2ec932
+        Text#tm_ch text="…or just a client" variant="caption"
+        List#tm_cli direction="horizontal"
+          rows /clients ×4
+            Button#tm_cli_b action=pickTmClient{"name":"Northwind","rate":95}
+              Text#tm_cli_t text="Northwind"
+            … 3 more rows #3cddfec7dc
+        Button#tm_go action=timer{} variant="primary"
+          Text#tm_go_t text="▶ Start timer"
+    Tabs#tabs tabs=["Time","Invoices","Clients","Reports"]
+      tab 0:
+        Column#tab_time
+          Row#t_head align="center"
+            Text#t_h text="### Time entries" weight=1
+            Button#t_new action=newEntry{} variant="borderless"
+              Text#t_new_t text="+ Entry"
+          ChoicePicker#t_filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Unbilled","value…#556a90b4b8
+          TextField#t_search label="Search" value="" placeholder="Task, client, project…"
+          List#t_list
+            rows /view/time ×11
+              Card#t_row
+                Row#t_body align="center"
+                  Column#t_info weight=1
+                    Text#t_title text="**Logo revisions**"
+                    Text#t_meta text="Bloom Studio · Bloom rebrand · Mon Dec 7 · unbilled" variant="caption"
+                  Text#t_hrs text="**1.25 h**"
+                  Button#t_edit variant="borderless" action=editEntry{"id":"e11"} @accessibility={"label":"Edit entry"}
+                    Text#t_edit_t text="Edit"
+              … 10 more rows #9152812ce7
+          Text#t_empty text="" variant="caption"
+          Row#x_head align="center"
+            Text#x_h text="### Expenses" weight=1
+            Button#x_new action=newExpense{} variant="borderless"
+              Text#x_new_t text="+ Expense"
+          List#x_list
+            rows /view/costs ×2
+              Card#x_row
+                Row#x_body align="center"
+                  Column#x_info weight=1
+                    Text#x_title text="**Stock photos**"
+                    Text#x_meta text="Northwind · Dec 2 · billable" variant="caption"
+                  Text#x_amt text="**$49.00**"
+                  Button#x_edit variant="borderless" action=editExpense{"id":"x1"} @accessibility={"label":"Edit expense"}
+                    Text#x_edit_t text="Edit"
+              … 1 more rows #32ecb6e2d1
+          Text#x_empty text="" variant="caption"
+      tab 1:
+        Column#tab_inv
+          Row#i_head align="center"
+            Text#i_h text="### Invoices" weight=1
+            Button#i_est action=newInvoice{"kind":"Estimate"} variant="borderless"
+              Text#i_est_t text="+ Estimate"
+            Button#i_new action=newInvoice{"kind":"Invoice"}
+              Text#i_new_t text="+ Invoice"
+          ChoicePicker#i_filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Unpaid","value":…#78f60bcabe
+          TextField#i_search label="Search" value="" placeholder="Client, number, status…"
+          List#i_list
+            rows /view/list ×5
+              Card#i_row
+                Row#i_body align="center"
+                  Column#i_info weight=1
+                    Text#i_title text="**Kite Labs**"
+                    Text#i_meta text="Estimate #1043 · €3,808.00 · due Dec 19" variant="caption"
+                  Badge#i_badge text="Estimate" tone="muted"
+                  Button#i_open variant="borderless" action=openInv{"id":"i5"} @accessibility={"label":"Open invoice"}
+                    Text#i_open_t text="Open"
+              … 4 more rows #db0cd767c6
+          Text#i_empty text="" variant="caption"
+      tab 2:
+        Column#tab_cli
+          Row#c_head align="center"
+            Text#c_h text="### Clients" weight=1
+            Button#c_new action=newClient{} variant="borderless"
+              Text#c_new_t text="+ Client"
+          List#c_list
+            rows /clients ×4
+              Card#c_row
+                Row#c_body align="center"
+                  Column#c_info weight=1
+                    Text#c_title text="**Northwind**"
+                    Text#c_meta text="northwind@example.com · USD · $95.00/h" variant="caption"
+                    Text#c_owes text="Owes $1,128.60 · 6.25 h unbilled" variant="caption"
+                  Button#c_edit variant="borderless" action=editClient{"id":"c1"} @accessibility={"label":"Edit client"}
+                    Text#c_edit_t text="Edit"
+              … 3 more rows #c0dc34f6dd
+          Text#c_empty text="" variant="caption"
+          Row#p_head align="center"
+            Text#p_h text="### Projects & budgets" weight=1
+            Button#p_new action=newProject{} variant="borderless"
+              Text#p_new_t text="+ Project"
+          List#p_list
+            rows /projects ×3
+              Card#p_row
+                Column#p_col
+                  Row#p_top align="center"
+                    Column#p_info weight=1
+                      Text#p_title text="**Northwind website**"
+                      Text#p_meta text="Northwind · 95/h · hours budget" variant="caption"
+                    Button#p_edit variant="borderless" action=editProject{"id":"p1"} @accessibility={"label":"Edit project"}
+                      Text#p_edit_t text="Edit"
+                  Progress#p_bar value=16.5 max=40 label="16.5 of 40 h used"
+              … 2 more rows #69fc657042
+          Text#p_empty text="" variant="caption"
+      tab 3:
+        Column#tab_rep
+          Row#r_stats
+            Stat#r_billed label="Billed" value="$1,949"
+            Stat#r_paid label="Paid" value="$300"
+            Stat#r_owed label="Unpaid" value="$1,649"
+          Progress#r_prog value=300 max=1948.6 label="Collected 15% of what you billed"
+          Text#r_empty text="Money totals count invoices in USD, your default currency." variant="caption"
+          Card#r_c1
+            Plot#r_bvp variant="donut" title="Billed vs paid" data=[{"label":"Paid","value":300},{"label":"Outstanding","value":1648.6}]
+          Card#r_c2
+            Plot#r_byc variant="bar" title="Billed by client" data=[{"label":"Northwind","value":1128.6},{"label":"Junipe…#a97e871256
+          Card#r_c3
+            Plot#r_day variant="bar" title="Hours per day · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Card#r_c4
+            Plot#r_hbc variant="donut" title="Hours by client" data=[{"label":"Northwind","value":17.25},{"label":"Kite La…#5c18ee3509
+          Card#r_set
+            Column#r_setc
+              Text#r_set_h text="### Settings"
+              TextField#r_from label="Your business name (on PDFs)" value="Your Studio" placeholder="e.g. Your Studio"
+              ChoicePicker#r_cur label="Default currency" displayStyle="chips" variant="mutuallyExclusive" value="USD" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#643ee95536
+
+## screen invoice
+  Column#root
+    Row#v_head align="center"
+      Text#v_title text="## Invoice #" weight=1
+      Badge#v_badge text="Draft" tone="warn"
+    ChoicePicker#v_kind displayStyle="chips" variant="mutuallyExclusive" value="Invoice" options=[{"label":"Invoice","value":"Invoice"},{"label":"Estim…#5b9ee0373a
+    TextField#v_client label="Client" value="" placeholder="Client name" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#91f5128068
+    List#v_picks direction="horizontal"
+      rows /clients ×4
+        Button#v_picks_b action=pickInvClient{"currency":"USD","email":"northwind@example.c…#197a0e9ed6
+          Text#v_picks_t text="Northwind"
+        … 3 more rows #a168634173
+    TextField#v_email label="Client email" value="" placeholder="billing@example.com" @checks=[{"condition":{"code":"INVALID_EMAIL","message":"Enter…#1488d23ab5
+    DateTimeInput#v_issued label="Issued" enableDate=true value=""
+    DateTimeInput#v_due label="Due" enableDate=true value=""
+    ChoicePicker#v_cur label="Currency" displayStyle="chips" variant="mutuallyExclusive" value="USD" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#643ee95536
+    TextField#v_tax label="Tax %" value=0 variant="number"
+    Text#v_items_h text="### Items"
+    List#v_lines
+      rows /view/inv/lines ×0
+    Text#v_l_empty text="No items yet. Add one below or bill tracked time." variant="caption"
+    Card#v_add_card
+      Column#v_add_col
+        TextField#v_add_what label="Item" value="" placeholder="e.g. Design work"
+        TextField#v_add_qty label="Qty or hours" value=1 variant="number"
+        TextField#v_add_price label="Price" value=0 variant="number"
+        Button#v_add action=addLine{}
+          Text#v_add_t text="+ Add item"
+    Card#v_tot_card
+      Column#v_tot_col
+        Text#v_sub text="Subtotal **$0.00**"
+        Text#v_taxl text="Tax (0%) **$0.00**"
+        Text#v_total text="### Total $0.00"
+    Card#v_bill_card
+      Column#v_bill_col
+        Text#v_bill_h text="### Bill tracked time"
+        Text#v_bill_txt text="Pick a client to see their unbilled time and expenses." variant="caption"
+        Button#v_bill_all action=billAll{}
+          Text#v_bill_all_t text="Add all unbilled time"
+        List#v_tlist
+          rows /view/inv/time ×0
+        Text#v_cost_txt text="No billable expenses waiting." variant="caption"
+        List#v_clist
+          rows /view/inv/costs ×0
+    Text#v_send_h text="### Send and get paid"
+    Button#v_pdf action=pdf{} variant="primary"
+      Text#v_pdf_t text="📄 Send as PDF"
+    Button#v_share action=shareInv{}
+      Text#v_share_t text="Share as text"
+    Button#v_remind action=remind{}
+      Text#v_remind_t text="✉️ Remind client"
+    Button#v_rme action=remindMe{}
+      Text#v_rme_t text="🔔 Remind me on the due date"
+    Button#v_paid action=togglePaid{}
+      Text#v_paid_t text="✓ Mark paid"
+    Button#v_conv action=convert{} variant="borderless"
+      Text#v_conv_t text="→ Convert estimate to invoice"
+    Button#v_save action=invSave{} variant="primary"
+      Text#v_save_t text="Save"
+    Button#v_cancel action=invCancel{} variant="borderless"
+      Text#v_cancel_t text="Cancel"
+    Button#v_del action=invDelete{} variant="borderless"
+      Text#v_del_t text="Delete"
+
+## screen entry
+  Column#root
+    Text#e_title text="## New time entry"
+    TextField#e_task label="Task" value="" placeholder="e.g. Homepage build" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cc8196f2df
+    TextField#e_client label="Client" value="" placeholder="Pick below or type"
+    List#e_cpick direction="horizontal"
+      rows /clients ×4
+        Button#e_cpick_b action=pickEdClient{"name":"Northwind","rate":95}
+          Text#e_cpick_t text="Northwind"
+        … 3 more rows #0ae1093b09
+    TextField#e_project label="Project" value="" placeholder="Optional"
+    List#e_ppick direction="horizontal"
+      rows /projects ×3
+        Button#e_ppick_b action=pickEdProject{"client":"Northwind","name":"Northwind website","rate":95}
+          Text#e_ppick_t text="Northwind website"
+        … 2 more rows #54fbb2967d
+    TextField#e_hours label="Hours" value=1 variant="number"
+    TextField#e_rate label="Rate per hour" value=0 variant="number"
+    DateTimeInput#e_date label="Date" enableDate=true value=""
+    CheckBox#e_inv label="Invoiced" value=false
+    Button#f_save action=saveEntry{} variant="primary"
+      Text#f_save_t text="Save"
+    Button#f_cancel action=cancel{} variant="borderless"
+      Text#f_cancel_t text="Cancel"
+    Button#f_del action=delEntry{} variant="borderless"
+      Text#f_del_t text="Delete entry"
+
+## screen client
+  Column#root
+    Text#k_title text="## New client"
+    TextField#k_name label="Name" value="" placeholder="e.g. Northwind" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#688e46937d
+    TextField#k_email label="Billing email" value="" placeholder="billing@example.com" @checks=[{"condition":{"code":"INVALID_EMAIL","message":"Enter…#1488d23ab5
+    ChoicePicker#k_cur label="Currency" displayStyle="chips" variant="mutuallyExclusive" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#643ee95536
+    TextField#k_rate label="Hourly rate" value=0 variant="number"
+    Button#f_save action=saveClient{} variant="primary"
+      Text#f_save_t text="Save"
+    Button#f_cancel action=cancel{} variant="borderless"
+      Text#f_cancel_t text="Cancel"
+    Button#f_del action=delClient{} variant="borderless"
+      Text#f_del_t text="Delete client"
+
+## screen project
+  Column#root
+    Text#q_title text="## New project"
+    TextField#q_name label="Project" value="" placeholder="e.g. Website redesign" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1bd060ec0e
+    TextField#q_client label="Client" value="" placeholder="Pick below or type"
+    List#q_pick direction="horizontal"
+      rows /clients ×4
+        Button#q_pick_b action=pickPdClient{"name":"Northwind","rate":95}
+          Text#q_pick_t text="Northwind"
+        … 3 more rows #819d2672cc
+    TextField#q_rate label="Rate per hour" value=0 variant="number"
+    ChoicePicker#q_by label="Budget in" displayStyle="chips" variant="mutuallyExclusive" value=["Hours"] options=[{"label":"Hours","value":"Hours"},{"label":"Money","value":"Money"}]
+    TextField#q_budget label="Budget" value=0 variant="number"
+    Text#q_tip text="Time logged to this project counts against the budget…#e6bb5717c1 variant="caption"
+    Button#f_save action=saveProject{} variant="primary"
+      Text#f_save_t text="Save"
+    Button#f_cancel action=cancel{} variant="borderless"
+      Text#f_cancel_t text="Cancel"
+    Button#f_del action=delProject{} variant="borderless"
+      Text#f_del_t text="Delete project"
+
+## screen expense
+  Column#root
+    Text#y_title text="## New expense"
+    TextField#y_what label="What for" value="" placeholder="e.g. Stock photos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9f0ef69084
+    TextField#y_amount label="Amount" value=0 variant="number"
+    TextField#y_client label="Client" value="" placeholder="Optional"
+    List#y_pick direction="horizontal"
+      rows /clients ×4
+        Button#y_pick_b action=pickXdClient{"name":"Northwind"}
+          Text#y_pick_t text="Northwind"
+        … 3 more rows #da3864a576
+    DateTimeInput#y_date label="Date" enableDate=true value=""
+    CheckBox#y_bill label="Bill this to the client" value=true
+    Button#y_photo action=photo{}
+      Text#y_photo_t text="📷 Add receipt photo"
+    Image#y_img url="" description="Receipt photo" variant="mediumFeature"
+    Button#f_save action=saveExpense{} variant="primary"
+      Text#f_save_t text="Save"
+    Button#f_cancel action=cancel{} variant="borderless"
+      Text#f_cancel_t text="Cancel"
+    Button#f_del action=delExpense{} variant="borderless"
+      Text#f_del_t text="Delete expense"
+
+## actions
+addLine button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+billAll button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+billCost args={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+billEntry args={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+convert button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+delClient button={}
+  headless ok "Done" unchanged
+delEntry button={}
+  headless ok "Done" unchanged
+delExpense button={}
+  headless ok "Done" unchanged
+delLine args={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+delProject button={}
+  headless ok "Done" unchanged
+editClient button={"id":"c1"} →client
+  /cd/currency = "USD"
+  /cd/email = "northwind@example.com"
+  /cd/id = "c1"
+  /cd/name = "Northwind"
+  /cd/rate = 95
+  headless ok "Done" #a4fbae2dae
+editEntry button={"id":"e11"} →entry
+  /ed/client = "Bloom Studio"
+  /ed/date = "2026-12-07"
+  /ed/hours = 1.25
+  /ed/id = "e11"
+  /ed/project = "Bloom rebrand"
+  /ed/rate = 70
+  /ed/task = "Logo revisions"
+  headless ok "Done" #d62a438751
+editExpense button={"id":"x1"} →expense
+  /xd/amount = 49
+  /xd/client = "Northwind"
+  /xd/date = "2026-12-02"
+  /xd/id = "x1"
+  /xd/what = "Stock photos"
+  headless ok "Done" #6eb1ee3fcb
+editProject button={"id":"p1"} →project
+  /pd/budget = 40
+  /pd/by = "Hours"
+  /pd/client = "Northwind"
+  /pd/id = "p1"
+  /pd/name = "Northwind website"
+  /pd/rate = 95
+  headless ok "Done" #ab75d23dc4
+invCancel button={}
+  headless ok "Done" unchanged
+invDelete button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+invSave button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+newClient button={} →client
+  headless ok "Done" unchanged
+newEntry button={} →entry
+  /ed/date = "2026-03-14"
+  headless ok "Done" #cd2dc1feac
+newExpense button={} →expense
+  /xd/date = "2026-03-14"
+  headless ok "Done" #fd3568b4a1
+newInvoice button={"kind":"Estimate"} →invoice
+  /inv/amount = 0
+  /inv/at = "2026-03-14T15:09:26.000Z"
+  /inv/due = "2026-03-28"
+  /inv/id = "020ffab28567773d"
+  /inv/issued = "2026-03-14"
+  /inv/kind = "Estimate"
+  /inv/num = "1044"
+  /inv/subtotal = 0
+  /inv/taxAmt = 0
+  /invoices = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#1dd408814f
+  /settings/next = 1045
+  /view/inv/kind = "Estimate"
+  /view/inv/status = "Estimate"
+  /view/inv/tone = "muted"
+  /view/list = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#1dd408814f
+  headless ok "Done" #8bd566b71a
+newProject button={} →project
+  headless ok "Done" unchanged
+openInv button={"id":"i5"} →invoice
+  /inv/amount = 3808
+  /inv/client = "Kite Labs"
+  /inv/currency = "EUR"
+  /inv/due = "2026-12-19"
+  /inv/email = "kitelabs@example.com"
+  /inv/id = "i5"
+  /inv/issued = "2026-12-05"
+  /inv/kind = "Estimate"
+  /inv/num = "1043"
+  /inv/sent = true
+  /inv/subtotal = 3200
+  /inv/tax = 19
+  /inv/taxAmt = 608
+  /view/inv/cur = "EUR"
+  /view/inv/hours = 8.5
+  /view/inv/kind = "Estimate"
+  /view/inv/lines = [{"id":"l8","inv":"i5","price":80,"qty":40,"src":"","t…#332b87cb86
+  /view/inv/status = "Estimate"
+  /view/inv/sub = 3200
+  /view/inv/tax = 608
+  /view/inv/time = [{"client":"Kite Labs","date":"2026-12-05","hours":3,"…#59a4e4829c
+  /view/inv/tone = "muted"
+  /view/inv/total = 3808
+  headless ok "Done" #9f6ebe5dc7
+pdf button={} toast=["Open an invoice first"]
+photo button={} toast=["Receipt attached"] native=[["pickImage",{"camera":true}]]
+  /xd/photo = "data:image/jpeg;base64,/9j/AAAA"
+pickEdClient button={"name":"Northwind","rate":95}
+  /ed/client = "Northwind"
+  /ed/rate = 95
+  headless ok "Done" #dd351ffb47
+pickEdProject button={"client":"Northwind","name":"Northwind website","rate":95}
+  /ed/client = "Northwind"
+  /ed/project = "Northwind website"
+  /ed/rate = 95
+  headless ok "Done" #add2c2d961
+pickInvClient button={"currency":"USD","email":"northwind@example.com","name":"Northwind"}
+  /inv/client = "Northwind"
+  /inv/email = "northwind@example.com"
+  /view/inv/costs = [{"amount":49,"billable":true,"client":"Northwind","da…#5692e27af7
+  /view/inv/hours = 6.25
+  /view/inv/time = [{"client":"Northwind","date":"2026-12-04","hours":0.7…#1c6e31d5d4
+  headless ok "Done" #b509342ce3
+pickPdClient button={"name":"Northwind","rate":95}
+  /pd/client = "Northwind"
+  /pd/rate = 95
+  headless ok "Done" #36d6fc1466
+pickTmClient button={"name":"Northwind","rate":95}
+  /timer/client = "Northwind"
+  /timer/rate = 95
+  headless ok "Done" #23a6555052
+pickTmProject button={"client":"Northwind","name":"Northwind website","rate":95}
+  /timer/client = "Northwind"
+  /timer/project = "Northwind website"
+  /timer/rate = 95
+  headless ok "Done" #253237cc1c
+pickXdClient button={"name":"Northwind"}
+  /xd/client = "Northwind"
+  headless ok "Done" #7340757020
+remind button={} toast=["Open an invoice first"]
+remindMe button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+saveClient button={} toast=["Add the client's name"]
+  headless ok "Add the client's name" unchanged
+saveEntry button={} toast=["Add a task"]
+  headless ok "Add a task" unchanged
+saveExpense button={} toast=["Say what it was for"]
+  headless ok "Say what it was for" unchanged
+saveProject button={} toast=["Name the project"]
+  headless ok "Name the project" unchanged
+share button={} native=[["share","⏱️ Last 7 days: 33.5 h · unbilled 18.5 h\n• Mon Dec 7 · Bloom Studio · Logo revisions — 1.25 h\n• Sat Dec 5 · Kite Labs · Prototype…#dbc971a733
+  /ui/md = "⏱️ Last 7 days: 33.5 h · unbilled 18.5 h\n• Mon Dec 7…#b357de3fbd
+shareInv button={} toast=["Open an invoice first"]
+timer button={} toast=["Timer started. It keeps running if you close the app"] native=[["haptic",null]]
+  /timer/on = true
+  /timer/start = "2026-03-14T15:09:26.000Z"
+  /view/run = [{"id":"t"}]
+  headless ok "Timer started. It keeps running if you close the app" #4157da8c0c
+togglePaid button={} toast=["Open an invoice first"]
+  headless ok "Open an invoice first" unchanged
+
+## expressions ×182
+{"@call":"add","args":{"a":{"@call":"mul",…#866a1453f4 → 909
+{"@call":"addDays","args":{"date":{"@call"…#f84618ae4e → "2026-03-28"
+{"@call":"and","args":{"values":[{"@call":…#3d6e4eabed → false
+{"@call":"concat","args":{"values":["Owes …#765f2c8d22 → "Owes $1,648.60 · 18.5 h unbilled"
+{"@call":"concat","args":{"values":[{"@cal…#495c86e396 → "33.5 of NaN h used"
+{"@call":"concat","args":{"values":[{"@cal…#3668904894 → "Invoice # for : $0.00 due \n• Menu photos\n• …#1bd2a232c6
+{"@call":"count","args":{"below":{"due":{"…#770ca7af26 → 0
+{"@call":"daily","args":{"date":"date","da…#d7b4e269f7 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"email","args":{"value":{"@path":"/cd/email"}}} → {"code":"INVALID_EMAIL","message":"Enter a val…#18f6f9dd7b
+{"@call":"email","args":{"value":{"@path":"/inv/email"}}} → {"code":"INVALID_EMAIL","message":"Enter a val…#18f6f9dd7b
+{"@call":"eq","args":{"a":{"@call":"count"…#dc809380af → false
+{"@call":"eq","args":{"a":{"@call":"count"…#89dff3a1a8 → false
+{"@call":"eq","args":{"a":{"@path":"/inv/s…#490867603b → false
+{"@call":"eq","args":{"a":{"@path":"/ui/rem"},"b":"past"}} → false
+{"@call":"eq","args":{"a":{"@path":"/view/…#fff23b832f → false
+{"@call":"filter","args":{"list":{"@path":…#6e6a1e4fbd → [{"id":"l1","inv":"i1","price":300,"qty":1,"sr…#ee20073d67
+{"@call":"find","args":{"id":{"@path":"/$e…#4c226ec75c → null
+{"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
+{"@call":"find","args":{"id":{"@path":"/$e…#64544a1540 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#6c58926da9 → null
+{"@call":"formatCurrency","args":{"currenc…#220d78ef4c → "$1,949"
+{"@call":"formatCurrency","args":{"currenc…#2b534979b5 → "$1,649"
+{"@call":"formatCurrency","args":{"currenc…#696e38aea7 → "$300"
+{"@call":"formatCurrency","args":{"currenc…#16dfca57f7 → "$NaN"
+{"@call":"formatString","args":{"value":"#…#753f4fe58f → "## Invoice #"
+{"@call":"formatString","args":{"value":"#…#bf260c433e → "### Total $0.00"
+{"@call":"formatString","args":{"value":"$…#eef0fc64c1 → " · "
+{"@call":"formatString","args":{"value":"$…#1d13f53a4c → " · "
+{"@call":"formatString","args":{"value":"$…#26c8d1fd66 → " · $0.00"
+{"@call":"formatString","args":{"value":"$…#44faa55902 → "1044"
+{"@call":"formatString","args":{"value":"$…#3b54cb3ef1 → "\n**Subtotal:** $0.00  \n**Tax (0%):** $0.00 …#dd700c2d7b
+{"@call":"formatString","args":{"value":"$…#601da28ea1 → "|  |  | $NaN | $NaN |\n"
+{"@call":"formatString","args":{"value":"$…#a0e2acd05f → "•  · No client ·  —  h\n"
+{"@call":"formatString","args":{"value":"$…#dee5d00ca0 → "Invoice # is due today"
+{"@call":"formatString","args":{"value":"$…#d4913a7e1e → "Invoice # saved"
+{"@call":"formatString","args":{"value":"$…#7198ada8e9 → "Invoice # · "
+{"@call":"formatString","args":{"value":"$…#a11e968ad0 → " · "
+{"@call":"formatString","args":{"value":"$…#17dcd5b998 → " ·  h × "
+{"@call":"formatString","args":{"value":"$…#df869fcf4e → "No client ·  · not billable"
+{"@call":"formatString","args":{"value":"$…#cebace46a5 → "No client · /h · hours budget"
+{"@call":"formatString","args":{"value":"$…#3b9f7be83c → "No client ·  · unbilled"
+{"@call":"formatString","args":{"value":"$…#0304e27eb9 → "no email · USD · $NaN/h"
+{"@call":"formatString","args":{"value":"$…#fa728b07ee → " # · $NaN · due "
+{"@call":"formatString","args":{"value":"$…#11042c8d82 → " × $NaN"
+{"@call":"formatString","args":{"value":"*…#9c6a148559 → "**$NaN**"
+{"@call":"formatString","args":{"value":"**${hours} h**"}} → "** h**"
+{"@call":"formatString","args":{"value":"*…#95396f4cbf → "**New client**"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${task}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"*…#35368e79b8 → "**From:** Your Studio  \n**Bill to:**   \n**I…#22667c5dad
+{"@call":"formatString","args":{"value":"A…#9607b6eedb → "Added 0 h of tracked time"
+{"@call":"formatString","args":{"value":"C…#88991819b1 → "Collected 15% of what you billed"
+{"@call":"formatString","args":{"value":"E…#fc5861a445 → "Expense: "
+{"@call":"formatString","args":{"value":"H…#491de407b1 → "Hi ,\n\nA friendly reminder that Invoice # fo…#dfce1c5a12
+{"@call":"formatString","args":{"value":"L…#f986312cc2 → "Logged 0 h"
+{"@call":"formatString","args":{"value":"N…#ed9f71f133 → "No unbilled time for "
+{"@call":"formatString","args":{"value":"N…#5373b25234 → "Now invoice #"
+{"@call":"formatString","args":{"value":"R…#f5e8033cb9 → "Reminder: Invoice # due "
+{"@call":"formatString","args":{"value":"S…#55385496f1 → "Subtotal **$0.00**"
+{"@call":"formatString","args":{"value":"T…#ef8c5c2a6e → "Tax (0%) **$0.00**"
+{"@call":"formatString","args":{"value":"⏱…#872de22260 → "⏱️ Last 7 days: 33.5 h · unbilled 18.5 h\n"
+{"@call":"formatString","args":{"value":"🔔…#c207f1eee3 → "🔔 Reminder set for "
+{"@call":"gt","args":{"a":{"@call":"count"…#73c0dde972 → true
+{"@call":"gt","args":{"a":{"@path":"/$event/rate"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#bc684c46cf → "Draft"
+{"@call":"if","args":{"condition":{"@call"…#5308fb28cc → "warn"
+{"@call":"if","args":{"condition":{"@call"…#6885079a6a → "Marked unpaid"
+{"@call":"if","args":{"condition":{"@call"…#b48ec82aa0 → "Paid"
+{"@call":"if","args":{"condition":{"@call"…#27b0ec37f0 → "✓ Mark paid"
+{"@call":"if","args":{"condition":{"@call"…#cd34821cce → 33.5
+{"@call":"if","args":{"condition":{"@call"…#a0e98842f3 → "Draft"
+{"@call":"if","args":{"condition":{"@call"…#5046024e9a → "warn"
+{"@call":"if","args":{"condition":{"@call"…#b56c95ee27 → null
+{"@call":"if","args":{"condition":{"@call"…#cda93fa0c0 → null
+{"@call":"if","args":{"condition":{"@call"…#2ee108e445 → null
+{"@call":"if","args":{"condition":{"@call"…#6d092826e1 → null
+{"@call":"if","args":{"condition":{"@call"…#37cf913e26 → null
+{"@call":"if","args":{"condition":{"@call"…#71f61dd40a → null
+{"@call":"if","args":{"condition":{"@call"…#d95a79f8aa → null
+{"@call":"if","args":{"condition":{"@call"…#90fb31c1b9 → 0
+{"@call":"if","args":{"condition":{"@call"…#740ed93c50 → "USD"
+{"@call":"if","args":{"condition":{"@call"…#2ea896e3b0 → "USD"
+{"@call":"if","args":{"condition":{"@call"…#c07e11ff30 → "Invoice"
+{"@call":"if","args":{"condition":{"@call"…#77529721cb → "Hours"
+{"@call":"if","args":{"condition":{"@call"…#ae855ea3b8 → "USD"
+{"@call":"if","args":{"condition":{"@call"…#449adb36ec → "USD"
+{"@call":"if","args":{"condition":{"@call"…#d618193c09 → "Invoice"
+{"@call":"if","args":{"condition":{"@call"…#1cd198f3b3 → "## New client"
+{"@call":"if","args":{"condition":{"@call"…#23764ef3c8 → ""
+{"@call":"if","args":{"condition":{"@call"…#9c7189406f → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#10e52bbc6e → "## New time entry"
+{"@call":"if","args":{"condition":{"@call"…#71cf67ce73 → ""
+{"@call":"if","args":{"condition":{"@call"…#9695731eb5 → ""
+{"@call":"if","args":{"condition":{"@call"…#70276cc7d0 → []
+{"@call":"if","args":{"condition":{"@call"…#3f1b9c80d1 → []
+{"@call":"if","args":{"condition":{"@call"…#98eab2d723 → "Pick a client to see their unbilled time and expenses."
+{"@call":"if","args":{"condition":{"@call"…#aebff8b3f1 → "2026-03-28"
+{"@call":"if","args":{"condition":{"@call"…#476315682d → []
+{"@call":"if","args":{"condition":{"@call"…#90379e4f54 → "Money totals count invoices in USD, your default currency."
+{"@call":"if","args":{"condition":{"@call"…#e7348a58c1 → ""
+{"@call":"if","args":{"condition":{"@call"…#6726502195 → "## New project"
+{"@call":"if","args":{"condition":{"@call"…#c94e277b8e → ""
+{"@call":"if","args":{"condition":{"@call"…#794dd3f72c → "Timed work"
+{"@call":"if","args":{"condition":{"@call"…#ecc92c8963 → "No billable expenses waiting."
+{"@call":"if","args":{"condition":{"@call"…#2cddbff851 → "No items yet. Add one below or bill tracked time."
+{"@call":"if","args":{"condition":{"@call"…#317a55e4d0 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#1afc4ba917 → "## New expense"
+{"@call":"if","args":{"condition":{"@call"…#168bed3e1b → ""
+{"@call":"if","args":{"condition":{"@path"…#8e74312c6e → "**⏱ Timer.** Pick a project, then start. It k…#11598799fa
+{"@call":"if","args":{"condition":{"@path"…#1f66635ec1 → "▶ Start timer"
+{"@call":"if","args":{"condition":{"@path"…#7975fc54b1 → []
+{"@call":"isEmpty","args":{"value":{"@path":"/cd/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/cd/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ed/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ed/task"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/inv/client"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/inv/due"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/inv/email"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/inv/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/pd/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/pd/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#0fd49fa813 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/xd/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/xd/photo"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/xd/what"}}} → true
+{"@call":"lt","args":{"a":{"@path":"/ui/mins"},"b":1}} → true
+{"@call":"max","args":{"list":[0.25,{"@cal…#13c16d359f → 0.25
+{"@call":"not","args":{"value":{"@call":"g…#3857d38a3f → false
+{"@call":"not","args":{"value":{"@call":"g…#5b526d53e1 → true
+{"@call":"not","args":{"value":{"@call":"g…#e0cf4fd077 → true
+{"@call":"not","args":{"value":{"@call":"n…#00b2debe0a → false
+{"@call":"not","args":{"value":{"@call":"n…#c79e62f6db → true
+{"@call":"not","args":{"value":{"@call":"n…#74fec9c76e → false
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"required","args":{"value":{"@path":"/cd/name"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/ed/task"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#d579257403 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/pd/name"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/xd/what"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":2,"value":1}} → 1
+{"@call":"round","args":{"digits":2,"value…#2cf6c1242f → 0
+{"@call":"round","args":{"digits":2,"value…#b6a849f851 → 0
+{"@call":"round","args":{"digits":2,"value…#1a0cdfd31f → 1948.6
+{"@call":"round","args":{"digits":2,"value…#4e99311b8b → 0
+{"@call":"round","args":{"digits":2,"value…#c262197c5a → 0
+{"@call":"round","args":{"digits":2,"value…#dbba3e8b8e → 0
+{"@call":"round","args":{"digits":2,"value…#1b85b3f52f → 0
+{"@call":"round","args":{"digits":2,"value…#41377b0a15 → 0
+{"@call":"round","args":{"digits":2,"value…#dbd40cf53c → 0
+{"@call":"round","args":{"digits":2,"value…#3a7a172eb6 → 300
+{"@call":"round","args":{"digits":2,"value…#87085bd938 → 1648.6
+{"@call":"round","args":{"digits":2,"value…#352f735ca8 → 33.5
+{"@call":"round","args":{"digits":2,"value…#674a3a5e72 → 18.5
+{"@call":"round","args":{"digits":2,"value…#10721fb52a → 18.5
+{"@call":"round","args":{"digits":2,"value…#f1439e0785 → 0
+{"@call":"round","args":{"digits":2,"value…#2a080c7dca → 5390
+{"@call":"round","args":{"digits":2,"value…#574e6968fc → 0
+{"@call":"round","args":{"digits":2,"value…#07cb613780 → 0
+{"@call":"round","args":{"digits":2,"value…#3eca9cec51 → 0
+{"@call":"round","args":{"digits":2,"value…#994fcf32ba → 0
+{"@call":"round","args":{"digits":2,"value…#9ffddb413d → 0
+{"@call":"round","args":{"digits":2,"value…#77fde29210 → 0
+{"@call":"round","args":{"digits":2,"value…#9ce3db6a1d → 0
+{"@call":"round","args":{"digits":2,"value…#9e58c8bb6b → 1
+{"@call":"round","args":{"digits":2,"value…#2ac4ef5311 → 0
+{"@call":"round","args":{"digits":2,"value…#22bb10b326 → 0
+{"@call":"round","args":{"digits":2,"value…#72785f42f0 → 0
+{"@call":"round","args":{"digits":2,"value…#9d9dd0d614 → 0
+{"@call":"round","args":{"digits":2,"value…#983eb1a417 → 0
+{"@call":"round","args":{"digits":2,"value…#e48499fa2d → 0
+{"@call":"round","args":{"digits":2,"value…#f0d1cbe875 → 1
+{"@call":"round","args":{"digits":2,"value…#f0a064160e → 0
+{"@call":"sort","args":{"by":"date","desc"…#bbff8d63cd → [{"client":"Kite Labs","date":"2026-11-30","ho…#ff36ecfa1f
+{"@call":"sort","args":{"by":"date","desc"…#c14da4b832 → [{"client":"Bloom Studio","date":"2026-12-07",…#1452733158
+{"@call":"sort","args":{"by":"date","desc"…#63c06e831f → [{"client":"Bloom Studio","date":"2026-12-07",…#1452733158
+{"@call":"sort","args":{"by":"date","desc"…#ce2a6e6337 → [{"amount":49,"billable":true,"client":"Northw…#87f67f0a50
+{"@call":"sort","args":{"by":"num","desc":…#53cd57d033 → [{"amount":3808,"client":"Kite Labs","currency…#2e4d75a8b4
+{"@call":"sort","args":{"by":"value","desc…#378c6b846e → [{"label":"Northwind","value":1128.6},{"label"…#a97e871256
+{"@call":"sort","args":{"by":"value","desc…#d7ab42dca1 → [{"label":"Northwind","value":17.25},{"label":…#5c18ee3509
+{"@call":"today","args":{}} → "2026-03-14"

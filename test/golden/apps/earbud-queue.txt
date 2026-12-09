@@ -1,0 +1,102 @@
+# earbud-queue — Earbud Queue
+
+## data
+start #dfffeae83d episodes:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","mins":55,"show":"True Echoes","status":"D…#8998a51f75
+computed /view/s/count = 3
+computed /view/s/total = 115
+computed /view/s/avg = 38.3
+computed /view/chart = [{"label":"Queued","value":42},{"label":"Listening","v…#7a0e0e6f3a
+reload same; reopen same
+without /episodes: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎧 Earbud Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share episodes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Episode"
+    Text#tip text="Drag priorities by rating." variant="caption"
+    Row#stats
+      Stat#st_count label="Episodes" value=3
+      Stat#st_avg label="Avg Length" value=38.3 caption="min"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Queued","value":…#4232e947bb
+    TextField#search label="Search" placeholder="Find episodes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Lost Tapes**"
+              Text#r_meta text="True Echoes · 55 min · Done" variant="caption"
+            Badge#r_tag text="Done" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit episode"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d043a7f846
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Length by Status" data=[{"label":"Queued","value":42},{"label":"Listening","v…#7a0e0e6f3a
+
+## screen add
+  Column#root
+    Text#title text="## New episode"
+    TextField#in_title label="Episode" variant="shortText" value="" placeholder="e.g. The Deep Sea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Curious Planet"
+    TextField#in_mins label="Length (min)" variant="number" value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queued"] options=[{"label":"Queued","value":"Queued"},{"label":"Listeni…#1de54336fb
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit episode"
+    TextField#in_title label="Episode" variant="shortText" value="" placeholder="e.g. The Deep Sea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Curious Planet"
+    TextField#in_mins label="Length (min)" variant="number" value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queued"] options=[{"label":"Queued","value":"Queued"},{"label":"Listeni…#1de54336fb
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete episode"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/mins = 55
+  /draft/show = "True Echoes"
+  /draft/status = "Done"
+  /draft/title = "Lost Tapes"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Episode deleted"]
+  headless ok "Episode deleted" unchanged
+save button={} toast=["Episode is required"]
+  headless ok "Episode is required" unchanged
+share button={} native=[["share","🎧 Earbud Queue\n• Lost Tapes\n• Market Moves\n• The Deep Sea"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🎧 Ear…#b6462b85c8 → "🎧 Earbud Queue\n• Lost Tapes\n• Market Moves\n• The Deep Sea"
+{"@call":"find","args":{"id":{"@path":"/$e…#771331ad50 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Queued"
+{"@call":"formatString","args":{"value":"$…#cbc361c5d1 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#7a7a2dcf55 → [{"label":"Queued","value":42},{"label":"Liste…#7a0e0e6f3a
+{"@call":"if","args":{"condition":{"@call"…#661ca2732c → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/episodes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#966abde08d → 38.3
+{"@call":"round","args":{"digits":2,"value…#b1533ba7dd → 115
+{"@call":"sort","args":{"by":"title","desc…#70c766d60d → [{"id":"s3","mins":55,"show":"True Echoes","st…#8998a51f75

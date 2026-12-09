@@ -1,0 +1,123 @@
+# tasting-notes — Tasting Notes
+
+## data
+start #f5597fc3b0 tastings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","notes":"Plum, spice",…#0356fd0491
+computed /view/s/count = 3
+computed /view/s/total = 264
+computed /view/s/avg = 88
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 264
+reload same; reopen same
+without /tastings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👃 Tasting Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tastings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tasting"
+    Text#tip text="Write first impressions." variant="caption"
+    Row#stats
+      Stat#st_count label="Tastings" value=3
+      Stat#st_total label="Total Score" value=264
+      Stat#st_week label="This week" value=264
+    Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find tastings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Malbec**"
+              Text#r_meta text="Dec 5 · 85" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tasting"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #aa02925451
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Tastings by day" data=[{"date":"2026-12-01","id":"s1","notes":"Cherry, earth…#25fa8d114a dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New tasting"
+    TextField#in_wine label="Wine" variant="shortText" value="" placeholder="e.g. Pinot noir" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0575dfb356
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=100 steps=100 value=0
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tasting"
+    TextField#in_wine label="Wine" variant="shortText" value="" placeholder="e.g. Pinot noir" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0575dfb356
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_score label="Score" min=0 max=100 steps=100 value=0
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tasting"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👃 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/notes = "Plum, spice"
+  /draft/remind = ∅
+  /draft/score = 85
+  /draft/wine = "Malbec"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Tasting deleted"]
+  headless ok "Tasting deleted" unchanged
+save button={} toast=["Wine is required"]
+  headless ok "Wine is required" unchanged
+share button={} native=[["share","👃 Tasting Notes\n• Malbec\n• Riesling\n• Pinot noir"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["👃 Tas…#4e1aded0a6 → "👃 Tasting Notes\n• Malbec\n• Riesling\n• Pinot noir"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"daily","args":{"date":"date","da…#85dc9547b0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#53fda509d9 → null
+{"@call":"formatString","args":{"value":"$…#8b884aa37e → " · "
+{"@call":"formatString","args":{"value":"**${wine}**"}} → "****"
+{"@call":"formatString","args":{"value":"👃…#1b30bc9bc1 → "👃 "
+{"@call":"formatString","args":{"value":"👃 ${/draft/wine}"}} → "👃 "
+{"@call":"if","args":{"condition":{"@call"…#3d72d39d07 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/wine"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tastings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#b698c32e6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2cee866360 → 88
+{"@call":"round","args":{"digits":2,"value…#bfd0df9516 → 264
+{"@call":"round","args":{"digits":2,"value…#d02f77bf80 → 264
+{"@call":"sort","args":{"by":"date","desc"…#c520f22510 → [{"date":"2026-12-05","id":"s3","notes":"Plum,…#0356fd0491
+{"@call":"today","args":{}} → "2026-03-14"

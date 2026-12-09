@@ -1,0 +1,121 @@
+# toy-rotation — Toy Rotation
+
+## data
+start #81a0b18505 toys:[3] draft:object ui:object view:object
+computed /view/list = [{"clean":false,"id":"s3","kid":"Ava","spot":"Box B","…#673e74de01
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Out","value":1},{"label":"Box A","value":1}…#2ad6dc855f
+reload same; reopen same
+without /toys: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Toy Rotation" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share toys"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Toy"
+    Text#tip text="Swap a box every two weeks." variant="caption"
+    Row#stats
+      Stat#st_count label="Toys" value=3
+      Stat#st_done label="Cleaned" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 cleaned"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Out","value":"Ou…#2a94f0106c
+    TextField#search label="Search" placeholder="Find toys…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Dolls house"
+            Column#r_info weight=1
+              Text#r_title text="**Dolls house**"
+              Text#r_meta text="Box B · Ava" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit toy"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8f2f6d7383
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Location" data=[{"label":"Out","value":1},{"label":"Box A","value":1}…#2ad6dc855f
+
+## screen add
+  Column#root
+    Text#title text="## New toy"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_toy label="Toy" variant="shortText" value="" placeholder="e.g. Wooden blocks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#214d6ba1c4
+    ChoicePicker#in_spot label="Location" displayStyle="chips" value=["Out"] options=[{"label":"Out","value":"Out"},{"label":"Box A","value…#13522ba5cc
+    TextField#in_kid label="Favourite of" variant="shortText" value="" placeholder="e.g. Leo"
+    CheckBox#in_clean label="Cleaned" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit toy"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_toy label="Toy" variant="shortText" value="" placeholder="e.g. Wooden blocks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#214d6ba1c4
+    ChoicePicker#in_spot label="Location" displayStyle="chips" value=["Out"] options=[{"label":"Out","value":"Out"},{"label":"Box A","value…#13522ba5cc
+    TextField#in_kid label="Favourite of" variant="shortText" value="" placeholder="e.g. Leo"
+    CheckBox#in_clean label="Cleaned" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete toy"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kid = "Ava"
+  /draft/photo = ∅
+  /draft/spot = "Box B"
+  /draft/toy = "Dolls house"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Toy deleted"]
+  headless ok "Toy deleted" unchanged
+save button={} toast=["Toy is required"]
+  headless ok "Toy is required" unchanged
+share button={} native=[["share","🧩 Toy Rotation\n• Dolls house\n• Train set\n• Wooden blocks"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /toys/2/clean = true
+  /view/list/0/clean = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🧩 Toy…#ad66f4bd99 → "🧩 Toy Rotation\n• Dolls house\n• Train set\n• Wooden blocks"
+{"@call":"count","args":{"list":{"@path":"…#fc91a56ba9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2f09fd2025 → null
+{"@call":"first","args":{"value":{"@path":"/draft/spot"}}} → "Out"
+{"@call":"formatString","args":{"value":"$…#0e00775cbb → "1 of 3 cleaned"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${spot} · ${kid}"}} → " · "
+{"@call":"formatString","args":{"value":"${toy}"}} → ""
+{"@call":"formatString","args":{"value":"**${toy}**"}} → "****"
+{"@call":"groupCount","args":{"field":"spo…#210a9304c8 → [{"label":"Out","value":1},{"label":"Box A","v…#2ad6dc855f
+{"@call":"if","args":{"condition":{"@call"…#c8ae626848 → ""
+{"@call":"if","args":{"condition":{"@path"…#ff7fdd198b → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/toy"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/toys"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/toy"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"toy","desc":…#350285e9b9 → [{"clean":false,"id":"s3","kid":"Ava","spot":"…#673e74de01

@@ -1,0 +1,115 @@
+# homebrew-batch — Homebrew Batches
+
+## data
+start #ae07cf7686 batches:[3] draft:object ui:object view:object
+computed /view/list = [{"abv":6,"date":"2026-12-08","id":"s3","name":"Stout"…#3c3b4f251c
+computed /view/s/count = 3
+computed /view/s/total = 3160
+computed /view/s/avg = 1053.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3160
+reload same; reopen same
+without /batches: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧪 Homebrew Batches" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share batches"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Batch"
+    Text#tip text="Record gravity readings." variant="caption"
+    Row#stats
+      Stat#st_count label="Batches" value=3
+      Stat#st_total label="Total Start gravity" value=3160
+      Stat#st_week label="This week" value=3160
+    Chart#trend variant="columns" title="Start gravity · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find batches…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Stout**"
+              Text#r_meta text="Dec 8 · 1060 · 6 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit batch"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #57c2893d9f
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Batches by day" data=[{"abv":5,"date":"2026-12-01","id":"s1","name":"Amber …#db573abcac dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New batch"
+    TextField#in_name label="Batch" variant="shortText" value="" placeholder="e.g. Amber ale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fcdc064420
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_og label="Start gravity" variant="number" value=0
+    Slider#in_abv label="ABV (%)" min=0 max=15 steps=15 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit batch"
+    TextField#in_name label="Batch" variant="shortText" value="" placeholder="e.g. Amber ale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fcdc064420
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_og label="Start gravity" variant="number" value=0
+    Slider#in_abv label="ABV (%)" min=0 max=15 steps=15 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete batch"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/abv = 6
+  /draft/date = "2026-12-08"
+  /draft/id = "s3"
+  /draft/name = "Stout"
+  /draft/og = 1060
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Batch deleted"]
+  headless ok "Batch deleted" unchanged
+save button={} toast=["Batch is required"]
+  headless ok "Batch is required" unchanged
+share button={} native=[["share","🧪 Homebrew Batches\n• Stout\n• Cider\n• Amber ale"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧪 Hom…#b22a5eafb3 → "🧪 Homebrew Batches\n• Stout\n• Cider\n• Amber ale"
+{"@call":"daily","args":{"date":"date","da…#bef9ef2aea → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#8f88c10303 → null
+{"@call":"formatString","args":{"value":"$…#c48fbcf9e8 → " ·  ·  %"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧪…#d304dde2a5 → "🧪 "
+{"@call":"formatString","args":{"value":"🧪 ${/draft/name}"}} → "🧪 "
+{"@call":"if","args":{"condition":{"@call"…#0c2785f5d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/batches"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#92ab44c539 → 1053.3
+{"@call":"round","args":{"digits":2,"value…#4442fb67c6 → 3160
+{"@call":"round","args":{"digits":2,"value…#662ac7efc3 → 3160
+{"@call":"sort","args":{"by":"date","desc"…#926052b793 → [{"abv":6,"date":"2026-12-08","id":"s3","name"…#3c3b4f251c
+{"@call":"today","args":{}} → "2026-03-14"

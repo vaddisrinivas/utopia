@@ -1,0 +1,121 @@
+# chorechamps-allowance — Pocket Money
+
+## data
+start #e737f62655 entrys:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#2ad0262866
+computed /view/s/count = 3
+computed /view/s/total = 10
+computed /view/s/avg = 3.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 10
+computed /view/chart = [{"label":"Earned","value":5},{"label":"Spent","value"…#f84cbee246
+reload same; reopen same
+without /entrys: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💰 Pocket Money" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entrys"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Entry"
+    Text#tip text="Record both pay and spending." variant="caption"
+    Row#stats
+      Stat#st_count label="Entrys" value=3
+      Stat#st_total label="Total Amount" value=10 caption="$"
+      Stat#st_week label="This week" value=10 caption="$"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Earned","value":…#8f21bad9f5
+    TextField#search label="Search" placeholder="Find entrys…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Piggy bank**"
+              Text#r_meta text="Dec 5 · 2 $ · Saved" variant="caption"
+            Badge#r_tag text="Saved" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2d3a683420
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by Type" data=[{"label":"Earned","value":5},{"label":"Spent","value"…#f84cbee246
+    Heatmap#heat title="Entrys by day" data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New entry"
+    TextField#in_note label="What" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_amount label="Amount ($)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#52616e4b9c
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit entry"
+    TextField#in_note label="What" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ed1a56c664
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_amount label="Amount ($)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#52616e4b9c
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete entry"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💰 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amount = 2
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/kind = "Saved"
+  /draft/note = "Piggy bank"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Entry deleted"]
+  headless ok "Entry deleted" unchanged
+save button={} toast=["What is required"]
+  headless ok "What is required" unchanged
+share button={} native=[["share","💰 Pocket Money\n• Piggy bank\n• Sticker book\n• Weekly allowance"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["💰 Poc…#767fe3e7b1 → "💰 Pocket Money\n• Piggy bank\n• Sticker book\…#67230d424c
+{"@call":"daily","args":{"date":"day","day…#b33ca86f58 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fccfe693 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Earned"
+{"@call":"formatString","args":{"value":"$…#0ae4324368 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"💰…#5c8f7bb5f8 → "💰 "
+{"@call":"formatString","args":{"value":"💰 ${/draft/note}"}} → "💰 "
+{"@call":"groupSum","args":{"by":"kind","f…#8ab45e170f → [{"label":"Earned","value":5},{"label":"Spent"…#f84cbee246
+{"@call":"if","args":{"condition":{"@call"…#8ce5cdfede → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/entrys"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3712872900 → 3.3
+{"@call":"round","args":{"digits":2,"value…#ce0139aa66 → 10
+{"@call":"round","args":{"digits":2,"value…#47b48f6ded → 10
+{"@call":"sort","args":{"by":"day","desc":…#325848a108 → [{"amount":2,"day":"2026-12-05","id":"s3","kin…#2ad0262866
+{"@call":"today","args":{}} → "2026-03-14"

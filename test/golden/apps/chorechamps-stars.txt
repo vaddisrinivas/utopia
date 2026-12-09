@@ -1,0 +1,124 @@
+# chorechamps-stars — Star Jar
+
+## data
+start #63bac83c4b stars:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","id":"s3","kid":"Mia","reason":"H…#a1f748d589
+computed /view/s/count = 3
+computed /view/s/total = 4
+computed /view/s/avg = 1.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /stars: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⭐ Star Jar" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share stars"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Star"
+    Text#tip text="Tap + for each star." variant="caption"
+    Row#stats
+      Stat#st_count label="Stars" value=3
+      Stat#st_total label="Total Stars" value=4 caption="★"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find stars…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Homework done**"
+              Text#r_meta text="Mia · 1 ★ · Dec 5" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":1}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit star"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e67799b8c8
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Stars by day" data=[{"day":"2026-12-03","id":"s1","kid":"Mia","reason":"T…#89b469f9c2 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New star"
+    TextField#in_reason label="Reason" variant="shortText" value="" placeholder="e.g. Tidy room" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#92cad3f8f0
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Mia"
+    Slider#in_stars label="Stars (★)" min=0 max=50 steps=50 value=0
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit star"
+    TextField#in_reason label="Reason" variant="shortText" value="" placeholder="e.g. Tidy room" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#92cad3f8f0
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Mia"
+    Slider#in_stars label="Stars (★)" min=0 max=50 steps=50 value=0
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete star"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":1} native=[["haptic",null]]
+  /stars/2/stars = 2
+  /view/list/0/stars = 2
+  /view/s/avg = 1.7
+  /view/s/total = 5
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⭐ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/kid = "Mia"
+  /draft/reason = "Homework done"
+  /draft/remind = ∅
+  /draft/stars = 1
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Star deleted"]
+  headless ok "Star deleted" unchanged
+save button={} toast=["Reason is required"]
+  headless ok "Reason is required" unchanged
+share button={} native=[["share","⭐ Star Jar\n• Homework done\n• Kind to sibling\n• Tidy room"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["⭐ Sta…#19337ffaf0 → "⭐ Star Jar\n• Homework done\n• Kind to sibling\n• Tidy room"
+{"@call":"count","args":{"above":{"day":{"…#567058ee07 → 3
+{"@call":"daily","args":{"date":"day","day…#fab005dcd1 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#8843571d4e → null
+{"@call":"formatString","args":{"value":"$…#a92b13d1dd → " · [{\"id\":\"s1\",\"reason\":\"Tidy room\",\…#2f7b3a78ff
+{"@call":"formatString","args":{"value":"**${reason}**"}} → "****"
+{"@call":"formatString","args":{"value":"⭐…#572cd54689 → "⭐ "
+{"@call":"formatString","args":{"value":"⭐…#64eb726f4c → "⭐ "
+{"@call":"if","args":{"condition":{"@call"…#cd037fd3ab → ""
+{"@call":"isEmpty","args":{"value":{"@path…#be13e150f0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/stars"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#ad5e694424 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#057ad143e7 → 1.3
+{"@call":"round","args":{"digits":2,"value…#a73a163b34 → 4
+{"@call":"sort","args":{"by":"day","desc":…#c314f66181 → [{"day":"2026-12-05","id":"s3","kid":"Mia","re…#a1f748d589
+{"@call":"today","args":{}} → "2026-03-14"

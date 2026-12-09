@@ -1,0 +1,110 @@
+# sales-targets — Sales Targets
+
+## data
+start #132db1fc3b targets:[3] draft:object ui:object view:object
+computed /view/list = [{"closed":3500,"hit":false,"id":"s3","month":"Decembe…#e720ceffd3
+computed /view/s/count = 3
+computed /view/s/total = 25000
+computed /view/s/avg = 8333.3
+computed /view/s/done = 1
+reload same; reopen same
+without /targets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏹 Sales Targets" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share targets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Target"
+    Text#tip text="Update closed after each deal." variant="caption"
+    Row#stats
+      Stat#st_count label="Targets" value=3
+      Stat#st_done label="Target hit" value="1/3"
+      Stat#st_avg label="Avg Target" value=8333.3 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 target hit"
+    TextField#search label="Search" placeholder="Find targets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**December**"
+              Text#r_meta text="9000 $ · 3500 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit target"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9d0fd43f93
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New target"
+    TextField#in_month label="Month" variant="shortText" value="" placeholder="e.g. October" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c89cd57f47
+    TextField#in_target label="Target ($)" variant="number" value=0
+    TextField#in_closed label="Closed ($)" variant="number" value=0
+    CheckBox#in_hit label="Target hit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit target"
+    TextField#in_month label="Month" variant="shortText" value="" placeholder="e.g. October" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c89cd57f47
+    TextField#in_target label="Target ($)" variant="number" value=0
+    TextField#in_closed label="Closed ($)" variant="number" value=0
+    CheckBox#in_hit label="Target hit" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete target"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/closed = 3500
+  /draft/id = "s3"
+  /draft/month = "December"
+  /draft/target = 9000
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Target deleted"]
+  headless ok "Target deleted" unchanged
+save button={} toast=["Month is required"]
+  headless ok "Month is required" unchanged
+share button={} native=[["share","🏹 Sales Targets\n• December\n• November\n• October"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /targets/2/hit = true
+  /view/list/0/hit = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🏹 Sal…#b17d7498cd → "🏹 Sales Targets\n• December\n• November\n• October"
+{"@call":"count","args":{"list":{"@path":"…#f49369e175 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#9f65458d3a → null
+{"@call":"formatString","args":{"value":"$…#654c6a5c68 → "1 of 3 target hit"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#680ce6428d → " $ ·  $"
+{"@call":"formatString","args":{"value":"**${month}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#88e52d2e51 → ""
+{"@call":"if","args":{"condition":{"@path"…#2689dda327 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#93dc6365a0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/targets"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#2f0ed4839a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9d09c3cea2 → 8333.3
+{"@call":"round","args":{"digits":2,"value…#e4e6a73e04 → 25000
+{"@call":"sort","args":{"by":"month","desc…#a37f5d9e35 → [{"closed":3500,"hit":false,"id":"s3","month":…#e720ceffd3

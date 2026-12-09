@@ -1,0 +1,19 @@
+# Settings › Phone features: scroll to the ROW, tap its own Test (features.tsx: testID "test:<label>"), say yes to what the system asks
+# (permissions, Play services' location accuracy, the camera app's shutter and done; never on a phone), then wait up to MS for WANT under the row.
+appId: ${APP}
+---
+- runFlow: {when: {true: '${!PHONE}'}, commands: [stopApp]}
+- runFlow: {file: link.yaml, env: {TO: settings/features}}
+- scrollUntilVisible: {element: {text: "${ROW}"}, direction: DOWN, timeout: 60000, centerElement: true}
+- tapOn: {id: "test:${ROW}"}
+- repeat:
+    while: {notVisible: {text: '${WANT}', below: {text: "${ROW}"}}, true: '${!PHONE}'}
+    times: 20
+    commands:
+      - runFlow: {when: {visible: 'Allow|OK|Turn on|Agree|Take photo'}, commands: [{tapOn: 'Allow|OK|Turn on|Agree|Take photo'}]}
+      - runFlow: {when: {visible: '.*(Shutter|shutter|Capture|capture).*'}, commands: [{tapOn: '.*(Shutter|shutter|Capture|capture).*'}]}
+      - runFlow: {when: {visible: 'Done|Save|✓'}, commands: [{tapOn: 'Done|Save|✓'}]}
+- extendedWaitUntil:
+    visible: {text: '${WANT}', below: {text: "${ROW}"}}
+    timeout: ${MS}
+- runFlow: {when: {true: '${SEE}'}, commands: [{extendedWaitUntil: {visible: '${SEE}', timeout: 20000}}]}

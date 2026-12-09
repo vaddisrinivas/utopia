@@ -1,0 +1,128 @@
+# whisky-shelf — Spirits Shelf
+
+## data
+start #e4f30b1f96 bottles:[3] draft:object ui:object view:object
+computed /view/list = [{"fill":80,"id":"s3","kind":"Rum","name":"Aged rum","…#b1791bd601
+computed /view/s/count = 3
+computed /view/s/total = 175
+computed /view/s/avg = 58.3
+computed /view/chart = [{"label":"Whisky","value":60},{"label":"Gin","value":…#ec29d8fd2b
+reload same; reopen same
+without /bottles: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥃 Spirits Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bottles"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bottle"
+    Text#tip text="Rate before you finish." variant="caption"
+    Row#stats
+      Stat#st_count label="Bottles" value=3
+      Stat#st_avg label="Avg Left" value=58.3 caption="%"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Whisky","value":…#a85d0c4c0e
+    TextField#search label="Search" placeholder="Find bottles…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Aged rum"
+            Column#r_info weight=1
+              Text#r_title text="**Aged rum**"
+              Text#r_meta text="Rum · 80 % · 4" variant="caption"
+            Badge#r_tag text="Rum" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bottle"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #561b9c1d72
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Left by Type" data=[{"label":"Whisky","value":60},{"label":"Gin","value":…#ec29d8fd2b
+
+## screen add
+  Column#root
+    Text#title text="## New bottle"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Bottle" variant="shortText" value="" placeholder="e.g. Single malt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#34b98e49ba
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Whisky"] options=[{"label":"Whisky","value":"Whisky"},{"label":"Gin","v…#f9368c1e31
+    Slider#in_fill label="Left (%)" min=0 max=100 steps=100 value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bottle"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Bottle" variant="shortText" value="" placeholder="e.g. Single malt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#34b98e49ba
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Whisky"] options=[{"label":"Whisky","value":"Whisky"},{"label":"Gin","v…#f9368c1e31
+    Slider#in_fill label="Left (%)" min=0 max=100 steps=100 value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bottle"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/fill = 80
+  /draft/id = "s3"
+  /draft/kind = "Rum"
+  /draft/name = "Aged rum"
+  /draft/photo = ∅
+  /draft/rating = 4
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Bottle deleted"]
+  headless ok "Bottle deleted" unchanged
+save button={} toast=["Bottle is required"]
+  headless ok "Bottle is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥃 Spirits Shelf\n• Aged rum\n• Dry gin\n• Single malt"]]
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🥃 Spi…#5842e047f8 → "🥃 Spirits Shelf\n• Aged rum\n• Dry gin\n• Single malt"
+{"@call":"find","args":{"id":{"@path":"/$e…#5ad8f27a91 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Whisky"
+{"@call":"formatString","args":{"value":"$…#82b7cf2dcb → " ·  % · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"kind","f…#434416fbef → [{"label":"Whisky","value":60},{"label":"Gin",…#ec29d8fd2b
+{"@call":"if","args":{"condition":{"@call"…#24199e88fd → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bottles"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ea23d7b888 → 58.3
+{"@call":"round","args":{"digits":2,"value…#de45131432 → 175
+{"@call":"sort","args":{"by":"name","desc"…#2b5f23b92a → [{"fill":80,"id":"s3","kind":"Rum","name":"Age…#b1791bd601

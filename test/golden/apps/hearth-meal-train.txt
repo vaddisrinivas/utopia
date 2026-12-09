@@ -1,0 +1,138 @@
+# hearth-meal-train — Meal Train
+
+## data
+start #2788e166a7 meals:[3] draft:object ui:object view:object
+computed /view/list = [{"cook":"Maya","date":"2026-12-10","delivered":false,…#b2d2c6b75e
+computed /view/s/count = 3
+computed /view/s/done = 0
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍛 Meal Train" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Ask about allergies." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=3
+      Stat#st_done label="Delivered" value="0/3"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Ring#progress value=0 max=3 size=92 label="0 of 3 delivered"
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Maya"
+            Column#r_info weight=1
+              Text#r_title text="**Maya**"
+              Text#r_meta text="Dec 10 · Pasta" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #08c941ee0c
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Meals by day" data=[{"cook":"Ruth","date":"2026-12-08","delivered":false,…#407d7bb032 dateKey="date" weeks=12
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cook label="Cook" variant="shortText" value="" placeholder="e.g. Ruth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#584a213f3b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Chicken soup"
+    CheckBox#in_delivered label="Delivered" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cook label="Cook" variant="shortText" value="" placeholder="e.g. Ruth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#584a213f3b
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Chicken soup"
+    CheckBox#in_delivered label="Delivered" value=false
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍛 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cook = "Maya"
+  /draft/date = "2026-12-10"
+  /draft/dish = "Pasta"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Cook is required"]
+  headless ok "Cook is required" unchanged
+share button={} native=[["share","🍛 Meal Train\n• Maya\n• Sam\n• Ruth"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /meals/2/delivered = true
+  /view/list/0/delivered = true
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🍛 Mea…#d74f0d3c58 → "🍛 Meal Train\n• Maya\n• Sam\n• Ruth"
+{"@call":"count","args":{"above":{"date":{…#0321f0aa83 → 3
+{"@call":"count","args":{"list":{"@path":"…#e159335e99 → 0
+{"@call":"daily","args":{"date":"date","da…#ff6ee6151e → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"formatString","args":{"value":"$…#1d47238ba9 → "0 of 3 delivered"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "0/3"
+{"@call":"formatString","args":{"value":"${cook}"}} → ""
+{"@call":"formatString","args":{"value":"$…#c9f16764bf → " · "
+{"@call":"formatString","args":{"value":"**${cook}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍛…#53e64536d5 → "🍛 "
+{"@call":"formatString","args":{"value":"🍛 ${/draft/cook}"}} → "🍛 "
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#17684708df → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/cook"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#6235b1c21e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#f724081fbe → [{"cook":"Maya","date":"2026-12-10","delivered…#b2d2c6b75e
+{"@call":"today","args":{}} → "2026-03-14"

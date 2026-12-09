@@ -1,0 +1,113 @@
+# hearth-paint-colors — Paint Colors
+
+## data
+start #5f0211bfe8 colors:[3] draft:object ui:object view:object
+computed /view/list = [{"code":"BM-HC-154","gallons":1,"id":"s3","name":"Nav…#7898340a8f
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/chart = [{"label":"Bedroom","value":2},{"label":"Living","valu…#3df392293d
+reload same; reopen same
+without /colors: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎨 Paint Colors" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share colors"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Color"
+    Text#tip text="Photo the can label." variant="caption"
+    Row#stats
+      Stat#st_count label="Colors" value=3
+      Stat#st_avg label="Avg Gallons" value=2 caption="gal"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
+    TextField#search label="Search" placeholder="Find colors…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Navy Door"
+            Column#r_info weight=1
+              Text#r_title text="**Navy Door**"
+              Text#r_meta text="Garage · BM-HC-154 · 1 gal" variant="caption"
+            Badge#r_tag text="Garage" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit color"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #dc0f21a81a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Gallons by Room" data=[{"label":"Bedroom","value":2},{"label":"Living","valu…#3df392293d
+
+## screen add
+  Column#root
+    Text#title text="## New color"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Soft Sage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    TextField#in_code label="Code" variant="shortText" value="" placeholder="e.g. SW-6178"
+    Slider#in_gallons label="Gallons (gal)" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit color"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Soft Sage" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#bd243487fc
+    TextField#in_code label="Code" variant="shortText" value="" placeholder="e.g. SW-6178"
+    Slider#in_gallons label="Gallons (gal)" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete color"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = "BM-HC-154"
+  /draft/gallons = 1
+  /draft/id = "s3"
+  /draft/name = "Navy Door"
+  /draft/photo = ∅
+  /draft/room = "Garage"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Color deleted"]
+  headless ok "Color deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","🎨 Paint Colors\n• Navy Door\n• Soft Sage\n• Warm White"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🎨 Pai…#5477c0d897 → "🎨 Paint Colors\n• Navy Door\n• Soft Sage\n• Warm White"
+{"@call":"find","args":{"id":{"@path":"/$e…#211fe34540 → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"$…#a6946d3b32 → " ·  ·  gal"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"room","f…#359f3a537b → [{"label":"Bedroom","value":2},{"label":"Livin…#3df392293d
+{"@call":"if","args":{"condition":{"@call"…#3a4257a77a → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/colors"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9502db9aeb → 2
+{"@call":"round","args":{"digits":2,"value…#2e513c0b44 → 6
+{"@call":"sort","args":{"by":"name","desc"…#2b7a07580e → [{"code":"BM-HC-154","gallons":1,"id":"s3","na…#7898340a8f

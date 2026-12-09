@@ -1,0 +1,126 @@
+# rec-class-signup — Class Signups
+
+## data
+start #b69c0ea360 signups:[3] draft:object ui:object view:object
+computed /view/list = [{"class":"Yoga","date":"2026-12-07","id":"s1","name":…#de73f8ae91
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Yoga","value":1},{"label":"Pottery","value"…#b53cf7070d
+reload same; reopen same
+without /signups: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧘 Class Signups" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share signups"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Signup"
+    Text#tip text="Tick when payment is in." variant="caption"
+    Row#stats
+      Stat#st_count label="Signups" value=3
+      Stat#st_done label="Paid" value="2/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=2 max=3 label="2 of 3 paid"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Yoga","value":"Y…#a9134ce28a
+    TextField#search label="Search" placeholder="Find signups…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Pia**"
+              Text#r_meta text="Yoga · Dec 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit signup"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #906b3132d6
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Class" data=[{"label":"Yoga","value":1},{"label":"Pottery","value"…#b53cf7070d
+
+## screen add
+  Column#root
+    Text#title text="## New signup"
+    TextField#in_name label="Participant" variant="shortText" value="" placeholder="e.g. Pia" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ec7a596b7
+    ChoicePicker#in_class label="Class" displayStyle="chips" value=["Yoga"] options=[{"label":"Yoga","value":"Yoga"},{"label":"Pottery","v…#355cd4d7f2
+    DateTimeInput#in_date label="Starts" enableDate=true value=""
+    CheckBox#in_paid label="Paid" value=false
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit signup"
+    TextField#in_name label="Participant" variant="shortText" value="" placeholder="e.g. Pia" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ec7a596b7
+    ChoicePicker#in_class label="Class" displayStyle="chips" value=["Yoga"] options=[{"label":"Yoga","value":"Yoga"},{"label":"Pottery","v…#355cd4d7f2
+    DateTimeInput#in_date label="Starts" enableDate=true value=""
+    CheckBox#in_paid label="Paid" value=false
+    CheckBox#f_remind label="🔔 Remind me on the starts" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete signup"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧘 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/class = "Yoga"
+  /draft/date = "2026-12-07"
+  /draft/id = "s1"
+  /draft/name = "Pia"
+  /draft/paid = true
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Signup deleted"]
+  headless ok "Signup deleted" unchanged
+save button={} toast=["Participant is required"]
+  headless ok "Participant is required" unchanged
+share button={} native=[["share","🧘 Class Signups\n• Pia\n• Quinn\n• Ray"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /signups/0/paid = false
+  /view/list/0/paid = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🧘 Cla…#9435a1c9e6 → "🧘 Class Signups\n• Pia\n• Quinn\n• Ray"
+{"@call":"count","args":{"above":{"date":{…#2f34b0aec5 → 0
+{"@call":"count","args":{"list":{"@path":"…#9491b8b0bf → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#51f2c5aab5 → null
+{"@call":"first","args":{"value":{"@path":"/draft/class"}}} → "Yoga"
+{"@call":"formatString","args":{"value":"$…#4206e1d8ca → "2 of 3 paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#90aa456458 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧘…#aef09c9b89 → "🧘 "
+{"@call":"formatString","args":{"value":"🧘 ${/draft/name}"}} → "🧘 "
+{"@call":"groupCount","args":{"field":"cla…#05c0d5d12e → [{"label":"Yoga","value":1},{"label":"Pottery"…#b53cf7070d
+{"@call":"if","args":{"condition":{"@call"…#f603e449ca → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/signups"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#8cceb39e30 → [{"class":"Yoga","date":"2026-12-07","id":"s1"…#de73f8ae91
+{"@call":"today","args":{}} → "2026-03-14"

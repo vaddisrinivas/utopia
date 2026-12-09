@@ -1,0 +1,116 @@
+# math-problems — Problem Set
+
+## data
+start #3c81926a49 problems:[3] draft:object ui:object view:object
+computed /view/list = [{"difficulty":7,"id":"s1","problem":"Basel problem","…#8694af243d
+computed /view/s/count = 3
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Calculus","value":7},{"label":"Probability"…#0e6f0b802e
+reload same; reopen same
+without /problems: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ➗ Problem Set" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share problems"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Problem"
+    Text#tip text="Retry the ones you skipped." variant="caption"
+    Row#stats
+      Stat#st_count label="Problems" value=3
+      Stat#st_done label="Solved" value="2/3"
+      Stat#st_avg label="Avg Difficulty" value=5.7
+    Progress#progress value=2 max=3 label="2 of 3 solved"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Algebra","value"…#d4d69acda0
+    TextField#search label="Search" placeholder="Find problems…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Basel problem**"
+              Text#r_meta text="Calculus · 7" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit problem"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f5b52b6a1e
+    Text#empty text="" variant="caption"
+    Chart#chart title="Difficulty by Topic" data=[{"label":"Calculus","value":7},{"label":"Probability"…#0e6f0b802e
+
+## screen add
+  Column#root
+    Text#title text="## New problem"
+    TextField#in_problem label="Problem" variant="shortText" value="" placeholder="e.g. Basel problem" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a0747450a
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Algebra"] options=[{"label":"Algebra","value":"Algebra"},{"label":"Calcu…#b1247a5649
+    Slider#in_difficulty label="Difficulty" min=1 max=10 steps=9 value=1
+    CheckBox#in_solved label="Solved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit problem"
+    TextField#in_problem label="Problem" variant="shortText" value="" placeholder="e.g. Basel problem" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a0747450a
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Algebra"] options=[{"label":"Algebra","value":"Algebra"},{"label":"Calcu…#b1247a5649
+    Slider#in_difficulty label="Difficulty" min=1 max=10 steps=9 value=1
+    CheckBox#in_solved label="Solved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete problem"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/difficulty = 7
+  /draft/id = "s1"
+  /draft/problem = "Basel problem"
+  /draft/solved = true
+  /draft/topic = "Calculus"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Problem deleted"]
+  headless ok "Problem deleted" unchanged
+save button={} toast=["Problem is required"]
+  headless ok "Problem is required" unchanged
+share button={} native=[["share","➗ Problem Set\n• Basel problem\n• Birthday paradox\n• Fermat little theorem"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /problems/0/solved = false
+  /view/list/0/solved = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["➗ Pro…#1e65866e15 → "➗ Problem Set\n• Basel problem\n• Birthday pa…#d5c7de91d6
+{"@call":"count","args":{"list":{"@path":"…#166187ee66 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#842b326b58 → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Algebra"
+{"@call":"formatString","args":{"value":"$…#d0b01b1e94 → "2 of 3 solved"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#3201536311 → " · "
+{"@call":"formatString","args":{"value":"**${problem}**"}} → "****"
+{"@call":"groupSum","args":{"by":"topic","…#1ace45a462 → [{"label":"Calculus","value":7},{"label":"Prob…#0e6f0b802e
+{"@call":"if","args":{"condition":{"@call"…#5740a81fa7 → ""
+{"@call":"if","args":{"condition":{"@path"…#b381f2c536 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#7a731818ee → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/problems"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#7935a837c8 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a93956b478 → 5.7
+{"@call":"round","args":{"digits":2,"value…#f763dd22bc → 17
+{"@call":"sort","args":{"by":"problem","de…#83eb4afa5f → [{"difficulty":7,"id":"s1","problem":"Basel pr…#8694af243d

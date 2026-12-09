@@ -1,0 +1,118 @@
+# doc-watchlist — Documentaries
+
+## data
+start #8a87539221 docs:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","title":"Cosmos","topic":"Science","watche…#bceb092ba2
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Nature","value":1},{"label":"History","valu…#c6f629f3e8
+reload same; reopen same
+without /docs: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎥 Documentaries" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share docs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Doc"
+    Text#tip text="Add why it caught you." variant="caption"
+    Row#stats
+      Stat#st_count label="Docs" value=3
+      Stat#st_done label="Watched" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 watched"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Nature","value":…#55bdd49718
+    TextField#search label="Search" placeholder="Find docs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Cosmos"
+            Column#r_info weight=1
+              Text#r_title text="**Cosmos**"
+              Text#r_meta text="Science" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit doc"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8170899500
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Topic" data=[{"label":"Nature","value":1},{"label":"History","valu…#c6f629f3e8
+
+## screen add
+  Column#root
+    Text#title text="## New doc"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Our Planet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Nature"] options=[{"label":"Nature","value":"Nature"},{"label":"History…#4149c712b1
+    CheckBox#in_watched label="Watched" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit doc"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Our Planet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Nature"] options=[{"label":"Nature","value":"Nature"},{"label":"History…#4149c712b1
+    CheckBox#in_watched label="Watched" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete doc"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/title = "Cosmos"
+  /draft/topic = "Science"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Doc deleted"]
+  headless ok "Doc deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🎥 Documentaries\n• Cosmos\n• Our Planet\n• The Fog of War"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /docs/2/watched = true
+  /view/list/0/watched = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🎥 Doc…#2ecb5af70f → "🎥 Documentaries\n• Cosmos\n• Our Planet\n• The Fog of War"
+{"@call":"count","args":{"list":{"@path":"…#a4e0656fa9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#641681f338 → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Nature"
+{"@call":"formatString","args":{"value":"$…#e5c93dfe22 → "1 of 3 watched"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"${topic}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"top…#926c18495d → [{"label":"Nature","value":1},{"label":"Histor…#c6f629f3e8
+{"@call":"if","args":{"condition":{"@call"…#a169fa83d7 → ""
+{"@call":"if","args":{"condition":{"@path"…#5935e349a8 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/docs"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#8961c06b6f → [{"id":"s3","title":"Cosmos","topic":"Science"…#bceb092ba2

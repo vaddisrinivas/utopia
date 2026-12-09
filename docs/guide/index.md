@@ -52,3 +52,7 @@ Search above, or start here:
 ## Reference
 
 Generated from the code, for people making apps: [app file](../reference/app-file.md), [components](../reference/components.md), [actions](../reference/actions.md), [native ops and permissions](../reference/native.md), [connectors](../reference/connectors.md), [workflow triggers](../reference/triggers.md), [shared data types](../reference/types.md).
+
+## Your own build
+
+- [Make your own Utopia](fork.md): fork it and ship it as your own app, with your name, sign-ins, starter apps and AI server.

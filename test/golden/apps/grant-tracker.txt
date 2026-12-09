@@ -1,0 +1,127 @@
+# grant-tracker — Grant Applications
+
+## data
+start #e5695a7701 grants:[3] draft:object ui:object view:object
+computed /view/list = [{"amt":2500,"due":"2026-10-20","funder":"Rotary","id"…#cf8ecf0119
+computed /view/s/count = 3
+computed /view/s/total = 19500
+computed /view/s/avg = 6500
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Submitted","value":5000},{"label":"Drafting…#3612c64860
+reload same; reopen same
+without /grants: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📨 Grant Applications" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share grants"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Grant"
+    Text#tip text="Update status on replies." variant="caption"
+    Row#stats
+      Stat#st_count label="Grants" value=3
+      Stat#st_total label="Total Amount" value=19500 caption="$"
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drafting","value…#930da81789
+    TextField#search label="Search" placeholder="Find grants…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Rotary"
+            Column#r_info weight=1
+              Text#r_title text="**Rotary**"
+              Text#r_meta text="Awarded · 2500 $ · Oct 20" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit grant"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4514e07edc
+    Text#empty text="" variant="caption"
+    Chart#chart title="Amount by Status" data=[{"label":"Submitted","value":5000},{"label":"Drafting…#3612c64860
+
+## screen add
+  Column#root
+    Text#title text="## New grant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_funder label="Funder" variant="shortText" value="" placeholder="e.g. Community Fund" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f1a570dc05
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Drafting"] options=[{"label":"Drafting","value":"Drafting"},{"label":"Sub…#3119dcb9a2
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit grant"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_funder label="Funder" variant="shortText" value="" placeholder="e.g. Community Fund" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f1a570dc05
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Drafting"] options=[{"label":"Drafting","value":"Drafting"},{"label":"Sub…#3119dcb9a2
+    TextField#in_amt label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete grant"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amt = 2500
+  /draft/due = "2026-10-20"
+  /draft/funder = "Rotary"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/status = "Awarded"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Grant deleted"]
+  headless ok "Grant deleted" unchanged
+save button={} toast=["Funder is required"]
+  headless ok "Funder is required" unchanged
+share button={} native=[["share","📨 Grant Applications\n• Rotary\n• Community Fund\n• City Arts Board"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["📨 Gra…#86e01f9bfd → "📨 Grant Applications\n• Rotary\n• Community F…#4a66fea84a
+{"@call":"count","args":{"above":{"due":{"…#73c52e7f74 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#1b785eee3d → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Drafting"
+{"@call":"formatString","args":{"value":"${funder}"}} → ""
+{"@call":"formatString","args":{"value":"$…#94ee89d037 → " ·  $ · "
+{"@call":"formatString","args":{"value":"**${funder}**"}} → "****"
+{"@call":"formatString","args":{"value":"📨…#ae6efd970e → "📨 "
+{"@call":"formatString","args":{"value":"📨…#d6fdede386 → "📨 "
+{"@call":"groupSum","args":{"by":"status",…#2941be3fb2 → [{"label":"Submitted","value":5000},{"label":"…#3612c64860
+{"@call":"if","args":{"condition":{"@call"…#32b98a7147 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9402e08b6d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/grants"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0b817a0ee0 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1705cdabe8 → 6500
+{"@call":"round","args":{"digits":2,"value…#d3e7f71fc0 → 19500
+{"@call":"sort","args":{"by":"due","desc":…#7266284f1a → [{"amt":2500,"due":"2026-10-20","funder":"Rota…#cf8ecf0119
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,121 @@
+# gift-budget — Gift Budget
+
+## data
+start #56d3b8ab11 gifts:[3] draft:object ui:object view:object
+computed /view/list = [{"bought":false,"cost":25,"for":"Dad","id":"s2","idea…#43d9e32347
+computed /view/s/count = 3
+computed /view/s/total = 115
+computed /view/s/avg = 38.3
+computed /view/s/done = 1
+reload same; reopen same
+without /gifts: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎁 Gift Budget" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gifts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Gift"
+    Text#tip text="Tick when bought." variant="caption"
+    Row#stats
+      Stat#st_count label="Gifts" value=3
+      Stat#st_done label="Bought" value="1/3"
+      Stat#st_avg label="Avg Cost" value=38.3 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 bought"
+    TextField#search label="Search" placeholder="Find gifts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Dad"
+            Column#r_info weight=1
+              Text#r_title text="**Dad**"
+              Text#r_meta text="Gardening gloves · 25 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit gift"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1335d8b0c0
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New gift"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_for label="Gift for" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#141667f88d
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf"
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit gift"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_for label="Gift for" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#141667f88d
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf"
+    TextField#in_cost label="Cost ($)" variant="number" value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete gift"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cost = 25
+  /draft/for = "Dad"
+  /draft/id = "s2"
+  /draft/idea = "Gardening gloves"
+  /draft/photo = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Gift deleted"]
+  headless ok "Gift deleted" unchanged
+save button={} toast=["Gift for is required"]
+  headless ok "Gift for is required" unchanged
+share button={} native=[["share","🎁 Gift Budget\n• Dad\n• Mum\n• Sis"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /gifts/1/bought = true
+  /view/list/0/bought = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🎁 Gif…#6f01b16a01 → "🎁 Gift Budget\n• Dad\n• Mum\n• Sis"
+{"@call":"count","args":{"list":{"@path":"…#7f2d7f79bc → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#9dcba22f7b → null
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 3 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${for}"}} → ""
+{"@call":"formatString","args":{"value":"$…#90d46e4d1e → " ·  $"
+{"@call":"formatString","args":{"value":"**${for}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#b01023de61 → ""
+{"@call":"if","args":{"condition":{"@path"…#a90180b0a7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/for"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/gifts"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/for"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5273acc2de → 38.3
+{"@call":"round","args":{"digits":2,"value…#92b09b51f8 → 115
+{"@call":"sort","args":{"by":"for","desc":…#bc827c14db → [{"bought":false,"cost":25,"for":"Dad","id":"s…#43d9e32347

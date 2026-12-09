@@ -1,0 +1,121 @@
+# baby-sleep-nap — Baby Sleep Log
+
+## data
+start #628bfc7113 sleeps:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-01","hours":1.5,"id":"s1","name":"Mo…#593bfcfbbf
+computed /view/s/count = 3
+computed /view/s/total = 11.5
+computed /view/s/avg = 3.8
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 11.5
+computed /view/chart = [{"label":"Cot","value":10.5},{"label":"Pram","value":1}]
+reload same; reopen same
+without /sleeps: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛏️ Baby Sleep Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sleeps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sleep"
+    Text#tip text="Watch for sleepy cues." variant="caption"
+    Row#stats
+      Stat#st_count label="Sleeps" value=3
+      Stat#st_total label="Total Hours" value=11.5 caption="h"
+      Stat#st_week label="This week" value=11.5 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cot","value":"Co…#6ea914b8ca
+    TextField#search label="Search" placeholder="Find sleeps…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Morning nap**"
+              Text#r_meta text="Dec 1 · 1.5 h · Cot" variant="caption"
+            Badge#r_tag text="Cot" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit sleep"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e503d4bcba
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Hours by Where" data=[{"label":"Cot","value":10.5},{"label":"Pram","value":1}]
+    Heatmap#heat title="Sleeps by day" data=[{"date":"2026-12-01","hours":1.5,"id":"s1","name":"Mo…#593bfcfbbf dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New sleep"
+    TextField#in_name label="Sleep" variant="shortText" value="" placeholder="e.g. Morning nap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961f15f3c0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=14 steps=14 value=0
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Cot"] options=[{"label":"Cot","value":"Cot"},{"label":"Pram","value"…#506a87bd76
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sleep"
+    TextField#in_name label="Sleep" variant="shortText" value="" placeholder="e.g. Morning nap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961f15f3c0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=14 steps=14 value=0
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Cot"] options=[{"label":"Cot","value":"Cot"},{"label":"Pram","value"…#506a87bd76
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sleep"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛏️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/date = "2026-12-01"
+  /draft/hours = 1.5
+  /draft/id = "s1"
+  /draft/name = "Morning nap"
+  /draft/remind = ∅
+  /draft/where = "Cot"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Sleep deleted"]
+  headless ok "Sleep deleted" unchanged
+save button={} toast=["Sleep is required"]
+  headless ok "Sleep is required" unchanged
+share button={} native=[["share","🛏️ Baby Sleep Log\n• Morning nap\n• Afternoon nap\n• Night"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🛏️ Ba…#479faa6485 → "🛏️ Baby Sleep Log\n• Morning nap\n• Afternoon nap\n• Night"
+{"@call":"daily","args":{"date":"date","da…#1a0f98e61f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7cceb24b7e → null
+{"@call":"first","args":{"value":{"@path":"/draft/where"}}} → "Cot"
+{"@call":"formatString","args":{"value":"$…#e2999d0257 → " ·  h · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛏…#881e280157 → "🛏️ "
+{"@call":"formatString","args":{"value":"🛏…#4c62d9a66b → "🛏️ "
+{"@call":"groupSum","args":{"by":"where","…#72f2d71548 → [{"label":"Cot","value":10.5},{"label":"Pram","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#e78376587b → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sleeps"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#afb96da5cd → 3.8
+{"@call":"round","args":{"digits":2,"value…#1774742509 → 11.5
+{"@call":"round","args":{"digits":2,"value…#fca2718a0a → 11.5
+{"@call":"sort","args":{"by":"date","desc"…#c4a45f1bfa → [{"date":"2026-12-01","hours":1.5,"id":"s1","n…#593bfcfbbf
+{"@call":"today","args":{}} → "2026-03-14"

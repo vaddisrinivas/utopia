@@ -1,0 +1,135 @@
+# home-restock — Home Restock
+
+## data
+start #545492be8b supplies:[4] draft:object ui:object view:object
+computed /view/list = [{"bought":true,"id":"s3","name":"Detergent","qty":1,"…#151c07670d
+computed /view/s/count = 4
+computed /view/s/total = 19
+computed /view/s/avg = 4.8
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Kitchen","value":2},{"label":"Bath","value"…#e34e54e69e
+reload same; reopen same
+without /supplies: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧴 Home Restock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share supplies"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Supply"
+    Text#tip text="Add things the moment they run low." variant="caption"
+    Row#stats
+      Stat#st_count label="Supplies" value=4
+      Stat#st_done label="Bought" value="1/4"
+      Stat#st_avg label="Avg Qty" value=4.8
+    Ring#progress value=1 max=4 size=92 label="1 of 4 bought"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#aaaa9d2b38
+    TextField#search label="Search" placeholder="Find supplies…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Detergent**"
+              Text#r_meta text="Laundry · 1" variant="caption"
+            Badge#r_tag text="Laundry" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit supply"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #c70abd1f01
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Qty by Room" data=[{"label":"Kitchen","value":2},{"label":"Bath","value"…#e34e54e69e
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New supply"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Supply" variant="shortText" value="" placeholder="e.g. Dish soap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#a4bb9e5dab
+    Slider#in_qty label="Qty" min=0 max=30 steps=30 value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit supply"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Supply" variant="shortText" value="" placeholder="e.g. Dish soap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ea0c2a808
+    ChoicePicker#in_room label="Room" displayStyle="chips" value=["Kitchen"] options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Bath"…#a4bb9e5dab
+    Slider#in_qty label="Qty" min=0 max=30 steps=30 value=0
+    CheckBox#in_bought label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete supply"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/bought = true
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/name = "Detergent"
+  /draft/qty = 1
+  /draft/room = "Laundry"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Supply deleted"]
+  headless ok "Supply deleted" unchanged
+save button={} toast=["Supply is required"]
+  headless ok "Supply is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🧴 Home Restock\n• Detergent\n• Dish soap\n• Light bulbs\n• Toilet paper"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /supplies/2/bought = false
+  /view/list/0/bought = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🧴 Hom…#d05a7d8043 → "🧴 Home Restock\n• Detergent\n• Dish soap\n• L…#835cdb58cf
+{"@call":"count","args":{"list":{"@path":"…#87cc95f37f → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#2097f18a8b → null
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 4 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"${room} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"room","f…#3ffebd9cc6 → [{"label":"Kitchen","value":2},{"label":"Bath"…#e34e54e69e
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#400b371226 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#a90180b0a7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/supplies"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#5e66f8c977 → 4.8
+{"@call":"round","args":{"digits":2,"value…#7da8edf595 → 19
+{"@call":"sort","args":{"by":"name","desc"…#4a48090436 → [{"bought":true,"id":"s3","name":"Detergent","…#151c07670d

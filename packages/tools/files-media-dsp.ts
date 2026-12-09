@@ -95,7 +95,7 @@ export function reverb(a: Audio, amount: number): Audio {
 
 /** WSOLA time-stretch: output lasts 1/factor as long, pitch unchanged. */
 export function tempo(a: Audio, factor: number): Audio {
-  const W = Math.round(a.rate * 0.03) & ~1, H = W / 2, tol = Math.round(a.rate * 0.01), win = hann(W), mono = a.ch.length === 1 ? a.ch[0] : a.ch[0].map((x, i) => a.ch.reduce((s, c) => s + c[i], 0) / a.ch.length);
+  const W = Math.round(a.rate * 0.03) & ~1, H = W / 2, tol = Math.round(a.rate * 0.01), win = hann(W), mono = a.ch.length === 1 ? a.ch[0] : a.ch[0].map((_, i) => a.ch.reduce((s, c) => s + c[i], 0) / a.ch.length);
   const n = a.ch[0].length, outN = Math.floor(n / factor), outs = a.ch.map(() => new Float32Array(outN + W)), norm = new Float32Array(outN + W);
   let prev = 0;
   for (let o = 0; o < outN; o += H) {

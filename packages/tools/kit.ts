@@ -19,8 +19,8 @@ export type Field = {
 /** What a tool returns: text, a number, a file (or files), or any JSON (shown pretty-printed). */
 export type Out = string | number | boolean | Bytes | Bytes[] | { [k: string]: unknown } | unknown[];
 export type Inputs = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-/** A test: these inputs must give this output (or make the check return true). */
-export type Check = [Inputs, Out | ((out: Out) => boolean)];
+/** A test: these inputs must give this output (or make the check return true). Inputs, output and check may be async (fixtures built by libraries). */
+export type Check = [Inputs | Promise<Inputs>, Out | Promise<Out> | ((out: Out) => boolean | Promise<boolean>)];
 export type Tool = { id: string; name: string; summary: string; group: Group; in: Field[]; run(i: Inputs): Out | Promise<Out>; tests: Check[] };
 /** What the app needs to show a tool, without its code (packages/tools/list.json). */
 export type ToolInfo = Pick<Tool, "id" | "name" | "summary" | "group" | "in">;

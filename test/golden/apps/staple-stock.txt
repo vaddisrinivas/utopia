@@ -1,0 +1,117 @@
+# staple-stock — Staple Stock
+
+## data
+start #6c5b001341 staples:[3] draft:object ui:object view:object
+computed /view/list = [{"have":1,"id":"s1","min":2,"name":"Flour","unit":"Pa…#493e418a65
+computed /view/s/count = 3
+computed /view/s/total = 8
+computed /view/s/avg = 2.7
+computed /view/chart = [{"label":"Pantry","value":1},{"label":"Cupboard","val…#a3151aa7bb
+reload same; reopen same
+without /staples: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌾 Staple Stock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share staples"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Staple"
+    Text#tip text="Restock under the minimum." variant="caption"
+    Row#stats
+      Stat#st_count label="Staples" value=3
+      Stat#st_avg label="Avg Have" value=2.7
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pantry","value":…#e87cc6dd30
+    TextField#search label="Search" placeholder="Find staples…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Flour**"
+              Text#r_meta text="1 · 2 · Pantry" variant="caption"
+            Badge#r_tag text="Pantry" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit staple"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f69eaa8f09
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Have by Where" data=[{"label":"Pantry","value":1},{"label":"Cupboard","val…#a3151aa7bb
+
+## screen add
+  Column#root
+    Text#title text="## New staple"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Staple" variant="shortText" value="" placeholder="e.g. Flour" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b0bd566bfe
+    Slider#in_have label="Have" min=0 max=50 steps=50 value=0
+    Slider#in_min label="Minimum" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_unit label="Where" displayStyle="chips" value=["Pantry"] options=[{"label":"Pantry","value":"Pantry"},{"label":"Cupboar…#160b059f61
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit staple"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Staple" variant="shortText" value="" placeholder="e.g. Flour" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b0bd566bfe
+    Slider#in_have label="Have" min=0 max=50 steps=50 value=0
+    Slider#in_min label="Minimum" min=0 max=50 steps=50 value=0
+    ChoicePicker#in_unit label="Where" displayStyle="chips" value=["Pantry"] options=[{"label":"Pantry","value":"Pantry"},{"label":"Cupboar…#160b059f61
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete staple"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/have = 1
+  /draft/id = "s1"
+  /draft/min = 2
+  /draft/name = "Flour"
+  /draft/unit = "Pantry"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Staple deleted"]
+  headless ok "Staple deleted" unchanged
+save button={} toast=["Staple is required"]
+  headless ok "Staple is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🌾 Staple Stock\n• Flour\n• Frozen peas\n• Pasta"]]
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🌾 Sta…#88456ec441 → "🌾 Staple Stock\n• Flour\n• Frozen peas\n• Pasta"
+{"@call":"find","args":{"id":{"@path":"/$e…#9e9ea98799 → null
+{"@call":"first","args":{"value":{"@path":"/draft/unit"}}} → "Pantry"
+{"@call":"formatString","args":{"value":"$…#217191d99a → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"unit","f…#d6ea3707ab → [{"label":"Pantry","value":1},{"label":"Cupboa…#a3151aa7bb
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#31134506e4 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/staples"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0ef35facd1 → 2.7
+{"@call":"round","args":{"digits":2,"value…#db8be54e73 → 8
+{"@call":"sort","args":{"by":"name","desc"…#1c2ac345a0 → [{"have":1,"id":"s1","min":2,"name":"Flour","u…#493e418a65

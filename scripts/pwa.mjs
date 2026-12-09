@@ -1,7 +1,7 @@
 // After `expo export -p web`: lists every built file in dist/sw.js so the installed web app
 // works offline from the first visit, and versions its cache so each release replaces the last.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const dist = process.argv[2] ?? "dist";
@@ -21,3 +21,9 @@ const out = readFileSync(sw, "utf8").replace("const FILES = [];", `const FILES =
 if (!out.includes(version)) throw new Error("sw.js placeholders not found");
 writeFileSync(sw, out);
 console.log(`sw.js: ${files.length} files, cache utopia-${version}`);
+
+// Who this build is (brand.json, docs/guide/fork.md): the installed app's name, and the custom domain GitHub Pages serves it on (none: <owner>.github.io/<repo>)
+const brand = JSON.parse(readFileSync("brand.json", "utf8")), mf = join(dist, "manifest.webmanifest");
+if (existsSync(mf)) writeFileSync(mf, JSON.stringify({ ...JSON.parse(readFileSync(mf, "utf8")), name: brand.name, short_name: brand.name }, null, 2));
+if (brand.domain) writeFileSync(join(dist, "CNAME"), `${brand.domain}\n`);
+else rmSync(join(dist, "CNAME"), { force: true });

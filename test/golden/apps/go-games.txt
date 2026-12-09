@@ -1,0 +1,110 @@
+# go-games — Go Journal
+
+## data
+start #9290494f7a games:[3] draft:object ui:object view:object
+computed /view/list = [{"game":"Club","id":"s3","moves":190,"notes":"Good yo…#e15fa447d5
+computed /view/s/count = 3
+computed /view/s/total = 562
+computed /view/s/avg = 187.3
+computed /view/chart = [{"label":"Win","value":402},{"label":"Loss","value":160}]
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚫ Go Journal" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Record your rank band." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_total label="Total Moves" value=562
+      Stat#st_avg label="Avg Moves" value=187.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Win","value":"Wi…#837aaf701f
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Club**"
+              Text#r_meta text="Win · 190" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9234cd33b3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Moves by Result" data=[{"label":"Win","value":402},{"label":"Loss","value":160}]
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. vs Kenji" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Win"] options=[{"label":"Win","value":"Win"},{"label":"Loss","value"…#a463ddcf1d
+    TextField#in_moves label="Moves" variant="number" value=20
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. vs Kenji" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Win"] options=[{"label":"Win","value":"Win"},{"label":"Loss","value"…#a463ddcf1d
+    TextField#in_moves label="Moves" variant="number" value=20
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/game = "Club"
+  /draft/id = "s3"
+  /draft/moves = 190
+  /draft/notes = "Good yose"
+  /draft/result = "Win"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","⚫ Go Journal\n• Club\n• Online\n• vs Kenji"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["⚫ Go …#264d34157f → "⚫ Go Journal\n• Club\n• Online\n• vs Kenji"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":"/draft/result"}}} → "Win"
+{"@call":"formatString","args":{"value":"$…#5be7b7ace8 → " · "
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"groupSum","args":{"by":"result",…#09f78d404b → [{"label":"Win","value":402},{"label":"Loss","value":160}]
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bbf9d6f5e1 → 187.3
+{"@call":"round","args":{"digits":2,"value…#a922c29a43 → 562
+{"@call":"sort","args":{"by":"game","desc"…#b7d0cfcc83 → [{"game":"Club","id":"s3","moves":190,"notes":…#e15fa447d5

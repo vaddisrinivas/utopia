@@ -7,7 +7,7 @@ import { useReduceMotion } from "../src/renderer/motion";
 import { CATALOG_ID, parsePackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 
-const { destroy, loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });
+const { loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });
 vi.mock("lottie-web/build/player/lottie_light", () => ({ default: { loadAnimation } }));
 
 let listener: (v: boolean) => void = () => undefined;

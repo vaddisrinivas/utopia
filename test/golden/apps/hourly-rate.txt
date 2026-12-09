@@ -1,0 +1,217 @@
+# hourly-rate — Rate Planner
+
+## data
+start #1861d1c0ff scenarios:[4] draft:object ui:object view:object draft_calc:object
+computed /view/list = [{"annualHours":1104,"annualNeed":265441,"billableHour…#16f0096a4f
+computed /view/overdue = []
+computed /view/dueSoon = []
+computed /view/s/count = 4
+computed /view/s/visible = 4
+computed /view/s/avgRate = 148
+computed /view/s/maxRate = 240
+computed /view/s/totalTarget = 365000
+computed /view/s/totalExpenses = 71000
+computed /view/s/overdueCount = 0
+computed /view/s/dueSoonCount = 0
+computed /draft_calc/numbersOk = false
+computed /draft_calc/saveOk = false
+computed /draft_calc/workingWeeks = 0
+computed /draft_calc/annualHours = 0
+computed /draft_calc/preTaxNeed = 0
+computed /draft_calc/taxKeep = 1
+computed /draft_calc/annualNeed = 0
+computed /draft_calc/rate = 0
+reload same; reopen same
+without /scenarios: filled
+migrate 0→1: /$golden = 34; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧠 Rate Planner" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Scenario"
+    Text#subtitle text="Turn income goals, costs, taxes, time off, and buffer…#0e77b63806 variant="caption"
+    Card#hero
+      Column#hero_body
+        Text#hero_label text="Recommended floor" variant="caption"
+        Text#hero_rate text="$240.00/hr"
+        Text#hero_hint text="Use the highest realistic scenario as your minimum qu…#2bee726858 variant="caption"
+        Progress#hero_progress label="Average vs highest rate" value=148 max=240
+    Row#quick_stats
+      Stat#st_count label="Plans" value=4 caption="saved"
+      Stat#st_avg label="Average" value="$148.00/hr"
+    Row#money_stats
+      Stat#st_target label="Income goals" value="$365,000.00"
+      Stat#st_expenses label="Costs" value="$71,000.00"
+    Text#review_state text="All scenarios are current." variant="caption"
+    TextField#search label="Search" placeholder="Find a scenario…" value=""
+    Chart#rate_chart title="Recommended hourly rates" data=[{"annualHours":1104,"annualNeed":265441,"billableHour…#16f0096a4f labelKey="name" valueKey="rate"
+    List#list
+      rows /view/list ×4
+        Card#row
+          Column#r_body
+            Row#r_head align="center"
+              Text#r_title weight=1 text="**Specialist studio target**"
+              Text#r_rate text="$240.00/hr"
+            Text#r_goal variant="caption" text="Take-home goal: $125,000.00"
+            Text#r_costs variant="caption" text="Costs: $32,000.00 • Tax: 32% • Buffer: 15%"
+            Text#r_hours variant="caption" text="Billable time: 24 hrs/week × 46 weeks = 1104 hrs/year"
+            Text#r_revenue variant="caption" text="Revenue needed: $265,441.00"
+            Text#r_review variant="caption" text="Review in 266 days"
+            Text#r_notes variant="caption" text="Premium strategy work with more non-billable sales time."
+            Row#r_actions justify="spaceBetween"
+              Button#r_edit variant="borderless" action=edit{"id":"s3"}
+                Text#r_edit_t text="Edit"
+              Button#r_delete variant="borderless" action=delete_card{"id":"s3"}
+                Text#r_delete_t text="Delete"
+        … 3 more rows #bd203296f8
+    Text#empty_state text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New scenario"
+    Text#help text="Required fields are marked. Leave hourly rate blank—t…#5e83bb6057 variant="caption"
+    TextField#in_name label="Scenario name *" variant="shortText" value="" placeholder="e.g. Premium retainer plan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#72932bd2bb
+    Text#money_title text="### Money"
+    TextField#in_target label="Annual take-home goal *" variant="number" value="" placeholder="95000" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#cfe93f5402
+    TextField#in_expenses label="Annual business costs *" variant="number" value="" placeholder="18000" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#a63aef69c3
+    TextField#in_tax label="Tax rate % *" variant="number" value="" placeholder="28" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#8d59e3df22
+    Text#time_title text="### Time"
+    TextField#in_hours label="Billable hours/week *" variant="number" value="" placeholder="28" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#877ab60a5a
+    TextField#in_vacation label="Vacation weeks/year *" variant="number" value="" placeholder="5" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#7fe0fa344e
+    TextField#in_buffer label="Safety buffer % *" variant="number" value="" placeholder="10" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#339ddf070b
+    DateTimeInput#in_review label="Review date" value="2027-01-05" enableDate=true enableTime=false
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="Client type, assumptions, or positioning."
+    Card#calc_card
+      Column#calc_body
+        Text#calc_title text="Live recommendation"
+        Text#calc_rate text="Complete the number fields to calculate."
+        Text#calc_need variant="caption" text="Annual revenue needed: $0.00"
+        Text#calc_hours variant="caption" text="Billable capacity: 0 hrs/year"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save scenario"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit scenario"
+    Text#help text="Update assumptions and the recommended hourly rate re…#fae59566bc variant="caption"
+    TextField#in_name label="Scenario name *" variant="shortText" value="" placeholder="e.g. Premium retainer plan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#72932bd2bb
+    Text#money_title text="### Money"
+    TextField#in_target label="Annual take-home goal *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#cfe93f5402
+    TextField#in_expenses label="Annual business costs *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#a63aef69c3
+    TextField#in_tax label="Tax rate % *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#8d59e3df22
+    Text#time_title text="### Time"
+    TextField#in_hours label="Billable hours/week *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#877ab60a5a
+    TextField#in_vacation label="Vacation weeks/year *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#7fe0fa344e
+    TextField#in_buffer label="Safety buffer % *" variant="number" value="" @checks=[{"condition":{"code":"NOT_A_NUMBER","message":"Must b…#339ddf070b
+    DateTimeInput#in_review label="Review date" value="2027-01-05" enableDate=true enableTime=false
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Card#calc_card
+      Column#calc_body
+        Text#calc_title text="Updated recommendation"
+        Text#calc_rate text="Complete the number fields to calculate."
+        Text#calc_need variant="caption" text="Annual revenue needed: $0.00"
+        Text#calc_hours variant="caption" text="Billable capacity: 0 hrs/year"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove_current{}
+      Text#del_t text="Delete scenario"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+delete_card button={"id":"s3"} toast=["Scenario deleted"]
+  /scenarios = [{"annualHours":1316,"annualNeed":172639,"billableHour…#53d4286020
+  /view/list = [{"annualHours":1316,"annualNeed":172639,"billableHour…#c387808097
+  /view/s/avgRate = 117
+  /view/s/count = 3
+  /view/s/maxRate = 131
+  /view/s/totalExpenses = 39000
+  /view/s/totalTarget = 240000
+  /view/s/visible = 3
+  headless ok "Scenario deleted" unchanged
+edit button={"id":"s3"} →edit
+  /draft/annualHours = 1104
+  /draft/annualNeed = 265441
+  /draft/billableHoursWeek = 24
+  /draft/bufferPercent = 15
+  /draft/expenses = 32000
+  /draft/id = "s3"
+  /draft/name = "Specialist studio target"
+  /draft/notes = "Premium strategy work with more non-billable sales time."
+  /draft/rate = 240
+  /draft/reviewDate = "2026-12-05"
+  /draft/targetIncome = 125000
+  /draft/taxPercent = 32
+  /draft/vacationWeeks = 6
+  /draft_calc/annualHours = 1104
+  /draft_calc/annualNeed = 265515
+  /draft_calc/numbersOk = true
+  /draft_calc/preTaxNeed = 157000
+  /draft_calc/rate = 241
+  /draft_calc/saveOk = true
+  /draft_calc/taxKeep = 0.6799999999999999
+  /draft_calc/workingWeeks = 46
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/reviewDate = "2026-04-13"
+  headless ok "Done" #435ff7714b
+remove_current button={} toast=["Scenario deleted"]
+  headless ok "Scenario deleted" unchanged
+save button={} toast=["Add a name and complete every number field"]
+  headless ok "Add a name and complete every number field" unchanged
+
+## expressions ×46
+{"@call":"addDays","args":{"date":{"@call"…#36f73445fc → "2026-04-13"
+{"@call":"and","args":{"values":[{"@call":…#ea6f1cf410 → false
+{"@call":"and","args":{"values":[{"@call":…#47d108895e → false
+{"@call":"concat","args":{"values":["Annua…#db3822efdf → "Annual revenue needed: $0.00"
+{"@call":"concat","args":{"values":["Billa…#4504c8dfb8 → "Billable time:  hrs/week × 52 weeks =  hrs/year"
+{"@call":"concat","args":{"values":["Costs…#3c665e6250 → "Costs: $NaN • Tax: % • Buffer: %"
+{"@call":"concat","args":{"values":["Reven…#08b17a42d8 → "Revenue needed: $NaN"
+{"@call":"concat","args":{"values":["Take-…#ecbe56af04 → "Take-home goal: $NaN"
+{"@call":"concat","args":{"values":[{"@cal…#b324243872 → "$148.00/hr"
+{"@call":"concat","args":{"values":[{"@cal…#39a9352270 → "$240.00/hr"
+{"@call":"concat","args":{"values":[{"@cal…#0898629073 → "$NaN/hr"
+{"@call":"find","args":{"id":{"@path":"/$e…#758ec51223 → null
+{"@call":"formatCurrency","args":{"currenc…#9419e12c91 → "$71,000.00"
+{"@call":"formatCurrency","args":{"currenc…#23eb3490fb → "$365,000.00"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"B…#517bb4a30b → "Billable capacity: 0 hrs/year"
+{"@call":"if","args":{"condition":{"@call"…#1b89685d40 → 0
+{"@call":"if","args":{"condition":{"@call"…#bf08189e58 → "All scenarios are current."
+{"@call":"if","args":{"condition":{"@call"…#6716981760 → ""
+{"@call":"if","args":{"condition":{"@call"…#c5a588a450 → "Review in 1 days"
+{"@call":"if","args":{"condition":{"@path"…#9aed3af854 → "Complete the number fields to calculate."
+{"@call":"if","args":{"condition":{"@path"…#cb9a2f0ac1 → 0
+{"@call":"if","args":{"condition":{"@path"…#385f6597d0 → 0
+{"@call":"if","args":{"condition":{"@path"…#f6205705e8 → 0
+{"@call":"if","args":{"condition":{"@path"…#1d8309a36b → 0
+{"@call":"if","args":{"condition":{"@path"…#469783299e → 1
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/scenarios"}}} → 4
+{"@call":"length","args":{"value":{"@path"…#abf719d960 → 0
+{"@call":"length","args":{"value":{"@path":"/view/list"}}} → 4
+{"@call":"length","args":{"value":{"@path"…#4547c0267f → 0
+{"@call":"not","args":{"value":{"@path":"/…#bf82ce7051 → true
+{"@call":"numeric","args":{"max":100,"min"…#5b36978894 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":1000000,"…#868f87bc6b → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":30,"min":…#7b55d48121 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":500000,"m…#521a09854e → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":80,"min":…#e9a641f3f0 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"numeric","args":{"max":90,"min":…#46b587efd1 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":0,"value…#4d8180e8bd → 148
+{"@call":"round","args":{"digits":0,"value…#5b31c3210d → 240
+{"@call":"sort","args":{"by":"rate","desc"…#5d2e826af3 → [{"annualHours":1104,"annualNeed":265441,"bill…#16f0096a4f
+{"@call":"sort","args":{"by":"reviewDate",…#4a7ed8a4a1 → []
+{"@call":"sort","args":{"by":"reviewDate",…#2bea0df0d3 → []
+{"@call":"sum","args":{"field":"expenses",…#97f8a1815b → 71000
+{"@call":"sum","args":{"field":"targetInco…#fe4c5eb944 → 365000

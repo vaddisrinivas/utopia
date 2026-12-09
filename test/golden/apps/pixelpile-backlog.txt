@@ -1,0 +1,103 @@
+# pixelpile-backlog — Pixel Pile
+
+## data
+start #6281ff8f00 games:[3] draft:object ui:object view:object
+computed /view/list = [{"hours":12,"id":"s1","platform":"PC","status":"Playi…#04a45ce542
+computed /view/s/count = 3
+computed /view/s/total = 30
+computed /view/s/avg = 10
+computed /view/chart = [{"label":"PC","value":12},{"label":"Console","value":…#8c280424f3
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎮 Pixel Pile" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Start only one at a time." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_avg label="Avg Hours" value=10 caption="h"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Console","value"…#bf02840aca
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Hollow Depths**"
+              Text#r_meta text="PC · Playing · 12 h" variant="caption"
+            Badge#r_tag text="PC" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5b12bbb91f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Hours by Platform" data=[{"label":"PC","value":12},{"label":"Console","value":…#8c280424f3
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["Console"] options=[{"label":"Console","value":"Console"},{"label":"PC","…#dfb2b972db
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Backlog"] options=[{"label":"Backlog","value":"Backlog"},{"label":"Playi…#82591f682e
+    TextField#in_hours label="Hours (h)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["Console"] options=[{"label":"Console","value":"Console"},{"label":"PC","…#dfb2b972db
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Backlog"] options=[{"label":"Backlog","value":"Backlog"},{"label":"Playi…#82591f682e
+    TextField#in_hours label="Hours (h)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/hours = 12
+  /draft/id = "s1"
+  /draft/platform = "PC"
+  /draft/status = "Playing"
+  /draft/title = "Hollow Depths"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🎮 Pixel Pile\n• Hollow Depths\n• Starfield Run\n• Tiny Kingdom"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["🎮 Pix…#89546a0dff → "🎮 Pixel Pile\n• Hollow Depths\n• Starfield Run\n• Tiny Kingdom"
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":…#d8c9f1612e → "Console"
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Backlog"
+{"@call":"formatString","args":{"value":"$…#8ddfcdf8bf → " ·  ·  h"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"platform…#f7f0969bb4 → [{"label":"PC","value":12},{"label":"Console",…#8c280424f3
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f93c8d581c → 10
+{"@call":"round","args":{"digits":2,"value…#a0e1f631f3 → 30
+{"@call":"sort","args":{"by":"title","desc…#c8303765a8 → [{"hours":12,"id":"s1","platform":"PC","status…#04a45ce542

@@ -1,0 +1,147 @@
+# team-roster — Team Roster
+
+## data
+start #bef675de88 players:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","name":"Ana Ruiz","num":12,"paid":true,"po…#89d1d7d83b
+computed /view/s/count = 4
+computed /view/s/total = 46
+computed /view/s/avg = 11.5
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Guard","value":7},{"label":"Forward","value…#299e98030e
+reload same; reopen same
+without /players: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏅 Team Roster" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share players"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Player"
+    Text#tip text="Mark players who paid fees." variant="caption"
+    Row#stats
+      Stat#st_count label="Players" value=4
+      Stat#st_done label="Fees paid" value="2/4"
+      Stat#st_avg label="Avg Jersey #" value=11.5
+    Progress#progress value=2 max=4 label="2 of 4 fees paid"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Guard","value":"…#4f924117d7
+    TextField#search label="Search" placeholder="Find players…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Ana Ruiz"
+            Column#r_info weight=1
+              Text#r_title text="**Ana Ruiz**"
+              Text#r_meta text="Center · 12" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit player"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #51f3f40fdd
+    Text#empty text="" variant="caption"
+    Chart#chart title="Jersey # by Position" data=[{"label":"Guard","value":7},{"label":"Forward","value…#299e98030e
+
+## screen add
+  Column#root
+    Text#title text="## New player"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Maya Chen" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_pos label="Position" displayStyle="chips" value=["Guard"] options=[{"label":"Guard","value":"Guard"},{"label":"Forward",…#3fc5d870f6
+    Slider#in_num label="Jersey #" min=0 max=99 steps=99 value=0
+    CheckBox#in_paid label="Fees paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit player"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Maya Chen" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_pos label="Position" displayStyle="chips" value=["Guard"] options=[{"label":"Guard","value":"Guard"},{"label":"Forward",…#3fc5d870f6
+    Slider#in_num label="Jersey #" min=0 max=99 steps=99 value=0
+    CheckBox#in_paid label="Fees paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete player"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/name = "Ana Ruiz"
+  /draft/num = 12
+  /draft/paid = true
+  /draft/photo = ∅
+  /draft/pos = "Center"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Player deleted"]
+  headless ok "Player deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","🏅 Team Roster\n• Ana Ruiz\n• Leo Park\n• Maya Chen\n• Sam Okoye"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /players/2/paid = false
+  /view/list/0/paid = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🏅 Tea…#025ba4ed79 → "🏅 Team Roster\n• Ana Ruiz\n• Leo Park\n• Maya…#973f277d8e
+{"@call":"count","args":{"list":{"@path":"…#e337d7f300 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#43ae7696f4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/pos"}}} → "Guard"
+{"@call":"formatString","args":{"value":"$…#ebfebf8fc0 → "2 of 4 fees paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"${pos} · ${num}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"pos","fi…#cee8c76a07 → [{"label":"Guard","value":7},{"label":"Forward…#299e98030e
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#91b155f831 → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/players"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#825545a8b2 → 11.5
+{"@call":"round","args":{"digits":2,"value…#f194ab9c32 → 46
+{"@call":"sort","args":{"by":"name","desc"…#a5072cdae4 → [{"id":"s3","name":"Ana Ruiz","num":12,"paid":…#89d1d7d83b

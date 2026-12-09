@@ -1,10 +1,10 @@
 // Shared helpers for the data tools: CSV (RFC 4180), tables, type inference, stats, text diff, seeded randomness.
-
+import { createTwoFilesPatch } from "diff";
 export type Table = { head: string[]; rows: string[][] };
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
 export { csvCell, parseCsv, toCsv } from "../../src/utopia/csvText";
-import { csvCell, parseCsv, toCsv } from "../../src/utopia/csvText";
+import { parseCsv, toCsv } from "../../src/utopia/csvText";
 
 export function table(src: string, d = ","): Table {
   const [head, ...rows] = parseCsv(src, d);
@@ -104,51 +104,74 @@ export function rng(seed?: unknown) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** Unified diff of two texts (LCS), 3 lines of context. Empty string when equal. */
+/** Unified diff of two texts (jsdiff), 3 lines of context. Empty string when equal. */
 export function unifiedDiff(a: string, b: string, from = "a", to = "b", ctx = 3) {
-  const lines = (s: string) => (s.endsWith("\n") ? s.slice(0, -1) : s).split("\n");
-  const A = lines(a), B = lines(b);
-  let pre = 0, suf = 0;
-  while (pre < A.length && pre < B.length && A[pre] === B[pre]) pre++;
-  while (suf < A.length - pre && suf < B.length - pre && A[A.length - 1 - suf] === B[B.length - 1 - suf]) suf++;
-  const n = A.length - suf, m = B.length - suf; // LCS only over the differing middle
-  if ((n - pre) * (m - pre) > 2e7) throw new Error("Too many changed lines to diff on this device");
-  const L = Array.from({ length: n - pre + 1 }, () => new Uint32Array(m - pre + 1));
-  for (let i = n - 1; i >= pre; i--) for (let j = m - 1; j >= pre; j--) L[i - pre][j - pre] = A[i] === B[j] ? L[i - pre + 1][j - pre + 1] + 1 : Math.max(L[i - pre + 1][j - pre], L[i - pre][j - pre + 1]);
-  const ops: [" " | "-" | "+", string, number, number][] = [];
-  for (let k = 0; k < pre; k++) ops.push([" ", A[k], k, k]);
-  let i = pre, j = pre;
-  while (i < n || j < m) {
-    if (i < n && j < m && A[i] === B[j]) ops.push([" ", A[i], i++, j++]);
-    else if (i < n && (j >= m || L[i - pre + 1][j - pre] >= L[i - pre][j - pre + 1])) ops.push(["-", A[i], i++, j]);
-    else ops.push(["+", B[j], i, j++]);
-  }
-  for (let k = 0; k < suf; k++) ops.push([" ", A[n + k], n + k, m + k]);
-  if (ops.every((o) => o[0] === " ")) return "";
-  const out = [`--- ${from}`, `+++ ${to}`];
-  for (let k = 0; k < ops.length; ) {
-    if (ops[k][0] === " ") { k++; continue; }
-    let s = Math.max(0, k - ctx), e = k;
-    for (;;) { // extend the hunk while changes are within 2*ctx of each other
-      while (e < ops.length && ops[e][0] !== " ") e++;
-      let nx = e;
-      while (nx < ops.length && ops[nx][0] === " ") nx++;
-      if (nx < ops.length && nx - e <= 2 * ctx) { e = nx; continue; }
-      e = Math.min(ops.length, e + ctx);
-      break;
-    }
-    const h = ops.slice(s, e), ac = h.filter((o) => o[0] !== "+").length, bc = h.filter((o) => o[0] !== "-").length;
-    out.push(`@@ -${h[0][2] + (ac ? 1 : 0)},${ac} +${h[0][3] + (bc ? 1 : 0)},${bc} @@`, ...h.map((o) => o[0] + o[1]));
-    k = e;
-  }
-  return out.join("\n");
+  const nl = (s: string) => s.replace(/\n?$/, "\n");
+  const p = createTwoFilesPatch(from, to, nl(a), nl(b), "", "", { context: ctx });
+  return p.includes("\n@@") ? p.split("\n").slice(1).join("\n").replace(/\n$/, "") : "";
 }
 
 /** Read JSON with a helpful error. */
+/** Offset of the first JSON syntax error in `t` (t.length when the input ends early), or -1 when it is valid.
+ *  Engines word (and place) parse errors differently: V8 names a position, JavaScriptCore (Safari, iOS) does not. */
+export function jsonErrorAt(t: string): number {
+  let i = 0;
+  const fail = (at = i): never => { throw at; }, ws = () => { while (" \t\n\r".includes(t[i] ?? "x")) i++; };
+  const digits = () => { const s = i; while (t[i] >= "0" && t[i] <= "9") i++; if (i === s) fail(); };
+  const lit = (w: string) => { for (const c of w) { if (t[i] !== c) fail(); i++; } };
+  const str = () => {
+    i++;
+    for (;;) {
+      const c = t[i];
+      if (c === undefined) fail();
+      if (c === '"') { i++; return; }
+      if (c < " ") fail();
+      if (c === "\\") {
+        i++;
+        if (t[i] === "u") { i++; for (let k = 0; k < 4; k++, i++) if (!/[0-9a-fA-F]/.test(t[i] ?? "")) fail(); continue; }
+        if (!'"\\/bfnrt'.includes(t[i] ?? "x")) fail();
+      }
+      i++;
+    }
+  };
+  const value = (): void => {
+    ws();
+    const c = t[i];
+    if (c === "{") {
+      i++; ws();
+      if (t[i] === "}") { i++; return; }
+      for (;;) {
+        ws(); if (t[i] !== '"') fail(); str(); ws();
+        if (t[i] !== ":") fail(); i++; value(); ws();
+        if (t[i] === ",") { i++; continue; }
+        if (t[i] === "}") { i++; return; }
+        fail();
+      }
+    }
+    if (c === "[") {
+      i++; ws();
+      if (t[i] === "]") { i++; return; }
+      for (;;) { value(); ws(); if (t[i] === ",") { i++; continue; } if (t[i] === "]") { i++; return; } fail(); }
+    }
+    if (c === '"') return str();
+    if (c === "t") return lit("true");
+    if (c === "f") return lit("false");
+    if (c === "n") return lit("null");
+    if (c === "-" || (c >= "0" && c <= "9")) {
+      if (c === "-") i++;
+      if (t[i] === "0") i++; else digits();
+      if (t[i] === ".") { i++; digits(); }
+      if (t[i] === "e" || t[i] === "E") { i++; if (t[i] === "+" || t[i] === "-") i++; digits(); }
+      return;
+    }
+    fail();
+  };
+  try { value(); ws(); return i < t.length ? i : -1; } catch (e) { if (typeof e === "number") return Math.min(e, t.length); return -1; }
+}
 export function parseJson(s: unknown): Json {
   const t = String(s ?? "").replace(/^﻿/, "");
   try { return JSON.parse(t); } catch (e) {
-    const m = /position (\d+)/.exec(String((e as Error).message)), p = m ? +m[1] : -1;
+    const m = /position (\d+)/.exec(String((e as Error).message)), p = m ? +m[1] : jsonErrorAt(t);
     if (p < 0) throw new Error(`Invalid JSON: ${(e as Error).message}`);
     const before = t.slice(0, p).split("\n");
     throw new Error(`Invalid JSON at line ${before.length}, column ${before[before.length - 1].length + 1}: ${(e as Error).message.replace(/ in JSON at position \d+.*$/, "")}`);

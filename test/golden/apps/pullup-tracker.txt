@@ -1,0 +1,109 @@
+# pullup-tracker — Pull-up Tracker
+
+## data
+start #f4a49ce2c1 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"grip":"Underhand","id":"s2","name":"Chin-ups","reps…#5d09c76fa1
+computed /view/s/count = 3
+computed /view/s/total = 25
+computed /view/s/avg = 8.3
+computed /view/chart = [{"label":"Overhand","value":8},{"label":"Underhand","…#839efd5ac9
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💪 Pull-up Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Count only full-range reps." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Reps" value=25 caption="reps"
+      Stat#st_avg label="Avg Reps" value=8.3 caption="reps"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Overhand","value…#2f08908fda
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Chin-ups**"
+              Text#r_meta text="Underhand · 10 reps" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":10}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bd308a4d69
+    Text#empty text="" variant="caption"
+    Chart#chart title="Reps by Grip" data=[{"label":"Overhand","value":8},{"label":"Underhand","…#839efd5ac9
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_name label="Set" variant="shortText" value="" placeholder="e.g. Morning set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e8a19aff5
+    ChoicePicker#in_grip label="Grip" displayStyle="chips" value=["Overhand"] options=[{"label":"Overhand","value":"Overhand"},{"label":"Und…#7b081d3343
+    Slider#in_reps label="Reps (reps)" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_name label="Set" variant="shortText" value="" placeholder="e.g. Morning set" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e8a19aff5
+    ChoicePicker#in_grip label="Grip" displayStyle="chips" value=["Overhand"] options=[{"label":"Overhand","value":"Overhand"},{"label":"Und…#7b081d3343
+    Slider#in_reps label="Reps (reps)" min=0 max=50 steps=50 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":10} native=[["haptic",null]]
+  /sessions/1/reps = 11
+  /view/chart/1/value = 11
+  /view/list/0/reps = 11
+  /view/s/avg = 8.7
+  /view/s/total = 26
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/grip = "Underhand"
+  /draft/id = "s2"
+  /draft/name = "Chin-ups"
+  /draft/reps = 10
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Set is required"]
+  headless ok "Set is required" unchanged
+share button={} native=[["share","💪 Pull-up Tracker\n• Chin-ups\n• Morning set\n• Neutral grip"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["💪 Pul…#bb026af783 → "💪 Pull-up Tracker\n• Chin-ups\n• Morning set\n• Neutral grip"
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/grip"}}} → "Overhand"
+{"@call":"formatString","args":{"value":"$…#a6e483ecd4 → " ·  reps"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"grip","f…#1e0940eb13 → [{"label":"Overhand","value":8},{"label":"Unde…#839efd5ac9
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a75e39e76e → 8.3
+{"@call":"round","args":{"digits":2,"value…#db77301ddc → 25
+{"@call":"sort","args":{"by":"name","desc"…#ba19dda025 → [{"grip":"Underhand","id":"s2","name":"Chin-up…#5d09c76fa1

@@ -8,6 +8,7 @@ import { AppState, Linking } from "react-native";
 import { library } from "../utopia/device";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../utopia/home";
 import { palettes, theme } from "../renderer/theme";
+import { link } from "../brand";
 
 /** The shell's colours, text sizes and radius: the widget can't read theme.ts, so they ride in its props (iOS passes `look` the same way). */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;
@@ -66,7 +67,7 @@ const widget = createWidget<Props>("UtopiaPinned", Pinned, { v: 1, at: 0, apps: 
 /** The tapped Button's `target` is `__expo_widgets_target_<index>_<appId>`; map it back to that app's deep link. */
 export function appUrlForTarget(target: string, apps: WidgetSnapshot["apps"]): string {
   const id = /^__expo_widgets_target_\d+_(.*)$/.exec(target)?.[1];
-  return apps.find((a) => a.id === id)?.url ?? "utopia://";
+  return apps.find((a) => a.id === id)?.url ?? link();
 }
 
 let last = "", snap: WidgetSnapshot = { v: 1, at: 0, apps: [] }, timer: ReturnType<typeof setTimeout> | undefined;

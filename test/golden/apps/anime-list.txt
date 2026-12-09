@@ -1,0 +1,116 @@
+# anime-list — Anime Queue
+
+## data
+start #1eb06bdcf1 anime:[3] draft:object ui:object view:object
+computed /view/list = [{"episodes":28,"id":"s1","status":"Watching","sub":tr…#128fe26784
+computed /view/s/count = 3
+computed /view/s/total = 139
+computed /view/s/avg = 46.3
+computed /view/s/done = 3
+computed /view/chart = [{"label":"Watching","value":28},{"label":"Done","valu…#3515122b24
+reload same; reopen same
+without /anime: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍥 Anime Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share anime"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Anime"
+    Text#tip text="Mark finished ones." variant="caption"
+    Row#stats
+      Stat#st_count label="Anime" value=3
+      Stat#st_done label="Subbed" value="3/3"
+      Stat#st_avg label="Avg Episodes" value=46.3 caption="eps"
+    Progress#progress value=3 max=3 label="3 of 3 subbed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Queue","value":"…#c525e4025f
+    TextField#search label="Search" placeholder="Find anime…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Frieren**"
+              Text#r_meta text="28 eps · Watching" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit anime"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4281f288b6
+    Text#empty text="" variant="caption"
+    Chart#chart title="Episodes by Status" data=[{"label":"Watching","value":28},{"label":"Done","valu…#3515122b24
+
+## screen add
+  Column#root
+    Text#title text="## New anime"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Frieren" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_episodes label="Episodes (eps)" variant="number" value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queue"] options=[{"label":"Queue","value":"Queue"},{"label":"Watching"…#a2f3419e57
+    CheckBox#in_sub label="Subbed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit anime"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Frieren" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_episodes label="Episodes (eps)" variant="number" value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Queue"] options=[{"label":"Queue","value":"Queue"},{"label":"Watching"…#a2f3419e57
+    CheckBox#in_sub label="Subbed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete anime"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/episodes = 28
+  /draft/id = "s1"
+  /draft/status = "Watching"
+  /draft/sub = true
+  /draft/title = "Frieren"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Anime deleted"]
+  headless ok "Anime deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🍥 Anime Queue\n• Frieren\n• Mob Psycho 100\n• Monster"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /anime/0/sub = false
+  /view/list/0/sub = false
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🍥 Ani…#0d81df8fae → "🍥 Anime Queue\n• Frieren\n• Mob Psycho 100\n• Monster"
+{"@call":"count","args":{"list":{"@path":"…#39c05b7d62 → 3
+{"@call":"find","args":{"id":{"@path":"/$e…#d3f5f0db36 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Queue"
+{"@call":"formatString","args":{"value":"$…#0da25564f0 → "3 of 3 subbed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "3/3"
+{"@call":"formatString","args":{"value":"$…#92c5a2fdfd → " eps · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#9f46467875 → [{"label":"Watching","value":28},{"label":"Don…#3515122b24
+{"@call":"if","args":{"condition":{"@call"…#e07ea599e3 → ""
+{"@call":"if","args":{"condition":{"@path"…#4d0d3f124b → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/anime"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#80f544c769 → 46.3
+{"@call":"round","args":{"digits":2,"value…#bed3970659 → 139
+{"@call":"sort","args":{"by":"title","desc…#a67f96ad0d → [{"episodes":28,"id":"s1","status":"Watching",…#128fe26784

@@ -1,0 +1,115 @@
+# game-backlog — Game Backlog
+
+## data
+start #5a7775cb67 games:[3] draft:object ui:object view:object
+computed /view/list = [{"game":"Elden Ring","hours":100,"id":"s2","platform"…#3db7c91c36
+computed /view/s/count = 3
+computed /view/s/total = 165
+computed /view/s/avg = 55
+computed /view/s/done = 1
+computed /view/chart = [{"label":"PC","value":30},{"label":"PS5","value":100}…#12ebd1acc2
+reload same; reopen same
+without /games: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎮 Game Backlog" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share games"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Game"
+    Text#tip text="Sort by hours to beat." variant="caption"
+    Row#stats
+      Stat#st_count label="Games" value=3
+      Stat#st_done label="Started" value="1/3"
+      Stat#st_avg label="Avg Hours to beat" value=55 caption="h"
+    Progress#progress value=1 max=3 label="1 of 3 started"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"PC","value":"PC"…#dee03749af
+    TextField#search label="Search" placeholder="Find games…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Elden Ring**"
+              Text#r_meta text="PS5 · 100 h" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit game"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8e3815acfb
+    Text#empty text="" variant="caption"
+    Chart#chart title="Hours to beat by Platform" data=[{"label":"PC","value":30},{"label":"PS5","value":100}…#12ebd1acc2
+
+## screen add
+  Column#root
+    Text#title text="## New game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hades II" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["PC"] options=[{"label":"PC","value":"PC"},{"label":"PS5","value":"P…#72dd55e75e
+    TextField#in_hours label="Hours to beat (h)" variant="number" value=1
+    CheckBox#in_started label="Started" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit game"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hades II" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    ChoicePicker#in_platform label="Platform" displayStyle="chips" value=["PC"] options=[{"label":"PC","value":"PC"},{"label":"PS5","value":"P…#72dd55e75e
+    TextField#in_hours label="Hours to beat (h)" variant="number" value=1
+    CheckBox#in_started label="Started" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete game"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/game = "Elden Ring"
+  /draft/hours = 100
+  /draft/id = "s2"
+  /draft/platform = "PS5"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Game deleted"]
+  headless ok "Game deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🎮 Game Backlog\n• Elden Ring\n• Hades II\n• Hollow Knight"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /games/1/started = true
+  /view/list/0/started = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🎮 Gam…#4679a9b42e → "🎮 Game Backlog\n• Elden Ring\n• Hades II\n• Hollow Knight"
+{"@call":"count","args":{"list":{"@path":"…#632472174d → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
+{"@call":"first","args":{"value":{"@path":…#d8c9f1612e → "PC"
+{"@call":"formatString","args":{"value":"$…#8912c4bb4c → "1 of 3 started"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#bae64f097e → " ·  h"
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"groupSum","args":{"by":"platform…#f7f0969bb4 → [{"label":"PC","value":30},{"label":"PS5","val…#12ebd1acc2
+{"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
+{"@call":"if","args":{"condition":{"@path"…#8a753b48dd → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f93c8d581c → 55
+{"@call":"round","args":{"digits":2,"value…#a0e1f631f3 → 165
+{"@call":"sort","args":{"by":"game","desc"…#50dd5efa76 → [{"game":"Elden Ring","hours":100,"id":"s2","p…#3db7c91c36

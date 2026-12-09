@@ -1,0 +1,94 @@
+# readlater-reference-shelf — Reference Shelf
+
+## data
+start #beb3c1d999 pages:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","title":"API docs","topic":"Work","url":"e…#524e77ba94
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Work","value":1},{"label":"Travel","value":…#a15b79e6ac
+reload same; reopen same
+without /pages: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗄️ Reference Shelf" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pages"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Page"
+    Text#tip text="Group by project." variant="caption"
+    Row#stats
+      Stat#st_count label="Pages" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#0b1b3fd167
+    TextField#search label="Search" placeholder="Find pages…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**API docs**"
+              Text#r_meta text="Work · example.org/api" variant="caption"
+            Badge#r_tag text="Work" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit page"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #76960d6d58
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Topic" data=[{"label":"Work","value":1},{"label":"Travel","value":…#a15b79e6ac
+
+## screen add
+  Column#root
+    Text#title text="## New page"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. API docs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Home","valu…#a6b0744cc6
+    TextField#in_url label="URL" variant="shortText" value="" placeholder="e.g. example.org/api"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit page"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. API docs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Home","valu…#a6b0744cc6
+    TextField#in_url label="URL" variant="shortText" value="" placeholder="e.g. example.org/api"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete page"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/title = "API docs"
+  /draft/topic = "Work"
+  /draft/url = "example.org/api"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Page deleted"]
+  headless ok "Page deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🗄️ Reference Shelf\n• API docs\n• Tax guide\n• Visa rules"]]
+
+## expressions ×12
+{"@call":"concat","args":{"values":["🗄️ Re…#f01a50c0a6 → "🗄️ Reference Shelf\n• API docs\n• Tax guide\n• Visa rules"
+{"@call":"find","args":{"id":{"@path":"/$e…#22d7f4591f → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Work"
+{"@call":"formatString","args":{"value":"$…#154c3999c6 → " · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"top…#cd505aa7bc → [{"label":"Work","value":1},{"label":"Travel",…#a15b79e6ac
+{"@call":"if","args":{"condition":{"@call"…#f7f47a3b6b → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pages"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#5631f57564 → [{"id":"s1","title":"API docs","topic":"Work",…#524e77ba94

@@ -4,13 +4,14 @@
 import { CryptoDigestAlgorithm, digest } from "expo-crypto";
 import { Linking, Platform } from "react-native";
 import { authorizeUrl, exchangeCode, pkce, type Connector, type Cred } from "./connector";
+import { link } from "../brand";
 
 type Back = { code?: string; state?: string; error?: string; error_description?: string };
 const web = Platform.OS === "web", CHANNEL = "utopia-oauth";
 let waiting: { state: string; done: (b: Back) => void } | undefined; // memory only: the verifier never touches storage
 
 /** The redirect URI to register with the service: this site's /oauth, or utopia://oauth on phones. */
-export const redirectUri = () => (web ? `${globalThis.location.origin}${process.env.EXPO_BASE_URL ?? ""}/oauth` : "utopia://oauth");
+export const redirectUri = () => (web ? `${globalThis.location.origin}${process.env.EXPO_BASE_URL ?? ""}/oauth` : link("oauth"));
 
 /** /oauth: the service sent the person back. Hand the answer to the sign-in waiting for it (here, or in the window that opened this one). */
 export function oauthBack(b: Back) {

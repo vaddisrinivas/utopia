@@ -1,0 +1,133 @@
+# pet-sitting — Pet Sitting
+
+## data
+start #ff2f103305 bookings:[3] draft:object ui:object view:object
+computed /view/list = [{"care":"Feed 8am and 6pm","days":5,"id":"s1","owner"…#ad9a5fb807
+computed /view/s/count = 3
+computed /view/s/total = 15
+computed /view/s/avg = 5
+computed /view/s/soon = 0
+reload same; reopen same
+without /bookings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐈 Pet Sitting" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share bookings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Booking"
+    Text#tip text="Put feeding times in notes." variant="caption"
+    Row#stats
+      Stat#st_count label="Bookings" value=3
+      Stat#st_total label="Total Days" value=15
+      Stat#st_soon label="Next 7 days" value=0
+    TextField#search label="Search" placeholder="Find bookings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Milo"
+            Column#r_info weight=1
+              Text#r_title text="**Milo**"
+              Text#r_meta text="Jane · Dec 20 · 5" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit booking"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c9ee6d3534
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Milo" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Jane"
+    DateTimeInput#in_start label="Start" enableDate=true value=""
+    Slider#in_days label="Days" min=1 max=30 steps=29 value=1
+    TextField#in_care label="Care notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate care notes"
+    CheckBox#f_remind label="🔔 Remind me on the start" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit booking"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pet label="Pet" variant="shortText" value="" placeholder="e.g. Milo" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#325c602e89
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Jane"
+    DateTimeInput#in_start label="Start" enableDate=true value=""
+    Slider#in_days label="Days" min=1 max=30 steps=29 value=1
+    TextField#in_care label="Care notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate care notes"
+    CheckBox#f_remind label="🔔 Remind me on the start" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete booking"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐈 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/care = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/care = "Feed 8am and 6pm"
+  /draft/days = 5
+  /draft/id = "s1"
+  /draft/owner = "Jane"
+  /draft/pet = "Milo"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/start = "2026-12-20"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/start = "2026-03-14"
+  headless ok "Done" #3043d0b237
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Booking deleted"]
+  headless ok "Booking deleted" unchanged
+save button={} toast=["Pet is required"]
+  headless ok "Pet is required" unchanged
+share button={} native=[["share","🐈 Pet Sitting\n• Milo\n• Daisy\n• Kiwi"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#168e51feab → false
+{"@call":"concat","args":{"values":["🐈 Pet…#effa217fd8 → "🐈 Pet Sitting\n• Milo\n• Daisy\n• Kiwi"
+{"@call":"concat","args":{"values":[{"@pat…#7d9ca274df → ""
+{"@call":"count","args":{"above":{"start":…#210fc2b745 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#7447e051ba → null
+{"@call":"formatString","args":{"value":"$…#6f9c3c6ffc → " ·  · "
+{"@call":"formatString","args":{"value":"${pet}"}} → ""
+{"@call":"formatString","args":{"value":"**${pet}**"}} → "****"
+{"@call":"formatString","args":{"value":"🐈…#549ca3663d → "🐈 "
+{"@call":"formatString","args":{"value":"🐈 ${/draft/pet}"}} → "🐈 "
+{"@call":"if","args":{"condition":{"@call"…#2775417a99 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pet"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/bookings"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/pet"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1f0410cc85 → 5
+{"@call":"round","args":{"digits":2,"value…#96cf5f802e → 15
+{"@call":"sort","args":{"by":"start","desc…#badf6023e8 → [{"care":"Feed 8am and 6pm","days":5,"id":"s1"…#ad9a5fb807
+{"@call":"today","args":{}} → "2026-03-14"

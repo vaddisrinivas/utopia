@@ -1,0 +1,124 @@
+# todo-someday-maybe — Someday Maybe
+
+## data
+start #862f83b5c4 ideas:[3] draft:object ui:object view:object
+computed /view/list = [{"effort":"Big","id":"s2","review":"2026-12-28","titl…#71d1289c2e
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Medium","value":1},{"label":"Big","value":1…#b77a3f8240
+reload same; reopen same
+without /ideas: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💭 Someday Maybe" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share ideas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Idea"
+    Text#tip text="Review monthly." variant="caption"
+    Row#stats
+      Stat#st_count label="Ideas" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Small","value":"…#8eb87d3535
+    TextField#search label="Search" placeholder="Find ideas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Write a zine**"
+              Text#r_meta text="Big · Dec 28" variant="caption"
+            Badge#r_tag text="Big" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit idea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e2e67e9685
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Effort" data=[{"label":"Medium","value":1},{"label":"Big","value":1…#b77a3f8240
+    Heatmap#heat title="Ideas by day" data=[{"effort":"Medium","id":"s1","review":"2026-12-20","t…#4181fa6cb2 dateKey="review" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New idea"
+    TextField#in_title label="Idea" variant="shortText" value="" placeholder="e.g. Learn pottery" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_effort label="Effort" displayStyle="chips" value=["Small"] options=[{"label":"Small","value":"Small"},{"label":"Medium","…#4f13e91de0
+    DateTimeInput#in_review label="Review on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the review on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit idea"
+    TextField#in_title label="Idea" variant="shortText" value="" placeholder="e.g. Learn pottery" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5daa8f8e5b
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_effort label="Effort" displayStyle="chips" value=["Small"] options=[{"label":"Small","value":"Small"},{"label":"Medium","…#4f13e91de0
+    DateTimeInput#in_review label="Review on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the review on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete idea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💭 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/effort = "Big"
+  /draft/id = "s2"
+  /draft/remind = ∅
+  /draft/review = "2026-12-28"
+  /draft/title = "Write a zine"
+  /draft/why = "Share stories"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/review = "2026-03-14"
+  headless ok "Done" #055164243a
+remove button={} toast=["Idea deleted"]
+  headless ok "Idea deleted" unchanged
+save button={} toast=["Idea is required"]
+  headless ok "Idea is required" unchanged
+share button={} native=[["share","💭 Someday Maybe\n• Write a zine\n• Learn pottery\n• Sort photos"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#143f315055 → false
+{"@call":"concat","args":{"values":["💭 Som…#8947e8788b → "💭 Someday Maybe\n• Write a zine\n• Learn pott…#eaebdb3d72
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"count","args":{"above":{"review"…#a1d795aa1b → 3
+{"@call":"daily","args":{"date":"review","…#397d6781db → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#00cc721da8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/effort"}}} → "Small"
+{"@call":"formatString","args":{"value":"$…#838b1bc388 → " · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"💭…#18f6dd63a3 → "💭 "
+{"@call":"formatString","args":{"value":"💭…#3d2d32d296 → "💭 "
+{"@call":"groupCount","args":{"field":"eff…#dfbabc827f → [{"label":"Medium","value":1},{"label":"Big","…#b77a3f8240
+{"@call":"if","args":{"condition":{"@call"…#80b7e56c65 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/ideas"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"review","des…#fe63784d5c → [{"effort":"Big","id":"s2","review":"2026-12-2…#71d1289c2e
+{"@call":"today","args":{}} → "2026-03-14"

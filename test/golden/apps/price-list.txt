@@ -1,0 +1,130 @@
+# price-list — Price List
+
+## data
+start #6eac2456ff products:[3] draft:object ui:object view:object
+computed /view/list = [{"active":false,"id":"s3","name":"Cut + colour","pric…#61ee3c2b13
+computed /view/s/count = 3
+computed /view/s/total = 173
+computed /view/s/avg = 57.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Service","value":35},{"label":"Product","va…#60ec8a897f
+reload same; reopen same
+without /products: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏷️ Price List" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share products"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Product"
+    Text#tip text="Update when costs change." variant="caption"
+    Row#stats
+      Stat#st_count label="Products" value=3
+      Stat#st_done label="On sale" value="2/3"
+      Stat#st_avg label="Avg Price" value=57.7 caption="$"
+    Progress#progress value=2 max=3 label="2 of 3 on sale"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Product","value"…#e1c584271c
+    TextField#search label="Search" placeholder="Find products…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Cut + colour**"
+              Text#r_meta text="120 $ · Bundle" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit product"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #03ded4b233
+    Text#empty text="" variant="caption"
+    Chart#chart title="Price by Type" data=[{"label":"Service","value":35},{"label":"Product","va…#60ec8a897f
+
+## screen add
+  Column#root
+    Text#title text="## New product"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Product" variant="shortText" value="" placeholder="e.g. Haircut" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_price label="Price ($)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Product"] options=[{"label":"Product","value":"Product"},{"label":"Servi…#baa558b6ff
+    CheckBox#in_active label="On sale" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit product"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Product" variant="shortText" value="" placeholder="e.g. Haircut" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#642b3eb752
+    TextField#in_price label="Price ($)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Product"] options=[{"label":"Product","value":"Product"},{"label":"Servi…#baa558b6ff
+    CheckBox#in_active label="On sale" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete product"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/name = "Cut + colour"
+  /draft/price = 120
+  /draft/type = "Bundle"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Product deleted"]
+  headless ok "Product deleted" unchanged
+save button={} toast=["Product is required"]
+  headless ok "Product is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🏷️ Price List\n• Cut + colour\n• Haircut\n• Shampoo 250ml"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /products/2/active = true
+  /view/list/0/active = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"concat","args":{"values":["🏷️ Pr…#0b278e8ee8 → "🏷️ Price List\n• Cut + colour\n• Haircut\n• Shampoo 250ml"
+{"@call":"count","args":{"list":{"@path":"…#e25cbc2528 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#2fbf37d0df → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Product"
+{"@call":"formatString","args":{"value":"$…#47eeb9ab93 → "2 of 3 on sale"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#a3e8da6be7 → " $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"type","f…#1ec74a59ab → [{"label":"Service","value":35},{"label":"Prod…#60ec8a897f
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#2c1536ebfc → ""
+{"@call":"if","args":{"condition":{"@path"…#b527b7ac06 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/products"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9a399e1538 → 57.7
+{"@call":"round","args":{"digits":2,"value…#6ed8bf2e68 → 173
+{"@call":"sort","args":{"by":"name","desc"…#c6fdb025f0 → [{"active":false,"id":"s3","name":"Cut + colou…#61ee3c2b13

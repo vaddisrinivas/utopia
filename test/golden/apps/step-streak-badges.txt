@@ -1,0 +1,126 @@
+# step-streak-badges — Walking Streak Badges
+
+## data
+start #68ee5630e9 badges:[4] draft:object ui:object view:object
+computed /view/list = [{"days":100,"earned":false,"id":"s4","name":"Century"…#07e67c9e38
+computed /view/s/count = 4
+computed /view/s/total = 151
+computed /view/s/avg = 37.8
+computed /view/s/done = 1
+reload same; reopen same
+without /badges: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎖️ Walking Streak Badges" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share badges"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Badge"
+    Text#tip text="Next badge is at 14 days." variant="caption"
+    Row#stats
+      Stat#st_count label="Badges" value=4
+      Stat#st_done label="Earned" value="1/4"
+      Stat#st_avg label="Avg Days" value=37.8 caption="d"
+    Ring#progress value=1 max=4 size=92 label="1 of 4 earned"
+    TextField#search label="Search" placeholder="Find badges…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s4","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Century**"
+              Text#r_meta text="100 d" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit badge"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #0c07b2b83d
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New badge"
+    TextField#in_name label="Badge" variant="shortText" value="" placeholder="e.g. First week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#23f857aefe
+    TextField#in_days label="Days (d)" variant="number" value=1
+    CheckBox#in_earned label="Earned" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit badge"
+    TextField#in_name label="Badge" variant="shortText" value="" placeholder="e.g. First week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#23f857aefe
+    TextField#in_days label="Days (d)" variant="number" value=1
+    CheckBox#in_earned label="Earned" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete badge"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/days = 100
+  /draft/id = "s4"
+  /draft/name = "Century"
+  /draft/place = ∅
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Badge deleted"]
+  headless ok "Badge deleted" unchanged
+save button={} toast=["Badge is required"]
+  headless ok "Badge is required" unchanged
+share button={} native=[["share","🎖️ Walking Streak Badges\n• Century\n• First week\n• One month\n• Two weeks"]]
+toggle button={"id":"s4","v":false} native=[["haptic",null]]
+  /badges/3/earned = true
+  /view/list/0/earned = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🎖️ Wa…#68c6841be0 → "🎖️ Walking Streak Badges\n• Century\n• First …#9b2169cbe9
+{"@call":"count","args":{"list":{"@path":"…#6544c07c7c → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#6496a7c6e1 → null
+{"@call":"formatString","args":{"value":"$…#050be31c51 → "1 of 4 earned"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"${days} d"}} → " d"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"if","args":{"condition":{"@call"…#b6ebdf6e5e → ""
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#21dbe08b42 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/badges"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#855e81e58f → 37.8
+{"@call":"round","args":{"digits":2,"value…#5b1cf3232f → 151
+{"@call":"sort","args":{"by":"name","desc"…#27595fd475 → [{"days":100,"earned":false,"id":"s4","name":"…#07e67c9e38

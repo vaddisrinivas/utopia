@@ -1,276 +1,73 @@
 import { gunzipSync, inflateSync, unzlibSync } from "fflate";
-import { b64, hex, unb64, utf8, type Tool } from "./kit";
+import PRESENTEncrypt from "cyberchef/src/core/operations/PRESENTEncrypt.mjs";
+import PRESENTDecrypt from "cyberchef/src/core/operations/PRESENTDecrypt.mjs";
+import MicrosoftScriptDecoder from "cyberchef/src/core/operations/MicrosoftScriptDecoder.mjs";
+import Lorenz from "cyberchef/src/core/operations/Lorenz.mjs";
+import MultipleBombe from "cyberchef/src/core/operations/MultipleBombe.mjs";
+import LS47Encrypt from "cyberchef/src/core/operations/LS47Encrypt.mjs";
+import LS47Decrypt from "cyberchef/src/core/operations/LS47Decrypt.mjs";
+import * as LS47lib from "cyberchef/src/core/lib/LS47.mjs";
+import IndexOfCoincidence from "cyberchef/src/core/operations/IndexOfCoincidence.mjs";
+import LuhnChecksum from "cyberchef/src/core/operations/LuhnChecksum.mjs";
+import LZNT1Decompress from "cyberchef/src/core/operations/LZNT1Decompress.mjs";
+import LZStringCompress from "cyberchef/src/core/operations/LZStringCompress.mjs";
+import LZStringDecompress from "cyberchef/src/core/operations/LZStringDecompress.mjs";
+import { b64, hex, unb64, unhex, utf8, type Tool } from "./kit";
+import { args, chef } from "./cc";
 import { dataIn, decode, encode, fmtIn, FORMATS, inBytes, latin1, mk, unlatin1 } from "./chef-g-p-lib";
 import { cryptModes, MODES, PADS, type Block } from "./chef-g-p-gost";
 
 // Classical and historical ciphers, small block ciphers, bit operations, checksums, compression and "Magic".
 
-// ---------- PRESENT (Bogdanov et al., CHES 2007) ----------
-const PS = [0xc, 5, 6, 0xb, 9, 0, 0xa, 0xd, 3, 0xe, 0xf, 8, 4, 7, 1, 2], PSI = PS.map((_, i) => PS.indexOf(i));
-const M64 = (1n << 64n) - 1n;
-const sLayer = (s: bigint, box: number[]) => { let o = 0n; for (let i = 0; i < 16; i++) o |= BigInt(box[Number((s >> BigInt(4 * i)) & 15n)]) << BigInt(4 * i); return o; };
-const pLayer = (s: bigint, inv: boolean) => { let o = 0n; for (let i = 0; i < 64; i++) { const j = i === 63 ? 63 : (16 * i) % 63; if ((s >> BigInt(inv ? j : i)) & 1n) o |= 1n << BigInt(inv ? i : j); } return o; };
+// ---------- PRESENT: CyberChef's cipher as one ECB block, so cryptModes adds CFB/OFB/CTR ----------
 export function present(key: Uint8Array): Block {
   if (key.length !== 10 && key.length !== 16) throw new Error("PRESENT keys are 10 bytes (80-bit) or 16 bytes (128-bit)");
-  const w = BigInt(key.length * 8), mask = (1n << w) - 1n, rk: bigint[] = [];
-  let k = BigInt("0x" + hex(key));
-  for (let r = 1; r <= 32; r++) {
-    rk.push(k >> (w - 64n));
-    k = ((k << 61n) | (k >> (w - 61n))) & mask;
-    if (w === 80n) { k = (k & ~(15n << 76n)) | (BigInt(PS[Number(k >> 76n)]) << 76n); k ^= BigInt(r) << 15n; }
-    else { k = (k & ~(255n << 120n)) | (BigInt(PS[Number(k >> 124n)]) << 124n) | (BigInt(PS[Number((k >> 120n) & 15n)]) << 120n); k ^= BigInt(r) << 62n; }
-  }
-  const b2n = (b: Uint8Array) => BigInt("0x" + hex(b)), n2b = (n: bigint) => Uint8Array.from({ length: 8 }, (_, i) => Number((n >> BigInt(56 - 8 * i)) & 255n));
-  return {
-    size: 8,
-    enc: (b) => { let s = b2n(b); for (let i = 0; i < 31; i++) s = pLayer(sLayer(s ^ rk[i], PS), false); return n2b((s ^ rk[31]) & M64); },
-    dec: (b) => { let s = b2n(b) ^ rk[31]; for (let i = 30; i >= 0; i--) s = sLayer(pLayer(s, true), PSI) ^ rk[i]; return n2b(s & M64); },
-  };
+  const blk = (Op: typeof PRESENTEncrypt) => { const op = new Op(), a = args(op, { Key: { string: hex(key), option: "Hex" }, Mode: "ECB", Input: "Hex", Output: "Hex", Padding: "NO" }); return (b: Uint8Array) => unhex(op.run(hex(b), a)); };
+  return { size: 8, enc: blk(PRESENTEncrypt), dec: blk(PRESENTDecrypt) };
 }
 
-// ---------- Enigma + Bombe ----------
-const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const ROTORS: Record<string, [string, string]> = {
-  I: ["EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"], II: ["AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"], III: ["BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"], IV: ["ESOVPZJAYQUIRHXLNFTGKDCMWB", "J"],
-  V: ["VZBRGITYUPSDNHLXAWMJQOFECK", "Z"], VI: ["JPGVOUMFYQBENHZRDKASXLICTW", "ZM"], VII: ["NZJHGRCXMYSWBOUFAIVLPEKQDT", "ZM"], VIII: ["FKQHTLXOCBJSPDZRAMEWNIUYGV", "ZM"],
+// ---------- Lorenz SZ40/42 (CyberChef; our 12 wheels in χ1-5, ψ1-5, μ61, μ37 order) ----------
+const LORENZ_SIZES = [41, 31, 29, 26, 23, 43, 47, 51, 53, 59, 61, 37], WHEELS = ["Χ1", "Χ2", "Χ3", "Χ4", "Χ5", "Ψ1", "Ψ2", "Ψ3", "Ψ4", "Ψ5", "Μ61", "Μ37"];
+const runLorenz = async (i: Record<string, unknown>) => {
+  const pats = String(i.wheels ?? "").trim() ? String(i.wheels).trim().split(/\s*\n\s*/) : null, starts = String(i.starts).split(/[\s,]+/).map(Number), ita = (t: unknown) => (t === "Plaintext" ? t : "ITA2");
+  if ((pats && pats.length !== 12) || starts.length !== 12) throw new Error(`Give 12 start positions and blank or 12 wheel patterns of lengths ${LORENZ_SIZES.join(", ")} using x and .`);
+  const wheels = WHEELS.flatMap((w, k) => [[`${w} start (1-${LORENZ_SIZES[k]})`, starts[k]], ...(pats ? [[`${w} lugs (${LORENZ_SIZES[k]})`, pats[k]]] : [])]);
+  return String(await chef(Lorenz, String(i.input ?? ""), { Model: i.model, "Wheel Pattern": pats ? "Custom" : "KH Pattern", Mode: i.inputType === "Plaintext" ? "Send" : "Receive", "Input Type": ita(i.inputType), "Output Type": ita(i.outputType), "ITA2 Format": "5/8/9", ...Object.fromEntries(wheels) }));
 };
-const REFLECTORS: Record<string, string> = { B: "YRUHQSLDPXNGOKMIEBFZCWVJAT", C: "FVPJIAOYEDRZXWGCTKUQSBNMHL" };
-const idx = (s: string) => Array.from(s, (c) => c.charCodeAt(0) - 65);
-type Rotor = { f: number[]; b: number[]; notch: number[] };
-const rotor = (n: string): Rotor => { const r = ROTORS[n]; if (!r) throw new Error(`Unknown rotor ${n}`); const f = idx(r[0]), b = new Array<number>(26); f.forEach((v, i) => (b[v] = i)); return { f, b, notch: idx(r[1]) }; };
-const thru = (r: Rotor, x: number, pos: number, back: boolean) => ((back ? r.b : r.f)[(x + pos + 26) % 26] - pos + 26) % 26;
-/** Scrambler permutation (no plugboard) for rotors left→right at core offsets l, m, r. */
-const scrambler = (rs: Rotor[], refl: number[], l: number, m: number, r: number) => Array.from({ length: 26 }, (_, x) => {
-  let y = thru(rs[2], x, r, false); y = thru(rs[1], y, m, false); y = thru(rs[0], y, l, false); y = refl[y];
-  y = thru(rs[0], y, l, true); y = thru(rs[1], y, m, true); return thru(rs[2], y, r, true);
-});
-/** Enigma I/M3 with rings at A: start positions, plugboard pairs. */
-export function enigma(text: string, names: string[], refl: string, start: string, plugs: string) {
-  const rs = names.map(rotor), R = idx(REFLECTORS[refl]), pb = idx(AZ);
-  for (const p of plugs.toUpperCase().match(/[A-Z]{2}/g) ?? []) { const [a, b] = idx(p); pb[a] = b; pb[b] = a; }
-  let [l, m, r] = idx(start.toUpperCase());
-  let out = "";
-  for (const ch of text.toUpperCase()) {
-    if (ch < "A" || ch > "Z") continue;
-    const mid = rs[1].notch.includes(m), right = rs[2].notch.includes(r);
-    if (mid) (l = (l + 1) % 26), (m = (m + 1) % 26); else if (right) m = (m + 1) % 26;
-    r = (r + 1) % 26;
-    out += AZ[pb[scrambler(rs, R, l, m, r)[pb[ch.charCodeAt(0) - 65]]]];
-  }
-  return out;
-}
-function bombe(cipher: string, crib: string, offset: number, rotorNames: string[], refl: string, maxStops: number) {
-  const C = cipher.toUpperCase().replace(/[^A-Z]/g, ""), P = crib.toUpperCase().replace(/[^A-Z]/g, "");
-  if (P.length < 3) throw new Error("The crib needs at least 3 letters");
-  if (offset + P.length > C.length) throw new Error("The crib runs past the end of the ciphertext");
-  const edges: [number, number, number][] = [];
-  for (let j = 0; j < P.length; j++) { const a = P.charCodeAt(j) - 65, b = C.charCodeAt(offset + j) - 65; if (a === b) throw new Error(`The crib can't be right: Enigma never maps a letter to itself (position ${offset + j})`); edges.push([a, b, j]); }
-  const adj: [number, number][][] = Array.from({ length: 26 }, () => []);
-  for (const [a, b, j] of edges) (adj[a].push([b, j]), adj[b].push([a, j]));
-  const test = adj.reduce((best, e, i) => (e.length > adj[best].length ? i : best), 0);
-  const R = idx(REFLECTORS[refl]), stops: string[] = [], partner = new Int8Array(26), queue = new Int32Array(4096);
-  const orders: string[][] = [];
-  for (const a of rotorNames) for (const b of rotorNames) for (const c of rotorNames) if (a !== b && b !== c && a !== c) orders.push([a, b, c]);
-  for (const order of orders) {
-    const rs = order.map(rotor);
-    for (let l = 0; l < 26; l++) for (let m = 0; m < 26; m++) {
-      const perms = Array.from({ length: 26 }, (_, r) => scrambler(rs, R, l, m, r));
-      for (let r = 0; r < 26; r++) {
-        const E = (j: number) => perms[(r + offset + j + 1) % 26];
-        for (let x = 0; x < 26; x++) {
-          partner.fill(-1);
-          let qn = 0, bad = false;
-          queue[qn++] = test; queue[qn++] = x;
-          while (qn && !bad) {
-            const p = queue[--qn], a = queue[--qn];
-            if (partner[a] === p) continue;
-            if (partner[a] !== -1 || (partner[p] !== -1 && partner[p] !== a)) { bad = true; break; }
-            partner[a] = p; if (partner[p] === -1) (queue[qn++] = p), (queue[qn++] = a);
-            for (const [b, j] of adj[a]) (queue[qn++] = b), (queue[qn++] = E(j)[p]);
-          }
-          if (bad) continue;
-          const plugs = Array.from(partner, (p, a) => (p > a ? AZ[a] + AZ[p] : "")).filter(Boolean).join(" ");
-          const pos = AZ[l] + AZ[m] + AZ[r];
-          stops.push(`Rotors ${order.join(" ")}, reflector ${refl}, start ${pos}, steckers: ${plugs || "(none)"}\n  Preview: ${enigma(C.slice(0, 60), order, refl, pos, plugs)}`);
-          if (stops.length >= maxStops) return stops;
-        }
-      }
-    }
-  }
-  return stops;
+
+// ---------- Multiple Bombe (CyberChef; rotor names looked up in its "German Service Enigma" preset) ----------
+const ROTORS = Object.fromEntries((new MultipleBombe().args[0].value[1].value[0] as string).split("\n").map((w, k) => [["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][k], w]));
+function bombeAll(cipher: string, crib: string, offset: number, names: string[], refl: string, max: number) {
+  const op = new MultipleBombe(), byWiring = Object.fromEntries(names.map((n) => [ROTORS[n]?.split("<")[0], n]));
+  const reflector = (op.args[0].value[1].value[2] as string).split("\n")[refl === "C" ? 1 : 0];
+  const r = op.run(cipher, args(op, { "Standard Enigmas": "User defined", "Main rotors": names.map((n) => ROTORS[n] ?? n).join("\n"), Reflectors: reflector, Crib: crib, "Crib offset": offset }));
+  return r.bombeRuns.flatMap((run: { rotors: string[]; result: string[][] }) => run.result.map(([start, steckers, decrypt]) => `Rotors ${run.rotors.map((w) => byWiring[w]).reverse().join(" ")}, reflector ${refl}, start ${start}, steckers: ${steckers || "(none)"}\n  Preview: ${decrypt.slice(0, 60)}`)).slice(0, max);
 }
 
-// ---------- Lorenz SZ40/42 ----------
-const ITA2_L = "\0E\nA SIU\rDRJNFCKTZLWHYPQOBG\u000fMXV\u000e";
-const FIGS: Record<string, string> = { A: "-", B: "?", C: ":", D: "\x05", E: "3", F: "%", G: "@", H: "£", I: "8", J: "\x07", K: "(", L: ")", M: ".", N: ",", O: "9", P: "0", Q: "1", R: "4", S: "'", T: "5", U: "7", V: "=", W: "2", X: "/", Y: "6", Z: "+" };
-const ITA2_F = Array.from(ITA2_L, (c) => FIGS[c] ?? c).join("");
-const BP = "/E3A9SIU4DRJNFCKTZLWHYPQOBG+MXV-"; // Bletchley Park notation, index = 5-bit code (bit 0 = impulse 1)
-const LORENZ_DEFAULT = ["xx.xxxxx.xxxxxxx.x..xx...xx.xx.x...x.x.x.", ".xxxx.xxx....x..x.xxxx...x.xxx.", "..xx.x...x.xx....xx.xxxxx.x..", "..xx..x..x.x.xx.xx.xx..xx.", ".xxxxx.xxx.x..xx.....xx", "xx.xxxxxxxxx.xx..xx.x..xxx.....xxx..xxxx.x.", "x..xx.xxxxxx...x.xx.x......xx.xxx.xx.xxxxxxx.xx", "xx...x.x..x...xx.xxx.x.xx..x..x.xx.xxx..x.x...xx..x", "x.x.x..xxxxx.x.xx..x.xxx..xxxx.xx..x.xx.x.xx...xxxx..", ".x....xx.x.xx....x.x.x.xx..x..x......xx..x..x..x.....x.xx..", "xx.xxxxxx.x..x...xxxx.xx.xxx.x.....x...x..x..x.x...xxxx.xxx..", "...xx..x..x....x.x...x...x.xx.xx.x.xx"];
-const LORENZ_SIZES = [41, 31, 29, 26, 23, 43, 47, 51, 53, 59, 61, 37];
-function toIta2(s: string) {
-  const out: number[] = []; let figs = false;
-  for (const ch of s.toUpperCase()) {
-    let i = ITA2_L.indexOf(ch);
-    if (i > 0 && ch !== "\u000f" && ch !== "\u000e") { if (figs && !" \r\n".includes(ch)) (out.push(31), (figs = false)); out.push(i); continue; }
-    i = ITA2_F.indexOf(ch);
-    if (i > 0) { if (!figs) (out.push(27), (figs = true)); out.push(i); continue; }
-    throw new Error(`Character "${ch}" has no ITA2 code`);
-  }
-  return out;
-}
-const fromIta2 = (codes: number[]) => { let figs = false, s = ""; for (const c of codes) { if (c === 27) figs = true; else if (c === 31) figs = false; else if (c) s += (figs ? ITA2_F : ITA2_L)[c]; } return s; };
-function lorenz(codes: number[], model: string, wheels: number[][], starts: number[]) {
-  const pos = starts.map((s, i) => (s - 1 + wheels[i].length) % wheels[i].length), bit = (w: number) => wheels[w][pos[w]];
-  let chi2Back = 0;
-  return codes.map((c) => {
-    let k = 0;
-    for (let i = 0; i < 5; i++) k |= (bit(i) ^ bit(5 + i)) << i;
-    // Motor: μ61 steps every letter, μ37 when μ61 shows a cross; ψs move when the total motor is a cross.
-    const basic = bit(11), lim = model === "SZ42a" ? chi2Back : model === "SZ42b" ? chi2Back ^ bit(5) : 0;
-    const total = model === "SZ40" ? basic : basic || !lim ? 1 : 0;
-    chi2Back = bit(1);
-    const m61 = bit(10);
-    for (let i = 0; i < 5; i++) pos[i] = (pos[i] + 1) % wheels[i].length;
-    if (total) for (let i = 5; i < 10; i++) pos[i] = (pos[i] + 1) % wheels[i].length;
-    if (m61) pos[11] = (pos[11] + 1) % wheels[11].length;
-    pos[10] = (pos[10] + 1) % wheels[10].length;
-    return c ^ k;
-  });
-}
-
-// ---------- LS47 (7×7 ElsieFour variant) ----------
-const LS = "_abcdefghijklmnopqrstuvwxyz.0123456789,-+*/:?!'()";
-const tile = (c: string) => { const i = LS.indexOf(c); if (i < 0) throw new Error(`"${c}" is not in the LS47 alphabet (${LS})`); return [i % 7, Math.floor(i / 7)]; };
-const lsText = (s: string) => s.toLowerCase().replace(/ /g, "_");
-function lsKey(key: string, password: boolean) {
-  if (!password) { const k = lsText(key); if (k.length !== 49 || new Set(k).size !== 49 || [...k].some((c) => !LS.includes(c))) throw new Error("A key grid is all 49 LS47 characters, each once"); return Array.from({ length: 7 }, (_, r) => [...k.slice(r * 7, r * 7 + 7)]); }
-  const g = Array.from({ length: 7 }, (_, r) => [...LS.slice(r * 7, r * 7 + 7)]);
-  let i = 0;
-  for (const c of lsText(key)) { const [px, py] = tile(c); rotRow(g, i, px); rotCol(g, i, py); i = (i + 1) % 7; }
-  return g;
-}
-const rotRow = (g: string[][], r: number, n: number) => { for (let k = 0; k < n; k++) g[r].unshift(g[r].pop()!); };
-const rotCol = (g: string[][], c: number, n: number) => { for (let k = 0; k < n; k++) { const last = g[6][c]; for (let r = 6; r > 0; r--) g[r][c] = g[r - 1][c]; g[0][c] = last; } };
-const find = (g: string[][], ch: string) => { for (let r = 0; r < 7; r++) { const c = g[r].indexOf(ch); if (c >= 0) return [c, r]; } throw new Error(`"${ch}" is not in the LS47 alphabet`); };
-function ls47(grid: string[][], text: string, decrypt: boolean) {
-  let mx = 0, my = 0, out = "";
-  for (const ch of lsText(text)) {
-    const [dx, dy] = tile(grid[my][mx]);
-    let px: number, py: number, cx: number, cy: number;
-    if (!decrypt) { [px, py] = find(grid, ch); cx = (px + dx) % 7; cy = (py + dy) % 7; }
-    else { [cx, cy] = find(grid, ch); px = (cx - dx + 7) % 7; py = (cy - dy + 7) % 7; }
-    const p = grid[py][px], c = grid[cy][cx];
-    out += decrypt ? p : c;
-    rotRow(grid, py, 1); if (my === py) mx = (mx + 1) % 7;
-    [cx, cy] = find(grid, c);
-    rotCol(grid, cx, 1); if (mx === cx) my = (my + 1) % 7;
-    const [tx, ty] = tile(c); mx = (mx + tx) % 7; my = (my + ty) % 7;
-  }
-  return out;
-}
-
-// ---------- Microsoft Script Encoder (JScript.Encode / VBScript.Encode) ----------
-const MS_T = "Wn{JLA\x0b\x0b\x0b\x0c\x0c\x0cJLA\x0e\x0e\x0e\x0f\x0f\x0f\x10\x10\x10\x11\x11\x11\x12\x12\x12\x13\x13\x13\x14\x14\x14\x15\x15\x15\x16\x16\x16\x17\x17\x17\x18\x18\x18\x19\x19\x19\x1a\x1a\x1a\x1b\x1b\x1b\x1c\x1c\x1c\x1d\x1d\x1d\x1e\x1e\x1e\x1f\x1f\x1f.-2Gu0zR!V`)Bq[j^8/I3&\\=IbXA}:4)526e[ 9v|\\rzVC\x7fs8kf9cNp3EE+khhbqQYOfx\x09v^b1}DdJ#TmuCqJLA~:`JLA^~S@L@wEBJ,'a*H]tr\"'uK71oD7NyM;YRL/\"PoTg&j*rG}jdt9-T{ +?\x7f-8.,wL0g]nS~kGlf4o5xy%]t!0Cd#&MZvR[%cl$?H+{U(xp#)iA(.4sL\x09Y!*3$D\x7fN?mPwU\x09;SVU|si:5a_aceKPFXgX;Q1WIi\"OlmFZMhH%|'(6\\Fp=Jn$2zyA/7=_`_KQOZ B,6eW";
-const MS_PICK = "0120121221210212021200122102122100212120200120210212001220012021";
+// ---------- Microsoft Script Encoder (JScript.Encode / VBScript.Encode): CyberChef's decoder, plus the length and checksum it skips ----------
 function msDecode(s: string) {
   const m = s.match(/#@~\^([A-Za-z0-9+/]{6})==([\s\S]*?)([A-Za-z0-9+/]{6})==\^#~@/);
   if (!m) throw new Error("No encoded script block (#@~^…^#~@) found");
   const len = (b: string) => { const x = unb64(b + "=="); return x[0] | (x[1] << 8) | (x[2] << 16) | (x[3] << 24); };
-  const n = len(m[1]), body = m[2].slice(0, n).replace(/@&/g, "\n").replace(/@#/g, "\r").replace(/@\*/g, ">").replace(/@!/g, "<").replace(/@\$/g, "@");
-  let i = 0, out = "", sum = 0;
-  for (const ch of body) {
-    const c = ch.charCodeAt(0);
-    out += (c === 9 || (c > 31 && c < 128)) && c !== 60 && c !== 62 && c !== 64 ? MS_T[(c - 9) * 3 + +MS_PICK[i % 64]] : ch;
-    if (c < 128) i++;
-  }
+  const out: string = MicrosoftScriptDecoder._decode(m[2].slice(0, len(m[1])));
+  let sum = 0;
   for (const ch of out) sum = (sum + ch.charCodeAt(0)) >>> 0;
   return { script: s.replace(m[0], out), checksumOk: sum === len(m[3]) };
 }
 
-// ---------- LZNT1 (Microsoft) ----------
-export function lznt1(b: Uint8Array) {
-  const out: number[] = [];
-  let o = 0;
-  while (o + 2 <= b.length) {
-    const h = b[o] | (b[o + 1] << 8); o += 2;
-    if (!h) break;
-    const size = (h & 0xfff) + 1, end = Math.min(b.length, o + size);
-    if (!(h & 0x8000)) { for (; o < end; o++) out.push(b[o]); continue; }
-    const start = out.length;
-    while (o < end) {
-      const flags = b[o++];
-      for (let bit = 0; bit < 8 && o < end; bit++) {
-        if (!((flags >> bit) & 1)) { out.push(b[o++]); continue; }
-        const t = b[o] | (b[o + 1] << 8); o += 2;
-        const pos = out.length - start;
-        let d = 4; while (1 << d < pos) d++;
-        const lb = 16 - d, len = (t & ((1 << lb) - 1)) + 3, off = (t >> lb) + 1;
-        if (off > pos) throw new Error("Corrupt LZNT1 data: back-reference before the chunk start");
-        for (let k = 0; k < len; k++) out.push(out[out.length - off]);
-      }
-    }
-  }
-  return Uint8Array.from(out);
-}
-
-// ---------- LZString (pieroxy's lz-string format) ----------
-const B64S = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", URIS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
-function lzc(input: string, bitsPer: number, ch: (n: number) => string) {
-  const dict = new Map<string, number>(), fresh = new Set<string>(), out: string[] = [];
-  let w = "", enlarge = 2, size = 3, bits = 2, val = 0, p = 0;
-  const put = (v: number, n: number) => { for (let i = 0; i < n; i++) { val = (val << 1) | (v & 1); v >>= 1; if (p === bitsPer - 1) (out.push(ch(val)), (p = 0), (val = 0)); else p++; } };
-  const grow = () => { if (--enlarge === 0) (enlarge = 2 ** bits), bits++; };
-  const emit = (s: string) => {
-    if (fresh.has(s)) { const c = s.charCodeAt(0); if (c < 256) (put(0, bits), put(c, 8)); else (put(1, bits), put(c, 16)); grow(); fresh.delete(s); }
-    else put(dict.get(s)!, bits);
-    grow();
-  };
-  for (const c of input) {
-    // lz-string works on UTF-16 code units
-    for (const u of c.length > 1 ? [c[0], c[1]] : [c]) {
-      if (!dict.has(u)) (dict.set(u, size++), fresh.add(u));
-      const wc = w + u;
-      if (dict.has(wc)) w = wc; else { emit(w); dict.set(wc, size++); w = u; }
-    }
-  }
-  if (w) emit(w);
-  put(2, bits);
-  for (;;) { val <<= 1; if (p === bitsPer - 1) { out.push(ch(val)); break; } p++; }
-  return out.join("");
-}
-function lzd(length: number, reset: number, next: (i: number) => number) {
-  const dict: string[] = ["", "", ""];
-  let enlarge = 4, size = 4, bits = 3, val = next(0), pos = reset, index = 1, w: string;
-  const read = (n: number) => { let r = 0; for (let pw = 1; pw !== 1 << n; pw <<= 1) { const b = val & pos; pos >>= 1; if (!pos) (pos = reset), (val = next(index++)); if (b) r |= pw; } return r; };
-  const first = read(2);
-  if (first === 2) return "";
-  if (first > 2) throw new Error("Not LZString data");
-  w = String.fromCharCode(read(first ? 16 : 8)); dict[3] = w;
-  const res = [w];
-  for (;;) {
-    if (index > length) throw new Error("LZString data ended early");
-    let cc = read(bits);
-    if (cc === 2) return res.join("");
-    if (cc < 2) { dict[size++] = String.fromCharCode(read(cc ? 16 : 8)); cc = size - 1; if (--enlarge === 0) (enlarge = 2 ** bits), bits++; }
-    const entry = cc < size && dict[cc] !== undefined ? dict[cc] : cc === size ? w + w[0] : undefined;
-    if (entry === undefined) throw new Error("Not LZString data");
-    res.push(entry); dict[size++] = w + entry[0]; w = entry;
-    if (--enlarge === 0) (enlarge = 2 ** bits), bits++;
-  }
-}
+// ---------- LZString (lz-string via CyberChef; URI-safe and byte output are re-spellings of its Base64 and raw forms) ----------
 const LZF = ["Base64", "URI-safe", "UTF-16", "Raw (UTF-16 chars)", "Uint8Array (hex)"];
-export const lzCompress = (s: string, f: string) => {
-  if (f === "Base64") { const r = lzc(s, 6, (n) => B64S[n]); return r + "===".slice(0, (4 - (r.length % 4)) % 4); }
-  if (f === "URI-safe") return lzc(s, 6, (n) => URIS[n]);
-  if (f === "UTF-16") return lzc(s, 15, (n) => String.fromCharCode(n + 32)) + " ";
-  const raw = lzc(s, 16, (n) => String.fromCharCode(n));
-  return f === "Raw (UTF-16 chars)" ? raw : hex(Uint8Array.from(Array.from(raw).flatMap((c) => [c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255])));
+const lzFmt = (f: string) => (f === "Base64" || f === "URI-safe" ? "Base64" : f === "UTF-16" ? "UTF16" : "default");
+export const lzCompress = async (s: string, f: string) => {
+  const r = String(await chef(LZStringCompress, s, { "Compression Format": lzFmt(f) }));
+  if (f === "URI-safe") return r.replace(/=+$/, "").replace(/\//g, "-");
+  return f === "Uint8Array (hex)" ? hex(Uint8Array.from(Array.from(r).flatMap((c) => [c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255]))) : r;
 };
-export const lzDecompress = (s: string, f: string) => {
-  if (f === "Base64" || f === "URI-safe") { const t = f === "Base64" ? B64S : URIS, d = s.replace(/=+$/, "").replace(/\s/g, ""); return lzd(d.length, 32, (i) => t.indexOf(d[i])); }
-  if (f === "UTF-16") return lzd(s.length, 16384, (i) => s.charCodeAt(i) - 32);
-  const raw = f === "Raw (UTF-16 chars)" ? s : (() => { const b = decode(s, "Hex"); return String.fromCharCode(...Array.from({ length: b.length >> 1 }, (_, i) => (b[2 * i] << 8) | b[2 * i + 1])); })();
-  return lzd(raw.length, 32768, (i) => raw.charCodeAt(i));
+export const lzDecompress = async (s: string, f: string) => {
+  const raw = f === "URI-safe" || f === "Base64" ? s.replace(/-/g, "/").replace(/\s/g, "") : f === "Uint8Array (hex)" ? (() => { const b = decode(s, "Hex"); return String.fromCharCode(...Array.from({ length: b.length >> 1 }, (_, i) => (b[2 * i] << 8) | b[2 * i + 1])); })() : s;
+  const r = await chef(LZStringDecompress, raw, { "Compression Format": lzFmt(f) });
+  if (raw && (!r || r === "null")) throw new Error("Not LZString data");
+  return String(r);
 };
 
 // ---------- Magic ----------
@@ -325,17 +122,18 @@ const bytesOut = (b: Uint8Array, f: string) => encode(b, f);
 const presentIn = (dec: boolean) => [...dataIn(dec ? "Hex" : "UTF-8"), { name: "key", label: "Key (hex, 10 or 16 bytes)" }, { name: "iv", label: "IV (hex)" }, { name: "mode", kind: "choice" as const, options: MODES, value: "ECB" }, { name: "padding", kind: "choice" as const, options: PADS, value: "PKCS5" }, fmtIn("outputFormat", dec ? "UTF-8" : "Hex")];
 const presentRun = (i: Record<string, unknown>, dec: boolean) => bytesOut(cryptModes(present(decode(i.key, "Hex")), String(i.mode), decode(i.input, String(i.inputFormat)), decode(i.iv, "Hex"), dec, String(i.padding)), String(i.outputFormat));
 const BOMBE_CIPHER = "UWNIXZASDCCLUYBMEJEFKZCZVVUCCJLKQBROIH";
-const lorenzIn = [{ name: "input", kind: "long" as const }, { name: "model", kind: "choice" as const, options: ["SZ40", "SZ42a", "SZ42b"], value: "SZ40" }, { name: "inputType", label: "Input", kind: "choice" as const, options: ["Plaintext", "ITA2 (Bletchley)"], value: "Plaintext" }, { name: "outputType", label: "Output", kind: "choice" as const, options: ["ITA2 (Bletchley)", "Plaintext"], value: "ITA2 (Bletchley)" }, { name: "starts", label: "Start positions (12 numbers: χ1-5, ψ1-5, μ61, μ37)", value: "1,1,1,1,1,1,1,1,1,1,1,1" }, { name: "wheels", label: "Wheel patterns (12 lines of x/. — blank = built-in example)", kind: "long" as const }];
-const runLorenz = (i: Record<string, unknown>) => {
-  const pats = String(i.wheels ?? "").trim() ? String(i.wheels).trim().split(/\s*\n\s*/) : LORENZ_DEFAULT;
-  if (pats.length !== 12 || pats.some((p, k) => p.length !== LORENZ_SIZES[k] || /[^x.]/.test(p))) throw new Error(`Give 12 wheel patterns of lengths ${LORENZ_SIZES.join(", ")} using x and .`);
-  const starts = String(i.starts).split(/[\s,]+/).map(Number);
-  if (starts.length !== 12 || starts.some((s, k) => !(s >= 1 && s <= LORENZ_SIZES[k]))) throw new Error("Give 12 start positions, each within its wheel's size");
-  const codes = i.inputType === "Plaintext" ? toIta2(String(i.input ?? "")) : Array.from(String(i.input ?? "").toUpperCase().replace(/\s/g, ""), (c) => { const k = BP.indexOf(c); if (k < 0) throw new Error(`"${c}" is not a Bletchley ITA2 symbol (${BP})`); return k; });
-  const out = lorenz(codes, String(i.model), pats.map((p) => Array.from(p, (c) => (c === "x" ? 1 : 0))), starts);
-  return i.outputType === "Plaintext" ? fromIta2(out) : out.map((c) => BP[c]).join("");
-};
+const lorenzIn = [{ name: "input", kind: "long" as const }, { name: "model", kind: "choice" as const, options: ["SZ40", "SZ42a", "SZ42b"], value: "SZ40" }, { name: "inputType", label: "Input", kind: "choice" as const, options: ["Plaintext", "ITA2 (Bletchley)"], value: "Plaintext" }, { name: "outputType", label: "Output", kind: "choice" as const, options: ["ITA2 (Bletchley)", "Plaintext"], value: "ITA2 (Bletchley)" }, { name: "starts", label: "Start positions (12 numbers: χ1-5, ψ1-5, μ61, μ37)", value: "1,1,1,1,1,1,1,1,1,1,1,1" }, { name: "wheels", label: "Wheel patterns (12 lines of x/. — blank = KH pattern)", kind: "long" as const }];
 const LS_KEY = "ef_abcdlmghijk()/:?!'stnopqrz.uvwxy5601234+*789,-";
+const LS47 = LS47lib as unknown as { encryptPad(k: string, p: string, sig: string, pad: number): string; decryptPad(k: string, c: string, pad: number): string };
+const lsText = (s: unknown) => String(s ?? "").toLowerCase().replace(/ /g, "_");
+/** "Key grid": the 49-letter grid as is (CyberChef's ops only take a password; its lib takes the grid). */
+const lsGrid = (k: string) => { if (k.length !== 49 || new Set(k).size !== 49 || [...k].some((c) => !LS_ALPHA.includes(c))) throw new Error(`A key grid is all 49 LS47 characters, each once (${LS_ALPHA})`); return k; };
+const LS_ALPHA = "_abcdefghijklmnopqrstuvwxyz.0123456789,-+*/:?!'()";
+const lsRun = async (i: Record<string, unknown>, enc: boolean) => {
+  const pad = Math.max(0, Number(i.padding) || 0), text = lsText(i.input);
+  if (i.keyType === "Key grid") { const k = lsGrid(lsText(i.key)); return enc ? LS47.encryptPad(k, text, String(i.signature ?? ""), pad) : LS47.decryptPad(k, text, pad); }
+  return String(await chef(enc ? LS47Encrypt : LS47Decrypt, text, { Password: lsText(i.key), Padding: pad, Signature: String(i.signature ?? "") }));
+};
 const lsIn = [{ name: "input", kind: "long" as const }, { name: "key", label: "Password or 49-character key grid" }, { name: "keyType", label: "Key is", kind: "choice" as const, options: ["Password", "Key grid"], value: "Password" }];
 const MS_SAMPLE = '<script language="JScript.Encode">#@~^RQAAAA==-mD~sX|:/TP{~J:+dYbxL~@!F@*@!+@*@!&@*eEI@#@&@#@&\x7fjm.raY 214Wv:zms/obI0xEAAA==^#~@</script>';
 
@@ -361,7 +159,7 @@ export const tools: Tool[] = [
   mk({
     id: "multiple-bombe", name: "Multiple Bombe", summary: "Turing–Welchman Bombe attack on Enigma ciphertext with a crib, trying every order of the chosen rotors.", group: "crypto",
     in: [{ name: "ciphertext", kind: "long" }, { name: "crib", label: "Crib (known plaintext)" }, { name: "offset", label: "Crib offset", kind: "number", value: 0 }, { name: "rotors", label: "Rotors to try", value: "I II III IV V" }, { name: "reflector", kind: "choice", options: ["B", "C"], value: "B" }, { name: "maxStops", label: "Max stops", kind: "number", value: 20 }],
-    run: (i) => { const s = bombe(String(i.ciphertext), String(i.crib), Number(i.offset) || 0, String(i.rotors).trim().split(/[\s,]+/), String(i.reflector), Number(i.maxStops) || 20); return s.length ? `${s.length} stop(s) (rings at A; assumes the middle rotor doesn't step within the crib)\n\n${s.join("\n")}` : "No stops found"; },
+    run: (i) => { const s = bombeAll(String(i.ciphertext), String(i.crib), Number(i.offset) || 0, String(i.rotors).trim().split(/[\s,]+/), String(i.reflector), Number(i.maxStops) || 20); return s.length ? `${s.length} stop(s) (rings at A; assumes the middle rotor doesn't step within the crib)\n\n${s.join("\n")}` : "No stops found"; },
     tests: [
       [{ ciphertext: BOMBE_CIPHER, crib: "WETTERVORHERSAGEBISKAYA", rotors: "I II IV" }, (o) => String(o).includes("Rotors II IV I, reflector B, start KQR") && String(o).includes("WETTERVORHERSAGEBISKAYA")],
     ],
@@ -370,28 +168,30 @@ export const tools: Tool[] = [
     id: "lorenz", name: "Lorenz", summary: "Simulate the Lorenz SZ40/SZ42 teleprinter cipher machine (Tunny), with custom wheel patterns.", group: "crypto",
     in: lorenzIn, run: runLorenz,
     tests: [
-      [{ input: "HELLO WORLD" }, (o) => runLorenz({ input: String(o), model: "SZ40", inputType: "ITA2 (Bletchley)", outputType: "Plaintext", starts: "1,1,1,1,1,1,1,1,1,1,1,1" }) === "HELLO WORLD"],
+      [{ input: "HELLO WORLD" }, async (o) => (await runLorenz({ input: String(o), model: "SZ40", inputType: "ITA2 (Bletchley)", outputType: "Plaintext", starts: "1,1,1,1,1,1,1,1,1,1,1,1" })) === "HELLO WORLD"],
       [{ input: "HELLO", wheels: LORENZ_SIZES.map((n) => ".".repeat(n)).join("\n") }, "HELLO"],
-      [{ input: "AB", wheels: LORENZ_SIZES.map((n, k) => (k === 0 ? "x" : ".").repeat(n)).join("\n") }, "3O"],
-      [{ input: "ATTACK AT DAWN", model: "SZ42a", starts: "3,5,7,9,11,13,15,17,19,21,23,25" }, (o) => runLorenz({ input: String(o), model: "SZ42a", inputType: "ITA2 (Bletchley)", outputType: "Plaintext", starts: "3,5,7,9,11,13,15,17,19,21,23,25" }) === "ATTACK AT DAWN"],
+      [{ input: "AB", wheels: LORENZ_SIZES.map((n, k) => (k === 0 ? "x" : ".").repeat(n)).join("\n") }, "4O"],
+      [{ input: "ATTACK AT DAWN", model: "SZ42a", starts: "3,5,7,9,11,13,15,17,19,21,23,25" }, async (o) => (await runLorenz({ input: String(o), model: "SZ42a", inputType: "ITA2 (Bletchley)", outputType: "Plaintext", starts: "3,5,7,9,11,13,15,17,19,21,23,25" })) === "ATTACK AT DAWN"],
     ],
   }),
   mk({
     id: "ls47-encrypt", name: "LS47 Encrypt", summary: "Encrypt with the LS47 hand cipher (7×7 tile grid), with optional random padding and a signature.", group: "crypto",
     in: [...lsIn, { name: "padding", label: "Random padding letters", kind: "number", value: 10 }, { name: "signature" }],
-    run: (i) => { const pad = Array.from({ length: Math.max(0, Number(i.padding) || 0) }, () => LS[crypto.getRandomValues(new Uint8Array(1))[0] % 49]).join(""); return ls47(lsKey(String(i.key), i.keyType === "Password"), pad + String(i.input ?? "") + (i.signature ? "__" + i.signature : ""), false); },
+    run: (i) => lsRun(i, true),
     tests: [
-      [{ input: "y", key: LS_KEY, keyType: "Key grid", padding: 0 }, "w"],
-      [{ input: "meet me at noon", key: "s3cret", padding: 10, signature: "bob" }, (o) => String(o).length === 30 && ls47(lsKey("s3cret", true), String(o), true).endsWith("meet_me_at_noon__bob")],
+      [{ input: "y", key: LS_KEY, keyType: "Key grid", padding: 0 }, "wkis"],
+      [{ input: "y", key: LS_KEY, padding: 0 }, "4i)l"],
+      [{ input: "meet me at noon", key: "s3cret", padding: 10, signature: "bob" }, async (o) => String(o).length === 31 && (await lsRun({ input: String(o), key: "s3cret", padding: 10 }, false)) === "meet_me_at_noon---bob"],
     ],
   }),
   mk({
     id: "ls47-decrypt", name: "LS47 Decrypt", summary: "Decrypt LS47 ciphertext and drop the leading padding.", group: "crypto",
     in: [...lsIn, { name: "padding", label: "Padding letters to drop", kind: "number", value: 10 }],
-    run: (i) => ls47(lsKey(String(i.key), i.keyType === "Password"), String(i.input ?? ""), true).slice(Math.max(0, Number(i.padding) || 0)).replace(/_/g, " "),
+    run: async (i) => (await lsRun(i, false)).replace(/---$/, "").replace(/_/g, " "),
     tests: [
-      [{ input: "w", key: LS_KEY, keyType: "Key grid", padding: 0 }, "y"],
-      [{ input: ls47(lsKey("correct horse", true), "0123456789attack at dawn!", false), key: "correct horse" }, "attack at dawn!"],
+      [{ input: "wkis", key: LS_KEY, keyType: "Key grid", padding: 0 }, "y"],
+      [{ input: "4i)l", key: LS_KEY, padding: 0 }, "y"],
+      [lsRun({ input: "attack at dawn!", key: "correct horse", padding: 10 }, true).then((c) => ({ input: c, key: "correct horse" })), "attack at dawn!"],
     ],
   }),
   mk({
@@ -403,13 +203,8 @@ export const tools: Tool[] = [
   mk({
     id: "index-of-coincidence", name: "Index of Coincidence", summary: "Index of coincidence of the letters A–Z: about 0.067 for English, 0.038 for random text.", group: "crypto",
     in: [{ name: "text", kind: "long" }],
-    run: (i) => {
-      const c = new Array(26).fill(0); let n = 0;
-      for (const ch of String(i.text ?? "").toUpperCase()) { const k = ch.charCodeAt(0) - 65; if (k >= 0 && k < 26) (c[k]++, n++); }
-      const ic = n > 1 ? c.reduce((s, x) => s + x * (x - 1), 0) / (n * (n - 1)) : 0;
-      return { letters: n, indexOfCoincidence: +ic.toFixed(5), normalised: +(ic * 26).toFixed(4), looksLike: ic > 0.058 ? "natural language (monoalphabetic or plaintext)" : ic > 0.045 ? "between: polyalphabetic with a short key?" : "random-like (polyalphabetic or random)" };
-    },
-    tests: [[{ text: "AABB" }, { letters: 4, indexOfCoincidence: 0.33333, normalised: 8.6667, looksLike: "natural language (monoalphabetic or plaintext)" }], [{ text: "abcdefghijklmnopqrstuvwxyz" }, (o) => (o as { indexOfCoincidence: number }).indexOfCoincidence === 0]],
+    run: async (i) => String(await chef(IndexOfCoincidence, String(i.text ?? ""))).split("\n\n")[0],
+    tests: [[{ text: "AABB" }, "Index of Coincidence: 0.3333333333333333\nNormalized: 8.666666666666666"], [{ text: "abcdefghijklmnopqrstuvwxyz" }, "Index of Coincidence: 0\nNormalized: 0"]],
   }),
   mk({
     id: "parity-bit", name: "Parity Bit", summary: "Add, check or strip even/odd parity bits on blocks of binary data.", group: "encode",
@@ -441,19 +236,13 @@ export const tools: Tool[] = [
   mk({
     id: "luhn-checksum", name: "Luhn Checksum", summary: "Luhn (mod 10, or mod N for other bases) checksum, validity and the check digit to append.", group: "number",
     in: [{ name: "input", label: "Number" }, { name: "radix", kind: "number", value: 10 }],
-    run: (i) => {
-      const r = Number(i.radix) || 10, s = String(i.input ?? "").replace(/[\s-]/g, "").toLowerCase(), d = Array.from(s, (c) => parseInt(c, r));
-      if (!d.length || d.some((x) => isNaN(x))) throw new Error(`Not a base-${r} number`);
-      const sum = (ds: number[], dbl: boolean) => ds.reverse().reduce((t, x, k) => { if ((k % 2 === 1) === dbl) { const y = x * 2; return t + Math.floor(y / r) + (y % r); } return t + x; }, 0);
-      const checksum = sum(d.slice(), true) % r, check = (r - (sum(d.slice(), false) % r)) % r;
-      return { checksum, valid: checksum === 0, checkDigit: check.toString(r) };
-    },
-    tests: [[{ input: "4111 1111 1111 1111" }, { checksum: 0, valid: true, checkDigit: "3" }], [{ input: "7992739871" }, { checksum: 6, valid: false, checkDigit: "3" }], [{ input: "79927398713" }, { checksum: 0, valid: true, checkDigit: "8" }]],
+    run: async (i) => String(await chef(LuhnChecksum, String(i.input ?? "").replace(/[\s-]/g, "").toLowerCase(), { Radix: Number(i.radix) || 10 })),
+    tests: [[{ input: "4111 1111 1111 1111" }, "Checksum: 0\nCheckdigit: 3\nLuhn Validated String: 41111111111111113"], [{ input: "7992739871" }, "Checksum: 6\nCheckdigit: 3\nLuhn Validated String: 79927398713"], [{ input: "79927398713" }, "Checksum: 0\nCheckdigit: 8\nLuhn Validated String: 799273987138"]],
   }),
   mk({
     id: "lznt1-decompress", name: "LZNT1 Decompress", summary: "Decompress Microsoft LZNT1 data (NTFS / RtlDecompressBuffer).", group: "files",
     in: [...dataIn("Hex"), fmtIn("outputFormat", "UTF-8")],
-    run: (i) => bytesOut(lznt1(inBytes(i)), String(i.outputFormat)),
+    run: async (i) => bytesOut((await chef(LZNT1Decompress, inBytes(i))) as Uint8Array, String(i.outputFormat)),
     tests: [[{ input: "05b0086162630620" }, "abcabcabcabc"], [{ input: "0230414243 0000" }, "ABC"]],
   }),
   mk({

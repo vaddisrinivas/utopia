@@ -1,0 +1,172 @@
+# habits — Habits
+
+## data
+start #fdcba87f1a habits:[2] log:[0] draft:object new:object stats:object ui:object view:object
+computed /stats/done = 1
+computed /stats/total = 2
+computed /view/now = "2026-03-14"
+computed /view/best = 4
+computed /view/doneLog = []
+computed /view/xp = 30
+computed /view/level = 1
+computed /view/toNext = 70
+computed /view/week = 0
+computed /view/dayLog = []
+computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+reload same; reopen same
+without /habits: filled
+migrate 0→1: /$golden = 34; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#title text="# Today"
+    Text#sub text="Saturday 14 March · tick a habit when it's done, or tap +1 for a goal" variant="caption"
+    Row#stats
+      Stat#stat_done label="Done" value=1
+      Stat#stat_total label="Habits" value=2
+      Stat#stat_best label="Best streak" value=4
+    Row#level align="center"
+      Badge#lvl text="⭐ Level 1" tone="accent"
+      Text#lvl_xp text="30 XP · 70 to the next level" variant="caption" weight=1
+    Progress#progress value=1 max=2
+    List#list
+      rows /habits ×2
+        Card#row
+          Row#row_body align="center"
+            Button#row_check variant="borderless" action=check{"done":true,"id":"h1","name":"Drink water","streak":4}
+              Text#row_check_icon text="✅"
+            Column#row_info weight=1
+              Text#row_name text="Drink water"
+              Text#row_meta text="Every day" variant="caption"
+              Row#row_btns align="center"
+                Text#row_streak variant="caption" text="🔥 4"
+                Button#row_plus action=check{"do":"plus","done":true,"id":"h1","name":"Dri…#7ab65440cc variant="borderless" @accessibility={"label":"Add one towards the goal"}
+                  Text#row_plus_t text="+1"
+                Button#row_skip variant="borderless" action=check{"do":"skip","done":true,"id":"h1","name":"Dri…#9136fd12e1 @accessibility={"label":"Skip today"}
+                  Icon#row_skip_i name="skip-next"
+                Button#row_delete variant="borderless" action=delete{"id":"h1"} @accessibility={"label":"Delete habit"}
+                  Icon#row_delete_icon name="delete"
+        … 1 more rows #735da3c93e
+    Text#empty text="" variant="caption"
+    Row#actions justify="spaceBetween"
+      Button#new_btn variant="primary" action=go{"to":"new"}
+        Text#new_label text="New habit"
+      Button#edit_btn action=go{"to":"edit"}
+        Text#edit_btn_t text="✏️ Edit"
+      Button#share_btn action=share{}
+        Text#share_label text="Share"
+    Row#day_row align="center"
+      Button#newday action=check{"do":"newday"} variant="borderless"
+        Text#newday_t text="🌅 New day"
+      Text#newday_c text="Clears today's ticks. Missed habits lose their streak…#99e084299a variant="caption" weight=1
+    Tabs#tabs tabs=["Streaks","History","Progress"]
+      tab 0:
+        Chart#chart title="Streaks" data=[{"at":"2026-11-20T08:00:00.000Z","done":true,"id":"h1…#c872142dcc labelKey="name" valueKey="streak"
+      tab 1:
+        Column#t_hist
+          Heatmap#heat title="Check-ins" data=[] dateKey="date" weeks=17
+          Calendar#cal data=[] dateKey="date" value=""
+          List#days
+            rows /view/dayLog ×0
+          Text#days_e text="Tick a habit and it shows up here, with its note for the day." variant="caption"
+      tab 2:
+        Column#t_prog
+          Plot#daily variant="bar" title="Check-ins, last 14 days" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Stat#week label="Check-ins in the last 7 days" value=0
+    Confetti#yay when=false
+
+## screen new
+  Column#root
+    Text#title text="## New habit"
+    TextField#name label="Habit" placeholder="e.g. Walk 10 minutes" value=""
+    ChoicePicker#days displayStyle="chips" variant="multipleSelection" label="Repeat on (none = every day)" value=[] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473
+    Row#goal_row
+      TextField#goal variant="number" label="Daily goal (optional)" value=0 weight=1
+      TextField#unit label="Unit" placeholder="e.g. glasses" value="" weight=1
+    Button#save variant="primary" action=add_habit{}
+      Text#save_label text="Add habit"
+    Button#cancel variant="borderless" action=back{}
+      Text#cancel_label text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit habits"
+    Text#help text="Changes save as you type. A paused habit keeps its st…#77b6f1ff30 variant="caption"
+    List#elist
+      rows /habits ×2
+        Card#ecard
+          Column#ebody
+            TextField#e_name label="Name" value="Drink water"
+            ChoicePicker#e_days displayStyle="chips" variant="multipleSelection" label="Repeat on (none = every day)" value=∅ options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473
+            Row#e_goalrow
+              TextField#e_goal variant="number" label="Daily goal" value=∅ weight=1
+              TextField#e_unit label="Unit" value=∅ weight=1
+            CheckBox#e_paused label="Paused (holiday, sick)" value=∅
+            TextField#e_note label="Note for today (saved with the tick)" value=∅
+        … 1 more rows #0ab59066be
+    Text#e_empty text="" variant="caption"
+    Button#back action=back{} variant="primary"
+      Text#back_t text="Done"
+
+## actions
+add_habit button={} toast=["Name your habit first"]
+  headless ok "Name your habit first" unchanged
+check button={"done":true,"id":"h1","name":"Drink water","streak":4} native=[["haptic",null]]
+  /habits/0/done = false
+  /habits/0/streak = 3
+  /stats/done = 0
+  /view/best = 3
+  /view/toNext = 75
+  /view/xp = 25
+  headless ok "Done" unchanged
+delete button={"id":"h1"}
+  /habits = [{"at":"2026-11-25T08:00:00.000Z","count":12,"days":["…#b1c31ff7dc
+  /stats/done = 0
+  /stats/total = 1
+  /view/best = 2
+  /view/toNext = 90
+  /view/xp = 10
+  headless ok "Done" unchanged
+share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
+
+## expressions ×39
+{"@call":"add","args":{"a":{"@call":"mul",…#7ced44a501 → 30
+{"@call":"add","args":{"a":{"@call":"round…#a6576c49db → 1
+{"@call":"add","args":{"a":{"@path":"/$event/count"},"b":1}} → 1
+{"@call":"add","args":{"a":{"@path":"/$eve…#0579cd6564 → 1
+{"@call":"and","args":{"values":[{"@call":…#29ef0c0ae3 → true
+{"@call":"and","args":{"values":[{"@path":…#edbe514cfb → false
+{"@call":"concat","args":{"values":[{"@cal…#142888969c → "✅  · "
+{"@call":"concat","args":{"values":[{"@cal…#154d3dc76b → "Every day"
+{"@call":"concat","args":{"values":[{"@pat…#c40803f90b → "-2026-03-14"
+{"@call":"count","args":{"above":{"date":{…#c5235884c9 → 0
+{"@call":"count","args":{"list":{"@path":"…#9a6fcfc89d → 1
+{"@call":"daily","args":{"date":"date","da…#760f295e00 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/$even…#3df96cb81f → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#f594b754ff → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#952a36d619 → false
+{"@call":"eq","args":{"a":{"@path":"/ui/la…#c98dadd0f1 → false
+{"@call":"filter","args":{"list":{"@path":…#dd197e4fde → []
+{"@call":"filter","args":{"list":{"@path":…#d2e4fda44a → []
+{"@call":"formatString","args":{"value":"$…#f9564bdaf5 → "30 XP · 70 to the next level"
+{"@call":"formatString","args":{"value":"$…#75a95922eb → "Saturday 14 March · tick a habit when it's do…#610b1077d0
+{"@call":"formatString","args":{"value":"I…#6c1cf78c4b → "I've done 1 of 2 habits today 🔥"
+{"@call":"formatString","args":{"value":"⭐…#08c17cc888 → "⭐ Level 1"
+{"@call":"formatString","args":{"value":"🎯…#2a20d01f2e → "🎯 Goal reached: "
+{"@call":"formatString","args":{"value":"🔥 ${streak}"}} → "🔥 "
+{"@call":"if","args":{"condition":{"@call"…#df9f296c55 → ""
+{"@call":"if","args":{"condition":{"@call"…#130c041472 → ""
+{"@call":"if","args":{"condition":{"@call"…#6e62ab21bc → ""
+{"@call":"if","args":{"condition":{"@call"…#83c78266d1 → "Tick a habit and it shows up here, with its note for the day."
+{"@call":"if","args":{"condition":{"@call"…#b6482f57ed → 0
+{"@call":"if","args":{"condition":{"@path"…#80a0bada22 → 1
+{"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"length","args":{"value":{"@path":"/habits"}}} → 2
+{"@call":"max","args":{"field":"streak","l…#e39b3d5f6d → 4
+{"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"or","args":{"values":[{"@path":"…#c613e79e06 → false
+{"@call":"sort","args":{"by":"date","desc"…#dd1ee0c3dc → []
+{"@call":"sub","args":{"a":{"@call":"mul",…#e47a7e8702 → 70
+{"@call":"today","args":{}} → "2026-03-14"

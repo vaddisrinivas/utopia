@@ -1,0 +1,114 @@
+# hearth-cause-goals — Giving Goals
+
+## data
+start #74c161bdbc causes:[3] draft:object ui:object view:object
+computed /view/list = [{"cause":"Animal rescue","given":100,"hours":6,"id":"…#1989d3e33c
+computed /view/s/count = 3
+computed /view/s/total = 300
+computed /view/s/avg = 100
+reload same; reopen same
+without /causes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ❤️ Giving Goals" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share causes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Cause"
+    Text#tip text="Review in December." variant="caption"
+    Row#stats
+      Stat#st_count label="Causes" value=3
+      Stat#st_total label="Total Given" value=300 caption="$"
+      Stat#st_avg label="Avg Given" value=100 caption="$"
+    TextField#search label="Search" placeholder="Find causes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Animal rescue"
+            Column#r_info weight=1
+              Text#r_title text="**Animal rescue**"
+              Text#r_meta text="100 $ · 6 h" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":100}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit cause"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c3d164de80
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New cause"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cause label="Cause" variant="shortText" value="" placeholder="e.g. Food bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb64011c35
+    TextField#in_given label="Given ($)" variant="number" value=0
+    Slider#in_hours label="Hours (h)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit cause"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cause label="Cause" variant="shortText" value="" placeholder="e.g. Food bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb64011c35
+    TextField#in_given label="Given ($)" variant="number" value=0
+    Slider#in_hours label="Hours (h)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete cause"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":100} native=[["haptic",null]]
+  /causes/1/given = 101
+  /view/list/0/given = 101
+  /view/s/avg = 100.3
+  /view/s/total = 301
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cause = "Animal rescue"
+  /draft/given = 100
+  /draft/hours = 6
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Cause deleted"]
+  headless ok "Cause deleted" unchanged
+save button={} toast=["Cause is required"]
+  headless ok "Cause is required" unchanged
+share button={} native=[["share","❤️ Giving Goals\n• Animal rescue\n• Food bank\n• Library"]]
+
+## expressions ×14
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["❤️ Gi…#db2cafcc91 → "❤️ Giving Goals\n• Animal rescue\n• Food bank\n• Library"
+{"@call":"find","args":{"id":{"@path":"/$e…#56df01abba → null
+{"@call":"formatString","args":{"value":"${cause}"}} → ""
+{"@call":"formatString","args":{"value":"$…#5958147c68 → " $ ·  h"
+{"@call":"formatString","args":{"value":"**${cause}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#c8ea627601 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#248598f8fe → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/causes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#596e13a1c2 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3fb497f352 → 100
+{"@call":"round","args":{"digits":2,"value…#e5fa5903e0 → 300
+{"@call":"sort","args":{"by":"cause","desc…#b8d065bf61 → [{"cause":"Animal rescue","given":100,"hours":…#1989d3e33c

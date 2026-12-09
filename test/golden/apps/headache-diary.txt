@@ -1,0 +1,119 @@
+# headache-diary — Headache Diary
+
+## data
+start #f0edcc8139 headaches:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-12","id":"s3","pain":4,"trigger":"Po…#1dfe93fbd5
+computed /view/s/count = 3
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 17
+computed /view/chart = [{"label":"Tension","value":10},{"label":"Migraine","value":7}]
+reload same; reopen same
+without /headaches: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🤕 Headache Diary" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share headaches"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Headache"
+    Text#tip text="Note sleep and food the day before." variant="caption"
+    Row#stats
+      Stat#st_count label="Headaches" value=3
+      Stat#st_total label="Total Pain" value=17
+      Stat#st_week label="This week" value=17
+    Chart#trend variant="columns" title="Pain · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Tension","value"…#cbc547ded1
+    TextField#search label="Search" placeholder="Find headaches…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Poor sleep**"
+              Text#r_meta text="Nov 12 · 4 · Tension" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit headache"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e992017790
+    Text#empty text="" variant="caption"
+    Chart#chart title="Pain by Type" data=[{"label":"Tension","value":10},{"label":"Migraine","value":7}]
+
+## screen add
+  Column#root
+    Text#title text="## New headache"
+    TextField#in_trigger label="Suspected trigger" variant="shortText" value="" placeholder="e.g. Skipped lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#853edcb608
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_pain label="Pain" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Tension"] options=[{"label":"Tension","value":"Tension"},{"label":"Migra…#91981b943e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit headache"
+    TextField#in_trigger label="Suspected trigger" variant="shortText" value="" placeholder="e.g. Skipped lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#853edcb608
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_pain label="Pain" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Tension"] options=[{"label":"Tension","value":"Tension"},{"label":"Migra…#91981b943e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete headache"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤕 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-12"
+  /draft/id = "s3"
+  /draft/pain = 4
+  /draft/remind = ∅
+  /draft/trigger = "Poor sleep"
+  /draft/type = "Tension"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Headache deleted"]
+  headless ok "Headache deleted" unchanged
+save button={} toast=["Suspected trigger is required"]
+  headless ok "Suspected trigger is required" unchanged
+share button={} native=[["share","🤕 Headache Diary\n• Poor sleep\n• Bright screens\n• Skipped lunch"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🤕 Hea…#bd1a54f418 → "🤕 Headache Diary\n• Poor sleep\n• Bright scre…#bed24def9e
+{"@call":"daily","args":{"date":"date","da…#74e0df209d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#639921ab23 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Tension"
+{"@call":"formatString","args":{"value":"$…#6f892571c8 → " ·  · "
+{"@call":"formatString","args":{"value":"**${trigger}**"}} → "****"
+{"@call":"formatString","args":{"value":"🤕…#320f4e3bba → "🤕 "
+{"@call":"formatString","args":{"value":"🤕…#e2c152db8a → "🤕 "
+{"@call":"groupSum","args":{"by":"type","f…#64695cdea2 → [{"label":"Tension","value":10},{"label":"Migraine","value":7}]
+{"@call":"if","args":{"condition":{"@call"…#b57af98e88 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#345abb0a6c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/headaches"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#435394570a → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#cb4a49a199 → 5.7
+{"@call":"round","args":{"digits":2,"value…#830e58f882 → 17
+{"@call":"round","args":{"digits":2,"value…#a7b19ea34b → 17
+{"@call":"sort","args":{"by":"date","desc"…#aa2f25fee9 → [{"date":"2026-11-12","id":"s3","pain":4,"trig…#1dfe93fbd5
+{"@call":"today","args":{}} → "2026-03-14"

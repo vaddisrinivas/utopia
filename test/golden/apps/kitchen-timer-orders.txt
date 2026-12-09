@@ -1,0 +1,117 @@
+# kitchen-timer-orders — Kitchen Tickets
+
+## data
+start #7a11478b15 tickets:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","name":"Pasta","qty":2,"status":"Prepping"…#c265611a3c
+computed /view/s/count = 3
+computed /view/s/total = 13
+computed /view/s/avg = 4.3
+computed /view/chart = [{"label":"Prepping","value":4},{"label":"Ready","valu…#a5c240f90a
+reload same; reopen same
+without /tickets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎫 Kitchen Tickets" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share tickets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Ticket"
+    Text#tip text="Move tickets as they cook." variant="caption"
+    Row#stats
+      Stat#st_count label="Tickets" value=3
+      Stat#st_avg label="Avg Table" value=4.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#2ff24ebbe9
+    TextField#search label="Search" placeholder="Find tickets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Pasta**"
+              Text#r_meta text="4 · Prepping · 2" variant="caption"
+            Badge#r_tag text="Prepping" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit ticket"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e325c8da99
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Table by Status" data=[{"label":"Prepping","value":4},{"label":"Ready","valu…#a5c240f90a
+
+## screen add
+  Column#root
+    Text#title text="## New ticket"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Dish" variant="shortText" value="" placeholder="e.g. Pasta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    Slider#in_table label="Table" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Prepping","va…#37c02cf8ad
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit ticket"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Dish" variant="shortText" value="" placeholder="e.g. Pasta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    Slider#in_table label="Table" min=0 max=30 steps=30 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["New"] options=[{"label":"New","value":"New"},{"label":"Prepping","va…#37c02cf8ad
+    Slider#in_qty label="Qty" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete ticket"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/code = ∅
+  /draft/id = "s1"
+  /draft/name = "Pasta"
+  /draft/qty = 2
+  /draft/status = "Prepping"
+  /draft/table = 4
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Ticket deleted"]
+  headless ok "Ticket deleted" unchanged
+save button={} toast=["Dish is required"]
+  headless ok "Dish is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🎫 Kitchen Tickets\n• Pasta\n• Salad\n• Soup"]]
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🎫 Kit…#722766d6ea → "🎫 Kitchen Tickets\n• Pasta\n• Salad\n• Soup"
+{"@call":"find","args":{"id":{"@path":"/$e…#12f7642389 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "New"
+{"@call":"formatString","args":{"value":"$…#6afcbf0240 → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"status",…#8c91f76b6c → [{"label":"Prepping","value":4},{"label":"Read…#a5c240f90a
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#b72d61ecce → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/tickets"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7d083e0a4f → 4.3
+{"@call":"round","args":{"digits":2,"value…#9818d8b81b → 13
+{"@call":"sort","args":{"by":"name","desc"…#65f4ab8a87 → [{"id":"s1","name":"Pasta","qty":2,"status":"P…#c265611a3c

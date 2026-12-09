@@ -1,0 +1,117 @@
+# garden-plots — Community Garden
+
+## data
+start #a85500f5d5 plots:[3] draft:object ui:object view:object
+computed /view/list = [{"crop":"Tomatoes","gardener":"Elena","id":"s1","paid…#5ed33f11aa
+computed /view/s/count = 3
+computed /view/s/done = 2
+reload same; reopen same
+without /plots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌻 Community Garden" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share plots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Plot"
+    Text#tip text="Mark plots with dues paid." variant="caption"
+    Row#stats
+      Stat#st_count label="Plots" value=3
+      Stat#st_done label="Dues paid" value="2/3"
+    Progress#progress value=2 max=3 label="2 of 3 dues paid"
+    TextField#search label="Search" placeholder="Find plots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="A1"
+            Column#r_info weight=1
+              Text#r_title text="**A1**"
+              Text#r_meta text="Elena · Tomatoes" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit plot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b27548999d
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New plot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plot label="Plot" variant="shortText" value="" placeholder="e.g. A1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#36027c3e56
+    TextField#in_gardener label="Gardener" variant="shortText" value="" placeholder="e.g. Elena"
+    TextField#in_crop label="Main crop" variant="shortText" value="" placeholder="e.g. Tomatoes"
+    CheckBox#in_paid label="Dues paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit plot"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_plot label="Plot" variant="shortText" value="" placeholder="e.g. A1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#36027c3e56
+    TextField#in_gardener label="Gardener" variant="shortText" value="" placeholder="e.g. Elena"
+    TextField#in_crop label="Main crop" variant="shortText" value="" placeholder="e.g. Tomatoes"
+    CheckBox#in_paid label="Dues paid" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete plot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/crop = "Tomatoes"
+  /draft/gardener = "Elena"
+  /draft/id = "s1"
+  /draft/paid = true
+  /draft/photo = ∅
+  /draft/plot = "A1"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Plot deleted"]
+  headless ok "Plot deleted" unchanged
+save button={} toast=["Plot is required"]
+  headless ok "Plot is required" unchanged
+share button={} native=[["share","🌻 Community Garden\n• A1\n• A2\n• B1"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /plots/0/paid = false
+  /view/list/0/paid = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×16
+{"@call":"concat","args":{"values":["🌻 Com…#1335c6448e → "🌻 Community Garden\n• A1\n• A2\n• B1"
+{"@call":"count","args":{"list":{"@path":"…#cadb94202d → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#31d398ddb4 → null
+{"@call":"formatString","args":{"value":"$…#2d46b7a529 → "2 of 3 dues paid"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#3a31ab9975 → " · "
+{"@call":"formatString","args":{"value":"${plot}"}} → ""
+{"@call":"formatString","args":{"value":"**${plot}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#8527ea306c → ""
+{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/plot"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/plots"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#54e50409fa → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"plot","desc"…#0012f5877f → [{"crop":"Tomatoes","gardener":"Elena","id":"s…#5ed33f11aa

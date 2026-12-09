@@ -1,0 +1,131 @@
+# volunteer-roster — Volunteer Roster
+
+## data
+start #443f05ccb7 volunteers:[3] draft:object ui:object view:object
+computed /view/list = [{"free":true,"id":"s1","name":"Abe","phone":"555-0201…#e14951d662
+computed /view/s/count = 3
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Driving","value":1},{"label":"Teaching","va…#8f2d6f1d77
+reload same; reopen same
+without /volunteers: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧑‍🤝‍🧑 Volunteer Roster" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share volunteers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Volunteer"
+    Text#tip text="Note when they are free." variant="caption"
+    Row#stats
+      Stat#st_count label="Volunteers" value=3
+      Stat#st_done label="Available" value="2/3"
+    Progress#progress value=2 max=3 label="2 of 3 available"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Driving","value"…#6a86924f27
+    TextField#search label="Search" placeholder="Find volunteers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Abe**"
+              Text#r_meta text="Driving · 555-0201" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit volunteer"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #06116bc967
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Skill" data=[{"label":"Driving","value":1},{"label":"Teaching","va…#8f2d6f1d77
+
+## screen add
+  Column#root
+    Text#title text="## New volunteer"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Abe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Driving"] options=[{"label":"Driving","value":"Driving"},{"label":"Cooki…#bd68b221b2
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0201"
+    CheckBox#in_free label="Available" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit volunteer"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Abe" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Driving"] options=[{"label":"Driving","value":"Driving"},{"label":"Cooki…#bd68b221b2
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0201"
+    CheckBox#in_free label="Available" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete volunteer"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/free = true
+  /draft/id = "s1"
+  /draft/name = "Abe"
+  /draft/phone = "555-0201"
+  /draft/skill = "Driving"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Volunteer deleted"]
+  headless ok "Volunteer deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","🧑‍🤝‍🧑 Volunteer Roster\n• Abe\n• Bea\n• Cal"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /view/list/0/free = false
+  /view/s/done = 1
+  /volunteers/0/free = false
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["🧑‍🤝‍🧑…#619c5cd147 → "🧑‍🤝‍🧑 Volunteer Roster\n• Abe\n• Bea\n• Cal"
+{"@call":"count","args":{"list":{"@path":"…#c3c983a226 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#621485709e → null
+{"@call":"first","args":{"value":{"@path":"/draft/skill"}}} → "Driving"
+{"@call":"formatString","args":{"value":"$…#8ca9108f3a → "2 of 3 available"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#5c1449db66 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"ski…#e938300a6d → [{"label":"Driving","value":1},{"label":"Teach…#8f2d6f1d77
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#f26d3e46c3 → ""
+{"@call":"if","args":{"condition":{"@path"…#9298545ceb → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/volunteers"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#06de9c8125 → [{"free":true,"id":"s1","name":"Abe","phone":"…#e14951d662

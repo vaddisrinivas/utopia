@@ -1,0 +1,128 @@
+# lingolane-streak — Language Streak
+
+## data
+start #4f6cd717b0 lesson days:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","id":"s3","lang":"French","lesson…#cc2c538237
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Spanish","value":3},{"label":"French","value":3}]
+reload same; reopen same
+without /lesson days: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Language Streak" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share lesson days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Lesson day"
+    Text#tip text="Tap + after a lesson." variant="caption"
+    Row#stats
+      Stat#st_count label="Lesson days" value=3
+      Stat#st_total label="Total Lessons" value=6
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#b462981b87
+    TextField#search label="Search" placeholder="Find lesson days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**2026-12-05**"
+              Text#r_meta text="3 · French" variant="caption"
+            Badge#r_tag text="French" tone="accent"
+            Button#r_inc action=bump{"id":"s3","v":3}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit lesson day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1f04de5050
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Lessons by Language" data=[{"label":"Spanish","value":3},{"label":"French","value":3}]
+    Heatmap#heat title="Lesson days by day" data=[{"day":"2026-12-03","id":"s1","lang":"Spanish","lesso…#2b52c69270 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New lesson day"
+    DateTimeInput#in_day label="Day" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    Slider#in_lessons label="Lessons" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit lesson day"
+    DateTimeInput#in_day label="Day" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    Slider#in_lessons label="Lessons" min=0 max=20 steps=20 value=0
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
+    CheckBox#f_remind label="🔔 Remind me on the day" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete lesson day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":3} native=[["haptic",null]]
+  /lesson days/2/lessons = 4
+  /view/chart/1/value = 4
+  /view/list/0/lessons = 4
+  /view/s/avg = 2.3
+  /view/s/total = 7
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-05"
+  /draft/id = "s3"
+  /draft/lang = "French"
+  /draft/lessons = 3
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Lesson day deleted"]
+  headless ok "Lesson day deleted" unchanged
+save button={} toast=["Day is required"]
+  headless ok "Day is required" unchanged
+share button={} native=[["share","🔥 Language Streak\n• 2026-12-05\n• 2026-12-04\n• 2026-12-03"]]
+
+## expressions ×21
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🔥 Lan…#8e69cfabf8 → "🔥 Language Streak\n• 2026-12-05\n• 2026-12-04\n• 2026-12-03"
+{"@call":"count","args":{"above":{"day":{"…#5b1c050a17 → 3
+{"@call":"daily","args":{"date":"day","day…#181ad57302 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#bfe59f199a → null
+{"@call":"first","args":{"value":{"@path":"/draft/lang"}}} → "Spanish"
+{"@call":"formatString","args":{"value":"$…#dd00ace367 → " · "
+{"@call":"formatString","args":{"value":"**${day}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔥…#bd2b31b9a9 → "🔥 "
+{"@call":"formatString","args":{"value":"🔥 ${/draft/day}"}} → "🔥 "
+{"@call":"groupSum","args":{"by":"lang","f…#e289ec48c5 → [{"label":"Spanish","value":3},{"label":"French","value":3}]
+{"@call":"if","args":{"condition":{"@call"…#f97990d6bf → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/day"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/lesson days"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/day"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2ce46685e6 → 2
+{"@call":"round","args":{"digits":2,"value…#0836158d90 → 6
+{"@call":"sort","args":{"by":"day","desc":…#22cd240b9b → [{"day":"2026-12-05","id":"s3","lang":"French"…#cc2c538237
+{"@call":"today","args":{}} → "2026-03-14"

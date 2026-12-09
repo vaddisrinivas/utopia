@@ -1,0 +1,246 @@
+# alcohol-free-days — Alcohol-free Days
+
+## data
+start #fdd7efa982 days:[12] draft:object settings:object ref:object ui:object view:object
+computed /view/now = "2026-03-14"
+computed /view/list = [{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fcad4a0b64
+computed /view/todayEntry = ∅
+computed /view/lastDrink = "2026-12-02"
+computed /view/streak = -263
+computed /view/earned = []
+computed /view/next = {"days":1,"label":"1 day"}
+computed /view/toNext = 264
+computed /view/party = false
+computed /view/dry = [{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#e998db7adf
+computed /view/day = [{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fcad4a0b64
+computed /view/s/count = 12
+computed /view/s/done = 9
+computed /view/s/week = 9
+computed /view/s/drinks = 5
+computed /view/s/avg = 3.6
+computed /view/chart/drinks = [{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
+computed /view/chart/urge = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/chart/why = [{"label":"Celebration","value":1},{"label":"Stress","value":1}]
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 31; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="## 🚫 Alcohol-free" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share progress"}
+        Icon#share_i name="share"
+      Button#set variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Goals and reminder"}
+        Icon#set_i name="settings"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Card#hero
+      Column#hero_b
+        Text#hero_t text="## 🔥 -263 days alcohol-free"
+        Text#hero_c text="Since 2026-12-02 · best run 5 days" variant="caption"
+        Text#hero_n text="Next milestone: 1 day in 264 days" variant="caption"
+    Row#ci
+      Button#ci_dry action=checkin{"dry":true} variant="primary"
+        Text#ci_dry_t text="🚫 Dry today"
+      Button#ci_drink action=checkin{"dry":false}
+        Text#ci_drink_t text="🍷 +1 drink"
+    Text#ci_c text="Today: not logged yet" variant="caption"
+    Row#stats
+      Stat#st_week label="Dry this week" value="9/5"
+      Stat#st_drinks label="Drinks this week" value="5/7"
+      Stat#st_done label="Dry days" value=9
+    Progress#progress value=9 max=5
+    Column#ms
+      Text#ms_t text="### Milestones"
+      List#ms_list
+        rows /view/earned ×0
+      Text#ms_e text="Your first milestone is one dry day away." variant="caption"
+    Tabs#tabs tabs=["Days","Calendar","Charts"]
+      tab 0:
+        Column#t_days
+          ChoicePicker#filter displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dry","value":"dr…#bd959c1d7c
+          TextField#search label="Search" placeholder="Search notes, triggers, moods…" value=""
+          List#list
+            rows /view/list ×12
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
+                    Text#r_check_t text="✅"
+                  Column#r_info weight=1
+                    Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
+                    Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
+                    Text#r_note text="Sparkling water with dinner." variant="caption"
+                  Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
+                    Icon#r_edit_i name="edit"
+              … 11 more rows #8da8a57af5
+          Text#empty text="" variant="caption"
+      tab 1:
+        Column#t_cal
+          Heatmap#heat title="Alcohol-free days" data=[{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#e998db7adf dateKey="date" weeks=17
+          Calendar#cal data=[{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fcad4a0b64 dateKey="date" value=""
+          List#day
+            rows /view/day ×12
+              Card#row
+                Row#r_body align="center"
+                  Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
+                    Text#r_check_t text="✅"
+                  Column#r_info weight=1
+                    Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
+                    Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
+                    Text#r_note text="Sparkling water with dinner." variant="caption"
+                  Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
+                    Icon#r_edit_i name="edit"
+              … 11 more rows #8da8a57af5
+          Text#day_e text="" variant="caption"
+      tab 2:
+        Column#t_charts
+          Plot#c_drinks variant="bar" title="Drinks a day (30 days)" data=[{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
+          Plot#c_urge variant="line" title="Urge (14 days)" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#c_why variant="donut" title="What led to drinking" data=[{"label":"Celebration","value":1},{"label":"Stress","value":1}]
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    DateTimeInput#in_date label="Day" value="" enableDate=true
+    CheckBox#in_dry label="Alcohol-free day" value=true
+    TextField#in_drinks label="Drinks (standard drinks)" value=0 variant="number"
+    Slider#in_urge label="Urge to drink (0–10)" value=0 min=0 max=10
+    ChoicePicker#in_trigger displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"Social","va…#ef53959e53 label="What led to it"
+    ChoicePicker#in_mood displayStyle="chips" value=["🙂 OK"] options=[{"label":"😀 Good","value":"😀 Good"},{"label":"🙂 OK","…#b3cef26c2c label="Mood"
+    CheckBox#in_skip label="Not tracked (holiday or sick): doesn't count either way" value=false
+    TextField#in_note label="Note" value="" variant="longText"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    DateTimeInput#in_date label="Day" value="" enableDate=true
+    CheckBox#in_dry label="Alcohol-free day" value=true
+    TextField#in_drinks label="Drinks (standard drinks)" value=0 variant="number"
+    Slider#in_urge label="Urge to drink (0–10)" value=0 min=0 max=10
+    ChoicePicker#in_trigger displayStyle="chips" value=["None"] options=[{"label":"None","value":"None"},{"label":"Social","va…#ef53959e53 label="What led to it"
+    ChoicePicker#in_mood displayStyle="chips" value=["🙂 OK"] options=[{"label":"😀 Good","value":"😀 Good"},{"label":"🙂 OK","…#b3cef26c2c label="Mood"
+    CheckBox#in_skip label="Not tracked (holiday or sick): doesn't count either way" value=false
+    TextField#in_note label="Note" value="" variant="longText"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen settings
+  Column#root
+    Text#title text="## Goals and reminder"
+    Slider#goal label="Alcohol-free days a week (goal)" value=5 min=1 max=7
+    TextField#limit variant="number" label="Weekly drink limit" value=7
+    DateTimeInput#start label="Counting from (when there's no drink logged)" value="2026-11-01" enableDate=true
+    CheckBox#remind label="Daily check-in reminder (untick to pause)" value=true
+    DateTimeInput#time label="Reminder time" value="21:00" enableDate=false enableTime=true
+    Text#note text="A day marked “not tracked” (holiday, sick) neither br…#d5bc8d4a26 variant="caption"
+    Button#save action=settings_save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=back{} variant="borderless"
+      Text#cancel_t text="Back"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+checkin button={"dry":true} toast=["🚫 Logged a dry day. -263 days and counting."] native=[["haptic",null]]
+  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#96fe59a836
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#96fe59a836
+  /view/dry = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#6b89fd936d
+  /view/list = [{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fdbf3cd7d0
+  /view/s/avg = 3.3
+  /view/s/count = 13
+  /view/s/done = 10
+  /view/s/week = 10
+  /view/todayEntry = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#163e35c0e0
+  headless ok "🚫 Logged a dry day. -263 days and counting." #535cc10407
+edit button={"id":"d-2026-12-07"} →edit
+  /draft/date = "2026-12-07"
+  /draft/id = "d-2026-12-07"
+  /draft/note = "Sparkling water with dinner."
+  /draft/urge = 3
+  /ui/editing = "d-2026-12-07"
+  headless ok "Done" #712294dae3
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Pick the day"]
+  headless ok "Pick the day" unchanged
+settings_save button={} toast=["Settings saved"] native=[["notify",{"at":"2026-03-14T21:00","body":"-263 days alcohol-free. How did today go?","id":"checkin","repeat":"day","title":"🚫 Daily check-in"}]]
+  headless ok "Settings saved" unchanged
+share button={} native=[["share","🚫 -263 days alcohol-free. 9 of 5 dry days this week, 5 drinks. Best run: 5 days."]]
+toggle button={"drinks":0,"id":"d-2026-12-07","v":true} native=[["haptic",null]]
+  /days/0/dry = false
+  /view/chart/why = [{"label":"None","value":1},{"label":"Celebration","va…#730b28519e
+  /view/day/0/dry = false
+  /view/dry = [{"date":"2026-12-06","drinks":0,"dry":true,"id":"d-20…#cd6e80f40c
+  /view/lastDrink = "2026-12-07"
+  /view/list/0/dry = false
+  /view/s/done = 8
+  /view/s/week = 8
+  /view/streak = -268
+  /view/toNext = 269
+  headless ok "Done" unchanged
+
+## expressions ×50
+{"@call":"and","args":{"values":[{"@call":…#85c4f7f26e → false
+{"@call":"and","args":{"values":[{"@call":…#1fc651f999 → false
+{"@call":"concat","args":{"values":["**",{…#16357e1a6e → "**** · 🍷  drinks"
+{"@call":"concat","args":{"values":["d-",{…#e155a471be → "d-2026-03-14"
+{"@call":"concat","args":{"values":["d-",{…#0e848a9356 → "d-"
+{"@call":"concat","args":{"values":[{"@cal…#2922f2279c → "2026-03-14T21:00"
+{"@call":"count","args":{"above":{"date":{…#fabddf92ec → 9
+{"@call":"daily","args":{"date":"date","da…#54e19cdf7b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"daily","args":{"date":"date","da…#0f49c77ab4 → [{"label":"2/13","value":0},{"label":"2/14","v…#420ffe59d3
+{"@call":"daysBetween","args":{"from":{"@c…#985408e082 → -263
+{"@call":"filter","args":{"below":{"days":…#0251ecdf8d → []
+{"@call":"filter","args":{"list":{"@path":…#5b60e06007 → [{"date":"2026-12-07","drinks":0,"dry":true,"i…#fcad4a0b64
+{"@call":"filter","args":{"list":{"@path":…#73cd71ac8e → [{"date":"2026-12-07","drinks":0,"dry":true,"i…#e998db7adf
+{"@call":"find","args":{"id":{"@call":"con…#e22b863ea5 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"first","args":{"value":{"@call":…#6fe4c6278e → {"days":1,"label":"1 day"}
+{"@call":"first","args":{"value":{"@call":…#5a276152a7 → "2026-12-02"
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "🙂 OK"
+{"@call":"first","args":{"value":{"@path":…#43163b142c → "None"
+{"@call":"formatString","args":{"value":"#…#ed14364b75 → "## 🔥 -263 days alcohol-free"
+{"@call":"formatString","args":{"value":"$…#212c34bf83 → "5/7"
+{"@call":"formatString","args":{"value":"$…#06d5f38ab7 → "9/5"
+{"@call":"formatString","args":{"value":"$…#4cd551661c → "-263 days alcohol-free. How did today go?"
+{"@call":"formatString","args":{"value":"S…#b7778bb9e8 → "Since 2026-12-02 · best run 5 days"
+{"@call":"formatString","args":{"value":"U…#c508b318f5 → "Urge /10 ·  · "
+{"@call":"formatString","args":{"value":"🏅 ${label}"}} → "🏅 "
+{"@call":"formatString","args":{"value":"🚫…#e6d1b111f4 → "🚫 -263 days alcohol-free. 9 of 5 dry days thi…#e48782f067
+{"@call":"groupCount","args":{"field":"tri…#108f9a5a88 → [{"label":"Celebration","value":1},{"label":"Stress","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#f95f22212b → 5
+{"@call":"if","args":{"condition":{"@call"…#bf8f7c439e → ""
+{"@call":"if","args":{"condition":{"@call"…#ecd35a3f75 → ""
+{"@call":"if","args":{"condition":{"@call"…#04c7f9f2e3 → "Your first milestone is one dry day away."
+{"@call":"if","args":{"condition":{"@call"…#10cd91c2f3 → "Next milestone: 1 day in 264 days"
+{"@call":"if","args":{"condition":{"@call"…#c97d92a2fe → "Today: not logged yet"
+{"@call":"if","args":{"condition":{"@path"…#e568cee867 → 1
+{"@call":"if","args":{"condition":{"@path"…#41639732e8 → 1
+{"@call":"if","args":{"condition":{"@path"…#a71cc03707 → "🍷 Logged:  today. Tomorrow is a fresh start."
+{"@call":"if","args":{"condition":{"@path"…#fd941734fe → 0
+{"@call":"if","args":{"condition":{"@path"…#9284d3cd13 → "⬜️"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@call"…#f51c78b6f6 → 9
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 12
+{"@call":"not","args":{"value":{"@call":"i…#1e66240332 → false
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"round","args":{"digits":1,"value…#cba6abd8bb → 3.6
+{"@call":"sort","args":{"by":"date","desc"…#ca7d909324 → [{"date":"2026-12-07","drinks":0,"dry":true,"i…#fcad4a0b64
+{"@call":"sub","args":{"a":{"@path":"/view…#44cad8fadd → 264
+{"@call":"sum","args":{"field":"drinks","l…#12ad9b97a5 → 5
+{"@call":"today","args":{}} → "2026-03-14"

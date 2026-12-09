@@ -1,0 +1,119 @@
+# fit-ringday — Ring Day
+
+## data
+start #0fd9db32ce goals:[4] draft:object ui:object view:object
+computed /view/list = [{"done":false,"id":"s3","kind":"Stand","name":"12 sta…#8dfac77638
+computed /view/s/count = 4
+computed /view/s/total = 742
+computed /view/s/avg = 185.5
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Move","value":700},{"label":"Exercise","val…#7bacde861f
+reload same; reopen same
+without /goals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎯 Ring Day" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share goals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Goal"
+    Text#tip text="Tick each ring as you close it." variant="caption"
+    Row#stats
+      Stat#st_count label="Goals" value=4
+      Stat#st_done label="Closed" value="2/4"
+      Stat#st_avg label="Avg Target" value=185.5 caption="units"
+    Ring#progress value=2 max=4 size=92 label="2 of 4 closed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Move","value":"M…#4f56a25980
+    TextField#search label="Search" placeholder="Find goals…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**12 stand hours**"
+              Text#r_meta text="Stand · 12 units" variant="caption"
+            Badge#r_tag text="Stand" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit goal"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #caefdde45e
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Target by Type" data=[{"label":"Move","value":700},{"label":"Exercise","val…#7bacde861f
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New goal"
+    TextField#in_name label="Ring" variant="shortText" value="" placeholder="e.g. Burn 500 kcal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d226445f93
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Move"] options=[{"label":"Move","value":"Move"},{"label":"Exercise","…#fa1934f9ec
+    TextField#in_target label="Target (units)" variant="number" value=0
+    CheckBox#in_done label="Closed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit goal"
+    TextField#in_name label="Ring" variant="shortText" value="" placeholder="e.g. Burn 500 kcal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d226445f93
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Move"] options=[{"label":"Move","value":"Move"},{"label":"Exercise","…#fa1934f9ec
+    TextField#in_target label="Target (units)" variant="number" value=0
+    CheckBox#in_done label="Closed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete goal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/kind = "Stand"
+  /draft/name = "12 stand hours"
+  /draft/target = 12
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Goal deleted"]
+  headless ok "Goal deleted" unchanged
+save button={} toast=["Ring is required"]
+  headless ok "Ring is required" unchanged
+share button={} native=[["share","🎯 Ring Day\n• 12 stand hours\n• 30 min brisk\n• Burn 500 kcal\n• Evening walk"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /goals/2/done = true
+  /view/list/0/done = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🎯 Rin…#2d2f420bb8 → "🎯 Ring Day\n• 12 stand hours\n• 30 min brisk\…#f216b51524
+{"@call":"count","args":{"list":{"@path":"…#9ba4777d79 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#db47f77606 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Move"
+{"@call":"formatString","args":{"value":"$…#9332ae82c6 → "2 of 4 closed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"$…#a28285c14b → " ·  units"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#85838f74f7 → [{"label":"Move","value":700},{"label":"Exerci…#7bacde861f
+{"@call":"if","args":{"condition":{"@call"…#bb51ccdf26 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/goals"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9b4bfa2740 → 185.5
+{"@call":"round","args":{"digits":2,"value…#5d1c1200f8 → 742
+{"@call":"sort","args":{"by":"name","desc"…#7600762ac8 → [{"done":false,"id":"s3","kind":"Stand","name"…#8dfac77638

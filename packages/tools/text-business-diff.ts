@@ -1,49 +1,19 @@
+import { diffArrays, structuredPatch } from "diff";
 import { lines, tool, type Field, type Inputs, type Tool } from "./kit";
 import { ibanValid } from "./text-business-biz";
 
-// Diffs (Myers' O(ND) algorithm) and PII redaction.
+// Diffs (jsdiff) and PII redaction.
 type Op<T> = ["=" | "-" | "+", T];
-/** Shortest edit script between two sequences. Each step keeps only its band of diagonals, so memory is O(D²), not O(N·D). */
-export function myers<T>(a: T[], b: T[], eq: (x: T, y: T) => boolean = (x, y) => x === y): Op<T>[] {
-  const n = a.length, m = b.length, trace: Int32Array[] = [];
-  const pick = (d: number, k: number) => { const P = trace[d - 1], at = (kk: number) => P[kk + d - 1]; return k === -d || (k !== d && at(k - 1) < at(k + 1)) ? k + 1 : k - 1; };
-  search: for (let d = 0; d <= n + m; d++) {
-    const V = new Int32Array(2 * d + 1); // V[k + d] = furthest x on diagonal k after d edits
-    for (let k = -d; k <= d; k += 2) {
-      let x = d === 0 ? 0 : pick(d, k) === k + 1 ? trace[d - 1][k + d] : trace[d - 1][k + d - 2] + 1, y = x - k;
-      while (x < n && y < m && eq(a[x], b[y])) x++, y++;
-      V[k + d] = x;
-      if (x >= n && y >= m) { trace.push(V); break search; }
-    }
-    trace.push(V);
-  }
-  const out: Op<T>[] = [];
-  let x = n, y = m;
-  for (let d = trace.length - 1; d > 0; d--) {
-    const k = x - y, pk = pick(d, k), px = trace[d - 1][pk + d - 1], py = px - pk;
-    while (x > px && y > py) out.push(["=", a[--x]]), y--;
-    if (pk === k + 1) out.push(["+", b[--y]]);
-    else out.push(["-", a[--x]]);
-  }
-  while (x > 0) out.push(["=", a[--x]]);
-  return out.reverse();
-}
+/** Shortest edit script between two sequences. */
+export const myers = <T>(a: T[], b: T[]): Op<T>[] => diffArrays(a, b).flatMap((c) => c.value.map((v): Op<T> => [c.added ? "+" : c.removed ? "-" : "=", v]));
 
 const body = (s: string) => lines(s.replace(/\r?\n$/, ""));
 /** GNU-style unified diff with 3 lines of context. */
-export function unified(a: string, b: string, la = "a", lb = "b", ctx = 3) {
-  const A = a === "" ? [] : body(a), B = b === "" ? [] : body(b), ops = myers(A, B), ch = ops.flatMap((o, k) => (o[0] === "=" ? [] : [k]));
-  if (!ch.length) return "No differences.";
-  const groups: [number, number][] = [];
-  for (const c of ch) { const g = groups[groups.length - 1]; if (g && c - g[1] <= 2 * ctx) g[1] = c; else groups.push([c, c]); }
-  const range = (start: number, count: number) => (count === 1 ? `${start + 1}` : `${count ? start + 1 : start},${count}`);
-  const out = [`--- ${la}`, `+++ ${lb}`];
-  for (const [s, e] of groups) {
-    const from = Math.max(0, s - ctx), to = Math.min(ops.length - 1, e + ctx), before = ops.slice(0, from), part = ops.slice(from, to + 1);
-    const os = before.filter((o) => o[0] !== "+").length, ns = before.filter((o) => o[0] !== "-").length;
-    out.push(`@@ -${range(os, part.filter((o) => o[0] !== "+").length)} +${range(ns, part.filter((o) => o[0] !== "-").length)} @@`, ...part.map(([t, l]) => `${t === "=" ? " " : t}${l}`));
-  }
-  return out.join("\n");
+export function unified(a: string, b: string, la = "a", lb = "b", context = 3) {
+  const text = (s: string) => (s === "" ? "" : body(s).join("\n") + "\n"), { hunks } = structuredPatch(la, lb, text(a), text(b), "", "", { context });
+  if (!hunks.length) return "No differences.";
+  const range = (start: number, count: number) => (count === 1 ? `${start}` : `${count ? start : start - 1},${count}`);
+  return [`--- ${la}`, `+++ ${lb}`, ...hunks.flatMap((h) => [`@@ -${range(h.oldStart, h.oldLines)} +${range(h.newStart, h.newLines)} @@`, ...h.lines])].join("\n");
 }
 
 // Structural diff: JSON by path; anything else token by token, so re-indentation and spacing don't count as changes.

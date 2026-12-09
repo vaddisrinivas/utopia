@@ -1,3 +1,4 @@
+import "./buffer-global";
 import type { Tool } from "./kit";
 import { tools as text } from "./text";
 import { tools as textBusiness } from "./text-business";

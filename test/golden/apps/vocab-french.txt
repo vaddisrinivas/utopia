@@ -1,0 +1,110 @@
+# vocab-french — French Phrases
+
+## data
+start #8bf5d9c012 phrases:[3] draft:object ui:object view:object
+computed /view/list = [{"english":"The bill, please","id":"s2","learned":fal…#f6d6657794
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Travel","value":1},{"label":"Food","value":…#b925e0f5f8
+reload same; reopen same
+without /phrases: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥖 French Phrases" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share phrases"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Phrase"
+    Text#tip text="Add phrases you overhear." variant="caption"
+    Row#stats
+      Stat#st_count label="Phrases" value=3
+      Stat#st_done label="Learned" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 learned"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Travel","value":…#5f3b9c8e07
+    TextField#search label="Search" placeholder="Find phrases…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**L'addition, s'il vous plaît**"
+              Text#r_meta text="The bill, please · Food" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit phrase"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c7f8551aee
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Topic" data=[{"label":"Travel","value":1},{"label":"Food","value":…#b925e0f5f8
+
+## screen add
+  Column#root
+    Text#title text="## New phrase"
+    TextField#in_phrase label="Phrase" variant="shortText" value="" placeholder="e.g. Où est la gare ?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#49cd0f9ddd
+    TextField#in_english label="English" variant="shortText" value="" placeholder="e.g. Where is the station?"
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Travel"] options=[{"label":"Travel","value":"Travel"},{"label":"Food","…#c3bee481e3
+    CheckBox#in_learned label="Learned" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit phrase"
+    TextField#in_phrase label="Phrase" variant="shortText" value="" placeholder="e.g. Où est la gare ?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#49cd0f9ddd
+    TextField#in_english label="English" variant="shortText" value="" placeholder="e.g. Where is the station?"
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["Travel"] options=[{"label":"Travel","value":"Travel"},{"label":"Food","…#c3bee481e3
+    CheckBox#in_learned label="Learned" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete phrase"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/english = "The bill, please"
+  /draft/id = "s2"
+  /draft/phrase = "L'addition, s'il vous plaît"
+  /draft/topic = "Food"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Phrase deleted"]
+  headless ok "Phrase deleted" unchanged
+save button={} toast=["Phrase is required"]
+  headless ok "Phrase is required" unchanged
+share button={} native=[["share","🥖 French Phrases\n• L'addition, s'il vous plaît\n• Où est la gare ?\n• Ça me va"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /phrases/1/learned = true
+  /view/list/0/learned = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🥖 Fre…#1da1f9aaac → "🥖 French Phrases\n• L'addition, s'il vous pla…#7024b45213
+{"@call":"count","args":{"list":{"@path":"…#33ac3251fc → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#3cdd4afbeb → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "Travel"
+{"@call":"formatString","args":{"value":"$…#c04ee3fbb4 → "1 of 3 learned"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#f3ec9c04a4 → " · "
+{"@call":"formatString","args":{"value":"**${phrase}**"}} → "****"
+{"@call":"groupCount","args":{"field":"top…#904b9ecf46 → [{"label":"Travel","value":1},{"label":"Food",…#b925e0f5f8
+{"@call":"if","args":{"condition":{"@call"…#153ff71a24 → ""
+{"@call":"if","args":{"condition":{"@path"…#104b18dad9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#4b359fb598 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/phrases"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#ce5307e9ac → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"phrase","des…#813e5a50eb → [{"english":"The bill, please","id":"s2","lear…#f6d6657794

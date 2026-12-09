@@ -1,0 +1,65 @@
+# trip-split — Trip Split
+
+## data
+start #fef92e57d4 people:[3] costs:[3] draft:object total:number byPerson:[3] each:number
+computed /total = 552.5
+computed /byPerson = [{"label":"Ana","value":420},{"label":"Ben","value":96…#2d76c274d1
+computed /each = 184.17
+reload same; reopen same
+without /people: filled
+migrate 0→1: /$golden = 38; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#t text="# 🧳 Lisbon trip"
+    Row#stats
+      Stat#s1 label="Total" value="$552.50"
+      Stat#s2 label="Fair share" value="$184.17" caption="3 people"
+    Chart#chart title="Paid so far" data=[{"label":"Ana","value":420},{"label":"Ben","value":96…#2d76c274d1
+    List#list
+      rows /costs ×3
+        Card#r
+          Row#rb align="center"
+            Text#ri weight=1 text="**Apartment** · $420.00 · Ana"
+            Button#rd variant="borderless" action=remove{"id":"c1"}
+              Icon#rdi name="delete"
+        … 2 more rows #35ac4b25a3
+    Row#row justify="spaceBetween"
+      Button#a action=go{"to":"add"} variant="primary"
+        Text#a_t text="Add cost"
+      Button#sh action=share{}
+        Text#sh_t text="Share summary"
+
+## screen add
+  Column#root
+    Text#t text="## New cost"
+    TextField#w label="What" value=""
+    TextField#a label="Amount" variant="number" value=0
+    ChoicePicker#p label="Paid by" displayStyle="chips" value=["Ana"] options=[{"label":"Ana","value":"Ana"},{"label":"Ben","value":…#ccc6c2e71e
+    Button#s action=add{} variant="primary"
+      Text#s_t text="Save"
+    Button#c action=back{} variant="borderless"
+      Text#c_t text="Cancel"
+
+## actions
+add button={} toast=["What was it?"]
+  headless ok "What was it?" unchanged
+remove button={"id":"c1"}
+  /byPerson = [{"label":"Ben","value":96.5},{"label":"Chloe","value":36}]
+  /costs = [{"amount":96.5,"id":"c2","what":"Dinner at Ramiro","w…#b154074881
+  /each = 44.17
+  /total = 132.5
+  headless ok "Done" unchanged
+share button={} native=[["share","Trip total $552.50 — $184.17 each."]]
+
+## expressions ×9
+{"@call":"formatCurrency","args":{"currenc…#263bb8188f → "$184.17"
+{"@call":"formatCurrency","args":{"currenc…#db4b2f39cd → "$552.50"
+{"@call":"formatString","args":{"value":"$…#a688e768fe → "3 people"
+{"@call":"formatString","args":{"value":"*…#c8e97d363d → "**** · $NaN · "
+{"@call":"formatString","args":{"value":"T…#a1b951cc6c → "Trip total $552.50 — $184.17 each."
+{"@call":"groupSum","args":{"by":"who","fi…#1b4a800955 → [{"label":"Ana","value":420},{"label":"Ben","v…#2d76c274d1
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"round","args":{"digits":2,"value…#80123a714a → 184.17
+{"@call":"sum","args":{"field":"amount","l…#bd6d2bff73 → 552.5

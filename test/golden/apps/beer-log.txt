@@ -1,0 +1,150 @@
+# beer-log — Beer Log
+
+## data
+start #43d68463e9 beers:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-04","id":"s3","name":"Pilsner","rati…#0f9227f9ea
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 12
+computed /view/chart = [{"label":"IPA","value":4},{"label":"Stout","value":5}…#e77b5289a2
+reload same; reopen same
+without /beers: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍺 Beer Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share beers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Beer"
+    Text#tip text="Rate at the first sip." variant="caption"
+    Row#stats
+      Stat#st_count label="Beers" value=3
+      Stat#st_total label="Total Rating" value=12
+      Stat#st_week label="This week" value=12
+    Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"IPA","value":"IP…#43cedd0c0a
+    TextField#search label="Search" placeholder="Find beers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Pilsner"
+            Column#r_info weight=1
+              Text#r_title text="**Pilsner**"
+              Text#r_meta text="Dec 4 · Lager · 3" variant="caption"
+            Badge#r_tag text="Lager" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit beer"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ba9c0349d9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Rating by Style" data=[{"label":"IPA","value":4},{"label":"Stout","value":5}…#e77b5289a2
+    Heatmap#heat title="Beers by day" data=[{"date":"2026-12-01","id":"s1","name":"Hazy IPA","rat…#b7c25330a8 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New beer"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Beer" variant="shortText" value="" placeholder="e.g. Hazy IPA" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6ae8e99243
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["IPA"] options=[{"label":"IPA","value":"IPA"},{"label":"Stout","value…#33348c2c03
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit beer"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Beer" variant="shortText" value="" placeholder="e.g. Hazy IPA" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6ae8e99243
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["IPA"] options=[{"label":"IPA","value":"IPA"},{"label":"Stout","value…#33348c2c03
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete beer"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍺 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/date = "2026-12-04"
+  /draft/id = "s3"
+  /draft/name = "Pilsner"
+  /draft/photo = ∅
+  /draft/rating = 3
+  /draft/remind = ∅
+  /draft/style = "Lager"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Beer deleted"]
+  headless ok "Beer deleted" unchanged
+save button={} toast=["Beer is required"]
+  headless ok "Beer is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🍺 Beer Log\n• Pilsner\n• Oatmeal stout\n• Hazy IPA"]]
+
+## expressions ×27
+{"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍺 Bee…#0f41bb0cc9 → "🍺 Beer Log\n• Pilsner\n• Oatmeal stout\n• Hazy IPA"
+{"@call":"daily","args":{"date":"date","da…#07b9f4e15d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#aef9176f2f → null
+{"@call":"first","args":{"value":{"@path":"/draft/style"}}} → "IPA"
+{"@call":"formatString","args":{"value":"$…#2d4e17f63e → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🍺…#e99b847b31 → "🍺 "
+{"@call":"formatString","args":{"value":"🍺 ${/draft/name}"}} → "🍺 "
+{"@call":"groupSum","args":{"by":"style","…#3fdcc1dd0d → [{"label":"IPA","value":4},{"label":"Stout","v…#e77b5289a2
+{"@call":"if","args":{"condition":{"@call"…#ddaae4805e → ""
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/beers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0387dbbf75 → 4
+{"@call":"round","args":{"digits":2,"value…#a51690c21e → 12
+{"@call":"round","args":{"digits":2,"value…#05b434b2bb → 12
+{"@call":"sort","args":{"by":"date","desc"…#fe2526bc8e → [{"date":"2026-12-04","id":"s3","name":"Pilsne…#0f9227f9ea
+{"@call":"today","args":{}} → "2026-03-14"

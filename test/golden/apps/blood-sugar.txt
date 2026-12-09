@@ -1,0 +1,119 @@
+# blood-sugar — Blood Sugar
+
+## data
+start #b42680f53c readings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-04","id":"s3","mgdl":105,"note":"Bef…#3f5e6e0a5d
+computed /view/s/count = 3
+computed /view/s/total = 345
+computed /view/s/avg = 115
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 345
+computed /view/chart = [{"label":"Fasting","value":92},{"label":"After meal",…#9cdc33edf8
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🩸 Blood Sugar" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Mark whether fasting or after eating." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Glucose" value=345 caption="mg/dL"
+      Stat#st_week label="This week" value=345 caption="mg/dL"
+    Chart#trend variant="columns" title="Glucose · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fasting","value"…#09ec13399e
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Before bed**"
+              Text#r_meta text="Nov 4 · 105 mg/dL · Bedtime" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d843ace41c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Glucose by State" data=[{"label":"Fasting","value":92},{"label":"After meal",…#9cdc33edf8
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Wake up" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mgdl label="Glucose (mg/dL)" variant="number" value=40
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Fasting"] options=[{"label":"Fasting","value":"Fasting"},{"label":"Befor…#438cf3efc6
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Wake up" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mgdl label="Glucose (mg/dL)" variant="number" value=40
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Fasting"] options=[{"label":"Fasting","value":"Fasting"},{"label":"Befor…#438cf3efc6
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩸 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-04"
+  /draft/id = "s3"
+  /draft/mgdl = 105
+  /draft/note = "Before bed"
+  /draft/remind = ∅
+  /draft/state = "Bedtime"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Context is required"]
+  headless ok "Context is required" unchanged
+share button={} native=[["share","🩸 Blood Sugar\n• Before bed\n• Wake up\n• Two hours after pasta"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🩸 Blo…#92154ae5bc → "🩸 Blood Sugar\n• Before bed\n• Wake up\n• Two…#9f952c9c2c
+{"@call":"daily","args":{"date":"date","da…#fbacdf1f09 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"first","args":{"value":{"@path":"/draft/state"}}} → "Fasting"
+{"@call":"formatString","args":{"value":"$…#39b14199b8 → " ·  mg/dL · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"🩸…#e2b1ff2023 → "🩸 "
+{"@call":"formatString","args":{"value":"🩸 ${/draft/note}"}} → "🩸 "
+{"@call":"groupSum","args":{"by":"state","…#53db9b2a6b → [{"label":"Fasting","value":92},{"label":"Afte…#9cdc33edf8
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f06b994d21 → 115
+{"@call":"round","args":{"digits":2,"value…#0c56d9a16b → 345
+{"@call":"round","args":{"digits":2,"value…#be32d1e514 → 345
+{"@call":"sort","args":{"by":"date","desc"…#4f46fde1bf → [{"date":"2026-11-04","id":"s3","mgdl":105,"no…#3f5e6e0a5d
+{"@call":"today","args":{}} → "2026-03-14"

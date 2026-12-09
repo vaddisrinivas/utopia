@@ -1,3 +1,4 @@
+import { createElement, type ComponentType } from "react";
 import type { UtopiaPackage } from "./package";
 
 /**
@@ -13,12 +14,15 @@ export type ToolHost = {
   group(appId: string): string | undefined;
   /** Runs a tool on its form's values; null when there is no such tool. */
   run(id: string, form: Record<string, unknown>, io: FileIO): Promise<Shown> | null;
+  /** Rendered once at the app root (phones: the hidden WebView tools run in). */
+  view?: ComponentType;
 };
 let host: ToolHost | null = null;
 export const registerTools = (h: ToolHost) => void (host = h);
 export const toolApps = () => host?.apps() ?? [];
 export const toolGroup = (id: string) => host?.group(id);
 export const runTool = (id: string, form: Record<string, unknown>, io: FileIO) => host?.run(id, form, io) ?? null;
+export const ToolsView = () => (host?.view ? createElement(host.view) : null);
 
 /** True only for an unmodified built-in tool app (same id and same package), so a look-alike can't skip consent. */
 export const isToolApp = (p: UtopiaPackage) => { const t = p.utopia.id.startsWith("tool-") && toolApps().find((a) => a.utopia.id === p.utopia.id); return !!t && JSON.stringify(t) === JSON.stringify(p); };
@@ -32,6 +36,4 @@ export function refreshToolApps(lib: { all(): UtopiaPackage[]; install(p: Utopia
   return stale.length;
 }
 
-/** Standard base64, for tool files on the web. */
-export const b64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
-export const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/[^A-Za-z0-9+/=]/g, "").replace(/=+$/, "").padEnd(Math.ceil(s.replace(/[^A-Za-z0-9+/]/g, "").length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+export { b64, unb64 } from "./base64";

@@ -1,0 +1,121 @@
+# invoice-quote-estimates — Estimates
+
+## data
+start #94fd38aa07 estimates:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":1800,"client":"Acme","id":"s2","state":"Acc…#f3297de4e5
+computed /view/s/count = 3
+computed /view/s/total = 5600
+computed /view/s/avg = 1866.7
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Sent","value":3800},{"label":"Accepted","value":1800}]
+reload same; reopen same
+without /estimates: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📝 Estimates" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share estimates"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Estimate"
+    Text#tip text="Expire quotes." variant="caption"
+    Row#stats
+      Stat#st_count label="Estimates" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Amount" value=1866.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sent","value":"S…#58e5bbb059
+    TextField#search label="Search" placeholder="Find estimates…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Brand kit**"
+              Text#r_meta text="Acme · 1800 $ · Dec 12 · Accepted" variant="caption"
+            Badge#r_tag text="Accepted" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit estimate"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5d17c10ca2
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by State" data=[{"label":"Sent","value":3800},{"label":"Accepted","value":1800}]
+    Calendar#cal data=[{"amount":3200,"client":"Nova","id":"s1","state":"Sen…#fb5c915072 dateKey="valid" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New estimate"
+    TextField#in_title label="Estimate" variant="shortText" value="" placeholder="e.g. Site refresh" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7bb5d301ae
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova"
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_valid label="Valid until" enableDate=true value=""
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Sent"] options=[{"label":"Sent","value":"Sent"},{"label":"Accepted","…#845bd49639
+    CheckBox#f_remind label="🔔 Remind me on the valid until" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit estimate"
+    TextField#in_title label="Estimate" variant="shortText" value="" placeholder="e.g. Site refresh" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7bb5d301ae
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova"
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    DateTimeInput#in_valid label="Valid until" enableDate=true value=""
+    ChoicePicker#in_state label="State" displayStyle="chips" value=["Sent"] options=[{"label":"Sent","value":"Sent"},{"label":"Accepted","…#845bd49639
+    CheckBox#f_remind label="🔔 Remind me on the valid until" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete estimate"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/amount = 1800
+  /draft/client = "Acme"
+  /draft/id = "s2"
+  /draft/remind = ∅
+  /draft/state = "Accepted"
+  /draft/title = "Brand kit"
+  /draft/valid = "2026-12-12"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/valid = "2026-03-14"
+  headless ok "Done" #b52c92c179
+remove button={} toast=["Estimate deleted"]
+  headless ok "Estimate deleted" unchanged
+save button={} toast=["Estimate is required"]
+  headless ok "Estimate is required" unchanged
+share button={} native=[["share","📝 Estimates\n• Brand kit\n• Site refresh\n• Photos"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#2e8910b259 → false
+{"@call":"concat","args":{"values":["📝 Est…#3a5da20ddd → "📝 Estimates\n• Brand kit\n• Site refresh\n• Photos"
+{"@call":"count","args":{"above":{"valid":…#13febc4ef4 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#585339bc40 → null
+{"@call":"first","args":{"value":{"@path":"/draft/state"}}} → "Sent"
+{"@call":"formatString","args":{"value":"$…#b819c92b4e → " ·  $ ·  · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"📝…#df698ee13f → "📝 "
+{"@call":"formatString","args":{"value":"📝…#7c77f9d203 → "📝 "
+{"@call":"groupSum","args":{"by":"state","…#8952ba7cf1 → [{"label":"Sent","value":3800},{"label":"Accep…#3625e259ad
+{"@call":"if","args":{"condition":{"@call"…#9400b962ba → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/estimates"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#68258e63e9 → 1866.7
+{"@call":"round","args":{"digits":2,"value…#963de7b0fe → 5600
+{"@call":"sort","args":{"by":"valid","desc…#166d2757d4 → [{"amount":1800,"client":"Acme","id":"s2","sta…#f3297de4e5
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,0 +1,205 @@
+# audio-loop — Audio Loop
+
+## data
+start #92f2b47f1b sounds:[0] picked:object rec:object cfg:object yt:object history:[0] ui:object last:object view:object
+computed /view/queue = []
+computed /view/queueName = ""
+computed /view/for = "30m"
+computed /view/recLabel = "🎙️ Record"
+computed /view/clock = "Mar 14, 3:09 PM"
+computed /view/endLabel = "✅ Done"
+computed /view/ticked = 0
+computed /view/total = 0
+computed /view/soundsNote = "No sounds yet: add a track from your files or record one."
+computed /view/histNote = "Nothing looped yet. Every loop you start shows up her…#187f5031bc
+reload same; reopen same
+without /sounds: filled
+migrate 0→1: /$golden = 45; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#h1 text="## 🔁 Audio Loop"
+    Text#intro text="Play sounds over and over: songs, recordings, rain or…#6d03803c92
+    Card#now
+      Column#now_c
+        Text#status text="Add a sound below, or paste a YouTube link, then choose when it stops."
+        Media#yt_player url="" loop=true height=220
+        Button#b_stop action=stop{}
+          Text#b_stop_t text="■ Stop"
+    Tabs#modes tabs=["🎵 Audio","▶️ YouTube","🕘 History"]
+      tab 0:
+        Column#audio
+          Text#a_s1 text="**1. Add your sounds** and tick the ones to play. The…#e38c62dbb9
+          Row#src_btns
+            Button#b_pick action=pick{}
+              Text#b_pick_t text="🎵 Add a track"
+            Button#b_rec action=rec{}
+              Text#b_rec_t text="🎙️ Record"
+          List#s_list
+            rows /sounds ×0
+          Text#s_note text="No sounds yet: add a track from your files or record one." variant="caption"
+          Row#s_tools
+            Button#s_sort action=sortName{}
+              Text#s_sort_t text="Sort A–Z"
+            Button#s_all action=tickAll{}
+              Text#s_all_t text="Tick all"
+            Button#s_none action=tickNone{}
+              Text#s_none_t text="Untick all"
+          Text#a_s2 text="**2. Choose when it stops**, then tap **▶ Loop it**"
+          Tabs#a_when tabs=["Times","For","Until","Forever"]
+            tab 0:
+              Column#a_rounds
+                TextField#a_rounds_in label="Play the whole list how many times" value="1" variant="number"
+                Button#a_go_rounds action=playRounds{} variant="primary"
+                  Text#a_go_rounds_t text="▶ Loop it"
+            tab 1:
+              Column#a_for
+                ChoicePicker#a_dur label="For how long" options=[{"label":"15m","value":"15m"},{"label":"30m","value":…#c279a3b1b6 value=["30m"] variant="mutuallyExclusive" displayStyle="chips"
+                TextField#a_dur_in label="Or type a length" placeholder="1h30m, 45m, 2hr" value=""
+                Button#a_go_for action=playFor{} variant="primary"
+                  Text#a_go_for_t text="▶ Loop it"
+            tab 2:
+              Column#a_until
+                DateTimeInput#a_until_in label="Stop at" value="06:30" enableDate=false enableTime=true
+                Button#a_go_until action=playUntil{} variant="primary"
+                  Text#a_go_until_t text="▶ Loop it"
+            tab 3:
+              Column#a_forever
+                Text#a_forever_t text="Plays until you tap ■ Stop."
+                Button#a_go_forever action=playForever{} variant="primary"
+                  Text#a_go_forever_t text="▶ Loop it"
+          Text#a_note text="Keeps playing with the screen off, with controls on t…#1e1dec9217 variant="caption"
+      tab 1:
+        Column#youtube
+          Text#y_s1 text="**1. Paste a YouTube link**"
+          TextField#yt_in label="YouTube link" placeholder="https://youtu.be/…" value=""
+          Text#y_s2 text="**2. Choose when it stops**, then tap **▶ Loop it**"
+          Tabs#y_when tabs=["For","Until","Forever"]
+            tab 0:
+              Column#y_for
+                ChoicePicker#y_dur label="For how long" options=[{"label":"15m","value":"15m"},{"label":"30m","value":…#c279a3b1b6 value=["30m"] variant="mutuallyExclusive" displayStyle="chips"
+                TextField#y_dur_in label="Or type a length" placeholder="1h30m, 45m, 2hr" value=""
+                Button#y_go_for action=ytFor{} variant="primary"
+                  Text#y_go_for_t text="▶ Loop it"
+            tab 1:
+              Column#y_until
+                DateTimeInput#y_until_in label="Stop at" value="06:30" enableDate=false enableTime=true
+                Button#y_go_until action=ytUntil{} variant="primary"
+                  Text#y_go_until_t text="▶ Loop it"
+            tab 2:
+              Column#y_forever
+                Text#y_forever_t text="Plays until you tap ■ Stop."
+                Button#y_go_forever action=ytForever{} variant="primary"
+                  Text#y_go_forever_t text="▶ Loop it"
+          Text#y_note text="The video plays above and the screen stays on while it loops." variant="caption"
+      tab 2:
+        Column#history
+          Text#h_note text="Nothing looped yet. Every loop you start shows up her…#187f5031bc variant="caption"
+          List#h_list
+            rows /history ×0
+          Button#h_clear action=clearHistory{}
+            Text#h_clear_t text="Clear history"
+
+## actions
+again event={"for":"Sample","how":"Sample","id":"Sample","name":"Sample","…#18520640ab native=[["loop",{"stop":true}],["awake",null],["loop",{"for":"Sample","rounds":"Sample","until":"Sample"}],["awake",false],["haptic",null]]
+  /history = [{"at":"2026-03-14T15:09:26.000Z","for":"Sample","how"…#a2b84126bd
+  /ui/status = "✅ Done"
+  /view/histNote = "Your loops, newest first. ▶ Again plays one the same way."
+  /yt/url = "Sample"
+clearHistory button={}
+  headless ok "Done" unchanged
+down args={}
+  headless ok "Done" unchanged
+dropSound args={} native=[["dropFile",null]]
+  headless ok "Done" unchanged
+forget args={}
+  headless ok "Done" unchanged
+less args={}
+  headless ok "Done" unchanged
+more args={}
+  headless ok "Done" unchanged
+pick button={} native=[["pickFile",{"keep":false}]]
+  /sounds = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#2fdb033a3b
+  /ui/status = "Added. Add more, or choose when it stops below."
+  /view/queue = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#2fdb033a3b
+  /view/queueName = "a.pdf"
+  /view/soundsNote = "1 of 1 ticked · ↑ ↓ to reorder, − + for how many times each plays"
+  /view/ticked = 1
+  /view/total = 1
+playFor button={} toast=["Tick at least one sound first (add a track or record one)"]
+  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+playForever button={} toast=["Tick at least one sound first (add a track or record one)"]
+  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+playRounds button={} toast=["Tick at least one sound first (add a track or record one)"]
+  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+playUntil button={} toast=["Tick at least one sound first (add a track or record one)"]
+  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+rec button={} native=[["record",{"keep":false}]]
+  /rec/out = "file:///docs/note.m4a"
+  /sounds = [{"at":"2026-03-14T15:09:26.000Z","id":"4b884bfa3fe030…#6cc87f4079
+  /ui/status = "Added. Add more, or choose when it stops below."
+  /view/queue = [{"at":"2026-03-14T15:09:26.000Z","id":"4b884bfa3fe030…#6cc87f4079
+  /view/queueName = "Recording Mar 14, 3:09 PM"
+  /view/soundsNote = "1 of 1 ticked · ↑ ↓ to reorder, − + for how many times each plays"
+  /view/ticked = 1
+  /view/total = 1
+sortName button={}
+  headless ok "Done" unchanged
+stop button={} native=[["loop",{"stop":true}],["awake",false]]
+tickAll button={}
+  headless ok "Done" unchanged
+tickNone button={}
+  headless ok "Done" unchanged
+toggleSound args={}
+  headless ok "Done" unchanged
+up args={}
+  headless ok "Done" unchanged
+ytFor button={} toast=["Paste a YouTube link first"]
+ytForever button={} toast=["Paste a YouTube link first"]
+ytUntil button={} toast=["Paste a YouTube link first"]
+
+## expressions ×43
+{"@call":"add","args":{"a":{"@path":"/$event/times"},"b":1}} → 1
+{"@call":"count","args":{"list":{"@path":"…#418c845a01 → 0
+{"@call":"eq","args":{"a":{"@path":"/rec/o…#1a6d1b4c49 → false
+{"@call":"filter","args":{"list":{"@path":…#3434156a32 → []
+{"@call":"formatDate","args":{"format":"MM…#a66539ce04 → "Mar 14, 3:09 PM"
+{"@call":"formatDate","args":{"format":"MM…#9a5e1059cc → ""
+{"@call":"formatString","args":{"value":"${/$event/how}"}} → ""
+{"@call":"formatString","args":{"value":"$…#fba855546c → "1× through"
+{"@call":"formatString","args":{"value":"$…#6b617f9f43 → "✅ Done · played ×"
+{"@call":"formatString","args":{"value":"${/yt/url}"}} → ""
+{"@call":"formatString","args":{"value":"${how}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"**× ${times}**"}} → "**× **"
+{"@call":"formatString","args":{"value":"A…#200cd5cfee → "Added. Add more, or choose when it stops below."
+{"@call":"formatString","args":{"value":"R…#4d17cc282c → "Recording Mar 14, 3:09 PM"
+{"@call":"formatString","args":{"value":"for ${/view/for}"}} → "for 30m"
+{"@call":"formatString","args":{"value":"u…#3c3c7ec210 → "until 06:30"
+{"@call":"formatString","args":{"value":"u…#52b3d760e8 → "until you stop it"
+{"@call":"formatString","args":{"value":"▶…#b494acd44b → "▶️ Looping the video · "
+{"@call":"formatString","args":{"value":"▶…#1d5c380840 → "▶️ Looping the video · for 30m"
+{"@call":"formatString","args":{"value":"▶…#e8fd990cec → "▶️ Looping the video · until 06:30"
+{"@call":"formatString","args":{"value":"▶…#f8eb8b3534 → "▶️ Looping the video · until you stop it"
+{"@call":"formatString","args":{"value":"🔁…#739de8d944 → "🔁 **** · "
+{"@call":"formatString","args":{"value":"🔁…#6adef24607 → "🔁 **** · 1× through"
+{"@call":"formatString","args":{"value":"🔁…#2fd76798ee → "🔁 **** · for 30m"
+{"@call":"formatString","args":{"value":"🔁…#00307f3ad2 → "🔁 **** · until 06:30"
+{"@call":"formatString","args":{"value":"🔁…#817f5c5474 → "🔁 **** · until you stop it"
+{"@call":"if","args":{"condition":{"@call"…#2528823eaf → "✅ Done"
+{"@call":"if","args":{"condition":{"@call"…#ee9c6b0d15 → 1
+{"@call":"if","args":{"condition":{"@call"…#063362f2cf → "30m"
+{"@call":"if","args":{"condition":{"@call"…#a8d5946b42 → "Nothing looped yet. Every loop you start show…#187f5031bc
+{"@call":"if","args":{"condition":{"@call"…#dd06686ee0 → "No sounds yet: add a track from your files or record one."
+{"@call":"if","args":{"condition":{"@path"…#47e7035aa2 → "🎙️ Record"
+{"@call":"if","args":{"condition":{"@path"…#564fb6d5ab → "⬜"
+{"@call":"isEmpty","args":{"value":{"@path…#14f5fa13bc → true
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/yt"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/picked/uri"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/queue"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/yt/url"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#e7ba533318 → ""
+{"@call":"length","args":{"value":{"@path":"/sounds"}}} → 0
+{"@call":"not","args":{"value":{"@path":"/$event/on"}}} → true
+{"@call":"sort","args":{"by":"name","list"…#c522e1cab6 → []

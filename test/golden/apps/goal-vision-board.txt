@@ -1,0 +1,121 @@
+# goal-vision-board — Vision Board
+
+## data
+start #3304ac9f53 dreams:[3] draft:object ui:object view:object
+computed /view/list = [{"dream":"Piano","id":"s3","status":"Doing","when":"2…#cc6d754c7f
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Dreaming","value":1},{"label":"Planning","v…#ac8a7456b6
+reload same; reopen same
+without /dreams: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌠 Vision Board" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share dreams"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Dream"
+    Text#tip text="Revisit quarterly." variant="caption"
+    Row#stats
+      Stat#st_count label="Dreams" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dreaming","value…#3a11af90bb
+    TextField#search label="Search" placeholder="Find dreams…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Piano**"
+              Text#r_meta text="Dec 18 · Doing" variant="caption"
+            Badge#r_tag text="Doing" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit dream"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ab7c4cb423
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Dreaming","value":1},{"label":"Planning","v…#ac8a7456b6
+    Calendar#cal data=[{"dream":"Cabin","id":"s1","status":"Dreaming","when"…#4544dc1f74 dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New dream"
+    TextField#in_dream label="Dream" variant="shortText" value="" placeholder="e.g. Cabin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a8ffd246e
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    DateTimeInput#in_when label="Target" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Dreaming"] options=[{"label":"Dreaming","value":"Dreaming"},{"label":"Pla…#54d7528503
+    CheckBox#f_remind label="🔔 Remind me on the target" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit dream"
+    TextField#in_dream label="Dream" variant="shortText" value="" placeholder="e.g. Cabin" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a8ffd246e
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    DateTimeInput#in_when label="Target" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Dreaming"] options=[{"label":"Dreaming","value":"Dreaming"},{"label":"Pla…#54d7528503
+    CheckBox#f_remind label="🔔 Remind me on the target" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete dream"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌠 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/dream = "Piano"
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/status = "Doing"
+  /draft/when = "2026-12-18"
+  /draft/why = "Joy"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+remove button={} toast=["Dream deleted"]
+  headless ok "Dream deleted" unchanged
+save button={} toast=["Dream is required"]
+  headless ok "Dream is required" unchanged
+share button={} native=[["share","🌠 Vision Board\n• Piano\n• Marathon\n• Cabin"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["🌠 Vis…#c4b2e2847d → "🌠 Vision Board\n• Piano\n• Marathon\n• Cabin"
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"count","args":{"above":{"when":{…#a4db0977df → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#7c79e1894b → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Dreaming"
+{"@call":"formatString","args":{"value":"$…#f56f447e59 → " · "
+{"@call":"formatString","args":{"value":"**${dream}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌠…#54329ff9ee → "🌠 "
+{"@call":"formatString","args":{"value":"🌠…#4efc43e37c → "🌠 "
+{"@call":"groupCount","args":{"field":"sta…#8f192a1644 → [{"label":"Dreaming","value":1},{"label":"Plan…#ac8a7456b6
+{"@call":"if","args":{"condition":{"@call"…#6ce1ced78b → ""
+{"@call":"isEmpty","args":{"value":{"@path…#8301a48a46 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/dreams"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#70efdfd67d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"when","desc"…#6b3bb53609 → [{"dream":"Piano","id":"s3","status":"Doing","…#cc6d754c7f
+{"@call":"today","args":{}} → "2026-03-14"

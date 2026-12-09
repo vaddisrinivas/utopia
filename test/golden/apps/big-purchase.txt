@@ -1,0 +1,112 @@
+# big-purchase — Big Purchase
+
+## data
+start #7b380dc07b options:[3] draft:object ui:object view:object
+computed /view/list = [{"decide":"2026-12-14","id":"s1","name":"Washer A","p…#252b3b3470
+computed /view/s/count = 3
+computed /view/s/total = 3550
+computed /view/s/avg = 1183.3
+computed /view/s/soon = 0
+reload same; reopen same
+without /options: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏷️ Big Purchase" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share options"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Option"
+    Text#tip text="Shortlist three, then decide." variant="caption"
+    Row#stats
+      Stat#st_count label="Options" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Price" value=1183.3 caption="$"
+    TextField#search label="Search" placeholder="Find options…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Washer A**"
+              Text#r_meta text="1200 $ · 4 · Dec 14" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit option"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d69025dad5
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"decide":"2026-12-14","id":"s1","name":"Washer A","p…#252b3b3470 dateKey="decide" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New option"
+    TextField#in_name label="Option" variant="shortText" value="" placeholder="e.g. Washer A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f0244d2fc2
+    TextField#in_price label="Price ($)" variant="number" value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    DateTimeInput#in_decide label="Decide by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the decide by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit option"
+    TextField#in_name label="Option" variant="shortText" value="" placeholder="e.g. Washer A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f0244d2fc2
+    TextField#in_price label="Price ($)" variant="number" value=0
+    Slider#in_rating label="Rating" min=0 max=5 steps=5 value=0
+    DateTimeInput#in_decide label="Decide by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the decide by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete option"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏷️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/decide = "2026-12-14"
+  /draft/id = "s1"
+  /draft/name = "Washer A"
+  /draft/price = 1200
+  /draft/rating = 4
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/decide = "2026-03-14"
+  headless ok "Done" #a78f85cc8e
+remove button={} toast=["Option deleted"]
+  headless ok "Option deleted" unchanged
+save button={} toast=["Option is required"]
+  headless ok "Option is required" unchanged
+share button={} native=[["share","🏷️ Big Purchase\n• Washer A\n• Washer B\n• Washer C"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#6515a9484f → false
+{"@call":"concat","args":{"values":["🏷️ Bi…#376d11d28c → "🏷️ Big Purchase\n• Washer A\n• Washer B\n• Washer C"
+{"@call":"count","args":{"above":{"decide"…#78fe8e032f → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#bb574e423f → null
+{"@call":"formatString","args":{"value":"$…#77343b8dca → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏷…#0f375efd47 → "🏷️ "
+{"@call":"formatString","args":{"value":"🏷…#9391482907 → "🏷️ "
+{"@call":"if","args":{"condition":{"@call"…#224ec77be3 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/options"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#16fdfbf13d → 1183.3
+{"@call":"round","args":{"digits":2,"value…#3518f34d84 → 3550
+{"@call":"sort","args":{"by":"decide","des…#0c8e5d59bd → [{"decide":"2026-12-14","id":"s1","name":"Wash…#252b3b3470
+{"@call":"today","args":{}} → "2026-03-14"

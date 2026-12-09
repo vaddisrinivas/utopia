@@ -94,11 +94,11 @@ export function metronome(bpm: number, beats: number, bars: number, rate = 44100
 
 // ---------- library organizing ----------
 const safe = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/^\.+/, "").trim().slice(0, 80);
-export function organize(files: Bytes[], pattern: string) {
+export async function organize(files: Bytes[], pattern: string) {
   const used = new Set<string>(), rows = [["file", "path", "artist", "album", "track", "title"]], entries: { path: string; data: Uint8Array }[] = [];
   for (const f of files) {
     let t: Record<string, string> = {};
-    try { t = readTags(f.data).tags; } catch { /* untagged */ }
+    try { t = (await readTags(f.data)).tags; } catch { /* untagged */ }
     const ext = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".")) : "";
     const v: Record<string, string> = { artist: t.albumartist || t.artist || "Unknown Artist", album: t.album || "Unknown Album", title: t.title || stem(f.name), track: (t.track ?? "").split("/")[0].padStart(2, "0").replace(/^0+$/, ""), year: (t.date ?? "").slice(0, 4), genre: t.genre || "Unknown Genre", disc: (t.disc ?? "").split("/")[0] };
     let path = pattern.replace(/\{(\w+)\}/g, (_, k) => safe(v[k.toLowerCase()] ?? "")).split("/").map((s) => s.trim() || "_").join("/") + ext;
@@ -262,8 +262,8 @@ export const tools: Tool[] = [
   }),
   tool({
     id: "audio.extract-cover", name: "Extract Album Art", summary: "Save the cover image embedded in an MP3, M4A, FLAC or Ogg file.", group: "audio", in: [{ ...AUDIO, hint: "MP3, M4A, FLAC, Ogg or WAV" }],
-    run: (i) => {
-      const pics = readTags(i.file.data).pictures, p = pics.find((x) => x.kind === "front cover") ?? pics[0];
+    run: async (i) => {
+      const pics = (await readTags(i.file.data)).pictures, p = pics.find((x) => x.kind === "Cover (front)") ?? pics[0];
       if (!p) throw new Error("This file has no embedded cover art");
       return file(`${stem(i.file.name)}-cover.${p.mime.includes("png") ? "png" : p.mime.includes("gif") ? "gif" : p.mime.includes("webp") ? "webp" : "jpg"}`, p.data, p.mime);
     },
@@ -275,18 +275,18 @@ export const tools: Tool[] = [
   tool({
     id: "audio.flac-tags", name: "FLAC Tags", summary: "Read a FLAC's Vorbis comments; give edits (KEY=value per line, empty value removes) to get a re-tagged copy.", group: "audio",
     in: [{ ...AUDIO, label: "FLAC file", accept: "audio/flac" }, { name: "set", kind: "long", value: "", hint: "ARTIST=Someone\nTITLE=Song\nCOMMENT=" }],
-    run: (i) => {
+    run: async (i) => {
       const d = i.file.data as Uint8Array;
       if (flacStart(d) < 0) throw new Error("Not a FLAC file");
       const edits: Record<string, string> = {};
       for (const l of String(i.set ?? "").split(/\r?\n/)) { const eq = l.indexOf("="); if (eq > 0) edits[l.slice(0, eq).trim()] = l.slice(eq + 1); }
       if (Object.keys(edits).length) return file(i.file.name, setFlacTags(d, edits), MIME.flac);
-      const { blocks } = flacBlocks(d), vc = blocks.find((b) => b[0] === 4), t = readTags(d);
+      const { blocks } = flacBlocks(d), vc = blocks.find((b) => b[0] === 4), t = await readTags(d);
       return { vendor: vc ? vorbisEntries(d.subarray(vc[1], vc[1] + vc[2])).vendor : "", tags: t.tags, pictures: t.pictures.map((p) => `${p.kind}: ${p.mime}, ${p.data.length} bytes`) };
     },
     tests: [
-      [{ file: file("s.flac", flacPicFixture()) }, (o) => JSON.stringify(o) === JSON.stringify({ vendor: "Utopia FLAC encoder", tags: { title: "Night Drive", artist: "Ada" }, pictures: ["front cover: image/jpeg, 4 bytes"] })],
-      [{ file: file("s.flac", flacPicFixture()), set: "ARTIST=Bo\nALBUM=Roads\nTITLE=" }, (o) => { const t = readTags((o as Bytes).data); return JSON.stringify(t.tags) === '{"artist":"Bo","album":"Roads"}' && t.pictures.length === 1 && frames(dec(o)) === 800; }],
+      [{ file: file("s.flac", flacPicFixture()) }, (o) => JSON.stringify(o) === JSON.stringify({ vendor: "Utopia FLAC encoder", tags: { title: "Night Drive", artist: "Ada" }, pictures: ["Cover (front): image/jpeg, 4 bytes"] })],
+      [{ file: file("s.flac", flacPicFixture()), set: "ARTIST=Bo\nALBUM=Roads\nTITLE=" }, (o) => { const d = (o as Bytes).data, { blocks } = flacBlocks(d), vc = blocks.find((b) => b[0] === 4)!; return vorbisEntries(d.subarray(vc[1], vc[1] + vc[2])).out.join() === "ARTIST=Bo,ALBUM=Roads" && blocks.filter((b) => b[0] === 6).length === 1 && frames(dec(o)) === 800; }],
     ],
   }),
   tool({
@@ -373,10 +373,10 @@ export const tools: Tool[] = [
   tool({
     id: "organize-tag-recordings-in-a-local-library", name: "Organize Music by Tags", summary: "File tracks into Artist/Album folders named from their tags, as a zip with an index.csv.", group: "audio",
     in: [{ name: "files", kind: "files", label: "Tracks", accept: "audio/*" }, { name: "pattern", value: "{artist}/{album}/{track} {title}", hint: "fields: artist album title track year genre disc" }],
-    run: (i) => {
+    run: async (i) => {
       const fs = (i.files ?? []) as Bytes[];
       if (!fs.length) throw new Error("Pick some audio files");
-      return file("library.zip", organize(fs, String(i.pattern || "{artist}/{album}/{track} {title}")).zip, "application/zip");
+      return file("library.zip", (await organize(fs, String(i.pattern || "{artist}/{album}/{track} {title}"))).zip, "application/zip");
     },
     tests: [
       [{ files: [file("a.mp3", id3Fixture()), file("b.flac", flacPicFixture()), file("memo.wav", writeWav(gen([sine(100, 0.01)], RATE)))] }, (o) => {

@@ -9,8 +9,9 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { baselines, checkParity, expect, finish, flag, log, opt, parityLine, secs, sh, shrink, skip, until, wait } from "./lib.mts";
+const BRAND = JSON.parse(readFileSync("brand.json", "utf8")) as { id: string; macId: string; scheme: string; name: string }; // who this build is (docs/guide/fork.md)
 
-const WEB = "review/web-debug", OUT = "review/mac-debug", ID = "dev.utopia.mac.parity", BIN = `${OUT}/Utopia.app/Contents/MacOS/Utopia`, shots = "review/devices/mac-app";
+const WEB = "review/web-debug", OUT = "review/mac-debug", ID = `${BRAND.macId}.parity`, BIN = `${OUT}/${BRAND.name}.app/Contents/MacOS/Utopia`, shots = "review/devices/mac-app";
 const vmac = `${realpathSync(tmpdir())}/utopia-vmac/display`; // scripts/vmac.sh writes its display's id here
 const skipped = (opt("skip") ?? "").split(","), screen = flag("main") ? undefined : opt("screen") ?? (existsSync(vmac) ? readFileSync(vmac, "utf8").trim() : undefined);
 const AT = Date.parse("2026-03-08T12:30:00Z"); // the parity recordings' instant, as in scripts/screens.mts
@@ -26,11 +27,11 @@ function build() {
   sh("sh", ["scripts/mac.sh"], { env: { ...process.env, WEB, OUT, ID }, stdio: "inherit" });
   // never the handler for utopia:// links or .utopia.json files (as scripts/vmac.sh does for its copy)
   for (const k of ["CFBundleURLTypes", "CFBundleDocumentTypes", "UTExportedTypeDeclarations"]) try { sh("/usr/libexec/PlistBuddy", ["-c", `Delete :${k}`, `${OUT}/Utopia.app/Contents/Info.plist`]); } catch { /* not there */ }
-  sh("codesign", ["--force", "--deep", "-s", "-", `${OUT}/Utopia.app`]);
+  sh("codesign", ["--force", "--deep", "-s", "-", `${OUT}/${BRAND.name}.app`]);
   // WebKit keeps a key for stored CryptoKeys in the login keychain, readable only by the build that made it: a new ad-hoc build would
   // be asked for it (a keychain prompt, and a page that waits). Its own bundle id keeps it apart from the real app; dropping the old key lets this build make its own.
   try { sh("security", ["delete-generic-password", "-a", `com.apple.WebKit.WebCrypto.master+${ID}`], { timeout: 15e3 }); } catch { /* none yet */ }
-  log(`built ${OUT}/Utopia.app in ${secs(t)}`);
+  log(`built ${OUT}/${BRAND.name}.app in ${secs(t)}`);
 }
 
 /** One launch of the app; `inject` runs before every page. Lines it prints: loaded <path>, size, js <value>, shot. */

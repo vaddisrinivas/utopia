@@ -1,0 +1,125 @@
+# hearth-donation-pledges — Pledge Tracker
+
+## data
+start #cada26a2ba pledges:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-10","donor":"Ben","id":"s3","paid":0…#9465078268
+computed /view/s/count = 3
+computed /view/s/total = 800
+computed /view/s/avg = 266.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 800
+reload same; reopen same
+without /pledges: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🤲 Pledge Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pledges"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pledge"
+    Text#tip text="Send gentle reminders." variant="caption"
+    Row#stats
+      Stat#st_count label="Pledges" value=3
+      Stat#st_total label="Total Pledged" value=800 caption="$"
+      Stat#st_week label="This week" value=800 caption="$"
+    Chart#trend variant="columns" title="Pledged · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find pledges…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Ben"
+            Column#r_info weight=1
+              Text#r_title text="**Ben**"
+              Text#r_meta text="Nov 10 · 500 $ · 0 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pledge"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #73d377dc9e
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Pledges by day" data=[{"date":"2026-11-01","donor":"Sam","id":"s1","paid":2…#1d4f7e067c dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New pledge"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_donor label="Donor" variant="shortText" value="" placeholder="e.g. Sam" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9ad22bae6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_pledged label="Pledged ($)" variant="number" value=0
+    TextField#in_paid label="Paid ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pledge"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_donor label="Donor" variant="shortText" value="" placeholder="e.g. Sam" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9ad22bae6
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_pledged label="Pledged ($)" variant="number" value=0
+    TextField#in_paid label="Paid ($)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pledge"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤲 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-10"
+  /draft/donor = "Ben"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/pledged = 500
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pledge deleted"]
+  headless ok "Pledge deleted" unchanged
+save button={} toast=["Donor is required"]
+  headless ok "Donor is required" unchanged
+share button={} native=[["share","🤲 Pledge Tracker\n• Ben\n• Maya\n• Sam"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🤲 Ple…#e2d2f8e95c → "🤲 Pledge Tracker\n• Ben\n• Maya\n• Sam"
+{"@call":"daily","args":{"date":"date","da…#5315f9ccb1 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#0f07e039e8 → null
+{"@call":"formatString","args":{"value":"${donor}"}} → ""
+{"@call":"formatString","args":{"value":"$…#38c78b6647 → " ·  $ ·  $"
+{"@call":"formatString","args":{"value":"**${donor}**"}} → "****"
+{"@call":"formatString","args":{"value":"🤲…#8a25b6bf23 → "🤲 "
+{"@call":"formatString","args":{"value":"🤲…#3689fc73c9 → "🤲 "
+{"@call":"if","args":{"condition":{"@call"…#8d3e6daaca → ""
+{"@call":"isEmpty","args":{"value":{"@path…#652a3a95e2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pledges"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1151d15c8e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#51db6c1c14 → 266.7
+{"@call":"round","args":{"digits":2,"value…#b98e3cff06 → 800
+{"@call":"round","args":{"digits":2,"value…#4008974c35 → 800
+{"@call":"sort","args":{"by":"date","desc"…#0297b7c895 → [{"date":"2026-11-10","donor":"Ben","id":"s3",…#9465078268
+{"@call":"today","args":{}} → "2026-03-14"

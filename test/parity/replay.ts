@@ -46,10 +46,9 @@ export const stable = (v: unknown) => JSON.stringify(sorted(v));
 export const hash = (v: unknown) => bytesToHex(sha256(utf8ToBytes(stable(v)))).slice(0, 16);
 
 /** A fixed clock and seeded randomness while `run` runs, so new ids, timestamps and draws match on every engine; restored after. */
-async function frozen<T>(at: number, run: () => Promise<T>): Promise<T> {
+export async function frozen<T>(at: number, run: () => Promise<T>, seed = 7): Promise<T> {
   const g = globalThis as { Date: DateConstructor; crypto?: Crypto }, RealDate = g.Date, random = Math.random, c = g.crypto;
   const own = c && Object.getOwnPropertyDescriptor(c, "getRandomValues");
-  let seed = 7;
   const next = () => { // mulberry32: integer maths only, the same sequence everywhere
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

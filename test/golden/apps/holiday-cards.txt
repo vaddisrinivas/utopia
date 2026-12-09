@@ -1,0 +1,130 @@
+# holiday-cards — Holiday Cards
+
+## data
+start #29056f1d66 recipients:[3] draft:object ui:object view:object
+computed /view/list = [{"address":"12 Oak Rd, Leeds","id":"s1","name":"Aunt …#89a04d1e76
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"National","value":2},{"label":"Abroad","value":1}]
+reload same; reopen same
+without /recipients: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💌 Holiday Cards" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipients"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Recipient"
+    Text#tip text="Tick when it's in the post." variant="caption"
+    Row#stats
+      Stat#st_count label="Recipients" value=3
+      Stat#st_done label="Posted" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 posted"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Local","value":"…#911a43d88d
+    TextField#search label="Search" placeholder="Find recipients…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Aunt Meera"
+            Column#r_info weight=1
+              Text#r_title text="**Aunt Meera**"
+              Text#r_meta text="National" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit recipient"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3e1839f5b8
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Region" data=[{"label":"National","value":2},{"label":"Abroad","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New recipient"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipient" variant="shortText" value="" placeholder="e.g. Aunt Meera" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#55aced0112
+    TextField#in_address label="Address" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate address"
+    ChoicePicker#in_region label="Region" displayStyle="chips" value=["Local"] options=[{"label":"Local","value":"Local"},{"label":"National"…#d4aa9466e0
+    CheckBox#in_sent label="Posted" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit recipient"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Recipient" variant="shortText" value="" placeholder="e.g. Aunt Meera" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#55aced0112
+    TextField#in_address label="Address" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate address"
+    ChoicePicker#in_region label="Region" displayStyle="chips" value=["Local"] options=[{"label":"Local","value":"Local"},{"label":"National"…#d4aa9466e0
+    CheckBox#in_sent label="Posted" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete recipient"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/address = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/address = "12 Oak Rd, Leeds"
+  /draft/id = "s1"
+  /draft/name = "Aunt Meera"
+  /draft/photo = ∅
+  /draft/region = "National"
+  /draft/sent = true
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Recipient deleted"]
+  headless ok "Recipient deleted" unchanged
+save button={} toast=["Recipient is required"]
+  headless ok "Recipient is required" unchanged
+share button={} native=[["share","💌 Holiday Cards\n• Aunt Meera\n• Cousin Ana\n• The Hendersons"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /recipients/0/sent = false
+  /view/list/0/sent = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["💌 Hol…#1c087e1862 → "💌 Holiday Cards\n• Aunt Meera\n• Cousin Ana\n• The Hendersons"
+{"@call":"concat","args":{"values":[{"@pat…#ef2ef830c0 → ""
+{"@call":"count","args":{"list":{"@path":"…#38d8c8137a → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#41450f1ddf → null
+{"@call":"first","args":{"value":{"@path":"/draft/region"}}} → "Local"
+{"@call":"formatString","args":{"value":"$…#02d4dc078a → "1 of 3 posted"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"${region}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupCount","args":{"field":"reg…#965cd0afeb → [{"label":"National","value":2},{"label":"Abroad","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#abb2b0c648 → ""
+{"@call":"if","args":{"condition":{"@path"…#8be5a78773 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/recipients"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"name","desc"…#d6f878448d → [{"address":"12 Oak Rd, Leeds","id":"s1","name…#89a04d1e76

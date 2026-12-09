@@ -1,0 +1,120 @@
+# notes-voice-memos — Voice Notes Log
+
+## data
+start #243ec29fab memos:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","secs":40,"text":"Weekly review email","ti…#8695099df1
+computed /view/s/count = 3
+computed /view/s/total = 185
+computed /view/s/avg = 61.7
+computed /view/s/soon = 0
+reload same; reopen same
+without /memos: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎙️ Voice Notes Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share memos"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Memo"
+    Text#tip text="Transcribe within a day." variant="caption"
+    Row#stats
+      Stat#st_count label="Memos" value=3
+      Stat#st_total label="Total Length" value=185 caption="s"
+      Stat#st_soon label="Next 7 days" value=0
+    TextField#search label="Search" placeholder="Find memos…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Shower thought**"
+              Text#r_meta text="Dec 2 · 40 s" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit memo"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c813f7732f
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"id":"s1","secs":40,"text":"Weekly review email","ti…#8695099df1 dateKey="when" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New memo"
+    TextField#in_title label="Memo" variant="shortText" value="" placeholder="e.g. Shower thought" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#08aeaa223b
+    DateTimeInput#in_when label="Recorded" enableDate=true value=""
+    TextField#in_secs label="Length (s)" variant="number" value=0
+    TextField#in_text label="Transcript" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate transcript"
+    CheckBox#f_remind label="🔔 Remind me on the recorded" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit memo"
+    TextField#in_title label="Memo" variant="shortText" value="" placeholder="e.g. Shower thought" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#08aeaa223b
+    DateTimeInput#in_when label="Recorded" enableDate=true value=""
+    TextField#in_secs label="Length (s)" variant="number" value=0
+    TextField#in_text label="Transcript" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate transcript"
+    CheckBox#f_remind label="🔔 Remind me on the recorded" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete memo"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎙️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/text = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/remind = ∅
+  /draft/secs = 40
+  /draft/text = "Weekly review email"
+  /draft/title = "Shower thought"
+  /draft/when = "2026-12-02"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/when = "2026-03-14"
+  headless ok "Done" #432c4b908e
+remove button={} toast=["Memo deleted"]
+  headless ok "Memo deleted" unchanged
+save button={} toast=["Memo is required"]
+  headless ok "Memo is required" unchanged
+share button={} native=[["share","🎙️ Voice Notes Log\n• Shower thought\n• Meeting recap\n• Song hook"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
+{"@call":"concat","args":{"values":["🎙️ Vo…#a91786e103 → "🎙️ Voice Notes Log\n• Shower thought\n• Meeti…#a2e860025e
+{"@call":"concat","args":{"values":[{"@pat…#da81395b36 → ""
+{"@call":"count","args":{"above":{"when":{…#f5e8c8c825 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#e88fe10125 → null
+{"@call":"formatString","args":{"value":"$…#6707a3ade8 → " ·  s"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎙…#75366484c9 → "🎙️ "
+{"@call":"formatString","args":{"value":"🎙…#5bb2a7f8aa → "🎙️ "
+{"@call":"if","args":{"condition":{"@call"…#fd1023ec80 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/memos"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d7c7659a61 → 61.7
+{"@call":"round","args":{"digits":2,"value…#6f9d91f369 → 185
+{"@call":"sort","args":{"by":"when","desc"…#831848b539 → [{"id":"s1","secs":40,"text":"Weekly review em…#8695099df1
+{"@call":"today","args":{}} → "2026-03-14"

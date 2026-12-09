@@ -1,0 +1,119 @@
+# tennis-drills — Tennis Drills
+
+## data
+start #45f94ca117 drills:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-11","id":"s3","name":"Net approach",…#999a7dc623
+computed /view/s/count = 3
+computed /view/s/total = 33
+computed /view/s/avg = 11
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 33
+computed /view/chart = [{"label":"Forehand","value":18},{"label":"Serve","val…#9b9e95a97b
+reload same; reopen same
+without /drills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎾 Tennis Drills" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drill"
+    Text#tip text="Log how many clean rallies you hit." variant="caption"
+    Row#stats
+      Stat#st_count label="Drills" value=3
+      Stat#st_total label="Total Best rally" value=33 caption="shots"
+      Stat#st_week label="This week" value=33 caption="shots"
+    Chart#trend variant="columns" title="Best rally · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Serve","value":"…#567bee724c
+    TextField#search label="Search" placeholder="Find drills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Net approach**"
+              Text#r_meta text="Nov 11 · 9 shots · Volley" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit drill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #af4ebc1408
+    Text#empty text="" variant="caption"
+    Chart#chart title="Best rally by Skill" data=[{"label":"Forehand","value":18},{"label":"Serve","val…#9b9e95a97b
+
+## screen add
+  Column#root
+    Text#title text="## New drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Cross-court rally" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rally label="Best rally (shots)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Serve"] options=[{"label":"Serve","value":"Serve"},{"label":"Forehand"…#f453f23ef7
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drill"
+    TextField#in_name label="Drill" variant="shortText" value="" placeholder="e.g. Cross-court rally" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_rally label="Best rally (shots)" min=0 max=100 steps=100 value=0
+    ChoicePicker#in_skill label="Skill" displayStyle="chips" value=["Serve"] options=[{"label":"Serve","value":"Serve"},{"label":"Forehand"…#f453f23ef7
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎾 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-11"
+  /draft/id = "s3"
+  /draft/name = "Net approach"
+  /draft/rally = 9
+  /draft/remind = ∅
+  /draft/skill = "Volley"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Drill deleted"]
+  headless ok "Drill deleted" unchanged
+save button={} toast=["Drill is required"]
+  headless ok "Drill is required" unchanged
+share button={} native=[["share","🎾 Tennis Drills\n• Net approach\n• Second serve\n• Cross-court rally"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🎾 Ten…#7de23ce660 → "🎾 Tennis Drills\n• Net approach\n• Second ser…#24124b5190
+{"@call":"daily","args":{"date":"date","da…#e3504f872d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4344cfccc6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/skill"}}} → "Serve"
+{"@call":"formatString","args":{"value":"$…#263789a988 → " ·  shots · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🎾…#1ce6b7d712 → "🎾 "
+{"@call":"formatString","args":{"value":"🎾 ${/draft/name}"}} → "🎾 "
+{"@call":"groupSum","args":{"by":"skill","…#365684da25 → [{"label":"Forehand","value":18},{"label":"Ser…#9b9e95a97b
+{"@call":"if","args":{"condition":{"@call"…#7e8b108e17 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drills"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#fd227411d8 → 11
+{"@call":"round","args":{"digits":2,"value…#0a156eef13 → 33
+{"@call":"round","args":{"digits":2,"value…#4a2537c5ea → 33
+{"@call":"sort","args":{"by":"date","desc"…#19f562ce8c → [{"date":"2026-11-11","id":"s3","name":"Net ap…#999a7dc623
+{"@call":"today","args":{}} → "2026-03-14"

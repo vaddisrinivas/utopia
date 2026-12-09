@@ -1,0 +1,121 @@
+# timetrack-time-audit — Time Audit
+
+## data
+start #467551e00d slots:[3] draft:object ui:object view:object
+computed /view/list = [{"cat":"Chores","date":"2026-12-02","id":"s3","mins":…#f3e2749f66
+computed /view/s/count = 3
+computed /view/s/total = 185
+computed /view/s/avg = 61.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 185
+computed /view/chart = [{"label":"Rest","value":40},{"label":"Work","value":1…#b4c33dd929
+reload same; reopen same
+without /slots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔍 Time Audit" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share slots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Slot"
+    Text#tip text="Log in 30 min chunks." variant="caption"
+    Row#stats
+      Stat#st_count label="Slots" value=3
+      Stat#st_total label="Total Minutes" value=185 caption="min"
+      Stat#st_week label="This week" value=185 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#1f74cf04ac
+    TextField#search label="Search" placeholder="Find slots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Dishes**"
+              Text#r_meta text="Dec 2 · 25 min · Chores" variant="caption"
+            Badge#r_tag text="Chores" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit slot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ebf51faf8a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Category" data=[{"label":"Rest","value":40},{"label":"Work","value":1…#b4c33dd929
+    Heatmap#heat title="Slots by day" data=[{"cat":"Rest","date":"2026-12-01","id":"s1","mins":40…#bc3d022d46 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New slot"
+    TextField#in_what label="Activity" variant="shortText" value="" placeholder="e.g. Scroll feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#444e8b67cc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Rest","valu…#67671cf93e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit slot"
+    TextField#in_what label="Activity" variant="shortText" value="" placeholder="e.g. Scroll feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#444e8b67cc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Rest","valu…#67671cf93e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete slot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔍 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cat = "Chores"
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/mins = 25
+  /draft/remind = ∅
+  /draft/what = "Dishes"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Slot deleted"]
+  headless ok "Slot deleted" unchanged
+save button={} toast=["Activity is required"]
+  headless ok "Activity is required" unchanged
+share button={} native=[["share","🔍 Time Audit\n• Dishes\n• Scroll feed\n• Coding"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🔍 Tim…#dd310a3a07 → "🔍 Time Audit\n• Dishes\n• Scroll feed\n• Coding"
+{"@call":"daily","args":{"date":"date","da…#c4f17d9c25 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3bf76624b4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Work"
+{"@call":"formatString","args":{"value":"$…#ac7d181d25 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${what}**"}} → "****"
+{"@call":"formatString","args":{"value":"🔍…#dcdb765d9b → "🔍 "
+{"@call":"formatString","args":{"value":"🔍 ${/draft/what}"}} → "🔍 "
+{"@call":"groupSum","args":{"by":"cat","fi…#c6e0e18d83 → [{"label":"Rest","value":40},{"label":"Work","…#b4c33dd929
+{"@call":"if","args":{"condition":{"@call"…#00a3132e26 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/what"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/slots"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#67fe82fb5c → 61.7
+{"@call":"round","args":{"digits":2,"value…#6f33dfd50c → 185
+{"@call":"round","args":{"digits":2,"value…#c9bda8394b → 185
+{"@call":"sort","args":{"by":"date","desc"…#50ddd1096c → [{"cat":"Chores","date":"2026-12-02","id":"s3"…#f3e2749f66
+{"@call":"today","args":{}} → "2026-03-14"

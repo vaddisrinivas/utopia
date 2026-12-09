@@ -1,0 +1,102 @@
+# okr-company-priorities — Priority Stack
+
+## data
+start #4588fe93a6 priorities:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#26323f41d0
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/chart = [{"label":"On track","value":4},{"label":"At risk","value":2}]
+reload same; reopen same
+without /priorities: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏔️ Priority Stack" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share priorities"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Priority"
+    Text#tip text="Only five." variant="caption"
+    Row#stats
+      Stat#st_count label="Priorities" value=3
+      Stat#st_avg label="Avg Rank" value=2
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"On track","value…#4430471ea8
+    TextField#search label="Search" placeholder="Find priorities…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cut costs**"
+              Text#r_meta text="Raj · 2 · At risk" variant="caption"
+            Badge#r_tag text="At risk" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit priority"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2ff3dec39c
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Rank by Status" data=[{"label":"On track","value":4},{"label":"At risk","value":2}]
+
+## screen add
+  Column#root
+    Text#title text="## New priority"
+    TextField#in_title label="Priority" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#58c1418074
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    Slider#in_rank label="Rank" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["On track"] options=[{"label":"On track","value":"On track"},{"label":"At …#4858b20b34
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit priority"
+    TextField#in_title label="Priority" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#58c1418074
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
+    Slider#in_rank label="Rank" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["On track"] options=[{"label":"On track","value":"On track"},{"label":"At …#4858b20b34
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete priority"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/owner = "Raj"
+  /draft/rank = 2
+  /draft/status = "At risk"
+  /draft/title = "Cut costs"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Priority deleted"]
+  headless ok "Priority deleted" unchanged
+save button={} toast=["Priority is required"]
+  headless ok "Priority is required" unchanged
+share button={} native=[["share","🏔️ Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🏔️ Pr…#efd6dfbc68 → "🏔️ Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"
+{"@call":"find","args":{"id":{"@path":"/$e…#51bc42f91f → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "On track"
+{"@call":"formatString","args":{"value":"$…#f9df895bb2 → " ·  · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#bfb5798e0c → [{"label":"On track","value":4},{"label":"At risk","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#0ff0781922 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/priorities"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#bfb0ecb1a8 → 2
+{"@call":"round","args":{"digits":2,"value…#171e8b3bed → 6
+{"@call":"sort","args":{"by":"title","desc…#9b3e372b8c → [{"id":"s2","owner":"Raj","rank":2,"status":"A…#26323f41d0

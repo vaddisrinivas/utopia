@@ -14,9 +14,6 @@ import { parseAppleNotes } from "./apple";
 /** One item from an export, keyed by a normalised field name (below). Values are strings unless a parser knows a number/bool/array. */
 export type ImportRow = Record<string, unknown>;
 
-/** The normalised keys parsers emit. Mapping below matches a target field to one of these (or its aliases). */
-export const NORMALISED = ["title", "text", "notes", "done", "due", "created", "priority", "url", "labels"] as const;
-
 /** A target field name (lower-cased) accepts a row key when it is that key or one of its aliases. */
 const ALIASES: Record<string, string[]> = {
   title: ["title", "name", "task", "action", "activity", "item", "subject", "headline", "todo", "content", "text", "label", "gift", "book"],

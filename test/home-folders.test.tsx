@@ -281,7 +281,7 @@ describe("folders on the homes and in the sidebar", () => {
     newFolder("Weekend plans", "notes", "habits");
     render(<HomeScreen />);
     expect(screen.getByRole("button", { name: "Folder Weekend plans" }).getAttribute("aria-expanded")).toBe("false");
-    fireEvent.change(screen.getByPlaceholderText("Search apps and tools"), { target: { value: "weekend" } });
+    fireEvent.change(screen.getByPlaceholderText(/^Search/), { target: { value: "weekend" } });
     expect(screen.getByText("Folder · 2 apps")).toBeTruthy();
     press("Folder Weekend plans");
     expect(labels()).toContain("Rename folder");

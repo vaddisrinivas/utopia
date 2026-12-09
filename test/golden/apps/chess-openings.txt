@@ -1,0 +1,115 @@
+# chess-openings — Chess Openings
+
+## data
+start #649a92191e openings:[3] draft:object ui:object view:object
+computed /view/list = [{"drilled":false,"id":"s2","opening":"Caro-Kann","sid…#3c9dbba642
+computed /view/s/count = 3
+computed /view/s/total = 171
+computed /view/s/avg = 57
+computed /view/s/done = 2
+computed /view/chart = [{"label":"White","value":119},{"label":"Black","value":52}]
+reload same; reopen same
+without /openings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ♞ Chess Openings" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share openings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Opening"
+    Text#tip text="Update after each game." variant="caption"
+    Row#stats
+      Stat#st_count label="Openings" value=3
+      Stat#st_done label="Drilled" value="2/3"
+      Stat#st_avg label="Avg Win rate" value=57 caption="%"
+    Progress#progress value=2 max=3 label="2 of 3 drilled"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"White","value":"…#a376cd1fbb
+    TextField#search label="Search" placeholder="Find openings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Caro-Kann**"
+              Text#r_meta text="Black · 52 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit opening"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cb70c4f165
+    Text#empty text="" variant="caption"
+    Chart#chart title="Win rate by Side" data=[{"label":"White","value":119},{"label":"Black","value":52}]
+
+## screen add
+  Column#root
+    Text#title text="## New opening"
+    TextField#in_opening label="Opening" variant="shortText" value="" placeholder="e.g. Italian Game" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d7b2c5cb1d
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["White"] options=[{"label":"White","value":"White"},{"label":"Black","value":"Black"}]
+    Slider#in_winrate label="Win rate (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_drilled label="Drilled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit opening"
+    TextField#in_opening label="Opening" variant="shortText" value="" placeholder="e.g. Italian Game" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d7b2c5cb1d
+    ChoicePicker#in_side label="Side" displayStyle="chips" value=["White"] options=[{"label":"White","value":"White"},{"label":"Black","value":"Black"}]
+    Slider#in_winrate label="Win rate (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_drilled label="Drilled" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete opening"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/opening = "Caro-Kann"
+  /draft/side = "Black"
+  /draft/winrate = 52
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Opening deleted"]
+  headless ok "Opening deleted" unchanged
+save button={} toast=["Opening is required"]
+  headless ok "Opening is required" unchanged
+share button={} native=[["share","♞ Chess Openings\n• Caro-Kann\n• Italian Game\n• London System"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /openings/1/drilled = true
+  /view/list/0/drilled = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["♞ Che…#74c47f1e43 → "♞ Chess Openings\n• Caro-Kann\n• Italian Game\n• London System"
+{"@call":"count","args":{"list":{"@path":"…#18451bedcf → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#56fed0f7c0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/side"}}} → "White"
+{"@call":"formatString","args":{"value":"$…#2d7d387ae8 → "2 of 3 drilled"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#2e939e0bba → " ·  %"
+{"@call":"formatString","args":{"value":"**${opening}**"}} → "****"
+{"@call":"groupSum","args":{"by":"side","f…#6193109b36 → [{"label":"White","value":119},{"label":"Black","value":52}]
+{"@call":"if","args":{"condition":{"@call"…#1de7834824 → ""
+{"@call":"if","args":{"condition":{"@path"…#d94a53cc0e → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#643916917c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/openings"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#5ac6b9ffcf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#b5e3ecf3e1 → 57
+{"@call":"round","args":{"digits":2,"value…#c5e1bbf470 → 171
+{"@call":"sort","args":{"by":"opening","de…#11bccf0faf → [{"drilled":false,"id":"s2","opening":"Caro-Ka…#3c9dbba642

@@ -1,0 +1,141 @@
+# gradebook-class — Class Grades
+
+## data
+start #da5c439f0f grades:[3] draft:object ui:object view:object
+computed /view/list = [{"assign":"Quiz 1","day":"2026-12-01","id":"s1","scor…#fa806cfde0
+computed /view/s/count = 3
+computed /view/s/total = 255
+computed /view/s/avg = 85
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 255
+reload same; reopen same
+without /grades: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍎 Class Grades" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share grades"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Grade"
+    Text#tip text="Enter scores as marked." variant="caption"
+    Row#stats
+      Stat#st_count label="Grades" value=3
+      Stat#st_total label="Total Score" value=255 caption="%"
+      Stat#st_week label="This week" value=255 caption="%"
+    Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find grades…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Ava Lee"
+            Column#r_info weight=1
+              Text#r_title text="**Ava Lee**"
+              Text#r_meta text="Quiz 1 · Dec 1 · 88 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit grade"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a960550cac
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Grades by day" data=[{"assign":"Quiz 1","day":"2026-12-01","id":"s1","scor…#fa806cfde0 dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New grade"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    TextField#in_assign label="Assignment" variant="shortText" value="" placeholder="e.g. Quiz 1"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_score label="Score (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit grade"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_student label="Student" variant="shortText" value="" placeholder="e.g. Ava Lee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0b33a330ec
+    TextField#in_assign label="Assignment" variant="shortText" value="" placeholder="e.g. Quiz 1"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    Slider#in_score label="Score (%)" min=0 max=100 steps=100 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete grade"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍎 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/assign = "Quiz 1"
+  /draft/code = ∅
+  /draft/day = "2026-12-01"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/score = 88
+  /draft/student = "Ava Lee"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Grade deleted"]
+  headless ok "Grade deleted" unchanged
+save button={} toast=["Student is required"]
+  headless ok "Student is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🍎 Class Grades\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"]]
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🍎 Cla…#4a556ef832 → "🍎 Class Grades\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"
+{"@call":"daily","args":{"date":"day","day…#ab0f9b6e99 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#dff8b969ad → null
+{"@call":"formatString","args":{"value":"$…#b713299255 → " ·  ·  %"
+{"@call":"formatString","args":{"value":"${student}"}} → ""
+{"@call":"formatString","args":{"value":"**${student}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🍎…#eb5c4f2019 → "🍎 "
+{"@call":"formatString","args":{"value":"🍎…#c56538a217 → "🍎 "
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#f09a0203a0 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#7eb4c3c7ea → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/grades"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#6aefdc27c4 → 85
+{"@call":"round","args":{"digits":2,"value…#f438379bb8 → 255
+{"@call":"round","args":{"digits":2,"value…#dd09149946 → 255
+{"@call":"sort","args":{"by":"day","desc":…#c7353831a5 → [{"assign":"Quiz 1","day":"2026-12-01","id":"s…#fa806cfde0
+{"@call":"today","args":{}} → "2026-03-14"

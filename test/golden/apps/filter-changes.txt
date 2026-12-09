@@ -1,0 +1,125 @@
+# filter-changes — Filter Changes
+
+## data
+start #9b143c8889 filters:[3] draft:object ui:object view:object
+computed /view/list = [{"done":false,"due":"2026-11-28","id":"s2","kind":"Fr…#24ad8ccbbe
+computed /view/s/count = 3
+computed /view/s/done = 0
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"HVAC","value":1},{"label":"Fridge","value":…#8bb207c2b5
+reload same; reopen same
+without /filters: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌬️ Filter Changes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share filters"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Filter"
+    Text#tip text="Set the next date after each swap." variant="caption"
+    Row#stats
+      Stat#st_count label="Filters" value=3
+      Stat#st_done label="Changed" value="0/3"
+      Stat#st_soon label="Next 7 days" value=0
+    Progress#progress value=0 max=3 label="0 of 3 changed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"HVAC","value":"H…#bc04d442a3
+    TextField#search label="Search" placeholder="Find filters…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Fridge water filter**"
+              Text#r_meta text="Fridge · Nov 28" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit filter"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5ee7a4a103
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"HVAC","value":1},{"label":"Fridge","value":…#8bb207c2b5
+
+## screen add
+  Column#root
+    Text#title text="## New filter"
+    TextField#in_name label="Filter" variant="shortText" value="" placeholder="e.g. Furnace filter" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cc6accb936
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["HVAC"] options=[{"label":"HVAC","value":"HVAC"},{"label":"Water","val…#b3f3216538
+    DateTimeInput#in_due label="Next change" enableDate=true value=""
+    CheckBox#in_done label="Changed" value=false
+    CheckBox#f_remind label="🔔 Remind me on the next change" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit filter"
+    TextField#in_name label="Filter" variant="shortText" value="" placeholder="e.g. Furnace filter" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cc6accb936
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["HVAC"] options=[{"label":"HVAC","value":"HVAC"},{"label":"Water","val…#b3f3216538
+    DateTimeInput#in_due label="Next change" enableDate=true value=""
+    CheckBox#in_done label="Changed" value=false
+    CheckBox#f_remind label="🔔 Remind me on the next change" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete filter"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌬️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/due = "2026-11-28"
+  /draft/id = "s2"
+  /draft/kind = "Fridge"
+  /draft/name = "Fridge water filter"
+  /draft/remind = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+remove button={} toast=["Filter deleted"]
+  headless ok "Filter deleted" unchanged
+save button={} toast=["Filter is required"]
+  headless ok "Filter is required" unchanged
+share button={} native=[["share","🌬️ Filter Changes\n• Fridge water filter\n• Furnace filter\n• Hood grease filter"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /filters/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🌬️ Fi…#607443bc25 → "🌬️ Filter Changes\n• Fridge water filter\n• F…#acff87e468
+{"@call":"count","args":{"above":{"due":{"…#3ac9ca4212 → 0
+{"@call":"count","args":{"list":{"@path":"…#fb38b45bbe → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#949018b0a3 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "HVAC"
+{"@call":"formatString","args":{"value":"$…#e9ecaf126c → "0 of 3 changed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "0/3"
+{"@call":"formatString","args":{"value":"$…#d3137f7105 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌬…#fa1c2bbc89 → "🌬️ "
+{"@call":"formatString","args":{"value":"🌬…#9680ea2297 → "🌬️ "
+{"@call":"groupCount","args":{"field":"kin…#4ae7d16989 → [{"label":"HVAC","value":1},{"label":"Fridge",…#8bb207c2b5
+{"@call":"if","args":{"condition":{"@call"…#058f955d24 → ""
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/filters"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"due","desc":…#a4e6110c9e → [{"done":false,"due":"2026-11-28","id":"s2","k…#24ad8ccbbe
+{"@call":"today","args":{}} → "2026-03-14"

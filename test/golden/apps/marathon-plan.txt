@@ -1,0 +1,1413 @@
+# marathon-plan — Marathon Plan
+
+## data
+start #29d9b02aa9 workouts:[100] template:[64] race:object cfg:object draft:object ui:object view:object
+computed /view/mon = "2026-03-09"
+computed /view/mabove = "2026-02-28"
+computed /view/mname = "March"
+computed /view/s/days = 407
+computed /view/s/weeksleft = 58
+computed /view/goal_h = 3
+computed /view/goal_dur = "3h 59m"
+computed /view/typ = "Easy"
+computed /view/goalp = 5.664178220168266
+computed /view/autot = 6.35
+computed /view/d/target = 6.35
+computed /view/d/akm = 0
+computed /view/d/apace = 0
+computed /view/done = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#f1909ab5b1
+computed /view/list = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#4b4e95d8b2
+computed /view/plan = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#b2d909732a
+computed /view/dayitems = []
+computed /view/next = {"day":"2026-11-20","done":false,"id":"w11","km":0,"mi…#3633d397bf
+computed /view/hist = [{"akm":16,"amins":98,"apace":6.125,"day":"2026-12-06"…#5f040f0a10
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/shape = [{"label":"1","value":28},{"label":"2","value":30},{"l…#5c8a6bf8a4
+computed /view/s/ndone = 19
+computed /view/s/ndue = 0
+computed /view/s/month = 0
+computed /view/s/ntemplate = 64
+computed /view/pr/l5 = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#12ecac1265
+computed /view/pr/p5 = 5.1
+computed /view/pr/r5 = {"akm":10,"amins":51,"apace":5.1,"day":"2026-11-08","d…#ef591e9991
+computed /view/pr/maxkm = 16
+computed /view/pr/rl = {"akm":16,"amins":100,"apace":6.25,"day":"2026-11-22",…#35473656c4
+computed /view/pr/bestweek = 0
+computed /view/x = [{"amins":40,"day":"2026-11-06","done":true,"id":"w3",…#c88d0bafe2
+computed /view/s/xcount = 4
+computed /view/s/xmins = 170
+computed /view/pace_goal_S = 340
+computed /view/pace_goal_m = 5
+computed /view/pace_goal_s = 40
+computed /view/pace_goal = "5:40"
+computed /view/pace_p5_S = 306
+computed /view/pace_p5_m = 5
+computed /view/pace_p5_s = 6
+computed /view/pace_p5 = "5:06"
+computed /view/pace_d_S = 381
+computed /view/pace_d_m = 6
+computed /view/pace_d_s = 21
+computed /view/pace_d = "6:21"
+computed /view/wp/w0 = []
+computed /view/wr/w0 = []
+computed /view/wkp/w0 = 0
+computed /view/wka/w0 = 0
+computed /view/wkh/w0 = false
+computed /view/wp/w1 = []
+computed /view/wr/w1 = []
+computed /view/wkp/w1 = 0
+computed /view/wka/w1 = 0
+computed /view/wkh/w1 = false
+computed /view/wp/w2 = []
+computed /view/wr/w2 = []
+computed /view/wkp/w2 = 0
+computed /view/wka/w2 = 0
+computed /view/wkh/w2 = false
+computed /view/wp/w3 = []
+computed /view/wr/w3 = []
+computed /view/wkp/w3 = 0
+computed /view/wka/w3 = 0
+computed /view/wkh/w3 = false
+computed /view/wp/w4 = []
+computed /view/wr/w4 = []
+computed /view/wkp/w4 = 0
+computed /view/wka/w4 = 0
+computed /view/wkh/w4 = false
+computed /view/wp/w5 = []
+computed /view/wr/w5 = []
+computed /view/wkp/w5 = 0
+computed /view/wka/w5 = 0
+computed /view/wkh/w5 = false
+computed /view/wp/w6 = []
+computed /view/wr/w6 = []
+computed /view/wkp/w6 = 0
+computed /view/wka/w6 = 0
+computed /view/wkh/w6 = false
+computed /view/wp/w7 = []
+computed /view/wr/w7 = []
+computed /view/wkp/w7 = 0
+computed /view/wka/w7 = 0
+computed /view/wkh/w7 = false
+computed /view/weeks = [{"actual":0,"label":"Feb 9","planned":0},{"actual":0,…#c2130f0605
+computed /view/w/planned = 0
+computed /view/w/actual = 0
+computed /view/s/wstreak = 0
+computed /view/badges = [{"got":true,"hint":"Finish a session of 10 km or more…#8f01b74e41
+computed /view/iv/total = 38
+computed /view/iv/label = "Ready"
+reload same; reopen same
+without /workouts: filled
+migrate 0→1: /$golden = 40; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏅 Marathon Plan" weight=1
+      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my plan progress"}
+        Icon#b_share_i name="share"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="+ Session"
+    Gradient#hero colors=["#dc2626","#ea580c"]
+      Row#hero_row align="center"
+        Ring#ring value=0 max=0 label="km this week" size=104 color="#ffffff"
+        Column#hero_col weight=1
+          Text#hero_k text="Spring City Marathon · Sun 25 Apr 2027"
+          Text#hero_v text="# 407 days"
+          Text#hero_s text="Goal 3h 59m · 5:40 /km · 58 weeks to go"
+    Card#cd_card
+      Countdown#cd label="Spring City Marathon" to="2027-04-25T08:00"
+    Card#next_card
+      Column#next_col
+        Text#next_h text="### Next session"
+        Text#next_name text="**Cross-training: Strength** · Fri 20 Nov"
+        Text#next_meta text="40 min · Cross-training" variant="caption"
+        Row#next_row
+          Button#next_done action=toggle{"id":"w11","km":0,"mins":40,"v":false}
+            Text#next_done_t text="✓ Mark done"
+          Button#next_edit action=edit{"id":"w11"} variant="borderless"
+            Text#next_edit_t text="Edit"
+    Row#nav justify="spaceBetween"
+      Button#b_iv action=go{"to":"intervals"} weight=1
+        Text#b_iv_t text="⏱ Intervals"
+      Button#b_ai action=go{"to":"coach"} weight=1
+        Text#b_ai_t text="🧠 Coach"
+      Button#b_race action=go{"to":"race"} weight=1
+        Text#b_race_t text="🏁 Race"
+    Tabs#tabs tabs=["Plan","Weeks","Progress","Goals"]
+      tab 0:
+        Column#t_plan
+          Text#pl_h text="### From this week on"
+          ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
+          TextField#search label="Search" placeholder="Find sessions…" value=""
+          List#list
+            rows /view/plan ×8
+              Card#row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Easy run**"
+                    Text#r_meta text="Mon 2 Nov · 6 km · Easy · in Pace Log ✓" variant="caption"
+                    Text#r_tgt text="Target 6:21 /km" variant="caption"
+                    Text#r_res text="✓ Done: 6 km in 38 min" variant="caption"
+                    Text#r_pace text="Pace 6:20 /km" variant="caption"
+                  Button#r_chk variant="borderless" action=toggle{"id":"w1","km":6,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
+                    Icon#r_chk_i name="check"
+                  Button#r_edit variant="borderless" action=edit{"id":"w1"} @accessibility={"label":"Edit session"}
+                    Icon#r_edit_i name="edit"
+              … 7 more rows #a890406b22
+          Button#b_more action=more{} variant="borderless"
+            Text#b_more_t text="Show more"
+          Text#empty text="" variant="caption"
+          Text#cal_h text="### Calendar"
+          Calendar#cal data=[{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#4b4e95d8b2 dateKey="day" value=""
+          Text#day_h text="Tap a day to see its sessions." variant="caption"
+          List#day_list
+            rows /view/dayitems ×0
+      tab 1:
+        Column#t_weeks
+          Text#wk_h text="### Planned vs done, week by week"
+          List#wk_list
+            rows /view/weeks ×8
+              Column#wk_row
+                Row#wk_top align="center"
+                  Text#wk_label text="**Feb 9**" weight=1
+                  Text#wk_nums text="0 of 0 km" variant="caption"
+                Progress#wk_bar value=0 max=0
+              … 7 more rows #30f6637a96
+          Text#wk_note text="Done km come from your runs in Pace Log." variant="caption"
+          Card#shape_card
+            Plot#shape variant="bar" title="Planned km per plan week" data=[{"label":"1","value":28},{"label":"2","value":30},{"l…#5c8a6bf8a4
+          Button#wk_share action=share{} variant="borderless"
+            Text#wk_share_t text="Share my week"
+      tab 2:
+        Column#t_prog
+          Row#pg_a
+            Stat#st_week label="This week" value=0 caption="km"
+            Stat#st_month label="March" value=0 caption="km"
+            Stat#st_streak label="Week streak" value=0 caption="weeks"
+          Row#pg_b
+            Stat#st_done label="Sessions done" value=19
+            Stat#st_due label="Due so far" value=0
+            Stat#st_days label="Days to race" value=407
+          Card#trend_card
+            Plot#trend variant="bar" title="Done km · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Card#weeks_card
+            Plot#wkchart variant="bar" title="Actual km per week (4 back, this week, 3 ahead)" data=[{"actual":0,"label":"Feb 9","planned":0},{"actual":0,…#c2130f0605 valueKey="actual"
+          Heatmap#heat title="Training days" data=[{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#f1909ab5b1 dateKey="day" weeks=12
+          Text#hist_h text="### Recent sessions done"
+          List#hist
+            rows /view/hist ×10
+              Card#row
+                Row#r_body align="center"
+                  Column#r_info weight=1
+                    Text#r_title text="**Long run**"
+                    Text#r_meta text="Sun 6 Dec · 16 km · Long · in Pace Log ✓" variant="caption"
+                    Text#r_tgt text="Target 6:06 /km" variant="caption"
+                    Text#r_res text="✓ Done: 16 km in 98 min" variant="caption"
+                    Text#r_pace text="Pace 6:08 /km" variant="caption"
+                  Button#r_chk variant="borderless" action=toggle{"id":"w20","km":16,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
+                    Icon#r_chk_i name="check"
+                  Button#r_edit variant="borderless" action=edit{"id":"w20"} @accessibility={"label":"Edit session"}
+                    Icon#r_edit_i name="edit"
+              … 9 more rows #1b9551b6ff
+          Text#hist_empty text="" variant="caption"
+          Text#pr_h text="### Personal records"
+          Row#pr_row
+            Stat#pr5 label="Fastest 5K+" value="5:06" caption="8 Nov 2026"
+            Stat#prl label="Longest run" value=16 caption="22 Nov 2026"
+            Stat#prw label="Best week" value=0 caption="km"
+          Text#bd_h text="### Badges"
+          List#badges
+            rows /view/badges ×6
+              Row#bd align="center"
+                Badge#bd_badge text="First 10K" tone="good" icon="mdi:medal"
+                Text#bd_hint text="Earned · Finish a session of 10 km or more" weight=1 variant="caption"
+              … 5 more rows #34f9e6fa9a
+          Text#x_h text="### Cross-training"
+          Row#x_row
+            Stat#x_c label="Sessions done" value=4
+            Stat#x_m label="Total time" value=170 caption="min"
+      tab 3:
+        Column#t_goals
+          Text#g1 text="### Plan so far"
+          Progress#g_plan label="19 of 0 sessions due so far are done" value=19 max=0
+          Text#g2 text="### Long-run goal"
+          Progress#g_long label="Longest run 16 of 32 km" value=16 max=32
+          Slider#g_long_s label="Long-run target (km)" min=20 max=42 steps=22 value=32
+          Text#g3 text="### Weekly distance"
+          Progress#g_week label="0 of 40 km this week" value=0 max=40
+          Slider#g_week_s label="Weekly goal (km)" min=20 max=100 steps=16 value=40
+          Text#g4 text="### March challenge"
+          Gradient#chal colors=["#dc2626","#ea580c"]
+            Row#chal_row align="center"
+              Ring#chal_ring value=0 max=120 label="of goal" size=96 color="#ffffff"
+              Column#chal_col weight=1
+                Text#chal_v text="# 0 / 120 km"
+                Text#chal_t text="120 km this month, one run at a time"
+          Slider#chal_s label="Monthly challenge (km)" min=40 max=300 steps=26 value=120
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Tempo run"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" variant="mutuallyExclusive" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Tempo","val…#3ede977153
+    TextField#in_km label="Planned distance (km)" variant="number" value=6
+    TextField#in_mins label="Planned time for cross-training (min)" variant="number" value=0
+    Slider#in_target label="Target pace (min/km, 0 = from type)" min=0 max=8 steps=160 value=0
+    Text#in_tp text="Target pace 6:21 /km" variant="caption"
+    CheckBox#in_done label="Done" value=false
+    TextField#in_akm label="Actual distance (km)" variant="number" value=0
+    TextField#in_amins label="Actual time (min)" variant="number" value=0
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, how it felt…"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Tempo run"
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    ChoicePicker#in_type label="Type" displayStyle="chips" variant="mutuallyExclusive" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Tempo","val…#3ede977153
+    TextField#in_km label="Planned distance (km)" variant="number" value=6
+    TextField#in_mins label="Planned time for cross-training (min)" variant="number" value=0
+    Slider#in_target label="Target pace (min/km, 0 = from type)" min=0 max=8 steps=160 value=0
+    Text#in_tp text="Target pace 6:21 /km" variant="caption"
+    CheckBox#in_done label="Done" value=false
+    TextField#in_akm label="Actual distance (km)" variant="number" value=0
+    TextField#in_amins label="Actual time (min)" variant="number" value=0
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, how it felt…"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#sh action=shareSession{"text":"🏅  ·  (planned)"} variant="borderless"
+      Text#sh_t text="Share session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen intervals
+  Column#root
+    Row#iv_head align="center"
+      Button#iv_back action=back{} variant="borderless"
+        Text#iv_back_t text="← Back"
+      Text#iv_title text="## Interval workout" weight=1
+    Card#iv_run
+      Column#iv_run_col
+        Text#iv_phase text="# Ready"
+        Countdown#iv_cd label="No workout running" to="" action=timeup{}
+        Row#iv_btns justify="spaceBetween"
+          Button#iv_go action=ivstart{} variant="primary"
+            Text#iv_go_t text="▶ Start"
+          Button#iv_skip action=timeup{}
+            Text#iv_skip_t text="Skip phase"
+          Button#iv_stop action=ivstop{}
+            Text#iv_stop_t text="Stop"
+        Button#iv_log action=ivlog{} variant="borderless"
+          Text#iv_log_t text="Finish & log this session"
+    Text#iv_note text="About 38 min in all. Spoken cues and the screen-awake…#1adb5eb410 variant="caption"
+    Text#iv_pre_h text="### Presets"
+    Row#iv_pre justify="spaceBetween"
+      Button#iv_p1 action=ivpreset{"rec":60,"reps":6,"run":20}
+        Text#iv_p1_t text="6 × 20 s"
+      Button#iv_p2 action=ivpreset{"rec":90,"reps":5,"run":180}
+        Text#iv_p2_t text="5 × 3 min"
+      Button#iv_p3 action=ivpreset{"rec":60,"reps":8,"run":60}
+        Text#iv_p3_t text="8 × 1 min"
+    Card#iv_set
+      Column#iv_set_col
+        Slider#s_warm label="Warm-up (min)" min=1 max=15 steps=14 value=10
+        Slider#s_reps label="Reps" min=1 max=10 steps=9 value=5
+        Slider#s_run label="Run (seconds)" min=10 max=600 steps=59 value=180
+        Slider#s_rec label="Recover (seconds)" min=10 max=600 steps=59 value=90
+        Slider#s_cool label="Cool-down (min)" min=1 max=15 steps=14 value=5
+        CheckBox#s_cues label="🔊 Spoken cues at every phase" value=true
+
+## screen coach
+  Column#root
+    Row#co_head align="center"
+      Button#co_back action=back{} variant="borderless"
+        Text#co_back_t text="← Back"
+      Text#co_title text="## AI coach" weight=1
+    Text#co_hint text="Asks Utopia's AI about your plan and recent weeks. It…#27931e7919 variant="caption"
+    TextField#co_q label="Ask your coach" variant="longText" value="What should I focus on next week?" placeholder="What should I focus on next week?"
+    Button#co_ask action=ask{} variant="primary"
+      Text#co_ask_t text="Ask coach"
+    Card#co_card
+      Markdown#co_ans text="Ask a question to get advice based on your recent weeks."
+
+## screen race
+  Column#root
+    Row#ra_head align="center"
+      Button#ra_back action=back{} variant="borderless"
+        Text#ra_back_t text="← Back"
+      Text#ra_title text="## Race & plan" weight=1
+    TextField#ra_name label="Race" variant="shortText" value="Spring City Marathon"
+    DateTimeInput#ra_date label="Race day" enableDate=true value="2027-04-25"
+    Slider#ra_goal label="Goal time (minutes)" min=150 max=420 steps=270 value=239
+    Text#ra_gp text="Goal 3h 59m = 5:40 /km over 42.195 km" variant="caption"
+    Card#ra_card
+      Column#ra_col
+        Text#ra_bh text="### Build plan from race date"
+        Text#ra_bt text="A 64-session, 16-week plan counted back from race day…#35bf04f0eb variant="caption"
+        Button#ra_build action=build{} variant="primary"
+          Text#ra_build_t text="Build plan"
+    Card#ra_rem
+      Column#ra_rem_col
+        Text#ra_rh text="### Training reminders"
+        CheckBox#ra_on label="🔔 Remind me on training days" value=true
+        DateTimeInput#ra_time label="Time" enableDate=false enableTime=true value="06:30"
+        ChoicePicker#ra_days label="Days" displayStyle="chips" variant="multipleSelection" value=["mon","wed","sun"] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473
+        Button#ra_save action=remind{}
+          Text#ra_save_t text="Save reminders"
+
+## actions
+ask button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+build button={} toast=["Plan built: 64 sessions up to race day"] native=[["haptic",null]]
+  /view/list/36/akm = 0
+  /view/list/36/amins = 0
+  /view/list/36/apace = 0
+  /view/list/36/at = "2026-03-14T15:09:26.000Z"
+  /view/list/36/id = "020ffab28567773d"
+  /view/list/36/notes = ""
+  /view/list/37/akm = 0
+  /view/list/37/amins = 0
+  /view/list/37/apace = 0
+  /view/list/37/at = "2026-03-14T15:09:26.000Z"
+  /view/list/37/id = "8dba4227c384325e"
+  /view/list/37/notes = ""
+  /view/list/38/akm = 0
+  /view/list/38/amins = 0
+  /view/list/38/apace = 0
+  /view/list/38/at = "2026-03-14T15:09:26.000Z"
+  /view/list/38/id = "4b884bfa3fe03024"
+  /view/list/38/notes = ""
+  /view/list/39/akm = 0
+  /view/list/39/amins = 0
+  /view/list/39/apace = 0
+  /view/list/39/at = "2026-03-14T15:09:26.000Z"
+  /view/list/39/id = "274a8cc313e98d9f"
+  /view/list/39/notes = ""
+  /view/list/40/akm = 0
+  /view/list/40/amins = 0
+  /view/list/40/apace = 0
+  /view/list/40/at = "2026-03-14T15:09:26.000Z"
+  /view/list/40/id = "aef79febd30a2c5b"
+  /view/list/40/notes = ""
+  /view/list/41/akm = 0
+  /view/list/41/amins = 0
+  /view/list/41/apace = 0
+  /view/list/41/at = "2026-03-14T15:09:26.000Z"
+  /view/list/41/id = "6c0516c45e6d77f2"
+  /view/list/41/notes = ""
+  /view/list/42/akm = 0
+  /view/list/42/amins = 0
+  /view/list/42/apace = 0
+  /view/list/42/at = "2026-03-14T15:09:26.000Z"
+  /view/list/42/id = "b4b0545b2322e952"
+  /view/list/42/notes = ""
+  /view/list/43/akm = 0
+  /view/list/43/amins = 0
+  /view/list/43/apace = 0
+  /view/list/43/at = "2026-03-14T15:09:26.000Z"
+  /view/list/43/id = "30a1560bafeb8cd3"
+  /view/list/43/notes = ""
+  /view/list/44/akm = 0
+  /view/list/44/amins = 0
+  /view/list/44/apace = 0
+  /view/list/44/at = "2026-03-14T15:09:26.000Z"
+  /view/list/44/id = "a7eb1d87a6e4f5d6"
+  /view/list/44/notes = ""
+  /view/list/45/akm = 0
+  /view/list/45/amins = 0
+  /view/list/45/apace = 0
+  /view/list/45/at = "2026-03-14T15:09:26.000Z"
+  /view/list/45/id = "98f6f78cd1018453"
+  /view/list/45/notes = ""
+  /view/list/46/akm = 0
+  /view/list/46/amins = 0
+  /view/list/46/apace = 0
+  /view/list/46/at = "2026-03-14T15:09:26.000Z"
+  /view/list/46/id = "b98cc1fa8ed26ea4"
+  /view/list/46/notes = ""
+  /view/list/47/akm = 0
+  /view/list/47/amins = 0
+  /view/list/47/apace = 0
+  /view/list/47/at = "2026-03-14T15:09:26.000Z"
+  /view/list/47/id = "bd8d4f3c0206f1d5"
+  /view/list/47/notes = ""
+  /view/list/48/akm = 0
+  /view/list/48/amins = 0
+  /view/list/48/apace = 0
+  /view/list/48/at = "2026-03-14T15:09:26.000Z"
+  /view/list/48/id = "a1039e98b7fe47fc"
+  /view/list/48/notes = ""
+  /view/list/49/akm = 0
+  /view/list/49/amins = 0
+  /view/list/49/apace = 0
+  /view/list/49/at = "2026-03-14T15:09:26.000Z"
+  /view/list/49/id = "a6ce9fd423fe8191"
+  /view/list/49/notes = ""
+  /view/list/50/akm = 0
+  /view/list/50/amins = 0
+  /view/list/50/apace = 0
+  /view/list/50/at = "2026-03-14T15:09:26.000Z"
+  /view/list/50/id = "296535d0dcbca8fd"
+  /view/list/50/notes = ""
+  /view/list/51/akm = 0
+  /view/list/51/amins = 0
+  /view/list/51/apace = 0
+  /view/list/51/at = "2026-03-14T15:09:26.000Z"
+  /view/list/51/id = "9bbcf47d3a95cbda"
+  /view/list/51/notes = ""
+  /view/list/52/akm = 0
+  /view/list/52/amins = 0
+  /view/list/52/apace = 0
+  /view/list/52/at = "2026-03-14T15:09:26.000Z"
+  /view/list/52/id = "308e7a862e40707a"
+  /view/list/52/notes = ""
+  /view/list/53/akm = 0
+  /view/list/53/amins = 0
+  /view/list/53/apace = 0
+  /view/list/53/at = "2026-03-14T15:09:26.000Z"
+  /view/list/53/id = "2b002c061be0fb0f"
+  /view/list/53/notes = ""
+  /view/list/54/akm = 0
+  /view/list/54/amins = 0
+  /view/list/54/apace = 0
+  /view/list/54/at = "2026-03-14T15:09:26.000Z"
+  /view/list/54/id = "2c677fbb5e5ccab5"
+  /view/list/54/notes = ""
+  /view/list/55/akm = 0
+  /view/list/55/amins = 0
+  /view/list/55/apace = 0
+  /view/list/55/at = "2026-03-14T15:09:26.000Z"
+  /view/list/55/id = "cc87cc69904a86c6"
+  /view/list/55/notes = ""
+  /view/list/56/akm = 0
+  /view/list/56/amins = 0
+  /view/list/56/apace = 0
+  /view/list/56/at = "2026-03-14T15:09:26.000Z"
+  /view/list/56/id = "1440d3d3c66e5beb"
+  /view/list/56/notes = ""
+  /view/list/57/akm = 0
+  /view/list/57/amins = 0
+  /view/list/57/apace = 0
+  /view/list/57/at = "2026-03-14T15:09:26.000Z"
+  /view/list/57/id = "405c7ad467f98d6f"
+  /view/list/57/notes = ""
+  /view/list/58/akm = 0
+  /view/list/58/amins = 0
+  /view/list/58/apace = 0
+  /view/list/58/at = "2026-03-14T15:09:26.000Z"
+  /view/list/58/id = "56894be292fcd77e"
+  /view/list/58/notes = ""
+  /view/list/59/akm = 0
+  /view/list/59/amins = 0
+  /view/list/59/apace = 0
+  /view/list/59/at = "2026-03-14T15:09:26.000Z"
+  /view/list/59/id = "6fb2ee8ca829b164"
+  /view/list/59/notes = ""
+  /view/list/60/akm = 0
+  /view/list/60/amins = 0
+  /view/list/60/apace = 0
+  /view/list/60/at = "2026-03-14T15:09:26.000Z"
+  /view/list/60/id = "9cdb624b17aebbf6"
+  /view/list/60/notes = ""
+  /view/list/61/akm = 0
+  /view/list/61/amins = 0
+  /view/list/61/apace = 0
+  /view/list/61/at = "2026-03-14T15:09:26.000Z"
+  /view/list/61/id = "514211b8edc8d4f6"
+  /view/list/61/notes = ""
+  /view/list/62/akm = 0
+  /view/list/62/amins = 0
+  /view/list/62/apace = 0
+  /view/list/62/at = "2026-03-14T15:09:26.000Z"
+  /view/list/62/id = "39fa488964b6c29f"
+  /view/list/62/notes = ""
+  /view/list/63/akm = 0
+  /view/list/63/amins = 0
+  /view/list/63/apace = 0
+  /view/list/63/at = "2026-03-14T15:09:26.000Z"
+  /view/list/63/id = "b99f9845d47b23b8"
+  /view/list/63/notes = ""
+  /view/list/64/akm = 0
+  /view/list/64/amins = 0
+  /view/list/64/apace = 0
+  /view/list/64/at = "2026-03-14T15:09:26.000Z"
+  /view/list/64/id = "768f8de3f3271a49"
+  /view/list/64/notes = ""
+  /view/list/65/akm = 0
+  /view/list/65/amins = 0
+  /view/list/65/apace = 0
+  /view/list/65/at = "2026-03-14T15:09:26.000Z"
+  /view/list/65/id = "8664e8db87e8477e"
+  /view/list/65/notes = ""
+  /view/list/66/akm = 0
+  /view/list/66/amins = 0
+  /view/list/66/apace = 0
+  /view/list/66/at = "2026-03-14T15:09:26.000Z"
+  /view/list/66/id = "edadcb55e8f8d700"
+  /view/list/66/notes = ""
+  /view/list/67/akm = 0
+  /view/list/67/amins = 0
+  /view/list/67/apace = 0
+  /view/list/67/at = "2026-03-14T15:09:26.000Z"
+  /view/list/67/id = "2ac01a15e9459643"
+  /view/list/67/notes = ""
+  /view/list/68/akm = 0
+  /view/list/68/amins = 0
+  /view/list/68/apace = 0
+  /view/list/68/at = "2026-03-14T15:09:26.000Z"
+  /view/list/68/id = "cbb80e72fa151561"
+  /view/list/68/notes = ""
+  /view/list/69/akm = 0
+  /view/list/69/amins = 0
+  /view/list/69/apace = 0
+  /view/list/69/at = "2026-03-14T15:09:26.000Z"
+  /view/list/69/id = "cab0457f1b7b6f8b"
+  /view/list/69/notes = ""
+  /view/list/70/akm = 0
+  /view/list/70/amins = 0
+  /view/list/70/apace = 0
+  /view/list/70/at = "2026-03-14T15:09:26.000Z"
+  /view/list/70/id = "2bc54db1d5092eb7"
+  /view/list/70/notes = ""
+  /view/list/71/akm = 0
+  /view/list/71/amins = 0
+  /view/list/71/apace = 0
+  /view/list/71/at = "2026-03-14T15:09:26.000Z"
+  /view/list/71/id = "e448d7a452181bfd"
+  /view/list/71/notes = ""
+  /view/list/72/akm = 0
+  /view/list/72/amins = 0
+  /view/list/72/apace = 0
+  /view/list/72/at = "2026-03-14T15:09:26.000Z"
+  /view/list/72/id = "b1418412846dc729"
+  /view/list/72/notes = ""
+  /view/list/73/akm = 0
+  /view/list/73/amins = 0
+  /view/list/73/apace = 0
+  /view/list/73/at = "2026-03-14T15:09:26.000Z"
+  /view/list/73/id = "bd2b3d34e10708f0"
+  /view/list/73/notes = ""
+  /view/list/74/akm = 0
+  /view/list/74/amins = 0
+  /view/list/74/apace = 0
+  /view/list/74/at = "2026-03-14T15:09:26.000Z"
+  /view/list/74/id = "eb7b93b42b841398"
+  /view/list/74/notes = ""
+  /view/list/75/akm = 0
+  /view/list/75/amins = 0
+  /view/list/75/apace = 0
+  /view/list/75/at = "2026-03-14T15:09:26.000Z"
+  /view/list/75/id = "b8d811915e0eeb45"
+  /view/list/75/notes = ""
+  /view/list/76/akm = 0
+  /view/list/76/amins = 0
+  /view/list/76/apace = 0
+  /view/list/76/at = "2026-03-14T15:09:26.000Z"
+  /view/list/76/id = "274858cbd2ddc6b5"
+  /view/list/76/notes = ""
+  /view/list/77/akm = 0
+  /view/list/77/amins = 0
+  /view/list/77/apace = 0
+  /view/list/77/at = "2026-03-14T15:09:26.000Z"
+  /view/list/77/id = "dda3b3b04f67a853"
+  /view/list/77/notes = ""
+  /view/list/78/akm = 0
+  /view/list/78/amins = 0
+  /view/list/78/apace = 0
+  /view/list/78/at = "2026-03-14T15:09:26.000Z"
+  /view/list/78/id = "3d7f99ac6db63dbc"
+  /view/list/78/notes = ""
+  /view/list/79/akm = 0
+  /view/list/79/amins = 0
+  /view/list/79/apace = 0
+  /view/list/79/at = "2026-03-14T15:09:26.000Z"
+  /view/list/79/id = "847064d01f8d8aa8"
+  /view/list/79/notes = ""
+  /view/list/80/akm = 0
+  /view/list/80/amins = 0
+  /view/list/80/apace = 0
+  /view/list/80/at = "2026-03-14T15:09:26.000Z"
+  /view/list/80/id = "a0136bf1b683b150"
+  /view/list/80/notes = ""
+  /view/list/81/akm = 0
+  /view/list/81/amins = 0
+  /view/list/81/apace = 0
+  /view/list/81/at = "2026-03-14T15:09:26.000Z"
+  /view/list/81/id = "f910c372397e39da"
+  /view/list/81/notes = ""
+  /view/list/82/akm = 0
+  /view/list/82/amins = 0
+  /view/list/82/apace = 0
+  /view/list/82/at = "2026-03-14T15:09:26.000Z"
+  /view/list/82/id = "ff88f12a7b2c0ab3"
+  /view/list/82/notes = ""
+  /view/list/83/akm = 0
+  /view/list/83/amins = 0
+  /view/list/83/apace = 0
+  /view/list/83/at = "2026-03-14T15:09:26.000Z"
+  /view/list/83/id = "c337017baa4f89f0"
+  /view/list/83/notes = ""
+  /view/list/84/akm = 0
+  /view/list/84/amins = 0
+  /view/list/84/apace = 0
+  /view/list/84/at = "2026-03-14T15:09:26.000Z"
+  /view/list/84/id = "4b8db14c1aa21e8b"
+  /view/list/84/notes = ""
+  /view/list/85/akm = 0
+  /view/list/85/amins = 0
+  /view/list/85/apace = 0
+  /view/list/85/at = "2026-03-14T15:09:26.000Z"
+  /view/list/85/id = "74acd1bd93c686c0"
+  /view/list/85/notes = ""
+  /view/list/86/akm = 0
+  /view/list/86/amins = 0
+  /view/list/86/apace = 0
+  /view/list/86/at = "2026-03-14T15:09:26.000Z"
+  /view/list/86/id = "9d9d99acc3b8e0db"
+  /view/list/86/notes = ""
+  /view/list/87/akm = 0
+  /view/list/87/amins = 0
+  /view/list/87/apace = 0
+  /view/list/87/at = "2026-03-14T15:09:26.000Z"
+  /view/list/87/id = "aca02641fe34e709"
+  /view/list/87/notes = ""
+  /view/list/88/akm = 0
+  /view/list/88/amins = 0
+  /view/list/88/apace = 0
+  /view/list/88/at = "2026-03-14T15:09:26.000Z"
+  /view/list/88/id = "bf84d3452e53b3a5"
+  /view/list/88/notes = ""
+  /view/list/89/akm = 0
+  /view/list/89/amins = 0
+  /view/list/89/apace = 0
+  /view/list/89/at = "2026-03-14T15:09:26.000Z"
+  /view/list/89/id = "541b4ff0182640bb"
+  /view/list/89/notes = ""
+  /view/list/90/akm = 0
+  /view/list/90/amins = 0
+  /view/list/90/apace = 0
+  /view/list/90/at = "2026-03-14T15:09:26.000Z"
+  /view/list/90/id = "00b601f982f89b62"
+  /view/list/90/notes = ""
+  /view/list/91/akm = 0
+  /view/list/91/amins = 0
+  /view/list/91/apace = 0
+  /view/list/91/at = "2026-03-14T15:09:26.000Z"
+  /view/list/91/id = "c5465ea9c38abd61"
+  /view/list/91/notes = ""
+  /view/list/92/akm = 0
+  /view/list/92/amins = 0
+  /view/list/92/apace = 0
+  /view/list/92/at = "2026-03-14T15:09:26.000Z"
+  /view/list/92/id = "9d3f106639c32952"
+  /view/list/92/notes = ""
+  /view/list/93/akm = 0
+  /view/list/93/amins = 0
+  /view/list/93/apace = 0
+  /view/list/93/at = "2026-03-14T15:09:26.000Z"
+  /view/list/93/id = "1855efe395badc03"
+  /view/list/93/notes = ""
+  /view/list/94/akm = 0
+  /view/list/94/amins = 0
+  /view/list/94/apace = 0
+  /view/list/94/at = "2026-03-14T15:09:26.000Z"
+  /view/list/94/id = "3235697627745e02"
+  /view/list/94/notes = ""
+  /view/list/95/akm = 0
+  /view/list/95/amins = 0
+  /view/list/95/apace = 0
+  /view/list/95/at = "2026-03-14T15:09:26.000Z"
+  /view/list/95/id = "01a26c4d0b70c5dd"
+  /view/list/95/notes = ""
+  /view/list/96/akm = 0
+  /view/list/96/amins = 0
+  /view/list/96/apace = 0
+  /view/list/96/at = "2026-03-14T15:09:26.000Z"
+  /view/list/96/id = "8ab8fcf655ddd1cc"
+  /view/list/96/notes = ""
+  /view/list/97/akm = 0
+  /view/list/97/amins = 0
+  /view/list/97/apace = 0
+  /view/list/97/at = "2026-03-14T15:09:26.000Z"
+  /view/list/97/id = "efb1b4524dcb57c3"
+  /view/list/97/notes = ""
+  /view/list/98/akm = 0
+  /view/list/98/amins = 0
+  /view/list/98/apace = 0
+  /view/list/98/at = "2026-03-14T15:09:26.000Z"
+  /view/list/98/id = "0f93943d75a9e74c"
+  /view/list/98/notes = ""
+  /view/list/99/akm = 0
+  /view/list/99/amins = 0
+  /view/list/99/apace = 0
+  /view/list/99/at = "2026-03-14T15:09:26.000Z"
+  /view/list/99/id = "03937b0b0c662ead"
+  /view/list/99/notes = ""
+  /workouts/36/akm = 0
+  /workouts/36/amins = 0
+  /workouts/36/apace = 0
+  /workouts/36/at = "2026-03-14T15:09:26.000Z"
+  /workouts/36/id = "020ffab28567773d"
+  /workouts/36/notes = ""
+  /workouts/37/akm = 0
+  /workouts/37/amins = 0
+  /workouts/37/apace = 0
+  /workouts/37/at = "2026-03-14T15:09:26.000Z"
+  /workouts/37/id = "8dba4227c384325e"
+  /workouts/37/notes = ""
+  /workouts/38/akm = 0
+  /workouts/38/amins = 0
+  /workouts/38/apace = 0
+  /workouts/38/at = "2026-03-14T15:09:26.000Z"
+  /workouts/38/id = "4b884bfa3fe03024"
+  /workouts/38/notes = ""
+  /workouts/39/akm = 0
+  /workouts/39/amins = 0
+  /workouts/39/apace = 0
+  /workouts/39/at = "2026-03-14T15:09:26.000Z"
+  /workouts/39/id = "274a8cc313e98d9f"
+  /workouts/39/notes = ""
+  /workouts/40/akm = 0
+  /workouts/40/amins = 0
+  /workouts/40/apace = 0
+  /workouts/40/at = "2026-03-14T15:09:26.000Z"
+  /workouts/40/id = "aef79febd30a2c5b"
+  /workouts/40/notes = ""
+  /workouts/41/akm = 0
+  /workouts/41/amins = 0
+  /workouts/41/apace = 0
+  /workouts/41/at = "2026-03-14T15:09:26.000Z"
+  /workouts/41/id = "6c0516c45e6d77f2"
+  /workouts/41/notes = ""
+  /workouts/42/akm = 0
+  /workouts/42/amins = 0
+  /workouts/42/apace = 0
+  /workouts/42/at = "2026-03-14T15:09:26.000Z"
+  /workouts/42/id = "b4b0545b2322e952"
+  /workouts/42/notes = ""
+  /workouts/43/akm = 0
+  /workouts/43/amins = 0
+  /workouts/43/apace = 0
+  /workouts/43/at = "2026-03-14T15:09:26.000Z"
+  /workouts/43/id = "30a1560bafeb8cd3"
+  /workouts/43/notes = ""
+  /workouts/44/akm = 0
+  /workouts/44/amins = 0
+  /workouts/44/apace = 0
+  /workouts/44/at = "2026-03-14T15:09:26.000Z"
+  /workouts/44/id = "a7eb1d87a6e4f5d6"
+  /workouts/44/notes = ""
+  /workouts/45/akm = 0
+  /workouts/45/amins = 0
+  /workouts/45/apace = 0
+  /workouts/45/at = "2026-03-14T15:09:26.000Z"
+  /workouts/45/id = "98f6f78cd1018453"
+  /workouts/45/notes = ""
+  /workouts/46/akm = 0
+  /workouts/46/amins = 0
+  /workouts/46/apace = 0
+  /workouts/46/at = "2026-03-14T15:09:26.000Z"
+  /workouts/46/id = "b98cc1fa8ed26ea4"
+  /workouts/46/notes = ""
+  /workouts/47/akm = 0
+  /workouts/47/amins = 0
+  /workouts/47/apace = 0
+  /workouts/47/at = "2026-03-14T15:09:26.000Z"
+  /workouts/47/id = "bd8d4f3c0206f1d5"
+  /workouts/47/notes = ""
+  /workouts/48/akm = 0
+  /workouts/48/amins = 0
+  /workouts/48/apace = 0
+  /workouts/48/at = "2026-03-14T15:09:26.000Z"
+  /workouts/48/id = "a1039e98b7fe47fc"
+  /workouts/48/notes = ""
+  /workouts/49/akm = 0
+  /workouts/49/amins = 0
+  /workouts/49/apace = 0
+  /workouts/49/at = "2026-03-14T15:09:26.000Z"
+  /workouts/49/id = "a6ce9fd423fe8191"
+  /workouts/49/notes = ""
+  /workouts/50/akm = 0
+  /workouts/50/amins = 0
+  /workouts/50/apace = 0
+  /workouts/50/at = "2026-03-14T15:09:26.000Z"
+  /workouts/50/id = "296535d0dcbca8fd"
+  /workouts/50/notes = ""
+  /workouts/51/akm = 0
+  /workouts/51/amins = 0
+  /workouts/51/apace = 0
+  /workouts/51/at = "2026-03-14T15:09:26.000Z"
+  /workouts/51/id = "9bbcf47d3a95cbda"
+  /workouts/51/notes = ""
+  /workouts/52/akm = 0
+  /workouts/52/amins = 0
+  /workouts/52/apace = 0
+  /workouts/52/at = "2026-03-14T15:09:26.000Z"
+  /workouts/52/id = "308e7a862e40707a"
+  /workouts/52/notes = ""
+  /workouts/53/akm = 0
+  /workouts/53/amins = 0
+  /workouts/53/apace = 0
+  /workouts/53/at = "2026-03-14T15:09:26.000Z"
+  /workouts/53/id = "2b002c061be0fb0f"
+  /workouts/53/notes = ""
+  /workouts/54/akm = 0
+  /workouts/54/amins = 0
+  /workouts/54/apace = 0
+  /workouts/54/at = "2026-03-14T15:09:26.000Z"
+  /workouts/54/id = "2c677fbb5e5ccab5"
+  /workouts/54/notes = ""
+  /workouts/55/akm = 0
+  /workouts/55/amins = 0
+  /workouts/55/apace = 0
+  /workouts/55/at = "2026-03-14T15:09:26.000Z"
+  /workouts/55/id = "cc87cc69904a86c6"
+  /workouts/55/notes = ""
+  /workouts/56/akm = 0
+  /workouts/56/amins = 0
+  /workouts/56/apace = 0
+  /workouts/56/at = "2026-03-14T15:09:26.000Z"
+  /workouts/56/id = "1440d3d3c66e5beb"
+  /workouts/56/notes = ""
+  /workouts/57/akm = 0
+  /workouts/57/amins = 0
+  /workouts/57/apace = 0
+  /workouts/57/at = "2026-03-14T15:09:26.000Z"
+  /workouts/57/id = "405c7ad467f98d6f"
+  /workouts/57/notes = ""
+  /workouts/58/akm = 0
+  /workouts/58/amins = 0
+  /workouts/58/apace = 0
+  /workouts/58/at = "2026-03-14T15:09:26.000Z"
+  /workouts/58/id = "56894be292fcd77e"
+  /workouts/58/notes = ""
+  /workouts/59/akm = 0
+  /workouts/59/amins = 0
+  /workouts/59/apace = 0
+  /workouts/59/at = "2026-03-14T15:09:26.000Z"
+  /workouts/59/id = "6fb2ee8ca829b164"
+  /workouts/59/notes = ""
+  /workouts/60/akm = 0
+  /workouts/60/amins = 0
+  /workouts/60/apace = 0
+  /workouts/60/at = "2026-03-14T15:09:26.000Z"
+  /workouts/60/id = "9cdb624b17aebbf6"
+  /workouts/60/notes = ""
+  /workouts/61/akm = 0
+  /workouts/61/amins = 0
+  /workouts/61/apace = 0
+  /workouts/61/at = "2026-03-14T15:09:26.000Z"
+  /workouts/61/id = "514211b8edc8d4f6"
+  /workouts/61/notes = ""
+  /workouts/62/akm = 0
+  /workouts/62/amins = 0
+  /workouts/62/apace = 0
+  /workouts/62/at = "2026-03-14T15:09:26.000Z"
+  /workouts/62/id = "39fa488964b6c29f"
+  /workouts/62/notes = ""
+  /workouts/63/akm = 0
+  /workouts/63/amins = 0
+  /workouts/63/apace = 0
+  /workouts/63/at = "2026-03-14T15:09:26.000Z"
+  /workouts/63/id = "b99f9845d47b23b8"
+  /workouts/63/notes = ""
+  /workouts/64/akm = 0
+  /workouts/64/amins = 0
+  /workouts/64/apace = 0
+  /workouts/64/at = "2026-03-14T15:09:26.000Z"
+  /workouts/64/id = "768f8de3f3271a49"
+  /workouts/64/notes = ""
+  /workouts/65/akm = 0
+  /workouts/65/amins = 0
+  /workouts/65/apace = 0
+  /workouts/65/at = "2026-03-14T15:09:26.000Z"
+  /workouts/65/id = "8664e8db87e8477e"
+  /workouts/65/notes = ""
+  /workouts/66/akm = 0
+  /workouts/66/amins = 0
+  /workouts/66/apace = 0
+  /workouts/66/at = "2026-03-14T15:09:26.000Z"
+  /workouts/66/id = "edadcb55e8f8d700"
+  /workouts/66/notes = ""
+  /workouts/67/akm = 0
+  /workouts/67/amins = 0
+  /workouts/67/apace = 0
+  /workouts/67/at = "2026-03-14T15:09:26.000Z"
+  /workouts/67/id = "2ac01a15e9459643"
+  /workouts/67/notes = ""
+  /workouts/68/akm = 0
+  /workouts/68/amins = 0
+  /workouts/68/apace = 0
+  /workouts/68/at = "2026-03-14T15:09:26.000Z"
+  /workouts/68/id = "cbb80e72fa151561"
+  /workouts/68/notes = ""
+  /workouts/69/akm = 0
+  /workouts/69/amins = 0
+  /workouts/69/apace = 0
+  /workouts/69/at = "2026-03-14T15:09:26.000Z"
+  /workouts/69/id = "cab0457f1b7b6f8b"
+  /workouts/69/notes = ""
+  /workouts/70/akm = 0
+  /workouts/70/amins = 0
+  /workouts/70/apace = 0
+  /workouts/70/at = "2026-03-14T15:09:26.000Z"
+  /workouts/70/id = "2bc54db1d5092eb7"
+  /workouts/70/notes = ""
+  /workouts/71/akm = 0
+  /workouts/71/amins = 0
+  /workouts/71/apace = 0
+  /workouts/71/at = "2026-03-14T15:09:26.000Z"
+  /workouts/71/id = "e448d7a452181bfd"
+  /workouts/71/notes = ""
+  /workouts/72/akm = 0
+  /workouts/72/amins = 0
+  /workouts/72/apace = 0
+  /workouts/72/at = "2026-03-14T15:09:26.000Z"
+  /workouts/72/id = "b1418412846dc729"
+  /workouts/72/notes = ""
+  /workouts/73/akm = 0
+  /workouts/73/amins = 0
+  /workouts/73/apace = 0
+  /workouts/73/at = "2026-03-14T15:09:26.000Z"
+  /workouts/73/id = "bd2b3d34e10708f0"
+  /workouts/73/notes = ""
+  /workouts/74/akm = 0
+  /workouts/74/amins = 0
+  /workouts/74/apace = 0
+  /workouts/74/at = "2026-03-14T15:09:26.000Z"
+  /workouts/74/id = "eb7b93b42b841398"
+  /workouts/74/notes = ""
+  /workouts/75/akm = 0
+  /workouts/75/amins = 0
+  /workouts/75/apace = 0
+  /workouts/75/at = "2026-03-14T15:09:26.000Z"
+  /workouts/75/id = "b8d811915e0eeb45"
+  /workouts/75/notes = ""
+  /workouts/76/akm = 0
+  /workouts/76/amins = 0
+  /workouts/76/apace = 0
+  /workouts/76/at = "2026-03-14T15:09:26.000Z"
+  /workouts/76/id = "274858cbd2ddc6b5"
+  /workouts/76/notes = ""
+  /workouts/77/akm = 0
+  /workouts/77/amins = 0
+  /workouts/77/apace = 0
+  /workouts/77/at = "2026-03-14T15:09:26.000Z"
+  /workouts/77/id = "dda3b3b04f67a853"
+  /workouts/77/notes = ""
+  /workouts/78/akm = 0
+  /workouts/78/amins = 0
+  /workouts/78/apace = 0
+  /workouts/78/at = "2026-03-14T15:09:26.000Z"
+  /workouts/78/id = "3d7f99ac6db63dbc"
+  /workouts/78/notes = ""
+  /workouts/79/akm = 0
+  /workouts/79/amins = 0
+  /workouts/79/apace = 0
+  /workouts/79/at = "2026-03-14T15:09:26.000Z"
+  /workouts/79/id = "847064d01f8d8aa8"
+  /workouts/79/notes = ""
+  /workouts/80/akm = 0
+  /workouts/80/amins = 0
+  /workouts/80/apace = 0
+  /workouts/80/at = "2026-03-14T15:09:26.000Z"
+  /workouts/80/id = "a0136bf1b683b150"
+  /workouts/80/notes = ""
+  /workouts/81/akm = 0
+  /workouts/81/amins = 0
+  /workouts/81/apace = 0
+  /workouts/81/at = "2026-03-14T15:09:26.000Z"
+  /workouts/81/id = "f910c372397e39da"
+  /workouts/81/notes = ""
+  /workouts/82/akm = 0
+  /workouts/82/amins = 0
+  /workouts/82/apace = 0
+  /workouts/82/at = "2026-03-14T15:09:26.000Z"
+  /workouts/82/id = "ff88f12a7b2c0ab3"
+  /workouts/82/notes = ""
+  /workouts/83/akm = 0
+  /workouts/83/amins = 0
+  /workouts/83/apace = 0
+  /workouts/83/at = "2026-03-14T15:09:26.000Z"
+  /workouts/83/id = "c337017baa4f89f0"
+  /workouts/83/notes = ""
+  /workouts/84/akm = 0
+  /workouts/84/amins = 0
+  /workouts/84/apace = 0
+  /workouts/84/at = "2026-03-14T15:09:26.000Z"
+  /workouts/84/id = "4b8db14c1aa21e8b"
+  /workouts/84/notes = ""
+  /workouts/85/akm = 0
+  /workouts/85/amins = 0
+  /workouts/85/apace = 0
+  /workouts/85/at = "2026-03-14T15:09:26.000Z"
+  /workouts/85/id = "74acd1bd93c686c0"
+  /workouts/85/notes = ""
+  /workouts/86/akm = 0
+  /workouts/86/amins = 0
+  /workouts/86/apace = 0
+  /workouts/86/at = "2026-03-14T15:09:26.000Z"
+  /workouts/86/id = "9d9d99acc3b8e0db"
+  /workouts/86/notes = ""
+  /workouts/87/akm = 0
+  /workouts/87/amins = 0
+  /workouts/87/apace = 0
+  /workouts/87/at = "2026-03-14T15:09:26.000Z"
+  /workouts/87/id = "aca02641fe34e709"
+  /workouts/87/notes = ""
+  /workouts/88/akm = 0
+  /workouts/88/amins = 0
+  /workouts/88/apace = 0
+  /workouts/88/at = "2026-03-14T15:09:26.000Z"
+  /workouts/88/id = "bf84d3452e53b3a5"
+  /workouts/88/notes = ""
+  /workouts/89/akm = 0
+  /workouts/89/amins = 0
+  /workouts/89/apace = 0
+  /workouts/89/at = "2026-03-14T15:09:26.000Z"
+  /workouts/89/id = "541b4ff0182640bb"
+  /workouts/89/notes = ""
+  /workouts/90/akm = 0
+  /workouts/90/amins = 0
+  /workouts/90/apace = 0
+  /workouts/90/at = "2026-03-14T15:09:26.000Z"
+  /workouts/90/id = "00b601f982f89b62"
+  /workouts/90/notes = ""
+  /workouts/91/akm = 0
+  /workouts/91/amins = 0
+  /workouts/91/apace = 0
+  /workouts/91/at = "2026-03-14T15:09:26.000Z"
+  /workouts/91/id = "c5465ea9c38abd61"
+  /workouts/91/notes = ""
+  /workouts/92/akm = 0
+  /workouts/92/amins = 0
+  /workouts/92/apace = 0
+  /workouts/92/at = "2026-03-14T15:09:26.000Z"
+  /workouts/92/id = "9d3f106639c32952"
+  /workouts/92/notes = ""
+  /workouts/93/akm = 0
+  /workouts/93/amins = 0
+  /workouts/93/apace = 0
+  /workouts/93/at = "2026-03-14T15:09:26.000Z"
+  /workouts/93/id = "1855efe395badc03"
+  /workouts/93/notes = ""
+  /workouts/94/akm = 0
+  /workouts/94/amins = 0
+  /workouts/94/apace = 0
+  /workouts/94/at = "2026-03-14T15:09:26.000Z"
+  /workouts/94/id = "3235697627745e02"
+  /workouts/94/notes = ""
+  /workouts/95/akm = 0
+  /workouts/95/amins = 0
+  /workouts/95/apace = 0
+  /workouts/95/at = "2026-03-14T15:09:26.000Z"
+  /workouts/95/id = "01a26c4d0b70c5dd"
+  /workouts/95/notes = ""
+  /workouts/96/akm = 0
+  /workouts/96/amins = 0
+  /workouts/96/apace = 0
+  /workouts/96/at = "2026-03-14T15:09:26.000Z"
+  /workouts/96/id = "8ab8fcf655ddd1cc"
+  /workouts/96/notes = ""
+  /workouts/97/akm = 0
+  /workouts/97/amins = 0
+  /workouts/97/apace = 0
+  /workouts/97/at = "2026-03-14T15:09:26.000Z"
+  /workouts/97/id = "efb1b4524dcb57c3"
+  /workouts/97/notes = ""
+  /workouts/98/akm = 0
+  /workouts/98/amins = 0
+  /workouts/98/apace = 0
+  /workouts/98/at = "2026-03-14T15:09:26.000Z"
+  /workouts/98/id = "0f93943d75a9e74c"
+  /workouts/98/notes = ""
+  /workouts/99/akm = 0
+  /workouts/99/amins = 0
+  /workouts/99/apace = 0
+  /workouts/99/at = "2026-03-14T15:09:26.000Z"
+  /workouts/99/id = "03937b0b0c662ead"
+  /workouts/99/notes = ""
+  headless ok "Plan built: 64 sessions up to race day" #7a128da542
+cancel button={}
+  headless ok "Done" #2b47f564bf
+edit button={"id":"w11"} →edit
+  /draft/akm = ∅
+  /draft/amins = ∅
+  /draft/auto = ∅
+  /draft/day = "2026-11-20"
+  /draft/id = "w11"
+  /draft/km = 0
+  /draft/mins = 40
+  /draft/name = "Cross-training: Strength"
+  /draft/notes = ∅
+  /draft/type = "Cross-training"
+  /draft/wk = ∅
+  /ui/editing = "w11"
+  /view/autot = 0
+  /view/d/akm = ∅
+  /view/d/target = 0
+  /view/pace_d = "–"
+  /view/pace_d_S = 0
+  /view/pace_d_m = 0
+  /view/pace_d_s = 0
+  /view/typ = "Cross-training"
+  headless ok "Done" #43cdf101e4
+ivlog button={} →add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
+  /draft/amins = 38
+  /draft/day = "2026-03-14"
+  /draft/done = true
+  /draft/name = "Interval workout"
+  /draft/type/0 = "Intervals"
+  /view/autot = 5.1
+  /view/d/akm = 6
+  /view/d/apace = 6.333
+  /view/d/target = 5.1
+  /view/pace_d = "5:06"
+  /view/pace_d_S = 306
+  /view/pace_d_m = 5
+  /view/pace_d_s = 6
+  /view/typ = "Intervals"
+ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
+  /cfg/rec = 60
+  /cfg/reps = 6
+  /cfg/run = 20
+  /view/iv/total = 23
+  headless ok "Done" #c045f70d26
+ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"🏅 W…#7104de008f
+  /ui/end = "2026-03-14T15:19:26.000Z"
+  /ui/phase = "warm"
+  /view/iv/label = "Warm-up"
+ivstop button={} toast=["Stopped. Nothing logged."] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
+more button={}
+  /ui/shown = 16
+  /view/plan = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#f0d28cb404
+  headless ok "Done" #118843b2ef
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #b7e9e5581a
+remind button={} toast=["Reminders set on your training days"] native=[["notify",{"at":"2026-03-14T06:30","body":"Open Marathon Plan for today's session. 407 days to Spring City Marathon.","id":"train","repeat":[…#3c99eccf05
+  headless ok "Reminders set on your training days" #2b47f564bf
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" #2b47f564bf
+save button={} toast=["Session saved"] native=[["haptic",null]]
+  /view/s/ndue = 1
+  /workouts = [{"akm":0,"amins":0,"apace":0,"at":"2026-03-14T15:09:2…#195ff06ca9
+  headless ok "Session saved" #482ba2a957
+share button={} native=[["share","🏅 Spring City Marathon: 407 days to go, goal pace 5:40 /km. This week 0 of 0 km, 0-week streak, 19 sessions done."]]
+shareSession button={"text":"🏅  ·  (planned)"} native=[["share","🏅  ·  (planned)"]]
+timeup button={}
+toggle button={"id":"w11","km":0,"mins":40,"v":false} native=[["haptic",null]]
+  /view/done = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#5edab3d12a
+  /view/hist/9/akm = 0
+  /view/hist/9/amins = 40
+  /view/hist/9/apace = 0
+  /view/hist/9/day = "2026-11-20"
+  /view/hist/9/id = "w11"
+  /view/hist/9/km = 0
+  /view/hist/9/mins = 40
+  /view/hist/9/name = "Cross-training: Strength"
+  /view/hist/9/target = 0
+  /view/hist/9/type = "Cross-training"
+  /view/list/10/akm = 0
+  /view/list/10/amins = 40
+  /view/list/10/apace = 0
+  /view/list/10/done = true
+  /view/next/day = "2026-12-07"
+  /view/next/id = "w21"
+  /view/next/km = 7
+  /view/next/mins = 0
+  /view/next/name = "Easy run"
+  /view/next/target = 6.35
+  /view/next/type = "Easy"
+  /view/s/ndone = 20
+  /view/s/xcount = 5
+  /view/s/xmins = 210
+  /view/x = [{"amins":40,"day":"2026-11-06","done":true,"id":"w3",…#d56e90001a
+  /workouts/10/akm = 0
+  /workouts/10/amins = 40
+  /workouts/10/apace = 0
+  /workouts/10/done = true
+  headless ok "Done" #2b47f564bf
+
+## expressions ×172
+{"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
+{"@call":"addDays","args":{"date":{"@call"…#0cd3472125 → "2026-03-09"
+{"@call":"addDays","args":{"date":{"@path"…#2e0b372701 → "2027-04-25"
+{"@call":"addSeconds","args":{"seconds":{"…#cd702102a0 → "2026-03-14T15:14:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#50670a0624 → "2026-03-14T15:19:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#8e6dec2862 → "2026-03-14T15:10:56.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#7e186d736e → "2026-03-14T15:12:26.000Z"
+{"@call":"and","args":{"values":[{"@call":…#39bc2e3941 → false
+{"@call":"and","args":{"values":[{"@call":…#b1ff1ca4ae → false
+{"@call":"and","args":{"values":[{"@call":…#5ef34335b7 → false
+{"@call":"and","args":{"values":[{"@call":…#7e015d863b → false
+{"@call":"and","args":{"values":[{"@call":…#624f50b436 → false
+{"@call":"and","args":{"values":[{"@call":…#fb76e60c57 → false
+{"@call":"and","args":{"values":[{"@call":…#ccde9a9276 → false
+{"@call":"and","args":{"values":[{"@call":…#52d1387871 → false
+{"@call":"concat","args":{"values":["Plan …#acf295c928 → "Plan built: 64 sessions up to race day"
+{"@call":"concat","args":{"values":["Round…#f0e224f76f → "Round 1 of 5"
+{"@call":"concat","args":{"values":["Targe…#bc5c77d7a2 → "Target pace 6:21 /km"
+{"@call":"concat","args":{"values":["You a…#718f521b2c → "You are a friendly marathon coach. The runner…#eb99228443
+{"@call":"concat","args":{"values":["🏅 ",{…#8c02e07dae → "🏅  ·  (planned)"
+{"@call":"concat","args":{"values":["🏅"," ","Run"]}} → "🏅 Run"
+{"@call":"concat","args":{"values":["🏅"," …#03862c01a5 → "🏅 Warm-up done"
+{"@call":"concat","args":{"values":["🏅"," …#e336ed1a85 → "🏅 Workout complete"
+{"@call":"concat","args":{"values":["🏅"," …#b7853fac5c → "🏅 Recover"
+{"@call":"concat","args":{"values":[{"@cal…#0a3b53a5de → " ·  min ·  · in Pace Log ✓"
+{"@call":"concat","args":{"values":[{"@cal…#aeac24bb4c → "2026-03-14T06:30"
+{"@call":"concat","args":{"values":[{"@pat…#3cf9291e04 → "2027-04-25T06:00"
+{"@call":"concat","args":{"values":[{"@pat…#9c5b3e2dc5 → "2027-04-25T08:00"
+{"@call":"concat","args":{"values":[{"@pat…#4f03352b84 → "3h 59m"
+{"@call":"count","args":{"below":{"day":{"…#b8950245f3 → 0
+{"@call":"daily","args":{"date":"day","day…#975edcd191 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"daysBetween","args":{"from":{"@c…#700edd1bb3 → 407
+{"@call":"div","args":{"a":{"@path":"/race…#58c6261da8 → 5.664178220168266
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"cool"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"rec"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"run"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/phase"},"b":"warm"}} → false
+{"@call":"filter","args":{"above":{"akm":4…#4d641e717a → [{"akm":6,"amins":38,"apace":6.333,"day":"2026…#12ecac1265
+{"@call":"filter","args":{"above":{"day":{…#402472d405 → []
+{"@call":"filter","args":{"above":{"day":{…#7dd251e53b → []
+{"@call":"filter","args":{"above":{"day":{…#deb3c5beac → []
+{"@call":"filter","args":{"above":{"day":{…#5416d3c60a → []
+{"@call":"filter","args":{"above":{"day":{…#631ae82b71 → []
+{"@call":"filter","args":{"above":{"day":{…#581a9bfa00 → []
+{"@call":"filter","args":{"above":{"day":{…#b67f6c05e2 → []
+{"@call":"filter","args":{"above":{"day":{…#dc8fc5f0f8 → []
+{"@call":"filter","args":{"list":{"@path":…#612fc3172e → [{"amins":40,"day":"2026-11-06","done":true,"i…#c88d0bafe2
+{"@call":"filter","args":{"list":{"@path":…#5cff4fb8a2 → [{"auto":true,"day":"2027-01-04","done":false,…#8c2d0854a5
+{"@call":"filter","args":{"list":{"@path":…#dd4ef641cf → [{"akm":6,"amins":38,"apace":6.333,"day":"2026…#f1909ab5b1
+{"@call":"find","args":{"id":{"@path":"/$e…#c3c1534a9c → null
+{"@call":"first","args":{"value":{"@call":…#21a313a214 → {"akm":16,"amins":100,"apace":6.25,"day":"2026…#35473656c4
+{"@call":"first","args":{"value":{"@call":…#030f540d14 → {"akm":10,"amins":51,"apace":5.1,"day":"2026-1…#ef591e9991
+{"@call":"first","args":{"value":{"@call":…#b4c61a961e → {"day":"2026-11-20","done":false,"id":"w11","k…#3633d397bf
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Easy"
+{"@call":"formatDate","args":{"format":"MM…#a8d1f3e081 → "Feb 23"
+{"@call":"formatDate","args":{"format":"MM…#97ede26036 → "Feb 16"
+{"@call":"formatDate","args":{"format":"MM…#61af9d376f → "Feb 9"
+{"@call":"formatDate","args":{"format":"MM…#c52eb852cb → "Mar 2"
+{"@call":"formatDate","args":{"format":"MM…#e14e46501d → "Mar 23"
+{"@call":"formatDate","args":{"format":"MM…#c9976d3bee → "Mar 30"
+{"@call":"formatDate","args":{"format":"MM…#80fda1627c → "Mar 16"
+{"@call":"formatDate","args":{"format":"MM…#aafacf4974 → "March"
+{"@call":"formatString","args":{"value":"#…#4e2ee677bb → "# Ready"
+{"@call":"formatString","args":{"value":"#…#4ced270768 → "# 407 days"
+{"@call":"formatString","args":{"value":"#…#84f386768c → "# 0 / 120 km"
+{"@call":"formatString","args":{"value":"#…#d63b094742 → "### March challenge"
+{"@call":"formatString","args":{"value":"$…#43f981c4a0 → "Spring City Marathon starts today. Trust your training."
+{"@call":"formatString","args":{"value":"$…#8805801925 → "Spring City Marathon · Sun 25 Apr 2027"
+{"@call":"formatString","args":{"value":"$…#445684f99c → "19 of 0 sessions due so far are done"
+{"@call":"formatString","args":{"value":"$…#c803defda1 → "0 of 40 km this week"
+{"@call":"formatString","args":{"value":"$…#70ede2ad62 → " of  km"
+{"@call":"formatString","args":{"value":"**${label}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#5b6efbaab7 → "About 38 min in all. Spoken cues and the scre…#1adb5eb410
+{"@call":"formatString","args":{"value":"C…#d883167f9b → "Cool down for 5 minutes"
+{"@call":"formatString","args":{"value":"F…#fbfb6be959 → "First rep: run for 180 seconds"
+{"@call":"formatString","args":{"value":"G…#0333cbb2a2 → "Goal 3h 59m = 5:40 /km over 42.195 km"
+{"@call":"formatString","args":{"value":"G…#bd75a6c569 → "Goal 3h 59m · 5:40 /km · 58 weeks to go"
+{"@call":"formatString","args":{"value":"L…#95a711a10b → "Longest run 16 of 32 km"
+{"@call":"formatString","args":{"value":"O…#3a27f3db57 → "Open Marathon Plan for today's session. 407 d…#fe741450ec
+{"@call":"formatString","args":{"value":"R…#00683dd3dd → "Round 0 of 5 done"
+{"@call":"formatString","args":{"value":"R…#a9c460041e → "Run. Round 0 of 5"
+{"@call":"formatString","args":{"value":"W…#f86c7a21f1 → "Warm up for 10 minutes"
+{"@call":"formatString","args":{"value":"🏅…#8501e88e93 → "🏅 Spring City Marathon: 407 days to go, goal …#ee2a654337
+{"@call":"groupSum","args":{"by":"wk","fie…#6e00b86398 → [{"label":"1","value":28},{"label":"2","value"…#5c8a6bf8a4
+{"@call":"gt","args":{"a":{"@call":"count"…#561cfdf244 → false
+{"@call":"gt","args":{"a":{"@call":"count"…#c7d658fba0 → false
+{"@call":"gt","args":{"a":{"@call":"count"…#d79c8829ed → false
+{"@call":"gt","args":{"a":{"@call":"count"…#33025daf27 → true
+{"@call":"if","args":{"condition":{"@call"…#e95b9af78c → 0
+{"@call":"if","args":{"condition":{"@call"…#96fd57a950 → 0
+{"@call":"if","args":{"condition":{"@call"…#57914dd576 → "Ready"
+{"@call":"if","args":{"condition":{"@call"…#d00e904922 → 6.35
+{"@call":"if","args":{"condition":{"@call"…#8bede2d045 → 6.35
+{"@call":"if","args":{"condition":{"@call"…#da5e34d5b4 → "6:21"
+{"@call":"if","args":{"condition":{"@call"…#20747c64f1 → "5:40"
+{"@call":"if","args":{"condition":{"@call"…#9de48d7dcc → "5:06"
+{"@call":"if","args":{"condition":{"@call"…#42b3a17c42 → "120 km this month, one run at a time"
+{"@call":"if","args":{"condition":{"@call"…#20d01266e2 → ""
+{"@call":"if","args":{"condition":{"@call"…#40fa04503f → ""
+{"@call":"if","args":{"condition":{"@call"…#c0f471d0c3 → "Done km come from your runs in Pace Log."
+{"@call":"if","args":{"condition":{"@call"…#c12b8b6560 → []
+{"@call":"if","args":{"condition":{"@call"…#8aba4a887e → []
+{"@call":"if","args":{"condition":{"@call"…#29a31e9b17 → []
+{"@call":"if","args":{"condition":{"@call"…#7d94817b2f → []
+{"@call":"if","args":{"condition":{"@call"…#74fe81853d → []
+{"@call":"if","args":{"condition":{"@call"…#ec621219db → []
+{"@call":"if","args":{"condition":{"@call"…#21477f9974 → []
+{"@call":"if","args":{"condition":{"@call"…#6bdc0904de → []
+{"@call":"if","args":{"condition":{"@call"…#08d207a9a9 → "A 64-session, 16-week plan counted back from …#35bf04f0eb
+{"@call":"if","args":{"condition":{"@call"…#9b4f970b69 → "Ask a question to get advice based on your recent weeks."
+{"@call":"if","args":{"condition":{"@call"…#f603bd1c16 → []
+{"@call":"if","args":{"condition":{"@call"…#f65d454e50 → "Tap a day to see its sessions."
+{"@call":"if","args":{"condition":{"@call"…#43e9d31eac → ""
+{"@call":"if","args":{"condition":{"@call"…#b072d3830f → "**Cross-training: Strength** · Fri 20 Nov"
+{"@call":"if","args":{"condition":{"@call"…#fc2a3ee44d → "40 min · Cross-training"
+{"@call":"if","args":{"condition":{"@call"…#bac3ea4afc → "8 Nov 2026"
+{"@call":"if","args":{"condition":{"@call"…#265212fa37 → "22 Nov 2026"
+{"@call":"if","args":{"condition":{"@call"…#93f937aec8 → ""
+{"@call":"if","args":{"condition":{"@call"…#7ab8502129 → "No workout running"
+{"@call":"if","args":{"condition":{"@path"…#805a88b0e5 → null
+{"@call":"if","args":{"condition":{"@path"…#d7caffcef3 → null
+{"@call":"if","args":{"condition":{"@path"…#cd003eebb5 → 0
+{"@call":"if","args":{"condition":{"@path"…#f6cf6dbad4 → ""
+{"@call":"if","args":{"condition":{"@path"…#b5b8f006b1 → "muted"
+{"@call":"if","args":{"condition":{"@path"…#6c999febdf → "Locked · "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/template"}}} → 64
+{"@call":"length","args":{"value":{"@path":"/view/done"}}} → 19
+{"@call":"length","args":{"value":{"@path":"/view/x"}}} → 4
+{"@call":"lt","args":{"a":{"@path":"/ui/ro…#e42097a57b → true
+{"@call":"max","args":{"field":"actual","l…#5f259e43c4 → 0
+{"@call":"max","args":{"field":"akm","list…#76d22b1554 → 16
+{"@call":"min","args":{"field":"apace","li…#bcbf5af32d → 5.1
+{"@call":"not","args":{"value":{"@call":"l…#76f10886a1 → false
+{"@call":"not","args":{"value":{"@call":"l…#63a1dd8dce → true
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"round","args":{"digits":0,"value…#f301180927 → 38
+{"@call":"round","args":{"digits":0,"value…#726fd44ef9 → 58
+{"@call":"round","args":{"digits":0,"value…#47c582cd67 → 381
+{"@call":"round","args":{"digits":0,"value…#8df4ad0b7f → 340
+{"@call":"round","args":{"digits":0,"value…#fceb110de8 → 306
+{"@call":"round","args":{"digits":0,"value…#1402ee5480 → 3
+{"@call":"round","args":{"digits":0,"value…#a29dc053b7 → 6
+{"@call":"round","args":{"digits":0,"value…#bb9a177f23 → 5
+{"@call":"round","args":{"digits":0,"value…#dc08f32921 → 5
+{"@call":"round","args":{"digits":1,"value…#7f0a816090 → 0
+{"@call":"round","args":{"digits":1,"value…#5b3e6d2850 → 0
+{"@call":"round","args":{"digits":1,"value…#b16981830f → 0
+{"@call":"round","args":{"digits":1,"value…#721380641c → 0
+{"@call":"round","args":{"digits":1,"value…#f0416b8f43 → 0
+{"@call":"round","args":{"digits":1,"value…#9324bd754e → 0
+{"@call":"round","args":{"digits":1,"value…#74e91fa81a → 0
+{"@call":"round","args":{"digits":1,"value…#19b8547d0d → 0
+{"@call":"round","args":{"digits":1,"value…#46dcae55fa → 0
+{"@call":"round","args":{"digits":1,"value…#715f6a4908 → 0
+{"@call":"round","args":{"digits":1,"value…#570424145a → 0
+{"@call":"round","args":{"digits":1,"value…#f40c20999f → 0
+{"@call":"round","args":{"digits":1,"value…#0837f5da3e → 0
+{"@call":"round","args":{"digits":1,"value…#7f0a23275f → 0
+{"@call":"round","args":{"digits":1,"value…#febec7e224 → 0
+{"@call":"round","args":{"digits":1,"value…#6ab6874e9e → 0
+{"@call":"round","args":{"digits":1,"value…#88cbd39d70 → 0
+{"@call":"sort","args":{"by":"day","list":…#b8a9b4be17 → [{"akm":6,"amins":38,"apace":6.333,"day":"2026…#4b4e95d8b2
+{"@call":"sub","args":{"a":{"@path":"/view…#68d132a6f0 → 21
+{"@call":"sub","args":{"a":{"@path":"/view…#7fe9770831 → 40
+{"@call":"sub","args":{"a":{"@path":"/view…#15b07e031b → 6
+{"@call":"sum","args":{"field":"amins","li…#6116e1c8e2 → 170
+{"@call":"take","args":{"list":{"@call":"s…#6a5586754e → [{"akm":16,"amins":98,"apace":6.125,"day":"202…#5f040f0a10
+{"@call":"take","args":{"list":{"@path":"/…#efec4427e9 → [{"akm":6,"amins":38,"apace":6.333,"day":"2026…#b2d909732a
+{"@call":"today","args":{}} → "2026-03-14"

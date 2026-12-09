@@ -1,0 +1,141 @@
+# paint-palette — Paint Inventory
+
+## data
+start #9e9d38a74b paints:[3] draft:object ui:object view:object
+computed /view/list = [{"brand":"Winsor","color":"Burnt sienna","id":"s1","l…#be278df32b
+computed /view/s/count = 3
+computed /view/s/total = 75
+computed /view/s/avg = 25
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Winsor","value":40},{"label":"Daniel Smith"…#66d57d51f2
+reload same; reopen same
+without /paints: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🖌️ Paint Inventory" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share paints"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Paint"
+    Text#tip text="Mark low tubes to rebuy." variant="caption"
+    Row#stats
+      Stat#st_count label="Paints" value=3
+      Stat#st_done label="Rebuy" value="2/3"
+      Stat#st_avg label="Avg Left" value=25 caption="%"
+    Progress#progress value=2 max=3 label="2 of 3 rebuy"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Winsor","value":…#600e51debe
+    TextField#search label="Search" placeholder="Find paints…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Burnt sienna"
+            Column#r_info weight=1
+              Text#r_title text="**Burnt sienna**"
+              Text#r_meta text="Winsor · 40 %" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit paint"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #95b684ee68
+    Text#empty text="" variant="caption"
+    Chart#chart title="Left by Brand" data=[{"label":"Winsor","value":40},{"label":"Daniel Smith"…#66d57d51f2
+
+## screen add
+  Column#root
+    Text#title text="## New paint"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_color label="Colour" variant="shortText" value="" placeholder="e.g. Burnt sienna" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#222a33de0f
+    ChoicePicker#in_brand label="Brand" displayStyle="chips" value=["Winsor"] options=[{"label":"Winsor","value":"Winsor"},{"label":"Golden"…#157141d0c3
+    Slider#in_left label="Left (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_rebuy label="Rebuy" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit paint"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_color label="Colour" variant="shortText" value="" placeholder="e.g. Burnt sienna" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#222a33de0f
+    ChoicePicker#in_brand label="Brand" displayStyle="chips" value=["Winsor"] options=[{"label":"Winsor","value":"Winsor"},{"label":"Golden"…#157141d0c3
+    Slider#in_left label="Left (%)" min=0 max=100 steps=100 value=0
+    CheckBox#in_rebuy label="Rebuy" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete paint"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/brand = "Winsor"
+  /draft/code = ∅
+  /draft/color = "Burnt sienna"
+  /draft/id = "s1"
+  /draft/left = 40
+  /draft/photo = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Paint deleted"]
+  headless ok "Paint deleted" unchanged
+save button={} toast=["Colour is required"]
+  headless ok "Colour is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🖌️ Paint Inventory\n• Burnt sienna\n• Titanium white\n• Ultramarine"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /paints/0/rebuy = true
+  /view/list/0/rebuy = true
+  /view/s/done = 3
+  headless ok "Done" unchanged
+
+## expressions ×23
+{"@call":"concat","args":{"values":["🖌️ Pa…#2b93ecfd55 → "🖌️ Paint Inventory\n• Burnt sienna\n• Titaniu…#693d39903e
+{"@call":"count","args":{"list":{"@path":"…#bbf9b3c91b → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#f6ca760d06 → null
+{"@call":"first","args":{"value":{"@path":"/draft/brand"}}} → "Winsor"
+{"@call":"formatString","args":{"value":"$…#d180d71c59 → "2 of 3 rebuy"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#347c7b2395 → " ·  %"
+{"@call":"formatString","args":{"value":"${color}"}} → ""
+{"@call":"formatString","args":{"value":"**${color}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"brand","…#d6587e1354 → [{"label":"Winsor","value":40},{"label":"Danie…#66d57d51f2
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#c404642b4d → ""
+{"@call":"if","args":{"condition":{"@path"…#5f19b72ae7 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#54f4a34e2e → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/paints"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#27d13fad1d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ff79b58116 → 25
+{"@call":"round","args":{"digits":2,"value…#f6eebc599e → 75
+{"@call":"sort","args":{"by":"color","desc…#38fead7f9f → [{"brand":"Winsor","color":"Burnt sienna","id"…#be278df32b

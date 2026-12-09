@@ -30,7 +30,7 @@ beforeEach(() => { seen = []; reply = () => ({ content: [{ type: "text", text: "
 
 describe("direction 1 — an MCP server as a connector", () => {
   it("one op is one tools/call with the tool name and filled arguments; the token rides along", async () => {
-    reply = (_m, p) => ({ structuredContent: { hits: [{ id: 1 }, { id: 2 }] }, content: [{ type: "text", text: "2 hits" }] });
+    reply = () => ({ structuredContent: { hits: [{ id: 1 }, { id: 2 }] }, content: [{ type: "text", text: "2 hits" }] });
     const got = await callConnector(MCP, "search", { q: "plans" }, { token: "T" }, fakeMcp);
     expect(got).toEqual([{ id: 1 }, { id: 2 }]); // pick dug into structuredContent
     expect(seen).toHaveLength(1);

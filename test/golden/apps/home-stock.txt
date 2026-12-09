@@ -1,0 +1,138 @@
+# home-stock — Home Stock
+
+## data
+start #824aef3400 items:[8] shop:[1] draft:object ui:object view:object
+computed /view/list = [{"code":"","expires":"","id":"s4","name":"AA batterie…#ded19f2519
+computed /view/soon = []
+computed /view/expired = 0
+computed /view/byRoom = [{"label":"Pantry","value":10},{"label":"Kitchen","val…#fb1d2414bc
+computed /view/n = 8
+computed /view/units = 30
+computed /view/shopText = "Coffee beans"
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#0891b2","#22c55e"]
+      Column#hero_col
+        Text#h1 text="## 📦 Home Stock"
+        Row#h_row
+          Badge#hb1 text="8 things · 30 units" tone="accent" icon="mdi:package-variant"
+          Badge#hb2 text="0 expired" tone="good" icon="mdi:alert"
+          Badge#hb3 text="1 to buy" tone="warn" icon="mdi:cart"
+    Text#soon_h text="### Use soon"
+    Carousel#soon data=[] titleKey="name" captionKey="expires" imageKey="photo"
+    Row#acts justify="spaceBetween"
+      Button#b_new action=new{} variant="primary"
+        Text#b_new_t text="＋ Add / scan"
+      Button#b_badge action=badge{} variant="borderless"
+        Text#b_badge_t text="Show on app badge"
+    TextField#q label="Search" variant="shortText" value="" placeholder="batteries"
+    ChoicePicker#room label="Room" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"All","value":""},{"label":"Kitchen","value"…#644ae5c13a
+    Text#all_h text="### Everything"
+    List#all
+      rows /view/list ×8
+        Card#all_r
+          Row#all_row align="center"
+            Avatar#all_img name="AA batteries" url="" size=40
+            Column#all_txt weight=1
+              Text#all_n text="**AA batteries**"
+              Badge#all_m text="Garage" tone="muted"
+            Text#all_q text="### ×12"
+            Button#all_u action=use{"id":"s4","name":"AA batteries","qty":12} variant="borderless" @accessibility={"label":"Use one"}
+              Text#all_u_t text="−"
+            Button#all_p action=more{"id":"s4","qty":12} variant="borderless" @accessibility={"label":"Add one"}
+              Text#all_p_t text="+"
+        … 7 more rows #171caf869e
+    Plot#rooms variant="donut" title="Units by room" data=[{"label":"Pantry","value":10},{"label":"Kitchen","val…#fb1d2414bc labelKey="label" valueKey="value"
+    Text#shop_h text="### Used up → buy again"
+    List#shop
+      rows /shop ×1
+        Row#sh align="center"
+          Text#sh_t text="Coffee beans" weight=1
+          Button#sh_b action=bought{"id":"b0"} variant="borderless"
+            Text#sh_b_t text="Bought"
+    Row#shop_acts
+      Button#b_share action=share{}
+        Text#b_share_t text="Share shopping list"
+
+## screen add
+  Column#root
+    Text#t text="## Add to stock"
+    Row#scan_row
+      Button#b_scan action=scan{} variant="primary"
+        Text#b_scan_t text="📷 Scan barcode"
+      Button#b_photo action=photo{}
+        Text#b_photo_t text="Take photo"
+    Media#img url="" title="Photo" height=140
+    TextField#f_n label="Name" variant="shortText" value="" placeholder="Olive oil" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#883cf8ed26
+    ChoicePicker#room label="Where" displayStyle="chips" variant="mutuallyExclusive" value="Kitchen" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Pantr…#e2936b72d6
+    Slider#qty label="How many" min=1 max=24 steps=1 value=1
+    DateTimeInput#exp label="Use by (optional)" value="" enableDate=true
+    Button#b_save action=save{} variant="primary"
+      Text#b_save_t text="Save"
+
+## actions
+badge button={} toast=["0 expired on the app badge"] native=[["badge",{"count":0}]]
+  headless ok "0 expired on the app badge" unchanged
+bought button={"id":"b0"}
+  /shop = []
+  /view/shopText = ""
+  headless ok "Done" unchanged
+more button={"id":"s4","qty":12}
+  /items/4/qty = 13
+  /view/byRoom/4/value = 13
+  /view/list/0/qty = 13
+  /view/units = 31
+  headless ok "Done" unchanged
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+save button={} toast=["Name it or scan it"]
+  headless ok "Name it or scan it" unchanged
+scan button={} toast=["Not in Open Food Facts — type the name"] native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name,ima…#e8e28a02c8
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🛒 Need: Coffee beans"]]
+use button={"id":"s4","name":"AA batteries","qty":12} native=[["haptic",null]]
+  /items/4/qty = 11
+  /view/byRoom/4/value = 11
+  /view/list/0/qty = 11
+  /view/units = 29
+  headless ok "Done" unchanged
+
+## expressions ×31
+{"@call":"add","args":{"a":{"@path":"/$event/qty"},"b":1}} → 1
+{"@call":"concat","args":{"values":["### ×…#a901e68c8d → "### ×"
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":[{"@cal…#ff3b19aaff → ! Invalid time value
+{"@call":"concat","args":{"values":[{"@cal…#e22c150bd5 → "1 to buy"
+{"@call":"count","args":{"above":{"expires…#cf0e33cc6f → 0
+{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Kitchen"
+{"@call":"formatString","args":{"value":"$…#1dbfd8adf3 → " expires soon"
+{"@call":"formatString","args":{"value":"$…#ae90d010d3 → "0 expired on the app badge"
+{"@call":"formatString","args":{"value":"$…#785a211ea9 → "0 expired"
+{"@call":"formatString","args":{"value":"$…#94d763a3db → "8 things · 30 units"
+{"@call":"formatString","args":{"value":"F…#0cf460463f → "Found "
+{"@call":"formatString","args":{"value":"U…#f08fca6dca → "Use it by "
+{"@call":"formatString","args":{"value":"U…#f18de42069 → "Used up —  is on the shopping list"
+{"@call":"formatString","args":{"value":"h…#877665f6fc → "https://world.openfoodfacts.org/api/v2/produc…#a236bb5867
+{"@call":"formatString","args":{"value":"🛒…#aff496696e → "🛒 Need: Coffee beans"
+{"@call":"groupSum","args":{"by":"room","f…#c8975c298f → [{"label":"Pantry","value":10},{"label":"Kitch…#fb1d2414bc
+{"@call":"gt","args":{"a":{"@call":"daysBe…#f8557e12b1 → false
+{"@call":"gt","args":{"a":{"@path":"/$event/qty"},"b":1}} → false
+{"@call":"if","args":{"condition":{"@call"…#f7e825e820 → "good"
+{"@call":"if","args":{"condition":{"@call"…#65280ea319 → ∅
+{"@call":"if","args":{"condition":{"@call"…#c55e2649d1 → "muted"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#81fe779d1b → "Coffee beans"
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 8
+{"@call":"not","args":{"value":{"@call":"i…#723fdaf986 → false
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"expires","li…#e14fc3357c → []
+{"@call":"sort","args":{"by":"name","list"…#5b643f398e → [{"code":"","expires":"","id":"s4","name":"AA …#ded19f2519
+{"@call":"sub","args":{"a":{"@path":"/$event/qty"},"b":1}} → -1
+{"@call":"sum","args":{"field":"qty","list…#3c88100994 → 30

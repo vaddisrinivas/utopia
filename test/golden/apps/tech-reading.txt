@@ -1,0 +1,130 @@
+# tech-reading — Tech Articles
+
+## data
+start #a5d578f39e articles:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","read":true,"takeaway":"Transformers use s…#3cfb9e966e
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"AI","value":1},{"label":"Web","value":1},{"…#ebd2c0aabf
+reload same; reopen same
+without /articles: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📰 Tech Articles" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share articles"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Article"
+    Text#tip text="Add a takeaway after reading." variant="caption"
+    Row#stats
+      Stat#st_count label="Articles" value=3
+      Stat#st_done label="Read" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 read"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"AI","value":"AI"…#ad1923b989
+    TextField#search label="Search" placeholder="Find articles…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Attention paper recap"
+            Column#r_info weight=1
+              Text#r_title text="**Attention paper recap**"
+              Text#r_meta text="AI" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit article"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4a9f943748
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Topic" data=[{"label":"AI","value":1},{"label":"Web","value":1},{"…#ebd2c0aabf
+
+## screen add
+  Column#root
+    Text#title text="## New article"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Attention paper recap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["AI"] options=[{"label":"AI","value":"AI"},{"label":"Web","value":"W…#bee943339a
+    TextField#in_takeaway label="Takeaway" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate takeaway"
+    CheckBox#in_read label="Read" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit article"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Attention paper recap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_topic label="Topic" displayStyle="chips" value=["AI"] options=[{"label":"AI","value":"AI"},{"label":"Web","value":"W…#bee943339a
+    TextField#in_takeaway label="Takeaway" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate takeaway"
+    CheckBox#in_read label="Read" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete article"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/takeaway = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/read = true
+  /draft/takeaway = "Transformers use self-attention"
+  /draft/title = "Attention paper recap"
+  /draft/topic = "AI"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Article deleted"]
+  headless ok "Article deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","📰 Tech Articles\n• Attention paper recap\n• HTTP/3 explained\n• Memory allocators"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /articles/0/read = false
+  /view/list/0/read = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["📰 Tec…#a4d57bc7f3 → "📰 Tech Articles\n• Attention paper recap\n• H…#297991316e
+{"@call":"concat","args":{"values":[{"@pat…#991c1d35cc → ""
+{"@call":"count","args":{"list":{"@path":"…#32681bde58 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#ecbcb95eff → null
+{"@call":"first","args":{"value":{"@path":"/draft/topic"}}} → "AI"
+{"@call":"formatString","args":{"value":"$…#7a601d381a → "1 of 3 read"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"${topic}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"top…#8edf65fc1a → [{"label":"AI","value":1},{"label":"Web","valu…#ebd2c0aabf
+{"@call":"if","args":{"condition":{"@call"…#cc6f9e9a1d → ""
+{"@call":"if","args":{"condition":{"@path"…#701e602a7a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/articles"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#33f11d4c0f → [{"id":"s1","read":true,"takeaway":"Transforme…#3cfb9e966e

@@ -1,0 +1,121 @@
+# baby-feed-log — Baby Feed Log
+
+## data
+start #f362d850d1 feeds:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","id":"s3","ml":40,"name":"First …#8d7ff78c97
+computed /view/s/count = 3
+computed /view/s/total = 160
+computed /view/s/avg = 53.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 160
+computed /view/chart = [{"label":"Bottle","value":120},{"label":"Breast","val…#19ec058ef0
+reload same; reopen same
+without /feeds: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍼 Baby Feed Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share feeds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Feed"
+    Text#tip text="Log after every feed." variant="caption"
+    Row#stats
+      Stat#st_count label="Feeds" value=3
+      Stat#st_total label="Total Amount" value=160 caption="ml"
+      Stat#st_week label="This week" value=160 caption="ml"
+    Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breast","value":…#45b44d06b3
+    TextField#search label="Search" placeholder="Find feeds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**First puree**"
+              Text#r_meta text="Dec 2 · 40 ml · Solids" variant="caption"
+            Badge#r_tag text="Solids" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit feed"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #2168507280
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Amount by Type" data=[{"label":"Bottle","value":120},{"label":"Breast","val…#19ec058ef0
+    Heatmap#heat title="Feeds by day" data=[{"date":"2026-12-01","id":"s1","ml":120,"name":"Early…#1de2dbf2ae dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New feed"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Early feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_ml label="Amount (ml)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Breast"] options=[{"label":"Breast","value":"Breast"},{"label":"Bottle"…#0e3803746e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit feed"
+    TextField#in_name label="Note" variant="shortText" value="" placeholder="e.g. Early feed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_ml label="Amount (ml)" variant="number" value=0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Breast"] options=[{"label":"Breast","value":"Breast"},{"label":"Bottle"…#0e3803746e
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete feed"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍼 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/ml = 40
+  /draft/name = "First puree"
+  /draft/remind = ∅
+  /draft/type = "Solids"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Feed deleted"]
+  headless ok "Feed deleted" unchanged
+save button={} toast=["Note is required"]
+  headless ok "Note is required" unchanged
+share button={} native=[["share","🍼 Baby Feed Log\n• First puree\n• Early feed\n• Midday"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🍼 Bab…#599e596839 → "🍼 Baby Feed Log\n• First puree\n• Early feed\n• Midday"
+{"@call":"daily","args":{"date":"date","da…#8d9d5aac85 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b509b57a26 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Breast"
+{"@call":"formatString","args":{"value":"$…#dd59551e4b → " ·  ml · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🍼…#f152a3e954 → "🍼 "
+{"@call":"formatString","args":{"value":"🍼 ${/draft/name}"}} → "🍼 "
+{"@call":"groupSum","args":{"by":"type","f…#57220e86e7 → [{"label":"Bottle","value":120},{"label":"Brea…#19ec058ef0
+{"@call":"if","args":{"condition":{"@call"…#874aca5740 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/feeds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#b11cc8862c → 53.3
+{"@call":"round","args":{"digits":2,"value…#91cf57a422 → 160
+{"@call":"round","args":{"digits":2,"value…#ca1bacf87a → 160
+{"@call":"sort","args":{"by":"date","desc"…#8cb4933d7e → [{"date":"2026-12-02","id":"s3","ml":40,"name"…#8d7ff78c97
+{"@call":"today","args":{}} → "2026-03-14"

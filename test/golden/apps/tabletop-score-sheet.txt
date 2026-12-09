@@ -1,0 +1,103 @@
+# tabletop-score-sheet — Score Sheet
+
+## data
+start #7ba86b65a8 score lines:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","player":"Ana","points":42,"round":3},{"id…#61feab4922
+computed /view/s/count = 3
+computed /view/s/total = 131
+computed /view/s/avg = 43.7
+reload same; reopen same
+without /score lines: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧮 Score Sheet" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share score lines"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Score line"
+    Text#tip text="Tap + to add points." variant="caption"
+    Row#stats
+      Stat#st_count label="Score lines" value=3
+      Stat#st_total label="Total Points" value=131 caption="pts"
+      Stat#st_avg label="Avg Points" value=43.7 caption="pts"
+    TextField#search label="Search" placeholder="Find score lines…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Ana**"
+              Text#r_meta text="42 pts · 3" variant="caption"
+            Button#r_inc action=bump{"id":"s1","v":42}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit score line"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #11075e29b5
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New score line"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_points label="Points (pts)" variant="number" value=0
+    Slider#in_round label="Round" min=1 max=20 steps=19 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit score line"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_points label="Points (pts)" variant="number" value=0
+    Slider#in_round label="Round" min=1 max=20 steps=19 value=1
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete score line"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s1","v":42} native=[["haptic",null]]
+  /score lines/0/points = 43
+  /view/list/0/points = 43
+  /view/s/avg = 44
+  /view/s/total = 132
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/player = "Ana"
+  /draft/points = 42
+  /draft/round = 3
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Score line deleted"]
+  headless ok "Score line deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","🧮 Score Sheet\n• Ana\n• Ben\n• Cleo"]]
+
+## expressions ×13
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🧮 Sco…#d7d9bbc01e → "🧮 Score Sheet\n• Ana\n• Ben\n• Cleo"
+{"@call":"find","args":{"id":{"@path":"/$e…#c1cb8c911d → null
+{"@call":"formatString","args":{"value":"$…#b677b61a3e → " pts · "
+{"@call":"formatString","args":{"value":"**${player}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#2b0530dabb → ""
+{"@call":"isEmpty","args":{"value":{"@path…#bef069701d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/score lines"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f169c75d38 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#1ff99b90c6 → 43.7
+{"@call":"round","args":{"digits":2,"value…#258c592e91 → 131
+{"@call":"sort","args":{"by":"player","des…#8dafd38e57 → [{"id":"s1","player":"Ana","points":42,"round"…#61feab4922

@@ -1,0 +1,114 @@
+# framelist-shots — Frame List
+
+## data
+start #b7fe4330d3 shots:[3] draft:object ui:object view:object
+computed /view/list = [{"got":false,"id":"s1","loc":"Garden","shot":"Bride a…#e237fac789
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Portrait","value":1},{"label":"Detail","val…#c947466ee5
+reload same; reopen same
+without /shots: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📷 Frame List" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shots"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Shot"
+    Text#tip text="Tick when captured." variant="caption"
+    Row#stats
+      Stat#st_count label="Shots" value=3
+      Stat#st_done label="Captured" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 captured"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Portrait","value…#3228647c9e
+    TextField#search label="Search" placeholder="Find shots…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Bride and dad**"
+              Text#r_meta text="Portrait · Garden" variant="caption"
+            Badge#r_tag text="Portrait" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit shot"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d848fdb6e4
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Type" data=[{"label":"Portrait","value":1},{"label":"Detail","val…#c947466ee5
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New shot"
+    TextField#in_shot label="Shot" variant="shortText" value="" placeholder="e.g. Bride and dad" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5b46edd4d0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Portrait"] options=[{"label":"Portrait","value":"Portrait"},{"label":"Det…#acda52176c
+    TextField#in_loc label="Location" variant="shortText" value="" placeholder="e.g. Garden"
+    CheckBox#in_got label="Captured" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit shot"
+    TextField#in_shot label="Shot" variant="shortText" value="" placeholder="e.g. Bride and dad" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5b46edd4d0
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Portrait"] options=[{"label":"Portrait","value":"Portrait"},{"label":"Det…#acda52176c
+    TextField#in_loc label="Location" variant="shortText" value="" placeholder="e.g. Garden"
+    CheckBox#in_got label="Captured" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete shot"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/loc = "Garden"
+  /draft/shot = "Bride and dad"
+  /draft/type = "Portrait"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Shot deleted"]
+  headless ok "Shot deleted" unchanged
+save button={} toast=["Shot is required"]
+  headless ok "Shot is required" unchanged
+share button={} native=[["share","📷 Frame List\n• Bride and dad\n• Group steps\n• Ring detail"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /shots/0/got = true
+  /view/list/0/got = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📷 Fra…#876ac5a396 → "📷 Frame List\n• Bride and dad\n• Group steps\n• Ring detail"
+{"@call":"count","args":{"list":{"@path":"…#f592edd0f9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#67a97caca6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Portrait"
+{"@call":"formatString","args":{"value":"$…#a3de375ba0 → "1 of 3 captured"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${type} · ${loc}"}} → " · "
+{"@call":"formatString","args":{"value":"**${shot}**"}} → "****"
+{"@call":"groupCount","args":{"field":"typ…#a08f2c89db → [{"label":"Portrait","value":1},{"label":"Deta…#c947466ee5
+{"@call":"if","args":{"condition":{"@call"…#3eae43349f → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#3371c0af37 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/shot"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shots"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#27ed4aa323 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"shot","desc"…#48495c3c97 → [{"got":false,"id":"s1","loc":"Garden","shot":…#e237fac789

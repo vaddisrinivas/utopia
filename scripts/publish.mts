@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { check, type UtopiaPackage } from "../src/utopia/package";
 import { writePacks } from "./packs.mts";
+const REPO = (JSON.parse(readFileSync("brand.json", "utf8")) as { repo: string }).repo; // who this build is (docs/guide/fork.md)
 import { score } from "./score.mts";
 import { fingerprint, keygen, keyOf, moveNote, recoveryNote, rev as revOf, sign, type KeyNote } from "../src/utopia/sign";
 
@@ -67,7 +68,7 @@ writeFileSync(`${dir}/README.md`, `# Utopia apps
 
 **${index.length} apps.** Each is one signed JSON file that runs in Utopia on phones, tablets and the web. They're described, not coded, and carry no code.
 
-**Get them:** in Utopia open Settings, go to App sources and add \`https://raw.githubusercontent.com/vaddisrinivas/utopia/apps/index.json\` (or this folder's own \`index.json\` URL). Every app shows up in Discover, and updates arrive on their own.
+**Get them:** in Utopia open Settings, go to App sources and add \`https://raw.githubusercontent.com/${REPO}/apps/index.json\` (or this folder's own \`index.json\` URL). Every app shows up in Discover, and updates arrive on their own.
 **Make one:** describe it in Utopia ("✨ Make it"), or write a spec and forge it.
 **Trust:** every file is signed by publisher \`${fingerprint(key)}\`. Devices pin that key per app and refuse tampered or re-signed copies.
 

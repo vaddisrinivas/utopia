@@ -1,0 +1,119 @@
+# soccer-training — Soccer Training
+
+## data
+start #43b768b807 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-10","focus":"Cone dribbling","id":"s…#5de5acaefb
+computed /view/s/count = 3
+computed /view/s/total = 165
+computed /view/s/avg = 55
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 165
+computed /view/chart = [{"label":"Passing","value":45},{"label":"Match","valu…#94879810d4
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚽ Soccer Training" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Note one thing to improve." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Duration" value=165 caption="min"
+      Stat#st_week label="This week" value=165 caption="min"
+    Chart#trend variant="columns" title="Duration · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Passing","value"…#afe0082069
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cone dribbling**"
+              Text#r_meta text="Nov 10 · 30 min · Dribbling" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8d6135099d
+    Text#empty text="" variant="caption"
+    Chart#chart title="Duration by Type" data=[{"label":"Passing","value":45},{"label":"Match","valu…#94879810d4
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Weak foot passing" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa577fcad7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_min label="Duration (min)" variant="number" value=10
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Passing"] options=[{"label":"Passing","value":"Passing"},{"label":"Shoot…#b91722046d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_focus label="Focus" variant="shortText" value="" placeholder="e.g. Weak foot passing" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fa577fcad7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_min label="Duration (min)" variant="number" value=10
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Passing"] options=[{"label":"Passing","value":"Passing"},{"label":"Shoot…#b91722046d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚽ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-10"
+  /draft/focus = "Cone dribbling"
+  /draft/id = "s3"
+  /draft/min = 30
+  /draft/remind = ∅
+  /draft/type = "Dribbling"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Focus is required"]
+  headless ok "Focus is required" unchanged
+share button={} native=[["share","⚽ Soccer Training\n• Cone dribbling\n• Sunday league\n• Weak foot passing"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚽ Soc…#dd21328a1b → "⚽ Soccer Training\n• Cone dribbling\n• Sunday…#129f521e70
+{"@call":"daily","args":{"date":"date","da…#7d8a3b4d25 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Passing"
+{"@call":"formatString","args":{"value":"$…#162169f82e → " ·  min · "
+{"@call":"formatString","args":{"value":"**${focus}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚽…#742ee02d50 → "⚽ "
+{"@call":"formatString","args":{"value":"⚽…#9b161c2ae4 → "⚽ "
+{"@call":"groupSum","args":{"by":"type","f…#6dc834cc0c → [{"label":"Passing","value":45},{"label":"Matc…#94879810d4
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#958a5d93b0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#96ae94059f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f7462dd1ef → 55
+{"@call":"round","args":{"digits":2,"value…#73ff4a0212 → 165
+{"@call":"round","args":{"digits":2,"value…#4f6a4b46cf → 165
+{"@call":"sort","args":{"by":"date","desc"…#c0db58cf9b → [{"date":"2026-11-10","focus":"Cone dribbling"…#5de5acaefb
+{"@call":"today","args":{}} → "2026-03-14"

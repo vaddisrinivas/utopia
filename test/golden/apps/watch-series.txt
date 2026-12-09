@@ -1,0 +1,126 @@
+# watch-series — Series Tracker
+
+## data
+start #1bdea4522b series:[3] draft:object ui:object view:object
+computed /view/list = [{"caughtup":false,"id":"s1","season":2,"show":"Severa…#405193bbe8
+computed /view/s/count = 3
+computed /view/s/total = 7
+computed /view/s/avg = 2.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Watching","value":2},{"label":"Finished","v…#a3686d820c
+reload same; reopen same
+without /series: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📺 Series Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share series"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Series"
+    Text#tip text="Update the episode after each watch." variant="caption"
+    Row#stats
+      Stat#st_count label="Series" value=3
+      Stat#st_done label="Caught up" value="1/3"
+      Stat#st_avg label="Avg Season" value=2.3
+    Progress#progress value=1 max=3 label="1 of 3 caught up"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Watching","value…#0676d8697f
+    TextField#search label="Search" placeholder="Find series…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Severance"
+            Column#r_info weight=1
+              Text#r_title text="**Severance**"
+              Text#r_meta text="2 · Watching" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit series"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6069162fd0
+    Text#empty text="" variant="caption"
+    Chart#chart title="Season by Status" data=[{"label":"Watching","value":2},{"label":"Finished","v…#a3686d820c
+
+## screen add
+  Column#root
+    Text#title text="## New series"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Severance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    Slider#in_season label="Season" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Watching"] options=[{"label":"Watching","value":"Watching"},{"label":"Pau…#5cd966ab08
+    CheckBox#in_caughtup label="Caught up" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit series"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Severance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    Slider#in_season label="Season" min=1 max=20 steps=19 value=1
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Watching"] options=[{"label":"Watching","value":"Watching"},{"label":"Pau…#5cd966ab08
+    CheckBox#in_caughtup label="Caught up" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete series"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/season = 2
+  /draft/show = "Severance"
+  /draft/status = "Watching"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Series deleted"]
+  headless ok "Series deleted" unchanged
+save button={} toast=["Show is required"]
+  headless ok "Show is required" unchanged
+share button={} native=[["share","📺 Series Tracker\n• Severance\n• Shogun\n• Slow Horses"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /series/0/caughtup = true
+  /view/list/0/caughtup = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["📺 Ser…#9b213ecd93 → "📺 Series Tracker\n• Severance\n• Shogun\n• Slow Horses"
+{"@call":"count","args":{"list":{"@path":"…#74ea7f5edc → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#a7c052a2ca → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Watching"
+{"@call":"formatString","args":{"value":"$…#c00aee1664 → "1 of 3 caught up"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#d61352d18d → " · "
+{"@call":"formatString","args":{"value":"${show}"}} → ""
+{"@call":"formatString","args":{"value":"**${show}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#a67a016994 → [{"label":"Watching","value":2},{"label":"Fini…#a3686d820c
+{"@call":"if","args":{"condition":{"@call"…#1a4bb9f346 → ""
+{"@call":"if","args":{"condition":{"@path"…#09413f7fca → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/show"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/series"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#0450d0eff4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f37f3734d3 → 2.3
+{"@call":"round","args":{"digits":2,"value…#d60473b726 → 7
+{"@call":"sort","args":{"by":"show","desc"…#84d30bdde4 → [{"caughtup":false,"id":"s1","season":2,"show"…#405193bbe8

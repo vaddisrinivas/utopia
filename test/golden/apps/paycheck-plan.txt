@@ -1,0 +1,115 @@
+# paycheck-plan — Paycheck Plan
+
+## data
+start #f2cbd6f399 lines:[3] draft:object ui:object view:object
+computed /view/list = [{"amount":300,"funded":false,"id":"s3","item":"Holida…#a5f7721504
+computed /view/s/count = 3
+computed /view/s/total = 1860
+computed /view/s/avg = 620
+computed /view/s/done = 1
+computed /view/chart = [{"label":"1st","value":1450},{"label":"15th","value":…#ef55436525
+reload same; reopen same
+without /lines: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗓️ Paycheck Plan" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share lines"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Line"
+    Text#tip text="Tick each line once funded." variant="caption"
+    Row#stats
+      Stat#st_count label="Lines" value=3
+      Stat#st_done label="Funded" value="1/3"
+      Stat#st_avg label="Avg Amount" value=620 caption="$"
+    Progress#progress value=1 max=3 label="1 of 3 funded"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"1st","value":"1s…#b85335e751
+    TextField#search label="Search" placeholder="Find lines…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Holiday gifts**"
+              Text#r_meta text="300 $ · Bonus" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit line"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cdd05e86a3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Amount by Payday" data=[{"label":"1st","value":1450},{"label":"15th","value":…#ef55436525
+
+## screen add
+  Column#root
+    Text#title text="## New line"
+    TextField#in_item label="Spend on" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8893d6c9df
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_payday label="Payday" displayStyle="chips" value=["1st"] options=[{"label":"1st","value":"1st"},{"label":"15th","value"…#bf21996f31
+    CheckBox#in_funded label="Funded" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit line"
+    TextField#in_item label="Spend on" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8893d6c9df
+    TextField#in_amount label="Amount ($)" variant="number" value=0
+    ChoicePicker#in_payday label="Payday" displayStyle="chips" value=["1st"] options=[{"label":"1st","value":"1st"},{"label":"15th","value"…#bf21996f31
+    CheckBox#in_funded label="Funded" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete line"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/amount = 300
+  /draft/id = "s3"
+  /draft/item = "Holiday gifts"
+  /draft/payday = "Bonus"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Line deleted"]
+  headless ok "Line deleted" unchanged
+save button={} toast=["Spend on is required"]
+  headless ok "Spend on is required" unchanged
+share button={} native=[["share","🗓️ Paycheck Plan\n• Holiday gifts\n• Phone and net\n• Rent"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /lines/2/funded = true
+  /view/list/0/funded = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"concat","args":{"values":["🗓️ Pa…#fa751c04d3 → "🗓️ Paycheck Plan\n• Holiday gifts\n• Phone and net\n• Rent"
+{"@call":"count","args":{"list":{"@path":"…#fbbfe29d6f → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#6a2b95bf74 → null
+{"@call":"first","args":{"value":{"@path":"/draft/payday"}}} → "1st"
+{"@call":"formatString","args":{"value":"$…#3d78672693 → "1 of 3 funded"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#d57cd3c32c → " $ · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupSum","args":{"by":"payday",…#74708258f5 → [{"label":"1st","value":1450},{"label":"15th",…#ef55436525
+{"@call":"if","args":{"condition":{"@call"…#e2bb1a028f → ""
+{"@call":"if","args":{"condition":{"@path"…#64e52cfa69 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/lines"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#27119d8735 → 620
+{"@call":"round","args":{"digits":2,"value…#36e6d28e7d → 1860
+{"@call":"sort","args":{"by":"item","desc"…#bfc9fa06a6 → [{"amount":300,"funded":false,"id":"s3","item"…#a5f7721504

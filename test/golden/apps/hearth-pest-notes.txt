@@ -1,0 +1,127 @@
+# hearth-pest-notes — Garden Pests
+
+## data
+start #74ca827ae7 pests:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","id":"s3","pest":"Whitefly","pla…#4ca7408fb0
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Soap","value":1},{"label":"Hand-pick","valu…#f94ab7fc7a
+reload same; reopen same
+without /pests: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐛 Garden Pests" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pest"
+    Text#tip text="Check leaf undersides." variant="caption"
+    Row#stats
+      Stat#st_count label="Pests" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Soap","value":"S…#c0072ec92f
+    TextField#search label="Search" placeholder="Find pests…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Whitefly"
+            Column#r_info weight=1
+              Text#r_title text="**Whitefly**"
+              Text#r_meta text="Dec 3 · Tomato · None" variant="caption"
+            Badge#r_tag text="None" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pest"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #41ec4ba1f3
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Treatment" data=[{"label":"Soap","value":1},{"label":"Hand-pick","valu…#f94ab7fc7a
+    Heatmap#heat title="Pests by day" data=[{"date":"2026-11-28","id":"s1","pest":"Aphids","plant…#f609efe82d dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New pest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pest label="Pest" variant="shortText" value="" placeholder="e.g. Aphids" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7a32024a2a
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Kale"
+    ChoicePicker#in_treatment label="Treatment" displayStyle="chips" value=["Soap"] options=[{"label":"Soap","value":"Soap"},{"label":"Hand-pick",…#0ae4b1efc2
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pest"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pest label="Pest" variant="shortText" value="" placeholder="e.g. Aphids" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7a32024a2a
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_plant label="Plant" variant="shortText" value="" placeholder="e.g. Kale"
+    ChoicePicker#in_treatment label="Treatment" displayStyle="chips" value=["Soap"] options=[{"label":"Soap","value":"Soap"},{"label":"Hand-pick",…#0ae4b1efc2
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐛 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/pest = "Whitefly"
+  /draft/photo = ∅
+  /draft/plant = "Tomato"
+  /draft/remind = ∅
+  /draft/treatment = "None"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Pest deleted"]
+  headless ok "Pest deleted" unchanged
+save button={} toast=["Pest is required"]
+  headless ok "Pest is required" unchanged
+share button={} native=[["share","🐛 Garden Pests\n• Whitefly\n• Slugs\n• Aphids"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🐛 Gar…#8fdb3672fe → "🐛 Garden Pests\n• Whitefly\n• Slugs\n• Aphids"
+{"@call":"count","args":{"above":{"date":{…#cfec81fae4 → 3
+{"@call":"daily","args":{"date":"date","da…#6397e78281 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#4a167980c0 → null
+{"@call":"first","args":{"value":{"@path":…#58aecb5864 → "Soap"
+{"@call":"formatString","args":{"value":"$…#4427c4cff7 → " ·  · "
+{"@call":"formatString","args":{"value":"${pest}"}} → ""
+{"@call":"formatString","args":{"value":"**${pest}**"}} → "****"
+{"@call":"formatString","args":{"value":"🐛…#67cd628ca5 → "🐛 "
+{"@call":"formatString","args":{"value":"🐛 ${/draft/pest}"}} → "🐛 "
+{"@call":"groupCount","args":{"field":"tre…#6e0aa132a3 → [{"label":"Soap","value":1},{"label":"Hand-pic…#f94ab7fc7a
+{"@call":"if","args":{"condition":{"@call"…#750d7ac369 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pest"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pests"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#3574e49132 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#f8f66d1685 → [{"date":"2026-12-03","id":"s3","pest":"Whitef…#4ca7408fb0
+{"@call":"today","args":{}} → "2026-03-14"

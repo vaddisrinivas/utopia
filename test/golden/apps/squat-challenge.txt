@@ -1,0 +1,120 @@
+# squat-challenge — Squat Challenge
+
+## data
+start #27521f4a25 days:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-03","id":"s3","name":"Day 3","reps":…#a51627eae1
+computed /view/s/count = 3
+computed /view/s/total = 105
+computed /view/s/avg = 35
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /days: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🦵 Squat Challenge" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share days"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Day"
+    Text#tip text="Add 5 squats every few days." variant="caption"
+    Row#stats
+      Stat#st_count label="Days" value=3
+      Stat#st_total label="Total Squats" value=105 caption="reps"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find days…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Day 3**"
+              Text#r_meta text="Nov 3 · 40 reps" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":40}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9376e47152
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New day"
+    TextField#in_name label="Day" variant="shortText" value="" placeholder="e.g. Day 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_reps label="Squats (reps)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit day"
+    TextField#in_name label="Day" variant="shortText" value="" placeholder="e.g. Day 1" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_reps label="Squats (reps)" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete day"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":40} native=[["haptic",null]]
+  /days/2/reps = 41
+  /view/list/0/reps = 41
+  /view/s/avg = 35.3
+  /view/s/total = 106
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🦵 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-03"
+  /draft/id = "s3"
+  /draft/name = "Day 3"
+  /draft/remind = ∅
+  /draft/reps = 40
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Day deleted"]
+  headless ok "Day deleted" unchanged
+save button={} toast=["Day is required"]
+  headless ok "Day is required" unchanged
+share button={} native=[["share","🦵 Squat Challenge\n• Day 3\n• Day 2\n• Day 1"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🦵 Squ…#3c3ddd6e7a → "🦵 Squat Challenge\n• Day 3\n• Day 2\n• Day 1"
+{"@call":"count","args":{"above":{"date":{…#8e60de3ff2 → 3
+{"@call":"daily","args":{"date":"date","da…#5bb2e74b36 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
+{"@call":"formatString","args":{"value":"$…#3f9177f914 → " ·  reps"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🦵…#4f69dc7d76 → "🦵 "
+{"@call":"formatString","args":{"value":"🦵 ${/draft/name}"}} → "🦵 "
+{"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/days"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#d3d05c256d → 35
+{"@call":"round","args":{"digits":2,"value…#4137a8fc97 → 105
+{"@call":"sort","args":{"by":"date","desc"…#e9bc8d475f → [{"date":"2026-11-03","id":"s3","name":"Day 3"…#a51627eae1
+{"@call":"today","args":{}} → "2026-03-14"

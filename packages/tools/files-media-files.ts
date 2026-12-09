@@ -2,13 +2,14 @@
 // pick, or a single archive whose entries stand in for the folder's contents.
 import { md5, sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
+import { diffArrays } from "diff";
 import { gzipSync } from "fflate";
 import { COMPRESSORS, decompress, gzName, kind, readArchive, readTar, readZip, writeTar, writeZip, type Entry, type Kind } from "./files-media-archive";
 import { brotli } from "./files-media-brotli";
 import { bzip2 } from "./files-media-bzip2";
 import { lz4, lzma, xz } from "./files-media-lz";
 import { imageSize, sniff } from "./files-media-sniff";
-import { isSqlite, sqliteCounts, sqliteSchema } from "./files-media-sqlite";
+import { isSqlite, sqliteCounts, sqliteSchema, sqlReady } from "./files-media-sqlite";
 import { zstd } from "./files-media-zstd";
 import { file, hex, lines, stem, str, tool, utf8, type Bytes, type Field, type Tool } from "./kit";
 
@@ -96,21 +97,15 @@ function dupGroups(items: Item[]) {
   return groups.sort((a, b) => b.size * b.files.length - a.size * a.files.length);
 }
 
-/** Line diff (common prefix/suffix trimmed, LCS in the middle). */
+/** Line diff: "@@ line N @@" before each changed run, then "- old" / "+ new" lines. */
 export function diffLines(a: string[], b: string[]) {
-  let s = 0, ea = a.length, eb = b.length;
-  while (s < ea && s < eb && a[s] === b[s]) s++;
-  while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
-  const A = a.slice(s, ea), B = b.slice(s, eb), out: string[] = [];
-  if (A.length * B.length > 4e6) return [`@@ line ${s + 1} @@`, ...A.slice(0, 50).map((l) => `- ${l}`), ...B.slice(0, 50).map((l) => `+ ${l}`), "(large change, truncated)"];
-  const L = Array.from({ length: A.length + 1 }, () => new Uint32Array(B.length + 1));
-  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  let i = 0, j = 0, line = s + 1, hunk = false;
-  while (i < A.length || j < B.length) {
-    if (i < A.length && j < B.length && A[i] === B[j]) { i++; j++; line++; hunk = false; continue; }
+  const out: string[] = [];
+  let line = 1, hunk = false;
+  for (const c of diffArrays(a, b)) {
+    if (!c.added && !c.removed) { line += c.count; hunk = false; continue; }
     if (!hunk) { out.push(`@@ line ${line} @@`); hunk = true; }
-    if (i < A.length && (j === B.length || L[i + 1][j] >= L[i][j + 1])) { out.push(`- ${A[i++]}`); line++; }
-    else out.push(`+ ${B[j++]}`);
+    for (const v of c.value) out.push(`${c.added ? "+" : "-"} ${v}`);
+    if (c.removed) line += c.count;
   }
   return out;
 }
@@ -517,12 +512,12 @@ export const tools: Tool[] = [
   tool({
     id: "compare-two-documents-archives-or-database-schemas", name: "Compare Two Files", summary: "Line diff for documents, entry diff for archives, schema diff for SQLite databases, byte diff otherwise.", group: "files",
     in: [{ name: "a", kind: "file", label: "First" }, { name: "b", kind: "file", label: "Second" }],
-    run: (i) => compare(i.a, i.b),
+    run: async (i) => { await sqlReady; return compare(i.a, i.b); },
     tests: [[{ a: file("a.txt", "one\ntwo\nthree\n"), b: file("b.txt", "one\n2\nthree\nfour\n") }, "--- a.txt\n+++ b.txt\n@@ line 2 @@\n- two\n+ 2\n@@ line 4 @@\n+ four"], [{ a: file("a.bin", Uint8Array.of(1, 2, 3)), b: file("b.bin", Uint8Array.of(1, 9, 3, 4)) }, "The files differ: 3 B vs 4 B, first difference at byte 1, 2 bytes differ"]],
   }),
   tool({
     id: "preview-text-documents-archives-and-databases", name: "Preview File", summary: "A quick look inside: text lines, archive entries, SQLite tables, image size, or a hex dump.", group: "files", in: [FILE, { name: "lines", kind: "number", value: 40 }],
-    run: (i) => preview((i.file as Bytes).data, (i.file as Bytes).name, i.lines ?? 40),
+    run: async (i) => { await sqlReady; return preview((i.file as Bytes).data, (i.file as Bytes).name, i.lines ?? 40); },
     tests: [[{ file: file("n.txt", "alpha\nbeta\ngamma"), lines: 2 }, "Text · text/plain · 16 B\n3 lines\n\nalpha\nbeta\n… 1 more lines"], [{ file: file("a.zip", archiveSample()) }, (o) => /^Zip archive .*\n3 entries\n/.test(String(o)) && /docs\/readme\.txt/.test(String(o))], [{ file: file("b.bin", Uint8Array.of(0, 1, 2, 65)) }, (o) => String(o) === `Binary data · application/octet-stream · 4 B\n\n00000000  ${"00 01 02 41".padEnd(47)}  ...A`]],
   }),
   tool({

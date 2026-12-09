@@ -1,0 +1,124 @@
+# benchwarmer-waivers — Waiver Wire Watch
+
+## data
+start #5a9b9658ba targets:[3] draft:object ui:object view:object
+computed /view/list = [{"claimed":false,"id":"s3","player":"Al Soto","rank":…#3c01f8e942
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/s/done = 1
+reload same; reopen same
+without /targets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Waiver Wire Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share targets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Target"
+    Text#tip text="Claim before Wednesday." variant="caption"
+    Row#stats
+      Stat#st_count label="Targets" value=3
+      Stat#st_done label="Claimed" value="1/3"
+      Stat#st_avg label="Avg Priority" value=2
+    Ring#progress value=1 max=3 size=92 label="1 of 3 claimed"
+    TextField#search label="Search" placeholder="Find targets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Al Soto"
+            Column#r_info weight=1
+              Text#r_title text="**Al Soto**"
+              Text#r_meta text="Bye-week fill · 3" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit target"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #57db3fa07b
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New target"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Tim Voss" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_why label="Why" variant="shortText" value="" placeholder="e.g. Injury cover"
+    Slider#in_rank label="Priority" min=1 max=10 steps=9 value=1
+    CheckBox#in_claimed label="Claimed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit target"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Tim Voss" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    TextField#in_why label="Why" variant="shortText" value="" placeholder="e.g. Injury cover"
+    Slider#in_rank label="Priority" min=1 max=10 steps=9 value=1
+    CheckBox#in_claimed label="Claimed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete target"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/player = "Al Soto"
+  /draft/rank = 3
+  /draft/why = "Bye-week fill"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Target deleted"]
+  headless ok "Target deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","🔥 Waiver Wire Watch\n• Al Soto\n• Ray Kim\n• Tim Voss"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /targets/2/claimed = true
+  /view/list/0/claimed = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🔥 Wai…#2582641436 → "🔥 Waiver Wire Watch\n• Al Soto\n• Ray Kim\n• Tim Voss"
+{"@call":"count","args":{"list":{"@path":"…#32e436ebcb → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#9f65458d3a → null
+{"@call":"formatString","args":{"value":"$…#4e59f260dd → "1 of 3 claimed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${player}"}} → ""
+{"@call":"formatString","args":{"value":"${why} · ${rank}"}} → " · "
+{"@call":"formatString","args":{"value":"**${player}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#88e52d2e51 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#26b54f28d9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#bef069701d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/targets"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#f169c75d38 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e2e8ffefb2 → 2
+{"@call":"round","args":{"digits":2,"value…#294f80a564 → 6
+{"@call":"sort","args":{"by":"player","des…#92e52e24ef → [{"claimed":false,"id":"s3","player":"Al Soto"…#3c01f8e942

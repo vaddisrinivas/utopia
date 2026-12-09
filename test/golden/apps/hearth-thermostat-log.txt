@@ -1,0 +1,129 @@
+# hearth-thermostat-log — Thermostat Log
+
+## data
+start #e1dc0daf42 settings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-05","id":"s3","mode":"Heat","temp":6…#99cb7112bf
+computed /view/s/count = 3
+computed /view/s/total = 203
+computed /view/s/avg = 67.7
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 203
+computed /view/chart = [{"label":"Heat","value":137},{"label":"Away","value":66}]
+reload same; reopen same
+without /settings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌡️ Thermostat Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share settings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Setting"
+    Text#tip text="Lower 2 degrees at night." variant="caption"
+    Row#stats
+      Stat#st_count label="Settings" value=3
+      Stat#st_total label="Total Temp" value=203 caption="F"
+      Stat#st_week label="This week" value=203 caption="F"
+    Chart#trend variant="columns" title="Temp · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Heat","value":"H…#b092d0b6ad
+    TextField#search label="Search" placeholder="Find settings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="2026-12-05"
+            Column#r_info weight=1
+              Text#r_title text="**2026-12-05**"
+              Text#r_meta text="69 F · Heat" variant="caption"
+            Badge#r_tag text="Heat" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit setting"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #dbe1962cf9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Temp by Mode" data=[{"label":"Heat","value":137},{"label":"Away","value":66}]
+    Heatmap#heat title="Settings by day" data=[{"date":"2026-12-01","id":"s1","mode":"Heat","temp":6…#1f67bb0ac2 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New setting"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_date label="Date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    Slider#in_temp label="Temp (F)" min=0 max=90 steps=90 value=0
+    ChoicePicker#in_mode label="Mode" displayStyle="chips" value=["Heat"] options=[{"label":"Heat","value":"Heat"},{"label":"Cool","valu…#ca7a81b1a1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit setting"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    DateTimeInput#in_date label="Date" enableDate=true value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
+    Slider#in_temp label="Temp (F)" min=0 max=90 steps=90 value=0
+    ChoicePicker#in_mode label="Mode" displayStyle="chips" value=["Heat"] options=[{"label":"Heat","value":"Heat"},{"label":"Cool","valu…#ca7a81b1a1
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete setting"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌡️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-05"
+  /draft/id = "s3"
+  /draft/mode = "Heat"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/temp = 69
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Setting deleted"]
+  headless ok "Setting deleted" unchanged
+save button={} toast=["Date is required"]
+  headless ok "Date is required" unchanged
+share button={} native=[["share","🌡️ Thermostat Log\n• 2026-12-05\n• 2026-12-03\n• 2026-12-01"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🌡️ Th…#e22d07177b → "🌡️ Thermostat Log\n• 2026-12-05\n• 2026-12-03\n• 2026-12-01"
+{"@call":"daily","args":{"date":"date","da…#76be90519b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#54a09160c8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/mode"}}} → "Heat"
+{"@call":"formatString","args":{"value":"${date}"}} → ""
+{"@call":"formatString","args":{"value":"$…#0c1ab03f30 → " F · "
+{"@call":"formatString","args":{"value":"**${date}**"}} → "****"
+{"@call":"formatString","args":{"value":"🌡…#d9e228dea5 → "🌡️ "
+{"@call":"formatString","args":{"value":"🌡…#99a12836fc → "🌡️ "
+{"@call":"groupSum","args":{"by":"mode","f…#ddd4e7a35f → [{"label":"Heat","value":137},{"label":"Away","value":66}]
+{"@call":"if","args":{"condition":{"@call"…#33cd07f0a0 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/settings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ed7a6118af → 67.7
+{"@call":"round","args":{"digits":2,"value…#d2b0efe90e → 203
+{"@call":"round","args":{"digits":2,"value…#4020d67a04 → 203
+{"@call":"sort","args":{"by":"date","desc"…#7b4fb0913b → [{"date":"2026-12-05","id":"s3","mode":"Heat",…#99cb7112bf
+{"@call":"today","args":{}} → "2026-03-14"

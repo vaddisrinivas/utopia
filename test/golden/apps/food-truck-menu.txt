@@ -1,0 +1,126 @@
+# food-truck-menu — Truck Menu
+
+## data
+start #757c359801 dishes:[4] draft:object ui:object view:object
+computed /view/list = [{"cat":"Taco","dish":"Carnitas taco","id":"s1","out":…#8e18ed752f
+computed /view/s/count = 4
+computed /view/s/total = 23
+computed /view/s/avg = 5.8
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Taco","value":4},{"label":"Bowl","value":11…#66183a1e7c
+reload same; reopen same
+without /dishes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🚚 Truck Menu" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share dishes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Dish"
+    Text#tip text="Tick sold-out items." variant="caption"
+    Row#stats
+      Stat#st_count label="Dishes" value=4
+      Stat#st_done label="Sold out" value="1/4"
+      Stat#st_avg label="Avg Price" value=5.8 caption="$"
+    Progress#progress value=1 max=4 label="1 of 4 sold out"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Taco","value":"T…#1a4dc8631c
+    TextField#search label="Search" placeholder="Find dishes…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Carnitas taco"
+            Column#r_info weight=1
+              Text#r_title text="**Carnitas taco**"
+              Text#r_meta text="Taco · 4 $" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dish"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #f0b9fd2931
+    Text#empty text="" variant="caption"
+    Chart#chart title="Price by Type" data=[{"label":"Taco","value":4},{"label":"Bowl","value":11…#66183a1e7c
+
+## screen add
+  Column#root
+    Text#title text="## New dish"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Carnitas taco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    ChoicePicker#in_cat label="Type" displayStyle="chips" value=["Taco"] options=[{"label":"Taco","value":"Taco"},{"label":"Bowl","valu…#59e47f5c88
+    Slider#in_price label="Price ($)" min=1 max=50 steps=49 value=1
+    CheckBox#in_out label="Sold out" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit dish"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Carnitas taco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    ChoicePicker#in_cat label="Type" displayStyle="chips" value=["Taco"] options=[{"label":"Taco","value":"Taco"},{"label":"Bowl","valu…#59e47f5c88
+    Slider#in_price label="Price ($)" min=1 max=50 steps=49 value=1
+    CheckBox#in_out label="Sold out" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete dish"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/cat = "Taco"
+  /draft/dish = "Carnitas taco"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/price = 4
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Dish deleted"]
+  headless ok "Dish deleted" unchanged
+save button={} toast=["Dish is required"]
+  headless ok "Dish is required" unchanged
+share button={} native=[["share","🚚 Truck Menu\n• Carnitas taco\n• Elote\n• Horchata\n• Rice bowl"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /dishes/0/out = true
+  /view/list/0/out = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🚚 Tru…#e55802d449 → "🚚 Truck Menu\n• Carnitas taco\n• Elote\n• Hor…#76be711c37
+{"@call":"count","args":{"list":{"@path":"…#564a513bbc → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#acc0ed4bba → null
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Taco"
+{"@call":"formatString","args":{"value":"$…#632cd87d6c → "1 of 4 sold out"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/4"
+{"@call":"formatString","args":{"value":"$…#a02f70d0db → " ·  $"
+{"@call":"formatString","args":{"value":"${dish}"}} → ""
+{"@call":"formatString","args":{"value":"**${dish}**"}} → "****"
+{"@call":"groupSum","args":{"by":"cat","fi…#37b994e94c → [{"label":"Taco","value":4},{"label":"Bowl","v…#66183a1e7c
+{"@call":"if","args":{"condition":{"@call"…#77d29b0593 → ""
+{"@call":"if","args":{"condition":{"@path"…#a2d34efc42 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/dish"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/dishes"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#26a04d5035 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#a9c867f9c2 → 5.8
+{"@call":"round","args":{"digits":2,"value…#fbc410200b → 23
+{"@call":"sort","args":{"by":"dish","desc"…#1bc3ee9490 → [{"cat":"Taco","dish":"Carnitas taco","id":"s1…#8e18ed752f

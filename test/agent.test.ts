@@ -1,0 +1,59 @@
+// The chat assistant's tools: a mock model asks, the tool changes the app, Undo puts it back; removals wait for a tap.
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { parsePackage } from "../src/utopia/package";
+
+vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
+vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
+vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+vi.doMock("../src/utopia/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
+const store = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
+const { library } = await import("../src/utopia/device");
+const { tools } = await import("../src/utopia/agent");
+const opts = { toolCallId: "t", messages: [] } as never;
+
+describe("assistant tools", () => {
+  library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+
+  it("adds to a list and undoes it", async () => {
+    const t = tools();
+    expect(Object.keys(t)).toEqual(expect.arrayContaining(["list_apps", "read_app", "search", "edit_list", "install_app", "open"]));
+    const r = await t.edit_list.execute!({ app: "habits", list: "habits", add: { name: "Read" } }, opts) as { ok: boolean; undo: { app: string; at: number } };
+    expect(r.ok).toBe(true);
+    expect((library.data("habits")!.habits as unknown[]).length).toBe(2);
+    library.restore(r.undo.app, r.undo.at);
+    expect(library.data("habits")!.habits).toEqual([{ id: "a", name: "Run" }]);
+  });
+
+  it("asks before removing or installing", async () => {
+    const t = tools();
+    const ask = (n: string, a: object) => typeof t[n].needsApproval === "function" ? (t[n].needsApproval as (a: object, o: never) => boolean)(a, opts) : t[n].needsApproval;
+    expect(await ask("edit_list", { app: "habits", list: "habits", remove: "a" })).toBe(true);
+    expect(await ask("edit_list", { app: "habits", list: "habits", add: {} })).toBe(false);
+    expect(ask("install_app", { id: "x" })).toBe(true);
+  });
+
+  it("edits an app never opened yet, from the data it starts with", async () => {
+    library.install(parsePackage(JSON.parse(readFileSync("apps/food.utopia.json", "utf8"))));
+    const r = (await tools().edit_list.execute!({ app: "food", list: "shopping", add: { name: "Oat milk" } }, opts)) as { ok: boolean };
+    expect(r.ok).toBe(true);
+    expect(JSON.stringify(library.data("food"))).toContain("Oat milk");
+  });
+
+  it("offers no Undo when an app's action fails", async () => {
+    library.install(parsePackage(JSON.parse(readFileSync("apps/food.utopia.json", "utf8")))); // asks for permissions, not yet allowed: its actions refuse
+    const r = (await tools().food_add_shop.execute!({}, opts)) as { ok: boolean; text: string; undo?: unknown };
+    expect(r).toMatchObject({ ok: false });
+    expect(r.text).toMatch(/allowed/);
+    expect(r.undo).toBeUndefined();
+  });
+
+  it("reads an app through the MCP tools", async () => {
+    const out = await tools().read_app.execute!({ app: "habits" }, opts);
+    expect(String(out)).toContain("Run");
+  });
+});

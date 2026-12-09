@@ -1,0 +1,118 @@
+# house-meeting — House Meeting
+
+## data
+start #7baf4af976 topics:[3] draft:object ui:object view:object
+computed /view/list = [{"decision":"Review in January","id":"s3","owner":"Al…#7dd04c8910
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Kim","value":1},{"label":"Jo","value":1},{"…#05c48468c3
+reload same; reopen same
+without /topics: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗣️ House Meeting" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share topics"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Topic"
+    Text#tip text="Cap the meeting at 30 minutes." variant="caption"
+    Row#stats
+      Stat#st_count label="Topics" value=3
+      Stat#st_done label="Resolved" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 resolved"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Alex","value":"A…#89a554d7d7
+    TextField#search label="Search" placeholder="Find topics…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Heating budget**"
+              Text#r_meta text="Alex" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit topic"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4a022fc7b6
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Raised by" data=[{"label":"Kim","value":1},{"label":"Jo","value":1},{"…#05c48468c3
+
+## screen add
+  Column#root
+    Text#title text="## New topic"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Quiet hours" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    ChoicePicker#in_owner label="Raised by" displayStyle="chips" value=["Alex"] options=[{"label":"Alex","value":"Alex"},{"label":"Sam","value…#06416ef503
+    TextField#in_decision label="Decision" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate decision"
+    CheckBox#in_resolved label="Resolved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit topic"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Quiet hours" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    ChoicePicker#in_owner label="Raised by" displayStyle="chips" value=["Alex"] options=[{"label":"Alex","value":"Alex"},{"label":"Sam","value…#06416ef503
+    TextField#in_decision label="Decision" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate decision"
+    CheckBox#in_resolved label="Resolved" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete topic"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/decision = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/decision = "Review in January"
+  /draft/id = "s3"
+  /draft/owner = "Alex"
+  /draft/topic = "Heating budget"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Topic deleted"]
+  headless ok "Topic deleted" unchanged
+save button={} toast=["Topic is required"]
+  headless ok "Topic is required" unchanged
+share button={} native=[["share","🗣️ House Meeting\n• Heating budget\n• New sofa\n• Quiet hours"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /topics/2/resolved = true
+  /view/list/0/resolved = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🗣️ Ho…#bbf9db5b92 → "🗣️ House Meeting\n• Heating budget\n• New sofa\n• Quiet hours"
+{"@call":"concat","args":{"values":[{"@pat…#69faa8e9e3 → ""
+{"@call":"count","args":{"list":{"@path":"…#f73075c03e → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#87f2e7ceaa → null
+{"@call":"first","args":{"value":{"@path":"/draft/owner"}}} → "Alex"
+{"@call":"formatString","args":{"value":"$…#c325d6fa5b → "1 of 3 resolved"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${owner}"}} → ""
+{"@call":"formatString","args":{"value":"**${topic}**"}} → "****"
+{"@call":"groupCount","args":{"field":"own…#4057c52919 → [{"label":"Kim","value":1},{"label":"Jo","valu…#05c48468c3
+{"@call":"if","args":{"condition":{"@call"…#5612f0a08c → ""
+{"@call":"if","args":{"condition":{"@path"…#1d604fad4d → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#16498c9a48 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/topics"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#f7d8f8183d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"topic","desc…#92de6b90a0 → [{"decision":"Review in January","id":"s3","ow…#7dd04c8910

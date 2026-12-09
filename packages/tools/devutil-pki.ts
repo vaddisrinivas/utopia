@@ -1,28 +1,18 @@
+import "reflect-metadata"; // tsyringe (inside @peculiar/x509) needs the polyfill first; a transitive dependency of @peculiar/x509
+import { AuthorityKeyIdentifierExtension, BasicConstraintsExtension, ExtendedKeyUsageExtension, KeyUsageFlags, KeyUsagesExtension, Pkcs10CertificateRequest, SubjectAlternativeNameExtension, SubjectKeyIdentifierExtension, X509Certificate, type Extension } from "@peculiar/x509";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { p256, p384, p521 } from "@noble/curves/nist.js";
 import { md5, sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
-import { b64, file, hex, str, unb64, utf8, type Bytes, type Tool } from "./kit";
+import { b64, file, hex, str, unb64, unhex, utf8, type Bytes, type Tool } from "./kit";
 import { bigOf, bigToBytes, bitLen, bytesToBig, cat, ch, fil, gcd, isPrime, latin1, modInv, modPow, N, nf, rand, randBig, randomPrime, S, T, txt } from "./devutil-lib";
 import * as FX from "./devutil-fixtures";
+import { parseDer, type Node as Asn1Node } from "./chef-g-p-asn1";
 
 // ================= ASN.1 / DER =================
 type Node = { tag: number; cons: boolean; off: number; hl: number; len: number; v: Uint8Array; kids: Node[] };
-export const der = (b: Uint8Array, off = 0, end = b.length, base = 0): Node[] => {
-  const out: Node[] = [];
-  while (off < end) {
-    const tag = b[off]; let p = off + 1;
-    if ((tag & 31) === 31) while (b[p++] & 0x80);
-    let len = b[p++];
-    if (len === 0x80) throw new Error("Indefinite-length BER isn't DER");
-    if (len & 0x80) { const n = len & 0x7f; len = 0; for (let k = 0; k < n; k++) len = len * 256 + b[p++]; }
-    if (p + len > end) throw new Error(`Truncated ASN.1 at offset ${base + off}`);
-    const v = b.subarray(p, p + len), cons = !!(tag & 0x20);
-    out.push({ tag, cons, off: base + off, hl: p - off, len, v, kids: cons ? der(v, 0, len, base + p) : [] });
-    off = p + len;
-  }
-  return out;
-};
+const node = (n: Asn1Node): Node => ({ tag: n.der[0], cons: n.cons, off: n.start, hl: n.hl, len: n.len, v: n.v, kids: (n.kids ?? []).map(node) });
+const der = (b: Uint8Array): Node[] => parseDer(b).map(node);
 const one = (b: Uint8Array) => der(b)[0];
 const lenB = (n: number) => (n < 128 ? Uint8Array.of(n) : (() => { const x = bigToBytes(BigInt(n)); return cat(Uint8Array.of(0x80 | x.length), x); })());
 const tlv = (tag: number, ...c: Uint8Array[]) => { const v = cat(...c); return cat(Uint8Array.of(tag), lenB(v.length), v); };
@@ -195,7 +185,7 @@ const pubKey = (b: Uint8Array): Key => {
   if (/PRIVATE KEY-----/.test(t)) return privKey(b).key;
   const p = ders(b, /PUBLIC KEY|CERTIFICATE$|^DER$/)[0], n = one(p.der);
   if (p.label === "RSA PUBLIC KEY") return { kind: "rsa", n: intOf(n.kids[0]), e: intOf(n.kids[1]) };
-  if (p.label === "CERTIFICATE" || (n.kids[0].tag === 0x30 && n.kids[0].kids.length > 5)) return fromSpki(tbsFields(n).spki);
+  if (p.label === "CERTIFICATE" || (n.kids[0].tag === 0x30 && n.kids[0].kids.length > 5)) return fromSpki(one(new Uint8Array(new X509Certificate(ab(p.der)).publicKey.rawData)));
   return fromSpki(n);
 };
 
@@ -232,56 +222,33 @@ const verifyWith = (k: Key, m: Uint8Array, sig: Uint8Array, h = "sha256") => {
     return ed25519.verify(sig, m, k.pub);
   } catch { return false; }
 };
-const SIG_ALG: Record<string, [string, string]> = {
-  "1.2.840.113549.1.1.5": ["rsa", "sha1"], "1.2.840.113549.1.1.11": ["rsa", "sha256"], "1.2.840.113549.1.1.12": ["rsa", "sha384"], "1.2.840.113549.1.1.13": ["rsa", "sha512"],
-  "1.2.840.10045.4.3.2": ["ec", "sha256"], "1.2.840.10045.4.3.3": ["ec", "sha384"], "1.2.840.10045.4.3.4": ["ec", "sha512"], "1.3.101.112": ["ed25519", ""],
+// ================= X.509 / CSR (@peculiar/x509) =================
+const ab = (d: Uint8Array) => d.slice().buffer;
+const keyInfo = (a: any) => (a.modulusLength ? { algorithm: "RSA", bits: a.modulusLength, exponent: Number(bytesToBig(new Uint8Array(a.publicExponent))) } : a.namedCurve ? { algorithm: `EC ${a.namedCurve}`, bits: +a.namedCurve.slice(2) } : { algorithm: a.name, bits: 256 });
+const sigName = (a: any) => [a.name, a.hash?.name].filter(Boolean).join(" ");
+const extVal = (e: Extension): unknown =>
+  e instanceof SubjectAlternativeNameExtension ? e.names.items.map((n) => `${n.type}:${n.value}`)
+  : e instanceof BasicConstraintsExtension ? `CA:${e.ca ? "TRUE" : "FALSE"}${e.pathLength !== undefined ? `, pathlen:${e.pathLength}` : ""}`
+  : e instanceof KeyUsagesExtension ? Object.keys(KeyUsageFlags).filter((k) => isNaN(+k) && e.usages & (KeyUsageFlags as any)[k])
+  : e instanceof ExtendedKeyUsageExtension ? e.usages.map((o) => oidName(String(o)))
+  : e instanceof SubjectKeyIdentifierExtension || e instanceof AuthorityKeyIdentifierExtension ? colons(unhex(e.keyId ?? ""))
+  : hex(new Uint8Array(e.value));
+const extensions = (l: Extension[]) => Object.fromEntries(l.map((e) => [oidName(e.type) + (e.critical ? " (critical)" : ""), extVal(e)]));
+// Ed25519 is missing from WebCrypto in older WebViews (Android System WebView before 137): check those signatures with noble.
+const verifyCert = (c: X509Certificate, d: Uint8Array) => {
+  if (c.publicKey.algorithm.name !== "Ed25519") return c.verify();
+  const [tbs, , sig] = parseDer(d)[0].kids!;
+  return verifyWith(fromSpki(one(new Uint8Array(c.publicKey.rawData))), tbs.der, sig.v.subarray(1));
 };
-/** Check the signature on a certificate or CSR (outer SEQUENCE of tbs, alg, sig) with a key. */
-const sigOk = (outer: Node, raw: Uint8Array, k: Key) => {
-  const [tbs, alg, sig] = outer.kids, a = SIG_ALG[oidDec(alg.kids[0].v)];
-  if (!a || a[0] !== k.kind) return false;
-  return verifyWith(k, raw.subarray(tbs.off, tbs.off + tbs.hl + tbs.len), sig.v.subarray(1), a[1]); // node offsets are absolute within `raw`
-};
-const describeKey = (k: Key) => (k.kind === "rsa" ? { algorithm: "RSA", bits: bitLen(k.n), exponent: Number(k.e) } : k.kind === "ec" ? { algorithm: `EC ${k.curve}`, bits: keyBits(k) } : { algorithm: "Ed25519", bits: 256 });
-
-// ================= X.509 =================
-const name = (n: Node) => n.kids.flatMap((rdn) => rdn.kids.map((av) => { const o = oidName(oidDec(av.kids[0].v)); return `${SHORT[o] ?? o}=${strVal(av.kids[1])}`; })).join(", ");
-const gn = (n: Node) => { const t = n.tag & 31; return t === 2 ? `DNS:${latin1(n.v)}` : t === 1 ? `email:${latin1(n.v)}` : t === 6 ? `URI:${latin1(n.v)}` : t === 7 ? `IP:${n.v.length === 4 ? n.v.join(".") : hex(n.v).replace(/(.{4})(?=.)/g, "$1:")}` : t === 4 ? `DirName:${name(n.kids[0])}` : `other:${hex(n.v)}`; };
-const KU = ["Digital Signature", "Non Repudiation", "Key Encipherment", "Data Encipherment", "Key Agreement", "Certificate Sign", "CRL Sign", "Encipher Only", "Decipher Only"];
-const extensions = (list: Node[]) => Object.fromEntries(list.map((e) => {
-  const oid = oidDec(e.kids[0].v), crit = e.kids[1].tag === 1 && e.kids[1].v[0] !== 0, v = one(e.kids[e.kids.length - 1].v); let val: unknown;
-  switch (oid) {
-    case "2.5.29.17": case "2.5.29.18": val = v.kids.map(gn); break;
-    case "2.5.29.19": val = `CA:${v.kids[0]?.tag === 1 && v.kids[0].v[0] ? "TRUE" : "FALSE"}${v.kids.find((x) => x.tag === 2) ? `, pathlen:${intOf(v.kids.find((x) => x.tag === 2)!)}` : ""}`; break;
-    case "2.5.29.15": { const bits = v.v.subarray(1), names = KU.filter((_, i) => bits[i >> 3] & (0x80 >> (i & 7))); val = names; break; }
-    case "2.5.29.37": val = v.kids.map((x) => oidName(oidDec(x.v))); break;
-    case "2.5.29.14": val = colons(v.v); break;
-    case "2.5.29.35": val = v.kids.filter((x) => (x.tag & 31) === 0).map((x) => colons(x.v))[0] ?? ""; break;
-    case "1.3.6.1.5.5.7.1.1": val = v.kids.map((ad) => `${oidName(oidDec(ad.kids[0].v))} - ${gn(ad.kids[1])}`); break;
-    case "2.5.29.31": val = v.kids.flatMap((dp) => dp.kids.flatMap((x) => x.kids.flatMap((y) => y.kids.map(gn)))); break;
-    case "2.5.29.32": val = v.kids.map((p) => oidName(oidDec(p.kids[0].v))); break;
-    default: val = hex(e.kids[e.kids.length - 1].v);
-  }
-  return [oidName(oid) + (crit ? " (critical)" : ""), val];
-}));
-const tbsFields = (cert: Node) => {
-  const t = cert.kids[0].kids, off = t[0].tag === 0xa0 ? 1 : 0;
-  return { version: off ? Number(intOf(t[0].kids[0])) + 1 : 1, serial: t[off], sigAlg: t[off + 1], issuer: t[off + 2], validity: t[off + 3], subject: t[off + 4], spki: t[off + 5], exts: t.find((x) => x.tag === 0xa3)?.kids[0].kids ?? [] };
-};
-const x509 = (d: Uint8Array) => {
-  const c = one(d), f = tbsFields(c), key = fromSpki(f.spki), nb = time(f.validity.kids[0]), na = time(f.validity.kids[1]);
-  const selfSigned = name(f.issuer) === name(f.subject);
+const x509 = async (d: Uint8Array) => {
+  const c = new X509Certificate(ab(d)), self = c.subject === c.issuer;
   return {
-    version: f.version, serial: hex(f.serial.v).replace(/^00(?=.)/, ""), signatureAlgorithm: oidName(oidDec(f.sigAlg.kids[0].v)), issuer: name(f.issuer), subject: name(f.subject),
-    notBefore: nb, notAfter: na, daysLeft: Math.floor((Date.parse(na) - Date.now()) / 864e5), publicKey: describeKey(key), extensions: extensions(f.exts), selfSigned,
-    ...(selfSigned && { signatureValid: sigOk(c, d, key) }), sha256: colons(sha256(d)), sha1: colons(sha1(d)),
+    serial: c.serialNumber, signatureAlgorithm: sigName(c.signatureAlgorithm), issuer: c.issuer, subject: c.subject, notBefore: c.notBefore.toISOString(), notAfter: c.notAfter.toISOString(),
+    daysLeft: Math.floor((+c.notAfter - Date.now()) / 864e5), publicKey: keyInfo(c.publicKey.algorithm), extensions: extensions(c.extensions), selfSigned: self,
+    ...(self && { signatureValid: await verifyCert(c, d) }), sha256: colons(sha256(d)), sha1: colons(sha1(d)),
   };
 };
-const csr = (d: Uint8Array) => {
-  const c = one(d), [ver, subj, pk, attrs] = c.kids[0].kids, key = fromSpki(pk);
-  const req = attrs?.kids.find((a) => oidDec(a.kids[0].v) === "1.2.840.113549.1.9.14");
-  return { version: Number(intOf(ver)) + 1, subject: name(subj), publicKey: describeKey(key), extensions: req ? extensions(req.kids[1].kids[0].kids) : {}, signatureAlgorithm: oidName(oidDec(c.kids[1].kids[0].v)), signatureValid: sigOk(c, d, key) };
-};
+const csr = async (d: Uint8Array) => { const r = new Pkcs10CertificateRequest(ab(d)); return { subject: r.subject, publicKey: keyInfo(r.publicKey.algorithm), extensions: extensions(r.extensions), signatureAlgorithm: sigName(r.signatureAlgorithm), signatureValid: await r.verify() }; };
 const selfSigned = (k: Key, cn: string, days: number) => {
   const alg = k.kind === "rsa" ? SEQ(oidEnc("1.2.840.113549.1.1.11"), NULL) : k.kind === "ec" ? SEQ(oidEnc("1.2.840.10045.4.3.2")) : SEQ(oidEnc(ED_OID));
   const nm = SEQ(SET(SEQ(oidEnc("2.5.4.3"), tlv(0x0c, utf8(cn))))), now = new Date(Math.floor(Date.now() / 1000) * 1000);
@@ -418,20 +385,20 @@ export const tools: Tool[] = [
     [[{ input: file("c.pem", FX.EC_CERT), form: "PEM" }, FX.EC_CERT_ASN1], [{ input: file("k.der", pems(FX.ED_KEY)[0].der), form: "auto" },
       "    0:d=0  hl=2 l=  46 cons: SEQUENCE\n    2:d=1  hl=2 l=   1 prim: INTEGER           :00\n    5:d=1  hl=2 l=   5 cons: SEQUENCE\n    7:d=2  hl=2 l=   3 prim: OBJECT            :ED25519\n   12:d=1  hl=2 l=  34 prim: OCTET STRING      [HEX DUMP]:04207FF9F1B749A15CA8F8E685410B9D76B2DB49C9275C4094E3143B4E5212060DDF"]]),
   T("security.x509-info", "Inspect X.509 Certificate", "crypto", "Decode a certificate (or chain): subject, issuer, validity, SANs, key, extensions, fingerprints.", [fil("input")],
-    (i) => { const all = ders(bytesIn(i), /CERTIFICATE$|^DER$/).map((p) => x509(p.der)); return all.length === 1 ? all[0] : all; },
+    async (i) => { const all = await Promise.all(ders(bytesIn(i), /CERTIFICATE$|^DER$/).map((p) => x509(p.der))); return all.length === 1 ? all[0] : all; },
     [[{ input: file("c.pem", FX.EC_CERT) }, (o) => { const { daysLeft, ...r } = o as Record<string, unknown>; return typeof daysLeft === "number" && JSON.stringify(r) === JSON.stringify({
-      version: 3, serial: "1234abcd", signatureAlgorithm: "ecdsa-with-SHA256", issuer: "CN=test.example, O=Acme Inc, C=US", subject: "CN=test.example, O=Acme Inc, C=US", notBefore: "2026-12-06T22:29:28.000Z", notAfter: "2027-12-06T22:29:28.000Z",
-      publicKey: { algorithm: "EC P-256", bits: 256 }, extensions: { "X509v3 Subject Key Identifier": "58:12:CA:12:27:00:8F:B8:5A:F5:4D:AC:98:09:85:CB:73:C4:96:21", "X509v3 Basic Constraints (critical)": "CA:TRUE", "X509v3 Subject Alternative Name": ["DNS:test.example", "DNS:www.test.example", "IP:127.0.0.1"] },
+      serial: "1234abcd", signatureAlgorithm: "ECDSA SHA-256", issuer: "CN=test.example, O=Acme Inc, C=US", subject: "CN=test.example, O=Acme Inc, C=US", notBefore: "2026-12-06T22:29:28.000Z", notAfter: "2027-12-06T22:29:28.000Z",
+      publicKey: { algorithm: "EC P-256", bits: 256 }, extensions: { "X509v3 Subject Key Identifier": "58:12:CA:12:27:00:8F:B8:5A:F5:4D:AC:98:09:85:CB:73:C4:96:21", "X509v3 Basic Constraints (critical)": "CA:TRUE", "X509v3 Subject Alternative Name": ["dns:test.example", "dns:www.test.example", "ip:127.0.0.1"] },
       selfSigned: true, signatureValid: true, sha256: "12:59:95:31:ED:4F:97:AD:2F:5E:97:45:82:06:CD:5D:80:3B:B3:B0:72:B1:A8:74:2F:6E:FA:FF:91:F8:46:B2", sha1: "8F:B7:C2:63:41:0B:FC:8E:5A:EF:B7:BB:33:DE:82:18:C0:ED:03:2E" }); }],
       [{ input: file("c.der", pems(FX.EC_CERT)[0].der) }, (o) => (o as { serial: string }).serial === "1234abcd"]]),
   T("security.cert-fingerprint", "Certificate Fingerprint", "crypto", "SHA-256 or SHA-1 fingerprint of a certificate (PEM or DER).", [fil("input"), ch("algo", ["sha256", "sha1"])],
     (i) => ders(bytesIn(i), /CERTIFICATE$|^DER$/).map((p) => colons((S(i.algo) === "sha1" ? sha1 : sha256)(p.der))).join("\n"),
     [[{ input: file("c.pem", FX.EC_CERT), algo: "sha256" }, "12:59:95:31:ED:4F:97:AD:2F:5E:97:45:82:06:CD:5D:80:3B:B3:B0:72:B1:A8:74:2F:6E:FA:FF:91:F8:46:B2"], [{ input: file("c.pem", FX.EC_CERT), algo: "sha1" }, "8F:B7:C2:63:41:0B:FC:8E:5A:EF:B7:BB:33:DE:82:18:C0:ED:03:2E"]]),
   T("security.cert-pubkey", "Public Key from Certificate", "crypto", "Extract a certificate's public key as PEM.", [fil("input")],
-    (i) => pem("PUBLIC KEY", spki(fromSpki(tbsFields(one(ders(bytesIn(i), /CERTIFICATE$|^DER$/)[0].der)).spki))),
+    (i) => pem("PUBLIC KEY", new Uint8Array(new X509Certificate(ab(ders(bytesIn(i), /CERTIFICATE$|^DER$/)[0].der)).publicKey.rawData)),
     [[{ input: file("c.pem", FX.EC_CERT) }, FX.EC_PUB]]),
-  T("security.csr-info", "Inspect CSR", "crypto", "Decode a certificate signing request and check its signature.", [fil("input")], (i) => csr(ders(bytesIn(i), /REQUEST$|^DER$/)[0].der),
-    [[{ input: file("r.csr", FX.CSR) }, { version: 1, subject: "CN=csr.example, O=Acme", publicKey: { algorithm: "EC P-256", bits: 256 }, extensions: { "X509v3 Subject Alternative Name": ["DNS:csr.example"] }, signatureAlgorithm: "ecdsa-with-SHA256", signatureValid: true }]]),
+  T("security.csr-info", "Inspect CSR", "crypto", "Decode a certificate signing request and check its signature.", [fil("input")], async (i) => csr(ders(bytesIn(i), /REQUEST$|^DER$/)[0].der),
+    [[{ input: file("r.csr", FX.CSR) }, { subject: "CN=csr.example, O=Acme", publicKey: { algorithm: "EC P-256", bits: 256 }, extensions: { "X509v3 Subject Alternative Name": ["dns:csr.example"] }, signatureAlgorithm: "ECDSA SHA-256", signatureValid: true }]]),
   T("security.ec-key", "Generate EC Private Key", "crypto", "A new elliptic-curve private key (PKCS#8 PEM).", [ch("curve", ["P-256", "P-384", "P-521"])],
     (i) => { const c = (S(i.curve, "P-256") in CURVES ? S(i.curve, "P-256") : "P-256") as Curve; return pemFile(`ec-${c.toLowerCase()}.pem`, pem("PRIVATE KEY", toPkcs8(newKey(c)))); },
     [[{ curve: "P-256" }, (o) => { const k = privKey((o as Bytes).data).key as Ec; return k.curve === "P-256" && hex(p256.getPublicKey(k.d!, false)) === hex(k.pub) && verifyWith(k, utf8("x"), signWith(k, utf8("x"))); }],
@@ -450,10 +417,10 @@ export const tools: Tool[] = [
       const cn = S(i.cn, "localhost").trim() || "localhost", k = newKey(S(i.key, "P-256"));
       return [pemFile("key.pem", pem("PRIVATE KEY", toPkcs8(k))), pemFile("cert.pem", pem("CERTIFICATE", selfSigned(k, cn, Math.max(1, N(i.days, 365)))))];
     },
-    [[{ cn: "dev.local", days: 30, key: "P-256" }, (o) => {
-      const [kf, cf] = o as Bytes[], c = x509(pems(str(cf.data))[0].der), k = privKey(kf.data).key as Ec;
-      return c.subject === "CN=dev.local" && c.selfSigned && c.signatureValid === true && (c.extensions["X509v3 Subject Alternative Name"] as string[])[0] === "DNS:dev.local" && Math.round((Date.parse(c.notAfter) - Date.parse(c.notBefore)) / 864e5) === 30 && hex((pubKey(cf.data) as Ec).pub) === hex(k.pub);
-    }], [{ cn: "10.0.0.2", days: 1, key: "ed25519" }, (o) => { const c = x509(pems(str((o as Bytes[])[1].data))[0].der); return c.signatureValid === true && (c.extensions["X509v3 Subject Alternative Name"] as string[])[0] === "IP:10.0.0.2"; }]]),
+    [[{ cn: "dev.local", days: 30, key: "P-256" }, async (o) => {
+      const [kf, cf] = o as Bytes[], c = await x509(pems(str(cf.data))[0].der), k = privKey(kf.data).key as Ec;
+      return c.subject === "CN=dev.local" && c.selfSigned && c.signatureValid === true && (c.extensions["X509v3 Subject Alternative Name"] as string[])[0] === "dns:dev.local" && Math.round((Date.parse(c.notAfter) - Date.parse(c.notBefore)) / 864e5) === 30 && hex((pubKey(cf.data) as Ec).pub) === hex(k.pub);
+    }], [{ cn: "10.0.0.2", days: 1, key: "ed25519" }, async (o) => { const c = await x509(pems(str((o as Bytes[])[1].data))[0].der); return c.signatureValid === true && (c.extensions["X509v3 Subject Alternative Name"] as string[])[0] === "ip:10.0.0.2"; }]]),
   T("security.sign", "Sign File (RSA/EC/Ed25519)", "crypto", "SHA-256 signature of a file with a PEM private key (same bytes as openssl dgst -sha256 -sign).", [fil("input"), fil("key", undefined, { label: "Private key" })],
     (i) => { const f = i.input as Bytes; return file(`${f.name}.sig`, signWith(privKey(bytesIn(i, "key")).key, f.data)); },
     [[{ input: file("msg.txt", "sign me"), key: file("k.pem", FX.RSA_KEY) }, file("msg.txt.sig", unb64(FX.RSA_SIG_B64))], [{ input: file("msg.txt", "sign me"), key: file("k.pem", FX.ED_KEY) }, file("msg.txt.sig", unb64(FX.ED_SIG_B64))],

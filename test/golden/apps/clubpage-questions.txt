@@ -1,0 +1,116 @@
+# clubpage-questions — Discussion Deck
+
+## data
+start #06210168f4 questions:[3] draft:object ui:object view:object
+computed /view/list = [{"ask":false,"book":"Pachinko","by":"Anna","id":"s1",…#8db947e9a9
+computed /view/s/count = 3
+computed /view/s/done = 1
+reload same; reopen same
+without /questions: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💬 Discussion Deck" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share questions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Question"
+    Text#tip text="Add questions while you read." variant="caption"
+    Row#stats
+      Stat#st_count label="Questions" value=3
+      Stat#st_done label="Asked" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 asked"
+    TextField#search label="Search" placeholder="Find questions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Pachinko**"
+              Text#r_meta text="Anna" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit question"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ca14cdb35d
+    Text#empty text="" variant="caption"
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New question"
+    TextField#in_question label="Question" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate question"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. Pachinko" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    CheckBox#in_ask label="Asked" value=false
+    TextField#in_by label="Added by" variant="shortText" value="" placeholder="e.g. Anna"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit question"
+    TextField#in_question label="Question" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate question"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. Pachinko" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
+    CheckBox#in_ask label="Asked" value=false
+    TextField#in_by label="Added by" variant="shortText" value="" placeholder="e.g. Anna"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete question"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/question = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/book = "Pachinko"
+  /draft/by = "Anna"
+  /draft/id = "s1"
+  /draft/question = "Was the ending earned?"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Question deleted"]
+  headless ok "Question deleted" unchanged
+save button={} toast=["Book is required"]
+  headless ok "Book is required" unchanged
+share button={} native=[["share","💬 Discussion Deck\n• Pachinko\n• Rebecca\n• Station Eleven"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /questions/0/ask = true
+  /view/list/0/ask = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["💬 Dis…#14a67c8f82 → "💬 Discussion Deck\n• Pachinko\n• Rebecca\n• Station Eleven"
+{"@call":"concat","args":{"values":[{"@pat…#13bdcb9745 → ""
+{"@call":"count","args":{"list":{"@path":"…#2e069ccf31 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#efddee17ab → null
+{"@call":"formatString","args":{"value":"$…#fcf788a615 → "1 of 3 asked"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${by}"}} → ""
+{"@call":"formatString","args":{"value":"**${book}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#323a2b5722 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#bee83ba8bf → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/questions"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"book","desc"…#b8fe44de9d → [{"ask":false,"book":"Pachinko","by":"Anna","i…#8db947e9a9

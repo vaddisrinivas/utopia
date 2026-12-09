@@ -1,0 +1,121 @@
+# water-glass-counter — Glass Counter
+
+## data
+start #87453e937f glasses:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","glasses":2,"id":"s3","name":"Af…#9b8732f61f
+computed /view/s/count = 3
+computed /view/s/total = 7
+computed /view/s/avg = 2.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /glasses: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥛 Glass Counter" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share glasses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Glass"
+    Text#tip text="Fill your bottle twice." variant="caption"
+    Row#stats
+      Stat#st_count label="Glasses" value=3
+      Stat#st_total label="Total Glasses" value=7 caption="glasses"
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find glasses…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**After run**"
+              Text#r_meta text="Dec 2 · 2 glasses" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":2}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit glass"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #65a58903a7
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Glasses by day" data=[{"date":"2026-12-01","glasses":2,"id":"s1","name":"Mo…#c6a95695fd dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New glass"
+    TextField#in_name label="Drink" variant="shortText" value="" placeholder="e.g. Morning glass" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3d45cd30a7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_glasses label="Glasses (glasses)" min=0 max=12 steps=12 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit glass"
+    TextField#in_name label="Drink" variant="shortText" value="" placeholder="e.g. Morning glass" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3d45cd30a7
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_glasses label="Glasses (glasses)" min=0 max=12 steps=12 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete glass"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":2} native=[["haptic",null]]
+  /glasses/2/glasses = 3
+  /view/list/0/glasses = 3
+  /view/s/avg = 2.7
+  /view/s/total = 8
+  headless ok "Done" unchanged
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥛 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/glasses = 2
+  /draft/id = "s3"
+  /draft/name = "After run"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Glass deleted"]
+  headless ok "Glass deleted" unchanged
+save button={} toast=["Drink is required"]
+  headless ok "Drink is required" unchanged
+share button={} native=[["share","🥛 Glass Counter\n• After run\n• Morning glass\n• Desk bottle"]]
+
+## expressions ×19
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🥛 Gla…#f09c24cf1a → "🥛 Glass Counter\n• After run\n• Morning glass\n• Desk bottle"
+{"@call":"count","args":{"above":{"date":{…#4cd18b0ca6 → 3
+{"@call":"daily","args":{"date":"date","da…#b385819c7d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#32731cc798 → null
+{"@call":"formatString","args":{"value":"$…#2986f2970f → " · [{\"id\":\"s1\",\"name\":\"Morning glass\"…#8b8d56f7c1
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🥛…#c44e7706a2 → "🥛 "
+{"@call":"formatString","args":{"value":"🥛 ${/draft/name}"}} → "🥛 "
+{"@call":"if","args":{"condition":{"@call"…#478bd5d282 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/glasses"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#7cb4860bda → 2.3
+{"@call":"round","args":{"digits":2,"value…#4fa6a1a33d → 7
+{"@call":"sort","args":{"by":"date","desc"…#8a7622b03c → [{"date":"2026-12-02","glasses":2,"id":"s3","n…#9b8732f61f
+{"@call":"today","args":{}} → "2026-03-14"

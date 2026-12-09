@@ -1,0 +1,119 @@
+# solar-output — Solar Output
+
+## data
+start #c8dd5ef02e readings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-02","id":"s3","kwh":3,"note":"Wed","…#e106e4885c
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 22
+computed /view/chart = [{"label":"Sunny","value":12},{"label":"Cloudy","value…#4b45212bbe
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ☀️ Solar Output" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Read the inverter each evening." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Produced" value=22 caption="kWh"
+      Stat#st_week label="This week" value=22 caption="kWh"
+    Chart#trend variant="columns" title="Produced · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sunny","value":"…#641cd8bd2b
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Wed**"
+              Text#r_meta text="3 kWh · Dec 2 · Rainy" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #46a4bba6f3
+    Text#empty text="" variant="caption"
+    Chart#chart title="Produced by Weather" data=[{"label":"Sunny","value":12},{"label":"Cloudy","value…#4b45212bbe
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    TextField#in_note label="Day" variant="shortText" value="" placeholder="e.g. Mon" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    Slider#in_kwh label="Produced (kWh)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_weather label="Weather" displayStyle="chips" value=["Sunny"] options=[{"label":"Sunny","value":"Sunny"},{"label":"Partly","…#89762124d2
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    TextField#in_note label="Day" variant="shortText" value="" placeholder="e.g. Mon" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e92b7812c
+    Slider#in_kwh label="Produced (kWh)" min=0 max=100 steps=100 value=0
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_weather label="Weather" displayStyle="chips" value=["Sunny"] options=[{"label":"Sunny","value":"Sunny"},{"label":"Partly","…#89762124d2
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☀️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-02"
+  /draft/id = "s3"
+  /draft/kwh = 3
+  /draft/note = "Wed"
+  /draft/remind = ∅
+  /draft/weather = "Rainy"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Day is required"]
+  headless ok "Day is required" unchanged
+share button={} native=[["share","☀️ Solar Output\n• Wed\n• Tue\n• Mon"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["☀️ So…#1c2dfe7d9b → "☀️ Solar Output\n• Wed\n• Tue\n• Mon"
+{"@call":"daily","args":{"date":"date","da…#f3cb22b878 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"first","args":{"value":{"@path":…#e78766faaf → "Sunny"
+{"@call":"formatString","args":{"value":"$…#0007cbca1d → " kWh ·  · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"☀…#f5ab3f09a1 → "☀️ "
+{"@call":"formatString","args":{"value":"☀…#5f982a1da9 → "☀️ "
+{"@call":"groupSum","args":{"by":"weather"…#e28b23c960 → [{"label":"Sunny","value":12},{"label":"Cloudy…#4b45212bbe
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#440e246bac → 7.3
+{"@call":"round","args":{"digits":2,"value…#8ed400ffd3 → 22
+{"@call":"round","args":{"digits":2,"value…#1535041600 → 22
+{"@call":"sort","args":{"by":"date","desc"…#fe93fae500 → [{"date":"2026-12-02","id":"s3","kwh":3,"note"…#e106e4885c
+{"@call":"today","args":{}} → "2026-03-14"

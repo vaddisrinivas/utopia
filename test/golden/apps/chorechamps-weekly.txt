@@ -1,0 +1,114 @@
+# chorechamps-weekly — Weekly Rota
+
+## data
+start #694269ce69 assignments:[3] draft:object ui:object view:object
+computed /view/list = [{"chore":"Bins","day":"Wed","done":false,"id":"s2","k…#7a362ad772
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Mon","value":1},{"label":"Wed","value":1},{…#c8553243b0
+reload same; reopen same
+without /assignments: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📆 Weekly Rota" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share assignments"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Assignment"
+    Text#tip text="Swap the roster on Sunday." variant="caption"
+    Row#stats
+      Stat#st_count label="Assignments" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#9f77228b02
+    TextField#search label="Search" placeholder="Find assignments…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Bins**"
+              Text#r_meta text="Mia · Wed" variant="caption"
+            Badge#r_tag text="Wed" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit assignment"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d0333c1e69
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Day" data=[{"label":"Mon","value":1},{"label":"Wed","value":1},{…#c8553243b0
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New assignment"
+    TextField#in_chore label="Chore" variant="shortText" value="" placeholder="e.g. Dishes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Leo"
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit assignment"
+    TextField#in_chore label="Chore" variant="shortText" value="" placeholder="e.g. Dishes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    TextField#in_kid label="Child" variant="shortText" value="" placeholder="e.g. Leo"
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete assignment"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/chore = "Bins"
+  /draft/day = "Wed"
+  /draft/id = "s2"
+  /draft/kid = "Mia"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Assignment deleted"]
+  headless ok "Assignment deleted" unchanged
+save button={} toast=["Chore is required"]
+  headless ok "Chore is required" unchanged
+share button={} native=[["share","📆 Weekly Rota\n• Bins\n• Dishes\n• Vacuum"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /assignments/1/done = true
+  /view/list/0/done = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["📆 Wee…#deba2ab622 → "📆 Weekly Rota\n• Bins\n• Dishes\n• Vacuum"
+{"@call":"count","args":{"list":{"@path":"…#dcb380e938 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#1e09a6dea9 → null
+{"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${kid} · ${day}"}} → " · "
+{"@call":"formatString","args":{"value":"**${chore}**"}} → "****"
+{"@call":"groupCount","args":{"field":"day…#24e8abc4b8 → [{"label":"Mon","value":1},{"label":"Wed","val…#c8553243b0
+{"@call":"if","args":{"condition":{"@call"…#fcdcc87089 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#5ef1b0345c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/assignments"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#37f9d05d0c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"chore","desc…#d62bb76316 → [{"chore":"Bins","day":"Wed","done":false,"id"…#7a362ad772

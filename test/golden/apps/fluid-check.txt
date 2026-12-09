@@ -1,0 +1,126 @@
+# fluid-check — Fluid Check
+
+## data
+start #7773ab1812 checks:[3] draft:object ui:object view:object
+computed /view/list = [{"added":2,"date":"2026-12-03","fluid":"Washer","id":…#616ad33ac6
+computed /view/s/count = 3
+computed /view/s/total = 3
+computed /view/s/avg = 1
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Oil","value":1},{"label":"Coolant","value":…#b876d7dc0c
+reload same; reopen same
+without /checks: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛢️ Fluid Check" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share checks"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Check"
+    Text#tip text="Check with a cold engine." variant="caption"
+    Row#stats
+      Stat#st_count label="Checks" value=3
+      Stat#st_total label="Total Added" value=3 caption="L"
+      Stat#st_week label="This week" value=3 caption="L"
+    Chart#trend variant="columns" title="Added · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Oil","value":"Oi…#909e417ebc
+    TextField#search label="Search" placeholder="Find checks…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Washer**"
+              Text#r_meta text="Dec 3 · Low · 2 L" variant="caption"
+            Badge#r_tag text="Washer" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit check"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1f9df805ec
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Added by Fluid" data=[{"label":"Oil","value":1},{"label":"Coolant","value":…#b876d7dc0c
+    Heatmap#heat title="Checks by day" data=[{"added":1,"date":"2026-12-01","fluid":"Oil","id":"s1…#f6a0e0e0e3 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New check"
+    ChoicePicker#in_fluid label="Fluid" displayStyle="chips" value=["Oil"] options=[{"label":"Oil","value":"Oil"},{"label":"Coolant","val…#8431d96aad @checks=[{"condition":{"valid":true},"message":"Fluid is required"}]
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"OK","value":"…#850e85147f
+    Slider#in_added label="Added (L)" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit check"
+    ChoicePicker#in_fluid label="Fluid" displayStyle="chips" value=["Oil"] options=[{"label":"Oil","value":"Oil"},{"label":"Coolant","val…#8431d96aad @checks=[{"condition":{"valid":true},"message":"Fluid is required"}]
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Low"] options=[{"label":"Low","value":"Low"},{"label":"OK","value":"…#850e85147f
+    Slider#in_added label="Added (L)" min=0 max=5 steps=5 value=0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":["Oil"]}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete check"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":["Oil"]} native=[["addEvent",{"at":"","title":"🛢️ [\"Oil\"]"}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/added = 2
+  /draft/date = "2026-12-03"
+  /draft/fluid = "Washer"
+  /draft/id = "s3"
+  /draft/level = "Low"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Check deleted"]
+  headless ok "Check deleted" unchanged
+save button={} toast=["Check saved"] native=[["haptic",null]]
+  /checks = [{"added":0,"at":"2026-03-14T15:09:26.000Z","date":"",…#7b17de5551
+  /view/list = [{"added":2,"date":"2026-12-03","fluid":"Washer","id":…#4335c4d40d
+  /view/s/avg = 0.8
+  /view/s/count = 4
+  headless ok "Check saved" #5b3f02d9e0
+share button={} native=[["share","🛢️ Fluid Check\n• Washer\n• Oil\n• Coolant"]]
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🛢️ Fl…#d0c1d4888c → "🛢️ Fluid Check\n• Washer\n• Oil\n• Coolant"
+{"@call":"daily","args":{"date":"date","da…#2c0cf8dc66 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#db6444a505 → null
+{"@call":"first","args":{"value":{"@path":"/draft/fluid"}}} → "Oil"
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "Low"
+{"@call":"formatString","args":{"value":"$…#dc106547db → " ·  ·  L"
+{"@call":"formatString","args":{"value":"**${fluid}**"}} → "****"
+{"@call":"formatString","args":{"value":"🛢…#bc4b1885f5 → "🛢️ "
+{"@call":"formatString","args":{"value":"🛢…#77c7fa2486 → "🛢️ [\"Oil\"]"
+{"@call":"groupSum","args":{"by":"fluid","…#7bbdfffe4f → [{"label":"Oil","value":1},{"label":"Coolant",…#b876d7dc0c
+{"@call":"if","args":{"condition":{"@call"…#2593d42375 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9b52b590e7 → false
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/checks"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#8980908cba → {"valid":true}
+{"@call":"round","args":{"digits":1,"value…#4cc1b89ecd → 1
+{"@call":"round","args":{"digits":2,"value…#6657861b25 → 3
+{"@call":"round","args":{"digits":2,"value…#29bf2ecbbd → 3
+{"@call":"sort","args":{"by":"date","desc"…#a4edf615b1 → [{"added":2,"date":"2026-12-03","fluid":"Washe…#616ad33ac6
+{"@call":"today","args":{}} → "2026-03-14"

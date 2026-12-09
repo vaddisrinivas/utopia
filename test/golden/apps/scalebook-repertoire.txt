@@ -1,0 +1,128 @@
+# scalebook-repertoire — Repertoire List
+
+## data
+start #04a031a859 pieces:[3] draft:object ui:object view:object
+computed /view/list = [{"bpm":66,"composer":"Debussy","id":"s1","piece":"Cla…#425086cac2
+computed /view/s/count = 3
+computed /view/s/total = 238
+computed /view/s/avg = 79.3
+computed /view/chart = [{"label":"Polishing","value":66},{"label":"Performanc…#91ab96f351
+reload same; reopen same
+without /pieces: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎼 Repertoire List" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pieces"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Piece"
+    Text#tip text="Move stage forward as you improve." variant="caption"
+    Row#stats
+      Stat#st_count label="Pieces" value=3
+      Stat#st_avg label="Avg Target tempo" value=79.3 caption="bpm"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Learning","value…#37db4d762d
+    TextField#search label="Search" placeholder="Find pieces…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Clair de Lune"
+            Column#r_info weight=1
+              Text#r_title text="**Clair de Lune**"
+              Text#r_meta text="Debussy · Polishing · 66 bpm" variant="caption"
+            Badge#r_tag text="Polishing" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit piece"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3c53313649
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Target tempo by Stage" data=[{"label":"Polishing","value":66},{"label":"Performanc…#91ab96f351
+
+## screen add
+  Column#root
+    Text#title text="## New piece"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Clair de Lune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    TextField#in_composer label="Composer" variant="shortText" value="" placeholder="e.g. Debussy"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Learning"] options=[{"label":"Learning","value":"Learning"},{"label":"Pol…#c12329c5f9
+    TextField#in_bpm label="Target tempo (bpm)" variant="number" value=30
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit piece"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Clair de Lune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
+    TextField#in_composer label="Composer" variant="shortText" value="" placeholder="e.g. Debussy"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Learning"] options=[{"label":"Learning","value":"Learning"},{"label":"Pol…#c12329c5f9
+    TextField#in_bpm label="Target tempo (bpm)" variant="number" value=30
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete piece"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bpm = 66
+  /draft/code = ∅
+  /draft/composer = "Debussy"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/piece = "Clair de Lune"
+  /draft/stage = "Polishing"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Piece deleted"]
+  headless ok "Piece deleted" unchanged
+save button={} toast=["Piece is required"]
+  headless ok "Piece is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🎼 Repertoire List\n• Clair de Lune\n• Gymnopedie 1\n• Minuet in G"]]
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🎼 Rep…#3e693865d6 → "🎼 Repertoire List\n• Clair de Lune\n• Gymnope…#7834508122
+{"@call":"find","args":{"id":{"@path":"/$e…#fbd56289a7 → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Learning"
+{"@call":"formatString","args":{"value":"$…#b0a91c6ade → " ·  ·  bpm"
+{"@call":"formatString","args":{"value":"${piece}"}} → ""
+{"@call":"formatString","args":{"value":"**${piece}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"stage","…#fd7cf41dc5 → [{"label":"Polishing","value":66},{"label":"Pe…#91ab96f351
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#297f58d4cc → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#133d448578 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/pieces"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#045343e1fd → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#90b238f2af → 79.3
+{"@call":"round","args":{"digits":2,"value…#ebf5800dc1 → 238
+{"@call":"sort","args":{"by":"piece","desc…#b8378b8c72 → [{"bpm":66,"composer":"Debussy","id":"s1","pie…#425086cac2

@@ -1,0 +1,124 @@
+# standup-kudos-wall — Kudos Wall
+
+## data
+start #2ea55273a2 kudos:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-12-03","id":"s3","kind":"Idea","to":"Me…#924995f365
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Speed","value":1},{"label":"Quality","value…#091b4636f4
+reload same; reopen same
+without /kudos: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👏 Kudos Wall" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share kudos"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Kudo"
+    Text#tip text="Be specific." variant="caption"
+    Row#stats
+      Stat#st_count label="Kudos" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Help","value":"H…#e10e005233
+    TextField#search label="Search" placeholder="Find kudos…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Mei**"
+              Text#r_meta text="Dec 3 · Idea" variant="caption"
+            Badge#r_tag text="Idea" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit kudo"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #de993bfe13
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Kind" data=[{"label":"Speed","value":1},{"label":"Quality","value…#091b4636f4
+    Heatmap#heat title="Kudos by day" data=[{"date":"2026-12-01","id":"s1","kind":"Speed","to":"A…#437387e1b4 dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New kudo"
+    TextField#in_to label="To" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a3d4fe7a3
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Help"] options=[{"label":"Help","value":"Help"},{"label":"Quality","v…#c0e4a2dbed
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit kudo"
+    TextField#in_to label="To" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1a3d4fe7a3
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_why label="Why" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate why"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Help"] options=[{"label":"Help","value":"Help"},{"label":"Quality","v…#c0e4a2dbed
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete kudo"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👏 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/why = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-12-03"
+  /draft/id = "s3"
+  /draft/kind = "Idea"
+  /draft/remind = ∅
+  /draft/to = "Mei"
+  /draft/why = "Clever idea"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Kudo deleted"]
+  headless ok "Kudo deleted" unchanged
+save button={} toast=["To is required"]
+  headless ok "To is required" unchanged
+share button={} native=[["share","👏 Kudos Wall\n• Mei\n• Raj\n• Ana"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["👏 Kud…#2ac576c32e → "👏 Kudos Wall\n• Mei\n• Raj\n• Ana"
+{"@call":"concat","args":{"values":[{"@pat…#b26a1956cc → ""
+{"@call":"count","args":{"above":{"date":{…#e056446715 → 3
+{"@call":"daily","args":{"date":"date","da…#c9f6af49ac → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#07d8179153 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Help"
+{"@call":"formatString","args":{"value":"$…#cdda4496a0 → " · "
+{"@call":"formatString","args":{"value":"**${to}**"}} → "****"
+{"@call":"formatString","args":{"value":"👏…#77b11cdc65 → "👏 "
+{"@call":"formatString","args":{"value":"👏 ${/draft/to}"}} → "👏 "
+{"@call":"groupCount","args":{"field":"kin…#478176c9da → [{"label":"Speed","value":1},{"label":"Quality…#091b4636f4
+{"@call":"if","args":{"condition":{"@call"…#e5509cde03 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/to"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/kudos"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/to"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"date","desc"…#49b5288da4 → [{"date":"2026-12-03","id":"s3","kind":"Idea",…#924995f365
+{"@call":"today","args":{}} → "2026-03-14"

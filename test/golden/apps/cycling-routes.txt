@@ -1,0 +1,132 @@
+# cycling-routes — Cycling Routes
+
+## data
+start #d09d38b51f routes:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","km":30,"name":"City ring","ridden":true,"…#8918c44983
+computed /view/s/count = 3
+computed /view/s/total = 143
+computed /view/s/avg = 47.7
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Road","value":65},{"label":"Gravel","value"…#19b584f0f9
+reload same; reopen same
+without /routes: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗺️ Cycling Routes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share routes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Route"
+    Text#tip text="Save the best coffee stop." variant="caption"
+    Row#stats
+      Stat#st_count label="Routes" value=3
+      Stat#st_done label="Ridden" value="2/3"
+      Stat#st_avg label="Avg Distance" value=47.7 caption="km"
+    Progress#progress value=2 max=3 label="2 of 3 ridden"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Road","value":"R…#09975d98df
+    TextField#search label="Search" placeholder="Find routes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**City ring**"
+              Text#r_meta text="Mixed · 30 km" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit route"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1c00d3d8c2
+    Text#empty text="" variant="caption"
+    Chart#chart title="Distance by Surface" data=[{"label":"Road","value":65},{"label":"Gravel","value"…#19b584f0f9
+
+## screen add
+  Column#root
+    Text#title text="## New route"
+    TextField#in_name label="Route" variant="shortText" value="" placeholder="e.g. Coastal loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    ChoicePicker#in_type label="Surface" displayStyle="chips" value=["Road"] options=[{"label":"Road","value":"Road"},{"label":"Gravel","va…#1e3a6e2ff1
+    TextField#in_km label="Distance (km)" variant="number" value=1
+    CheckBox#in_ridden label="Ridden" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit route"
+    TextField#in_name label="Route" variant="shortText" value="" placeholder="e.g. Coastal loop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f9f8f1e09
+    ChoicePicker#in_type label="Surface" displayStyle="chips" value=["Road"] options=[{"label":"Road","value":"Road"},{"label":"Gravel","va…#1e3a6e2ff1
+    TextField#in_km label="Distance (km)" variant="number" value=1
+    CheckBox#in_ridden label="Ridden" value=false
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete route"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/km = 30
+  /draft/name = "City ring"
+  /draft/place = ∅
+  /draft/ridden = true
+  /draft/type = "Mixed"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Route deleted"]
+  headless ok "Route deleted" unchanged
+save button={} toast=["Route is required"]
+  headless ok "Route is required" unchanged
+share button={} native=[["share","🗺️ Cycling Routes\n• City ring\n• Coastal loop\n• Forest gravel"]]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /routes/2/ridden = false
+  /view/list/0/ridden = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×22
+{"@call":"concat","args":{"values":["🗺️ Cy…#24c54d1052 → "🗺️ Cycling Routes\n• City ring\n• Coastal loo…#9afbce91d0
+{"@call":"count","args":{"list":{"@path":"…#72dd0b248e → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#b852e8d699 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Road"
+{"@call":"formatString","args":{"value":"$…#cafbb29542 → "2 of 3 ridden"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#a03fe1f8fe → " ·  km"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"type","f…#9b3d781f81 → [{"label":"Road","value":65},{"label":"Gravel"…#19b584f0f9
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#19c21e3e14 → ""
+{"@call":"if","args":{"condition":{"@path"…#9be3aa6b99 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/routes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#3f691fbe59 → 47.7
+{"@call":"round","args":{"digits":2,"value…#a60ef82eb2 → 143
+{"@call":"sort","args":{"by":"name","desc"…#737837504e → [{"id":"s3","km":30,"name":"City ring","ridden…#8918c44983

@@ -1,4 +1,6 @@
-import { inflateSync, unzlibSync } from "fflate";
+import { inflateSync } from "fflate";
+import { crc32, decodePng, PNG_SIG } from "./image-png";
+import { decodeBmp } from "./image-formats";
 import { file, hex, isBytes, str, tool, unb64, utf8, type Bytes, type Tool } from "./kit";
 
 // Binary forensics: carve embedded files, read image pixels/LSBs, inspect ELF, decode Avro. All hand-written parsers.
@@ -7,7 +9,6 @@ const need: (ok: unknown, msg: string) => asserts ok = (ok, msg) => { if (!ok) t
 const u16 = (d: Uint8Array, o: number, be = false) => (be ? (d[o] << 8) | d[o + 1] : d[o] | (d[o + 1] << 8));
 const u32 = (d: Uint8Array, o: number, be = false) => (be ? ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) : d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0;
 const u64 = (d: Uint8Array, o: number) => u32(d, o) + u32(d, o + 4) * 2 ** 32;
-const i32 = (d: Uint8Array, o: number) => u32(d, o) | 0;
 const latin = (d: Uint8Array, o = 0, n = d.length - o) => { let s = ""; for (let i = o; i < o + n && i < d.length; i++) s += String.fromCharCode(d[i]); return s; };
 const at = (d: Uint8Array, o: number, pat: ArrayLike<number>) => { for (let i = 0; i < pat.length; i++) if (d[o + i] !== pat[i]) return false; return true; };
 const find = (d: Uint8Array, pat: ArrayLike<number>, from = 0, to = d.length) => {
@@ -17,8 +18,6 @@ const find = (d: Uint8Array, pat: ArrayLike<number>, from = 0, to = d.length) =>
 const bytesOf = (v: unknown, what = "file"): Uint8Array => { need(isBytes(v), `Choose a ${what} first`); return v.data; };
 const fail = (msg: string): never => { throw new Error(msg); };
 const fails = (f: () => unknown, re: RegExp) => { try { f(); return false; } catch (e) { return re.test((e as Error).message); } };
-const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-const crc32 = (d: Uint8Array) => { let c = ~0; for (const b of d) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
 /** Test helper: zeros of `len` with hex patches at offsets. */
 const sparse = (len: number, patches: Record<number, string>) => { const d = new Uint8Array(len); for (const [o, h] of Object.entries(patches)) d.set(hexBytes(h), +o); return d; };
 const hexBytes = (h: string) => Uint8Array.from(h.replace(/\s/g, "").match(/../g) ?? [], (x) => parseInt(x, 16));
@@ -26,86 +25,7 @@ const cat = (...p: Uint8Array[]) => { const o = new Uint8Array(p.reduce((n, x) =
 
 // ---------- Images: PNG + BMP → RGBA8 ----------
 
-type Img = { w: number; h: number; px: Uint8Array };
-const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const ADAM7 = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]];
-
-function decodePng(d: Uint8Array): Img {
-  need(at(d, 0, PNG_SIG), "Not a PNG");
-  let p = 8, w = 0, h = 0, depth = 0, ct = 0, il = 0, plte: Uint8Array = new Uint8Array(), trns: Uint8Array | undefined;
-  const idat: Uint8Array[] = [];
-  while (p + 12 <= d.length) {
-    const len = u32(d, p, true), type = latin(d, p + 4, 4), body = d.subarray(p + 8, p + 8 + len);
-    need(p + 12 + len <= d.length, "PNG is truncated");
-    if (type === "IHDR") [w, h, depth, ct, il] = [u32(body, 0, true), u32(body, 4, true), body[8], body[9], body[12]];
-    else if (type === "PLTE") plte = body;
-    else if (type === "tRNS") trns = body;
-    else if (type === "IDAT") idat.push(body);
-    else if (type === "IEND") break;
-    p += 12 + len;
-  }
-  const ch = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[ct];
-  need(w && h && idat.length, "PNG has no image data");
-  need(ch && [1, 2, 4, 8, 16].includes(depth) && (depth >= 8 || ct === 0 || ct === 3) && !(ct === 3 && depth === 16), `Unsupported PNG (colour type ${ct}, ${depth}-bit)`);
-  const raw = unzlibSync(cat(...idat)), px = new Uint8Array(w * h * 4), bpp = Math.max(1, (ch * depth) >> 3), max = (1 << depth) - 1;
-  // raw sample n of a row (full depth), and that sample scaled to 8 bits
-  const samp = (row: Uint8Array, n: number) => depth === 8 ? row[n] : depth === 16 ? (row[2 * n] << 8) | row[2 * n + 1] : (row[(n * depth) >> 3] >> (8 - depth - ((n * depth) & 7))) & max;
-  const to8 = (v: number) => (depth === 16 ? v >> 8 : depth === 8 ? v : Math.round((v * 255) / max));
-  let off = 0;
-  for (const [x0, y0, dx, dy] of il ? ADAM7 : [[0, 0, 1, 1]]) {
-    const pw = w > x0 ? Math.ceil((w - x0) / dx) : 0, ph = h > y0 ? Math.ceil((h - y0) / dy) : 0;
-    if (!pw || !ph) continue;
-    const stride = Math.ceil((pw * ch * depth) / 8);
-    let prev: Uint8Array = new Uint8Array(stride);
-    for (let y = 0; y < ph; y++) {
-      need(off + 1 + stride <= raw.length, "PNG image data is short");
-      const ft = raw[off], row = raw.slice(off + 1, off + 1 + stride);
-      off += 1 + stride;
-      for (let i = 0; i < stride; i++) {
-        const a = i >= bpp ? row[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
-        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
-        need(ft <= 4, `Bad PNG filter ${ft}`);
-        row[i] += [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][ft];
-      }
-      for (let x = 0; x < pw; x++) {
-        const o = ((y0 + y * dy) * w + x0 + x * dx) * 4, n = x * ch;
-        let r: number, g: number, bl: number, al = 255;
-        if (ct === 3) { const k = samp(row, x); need(k * 3 < plte.length, "PNG palette index out of range"); [r, g, bl] = plte.subarray(k * 3, k * 3 + 3); al = trns?.[k] ?? 255; }
-        else if (ct === 0 || ct === 4) { const v = samp(row, n); r = g = bl = to8(v); if (ct === 4) al = to8(samp(row, n + 1)); else if (trns && v === u16(trns, 0, true)) al = 0; }
-        else {
-          const [rv, gv, bv] = [samp(row, n), samp(row, n + 1), samp(row, n + 2)];
-          [r, g, bl] = [to8(rv), to8(gv), to8(bv)];
-          if (ct === 6) al = to8(samp(row, n + 3));
-          else if (trns && rv === u16(trns, 0, true) && gv === u16(trns, 2, true) && bv === u16(trns, 4, true)) al = 0;
-        }
-        px.set([r, g, bl, al], o);
-      }
-      prev = row;
-    }
-  }
-  return { w, h, px };
-}
-
-function decodeBmp(d: Uint8Array): Img {
-  need(d[0] === 0x42 && d[1] === 0x4d, "Not a BMP");
-  const off = u32(d, 10), dib = u32(d, 14), core = dib === 12;
-  const w = core ? u16(d, 18) : i32(d, 18), hs = core ? u16(d, 20) : i32(d, 22), bpp = u16(d, core ? 24 : 28), comp = core ? 0 : u32(d, 30);
-  const h = Math.abs(hs), stride = (((w * bpp + 31) >> 5) * 4), pal = 14 + dib, pe = core ? 3 : 4;
-  need(w > 0 && h > 0 && [8, 24, 32].includes(bpp) && (comp === 0 || (comp === 3 && bpp === 32)), "Only uncompressed 8, 24 and 32-bit BMPs are supported");
-  need(off + stride * h <= d.length, "BMP is truncated");
-  const px = new Uint8Array(w * h * 4);
-  let alpha = false;
-  for (let y = 0; y < h; y++)
-    for (let x = 0, row = off + (hs < 0 ? y : h - 1 - y) * stride; x < w; x++) {
-      const q = bpp === 8 ? pal + d[row + x] * pe : row + (x * bpp) / 8, a = bpp === 32 ? d[q + 3] : 255;
-      alpha ||= bpp === 32 && a > 0;
-      px.set([d[q + 2], d[q + 1], d[q], a], (y * w + x) * 4);
-    }
-  if (bpp === 32 && !alpha) for (let i = 3; i < px.length; i += 4) px[i] = 255; // all-zero alpha = no alpha channel
-  return { w, h, px };
-}
-
-const decodeImage = (d: Uint8Array) => (at(d, 0, PNG_SIG) ? decodePng(d) : d[0] === 0x42 && d[1] === 0x4d ? decodeBmp(d) : fail("Unsupported image: use a PNG or BMP"));
+const decodeImage = (d: Uint8Array) => { const im = at(d, 0, PNG_SIG) ? decodePng(d) : d[0] === 0x42 && d[1] === 0x4d ? decodeBmp(d) : fail("Unsupported image: use a PNG or BMP"); return { w: im.w, h: im.h, px: new Uint8Array(im.d.buffer, im.d.byteOffset, im.d.length) }; };
 // ---------- ELF ----------
 
 type Rec = Record<string, number | string>;

@@ -1,0 +1,129 @@
+# framelist-edits — Edit Queue
+
+## data
+start #4c9594289f photos:[3] draft:object ui:object view:object
+computed /view/list = [{"count":300,"due":"2026-12-08","id":"s2","name":"Fam…#a219e9f6b1
+computed /view/s/count = 3
+computed /view/s/total = 1320
+computed /view/s/avg = 440
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Editing","value":120},{"label":"To cull","value":1200}]
+reload same; reopen same
+without /photos: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🖼️ Edit Queue" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share photos"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Photo"
+    Text#tip text="Move to exported when delivered." variant="caption"
+    Row#stats
+      Stat#st_count label="Photos" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Photos" value=440
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"To cull","value"…#9b99958634
+    TextField#search label="Search" placeholder="Find photos…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Family portrait"
+            Column#r_info weight=1
+              Text#r_title text="**Family portrait**"
+              Text#r_meta text="Dec 8 · To cull · 300" variant="caption"
+            Badge#r_tag text="To cull" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit photo"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5f82b6dff8
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Photos by Status" data=[{"label":"Editing","value":120},{"label":"To cull","value":1200}]
+    Calendar#cal data=[{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#f7df006ff3 dateKey="due" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New photo"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Set" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e8a19aff5
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To cull"] options=[{"label":"To cull","value":"To cull"},{"label":"Editi…#6b58aa9a1d
+    TextField#in_count label="Photos" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit photo"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_name label="Set" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8e8a19aff5
+    DateTimeInput#in_due label="Due" enableDate=true value=""
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To cull"] options=[{"label":"To cull","value":"To cull"},{"label":"Editi…#6b58aa9a1d
+    TextField#in_count label="Photos" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the due" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete photo"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖼️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/count = 300
+  /draft/due = "2026-12-08"
+  /draft/id = "s2"
+  /draft/name = "Family portrait"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/status = "To cull"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/due = "2026-03-14"
+  headless ok "Done" #63f8088025
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Photo deleted"]
+  headless ok "Photo deleted" unchanged
+save button={} toast=["Set is required"]
+  headless ok "Set is required" unchanged
+share button={} native=[["share","🖼️ Edit Queue\n• Family portrait\n• Harbour walk\n• Wedding"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"concat","args":{"values":["🖼️ Ed…#0cd45b92c1 → "🖼️ Edit Queue\n• Family portrait\n• Harbour walk\n• Wedding"
+{"@call":"count","args":{"above":{"due":{"…#f28adbfa2a → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#79475a82c8 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "To cull"
+{"@call":"formatString","args":{"value":"$…#89a09be713 → " ·  · "
+{"@call":"formatString","args":{"value":"${name}"}} → ""
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🖼…#6f356015ca → "🖼️ "
+{"@call":"formatString","args":{"value":"🖼…#00d8a70dd9 → "🖼️ "
+{"@call":"groupSum","args":{"by":"status",…#5855abb033 → [{"label":"Editing","value":120},{"label":"To …#3b224e5c68
+{"@call":"if","args":{"condition":{"@call"…#217dfb6cc7 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/photos"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#23a24c9b3a → 440
+{"@call":"round","args":{"digits":2,"value…#678a7ce79e → 1320
+{"@call":"sort","args":{"by":"due","desc":…#1886a48bab → [{"count":300,"due":"2026-12-08","id":"s2","na…#a219e9f6b1
+{"@call":"today","args":{}} → "2026-03-14"

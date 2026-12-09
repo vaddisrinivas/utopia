@@ -1,0 +1,121 @@
+# stamp-album — Stamp Album
+
+## data
+start #0a7d281827 stamps:[3] draft:object ui:object view:object
+computed /view/list = [{"country":"USA","id":"s2","mint":false,"stamp":"Inve…#ffdd757f9e
+computed /view/s/count = 3
+computed /view/s/total = 5780
+computed /view/s/avg = 1926.7
+computed /view/s/done = 1
+reload same; reopen same
+without /stamps: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📮 Stamp Album" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share stamps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Stamp"
+    Text#tip text="Group by country." variant="caption"
+    Row#stats
+      Stat#st_count label="Stamps" value=3
+      Stat#st_done label="Mint condition" value="1/3"
+      Stat#st_avg label="Avg Year" value=1926.7
+    Progress#progress value=1 max=3 label="1 of 3 mint condition"
+    TextField#search label="Search" placeholder="Find stamps…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="Inverted Jenny"
+            Column#r_info weight=1
+              Text#r_title text="**Inverted Jenny**"
+              Text#r_meta text="USA · 1918" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit stamp"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3d136c4899
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New stamp"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_stamp label="Stamp" variant="shortText" value="" placeholder="e.g. Penny Black" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ddd94617f4
+    TextField#in_country label="Country" variant="shortText" value="" placeholder="e.g. UK"
+    TextField#in_year label="Year" variant="number" value=1840
+    CheckBox#in_mint label="Mint condition" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit stamp"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_stamp label="Stamp" variant="shortText" value="" placeholder="e.g. Penny Black" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ddd94617f4
+    TextField#in_country label="Country" variant="shortText" value="" placeholder="e.g. UK"
+    TextField#in_year label="Year" variant="number" value=1840
+    CheckBox#in_mint label="Mint condition" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete stamp"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/country = "USA"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/stamp = "Inverted Jenny"
+  /draft/year = 1918
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Stamp deleted"]
+  headless ok "Stamp deleted" unchanged
+save button={} toast=["Stamp is required"]
+  headless ok "Stamp is required" unchanged
+share button={} native=[["share","📮 Stamp Album\n• Inverted Jenny\n• Penny Black\n• Tiger 2022"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /stamps/1/mint = true
+  /view/list/0/mint = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["📮 Sta…#e243a4aba6 → "📮 Stamp Album\n• Inverted Jenny\n• Penny Black\n• Tiger 2022"
+{"@call":"count","args":{"list":{"@path":"…#0bc5db3c78 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#78ca71bbe8 → null
+{"@call":"formatString","args":{"value":"$…#094341e7dc → "1 of 3 mint condition"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#ac356429bd → " · "
+{"@call":"formatString","args":{"value":"${stamp}"}} → ""
+{"@call":"formatString","args":{"value":"**${stamp}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#f2d11dee0c → ""
+{"@call":"if","args":{"condition":{"@path"…#5be4b12d93 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#3a9dd9f63b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/stamps"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#caa1f90e80 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#21c170d060 → 1926.7
+{"@call":"round","args":{"digits":2,"value…#94b35a81c8 → 5780
+{"@call":"sort","args":{"by":"stamp","desc…#db173bf537 → [{"country":"USA","id":"s2","mint":false,"stam…#ffdd757f9e

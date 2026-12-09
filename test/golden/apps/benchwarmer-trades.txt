@@ -1,0 +1,97 @@
+# benchwarmer-trades — Trade Ideas
+
+## data
+start #c0676583a5 trades:[3] draft:object ui:object view:object
+computed /view/list = [{"get":"Eli Cross","give":"Dom Hale","id":"s1","partn…#b69c4e0a99
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Offered","value":1},{"label":"Idea","value"…#3345fa0178
+reload same; reopen same
+without /trades: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔄 Trade Ideas" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share trades"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Trade"
+    Text#tip text="Offer fair swaps." variant="caption"
+    Row#stats
+      Stat#st_count label="Trades" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Idea","value":"I…#dbd5773b20
+    TextField#search label="Search" placeholder="Find trades…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Dom Hale**"
+              Text#r_meta text="Eli Cross · Ravi · Offered" variant="caption"
+            Badge#r_tag text="Offered" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit trade"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #86e18a2ce2
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Status" data=[{"label":"Offered","value":1},{"label":"Idea","value"…#3345fa0178
+
+## screen add
+  Column#root
+    Text#title text="## New trade"
+    TextField#in_give label="I give" variant="shortText" value="" placeholder="e.g. Dom Hale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#040738201f
+    TextField#in_get label="I get" variant="shortText" value="" placeholder="e.g. Eli Cross"
+    TextField#in_partner label="With" variant="shortText" value="" placeholder="e.g. Ravi"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Offered","v…#35e8b1024f
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit trade"
+    TextField#in_give label="I give" variant="shortText" value="" placeholder="e.g. Dom Hale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#040738201f
+    TextField#in_get label="I get" variant="shortText" value="" placeholder="e.g. Eli Cross"
+    TextField#in_partner label="With" variant="shortText" value="" placeholder="e.g. Ravi"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Offered","v…#35e8b1024f
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete trade"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/get = "Eli Cross"
+  /draft/give = "Dom Hale"
+  /draft/id = "s1"
+  /draft/partner = "Ravi"
+  /draft/status = "Offered"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Trade deleted"]
+  headless ok "Trade deleted" unchanged
+save button={} toast=["I give is required"]
+  headless ok "I give is required" unchanged
+share button={} native=[["share","🔄 Trade Ideas\n• Dom Hale\n• Ray Kim\n• Tim Voss"]]
+
+## expressions ×12
+{"@call":"concat","args":{"values":["🔄 Tra…#62d303beaf → "🔄 Trade Ideas\n• Dom Hale\n• Ray Kim\n• Tim Voss"
+{"@call":"find","args":{"id":{"@path":"/$e…#9f8fff88b0 → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Idea"
+{"@call":"formatString","args":{"value":"$…#f6ddd52f68 → " ·  · "
+{"@call":"formatString","args":{"value":"**${give}**"}} → "****"
+{"@call":"groupCount","args":{"field":"sta…#c3b66548f8 → [{"label":"Offered","value":1},{"label":"Idea"…#3345fa0178
+{"@call":"if","args":{"condition":{"@call"…#0344833de2 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/give"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/trades"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#09ac8b0691 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"give","desc"…#4baee1026f → [{"get":"Eli Cross","give":"Dom Hale","id":"s1…#b69c4e0a99

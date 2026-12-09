@@ -1,0 +1,116 @@
+# jobapp-resume-tweaks — Resume Variants
+
+## data
+start #2a266b81b0 versions:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","result":"No reply","role":"Engineer","sen…#7a1b15f617
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Callback","value":1},{"label":"Pending","va…#2609775d44
+reload same; reopen same
+without /versions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📄 Resume Variants" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share versions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Version"
+    Text#tip text="Match the posting." variant="caption"
+    Row#stats
+      Stat#st_count label="Versions" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pending","value"…#039e90d6ba
+    TextField#search label="Search" placeholder="Find versions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Engineer**"
+              Text#r_meta text="v4 · Dec 3 · No reply" variant="caption"
+            Badge#r_tag text="No reply" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit version"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #125e83c18a
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Result" data=[{"label":"Callback","value":1},{"label":"Pending","va…#2609775d44
+    Heatmap#heat title="Versions by day" data=[{"id":"s1","result":"Callback","role":"Designer","sen…#972c941967 dateKey="sent" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New version"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9764eeb47
+    TextField#in_version label="Version" variant="shortText" value="" placeholder="e.g. v3"
+    DateTimeInput#in_sent label="Sent" enableDate=true value=""
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Pending"] options=[{"label":"Pending","value":"Pending"},{"label":"Callb…#10e949a927
+    CheckBox#f_remind label="🔔 Remind me on the sent" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit version"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9764eeb47
+    TextField#in_version label="Version" variant="shortText" value="" placeholder="e.g. v3"
+    DateTimeInput#in_sent label="Sent" enableDate=true value=""
+    ChoicePicker#in_result label="Result" displayStyle="chips" value=["Pending"] options=[{"label":"Pending","value":"Pending"},{"label":"Callb…#10e949a927
+    CheckBox#f_remind label="🔔 Remind me on the sent" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete version"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📄 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/remind = ∅
+  /draft/result = "No reply"
+  /draft/role = "Engineer"
+  /draft/sent = "2026-12-03"
+  /draft/version = "v4"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/sent = "2026-03-14"
+  headless ok "Done" #8aabe579d4
+remove button={} toast=["Version deleted"]
+  headless ok "Version deleted" unchanged
+save button={} toast=["Role is required"]
+  headless ok "Role is required" unchanged
+share button={} native=[["share","📄 Resume Variants\n• Engineer\n• PM\n• Designer"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#b2bc982f1e → false
+{"@call":"concat","args":{"values":["📄 Res…#52ca20bb4a → "📄 Resume Variants\n• Engineer\n• PM\n• Designer"
+{"@call":"count","args":{"above":{"sent":{…#069945cbcb → 3
+{"@call":"daily","args":{"date":"sent","da…#a95cd93913 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#b718ed91de → null
+{"@call":"first","args":{"value":{"@path":"/draft/result"}}} → "Pending"
+{"@call":"formatString","args":{"value":"$…#7f1db0ae1d → " ·  · "
+{"@call":"formatString","args":{"value":"**${role}**"}} → "****"
+{"@call":"formatString","args":{"value":"📄…#b27f8e2fc8 → "📄 "
+{"@call":"formatString","args":{"value":"📄 ${/draft/role}"}} → "📄 "
+{"@call":"groupCount","args":{"field":"res…#8d017beaab → [{"label":"Callback","value":1},{"label":"Pend…#2609775d44
+{"@call":"if","args":{"condition":{"@call"…#0f994e2cec → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/role"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/versions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#7d20759859 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"sent","desc"…#6b100f4109 → [{"id":"s3","result":"No reply","role":"Engine…#7a1b15f617
+{"@call":"today","args":{}} → "2026-03-14"

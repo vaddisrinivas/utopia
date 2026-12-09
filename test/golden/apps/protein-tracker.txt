@@ -1,0 +1,120 @@
+# protein-tracker — Protein Tracker
+
+## data
+start #86ac796ec6 meals:[3] draft:object ui:object view:object
+computed /view/list = [{"food":"Chicken wrap","grams":35,"id":"s2","meal":"L…#09c0d0b525
+computed /view/s/count = 3
+computed /view/s/total = 80
+computed /view/s/avg = 26.7
+computed /view/chart = [{"label":"Breakfast","value":20},{"label":"Lunch","va…#f0b7150e29
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥩 Protein Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Aim for a spread across meals." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=3
+      Stat#st_total label="Total Protein" value=80 caption="g"
+      Stat#st_avg label="Avg Protein" value=26.7 caption="g"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Chicken wrap"
+            Column#r_info weight=1
+              Text#r_title text="**Chicken wrap**"
+              Text#r_meta text="Lunch · 35 g" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":35}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #664cc749f9
+    Text#empty text="" variant="caption"
+    Chart#chart title="Protein by Meal" data=[{"label":"Breakfast","value":20},{"label":"Lunch","va…#f0b7150e29
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_food label="Food" variant="shortText" value="" placeholder="e.g. Greek yogurt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    TextField#in_grams label="Protein (g)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_food label="Food" variant="shortText" value="" placeholder="e.g. Greek yogurt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
+    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
+    TextField#in_grams label="Protein (g)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":35} native=[["haptic",null]]
+  /meals/1/grams = 36
+  /view/chart/1/value = 36
+  /view/list/0/grams = 36
+  /view/s/avg = 27
+  /view/s/total = 81
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/food = "Chicken wrap"
+  /draft/grams = 35
+  /draft/id = "s2"
+  /draft/meal = "Lunch"
+  /draft/photo = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Food is required"]
+  headless ok "Food is required" unchanged
+share button={} native=[["share","🥩 Protein Tracker\n• Chicken wrap\n• Greek yogurt\n• Protein shake"]]
+
+## expressions ×16
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🥩 Pro…#38371ede48 → "🥩 Protein Tracker\n• Chicken wrap\n• Greek yo…#86238f6518
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@path":"/draft/meal"}}} → "Breakfast"
+{"@call":"formatString","args":{"value":"${food}"}} → ""
+{"@call":"formatString","args":{"value":"$…#584f08ba88 → " ·  g"
+{"@call":"formatString","args":{"value":"**${food}**"}} → "****"
+{"@call":"groupSum","args":{"by":"meal","f…#7f2f07d7cc → [{"label":"Breakfast","value":20},{"label":"Lu…#f0b7150e29
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/food"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e85400d4b1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#ca85690962 → 26.7
+{"@call":"round","args":{"digits":2,"value…#6a932595f1 → 80
+{"@call":"sort","args":{"by":"food","desc"…#59c30a1830 → [{"food":"Chicken wrap","grams":35,"id":"s2","…#09c0d0b525

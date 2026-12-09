@@ -1,0 +1,132 @@
+# pest-watch — Pest Watch
+
+## data
+start #07bb012dfe sightings:[3] draft:object ui:object view:object
+computed /view/list = [{"action":"","day":"2026-11-15","id":"s3","pest":"Aph…#827dd15b51
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Veg patch","value":2},{"label":"Loft","value":1}]
+reload same; reopen same
+without /sightings: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🐛 Pest Watch" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sightings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sighting"
+    Text#tip text="Photograph before treating." variant="caption"
+    Row#stats
+      Stat#st_count label="Sightings" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Veg patch","valu…#d6e4943b48
+    TextField#search label="Search" placeholder="Find sightings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Aphids"
+            Column#r_info weight=1
+              Text#r_title text="**Aphids**"
+              Text#r_meta text="Veg patch · Nov 15" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sighting"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #cce36996d4
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Where" data=[{"label":"Veg patch","value":2},{"label":"Loft","value":1}]
+
+## screen add
+  Column#root
+    Text#title text="## New sighting"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pest label="Pest" variant="shortText" value="" placeholder="e.g. Slugs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7a32024a2a
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Veg patch"] options=[{"label":"Veg patch","value":"Veg patch"},{"label":"L…#145f545b5e
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_action label="Action taken" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate action taken"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sighting"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_pest label="Pest" variant="shortText" value="" placeholder="e.g. Slugs" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#7a32024a2a
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Veg patch"] options=[{"label":"Veg patch","value":"Veg patch"},{"label":"L…#145f545b5e
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_action label="Action taken" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate action taken"
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sighting"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐛 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/action = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-11-15"
+  /draft/id = "s3"
+  /draft/pest = "Aphids"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/where = "Veg patch"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Sighting deleted"]
+  headless ok "Sighting deleted" unchanged
+save button={} toast=["Pest is required"]
+  headless ok "Pest is required" unchanged
+share button={} native=[["share","🐛 Pest Watch\n• Aphids\n• Mice\n• Slugs"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🐛 Pes…#ca5ca32deb → "🐛 Pest Watch\n• Aphids\n• Mice\n• Slugs"
+{"@call":"concat","args":{"values":[{"@pat…#cd11f19016 → ""
+{"@call":"count","args":{"above":{"day":{"…#e1e9c4192c → 3
+{"@call":"daily","args":{"date":"day","day…#13f663656d → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#2017236f64 → null
+{"@call":"first","args":{"value":{"@path":"/draft/where"}}} → "Veg patch"
+{"@call":"formatString","args":{"value":"${pest}"}} → ""
+{"@call":"formatString","args":{"value":"$…#ea80d4305f → " · "
+{"@call":"formatString","args":{"value":"**${pest}**"}} → "****"
+{"@call":"formatString","args":{"value":"🐛…#67cd628ca5 → "🐛 "
+{"@call":"formatString","args":{"value":"🐛 ${/draft/pest}"}} → "🐛 "
+{"@call":"groupCount","args":{"field":"whe…#4c75ec083a → [{"label":"Veg patch","value":2},{"label":"Loft","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#7d68aedf1d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/pest"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sightings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#3574e49132 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"day","desc":…#c98ac5d629 → [{"action":"","day":"2026-11-15","id":"s3","pe…#827dd15b51
+{"@call":"today","args":{}} → "2026-03-14"

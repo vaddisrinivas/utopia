@@ -1,0 +1,145 @@
+# food-pantry — Pantry Stock
+
+## data
+start #6d6ec3020e items:[3] draft:object ui:object view:object
+computed /view/list = [{"cat":"Dairy","exp":"2026-12-10","id":"s3","item":"M…#679f487d82
+computed /view/s/count = 3
+computed /view/s/total = 162
+computed /view/s/avg = 54
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Canned","value":120},{"label":"Grain","valu…#583ac53bc1
+reload same; reopen same
+without /items: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥫 Pantry Stock" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share items"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Item"
+    Text#tip text="Restock when below minimum." variant="caption"
+    Row#stats
+      Stat#st_count label="Items" value=3
+      Stat#st_total label="Total On hand" value=162
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Canned","value":…#9d408186fd
+    TextField#search label="Search" placeholder="Find items…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Milk"
+            Column#r_info weight=1
+              Text#r_title text="**Milk**"
+              Text#r_meta text="12 · Dairy · Dec 10" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8cac26e650
+    Text#empty text="" variant="caption"
+    Chart#chart title="On hand by Type" data=[{"label":"Canned","value":120},{"label":"Grain","valu…#583ac53bc1
+
+## screen add
+  Column#root
+    Text#title text="## New item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Canned beans" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="On hand" variant="number" value=0
+    ChoicePicker#in_cat label="Type" displayStyle="chips" value=["Canned"] options=[{"label":"Canned","value":"Canned"},{"label":"Grain",…#50fdf13894
+    DateTimeInput#in_exp label="Expires" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit item"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Canned beans" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_qty label="On hand" variant="number" value=0
+    ChoicePicker#in_cat label="Type" displayStyle="chips" value=["Canned"] options=[{"label":"Canned","value":"Canned"},{"label":"Grain",…#50fdf13894
+    DateTimeInput#in_exp label="Expires" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the expires" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete item"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥫 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/cat = "Dairy"
+  /draft/code = ∅
+  /draft/exp = "2026-12-10"
+  /draft/id = "s3"
+  /draft/item = "Milk"
+  /draft/photo = ∅
+  /draft/qty = 12
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  /draft/exp = "2026-03-14"
+  headless ok "Done" #0f47671ef5
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Item deleted"]
+  headless ok "Item deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🥫 Pantry Stock\n• Milk\n• Rice 5lb\n• Canned beans"]]
+
+## expressions ×26
+{"@call":"and","args":{"values":[{"@call":…#7c94c86b2a → false
+{"@call":"and","args":{"values":[{"@path":…#baba7d9bf2 → false
+{"@call":"concat","args":{"values":["🥫 Pan…#ad1f969efe → "🥫 Pantry Stock\n• Milk\n• Rice 5lb\n• Canned beans"
+{"@call":"count","args":{"above":{"exp":{"…#f9c2f70e7a → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Canned"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#7b5087a300 → " ·  · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"formatString","args":{"value":"🥫…#6d77127f83 → "🥫 "
+{"@call":"formatString","args":{"value":"🥫 ${/draft/item}"}} → "🥫 "
+{"@call":"groupSum","args":{"by":"cat","fi…#cc4fe7b676 → [{"label":"Canned","value":120},{"label":"Grai…#583ac53bc1
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#b1407db5fa → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4be4fbc8d8 → 54
+{"@call":"round","args":{"digits":2,"value…#e66c4e7b02 → 162
+{"@call":"sort","args":{"by":"exp","desc":…#9a2383624c → [{"cat":"Dairy","exp":"2026-12-10","id":"s3","…#679f487d82
+{"@call":"today","args":{}} → "2026-03-14"

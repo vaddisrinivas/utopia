@@ -1,0 +1,119 @@
+# side-effects — Side Effects
+
+## data
+start #fd1ce3337b effects:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-09","effect":"Upset stomach","id":"s…#ff2bea6474
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 12
+computed /view/chart = [{"label":"Med A","value":7},{"label":"Med B","value":5}]
+reload same; reopen same
+without /effects: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚠️ Side Effects" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share effects"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Effect"
+    Text#tip text="Share patterns with your prescriber." variant="caption"
+    Row#stats
+      Stat#st_count label="Effects" value=3
+      Stat#st_total label="Total Severity" value=12
+      Stat#st_week label="This week" value=12
+    Chart#trend variant="columns" title="Severity · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Med A","value":"…#e0b45c3ed0
+    TextField#search label="Search" placeholder="Find effects…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Upset stomach**"
+              Text#r_meta text="Nov 9 · 5 · Med B" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit effect"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c3dad36dd2
+    Text#empty text="" variant="caption"
+    Chart#chart title="Severity by Medication" data=[{"label":"Med A","value":7},{"label":"Med B","value":5}]
+
+## screen add
+  Column#root
+    Text#title text="## New effect"
+    TextField#in_effect label="Effect" variant="shortText" value="" placeholder="e.g. Drowsy" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#11aad19f7d
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_sev label="Severity" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_med label="Medication" displayStyle="chips" value=["Med A"] options=[{"label":"Med A","value":"Med A"},{"label":"Med B","v…#d7a2666d17
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit effect"
+    TextField#in_effect label="Effect" variant="shortText" value="" placeholder="e.g. Drowsy" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#11aad19f7d
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_sev label="Severity" min=1 max=10 steps=9 value=1
+    ChoicePicker#in_med label="Medication" displayStyle="chips" value=["Med A"] options=[{"label":"Med A","value":"Med A"},{"label":"Med B","v…#d7a2666d17
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete effect"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚠️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-09"
+  /draft/effect = "Upset stomach"
+  /draft/id = "s3"
+  /draft/med = "Med B"
+  /draft/remind = ∅
+  /draft/sev = 5
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Effect deleted"]
+  headless ok "Effect deleted" unchanged
+save button={} toast=["Effect is required"]
+  headless ok "Effect is required" unchanged
+share button={} native=[["share","⚠️ Side Effects\n• Upset stomach\n• Dry mouth\n• Drowsy"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["⚠️ Si…#70d85a62a4 → "⚠️ Side Effects\n• Upset stomach\n• Dry mouth\n• Drowsy"
+{"@call":"daily","args":{"date":"date","da…#b39b522688 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#75dbb36711 → null
+{"@call":"first","args":{"value":{"@path":"/draft/med"}}} → "Med A"
+{"@call":"formatString","args":{"value":"$…#b37b9a9ab9 → " ·  · "
+{"@call":"formatString","args":{"value":"**${effect}**"}} → "****"
+{"@call":"formatString","args":{"value":"⚠…#ba42c8239a → "⚠️ "
+{"@call":"formatString","args":{"value":"⚠…#7ca49ad692 → "⚠️ "
+{"@call":"groupSum","args":{"by":"med","fi…#749e526171 → [{"label":"Med A","value":7},{"label":"Med B","value":5}]
+{"@call":"if","args":{"condition":{"@call"…#a8f26b86a0 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#93fad7a211 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/effects"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#32bd4ed8bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#77c409e74c → 4
+{"@call":"round","args":{"digits":2,"value…#b0a1e28000 → 12
+{"@call":"round","args":{"digits":2,"value…#e17f874538 → 12
+{"@call":"sort","args":{"by":"date","desc"…#f475d8a6e2 → [{"date":"2026-11-09","effect":"Upset stomach"…#ff2bea6474
+{"@call":"today","args":{}} → "2026-03-14"

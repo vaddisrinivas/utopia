@@ -11,8 +11,8 @@ ID=${2:?app id (utopia package id)}
 cd "$(dirname "$0")/.."
 ICON=${3:-assets/icon.png}
 OUTDIR=${4:-"$HOME/Applications"}
-BUNDLE="dev.utopia.child.$(printf '%s' "$ID" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')"
-URL="utopia://app/$ID?solo=1"
+BUNDLE="$(node -p "require('./brand.json').macId.replace(/\\.[^.]+$/, '')").child.$(printf '%s' "$ID" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')"
+URL="$(node -p "require('./brand.json').scheme")://app/$ID?solo=1"
 APP="$OUTDIR/$NAME.app"
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

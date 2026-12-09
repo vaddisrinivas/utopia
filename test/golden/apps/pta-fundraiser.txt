@@ -1,0 +1,110 @@
+# pta-fundraiser — Fundraiser Tracker
+
+## data
+start #0734ee7a4d fundraisers:[3] draft:object ui:object view:object
+computed /view/list = [{"end":"2026-12-19","id":"s3","name":"Walk-a-thon","r…#3c3bef3b9b
+computed /view/s/count = 3
+computed /view/s/total = 1770
+computed /view/s/avg = 590
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 1770
+reload same; reopen same
+without /fundraisers: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💰 Fundraiser Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share fundraisers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Fundraiser"
+    Text#tip text="Update raised amount weekly." variant="caption"
+    Row#stats
+      Stat#st_count label="Fundraisers" value=3
+      Stat#st_total label="Total Raised so far" value=1770 caption="$"
+      Stat#st_week label="This week" value=1770 caption="$"
+    Chart#trend variant="columns" title="Raised so far · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find fundraisers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Walk-a-thon**"
+              Text#r_meta text="0 $ · Dec 19" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit fundraiser"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #430f86b8da
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New fundraiser"
+    TextField#in_name label="Fundraiser" variant="shortText" value="" placeholder="e.g. Bake sale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#048155ee4d
+    TextField#in_raised label="Raised so far ($)" variant="number" value=0
+    DateTimeInput#in_end label="Ends" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the ends" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit fundraiser"
+    TextField#in_name label="Fundraiser" variant="shortText" value="" placeholder="e.g. Bake sale" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#048155ee4d
+    TextField#in_raised label="Raised so far ($)" variant="number" value=0
+    DateTimeInput#in_end label="Ends" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the ends" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete fundraiser"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💰 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/end = "2026-12-19"
+  /draft/id = "s3"
+  /draft/name = "Walk-a-thon"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/end = "2026-03-14"
+  headless ok "Done" #a69d9f2003
+remove button={} toast=["Fundraiser deleted"]
+  headless ok "Fundraiser deleted" unchanged
+save button={} toast=["Fundraiser is required"]
+  headless ok "Fundraiser is required" unchanged
+share button={} native=[["share","💰 Fundraiser Tracker\n• Walk-a-thon\n• Wrapping paper\n• Bake sale"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#bfdf565bed → false
+{"@call":"concat","args":{"values":["💰 Fun…#482a935800 → "💰 Fundraiser Tracker\n• Walk-a-thon\n• Wrappi…#8404267be6
+{"@call":"daily","args":{"date":"end","day…#34a0a9081b → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a4f3f88b67 → null
+{"@call":"formatString","args":{"value":"$…#1e26d2c16e → " $ · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"💰…#5c8f7bb5f8 → "💰 "
+{"@call":"formatString","args":{"value":"💰 ${/draft/name}"}} → "💰 "
+{"@call":"if","args":{"condition":{"@call"…#84da353096 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/fundraisers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#17e088ca92 → 590
+{"@call":"round","args":{"digits":2,"value…#e6f01ecfd3 → 1770
+{"@call":"round","args":{"digits":2,"value…#5f8f040d22 → 1770
+{"@call":"sort","args":{"by":"end","desc":…#fc8762b784 → [{"end":"2026-12-19","id":"s3","name":"Walk-a-…#3c3bef3b9b
+{"@call":"today","args":{}} → "2026-03-14"

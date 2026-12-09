@@ -1,0 +1,146 @@
+# hearth-neighbor-swaps — Neighbor Swaps
+
+## data
+start #fef6691981 swaps:[3] draft:object ui:object view:object
+computed /view/list = [{"done":true,"id":"s3","item":"Kids bike","kind":"Off…#0102c895fe
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Offer","value":2},{"label":"Want","value":1}]
+reload same; reopen same
+without /swaps: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔁 Neighbor Swaps" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share swaps"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Swap"
+    Text#tip text="Meet in daylight." variant="caption"
+    Row#stats
+      Stat#st_count label="Swaps" value=3
+      Stat#st_done label="Done" value="1/3"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 done"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Offer","value":"…#6295e5b049
+    TextField#search label="Search" placeholder="Find swaps…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Kids bike"
+            Column#r_info weight=1
+              Text#r_title text="**Kids bike**"
+              Text#r_meta text="Offer · Sam" variant="caption"
+            Badge#r_tag text="Offer" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit swap"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8d96143a33
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Kind" data=[{"label":"Offer","value":2},{"label":"Want","value":1}]
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New swap"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Pressure washer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Offer"] options=[{"label":"Offer","value":"Offer"},{"label":"Want","value":"Want"}]
+    TextField#in_neighbor label="Neighbor" variant="shortText" value="" placeholder="e.g. Dan"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit swap"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_item label="Item" variant="shortText" value="" placeholder="e.g. Pressure washer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Offer"] options=[{"label":"Offer","value":"Offer"},{"label":"Want","value":"Want"}]
+    TextField#in_neighbor label="Neighbor" variant="shortText" value="" placeholder="e.g. Dan"
+    CheckBox#in_done label="Done" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete swap"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/done = true
+  /draft/id = "s3"
+  /draft/item = "Kids bike"
+  /draft/kind = "Offer"
+  /draft/neighbor = "Sam"
+  /draft/photo = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Swap deleted"]
+  headless ok "Swap deleted" unchanged
+save button={} toast=["Item is required"]
+  headless ok "Item is required" unchanged
+share button={} native=[["share","🔁 Neighbor Swaps\n• Kids bike\n• Ladder\n• Pressure washer"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s3","v":true} native=[["haptic",null]]
+  /swaps/2/done = false
+  /view/list/0/done = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/item = "Ada Lovelace"
+
+## expressions ×23
+{"@call":"and","args":{"values":[{"@call":…#481cc41cbb → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🔁 Nei…#b9116ec34a → "🔁 Neighbor Swaps\n• Kids bike\n• Ladder\n• Pressure washer"
+{"@call":"count","args":{"list":{"@path":"…#6f15c8c8b9 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#06fe5322b2 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Offer"
+{"@call":"formatString","args":{"value":"$…#0ca6037fb8 → "1 of 3 done"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${item}"}} → ""
+{"@call":"formatString","args":{"value":"$…#f9fdf1639f → " · "
+{"@call":"formatString","args":{"value":"**${item}**"}} → "****"
+{"@call":"groupCount","args":{"field":"kin…#c11c08f2a7 → [{"label":"Offer","value":2},{"label":"Want","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#086f58d1ab → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/swaps"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a3d0258b27 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"item","desc"…#58a182eab9 → [{"done":true,"id":"s3","item":"Kids bike","ki…#0102c895fe

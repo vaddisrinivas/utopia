@@ -1,0 +1,102 @@
+# budget-buckets — Budget Buckets
+
+## data
+start #5cc341b787 buckets:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","kind":"Wants","name":"Dining out","planne…#42bee26bef
+computed /view/s/count = 4
+computed /view/s/total = 1730
+computed /view/s/avg = 432.5
+computed /view/chart = [{"label":"Needs","value":1200},{"label":"Wants","valu…#d23e10c82d
+reload same; reopen same
+without /buckets: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪣 Budget Buckets" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share buckets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bucket"
+    Text#tip text="Fund buckets on payday." variant="caption"
+    Row#stats
+      Stat#st_count label="Buckets" value=4
+      Stat#st_avg label="Avg Planned" value=432.5 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Needs","value":"…#b3935dfc3f
+    TextField#search label="Search" placeholder="Find buckets…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Dining out**"
+              Text#r_meta text="Wants · 150 $ · 96 $" variant="caption"
+            Badge#r_tag text="Wants" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit bucket"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #57e61d0bed
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Planned by Type" data=[{"label":"Needs","value":1200},{"label":"Wants","valu…#d23e10c82d
+
+## screen add
+  Column#root
+    Text#title text="## New bucket"
+    TextField#in_name label="Bucket" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#88819093c3
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Needs"] options=[{"label":"Needs","value":"Needs"},{"label":"Wants","v…#11401dc2f9
+    TextField#in_planned label="Planned ($)" variant="number" value=0
+    TextField#in_spent label="Spent ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bucket"
+    TextField#in_name label="Bucket" variant="shortText" value="" placeholder="e.g. Rent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#88819093c3
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Needs"] options=[{"label":"Needs","value":"Needs"},{"label":"Wants","v…#11401dc2f9
+    TextField#in_planned label="Planned ($)" variant="number" value=0
+    TextField#in_spent label="Spent ($)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bucket"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/kind = "Wants"
+  /draft/name = "Dining out"
+  /draft/planned = 150
+  /draft/spent = 96
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Bucket deleted"]
+  headless ok "Bucket deleted" unchanged
+save button={} toast=["Bucket is required"]
+  headless ok "Bucket is required" unchanged
+share button={} native=[["share","🪣 Budget Buckets\n• Dining out\n• Emergency fund\n• Hobbies\n• Rent"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🪣 Bud…#33413ad22b → "🪣 Budget Buckets\n• Dining out\n• Emergency f…#bdafa4350c
+{"@call":"find","args":{"id":{"@path":"/$e…#2f06600b3e → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Needs"
+{"@call":"formatString","args":{"value":"$…#ae4e631b0c → " ·  $ ·  $"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kind","f…#65e7a10b65 → [{"label":"Needs","value":1200},{"label":"Want…#d23e10c82d
+{"@call":"if","args":{"condition":{"@call"…#852d140e4d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/buckets"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#715a79bcae → 432.5
+{"@call":"round","args":{"digits":2,"value…#936b567c2d → 1730
+{"@call":"sort","args":{"by":"name","desc"…#0351480beb → [{"id":"s2","kind":"Wants","name":"Dining out"…#42bee26bef

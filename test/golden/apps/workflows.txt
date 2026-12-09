@@ -1,0 +1,221 @@
+# workflows — Workflows
+
+## data
+start #28cc3ce4c3 flows:[0] draft:object view:object
+computed /view/n = 0
+computed /view/on = 0
+computed /view/apps = 0
+computed /view/empty = "⚠️ No apps to connect yet. Switch apps on in **Settin…#9a59a011fe
+computed /view/none = "No workflows yet. Tap a recipe below or build one."
+computed /view/toList = false
+computed /view/summary = "When … gets a new item → …"
+computed /view/mapping = "Says “”"
+computed /view/isTime = false
+computed /view/hasStep = false
+computed /view/fields = false
+computed /view/whenLabel = "… gets a new item"
+computed /view/noList = false
+reload same; reopen same
+without /flows: filled
+migrate 0→1: /$golden = 16; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Gradient#hero colors=["#7c3aed","#db2777"]
+      Row#hero_row align="center"
+        Ring#hero_ring value=0 max=1 label="on" size=84 color="#ffffff"
+        Column#hero_txt weight=1
+          Text#h1 text="## Workflows"
+          Text#h2 text="0 rules · 0 lists to connect. A change in one app, or…#46396e7bd2
+    Markdown#empty text="⚠️ No apps to connect yet. Switch apps on in **Settin…#9a59a011fe
+    Text#list_h text="### Your workflows"
+    Text#none text="No workflows yet. Tap a recipe below or build one." variant="caption"
+    List#flows
+      rows /flows ×0
+    Button#b_new action=new{} variant="primary"
+      Text#b_new_t text="＋ New workflow"
+    Text#rec_h text="### One-tap recipes"
+    Text#rec_sub text="Each fills in a workflow you can tweak before saving.…#63f0c7d597 variant="caption"
+    Column#recipes
+      Button#note_alert action=recipe{"r":{"name":"Note alert","on":"notes/pages","…#687bd5eb57
+        Text#note_alert_t text="📝 New note → notify me"
+      Button#spend_alert action=recipe{"r":{"name":"Spend alert","on":"money/expense…#3bd9fd805a
+        Text#spend_alert_t text="💸 New expense → notify me"
+      Button#grocery_note action=recipe{"r":{"f1":"title","f2":"body","name":"Groceri…#600dd801c1
+        Text#grocery_note_t text="🛒 Grocery item → a note"
+      Button#card_speak action=recipe{"r":{"name":"Say who I met","on":"business-ca…#ad65ffa0b8
+        Text#card_speak_t text="🪪 New contact card → read aloud"
+    Markdown#how text="**How it works** · Templates use `{field}` from the i…#fadc5d2f01
+
+## screen new
+  Column#root
+    Text#t text="## New workflow"
+    TextField#f_name label="Name" variant="shortText" value="" placeholder="Spend alert"
+    Text#when_h text="### 1 · When…"
+    ChoicePicker#when_kind label="Starts when" options=[{"label":"➕ An item is added","value":"added"},{"labe…#fce25145fb value=["added"] variant="mutuallyExclusive" displayStyle="chips"
+    Text#when_none text="No apps switched on yet — Settings → Your data." variant="caption"
+    List#when
+      rows /$apps/$targets ×0
+    Badge#when_on text="Nothing picked" tone="muted" icon="mdi:import"
+    Text#changed_sub text="For changes: only this field, and only when it become…#69cadcb60e variant="caption"
+    Row#changed_row
+      TextField#c_field label="Field" variant="shortText" value="" weight=1 placeholder="done"
+      TextField#c_is label="Becomes" variant="shortText" value="" weight=1 placeholder="true"
+    Text#time_sub text="For a time: no list needed. Runs while Utopia is open…#c70b0550bc variant="caption"
+    Row#time_row
+      ChoicePicker#t_every label="Every" options=[{"label":"Hour","value":"hour"},{"label":"Day","value…#c3338f4115 value=["day"] variant="mutuallyExclusive" displayStyle="chips" weight=2
+      TextField#t_at label="At" variant="shortText" value="08:00" weight=1 placeholder="08:00"
+    Text#power_sub text="For the battery or the network: no list needed. Fires…#852d2d2a41 variant="caption"
+    Row#power_row
+      ChoicePicker#p_kind label="Battery" options=[{"label":"Drops below","value":"below"},{"label":"Goe…#5db3c636c9 value=["below"] variant="mutuallyExclusive" displayStyle="chips" weight=2
+      TextField#p_pct label="Percent" variant="number" value="20" weight=1 placeholder="20"
+    ChoicePicker#net_pick label="Network" options=[{"label":"Goes offline","value":"offline"},{"label":"…#52bb113ffa value=["offline"] variant="mutuallyExclusive" displayStyle="chips"
+    Text#watch_sub text="For a connected service: pick what to watch. Checked …#73a57f0ed5 variant="caption"
+    Text#watch_none text="Nothing to watch yet: connect Notion, GitHub, Linear,…#bfb09fd3d4 variant="caption"
+    List#watch
+      rows /$apps/$watches ×0
+    Badge#watch_on text="Nothing picked" tone="muted" icon="mdi:eye-outline"
+    Row#watch_row
+      TextField#wa_k label="Its setting" variant="shortText" value="" weight=1 placeholder="database"
+      TextField#wa_v label="Value" variant="shortText" value="" weight=2 placeholder="the database's id"
+    Text#hook_sub text="For a webhook: n8n, Zapier, GitHub or a script posts …#036ab694a9 variant="caption"
+    Text#hook_addr text="Set up a sync relay first (Settings → Storage) to get an address."
+    Button#hook_copy action=copyHook{} variant="borderless"
+      Text#hook_copy_t text="📋 Copy the address"
+    Text#then_h text="### 2 · Then…"
+    Row#then_fixed
+      Button#t_notify action=pickThen{"label":"🔔 Notify me","value":"notify"}
+        Text#t_notify_t text="🔔 Notify me"
+      Button#t_speak action=pickThen{"label":"🗣️ Read aloud","value":"speak"}
+        Text#t_speak_t text="🗣️ Read aloud"
+      Button#t_set action=pickSet{}
+        Text#t_set_t text="✏️ Change the item"
+    List#then
+      rows /$apps/$targets ×0
+    Text#run_sub text="Or run an action of an app you switched on:" variant="caption"
+    List#run
+      rows /$apps/$actions ×0
+    Badge#then_on text="Nothing picked" tone="muted" icon="mdi:export"
+    Text#map_h text="### 3 · What to write"
+    Text#map_sub text="Use {field} from the item, like {title} or {amount}. …#0cd540abd4 variant="caption"
+    Row#m1
+      TextField#m1k label="Field" variant="shortText" value="text" weight=1 placeholder="text"
+      TextField#m1v label="Fill with" variant="shortText" value="{text}{name}{title}" weight=2 placeholder="{title}"
+    Row#m2
+      TextField#m2k label="Extra field" variant="shortText" value="" weight=1 placeholder="optional"
+      TextField#m2v label="Fill with" variant="shortText" value="" weight=2 placeholder="{amount}"
+    TextField#say label="Message (notify / read aloud)" variant="shortText" value="" placeholder="Spent {amount} on {cat}"
+    Card#summary_card
+      Column#sum_col
+        Text#sum1 text="**When … gets a new item → …**"
+        Text#sum2 text="Says “”" variant="caption"
+    Row#row_btn justify="spaceBetween"
+      Button#b_save action=save{} variant="primary"
+        Text#b_save_t text="Save workflow"
+      Button#b_cancel action=back{} variant="borderless"
+        Text#b_cancel_t text="Cancel"
+
+## actions
+copyHook button={} toast=["Set up a sync relay first (Settings → Storage)"]
+new button={} →new
+  headless ok "Done" unchanged
+pickOn args={} native=[["haptic",null]]
+  /draft/on = ∅
+  /draft/onLabel = ∅
+  headless ok "Done" #7e7f181ac7
+pickRun args={} native=[["haptic",null]]
+  /draft/run = ∅
+  /draft/thenLabel = "▶️ Run "
+  /view/summary = "When … gets a new item → ▶️ Run "
+  headless ok "Done" #2c3ddfb960
+pickSet button={} native=[["haptic",null]]
+  /draft/doSet = true
+  /draft/thenLabel = "✏️ Change the item"
+  /view/fields = true
+  /view/hasStep = true
+  /view/mapping = "Sets { text: “{text}{name}{title}” }"
+  /view/summary = "When … gets a new item → ✏️ Change the item"
+  headless ok "Done" #d5190fb14b
+pickThen button={"label":"🔔 Notify me","value":"notify"} native=[["haptic",null]]
+  /draft/then = "notify"
+  /draft/thenLabel = "🔔 Notify me"
+  /view/hasStep = true
+  /view/summary = "When … gets a new item → 🔔 Notify me"
+  headless ok "Done" #5065434c7e
+pickWatch args={} native=[["haptic",null]]
+  /draft/use = ∅
+  /draft/useLabel = ∅
+  headless ok "Done" #ad52c15e17
+recipe button={"r":{"name":"Note alert","on":"notes/pages","onLabel":"📝 Note…#687bd5eb57 →new toast=["Recipe loaded — check it and save"]
+  /draft/name = "Note alert"
+  /draft/on = "notes/pages"
+  /draft/onLabel = "📝 Notes › pages"
+  /draft/text = "New note: {title}"
+  /draft/then = "notify"
+  /draft/thenLabel = "🔔 Notify me"
+  /view/hasStep = true
+  /view/mapping = "Says “New note: {title}”"
+  /view/summary = "When 📝 Notes › pages gets a new item → 🔔 Notify me"
+  /view/whenLabel = "📝 Notes › pages gets a new item"
+  headless refused "patch needs a `with` object"
+remind args={} native=[["notify",{"at":"2026-03-14T15:09:31.000Z","body":"0 of 0 workflows are on","title":"Workflows"}]]
+  headless ok "Done" unchanged
+remove args={} toast=["Workflow deleted"]
+  headless ok "Workflow deleted" unchanged
+save button={} toast=["Pick what starts it (When…)"]
+  headless ok "Pick what starts it (When…)" unchanged
+
+## expressions ×52
+{"@call":"addSeconds","args":{"seconds":5}} → "2026-03-14T15:09:31.000Z"
+{"@call":"and","args":{"values":[{"@call":…#fcd3190a6a → false
+{"@call":"and","args":{"values":[{"@call":…#1db887e5a9 → false
+{"@call":"and","args":{"values":[{"@call":…#cc619c5b33 → false
+{"@call":"and","args":{"values":[{"@call":…#d8ae2d5944 → true
+{"@call":"and","args":{"values":[{"@path":…#5c1be0b768 → false
+{"@call":"concat","args":{"values":["**",{…#044f3fd9ba → "**When … gets a new item → …**"
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":["When …#d6da8d2a99 → "When  → "
+{"@call":"concat","args":{"values":["When …#045424e27f → "When … gets a new item → …"
+{"@call":"concat","args":{"values":["▶️ Ru…#0f89597ff4 → "▶️ Run "
+{"@call":"concat","args":{"values":["▶️ Ru…#c33d904cc7 → "▶️ Run "
+{"@call":"concat","args":{"values":["＋ Add…#9171cbfd47 → "＋ Add to "
+{"@call":"count","args":{"list":{"@path":"…#838eda84d2 → 0
+{"@call":"eq","args":{"a":{"@path":"/draft…#318e4a3df0 → false
+{"@call":"formatString","args":{"value":"$…#5d73aab3f1 → "0 rules · 0 lists to connect. A change in one…#46396e7bd2
+{"@call":"formatString","args":{"value":"$…#a71837e2d5 → "0 of 0 workflows are on"
+{"@call":"if","args":{"condition":{"@call"…#5dc86631ca → ""
+{"@call":"if","args":{"condition":{"@call"…#00be24e4b2 → ""
+{"@call":"if","args":{"condition":{"@call"…#b948beec56 → ""
+{"@call":"if","args":{"condition":{"@call"…#78c58e2b1e → ""
+{"@call":"if","args":{"condition":{"@call"…#330536bcc9 → "… gets a new item"
+{"@call":"if","args":{"condition":{"@call"…#bc5ad8178a → {}
+{"@call":"if","args":{"condition":{"@call"…#84916592dd → ""
+{"@call":"if","args":{"condition":{"@call"…#dcdf136bef → 1
+{"@call":"if","args":{"condition":{"@call"…#b5e68d91c3 → "Set up a sync relay first (Settings → Storage…#3d9272373f
+{"@call":"if","args":{"condition":{"@call"…#30d5183d5d → "No apps switched on yet — Settings → Your data."
+{"@call":"if","args":{"condition":{"@call"…#d6fbaf540f → "⚠️ No apps to connect yet. Switch apps on in …#9a59a011fe
+{"@call":"if","args":{"condition":{"@call"…#f5f9dc8157 → "Nothing to watch yet: connect Notion, GitHub,…#bfb09fd3d4
+{"@call":"if","args":{"condition":{"@call"…#957d8c5cc6 → "When … gets a new item → …"
+{"@call":"if","args":{"condition":{"@call"…#4936201712 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#876f27b734 → "Nothing picked"
+{"@call":"if","args":{"condition":{"@call"…#61b4091857 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#e28ecc26f9 → "Nothing picked"
+{"@call":"if","args":{"condition":{"@call"…#8779dec380 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#2f0d71c430 → "Nothing picked"
+{"@call":"if","args":{"condition":{"@call"…#a8822979fe → "No workflows yet. Tap a recipe below or build one."
+{"@call":"if","args":{"condition":{"@call"…#2c8b7e3c7b → ""
+{"@call":"if","args":{"condition":{"@path"…#35a36cdabd → {}
+{"@call":"if","args":{"condition":{"@path"…#3eb3e93198 → {}
+{"@call":"if","args":{"condition":{"@path"…#d56a2f3b16 → "Says “”"
+{"@call":"if","args":{"condition":{"@path"…#e4fbcf4a8e → ""
+{"@call":"if","args":{"condition":{"@path"…#fd111ff0d3 → "mdi:pause-circle-outline"
+{"@call":"isEmpty","args":{"value":{"@path…#1acbe1e3a3 → true
+{"@call":"length","args":{"value":{"@path"…#f078a58745 → 0
+{"@call":"length","args":{"value":{"@path":"/flows"}}} → 0
+{"@call":"not","args":{"value":{"@call":"i…#68c0ae2932 → false
+{"@call":"not","args":{"value":{"@call":"i…#3c38c01229 → false
+{"@call":"not","args":{"value":{"@path":"/view/hasStep"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#ff06f8d9be → false
+{"@call":"or","args":{"values":[{"@call":"…#1202386cf0 → false
+{"@call":"or","args":{"values":[{"@path":"…#ad812dcd32 → false

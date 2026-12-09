@@ -102,11 +102,7 @@ const LATIN: Record<string, string> = { "𐑐": "p", "𐑚": "b", "𐑑": "t", "
 const UNABBR: Record<string, string> = { "𐑞": "the", "𐑝": "of", "𐑯": "and", "𐑑": "to", "𐑓": "for" };
 
 const STOP = new Set("a an and are as at be but by for from had has have he her his i in is it its of on or she so that the their them they this to was we were what which who will with you your".split(" "));
-const graphemes = (s: string): string[] => {
-  const Seg = (Intl as unknown as { Segmenter?: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
-  if (Seg) return Array.from(new Seg(undefined, { granularity: "grapheme" }).segment(s), (x) => x.segment);
-  return Array.from(s.replace(/\r\n/g, "\n").replace(/\p{M}|‍.|[\u{1F3FB}-\u{1F3FF}︎️]/gu, ""));
-};
+const graphemes = (s: string): string[] => Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s), (x) => x.segment);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const tools: Tool[] = [

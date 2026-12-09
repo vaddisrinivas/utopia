@@ -1,0 +1,111 @@
+# body-measures — Body Measures
+
+## data
+start #9d9bc96271 measurements:[3] draft:object ui:object view:object
+computed /view/list = [{"cm":82,"date":"2026-11-01","id":"s1","part":"Waist"…#72d269014e
+computed /view/s/count = 3
+computed /view/s/total = 240
+computed /view/s/avg = 80
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 240
+reload same; reopen same
+without /measurements: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📏 Body Measures" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share measurements"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Measurement"
+    Text#tip text="Measure monthly, same spot each time." variant="caption"
+    Row#stats
+      Stat#st_count label="Measurements" value=3
+      Stat#st_total label="Total Size" value=240 caption="cm"
+      Stat#st_week label="This week" value=240 caption="cm"
+    Chart#trend variant="columns" title="Size · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find measurements…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Waist**"
+              Text#r_meta text="Nov 1 · 82 cm" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit measurement"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c02a7f8603
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New measurement"
+    TextField#in_part label="Body part" variant="shortText" value="" placeholder="e.g. Waist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#906d85702c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_cm label="Size (cm)" variant="number" value=10
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit measurement"
+    TextField#in_part label="Body part" variant="shortText" value="" placeholder="e.g. Waist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#906d85702c
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_cm label="Size (cm)" variant="number" value=10
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete measurement"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📏 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/cm = 82
+  /draft/date = "2026-11-01"
+  /draft/id = "s1"
+  /draft/part = "Waist"
+  /draft/remind = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Measurement deleted"]
+  headless ok "Measurement deleted" unchanged
+save button={} toast=["Body part is required"]
+  headless ok "Body part is required" unchanged
+share button={} native=[["share","📏 Body Measures\n• Waist\n• Chest\n• Thigh"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["📏 Bod…#2def482d61 → "📏 Body Measures\n• Waist\n• Chest\n• Thigh"
+{"@call":"daily","args":{"date":"date","da…#f6feed2e6a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#a9b25de870 → null
+{"@call":"formatString","args":{"value":"$…#b9287d6603 → " ·  cm"
+{"@call":"formatString","args":{"value":"**${part}**"}} → "****"
+{"@call":"formatString","args":{"value":"📏…#d2ff14c0c1 → "📏 "
+{"@call":"formatString","args":{"value":"📏 ${/draft/part}"}} → "📏 "
+{"@call":"if","args":{"condition":{"@call"…#818f9775e5 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/part"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path"…#2e05e66c18 → 3
+{"@call":"required","args":{"value":{"@pat…#b1025c7d09 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#69dcb2067c → 80
+{"@call":"round","args":{"digits":2,"value…#bcd7b6c6f0 → 240
+{"@call":"round","args":{"digits":2,"value…#abe8af4912 → 240
+{"@call":"sort","args":{"by":"date","desc"…#fd6d3ab9d8 → [{"cm":82,"date":"2026-11-01","id":"s1","part"…#72d269014e
+{"@call":"today","args":{}} → "2026-03-14"

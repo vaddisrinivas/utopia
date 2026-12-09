@@ -1,0 +1,109 @@
+# hearth-bed-planner — Bed Planner
+
+## data
+start #3bb9ba9394 beds:[3] draft:object ui:object view:object
+computed /view/list = [{"bed":"Bed A","crop":"Tomatoes","id":"s1","season":"…#8287b3877c
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Summer","value":1},{"label":"Spring","value…#955d12a4a1
+reload same; reopen same
+without /beds: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🌻 Bed Planner" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share beds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Bed"
+    Text#tip text="Rotate crops yearly." variant="caption"
+    Row#stats
+      Stat#st_count label="Beds" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spring","value":…#997d80b5dd
+    TextField#search label="Search" placeholder="Find beds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Bed A"
+            Column#r_info weight=1
+              Text#r_title text="**Bed A**"
+              Text#r_meta text="Tomatoes · Summer · Full" variant="caption"
+            Badge#r_tag text="Summer" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit bed"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #0e869680a0
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Season" data=[{"label":"Summer","value":1},{"label":"Spring","value…#955d12a4a1
+
+## screen add
+  Column#root
+    Text#title text="## New bed"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bed label="Bed" variant="shortText" value="" placeholder="e.g. Bed A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d1922de973
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Tomatoes"
+    ChoicePicker#in_season label="Season" displayStyle="chips" value=["Spring"] options=[{"label":"Spring","value":"Spring"},{"label":"Summer"…#cd91867ad0
+    ChoicePicker#in_sun label="Sun" displayStyle="chips" value=["Full"] options=[{"label":"Full","value":"Full"},{"label":"Part","valu…#b7246d7109
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit bed"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_bed label="Bed" variant="shortText" value="" placeholder="e.g. Bed A" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d1922de973
+    TextField#in_crop label="Crop" variant="shortText" value="" placeholder="e.g. Tomatoes"
+    ChoicePicker#in_season label="Season" displayStyle="chips" value=["Spring"] options=[{"label":"Spring","value":"Spring"},{"label":"Summer"…#cd91867ad0
+    ChoicePicker#in_sun label="Sun" displayStyle="chips" value=["Full"] options=[{"label":"Full","value":"Full"},{"label":"Part","valu…#b7246d7109
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete bed"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/bed = "Bed A"
+  /draft/crop = "Tomatoes"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/season = "Summer"
+  /draft/sun = "Full"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Bed deleted"]
+  headless ok "Bed deleted" unchanged
+save button={} toast=["Bed is required"]
+  headless ok "Bed is required" unchanged
+share button={} native=[["share","🌻 Bed Planner\n• Bed A\n• Bed B\n• Bed C"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🌻 Bed…#51b3ad1d08 → "🌻 Bed Planner\n• Bed A\n• Bed B\n• Bed C"
+{"@call":"find","args":{"id":{"@path":"/$e…#a5b48218ef → null
+{"@call":"first","args":{"value":{"@path":"/draft/season"}}} → "Spring"
+{"@call":"first","args":{"value":{"@path":"/draft/sun"}}} → "Full"
+{"@call":"formatString","args":{"value":"${bed}"}} → ""
+{"@call":"formatString","args":{"value":"$…#7fe13ed18a → " ·  · "
+{"@call":"formatString","args":{"value":"**${bed}**"}} → "****"
+{"@call":"groupCount","args":{"field":"sea…#b038816d1c → [{"label":"Summer","value":1},{"label":"Spring…#955d12a4a1
+{"@call":"if","args":{"condition":{"@call"…#b5c56f74d1 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/bed"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/beds"}}} → 3
+{"@call":"required","args":{"value":{"@path":"/draft/bed"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"bed","desc":…#a13184d112 → [{"bed":"Bed A","crop":"Tomatoes","id":"s1","s…#8287b3877c

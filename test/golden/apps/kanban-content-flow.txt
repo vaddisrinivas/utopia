@@ -1,0 +1,113 @@
+# kanban-content-flow — Content Flow
+
+## data
+start #b2367155b0 posts:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","publish":"2026-12-30","stage":"Idea","tit…#91078f31ec
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+computed /view/chart = [{"label":"Drafting","value":1},{"label":"Idea","value…#f917426c19
+reload same; reopen same
+without /posts: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ✍️ Content Flow" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share posts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Post"
+    Text#tip text="Batch similar posts." variant="caption"
+    Row#stats
+      Stat#st_count label="Posts" value=3
+      Stat#st_week label="This week" value=3
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Idea","value":"I…#292126b2fc
+    TextField#search label="Search" placeholder="Find posts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Year in review**"
+              Text#r_meta text="Idea · Dec 30" variant="caption"
+            Badge#r_tag text="Idea" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit post"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e2784b1112
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Stage" data=[{"label":"Drafting","value":1},{"label":"Idea","value…#f917426c19
+    Heatmap#heat title="Posts by day" data=[{"id":"s1","publish":"2026-12-10","stage":"Drafting",…#b0c48021d9 dateKey="publish" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New post"
+    TextField#in_title label="Post" variant="shortText" value="" placeholder="e.g. Winter recipes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e226b93019
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Drafting","…#7787ab7a4d
+    DateTimeInput#in_publish label="Publish on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the publish on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit post"
+    TextField#in_title label="Post" variant="shortText" value="" placeholder="e.g. Winter recipes" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e226b93019
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Idea"] options=[{"label":"Idea","value":"Idea"},{"label":"Drafting","…#7787ab7a4d
+    DateTimeInput#in_publish label="Publish on" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the publish on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete post"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✍️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/publish = "2026-12-30"
+  /draft/remind = ∅
+  /draft/stage = "Idea"
+  /draft/title = "Year in review"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/publish = "2026-03-14"
+  headless ok "Done" #19576c9ccc
+remove button={} toast=["Post deleted"]
+  headless ok "Post deleted" unchanged
+save button={} toast=["Post is required"]
+  headless ok "Post is required" unchanged
+share button={} native=[["share","✍️ Content Flow\n• Year in review\n• Winter recipes\n• Gift guide"]]
+
+## expressions ×18
+{"@call":"and","args":{"values":[{"@path":…#66e9f078e1 → false
+{"@call":"concat","args":{"values":["✍️ Co…#c2ac583199 → "✍️ Content Flow\n• Year in review\n• Winter r…#256d8715fe
+{"@call":"count","args":{"above":{"publish…#9cc7396bdc → 3
+{"@call":"daily","args":{"date":"publish",…#da82c1597a → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#3f25c7428f → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Idea"
+{"@call":"formatString","args":{"value":"$…#b080f000a4 → " · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"✍…#31988ed771 → "✍️ "
+{"@call":"formatString","args":{"value":"✍…#9d2a92e7c5 → "✍️ "
+{"@call":"groupCount","args":{"field":"sta…#89bbc41962 → [{"label":"Drafting","value":1},{"label":"Idea…#f917426c19
+{"@call":"if","args":{"condition":{"@call"…#dedf07d473 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/posts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"publish","de…#c3a7327b18 → [{"id":"s2","publish":"2026-12-30","stage":"Id…#91078f31ec
+{"@call":"today","args":{}} → "2026-03-14"

@@ -6,10 +6,11 @@ import { library } from "../../utopia/device";
 import { newCode } from "../../utopia/sync";
 import { forgetDrive } from "../../utopia/drive";
 import { forgetFolder } from "../../utopia/store";
+import { defaultRelay } from "../../utopia/bundle";
 
 /** Storage, Advanced: sync through a relay with one code on every device; pair another device by QR. `changed` redraws Settings after a sync brings apps; `onChange` after what is in use changes. */
 export function RelayPanel({ changed, onChange }: { changed: () => void; onChange: () => void }) {
-  const [relay, setRelay] = useState(library.syncConfig()?.relay ?? "");
+  const [relay, setRelay] = useState(library.syncConfig()?.relay ?? defaultRelay());
   const [code, setCode] = useState(library.syncConfig()?.code ?? "");
   const [pair, setPair] = useState(""), [link, setLink] = useState("");
   const [state, setState] = useState(library.syncedAt() ? `Last synced ${new Date(library.syncedAt()).toLocaleString()}` : "Not set up");

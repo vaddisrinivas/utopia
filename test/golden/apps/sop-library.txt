@@ -1,0 +1,133 @@
+# sop-library — SOP Library
+
+## data
+start #420f714129 procedures:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Closing","id":"s3","reviewed":false,"steps":…#881c1dbe9f
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Opening","value":1},{"label":"Support","val…#1fec72b828
+reload same; reopen same
+without /procedures: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📚 SOP Library" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share procedures"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Procedure"
+    Text#tip text="Write steps so a new hire can follow." variant="caption"
+    Row#stats
+      Stat#st_count label="Procedures" value=3
+      Stat#st_done label="Reviewed" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 reviewed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Opening","value"…#9e2c5f95bb
+    TextField#search label="Search" placeholder="Find procedures…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Close the till**"
+              Text#r_meta text="Closing" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit procedure"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #8aef609ccd
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Area" data=[{"label":"Opening","value":1},{"label":"Support","val…#1fec72b828
+
+## screen add
+  Column#root
+    Text#title text="## New procedure"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_title label="Procedure" variant="shortText" value="" placeholder="e.g. Open the shop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5708cc9504
+    TextField#in_steps label="Steps" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate steps"
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Opening"] options=[{"label":"Opening","value":"Opening"},{"label":"Closi…#ea2b5739bb
+    CheckBox#in_reviewed label="Reviewed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit procedure"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_title label="Procedure" variant="shortText" value="" placeholder="e.g. Open the shop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5708cc9504
+    TextField#in_steps label="Steps" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate steps"
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Opening"] options=[{"label":"Opening","value":"Opening"},{"label":"Closi…#ea2b5739bb
+    CheckBox#in_reviewed label="Reviewed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete procedure"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/steps = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/area = "Closing"
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/steps = "Count, bank, lock."
+  /draft/title = "Close the till"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Procedure deleted"]
+  headless ok "Procedure deleted" unchanged
+save button={} toast=["Procedure is required"]
+  headless ok "Procedure is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","📚 SOP Library\n• Close the till\n• Open the shop\n• Refund request"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /procedures/2/reviewed = true
+  /view/list/0/reviewed = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"concat","args":{"values":["📚 SOP…#9396e0b241 → "📚 SOP Library\n• Close the till\n• Open the s…#d52e7a8073
+{"@call":"concat","args":{"values":[{"@pat…#f7edc75a57 → ""
+{"@call":"count","args":{"list":{"@path":"…#90f6b0a941 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#aff190894b → null
+{"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Opening"
+{"@call":"formatString","args":{"value":"$…#33dd169446 → "1 of 3 reviewed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${area}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupCount","args":{"field":"are…#30e3498b40 → [{"label":"Opening","value":1},{"label":"Suppo…#1fec72b828
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#8f888af32d → ""
+{"@call":"if","args":{"condition":{"@path"…#be4e3c2599 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/procedures"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#dd2abb9b9a → [{"area":"Closing","id":"s3","reviewed":false,…#881c1dbe9f

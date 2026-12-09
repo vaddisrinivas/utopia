@@ -1,0 +1,127 @@
+# meal-prep — Meal Prep
+
+## data
+start #f70065cce0 meals:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"Mon","dish":"Chicken quinoa bowl","id":"s1","…#46854c4f90
+computed /view/s/count = 3
+computed /view/s/total = 1560
+computed /view/s/avg = 520
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Mon","value":520},{"label":"Tue","value":48…#fed5d9d5a9
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🥗 Meal Prep" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Meal"
+    Text#tip text="Prep Sunday, tick off as packed." variant="caption"
+    Row#stats
+      Stat#st_count label="Meals" value=3
+      Stat#st_done label="Packed" value="2/3"
+      Stat#st_avg label="Avg Calories" value=520 caption="kcal"
+    Progress#progress value=2 max=3 label="2 of 3 packed"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#e05664e5a4
+    TextField#search label="Search" placeholder="Find meals…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Chicken quinoa bowl"
+            Column#r_info weight=1
+              Text#r_title text="**Chicken quinoa bowl**"
+              Text#r_meta text="Mon · 520 kcal" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #3c3d62ae79
+    Text#empty text="" variant="caption"
+    Chart#chart title="Calories by Day" data=[{"label":"Mon","value":520},{"label":"Tue","value":48…#fed5d9d5a9
+
+## screen add
+  Column#root
+    Text#title text="## New meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Chicken quinoa bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#9db4175331
+    TextField#in_kcal label="Calories (kcal)" variant="number" value=100
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit meal"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_dish label="Dish" variant="shortText" value="" placeholder="e.g. Chicken quinoa bowl" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4394dcdff9
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#9db4175331
+    TextField#in_kcal label="Calories (kcal)" variant="number" value=100
+    CheckBox#in_packed label="Packed" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete meal"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "Mon"
+  /draft/dish = "Chicken quinoa bowl"
+  /draft/id = "s1"
+  /draft/kcal = 520
+  /draft/packed = true
+  /draft/photo = ∅
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Meal deleted"]
+  headless ok "Meal deleted" unchanged
+save button={} toast=["Dish is required"]
+  headless ok "Dish is required" unchanged
+share button={} native=[["share","🥗 Meal Prep\n• Chicken quinoa bowl\n• Lentil curry\n• Salmon and greens"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /meals/0/packed = false
+  /view/list/0/packed = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🥗 Mea…#2bb1193357 → "🥗 Meal Prep\n• Chicken quinoa bowl\n• Lentil …#7b81ff8901
+{"@call":"count","args":{"list":{"@path":"…#21a8f52757 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
+{"@call":"formatString","args":{"value":"$…#4a391ac59c → "2 of 3 packed"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"$…#16f6f5bde9 → " ·  kcal"
+{"@call":"formatString","args":{"value":"${dish}"}} → ""
+{"@call":"formatString","args":{"value":"**${dish}**"}} → "****"
+{"@call":"groupSum","args":{"by":"day","fi…#accb9f8084 → [{"label":"Mon","value":520},{"label":"Tue","v…#fed5d9d5a9
+{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"if","args":{"condition":{"@path"…#b970452a4a → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/dish"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/meals"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#26a04d5035 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#150cef013b → 520
+{"@call":"round","args":{"digits":2,"value…#d4f6d724a6 → 1560
+{"@call":"sort","args":{"by":"dish","desc"…#a250c8d5fa → [{"day":"Mon","dish":"Chicken quinoa bowl","id…#46854c4f90

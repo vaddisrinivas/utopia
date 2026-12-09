@@ -1,0 +1,110 @@
+# offer-compare — Offer Compare
+
+## data
+start #194f16df03 offers:[3] draft:object ui:object view:object
+computed /view/list = [{"company":"Acme","id":"s1","perks":"Stock options, 2…#935d1b31ac
+computed /view/s/count = 3
+computed /view/s/total = 275000
+computed /view/s/avg = 91666.7
+computed /view/chart = [{"label":"Hybrid","value":92000},{"label":"Remote","v…#9f29f5c1e7
+reload same; reopen same
+without /offers: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚔️ Offer Compare" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share offers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Offer"
+    Text#tip text="Score gut feel from 1 to 10." variant="caption"
+    Row#stats
+      Stat#st_count label="Offers" value=3
+      Stat#st_total label="Total Salary" value=275000 caption="$"
+      Stat#st_avg label="Avg Salary" value=91666.7 caption="$"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Remote","value":…#650f99f81f
+    TextField#search label="Search" placeholder="Find offers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Acme**"
+              Text#r_meta text="92000 $ · Hybrid" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit offer"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #a6f7b7d400
+    Text#empty text="" variant="caption"
+    Chart#chart title="Salary by Setup" data=[{"label":"Hybrid","value":92000},{"label":"Remote","v…#9f29f5c1e7
+
+## screen add
+  Column#root
+    Text#title text="## New offer"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Acme" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_salary label="Salary ($)" variant="number" value=0
+    ChoicePicker#in_remote label="Setup" displayStyle="chips" value=["Remote"] options=[{"label":"Remote","value":"Remote"},{"label":"Hybrid"…#b9ac28c3b8
+    TextField#in_perks label="Perks" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate perks"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit offer"
+    TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Acme" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
+    TextField#in_salary label="Salary ($)" variant="number" value=0
+    ChoicePicker#in_remote label="Setup" displayStyle="chips" value=["Remote"] options=[{"label":"Remote","value":"Remote"},{"label":"Hybrid"…#b9ac28c3b8
+    TextField#in_perks label="Perks" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate perks"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete offer"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/perks = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/company = "Acme"
+  /draft/id = "s1"
+  /draft/perks = "Stock options, 25 days leave"
+  /draft/remote = "Hybrid"
+  /draft/salary = 92000
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Offer deleted"]
+  headless ok "Offer deleted" unchanged
+save button={} toast=["Company is required"]
+  headless ok "Company is required" unchanged
+share button={} native=[["share","⚔️ Offer Compare\n• Acme\n• Finch\n• Orbit"]]
+
+## expressions ×15
+{"@call":"concat","args":{"values":["⚔️ Of…#9d71b38ccf → "⚔️ Offer Compare\n• Acme\n• Finch\n• Orbit"
+{"@call":"concat","args":{"values":[{"@pat…#e792295523 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#702314a785 → null
+{"@call":"first","args":{"value":{"@path":"/draft/remote"}}} → "Remote"
+{"@call":"formatString","args":{"value":"$…#8eff70b593 → " $ · "
+{"@call":"formatString","args":{"value":"**${company}**"}} → "****"
+{"@call":"groupSum","args":{"by":"remote",…#3906343f24 → [{"label":"Hybrid","value":92000},{"label":"Re…#9f29f5c1e7
+{"@call":"if","args":{"condition":{"@call"…#7074fc9d8b → ""
+{"@call":"isEmpty","args":{"value":{"@path…#150a113553 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/offers"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0e209bb9ed → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f8488ba904 → 91666.7
+{"@call":"round","args":{"digits":2,"value…#c17986df2e → 275000
+{"@call":"sort","args":{"by":"company","de…#9a4c8dd965 → [{"company":"Acme","id":"s1","perks":"Stock op…#935d1b31ac

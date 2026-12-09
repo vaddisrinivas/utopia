@@ -1,0 +1,147 @@
+# hearth-community-roster — Group Roster
+
+## data
+start #1d28be18a9 members:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","joined":"2025-09-01","member":"Maya","pho…#49817af92d
+computed /view/s/count = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 0
+computed /view/chart = [{"label":"Leader","value":1},{"label":"Host","value":…#217a67beaa
+reload same; reopen same
+without /members: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⛪ Group Roster" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share members"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Member"
+    Text#tip text="Update contact info each season." variant="caption"
+    Row#stats
+      Stat#st_count label="Members" value=3
+      Stat#st_week label="This week" value=0
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Leader","value":…#a6a32558d4
+    TextField#search label="Search" placeholder="Find members…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Maya"
+            Column#r_info weight=1
+              Text#r_title text="**Maya**"
+              Text#r_meta text="Member · 555-0113 · Sep 1" variant="caption"
+            Badge#r_tag text="Member" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit member"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #6b042cc45d
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Role" data=[{"label":"Leader","value":1},{"label":"Host","value":…#217a67beaa
+    Heatmap#heat title="Members by day" data=[{"id":"s1","joined":"2020-01-05","member":"Ruth","pho…#7e59c1399c dateKey="joined" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New member"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_member label="Member" variant="shortText" value="" placeholder="e.g. Ruth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961efa03ee
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Leader"] options=[{"label":"Leader","value":"Leader"},{"label":"Host","…#89326db02b
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0111"
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit member"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_member label="Member" variant="shortText" value="" placeholder="e.g. Ruth" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#961efa03ee
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Leader"] options=[{"label":"Leader","value":"Leader"},{"label":"Host","…#89326db02b
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="e.g. 555-0111"
+    DateTimeInput#in_joined label="Joined" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the joined" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete member"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⛪ "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/contact = ∅
+  /draft/id = "s3"
+  /draft/joined = "2025-09-01"
+  /draft/member = "Maya"
+  /draft/phone = "555-0113"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/role = "Member"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/joined = "2026-03-14"
+  headless ok "Done" #fb088bd583
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Member deleted"]
+  headless ok "Member deleted" unchanged
+save button={} toast=["Member is required"]
+  headless ok "Member is required" unchanged
+share button={} native=[["share","⛪ Group Roster\n• Maya\n• Sam\n• Ruth"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/member = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#396f54246f → false
+{"@call":"and","args":{"values":[{"@path":…#0acfda0189 → false
+{"@call":"concat","args":{"values":["⛪ Gro…#44a6679926 → "⛪ Group Roster\n• Maya\n• Sam\n• Ruth"
+{"@call":"count","args":{"above":{"joined"…#3a34e6de0b → 0
+{"@call":"daily","args":{"date":"joined","…#8db5f20417 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#6a2ad1bb98 → null
+{"@call":"first","args":{"value":{"@path":"/draft/role"}}} → "Leader"
+{"@call":"formatString","args":{"value":"${member}"}} → ""
+{"@call":"formatString","args":{"value":"$…#f4928f3602 → " ·  · "
+{"@call":"formatString","args":{"value":"**${member}**"}} → "****"
+{"@call":"formatString","args":{"value":"⛪…#4b98433c91 → "⛪ "
+{"@call":"formatString","args":{"value":"⛪…#236e967bd2 → "⛪ "
+{"@call":"groupCount","args":{"field":"rol…#ade80e1b5a → [{"label":"Leader","value":1},{"label":"Host",…#217a67beaa
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#bfe7ebb7dd → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#52a80702b7 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/members"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#2b9c8f6f3c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"joined","des…#47b27eb82d → [{"id":"s3","joined":"2025-09-01","member":"Ma…#49817af92d
+{"@call":"today","args":{}} → "2026-03-14"

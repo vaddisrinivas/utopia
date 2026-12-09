@@ -1,0 +1,109 @@
+# chess-puzzles — Puzzle Streak
+
+## data
+start #6619173a93 sets:[3] draft:object ui:object view:object
+computed /view/list = [{"difficulty":"Medium","id":"s2","solved":85,"theme":…#31bf6034d0
+computed /view/s/count = 3
+computed /view/s/total = 219
+computed /view/s/avg = 73
+computed /view/chart = [{"label":"Easy","value":120},{"label":"Medium","value…#04661285a9
+reload same; reopen same
+without /sets: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Puzzle Streak" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sets"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Set"
+    Text#tip text="Solve count +1 per puzzle." variant="caption"
+    Row#stats
+      Stat#st_count label="Sets" value=3
+      Stat#st_total label="Total Solved" value=219
+      Stat#st_avg label="Avg Solved" value=73
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
+    TextField#search label="Search" placeholder="Find sets…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Back-rank mates**"
+              Text#r_meta text="85 · Medium" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":85}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit set"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #952208d95c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Solved by Difficulty" data=[{"label":"Easy","value":120},{"label":"Medium","value…#04661285a9
+
+## screen add
+  Column#root
+    Text#title text="## New set"
+    TextField#in_theme label="Theme" variant="shortText" value="" placeholder="e.g. Forks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b69776b20f
+    TextField#in_solved label="Solved" variant="number" value=0
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit set"
+    TextField#in_theme label="Theme" variant="shortText" value="" placeholder="e.g. Forks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b69776b20f
+    TextField#in_solved label="Solved" variant="number" value=0
+    ChoicePicker#in_difficulty label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete set"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":85} native=[["haptic",null]]
+  /sets/1/solved = 86
+  /view/chart/1/value = 86
+  /view/list/0/solved = 86
+  /view/s/avg = 73.3
+  /view/s/total = 220
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/difficulty = "Medium"
+  /draft/id = "s2"
+  /draft/solved = 85
+  /draft/theme = "Back-rank mates"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Set deleted"]
+  headless ok "Set deleted" unchanged
+save button={} toast=["Theme is required"]
+  headless ok "Theme is required" unchanged
+share button={} native=[["share","🧩 Puzzle Streak\n• Back-rank mates\n• Endgame studies\n• Forks"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🧩 Puz…#10786a1fb3 → "🧩 Puzzle Streak\n• Back-rank mates\n• Endgame studies\n• Forks"
+{"@call":"find","args":{"id":{"@path":"/$e…#6fcec21d13 → null
+{"@call":"first","args":{"value":{"@path":…#0415169a02 → "Easy"
+{"@call":"formatString","args":{"value":"$…#57ca84c473 → " · "
+{"@call":"formatString","args":{"value":"**${theme}**"}} → "****"
+{"@call":"groupSum","args":{"by":"difficul…#b94c503796 → [{"label":"Easy","value":120},{"label":"Medium…#04661285a9
+{"@call":"if","args":{"condition":{"@call"…#9ce6994ea5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#7b444f8f0f → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sets"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#136e0e8435 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e6c6ca9a71 → 73
+{"@call":"round","args":{"digits":2,"value…#7fae2b8679 → 219
+{"@call":"sort","args":{"by":"theme","desc…#21671f5def → [{"difficulty":"Medium","id":"s2","solved":85,…#31bf6034d0

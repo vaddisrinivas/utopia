@@ -1,5 +1,5 @@
 // Shared helpers for the devutil tool groups (no tools here).
-import { tool, utf8, type Check, type Field, type Group, type Inputs, type Out, type Tool } from "./kit";
+import { tool, type Check, type Field, type Group, type Inputs, type Out, type Tool } from "./kit";
 
 /** Tests may be a thunk so heavy fixtures (images, PDFs) are only built when the tests actually run. */
 export const T = (id: string, name: string, group: Group, summary: string, inp: Field[], run: (i: Inputs) => Out | Promise<Out>, tests: Check[] | (() => Check[])): Tool => {
@@ -43,7 +43,6 @@ export const b64u = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.lengt
 export const unb64u = (s: string) => { const t = s.replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/]/g, ""); return Uint8Array.from(atob(t.padEnd(Math.ceil(t.length / 4) * 4, "=")), (c) => c.charCodeAt(0)); };
 export const cat = (...a: Uint8Array[]) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) (o.set(x, p), (p += x.length)); return o; };
 export const latin1 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return s; };
-export const unlatin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 255);
 export const bytesToBig = (b: Uint8Array) => { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; };
 export const bigToBytes = (x: bigint, len = 0) => { let h = x.toString(16); if (h.length & 1) h = "0" + h; const n = Math.max(len, h.length / 2), o = new Uint8Array(n); for (let i = 0; i < h.length / 2; i++) o[n - h.length / 2 + i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return o; };
 export const bitLen = (x: bigint) => (x === 0n ? 0 : x.toString(2).length);
@@ -81,4 +80,3 @@ export const bigOf = (v: unknown) => {
   if (!/^(0x[0-9a-f]+|0o[0-7]+|0b[01]+|\d+)$/i.test(u)) throw new Error(`Not an integer: ${S(v)}`);
   const x = BigInt(u); return neg ? -x : x;
 };
-export const enc = utf8;

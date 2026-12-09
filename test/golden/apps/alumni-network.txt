@@ -1,0 +1,256 @@
+# alumni-network — Alumni Network
+
+## data
+start #f3c7cbdfaa alumni:[5] draft:object ui:object stats:object view:object
+computed /view/all = [{"city":"Denver","email":"ines.pace@example.com","fav…#e66b1aaa9f
+computed /view/due = []
+computed /view/overdue = []
+computed /view/favorites = [{"city":"Denver","email":"ines.pace@example.com","fav…#383bb2c95f
+computed /view/week = [{"city":"Denver","email":"ines.pace@example.com","fav…#2946b1bbdc
+computed /stats/total = 5
+computed /stats/newest = 2021
+computed /stats/avgYear = 2011
+computed /stats/due = 0
+computed /stats/overdue = 0
+computed /stats/week = 5
+computed /stats/touches = 26
+computed /stats/cityChart = [{"label":"Denver","value":1},{"label":"Austin","value…#0f61b25e4f
+reload same; reopen same
+without /alumni: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🎓 Alumni Network" weight=1
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Add alum"
+    Text#help text="Reach out, track notes, and keep warm alumni relationships active."
+    Row#stats_top
+      Stat#st_total label="Alumni" value=5
+      Stat#st_due label="Due now" value=0
+      Stat#st_week label="This week" value=5
+    Row#stats_bottom
+      Stat#st_newest label="Newest class" value=2021
+      Stat#st_avg label="Avg class" value=2011
+      Stat#st_touches label="Touches" value=26
+    Progress#week_progress label="Reached this week" value=5 max=5
+    TextField#search label="Search alumni" placeholder="Name, city, job, company, tag…" variant="shortText" value=""
+    Tabs#tabs tabs=["Due","All","Favorites"]
+      tab 0:
+        Column#due_tab
+          Text#due_intro text="0 overdue · 0 due today or earlier"
+          List#due_list
+            rows /view/due ×0
+          Text#due_empty text="No follow-ups due. Nice work."
+      tab 1:
+        Column#all_tab
+          Text#all_intro text="Sorted by next follow-up, so the most useful contact is first."
+          List#all_list
+            rows /view/all ×5
+              Card#row
+                Column#r_body
+                  Row#r_top align="center"
+                    Text#r_name weight=1 text="**Ines Pace** · Class of 2008"
+                    Button#r_star variant="borderless" action=toggle_favorite{"favorite":true,"id":"a1"}
+                      Text#r_star_t text="★"
+                    Button#r_edit variant="borderless" action=edit{"id":"a1"}
+                      Text#r_edit_t text="Edit"
+                  Text#r_role text="Clinical Lead at Front Range Health · Denver"
+                  Text#r_contact text="ines.pace@example.com · +13035550144"
+                  Text#r_dates text="Last 2026-11-02 · Next 2026-12-01 · 5 touches"
+                  Text#r_tags_label text="Tags"
+                  Text#r_tags text="mentor, local"
+                  Text#r_notes text="Happy to mentor nursing students. Ask about spring shadow days."
+                  Row#r_actions
+                    Button#r_log variant="primary" action=log_contact{"id":"a1","interactions":5}
+                      Text#r_log_t text="Log contact"
+                    Button#r_email action=email{"email":"ines.pace@example.com"}
+                      Text#r_email_t text="Email"
+                    Button#r_phone action=call_phone{"phone":"+13035550144"}
+                      Text#r_phone_t text="Call"
+                    Button#r_profile action=open_profile{"url":"https://www.linkedin.com/in/inespace"}
+                      Text#r_profile_t text="Profile"
+              … 4 more rows #a0a52944e3
+          Text#all_empty text=""
+      tab 2:
+        Column#fav_tab
+          Text#fav_intro text="Key relationships you want to keep warm."
+          List#fav_list
+            rows /view/favorites ×3
+              Card#row
+                Column#r_body
+                  Row#r_top align="center"
+                    Text#r_name weight=1 text="**Ines Pace** · Class of 2008"
+                    Button#r_star variant="borderless" action=toggle_favorite{"favorite":true,"id":"a1"}
+                      Text#r_star_t text="★"
+                    Button#r_edit variant="borderless" action=edit{"id":"a1"}
+                      Text#r_edit_t text="Edit"
+                  Text#r_role text="Clinical Lead at Front Range Health · Denver"
+                  Text#r_contact text="ines.pace@example.com · +13035550144"
+                  Text#r_dates text="Last 2026-11-02 · Next 2026-12-01 · 5 touches"
+                  Text#r_tags_label text="Tags"
+                  Text#r_tags text="mentor, local"
+                  Text#r_notes text="Happy to mentor nursing students. Ask about spring shadow days."
+                  Row#r_actions
+                    Button#r_log variant="primary" action=log_contact{"id":"a1","interactions":5}
+                      Text#r_log_t text="Log contact"
+                    Button#r_email action=email{"email":"ines.pace@example.com"}
+                      Text#r_email_t text="Email"
+                    Button#r_phone action=call_phone{"phone":"+13035550144"}
+                      Text#r_phone_t text="Call"
+                    Button#r_profile action=open_profile{"url":"https://www.linkedin.com/in/inespace"}
+                      Text#r_profile_t text="Profile"
+              … 2 more rows #57b77f92aa
+          Text#fav_empty text=""
+    Chart#city_chart title="Alumni by city" data=[{"label":"Denver","value":1},{"label":"Austin","value…#0f61b25e4f labelKey="label" valueKey="value"
+
+## screen add
+  Column#root
+    Text#title text="## New alum"
+    Text#required_note text="Required: name, class year, city, and job."
+    TextField#in_name label="Name *" variant="shortText" value="" placeholder="e.g. Ines Pace" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_year label="Class year *" variant="number" value=2016 placeholder="e.g. 2015" @checks=[{"condition":{"valid":true},"message":"Enter a year f…#77292ca1b4
+    TextField#in_city label="City *" variant="shortText" value="" placeholder="e.g. Denver" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c905cdabc5
+    TextField#in_job label="Job *" variant="shortText" value="" placeholder="e.g. Staff Engineer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
+    TextField#in_org label="Company or organization" variant="shortText" value="" placeholder="e.g. Northwind Cloud"
+    Divider#divider1
+    Text#contact_title text="### Contact"
+    TextField#in_email label="Email" variant="shortText" value="" placeholder="name@example.com" @checks=[{"condition":true,"message":"Enter a valid email"}]
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="+1 555 555 0100"
+    TextField#in_profile label="Profile link" variant="shortText" value="" placeholder="https://www.linkedin.com/in/..."
+    Divider#divider2
+    Text#relationship_title text="### Relationship"
+    ChoicePicker#in_tags label="Tags" options=[{"label":"Mentor","value":"mentor"},{"label":"Hiring"…#bb8b581bb9 value=[] variant="multipleSelection" displayStyle="chips"
+    DateTimeInput#in_last label="Last contacted" value="2026-12-06" enableDate=true enableTime=false
+    DateTimeInput#in_next label="Next follow-up" value="2026-12-20" enableDate=true enableTime=false
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="What should you remember before reaching out?"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save alum"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit alum"
+    Text#required_note text="Required: name, class year, city, and job."
+    TextField#in_name label="Name *" variant="shortText" value="" placeholder="e.g. Ines Pace" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_year label="Class year *" variant="number" value=2016 placeholder="e.g. 2015" @checks=[{"condition":{"valid":true},"message":"Enter a year f…#77292ca1b4
+    TextField#in_city label="City *" variant="shortText" value="" placeholder="e.g. Denver" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c905cdabc5
+    TextField#in_job label="Job *" variant="shortText" value="" placeholder="e.g. Staff Engineer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
+    TextField#in_org label="Company or organization" variant="shortText" value="" placeholder="e.g. Northwind Cloud"
+    Divider#divider1
+    Text#contact_title text="### Contact"
+    TextField#in_email label="Email" variant="shortText" value="" placeholder="name@example.com" @checks=[{"condition":true,"message":"Enter a valid email"}]
+    TextField#in_phone label="Phone" variant="shortText" value="" placeholder="+1 555 555 0100"
+    TextField#in_profile label="Profile link" variant="shortText" value="" placeholder="https://www.linkedin.com/in/..."
+    Divider#divider2
+    Text#relationship_title text="### Relationship"
+    ChoicePicker#in_tags label="Tags" options=[{"label":"Mentor","value":"mentor"},{"label":"Hiring"…#bb8b581bb9 value=[] variant="multipleSelection" displayStyle="chips"
+    DateTimeInput#in_last label="Last contacted" value="2026-12-06" enableDate=true enableTime=false
+    DateTimeInput#in_next label="Next follow-up" value="2026-12-20" enableDate=true enableTime=false
+    TextField#in_notes label="Notes" variant="longText" value="" placeholder="What should you remember before reaching out?"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save changes"
+    Button#del action=remove{}
+      Text#del_t text="Delete alum"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call_phone button={"phone":"+13035550144"} native=[["openUrl","tel:+13035550144"]]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"a1"} →edit
+  /draft/city = "Denver"
+  /draft/email = "ines.pace@example.com"
+  /draft/favorite = true
+  /draft/id = "a1"
+  /draft/interactions = 5
+  /draft/job = "Clinical Lead"
+  /draft/lastContact = "2026-11-02"
+  /draft/name = "Ines Pace"
+  /draft/nextFollowUp = "2026-12-01"
+  /draft/notes = "Happy to mentor nursing students. Ask about spring shadow days."
+  /draft/org = "Front Range Health"
+  /draft/phone = "+13035550144"
+  /draft/profile = "https://www.linkedin.com/in/inespace"
+  /draft/tags = ["mentor","local"]
+  /draft/year = 2008
+  /ui/editing = "a1"
+  headless ok "Done" #93a3106355
+email button={"email":"ines.pace@example.com"} native=[["openUrl","mailto:ines.pace@example.com"]]
+log_contact button={"id":"a1","interactions":5} toast=["Contact logged. Follow-up set for 30 days."] native=[["haptic",null]]
+  /alumni/0/interactions = 6
+  /alumni/0/lastContact = "2026-03-14"
+  /alumni/0/nextFollowUp = "2026-04-13"
+  /stats/touches = 27
+  /view/all/0/interactions = 6
+  /view/all/0/lastContact = "2026-03-14"
+  /view/all/0/nextFollowUp = "2026-04-13"
+  /view/favorites/0/interactions = 6
+  /view/favorites/0/lastContact = "2026-03-14"
+  /view/favorites/0/nextFollowUp = "2026-04-13"
+  /view/week/0/interactions = 6
+  /view/week/0/lastContact = "2026-03-14"
+  /view/week/0/nextFollowUp = "2026-04-13"
+  headless ok "Contact logged. Follow-up set for 30 days." unchanged
+new button={} →add
+  /draft/lastContact = "2026-03-14"
+  /draft/nextFollowUp = "2026-03-28"
+  headless ok "Done" #966d6a94a3
+open_profile button={"url":"https://www.linkedin.com/in/inespace"} native=[["openUrl","https://www.linkedin.com/in/inespace"]]
+remove button={} toast=["Alum deleted"]
+  headless ok "Alum deleted" unchanged
+save button={} toast=["Complete name, class year, city, and job."]
+  headless ok "Complete name, class year, city, and job." unchanged
+toggle_favorite button={"favorite":true,"id":"a1"}
+  /alumni/0/favorite = false
+  /view/all/0/favorite = false
+  /view/favorites = [{"city":"Seattle","email":"leo.martinez@example.com",…#85c235c793
+  /view/week/0/favorite = false
+  headless ok "Done" unchanged
+
+## expressions ×41
+{"@call":"add","args":{"a":{"@path":"/$eve…#02602d1526 → 1
+{"@call":"addDays","args":{"date":{"@call"…#f84618ae4e → "2026-03-28"
+{"@call":"addDays","args":{"date":{"@call"…#36f73445fc → "2026-04-13"
+{"@call":"filter","args":{"above":{"lastCo…#0a27b18551 → [{"city":"Denver","email":"ines.pace@example.c…#2946b1bbdc
+{"@call":"filter","args":{"below":{"nextFo…#a4d5386bd3 → []
+{"@call":"find","args":{"id":{"@path":"/$e…#8b80e5e4f5 → null
+{"@call":"formatString","args":{"value":"$…#3f75e3a277 → "0 overdue · 0 due today or earlier"
+{"@call":"formatString","args":{"value":"$…#78e5697fa7 → " · "
+{"@call":"formatString","args":{"value":"$…#896ea94d89 → " at  · "
+{"@call":"formatString","args":{"value":"*…#2a927c44f2 → "**** · Class of "
+{"@call":"formatString","args":{"value":"L…#39870e4f1a → "Last  · Next  ·  touches"
+{"@call":"formatString","args":{"value":"m…#cae80569bb → "mailto:"
+{"@call":"formatString","args":{"value":"t…#990aad02f8 → "tel:"
+{"@call":"groupCount","args":{"field":"cit…#1db597de07 → [{"label":"Denver","value":1},{"label":"Austin…#0f61b25e4f
+{"@call":"if","args":{"condition":{"@call"…#1280e68037 → 2021
+{"@call":"if","args":{"condition":{"@call"…#c97efa514a → 2011
+{"@call":"if","args":{"condition":{"@call"…#12eaaab338 → ""
+{"@call":"if","args":{"condition":{"@call"…#c3269e49a1 → "No follow-ups due. Nice work."
+{"@call":"if","args":{"condition":{"@call"…#6189f38e99 → ""
+{"@call":"if","args":{"condition":{"@path"…#9620be9f1c → "☆"
+{"@call":"isEmpty","args":{"value":{"@path…#376ab647dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/url"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"join","args":{"list":{"@path":"tags"},"sep":", "}} → ""
+{"@call":"length","args":{"value":{"@path":"/alumni"}}} → 5
+{"@call":"length","args":{"value":{"@path":"/view/due"}}} → 0
+{"@call":"length","args":{"value":{"@path"…#4547c0267f → 0
+{"@call":"length","args":{"value":{"@path":"/view/week"}}} → 5
+{"@call":"not","args":{"value":{"@path":"/…#6ef321f7e2 → true
+{"@call":"numeric","args":{"max":2026,"min…#f0e7657786 → {"valid":true}
+{"@call":"or","args":{"values":[{"@call":"…#bda6b04486 → true
+{"@call":"or","args":{"values":[{"@call":"…#6e6af353ce → true
+{"@call":"required","args":{"value":{"@pat…#5285ba567b → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/draft/job"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"nextFollowUp…#47a82c8c90 → []
+{"@call":"sort","args":{"by":"nextFollowUp…#c0d1658d53 → [{"city":"Denver","email":"ines.pace@example.c…#383bb2c95f
+{"@call":"sort","args":{"by":"nextFollowUp…#ff4d8889b0 → [{"city":"Denver","email":"ines.pace@example.c…#e66b1aaa9f
+{"@call":"sum","args":{"field":"interactio…#1e54300fbc → 26
+{"@call":"today","args":{}} → "2026-03-14"

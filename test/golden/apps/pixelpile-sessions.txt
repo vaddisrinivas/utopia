@@ -1,0 +1,121 @@
+# pixelpile-sessions — Play Log
+
+## data
+start #89702def21 sessions:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-05","game":"Hollow Depths","id":"s3",…#213cc592ac
+computed /view/s/count = 3
+computed /view/s/total = 270
+computed /view/s/avg = 90
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 270
+computed /view/chart = [{"label":"Fun","value":90},{"label":"Chill","value":6…#b0cd8c693d
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🕹️ Play Log" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sessions"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Session"
+    Text#tip text="Round to nearest 15 minutes." variant="caption"
+    Row#stats
+      Stat#st_count label="Sessions" value=3
+      Stat#st_total label="Total Minutes" value=270 caption="min"
+      Stat#st_week label="This week" value=270 caption="min"
+    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fun","value":"Fu…#0c3a2f519a
+    TextField#search label="Search" placeholder="Find sessions…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Hollow Depths**"
+              Text#r_meta text="Dec 5 · 120 min · Stuck" variant="caption"
+            Badge#r_tag text="Stuck" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #d360fd9f26
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Minutes by Mood" data=[{"label":"Fun","value":90},{"label":"Chill","value":6…#b0cd8c693d
+    Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-02","game":"Hollow Depths","id":"s1",…#0cdaa4d9cd dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New session"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Fun"] options=[{"label":"Fun","value":"Fun"},{"label":"Grind","value…#5846f7e20d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit session"
+    TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    DateTimeInput#in_day label="Date" enableDate=true value=""
+    TextField#in_mins label="Minutes (min)" variant="number" value=0
+    ChoicePicker#in_mood label="Mood" displayStyle="chips" value=["Fun"] options=[{"label":"Fun","value":"Fun"},{"label":"Grind","value…#5846f7e20d
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete session"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕹️ "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/day = "2026-12-05"
+  /draft/game = "Hollow Depths"
+  /draft/id = "s3"
+  /draft/mins = 120
+  /draft/mood = "Stuck"
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+remove button={} toast=["Session deleted"]
+  headless ok "Session deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🕹️ Play Log\n• Hollow Depths\n• Tiny Kingdom\n• Hollow Depths"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🕹️ Pl…#a136574a1d → "🕹️ Play Log\n• Hollow Depths\n• Tiny Kingdom\n• Hollow Depths"
+{"@call":"daily","args":{"date":"day","day…#50ac5fbbee → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"first","args":{"value":{"@path":"/draft/mood"}}} → "Fun"
+{"@call":"formatString","args":{"value":"$…#f943a886c3 → " ·  min · "
+{"@call":"formatString","args":{"value":"**${game}**"}} → "****"
+{"@call":"formatString","args":{"value":"🕹…#d176fa185b → "🕹️ "
+{"@call":"formatString","args":{"value":"🕹…#95fc72e814 → "🕹️ "
+{"@call":"groupSum","args":{"by":"mood","f…#2a41f35de2 → [{"label":"Fun","value":90},{"label":"Chill","…#b0cd8c693d
+{"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#1866b8ec43 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#430c719b56 → 90
+{"@call":"round","args":{"digits":2,"value…#8df2c4d469 → 270
+{"@call":"round","args":{"digits":2,"value…#b4c13b4356 → 270
+{"@call":"sort","args":{"by":"day","desc":…#fe38eb9d63 → [{"day":"2026-12-05","game":"Hollow Depths","i…#213cc592ac
+{"@call":"today","args":{}} → "2026-03-14"

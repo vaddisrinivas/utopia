@@ -1,0 +1,126 @@
+# kanban-personal-flow — Life Board
+
+## data
+start #3b7a58bc02 cards:[3] draft:object ui:object view:object
+computed /view/list = [{"col":"Doing","id":"s2","prio":"low","title":"Declut…#c4e1cf1168
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Next","value":1},{"label":"Doing","value":1…#e141f7646a
+reload same; reopen same
+without /cards: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧩 Life Board" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share cards"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Card"
+    Text#tip text="Pull one card at a time." variant="caption"
+    Row#stats
+      Stat#st_count label="Cards" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Backlog","value"…#7db3b48a32
+    TextField#search label="Search" placeholder="Find cards…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Declutter desk"
+            Column#r_info weight=1
+              Text#r_title text="**Declutter desk**"
+              Text#r_meta text="Doing · low" variant="caption"
+            Badge#r_tag text="Doing" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit card"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ff403d1e71
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Column" data=[{"label":"Next","value":1},{"label":"Doing","value":1…#e141f7646a
+
+## screen add
+  Column#root
+    Text#title text="## New card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Card" variant="shortText" value="" placeholder="e.g. Plan trip" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_col label="Column" displayStyle="chips" value=["Backlog"] options=[{"label":"Backlog","value":"Backlog"},{"label":"Next"…#daf7f3a912
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Card" variant="shortText" value="" placeholder="e.g. Plan trip" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fd048421cb
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_col label="Column" displayStyle="chips" value=["Backlog"] options=[{"label":"Backlog","value":"Backlog"},{"label":"Next"…#daf7f3a912
+    ChoicePicker#in_prio label="Priority" displayStyle="chips" value=["low"] options=[{"label":"low","value":"low"},{"label":"medium","valu…#c2b58aa3b6
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete card"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/col = "Doing"
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/prio = "low"
+  /draft/title = "Declutter desk"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Card deleted"]
+  headless ok "Card deleted" unchanged
+save button={} toast=["Card is required"]
+  headless ok "Card is required" unchanged
+share button={} native=[["share","🧩 Life Board\n• Declutter desk\n• Plan trip\n• Tax docs"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/title = "Ada Lovelace"
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@call":…#683e32e916 → false
+{"@call":"concat","args":{"values":["🧩 Lif…#f5df6d5e4b → "🧩 Life Board\n• Declutter desk\n• Plan trip\n• Tax docs"
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"first","args":{"value":{"@path":"/draft/col"}}} → "Backlog"
+{"@call":"first","args":{"value":{"@path":"/draft/prio"}}} → "low"
+{"@call":"formatString","args":{"value":"${col} · ${prio}"}} → " · "
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"col…#4fa077ad1a → [{"label":"Next","value":1},{"label":"Doing","…#e141f7646a
+{"@call":"if","args":{"condition":{"@call"…#03ebf29718 → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/cards"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#f011e0d623 → [{"col":"Doing","id":"s2","prio":"low","title"…#c4e1cf1168

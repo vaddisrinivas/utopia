@@ -1,0 +1,125 @@
+# yoga-pose-library — Pose Library
+
+## data
+start #93126047a9 poses:[4] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","level":"Advanced","name":"Crow","notes":"…#e6ff9d7517
+computed /view/s/count = 4
+computed /view/s/total = 150
+computed /view/s/avg = 37.5
+computed /view/chart = [{"label":"Beginner","value":75},{"label":"Advanced","…#13960c6f55
+reload same; reopen same
+without /poses: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧘 Pose Library" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share poses"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Pose"
+    Text#tip text="Hold five slow breaths." variant="caption"
+    Row#stats
+      Stat#st_count label="Poses" value=4
+      Stat#st_avg label="Avg Hold" value=37.5 caption="s"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Beginner","value…#550eea2e33
+    TextField#search label="Search" placeholder="Find poses…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Crow**"
+              Text#r_meta text="Advanced · 15 s" variant="caption"
+            Badge#r_tag text="Advanced" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pose"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #a91675a2b6
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Hold by Level" data=[{"label":"Beginner","value":75},{"label":"Advanced","…#13960c6f55
+
+## screen add
+  Column#root
+    Text#title text="## New pose"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_name label="Pose" variant="shortText" value="" placeholder="e.g. Downward dog" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#92344f9201
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Beginner"] options=[{"label":"Beginner","value":"Beginner"},{"label":"Int…#2afd763849
+    TextField#in_secs label="Hold (s)" variant="number" value=10
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pose"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_name label="Pose" variant="shortText" value="" placeholder="e.g. Downward dog" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#92344f9201
+    ChoicePicker#in_level label="Level" displayStyle="chips" value=["Beginner"] options=[{"label":"Beginner","value":"Beginner"},{"label":"Int…#2afd763849
+    TextField#in_secs label="Hold (s)" variant="number" value=10
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pose"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/code = ∅
+  /draft/id = "s3"
+  /draft/level = "Advanced"
+  /draft/name = "Crow"
+  /draft/notes = "Gaze forward"
+  /draft/secs = 15
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Pose deleted"]
+  headless ok "Pose deleted" unchanged
+save button={} toast=["Pose is required"]
+  headless ok "Pose is required" unchanged
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🧘 Pose Library\n• Crow\n• Downward dog\n• Pigeon\n• Warrior II"]]
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🧘 Pos…#29baf6fa14 → "🧘 Pose Library\n• Crow\n• Downward dog\n• Pigeon\n• Warrior II"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#96398d3640 → null
+{"@call":"first","args":{"value":{"@path":"/draft/level"}}} → "Beginner"
+{"@call":"formatString","args":{"value":"$…#f9878c990a → " ·  s"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"level","…#36b8c45559 → [{"label":"Beginner","value":75},{"label":"Adv…#13960c6f55
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#6d23815f9d → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/poses"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#aa6a5682ef → 37.5
+{"@call":"round","args":{"digits":2,"value…#3b74452514 → 150
+{"@call":"sort","args":{"by":"name","desc"…#437304c0e7 → [{"id":"s3","level":"Advanced","name":"Crow","…#e6ff9d7517

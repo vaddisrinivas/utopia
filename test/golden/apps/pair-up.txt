@@ -1,0 +1,87 @@
+# pair-up — Pair Up
+
+## data
+start #d94317a692 layouts:[24] board:[16] games:[3] ui:object view:object
+computed /view/r0 = [{"done":false,"id":"c0","row":0,"s":"🌵","up":false},{…#218e363ac9
+computed /view/r1 = [{"done":false,"id":"c4","row":1,"s":"🐙","up":false},{…#3f4feea9ee
+computed /view/r2 = [{"done":false,"id":"c8","row":2,"s":"🎈","up":false},{…#ab3ffb6b0d
+computed /view/r3 = [{"done":false,"id":"c12","row":3,"s":"⚡","up":false},…#66ed71839d
+computed /view/best = 14
+computed /view/games = 3
+computed /view/avg = 16.3
+reload same; reopen same
+without /layouts: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Glass#hero intensity=30
+      Row#hero_row align="center"
+        Ring#ring value=0 max=8 label="pairs" size=96
+        Column#hero_info weight=1
+          Text#h_t text="## Pair Up"
+          Text#h_m text="**0** moves"
+          Text#h_b text="Best: 14 · 3 games" variant="caption"
+    Column#grid
+      List#g0 direction="horizontal"
+        rows /view/r0 ×4
+          Button#tile action=flip{"done":false,"id":"c0","s":"🌵","up":false} @accessibility={"label":"Card"}
+            Text#tile_t text="## ❔"
+          … 3 more rows #36741fd573
+      List#g1 direction="horizontal"
+        rows /view/r1 ×4
+          Button#tile action=flip{"done":false,"id":"c4","s":"🐙","up":false} @accessibility={"label":"Card"}
+            Text#tile_t text="## ❔"
+          … 3 more rows #2fde858406
+      List#g2 direction="horizontal"
+        rows /view/r2 ×4
+          Button#tile action=flip{"done":false,"id":"c8","s":"🎈","up":false} @accessibility={"label":"Card"}
+            Text#tile_t text="## ❔"
+          … 3 more rows #1b1583de68
+      List#g3 direction="horizontal"
+        rows /view/r3 ×4
+          Button#tile action=flip{"done":false,"id":"c12","s":"⚡","up":false} @accessibility={"label":"Card"}
+            Text#tile_t text="## ❔"
+          … 3 more rows #a376afb017
+    Text#hint text="Flip two cards. Same picture? They stay." variant="caption"
+    Button#b_new action=new{} variant="primary"
+      Text#b_new_t text="New game"
+    Confetti#party when=0
+    Row#stats
+      Stat#s_best label="Fewest moves" value=14
+      Stat#s_avg label="Average" value=16.3 caption="moves"
+    Plot#trend variant="line" title="Moves per game" data=[{"date":"2026-11-29","id":"g0","moves":19},{"date":"2…#8bc461d4ff labelKey="date" valueKey="moves"
+
+## actions
+flip button={"done":false,"id":"c0","s":"🌵","up":false} native=[["haptic",null]]
+  /board/0/up = true
+  /ui/first = "c0"
+  /ui/firstS = "🌵"
+  /view/r0/0/up = true
+  headless ok "Done" unchanged
+new button={} toast=["Shuffled — find the pairs"]
+  /ui/pick/cards = [{"done":false,"id":"c0","row":0,"s":"🌵","up":false},{…#6f038c90af
+  /ui/pick/id = "L0"
+  headless ok "Shuffled — find the pairs" #132d3a6921
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@call":…#8430997cf9 → true
+{"@call":"concat","args":{"values":["## ",…#efd519bb89 → "## ❔"
+{"@call":"eq","args":{"a":{"@path":"/$even…#499725caab → false
+{"@call":"eq","args":{"a":{"@path":"/ui/pairs"},"b":8}} → false
+{"@call":"filter","args":{"list":{"@path":…#96e12b26c3 → [{"done":false,"id":"c0","row":0,"s":"🌵","up":…#218e363ac9
+{"@call":"filter","args":{"list":{"@path":…#96bfb69dd9 → [{"done":false,"id":"c4","row":1,"s":"🐙","up":…#3f4feea9ee
+{"@call":"filter","args":{"list":{"@path":…#e3b5cc8127 → [{"done":false,"id":"c8","row":2,"s":"🎈","up":…#ab3ffb6b0d
+{"@call":"filter","args":{"list":{"@path":…#cce8e184e3 → [{"done":false,"id":"c12","row":3,"s":"⚡","up"…#66ed71839d
+{"@call":"formatString","args":{"value":"*…#93ad734160 → "**0** moves"
+{"@call":"formatString","args":{"value":"B…#e288c5f99b → "Best: 14 · 3 games"
+{"@call":"formatString","args":{"value":"C…#6e59bb611b → "Cleared in 0 moves"
+{"@call":"if","args":{"condition":{"@call"…#e9fbc4a9af → 14
+{"@call":"if","args":{"condition":{"@call"…#14e8dd01b8 → 0
+{"@call":"if","args":{"condition":{"@path"…#cd469b3b80 → "Flip two cards. Same picture? They stay."
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/first"}}} → true
+{"@call":"length","args":{"value":{"@path":"/games"}}} → 3
+{"@call":"pick","args":{"list":{"@path":"/layouts"}}} → {"cards":[{"done":false,"id":"c0","row":0,"s":…#f147b05c5e
+{"@call":"round","args":{"digits":1,"value…#bbf9d6f5e1 → 16.3
+{"@call":"today","args":{}} → "2026-03-14"

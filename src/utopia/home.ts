@@ -7,6 +7,7 @@ import { newId } from "./id";
 import { acceptsOf, initialData, type Accepts, type UtopiaPackage } from "./package";
 import { links } from "./perms";
 import { AppRuntime } from "./runtime";
+import { link } from "../brand";
 
 type Row = Record<string, unknown>;
 
@@ -99,7 +100,7 @@ export type WidgetSnapshot = { v: 1; at: number; apps: { id: string; name: strin
 export const widgetSnapshot = (apps: UtopiaPackage[] = installed(), pinned: string[] = library.pinned()): WidgetSnapshot => ({
   v: 1, at: Date.now(),
   apps: pinned.flatMap((id) => { const a = apps.find((p) => p.utopia.id === id), w = a && widget(a); return w ? [w] : []; }).slice(0, 4)
-    .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: app.utopia.icon ?? "", color: app.utopia.color ?? "#4f7cff", url: `utopia://app/${encodeURIComponent(app.utopia.id)}`, stats: stats.map((s) => (s.pct === undefined ? { label: s.label, value: s.value } : s)) })),
+    .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: app.utopia.icon ?? "", color: app.utopia.color ?? "#4f7cff", url: link(`app/${encodeURIComponent(app.utopia.id)}`), stats: stats.map((s) => (s.pct === undefined ? { label: s.label, value: s.value } : s)) })),
 });
 
 const day = (offset: number) => new Date(Date.now() + offset * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);

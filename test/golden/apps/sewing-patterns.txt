@@ -1,0 +1,111 @@
+# sewing-patterns — Sewing Patterns
+
+## data
+start #597bec3fd4 makes:[3] draft:object ui:object view:object
+computed /view/list = [{"fabric":"Natural linen","id":"s1","pattern":"Linen …#89df8226a7
+computed /view/s/count = 3
+computed /view/s/total = 6
+computed /view/s/avg = 2
+computed /view/s/done = 1
+reload same; reopen same
+without /makes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧵 Sewing Patterns" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share makes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Make"
+    Text#tip text="Check yardage before buying." variant="caption"
+    Row#stats
+      Stat#st_count label="Makes" value=3
+      Stat#st_done label="Sewn" value="1/3"
+      Stat#st_avg label="Avg Yardage" value=2 caption="yd"
+    Progress#progress value=1 max=3 label="1 of 3 sewn"
+    TextField#search label="Search" placeholder="Find makes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Linen shirt**"
+              Text#r_meta text="Natural linen · 3 yd" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit make"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b6d72c428b
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New make"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Linen shirt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    TextField#in_fabric label="Fabric" variant="shortText" value="" placeholder="e.g. Natural linen"
+    Slider#in_yards label="Yardage (yd)" min=1 max=20 steps=19 value=1
+    CheckBox#in_sewn label="Sewn" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit make"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Linen shirt" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    TextField#in_fabric label="Fabric" variant="shortText" value="" placeholder="e.g. Natural linen"
+    Slider#in_yards label="Yardage (yd)" min=1 max=20 steps=19 value=1
+    CheckBox#in_sewn label="Sewn" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete make"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/fabric = "Natural linen"
+  /draft/id = "s1"
+  /draft/pattern = "Linen shirt"
+  /draft/sewn = true
+  /draft/yards = 3
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Make deleted"]
+  headless ok "Make deleted" unchanged
+save button={} toast=["Pattern is required"]
+  headless ok "Pattern is required" unchanged
+share button={} native=[["share","🧵 Sewing Patterns\n• Linen shirt\n• Tote bag\n• Wrap skirt"]]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /makes/0/sewn = false
+  /view/list/0/sewn = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×17
+{"@call":"concat","args":{"values":["🧵 Sew…#b5d69224e6 → "🧵 Sewing Patterns\n• Linen shirt\n• Tote bag\n• Wrap skirt"
+{"@call":"count","args":{"list":{"@path":"…#d4a769ba72 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#1d22c516dd → null
+{"@call":"formatString","args":{"value":"$…#51283143b0 → "1 of 3 sewn"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#8f179ff2dd → " ·  yd"
+{"@call":"formatString","args":{"value":"**${pattern}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#fa9168ea5b → ""
+{"@call":"if","args":{"condition":{"@path"…#860381938a → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#3073113093 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/makes"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#d2324d53b6 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#77c40b85bb → 2
+{"@call":"round","args":{"digits":2,"value…#be363db78a → 6
+{"@call":"sort","args":{"by":"pattern","de…#3d42c4e91c → [{"fabric":"Natural linen","id":"s1","pattern"…#89df8226a7

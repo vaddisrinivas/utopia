@@ -1,0 +1,134 @@
+# hiring-candidate-pipeline — Candidate Pipeline
+
+## data
+start #d2b3c5af54 candidates:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","name":"Lee Park","next":"2026-12-08","rol…#3a5a6e9613
+computed /view/s/count = 3
+computed /view/s/soon = 0
+computed /view/chart = [{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
+reload same; reopen same
+without /candidates: filled
+migrate 0→1: /$golden = 24; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧑‍💼 Candidate Pipeline" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share candidates"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Candidate"
+    Text#tip text="Respond within two days." variant="caption"
+    Row#stats
+      Stat#st_count label="Candidates" value=3
+      Stat#st_soon label="Next 7 days" value=0
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#c24c6ec742
+    TextField#search label="Search" placeholder="Find candidates…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Avatar#r_av name="Lee Park" size=36
+            Column#r_info weight=1
+              Text#r_title text="**Lee Park**"
+              Text#r_meta text="Engineer · Screen · Dec 8" variant="caption"
+            Badge#r_tag text="Screen" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit candidate"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #52f9fe50d1
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Stage" data=[{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
+    Calendar#cal data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","role…#e1a700372c dateKey="next" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New candidate"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#0eac5142a1
+    DateTimeInput#in_next label="Next step" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit candidate"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#0eac5142a1
+    DateTimeInput#in_next label="Next step" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete candidate"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧑‍💼 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/contact = ∅
+  /draft/id = "s2"
+  /draft/name = "Lee Park"
+  /draft/next = "2026-12-08"
+  /draft/remind = ∅
+  /draft/role = "Engineer"
+  /draft/stage = "Screen"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/next = "2026-03-14"
+  headless ok "Done" #b752415a51
+remove button={} toast=["Candidate deleted"]
+  headless ok "Candidate deleted" unchanged
+save button={} toast=["Name is required"]
+  headless ok "Name is required" unchanged
+share button={} native=[["share","🧑‍💼 Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
+{"@call":"concat","args":{"values":["🧑‍💼 C…#52350398c7 → "🧑‍💼 Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"
+{"@call":"count","args":{"above":{"next":{…#c5e106cec8 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#daeea9194a → null
+{"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Applied"
+{"@call":"formatString","args":{"value":"$…#89995d618d → " ·  · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"🧑…#69260fda38 → "🧑‍💼 "
+{"@call":"formatString","args":{"value":"🧑…#c78779f01e → "🧑‍💼 "
+{"@call":"groupCount","args":{"field":"sta…#915e9cdc2a → [{"label":"Interview","value":1},{"label":"Scr…#c2683f4962
+{"@call":"if","args":{"condition":{"@call"…#205d131217 → ""
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/candidates"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"next","desc"…#8446f56fe3 → [{"id":"s2","name":"Lee Park","next":"2026-12-…#3a5a6e9613
+{"@call":"today","args":{}} → "2026-03-14"

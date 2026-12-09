@@ -1,0 +1,126 @@
+# benchwarmer-standings — League Table
+
+## data
+start #add467c29b teams:[3] draft:object ui:object view:object
+computed /view/list = [{"day":"2026-12-01","id":"s1","pts":1320,"team":"Grid…#9164d4defe
+computed /view/s/count = 3
+computed /view/s/total = 22
+computed /view/s/avg = 7.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 22
+reload same; reopen same
+without /teams: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🏅 League Table" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teams"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Team"
+    Text#tip text="Update after Monday." variant="caption"
+    Row#stats
+      Stat#st_count label="Teams" value=3
+      Stat#st_total label="Total Wins" value=22
+      Stat#st_week label="This week" value=22
+    Chart#trend variant="columns" title="Wins · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find teams…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Gridiron Gang"
+            Column#r_info weight=1
+              Text#r_title text="**Gridiron Gang**"
+              Text#r_meta text="Dec 1 · 9 · 1320" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit team"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #91de72b8ce
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Teams by day" data=[{"day":"2026-12-01","id":"s1","pts":1320,"team":"Grid…#9164d4defe dateKey="day" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Gridiron Gang" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    DateTimeInput#in_day label="Week of" enableDate=true value=""
+    Slider#in_wins label="Wins" min=0 max=18 steps=18 value=0
+    TextField#in_pts label="Points" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the week of" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit team"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Gridiron Gang" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2b3e351133
+    DateTimeInput#in_day label="Week of" enableDate=true value=""
+    Slider#in_wins label="Wins" min=0 max=18 steps=18 value=0
+    TextField#in_pts label="Points" variant="number" value=0
+    CheckBox#f_remind label="🔔 Remind me on the week of" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete team"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏅 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/day = "2026-12-01"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/pts = 1320
+  /draft/remind = ∅
+  /draft/team = "Gridiron Gang"
+  /draft/wins = 9
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/day = "2026-03-14"
+  headless ok "Done" #bcc09ade4c
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Team deleted"]
+  headless ok "Team deleted" unchanged
+save button={} toast=["Team is required"]
+  headless ok "Team is required" unchanged
+share button={} native=[["share","🏅 League Table\n• Gridiron Gang\n• Sack Attack\n• Red Zone"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["🏅 Lea…#5655287449 → "🏅 League Table\n• Gridiron Gang\n• Sack Attack\n• Red Zone"
+{"@call":"daily","args":{"date":"day","day…#3ba940a9e9 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#dac3abf8c8 → null
+{"@call":"formatString","args":{"value":"$…#7047e4da37 → " ·  · "
+{"@call":"formatString","args":{"value":"${team}"}} → ""
+{"@call":"formatString","args":{"value":"**${team}**"}} → "****"
+{"@call":"formatString","args":{"value":"🏅…#9e18d6294b → "🏅 "
+{"@call":"formatString","args":{"value":"🏅 ${/draft/team}"}} → "🏅 "
+{"@call":"if","args":{"condition":{"@call"…#41c525bf62 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/team"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teams"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e0521d1a64 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#4de026da45 → 7.3
+{"@call":"round","args":{"digits":2,"value…#ea280d8a77 → 22
+{"@call":"round","args":{"digits":2,"value…#c468ff6192 → 22
+{"@call":"sort","args":{"by":"day","desc":…#6d4aac77c3 → [{"day":"2026-12-01","id":"s1","pts":1320,"tea…#9164d4defe
+{"@call":"today","args":{}} → "2026-03-14"

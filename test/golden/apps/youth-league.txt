@@ -1,0 +1,136 @@
+# youth-league — Youth Players
+
+## data
+start #2f7a22e237 players:[4] draft:object ui:object view:object
+computed /view/list = [{"age":8,"forms":true,"id":"s1","name":"Ollie","team"…#002ffa7f40
+computed /view/s/count = 4
+computed /view/s/total = 34
+computed /view/s/avg = 8.5
+computed /view/s/done = 2
+computed /view/chart = [{"label":"Red","value":8},{"label":"Blue","value":9},…#d1ff90a775
+reload same; reopen same
+without /players: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⚽ Youth Players" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share players"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Player"
+    Text#tip text="Tick when forms are in." variant="caption"
+    Row#stats
+      Stat#st_count label="Players" value=4
+      Stat#st_done label="Forms in" value="2/4"
+      Stat#st_avg label="Avg Age" value=8.5
+    Progress#progress value=2 max=4 label="2 of 4 forms in"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#c2c525caf2
+    TextField#search label="Search" placeholder="Find players…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":true}
+              Text#r_check_t text="✓"
+            Column#r_info weight=1
+              Text#r_title text="**Ollie**"
+              Text#r_meta text="8 · Red" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit player"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #c86808910f
+    Text#empty text="" variant="caption"
+    Chart#chart title="Age by Team" data=[{"label":"Red","value":8},{"label":"Blue","value":9},…#d1ff90a775
+
+## screen add
+  Column#root
+    Text#title text="## New player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Ollie" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Slider#in_age label="Age" min=4 max=18 steps=14 value=4
+    ChoicePicker#in_team label="Team" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"Blue","value"…#db8c6f4612
+    CheckBox#in_forms label="Forms in" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit player"
+    TextField#in_name label="Player" variant="shortText" value="" placeholder="e.g. Ollie" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    Slider#in_age label="Age" min=4 max=18 steps=14 value=4
+    ChoicePicker#in_team label="Team" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"Blue","value"…#db8c6f4612
+    CheckBox#in_forms label="Forms in" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete player"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/age = 8
+  /draft/contact = ∅
+  /draft/forms = true
+  /draft/id = "s1"
+  /draft/name = "Ollie"
+  /draft/team = "Red"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Player deleted"]
+  headless ok "Player deleted" unchanged
+save button={} toast=["Player is required"]
+  headless ok "Player is required" unchanged
+share button={} native=[["share","⚽ Youth Players\n• Ollie\n• Pia\n• Rafa\n• Sky"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /players/0/forms = false
+  /view/list/0/forms = false
+  /view/s/done = 1
+  headless ok "Done" unchanged
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/name = "Ada Lovelace"
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"concat","args":{"values":["⚽ You…#deb3f4d423 → "⚽ Youth Players\n• Ollie\n• Pia\n• Rafa\n• Sky"
+{"@call":"count","args":{"list":{"@path":"…#8561d68403 → 2
+{"@call":"find","args":{"id":{"@path":"/$e…#43ae7696f4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/team"}}} → "Red"
+{"@call":"formatString","args":{"value":"$…#96743232e8 → "2 of 4 forms in"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/4"
+{"@call":"formatString","args":{"value":"${age} · ${team}"}} → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"team","f…#664f367db5 → [{"label":"Red","value":8},{"label":"Blue","va…#d1ff90a775
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#91b155f831 → ""
+{"@call":"if","args":{"condition":{"@path"…#7d377d99f9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/players"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#f4107c89c1 → 8.5
+{"@call":"round","args":{"digits":2,"value…#eb2191dd99 → 34
+{"@call":"sort","args":{"by":"name","desc"…#d04fe34e2f → [{"age":8,"forms":true,"id":"s1","name":"Ollie…#002ffa7f40

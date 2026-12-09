@@ -7,10 +7,11 @@ import { AppState } from "react-native";
 import { library } from "../utopia/device";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../utopia/home";
 import { palettes } from "../renderer/theme";
+import { link } from "../brand";
 
 /** The shell's colours for light and dark: the widget can't read theme.ts, so they go in its props. */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;
-type Props = WidgetSnapshot & { look: typeof look };
+type Props = WidgetSnapshot & { look: typeof look; home: string };
 
 // Turned into a string at build time ('widget') and drawn by the widget: it may use only its props and @expo/ui, nothing from this file.
 const Pinned = (p: Props, env: WidgetEnvironment) => {
@@ -33,7 +34,7 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
   );
   const bg = containerBackground(c.bg, "widget");
   if (!apps.length)
-    return <Text modifiers={[font({ size: 13 }), foregroundStyle(dim), bg, widgetURL("utopia://")]}>Pin an app in Utopia to see its numbers here.</Text>;
+    return <Text modifiers={[font({ size: 13 }), foregroundStyle(dim), bg, widgetURL(p.home)]}>Pin an app in Utopia to see its numbers here.</Text>;
   if (n === 1) return <VStack modifiers={[fill, bg, widgetURL(apps[0].url)]}>{card(apps[0], 3)}</VStack>; // a small widget takes one tap target
   const link = (a: WidgetSnapshot["apps"][number]) => <Link key={a.id} destination={a.url}>{card(a, 2)}</Link>;
   const row = (two: WidgetSnapshot["apps"], k: string) => <HStack key={k} spacing={12} alignment="top">{two.map(link)}</HStack>;
@@ -45,7 +46,7 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
 };
 
 // The name matches app.json's expo-widgets entry.
-const widget = createWidget<Props>("UtopiaPinned", Pinned, { v: 1, at: 0, apps: [], look });
+const widget = createWidget<Props>("UtopiaPinned", Pinned, { v: 1, at: 0, apps: [], look, home: link() });
 
 let last = "", timer: ReturnType<typeof setTimeout> | undefined;
 /** Writes the pinned apps' numbers when they changed (WidgetKit limits reloads, so the same numbers aren't sent twice). */
@@ -53,7 +54,7 @@ const push = () => {
   const s = widgetSnapshot(), key = JSON.stringify(s.apps);
   if (key === last) return;
   last = key;
-  widget.updateSnapshot({ ...s, look });
+  widget.updateSnapshot({ ...s, look, home: link() });
 };
 
 /** Keeps the widget current: on start, after saves (debounced; a pinned app may read another's data), a pin or unpin, and on leaving Utopia (formulas read today()). */

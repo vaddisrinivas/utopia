@@ -1,0 +1,125 @@
+# drawing-skills — Drawing Drills
+
+## data
+start #49d00c773f drills:[3] draft:object ui:object view:object
+computed /view/list = [{"area":"Perspective","drill":"Cube in 2-point","id":…#361058571c
+computed /view/s/count = 3
+computed /view/s/total = 58
+computed /view/s/avg = 19.3
+computed /view/chart = [{"label":"Form","value":12},{"label":"Perspective","v…#b3b8254556
+reload same; reopen same
+without /drills: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📐 Drawing Drills" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drills"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Drill"
+    Text#tip text="+1 each completed page." variant="caption"
+    Row#stats
+      Stat#st_count label="Drills" value=3
+      Stat#st_total label="Total Pages done" value=58
+      Stat#st_avg label="Avg Pages done" value=19.3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Line","value":"L…#b24821c25d
+    TextField#search label="Search" placeholder="Find drills…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Cube in 2-point**"
+              Text#r_meta text="6 · Perspective" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":6}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit drill"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1f060a753a
+    Text#empty text="" variant="caption"
+    Chart#chart title="Pages done by Area" data=[{"label":"Form","value":12},{"label":"Perspective","v…#b3b8254556
+
+## screen add
+  Column#root
+    Text#title text="## New drill"
+    TextField#in_drill label="Drill" variant="shortText" value="" placeholder="e.g. Ellipses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    TextField#in_pages label="Pages done" variant="number" value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Line"] options=[{"label":"Line","value":"Line"},{"label":"Form","valu…#c6d33ac621
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit drill"
+    TextField#in_drill label="Drill" variant="shortText" value="" placeholder="e.g. Ellipses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#53ce6fea7e
+    TextField#in_pages label="Pages done" variant="number" value=0
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Line"] options=[{"label":"Line","value":"Line"},{"label":"Form","valu…#c6d33ac621
+    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_here action=here{}
+      Text#f_here_t text="📍 Use my location"
+    Button#f_map action=map{}
+      Text#f_map_t text="🗺 Open in maps"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drill"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":6} native=[["haptic",null]]
+  /drills/1/pages = 7
+  /view/chart/1/value = 7
+  /view/list/0/pages = 7
+  /view/s/avg = 19.7
+  /view/s/total = 59
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/area = "Perspective"
+  /draft/drill = "Cube in 2-point"
+  /draft/id = "s2"
+  /draft/pages = 6
+  /draft/place = ∅
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+here button={} native=[["location",null],["haptic",null]]
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #94a1afc511
+map button={} toast=["No place saved for this one"]
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Drill deleted"]
+  headless ok "Drill deleted" unchanged
+save button={} toast=["Drill is required"]
+  headless ok "Drill is required" unchanged
+share button={} native=[["share","📐 Drawing Drills\n• Cube in 2-point\n• Ellipses\n• Gesture 30s"]]
+
+## expressions ×18
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["📐 Dra…#5fe51423c9 → "📐 Drawing Drills\n• Cube in 2-point\n• Ellipses\n• Gesture 30s"
+{"@call":"find","args":{"id":{"@path":"/$e…#4344cfccc6 → null
+{"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Line"
+{"@call":"formatString","args":{"value":"$…#6f944e0f1c → " · "
+{"@call":"formatString","args":{"value":"**${drill}**"}} → "****"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupSum","args":{"by":"area","f…#e3b2af7b22 → [{"label":"Form","value":12},{"label":"Perspec…#b3b8254556
+{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#7e8b108e17 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#d465edd7c5 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/drills"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#14e2658f74 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#e300eedb38 → 19.3
+{"@call":"round","args":{"digits":2,"value…#d4c8574d9d → 58
+{"@call":"sort","args":{"by":"drill","desc…#98ef52c17a → [{"area":"Perspective","drill":"Cube in 2-poin…#361058571c

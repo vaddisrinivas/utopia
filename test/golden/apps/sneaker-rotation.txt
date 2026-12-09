@@ -1,0 +1,136 @@
+# sneaker-rotation — Sneaker Rotation
+
+## data
+start #46c2a2fb87 sneakers:[3] draft:object ui:object view:object
+computed /view/list = [{"brand":"New Balance","deadstock":false,"id":"s2","s…#b1aca67067
+computed /view/s/count = 3
+computed /view/s/total = 46
+computed /view/s/avg = 15.3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Nike","value":14},{"label":"New Balance","v…#f7b7b660bf
+reload same; reopen same
+without /sneakers: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👟 Sneaker Rotation" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share sneakers"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Sneaker"
+    Text#tip text="+1 each wear." variant="caption"
+    Row#stats
+      Stat#st_count label="Sneakers" value=3
+      Stat#st_done label="Deadstock" value="1/3"
+      Stat#st_total label="Total Wears" value=46
+    Progress#progress value=1 max=3 label="1 of 3 deadstock"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Nike","value":"N…#a10217bd43
+    TextField#search label="Search" placeholder="Find sneakers…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":false}
+              Text#r_check_t text="  "
+            Image#r_photo variant="avatar" url=∅ description="990v5"
+            Column#r_info weight=1
+              Text#r_title text="**990v5**"
+              Text#r_meta text="New Balance · 32" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":32}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit sneaker"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #bb05d34263
+    Text#empty text="" variant="caption"
+    Chart#chart title="Wears by Brand" data=[{"label":"Nike","value":14},{"label":"New Balance","v…#f7b7b660bf
+
+## screen add
+  Column#root
+    Text#title text="## New sneaker"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_shoe label="Sneaker" variant="shortText" value="" placeholder="e.g. Dunk Low Panda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0fd11f3a19
+    ChoicePicker#in_brand label="Brand" displayStyle="chips" value=["Nike"] options=[{"label":"Nike","value":"Nike"},{"label":"Adidas","va…#6c31f37ceb
+    TextField#in_wears label="Wears" variant="number" value=0
+    CheckBox#in_deadstock label="Deadstock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit sneaker"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_shoe label="Sneaker" variant="shortText" value="" placeholder="e.g. Dunk Low Panda" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0fd11f3a19
+    ChoicePicker#in_brand label="Brand" displayStyle="chips" value=["Nike"] options=[{"label":"Nike","value":"Nike"},{"label":"Adidas","va…#6c31f37ceb
+    TextField#in_wears label="Wears" variant="number" value=0
+    CheckBox#in_deadstock label="Deadstock" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete sneaker"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":32} native=[["haptic",null]]
+  /sneakers/1/wears = 33
+  /view/chart/1/value = 33
+  /view/list/0/wears = 33
+  /view/s/avg = 15.7
+  /view/s/total = 47
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/brand = "New Balance"
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/shoe = "990v5"
+  /draft/wears = 32
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Sneaker deleted"]
+  headless ok "Sneaker deleted" unchanged
+save button={} toast=["Sneaker is required"]
+  headless ok "Sneaker is required" unchanged
+share button={} native=[["share","👟 Sneaker Rotation\n• 990v5\n• Dunk Low Panda\n• Gazelle"]]
+toggle button={"id":"s2","v":false} native=[["haptic",null]]
+  /sneakers/1/deadstock = true
+  /view/list/0/deadstock = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["👟 Sne…#54411b0bed → "👟 Sneaker Rotation\n• 990v5\n• Dunk Low Panda\n• Gazelle"
+{"@call":"count","args":{"list":{"@path":"…#e39487d447 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#dc7cdca59d → null
+{"@call":"first","args":{"value":{"@path":"/draft/brand"}}} → "Nike"
+{"@call":"formatString","args":{"value":"$…#f9ec48af80 → "1 of 3 deadstock"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#b4b8ac1e26 → " · "
+{"@call":"formatString","args":{"value":"${shoe}"}} → ""
+{"@call":"formatString","args":{"value":"**${shoe}**"}} → "****"
+{"@call":"groupSum","args":{"by":"brand","…#58affcc6b1 → [{"label":"Nike","value":14},{"label":"New Bal…#f7b7b660bf
+{"@call":"if","args":{"condition":{"@call"…#8c46b1bc87 → ""
+{"@call":"if","args":{"condition":{"@path"…#533441c2c9 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/shoe"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/sneakers"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#5e39020998 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#76d0e07b56 → 15.3
+{"@call":"round","args":{"digits":2,"value…#a084544712 → 46
+{"@call":"sort","args":{"by":"shoe","desc"…#061b288089 → [{"brand":"New Balance","deadstock":false,"id"…#b1aca67067

@@ -1,4 +1,5 @@
 // JSON tools: format, validate, diff, flatten, JSONPath, gron, schema & TypeScript inference, conversions.
+import { JSONPath } from "jsonpath-plus";
 import { tool, type Check, type Field, type Inputs, type Out, type Tool } from "./kit";
 import { isObj, jsonTable, markdownTable, objectsToTable, parseJson, sqlId, sqlLit, tableCsv, type Json } from "./dataLib";
 import { mockRows } from "./dataCsv";
@@ -168,111 +169,15 @@ function tree(v: Json, label = "root"): string {
   return lines.join("\n");
 }
 
-// ---- JSONPath (Goessner / RFC 9535 subset: names, wildcards, recursive descent, indexes, slices, unions, filters) ----
-type Hit = { path: string; value: Json };
-const norm = (base: string, k: string | number) => (typeof k === "number" ? `${base}[${k}]` : `${base}['${k.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}']`);
-function jsonPath(root: Json, expr: string): Hit[] {
-  const s = expr.trim();
-  if (!s.startsWith("$")) throw new Error("A JSONPath starts with $");
-  return segments(s.slice(1), [{ path: "$", value: root }], root);
-}
-function children(h: Hit): Hit[] { return Array.isArray(h.value) ? h.value.map((v, i) => ({ path: norm(h.path, i), value: v })) : isObj(h.value) ? Object.entries(h.value).map(([k, v]) => ({ path: norm(h.path, k), value: v })) : []; }
-function descendants(h: Hit): Hit[] { return [h, ...children(h).flatMap(descendants)]; }
-function closing(s: string, p: number) { let d = 0, q = ""; for (let i = p; i < s.length; i++) { const c = s[i]; if (q) { if (c === "\\") i++; else if (c === q) q = ""; continue; } if (c === "'" || c === '"') q = c; else if (c === "[" || c === "(") d++; else if (c === "]" || c === ")") { d--; if (!d) return i; } } throw new Error("JSONPath: unclosed bracket"); }
-function splitTop(s: string) { const out: string[] = []; let d = 0, q = "", cur = ""; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { cur += c; if (c === "\\") cur += s[++i]; else if (c === q) q = ""; continue; } if (c === "'" || c === '"') q = c; if (c === "(" || c === "[") d++; if (c === ")" || c === "]") d--; if (c === "," && !d) { out.push(cur.trim()); cur = ""; } else cur += c; } out.push(cur.trim()); return out; }
-function segments(rest: string, nodes: Hit[], root: Json): Hit[] {
-  let p = 0;
-  while (p < rest.length) {
-    let deep = false;
-    if (rest.startsWith("..", p)) { deep = true; p += 2; } else if (rest[p] === ".") p++;
-    const pool = deep ? nodes.flatMap(descendants) : nodes;
-    if (rest[p] === "[") {
-      const e = closing(rest, p), sel = rest.slice(p + 1, e).trim();
-      p = e + 1;
-      nodes = pool.flatMap((h) => splitTop(sel).flatMap((one) => select(h, one, root)));
-    } else {
-      const m = /^(\*|[^.[\s]+)/.exec(rest.slice(p));
-      if (!m) throw new Error(`JSONPath: can't read "${rest.slice(p)}"`);
-      p += m[0].length;
-      nodes = pool.flatMap((h) => (m[0] === "*" ? children(h) : isObj(h.value) && m[0] in h.value ? [{ path: norm(h.path, m[0]), value: h.value[m[0]] }] : []));
-    }
-  }
-  return nodes;
-}
-function select(h: Hit, sel: string, root: Json): Hit[] {
-  const v = h.value;
-  if (sel === "*") return children(h);
-  if (/^(['"]).*\1$/s.test(sel)) { const k = sel.slice(1, -1).replace(/\\(.)/g, "$1"); return isObj(v) && k in v ? [{ path: norm(h.path, k), value: v[k] }] : []; }
-  if (/^-?\d+$/.test(sel)) { if (!Array.isArray(v)) return []; const i = +sel < 0 ? v.length + +sel : +sel; return i >= 0 && i < v.length ? [{ path: norm(h.path, i), value: v[i] }] : []; }
-  const sl = /^(-?\d*)\s*:\s*(-?\d*)\s*(?::\s*(-?\d*))?$/.exec(sel);
-  if (sl) {
-    if (!Array.isArray(v)) return [];
-    const n = v.length, step = sl[3] ? +sl[3] : 1;
-    if (!step) return [];
-    const nz = (x: string, d: number) => (x === "" ? d : +x < 0 ? Math.max(step > 0 ? 0 : -1, n + +x) : Math.min(step > 0 ? n : n - 1, +x));
-    const out: Hit[] = [];
-    if (step > 0) for (let i = nz(sl[1], 0); i < nz(sl[2], n); i += step) out.push({ path: norm(h.path, i), value: v[i] });
-    else for (let i = nz(sl[1], n - 1); i > nz(sl[2], -1); i += step) out.push({ path: norm(h.path, i), value: v[i] });
-    return out;
-  }
-  if (sel.startsWith("?")) {
-    const body = sel.slice(1).trim().replace(/^\((.*)\)$/s, "$1");
-    return children(h).filter((c) => truthy(filterEval(body, c.value, root)));
-  }
-  throw new Error(`JSONPath: unsupported selector [${sel}]`);
-}
-const NOTHING = Symbol("nothing");
-type FV = Json | typeof NOTHING | RegExp;
-const truthy = (v: FV) => v !== NOTHING && v !== false && v !== null && v !== 0 && v !== "";
-function filterEval(src: string, cur: Json, root: Json): FV {
-  const toks = src.match(/\s*(@|\$)((?:\.\.?[A-Za-z_$*][\w$-]*|\[[^\]]*\]|\.\*)*)|\s*(-?\d+(\.\d+)?([eE][-+]?\d+)?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\/(?:[^/\\]|\\.)+\/[a-z]*|==|!=|<=|>=|=~|&&|\|\||[<>!(),]|true|false|null|[A-Za-z_]\w*)/g)?.map((t) => t.trim()) ?? [];
-  if (toks.join("").replace(/\s/g, "") !== src.replace(/\s/g, "")) throw new Error(`JSONPath: can't read filter "${src}"`);
-  let i = 0;
-  const peek = () => toks[i];
-  const or = (): FV => { let a = and(); while (peek() === "||") { i++; const b = and(); a = truthy(a) || truthy(b); } return a; };
-  const and = (): FV => { let a = cmp(); while (peek() === "&&") { i++; const b = cmp(); a = truthy(a) && truthy(b); } return a; };
-  const cmp = (): FV => {
-    const a = unary();
-    const op = peek();
-    if (!["==", "!=", "<", "<=", ">", ">=", "=~"].includes(op)) return a;
-    i++;
-    const b = unary();
-    if (op === "=~") return typeof a === "string" && b instanceof RegExp && b.test(a);
-    if (a === NOTHING || b === NOTHING) return op === "!=" ? a !== b : op === "==" ? a === b : false;
-    const eq = JSON.stringify(a) === JSON.stringify(b);
-    if (op === "==") return eq;
-    if (op === "!=") return !eq;
-    if (!((typeof a === "number" && typeof b === "number") || (typeof a === "string" && typeof b === "string"))) return false;
-    return op === "<" ? a < b : op === "<=" ? a <= b : op === ">" ? a > b : a >= b;
-  };
-  const unary = (): FV => (peek() === "!" ? (i++, !truthy(unary())) : primary());
-  const primary = (): FV => {
-    const t = toks[i++];
-    if (t === undefined) throw new Error("JSONPath: filter ended early");
-    if (t === "(") { const v = or(); if (toks[i++] !== ")") throw new Error("JSONPath: missing )"); return v; }
-    if (t[0] === "@" || t[0] === "$") { const hits = segments(t.slice(1), [{ path: "$", value: t[0] === "@" ? cur : root }], root); return hits.length ? hits[0].value : NOTHING; }
-    if (t[0] === "'" || t[0] === '"') return t.slice(1, -1).replace(/\\(.)/g, "$1");
-    if (t[0] === "/") { const e = t.lastIndexOf("/"); return new RegExp(t.slice(1, e), t.slice(e + 1)); }
-    if (t === "true" || t === "false") return t === "true";
-    if (t === "null") return null;
-    if (/^-?\d/.test(t)) return Number(t);
-    if (/^(length|count|match|search|value)$/.test(t) && toks[i] === "(") {
-      i++;
-      const args: FV[] = [];
-      if (toks[i] !== ")") for (;;) { args.push(or()); if (toks[i] === ",") { i++; continue; } break; }
-      if (toks[i++] !== ")") throw new Error("JSONPath: missing )");
-      const [x, y] = args;
-      if (t === "length") return typeof x === "string" ? [...x].length : Array.isArray(x) ? x.length : isObj(x) ? Object.keys(x).length : NOTHING;
-      if (t === "count") return x === NOTHING ? 0 : 1;
-      if (t === "value") return x;
-      const re = y instanceof RegExp ? y.source : typeof y === "string" ? y : "";
-      return typeof x === "string" && new RegExp(t === "match" ? `^(?:${re})$` : re, "u").test(x);
-    }
-    throw new Error(`JSONPath: unexpected "${t}" in filter`);
-  };
-  const v = or();
-  if (i < toks.length) throw new Error(`JSONPath: unexpected "${toks[i]}" in filter`);
-  return v;
+// ---- JSONPath: jsonpath-plus in its safe evaluator (never native eval). RFC 9535 filter forms are rewritten to its JS-like syntax. ----
+const RE = String.raw`\/(?:[^/\\]|\\.)+\/[a-z]*`, OPERAND = String.raw`[@$](?:\.\.?[\w$*-]+|\[[^\]]*\])*`;
+const rfc = (f: string) => f
+  .replace(new RegExp(`(${OPERAND})\\s*=~\\s*(${RE})`, "g"), "($1 && $2.test($1))")
+  .replace(/\b(match|search)\(\s*([^,()]+?)\s*,\s*(['"])((?:\\.|(?!\3).)*)\3\s*\)/g, (_, fn, x, _q, r) => { const re = r.replace(/\//g, "\\/"); return `/${fn === "match" ? `^(?:${re})$` : re}/u.test(${x})`; })
+  .replace(/\b(?:length|value)\(\s*([^()]+?)\s*\)/g, (m, x) => (m.startsWith("v") ? x : `${x}.length`));
+export function jsonPath(json: Json, path: string): { path: string; value: Json }[] {
+  const p = path.replace(/\[\?\s*(?!\()((?:'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|[^\]])*)\]/g, "[?($1)]").replace(/\[\?\((.*?)\)\]/gs, (_, f) => `[?(${rfc(f)})]`);
+  return (JSONPath({ path: p, json: json as object, eval: "safe", wrap: true, resultType: "all" }) as { path: string; value: Json }[]).map(({ path, value }) => ({ path, value }));
 }
 
 const describe = (v: Json) => (Array.isArray(v) ? `array with ${v.length} item${v.length === 1 ? "" : "s"}` : isObj(v) ? `object with ${Object.keys(v).length} key${Object.keys(v).length === 1 ? "" : "s"}` : v === null ? "null" : typeof v);
@@ -363,7 +268,8 @@ export const tools: Tool[] = [
     tests: [[{ jsonl: '{"a":1}\n[2]\n"x"' }, [{ a: 1 }, [2], "x"]], [{ jsonl: "" }, []]],
   }),
   jsonTool("json-path", "JSONPath Tester", "Run a JSONPath query ($.store.book[?(@.price < 10)].title) and see the matches.", [{ name: "path", label: "JSONPath", value: "$..*" }, { name: "withPaths", label: "Show the path of each match", kind: "bool" }], (v, i) => {
-    const hits = jsonPath(v, String(i.path ?? "$"));
+    if (!String(i.path ?? "$").trim().startsWith("$")) throw new Error("A JSONPath starts with $");
+    const hits = jsonPath(v, String(i.path ?? "$").trim());
     return i.withPaths ? hits.map((h) => ({ path: h.path, value: h.value })) : hits.map((h) => h.value);
   }, [
     [{ json: '{"store":{"book":[{"title":"A","price":8},{"title":"B","price":12},{"title":"C","price":5,"isbn":"x"}],"bike":{"price":19}}}', path: "$.store.book[?(@.price < 10)].title" }, ["A", "C"]],

@@ -1,0 +1,112 @@
+# hiring-open-roles — Open Roles
+
+## data
+start #b7188d6642 roles:[3] draft:object ui:object view:object
+computed /view/list = [{"close":"2026-12-18","id":"s3","openings":1,"role":"…#421f9828d5
+computed /view/s/count = 3
+computed /view/s/total = 4
+computed /view/s/avg = 1.3
+computed /view/s/soon = 0
+reload same; reopen same
+without /roles: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📢 Open Roles" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share roles"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Role"
+    Text#tip text="Close roles you fill." variant="caption"
+    Row#stats
+      Stat#st_count label="Roles" value=3
+      Stat#st_soon label="Next 7 days" value=0
+      Stat#st_avg label="Avg Openings" value=1.3
+    TextField#search label="Search" placeholder="Find roles…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**PM**"
+              Text#r_meta text="Growth · 1 · Dec 18" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit role"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #4fe354e0cd
+    Text#empty text="" variant="caption"
+    Calendar#cal data=[{"close":"2026-12-20","id":"s1","openings":1,"role":"…#768dcdc0cd dateKey="close" value=""
+
+## screen add
+  Column#root
+    Text#title text="## New role"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9764eeb47
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Brand"
+    Slider#in_openings label="Openings" min=0 max=20 steps=20 value=0
+    DateTimeInput#in_close label="Close by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the close by" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit role"
+    TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a9764eeb47
+    TextField#in_team label="Team" variant="shortText" value="" placeholder="e.g. Brand"
+    Slider#in_openings label="Openings" min=0 max=20 steps=20 value=0
+    DateTimeInput#in_close label="Close by" enableDate=true value=""
+    CheckBox#f_remind label="🔔 Remind me on the close by" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete role"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📢 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/close = "2026-12-18"
+  /draft/id = "s3"
+  /draft/openings = 1
+  /draft/remind = ∅
+  /draft/role = "PM"
+  /draft/team = "Growth"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/close = "2026-03-14"
+  headless ok "Done" #1d7b5d899c
+remove button={} toast=["Role deleted"]
+  headless ok "Role deleted" unchanged
+save button={} toast=["Role is required"]
+  headless ok "Role is required" unchanged
+share button={} native=[["share","📢 Open Roles\n• PM\n• Designer\n• Engineer"]]
+
+## expressions ×17
+{"@call":"and","args":{"values":[{"@path":…#4be4f0bf2b → false
+{"@call":"concat","args":{"values":["📢 Ope…#97cc5eac83 → "📢 Open Roles\n• PM\n• Designer\n• Engineer"
+{"@call":"count","args":{"above":{"close":…#f788429e69 → 0
+{"@call":"find","args":{"id":{"@path":"/$e…#879465ebd0 → null
+{"@call":"formatString","args":{"value":"$…#88ff44bd99 → " ·  · "
+{"@call":"formatString","args":{"value":"**${role}**"}} → "****"
+{"@call":"formatString","args":{"value":"📢…#c89342bb03 → "📢 "
+{"@call":"formatString","args":{"value":"📢 ${/draft/role}"}} → "📢 "
+{"@call":"if","args":{"condition":{"@call"…#cf2cb8f883 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/role"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/roles"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#7d20759859 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#87dc0164d0 → 1.3
+{"@call":"round","args":{"digits":2,"value…#6a837b8560 → 4
+{"@call":"sort","args":{"by":"close","desc…#f44e13cfa3 → [{"close":"2026-12-18","id":"s3","openings":1,…#421f9828d5
+{"@call":"today","args":{}} → "2026-03-14"

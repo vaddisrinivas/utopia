@@ -1,0 +1,109 @@
+# jump-rope — Jump Rope
+
+## data
+start #582a9d7446 rounds:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s3","name":"Finisher","style":"Boxer","tens":1…#a133c0ff2e
+computed /view/s/count = 3
+computed /view/s/total = 28
+computed /view/s/avg = 9.3
+computed /view/chart = [{"label":"Basic","value":10},{"label":"Double-under",…#02e8320cde
+reload same; reopen same
+without /rounds: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🪢 Jump Rope" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rounds"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Round"
+    Text#tip text="Tap + for each 10 jumps." variant="caption"
+    Row#stats
+      Stat#st_count label="Rounds" value=3
+      Stat#st_total label="Total Tens of jumps" value=28 caption="x10"
+      Stat#st_avg label="Avg Tens of jumps" value=9.3 caption="x10"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Basic","value":"…#194b661fe4
+    TextField#search label="Search" placeholder="Find rounds…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Finisher**"
+              Text#r_meta text="Boxer · 15 x10" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":15}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit round"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #19f47a5d2a
+    Text#empty text="" variant="caption"
+    Chart#chart title="Tens of jumps by Style" data=[{"label":"Basic","value":10},{"label":"Double-under",…#02e8320cde
+
+## screen add
+  Column#root
+    Text#title text="## New round"
+    TextField#in_name label="Round" variant="shortText" value="" placeholder="e.g. Warm-up" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3e83e5aabc
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Basic"] options=[{"label":"Basic","value":"Basic"},{"label":"Double-un…#ce37257e76
+    Slider#in_tens label="Tens of jumps (x10)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit round"
+    TextField#in_name label="Round" variant="shortText" value="" placeholder="e.g. Warm-up" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3e83e5aabc
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Basic"] options=[{"label":"Basic","value":"Basic"},{"label":"Double-un…#ce37257e76
+    Slider#in_tens label="Tens of jumps (x10)" min=0 max=100 steps=100 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete round"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":15} native=[["haptic",null]]
+  /rounds/2/tens = 16
+  /view/chart/2/value = 16
+  /view/list/0/tens = 16
+  /view/s/avg = 9.7
+  /view/s/total = 29
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/id = "s3"
+  /draft/name = "Finisher"
+  /draft/style = "Boxer"
+  /draft/tens = 15
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Round deleted"]
+  headless ok "Round deleted" unchanged
+save button={} toast=["Round is required"]
+  headless ok "Round is required" unchanged
+share button={} native=[["share","🪢 Jump Rope\n• Finisher\n• Skill round\n• Warm-up"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🪢 Jum…#bfc44c4f98 → "🪢 Jump Rope\n• Finisher\n• Skill round\n• Warm-up"
+{"@call":"find","args":{"id":{"@path":"/$e…#c9763f6097 → null
+{"@call":"first","args":{"value":{"@path":"/draft/style"}}} → "Basic"
+{"@call":"formatString","args":{"value":"$…#e958659b80 → " ·  x10"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"groupSum","args":{"by":"style","…#796773ce67 → [{"label":"Basic","value":10},{"label":"Double…#02e8320cde
+{"@call":"if","args":{"condition":{"@call"…#4f68e8263d → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rounds"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#659836a1f8 → 9.3
+{"@call":"round","args":{"digits":2,"value…#ca721bf98d → 28
+{"@call":"sort","args":{"by":"name","desc"…#708c4e629a → [{"id":"s3","name":"Finisher","style":"Boxer",…#a133c0ff2e

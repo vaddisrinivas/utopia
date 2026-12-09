@@ -1,0 +1,119 @@
+# blood-pressure — Blood Pressure
+
+## data
+start #6aa86dad89 readings:[3] draft:object ui:object view:object
+computed /view/list = [{"date":"2026-11-06","id":"s3","note":"Stressful day"…#114393d2f4
+computed /view/s/count = 3
+computed /view/s/total = 375
+computed /view/s/avg = 125
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 375
+computed /view/chart = [{"label":"Morning","value":122},{"label":"Afternoon",…#3e31b33681
+reload same; reopen same
+without /readings: filled
+migrate 0→1: /$golden = 22; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🩺 Blood Pressure" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share readings"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Reading"
+    Text#tip text="Sit quietly for 5 minutes first." variant="caption"
+    Row#stats
+      Stat#st_count label="Readings" value=3
+      Stat#st_total label="Total Systolic" value=375 caption="mmHg"
+      Stat#st_week label="This week" value=375 caption="mmHg"
+    Chart#trend variant="columns" title="Systolic · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#4c035575d7
+    TextField#search label="Search" placeholder="Find readings…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Stressful day**"
+              Text#r_meta text="Nov 6 · 135 mmHg · Evening" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f88222070c
+    Text#empty text="" variant="caption"
+    Chart#chart title="Systolic by Time" data=[{"label":"Morning","value":122},{"label":"Afternoon",…#3e31b33681
+
+## screen add
+  Column#root
+    Text#title text="## New reading"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Before coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_sys label="Systolic (mmHg)" variant="number" value=70
+    ChoicePicker#in_time label="Time" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"After…#ce35f00557
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit reading"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Before coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    TextField#in_sys label="Systolic (mmHg)" variant="number" value=70
+    ChoicePicker#in_time label="Time" displayStyle="chips" value=["Morning"] options=[{"label":"Morning","value":"Morning"},{"label":"After…#ce35f00557
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete reading"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩺 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/date = "2026-11-06"
+  /draft/id = "s3"
+  /draft/note = "Stressful day"
+  /draft/remind = ∅
+  /draft/sys = 135
+  /draft/time = "Evening"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+remove button={} toast=["Reading deleted"]
+  headless ok "Reading deleted" unchanged
+save button={} toast=["Context is required"]
+  headless ok "Context is required" unchanged
+share button={} native=[["share","🩺 Blood Pressure\n• Stressful day\n• After walk\n• Before coffee"]]
+
+## expressions ×20
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🩺 Blo…#97884c3580 → "🩺 Blood Pressure\n• Stressful day\n• After wa…#88fa33b7e4
+{"@call":"daily","args":{"date":"date","da…#8635c6f3b0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#99fd0f38df → null
+{"@call":"first","args":{"value":{"@path":"/draft/time"}}} → "Morning"
+{"@call":"formatString","args":{"value":"$…#e958895392 → " ·  mmHg · "
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"🩺…#0554aee9cd → "🩺 "
+{"@call":"formatString","args":{"value":"🩺 ${/draft/note}"}} → "🩺 "
+{"@call":"groupSum","args":{"by":"time","f…#9fc74329b9 → [{"label":"Morning","value":122},{"label":"Aft…#3e31b33681
+{"@call":"if","args":{"condition":{"@call"…#3311ea4c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/readings"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#472df766af → 125
+{"@call":"round","args":{"digits":2,"value…#e5a0cd2df0 → 375
+{"@call":"round","args":{"digits":2,"value…#d5e8aee0ad → 375
+{"@call":"sort","args":{"by":"date","desc"…#d60d479b86 → [{"date":"2026-11-06","id":"s3","note":"Stress…#114393d2f4
+{"@call":"today","args":{}} → "2026-03-14"

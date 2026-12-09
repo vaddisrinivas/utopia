@@ -1,0 +1,139 @@
+# wine-notes — Wine Notes
+
+## data
+start #beea4877c2 wines:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","notes":"Crisp, citrus","score":86,"style"…#0acfbe5d02
+computed /view/s/count = 3
+computed /view/s/total = 262
+computed /view/s/avg = 87.3
+computed /view/chart = [{"label":"Red","value":92},{"label":"White","value":8…#2ecc9a8d1d
+reload same; reopen same
+without /wines: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍷 Wine Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share wines"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Wine"
+    Text#tip text="Rate as you finish the glass." variant="caption"
+    Row#stats
+      Stat#st_count label="Wines" value=3
+      Stat#st_total label="Total Score" value=262 caption="pts"
+      Stat#st_avg label="Avg Score" value=87.3 caption="pts"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#02aa7ed9e4
+    TextField#search label="Search" placeholder="Find wines…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Albariño"
+            Column#r_info weight=1
+              Text#r_title text="**Albariño**"
+              Text#r_meta text="White · 86 pts" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit wine"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #05841c63d8
+    Text#empty text="" variant="caption"
+    Chart#chart title="Score by Style" data=[{"label":"Red","value":92},{"label":"White","value":8…#2ecc9a8d1d
+
+## screen add
+  Column#root
+    Text#title text="## New wine"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    TextField#in_wine label="Wine" variant="shortText" value="" placeholder="e.g. Barolo 2018" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0575dfb356
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"White","value…#ce5ea6af19
+    Slider#in_score label="Score (pts)" min=50 max=100 steps=50 value=50
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit wine"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    Text#f_code text="" variant="caption"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_look action=look{"code":""}
+      Text#f_look_t text="🔎 Look up code"
+    TextField#in_wine label="Wine" variant="shortText" value="" placeholder="e.g. Barolo 2018" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0575dfb356
+    ChoicePicker#in_style label="Style" displayStyle="chips" value=["Red"] options=[{"label":"Red","value":"Red"},{"label":"White","value…#ce5ea6af19
+    Slider#in_score label="Score (pts)" min=50 max=100 steps=50 value=50
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate notes"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete wine"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s2"} →edit
+  /draft/code = ∅
+  /draft/id = "s2"
+  /draft/notes = "Crisp, citrus"
+  /draft/photo = ∅
+  /draft/score = 86
+  /draft/style = "White"
+  /draft/wine = "Albariño"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+look button={"code":""} toast=["Scan a code first"]
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Wine deleted"]
+  headless ok "Wine deleted" unchanged
+save button={} toast=["Wine is required"]
+  headless ok "Wine is required" unchanged
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
+  /draft/code = "https://utopia.dev"
+share button={} native=[["share","🍷 Wine Notes\n• Albariño\n• Barolo 2018\n• Cava Brut"]]
+
+## expressions ×22
+{"@call":"and","args":{"values":[{"@call":…#2c6fe496db → false
+{"@call":"concat","args":{"values":["🍷 Win…#159e8439b2 → "🍷 Wine Notes\n• Albariño\n• Barolo 2018\n• Cava Brut"
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#599f8da30e → null
+{"@call":"first","args":{"value":{"@path":"/draft/style"}}} → "Red"
+{"@call":"formatString","args":{"value":"$…#473529bc43 → " ·  pts"
+{"@call":"formatString","args":{"value":"${wine}"}} → ""
+{"@call":"formatString","args":{"value":"**${wine}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
+{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
+{"@call":"groupSum","args":{"by":"style","…#4bd40c679b → [{"label":"Red","value":92},{"label":"White","…#2ecc9a8d1d
+{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
+{"@call":"if","args":{"condition":{"@call"…#1312c2e859 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/wine"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/wines"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#b698c32e6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#0c5bbaef3a → 87.3
+{"@call":"round","args":{"digits":2,"value…#270c0e17aa → 262
+{"@call":"sort","args":{"by":"wine","desc"…#a32af3a321 → [{"id":"s2","notes":"Crisp, citrus","score":86…#0acfbe5d02

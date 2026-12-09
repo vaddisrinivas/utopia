@@ -1,0 +1,32 @@
+// app.json holds everything but who the app is; brand.json says that (src/brand.ts, docs/guide/fork.md). Expo calls this with app.json's config.
+import type { ConfigContext, ExpoConfig } from "expo/config";
+import { readFileSync } from "node:fs";
+// @ts-expect-error -- Node runs this file directly, so the import names the .ts file (as the scripts do)
+import { brandErrors, type Brand } from "./src/brandErrors.ts";
+
+const b: Brand = JSON.parse(readFileSync(`${__dirname}/brand.json`, "utf8"));
+
+const bad = brandErrors(b);
+if (bad.length) throw new Error(`brand.json:\n- ${bad.join("\n- ")}`);
+
+type Plugin = string | [string, Record<string, unknown>];
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const plugins = (config.plugins as Plugin[] | undefined)?.map((p): Plugin => (Array.isArray(p) && p[0] === "expo-widgets" ? [p[0], { ...p[1], groupIdentifier: `group.${b.id}` }] : p));
+  const filters = config.android?.intentFilters?.map((f) => ({ ...f, data: (Array.isArray(f.data) ? f.data : f.data ? [f.data] : []).map((d) => (d.host === "run" ? { ...d, scheme: b.scheme } : d)) }));
+  return {
+    ...config,
+    name: b.name,
+    slug: b.slug,
+    scheme: b.scheme,
+    ios: { ...config.ios, bundleIdentifier: b.id },
+    android: { ...config.android, package: b.id, ...(filters && { intentFilters: filters }) },
+    plugins,
+    extra: {
+      ...config.extra,
+      googleClientId: b.google,
+      connectorClientIds: b.connectors,
+      ...(b.pushProjectId && { eas: { ...(config.extra?.eas as object), projectId: b.pushProjectId } }),
+    },
+  };
+};

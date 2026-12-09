@@ -1,0 +1,164 @@
+# kid-bank — Kid Bank
+
+## data
+start #b4539718a6 kids:[2] tx:[8] cfg:object draft:object ui:object view:object
+computed /view/kid = {"goal":60,"goalName":"Roller skates","id":"k0","name":"Mia"}
+computed /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#9b00ff53bd
+computed /view/bal = 14
+computed /view/left = 46
+computed /view/flow = [{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
+computed /view/total = 24.5
+computed /view/spent = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#5c688c62cf
+computed /view/split = [{"label":"Mia","value":14},{"label":"Leo","value":10.5}]
+computed /view/pts = 25
+reload same; reopen same
+without /kids: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    List#kids direction="horizontal"
+      rows /kids ×2
+        Button#kd action=pickKid{"id":"k0"} variant="borderless" @accessibility={"label":"Choose kid"}
+          Column#kd_t align="center"
+            Avatar#kd_av name="Mia" size=52
+            Text#kd_n text="**Mia**"
+            Badge#kd_b text="💰 14" tone="accent"
+        … 1 more rows #f75434d7ea
+    Gradient#hero colors=["#22c55e","#0ea5e9"]
+      Row#hero_row align="center"
+        Ring#ring value=14 max=60 label="saved" size=110 color="#ffffff"
+        Column#hero_txt weight=1
+          Text#h1 text="## Mia's bank"
+          Text#h2 text="# 14"
+          Text#h3 text="46 to go for the **Roller skates**"
+          Text#h4 text="⭐ 25 chore points this week in Chore Quest"
+    Row#move
+      TextField#f_amt label="Amount" variant="number" value=0 weight=1
+      TextField#f_note label="What for" variant="shortText" value="" weight=2 placeholder="Chores, gift, sweets…"
+    Row#mv_row justify="spaceBetween"
+      Button#b_in action=money{"dir":1} variant="primary"
+        Text#b_in_t text="＋ Put in"
+      Button#b_out action=money{"dir":-1}
+        Text#b_out_t text="－ Take out"
+    Confetti#party when=0
+    Card#goal_card
+      Column#goal_col
+        Text#g_t text="### Saving for…"
+        Row#g_row
+          TextField#g_name label="Goal" variant="shortText" value="" weight=2 placeholder="Roller skates"
+          TextField#g_amt label="Cost" variant="number" value=0 weight=1
+        Button#b_goal action=goal{} variant="borderless"
+          Text#b_goal_t text="Set goal"
+    Text#hist_h text="### History"
+    List#hist
+      rows /view/tx ×4
+        Row#h align="center"
+          Glyph#h_ic name="mdi:shopping" size=22
+          Column#h_txt weight=1
+            Text#h_n text="Slime kit"
+            Text#h_d text="3 Dec" variant="caption"
+          Badge#h_amt text="-6" tone="warn"
+        … 3 more rows #b2a677bab3
+    Text#hist_e text="" variant="caption"
+    Plot#flow variant="bar" title="Money in and out, 30 days" data=[{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3 labelKey="label" valueKey="value"
+    Row#acts justify="spaceBetween"
+      Button#b_all action=allowance{} variant="primary"
+        Text#b_all_t text="Allowance day"
+      Button#b_int action=interest{} variant="borderless"
+        Text#b_int_t text="Pay interest"
+      Button#b_rem action=remind{} variant="borderless"
+        Text#b_rem_t text="Weekly reminder"
+      Button#b_share action=share{} variant="borderless"
+        Text#b_share_t text="Share"
+      Button#b_set action=go{"to":"settings"} variant="borderless"
+        Text#b_set_t text="Settings"
+    Plot#split variant="pie" title="Family savings" data=[{"label":"Mia","value":14},{"label":"Leo","value":10.5}] labelKey="label" valueKey="value"
+
+## screen settings
+  Column#root
+    Text#t text="## Bank rules"
+    Slider#al label="Weekly allowance" min=1 max=20 steps=1 value=5
+    Slider#rt label="Interest per payout (%)" min=0 max=10 steps=1 value=2
+    TextField#f_kid label="Add a kid" variant="shortText" value="" placeholder="Sam"
+    Button#b_kid action=addKid{} variant="borderless"
+      Text#b_kid_t text="Add kid"
+    Button#done action=back{} variant="primary"
+      Text#done_t text="Done"
+
+## actions
+addKid button={} toast=["Type a name"]
+  headless ok "Type a name" #2d92cbb901
+allowance button={} toast=["Paid 5 to everyone"] native=[["haptic",null]]
+  /tx = [{"amount":5,"date":"2026-11-22","id":"t0","kid":"Mia"…#a3356d6755
+  /view/bal = 19
+  /view/flow/29/value = 5
+  /view/left = 41
+  /view/split/0/value = 19
+  /view/split/1/value = 15.5
+  /view/total = 34.5
+  /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#dc8d94bcb5
+  headless ok "Paid 5 to everyone" #5401e31bd2
+goal button={} toast=["New goal set"]
+  /kids/0/goal = 0
+  /kids/0/goalName = ""
+  /view/kid/goal = 0
+  /view/kid/goalName = ""
+  /view/left = -14
+  headless ok "New goal set" #0a490d57e2
+interest button={} toast=["Interest paid — money grows when you leave it!"]
+  /tx = [{"amount":5,"date":"2026-11-22","id":"t0","kid":"Mia"…#ddbfdf2c6e
+  /view/bal = 14.28
+  /view/flow/29/value = 0.28
+  /view/left = 45.72
+  /view/split/0/value = 14.28
+  /view/split/1/value = 10.71
+  /view/total = 24.99
+  /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#9163a6b02d
+  headless ok "Interest paid — money grows when you leave it!" #e8c313a912
+money button={"dir":1} toast=["Enter an amount"]
+  headless ok "Enter an amount" #2d92cbb901
+pickKid button={"id":"k0"} native=[["haptic",null]]
+  headless ok "Done" #4b51392491
+remind button={} toast=["Reminder in a week"] native=[["notify",{"at":"2026-03-21T15:09:26.000Z","body":"It's allowance day 💰","title":"Kid Bank"}]]
+  headless ok "Reminder in a week" #2d92cbb901
+share button={} native=[["share","💰 Mia has 14 saved — 46 to go for the Roller skates"]]
+
+## expressions ×36
+{"@call":"addSeconds","args":{"seconds":604800}} → "2026-03-21T15:09:26.000Z"
+{"@call":"and","args":{"values":[{"@call":…#76eda4ac99 → false
+{"@call":"and","args":{"values":[{"@call":…#2cfce748ef → false
+{"@call":"concat","args":{"values":["## ",…#40beceaca9 → "## Mia's bank"
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":["💰 ",{…#ea528db13f → "💰 24.5"
+{"@call":"concat","args":{"values":[{"@cal…#0c009e8176 → ""
+{"@call":"daily","args":{"date":"date","da…#1c9098032f → [{"label":"2/13","value":0},{"label":"2/14","v…#420ffe59d3
+{"@call":"filter","args":{"below":{"amount…#9a711eb3da → [{"amount":-6,"date":"2026-12-03","id":"t7","k…#5c688c62cf
+{"@call":"find","args":{"id":{"@path":"/ui…#0f012eaa75 → {"goal":60,"goalName":"Roller skates","id":"k0","name":"Mia"}
+{"@call":"formatDate","args":{"format":"d …#00b9dd045e → ""
+{"@call":"formatString","args":{"value":"# ${/view/bal}"}} → "# 14"
+{"@call":"formatString","args":{"value":"$…#0f324a643a → "Mia can buy the Roller skates!"
+{"@call":"formatString","args":{"value":"$…#d780bcd314 → "Mia: 14 now"
+{"@call":"formatString","args":{"value":"I…#4d298b2302 → "Interest 2%"
+{"@call":"formatString","args":{"value":"O…#53041cd925 → "Only 14 in the bank"
+{"@call":"formatString","args":{"value":"P…#d97de0421e → "Paid 5 to everyone"
+{"@call":"groupSum","args":{"by":"kid","fi…#edd84cf0a2 → [{"label":"Mia","value":14},{"label":"Leo","value":10.5}]
+{"@call":"if","args":{"condition":{"@call"…#34747e13ff → "muted"
+{"@call":"if","args":{"condition":{"@call"…#71af6958ee → "💰 Mia has 14 saved — 46 to go for the Roller skates"
+{"@call":"if","args":{"condition":{"@call"…#696c90298a → "46 to go for the **Roller skates**"
+{"@call":"if","args":{"condition":{"@call"…#e05147be24 → "mdi:shopping"
+{"@call":"if","args":{"condition":{"@call"…#4251a1ad92 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#fd68c777a3 → "⭐ 25 chore points this week in Chore Quest"
+{"@call":"if","args":{"condition":{"@call"…#f9226b95fd → "Spent"
+{"@call":"if","args":{"condition":{"@call"…#e058c5385b → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/kid"}}} → true
+{"@call":"mul","args":{"a":{"@path":"/draf…#a27b8a68d9 → 0
+{"@call":"not","args":{"value":{"@call":"g…#64dacbe1b2 → true
+{"@call":"round","args":{"digits":2,"value…#6b6d87aaa7 → 0.49
+{"@call":"round","args":{"digits":2,"value…#3411ebd596 → 46
+{"@call":"round","args":{"digits":2,"value…#e11fd4769f → 24.5
+{"@call":"round","args":{"digits":2,"value…#ab85c76481 → 14
+{"@call":"sort","args":{"by":"date","desc"…#d14d5c1f57 → [{"amount":-6,"date":"2026-12-03","id":"t7","k…#9b00ff53bd
+{"@call":"sum","args":{"field":"pts","list…#8da145f5a8 → 25
+{"@call":"today","args":{}} → "2026-03-14"

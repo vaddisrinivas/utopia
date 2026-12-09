@@ -1,0 +1,109 @@
+# eye-rests — Eye Rests
+
+## data
+start #835ebedc62 rests:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","note":"Afternoon block","rests":7,"where"…#2f35b4f472
+computed /view/s/count = 3
+computed /view/s/total = 18
+computed /view/s/avg = 6
+computed /view/chart = [{"label":"Office","value":15},{"label":"Home","value":3}]
+reload same; reopen same
+without /rests: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 👁️ Eye Rests" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rests"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Rest"
+    Text#tip text="Look 20 feet away for 20 seconds." variant="caption"
+    Row#stats
+      Stat#st_count label="Rests" value=3
+      Stat#st_total label="Total Rests" value=18 caption="rests"
+      Stat#st_avg label="Avg Rests" value=6 caption="rests"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Office","value":…#5504144837
+    TextField#search label="Search" placeholder="Find rests…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Afternoon block**"
+              Text#r_meta text="Office · 7 rests" variant="caption"
+            Button#r_inc action=bump{"id":"s2","v":7}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit rest"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #9c477537c0
+    Text#empty text="" variant="caption"
+    Chart#chart title="Rests by Where" data=[{"label":"Office","value":15},{"label":"Home","value":3}]
+
+## screen add
+  Column#root
+    Text#title text="## New rest"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Morning block" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Office"] options=[{"label":"Office","value":"Office"},{"label":"Home","…#71cf4110de
+    Slider#in_rests label="Rests (rests)" min=0 max=60 steps=60 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit rest"
+    TextField#in_note label="Context" variant="shortText" value="" placeholder="e.g. Morning block" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#98155962fc
+    ChoicePicker#in_where label="Where" displayStyle="chips" value=["Office"] options=[{"label":"Office","value":"Office"},{"label":"Home","…#71cf4110de
+    Slider#in_rests label="Rests (rests)" min=0 max=60 steps=60 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete rest"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s2","v":7} native=[["haptic",null]]
+  /rests/1/rests = 8
+  /view/chart/0/value = 16
+  /view/list/0/rests = 8
+  /view/s/avg = 6.3
+  /view/s/total = 19
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/note = "Afternoon block"
+  /draft/rests = 7
+  /draft/where = "Office"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Rest deleted"]
+  headless ok "Rest deleted" unchanged
+save button={} toast=["Context is required"]
+  headless ok "Context is required" unchanged
+share button={} native=[["share","👁️ Eye Rests\n• Afternoon block\n• Evening reading\n• Morning block"]]
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["👁️ Ey…#8a555124ec → "👁️ Eye Rests\n• Afternoon block\n• Evening re…#3567014e1b
+{"@call":"find","args":{"id":{"@path":"/$e…#254edc99de → null
+{"@call":"first","args":{"value":{"@path":"/draft/where"}}} → "Office"
+{"@call":"formatString","args":{"value":"$…#e755e03631 → " · [{\"id\":\"s1\",\"note\":\"Morning block\"…#fcb549ee88
+{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"groupSum","args":{"by":"where","…#9e29a5a3a3 → [{"label":"Office","value":15},{"label":"Home","value":3}]
+{"@call":"if","args":{"condition":{"@call"…#bb85a7c873 → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rests"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#9791afac15 → 6
+{"@call":"round","args":{"digits":2,"value…#ade1268c8e → 18
+{"@call":"sort","args":{"by":"note","desc"…#abc1417653 → [{"id":"s2","note":"Afternoon block","rests":7…#2f35b4f472

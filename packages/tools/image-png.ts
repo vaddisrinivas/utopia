@@ -1,6 +1,8 @@
-// PNG: chunks, CRC, the five row filters, Adam7 interlace, every colour type and bit depth. zlib via fflate.
+// PNG: decode via fast-png (plus the one case it misses); our encoder picks the smallest lossless kind and filters rows
+// (fast-png writes unfiltered only), with chunks and CRC. zlib via fflate.
+import { convertIndexedToRgb, decode, type DecodedPng } from "fast-png";
 import { unzlibSync, zlibSync } from "fflate";
-import { ascii, be32, Buf, concat, newImg, opaque, type Img } from "./image-core";
+import { ascii, be16, be32, Buf, concat, newImg, opaque, type Img } from "./image-core";
 
 export const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
 const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
@@ -13,6 +15,7 @@ export function pngChunks(b: Uint8Array): Chunk[] {
   const out: Chunk[] = [];
   for (let o = 8; o + 8 <= b.length; ) {
     const len = be32(b, o), type = ascii(b, o + 4, 4);
+    if (o + 12 + len > b.length) throw new Error("PNG is truncated");
     out.push({ type, data: b.subarray(o + 8, o + 8 + len) });
     o += 12 + len;
     if (type === "IEND") break;
@@ -32,45 +35,43 @@ const ADAM7 = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2,
 export type PngHeader = { w: number; h: number; depth: number; type: number; interlace: number };
 export const pngHeader = (b: Uint8Array): PngHeader => { const h = pngChunks(b).find((c) => c.type === "IHDR")!.data; return { w: be32(h, 0), h: be32(h, 4), depth: h[8], type: h[9], interlace: h[12] }; };
 
-export function decodePng(b: Uint8Array): Img {
-  const chunks = pngChunks(b), hd = chunks.find((c) => c.type === "IHDR")?.data;
-  if (!hd) throw new Error("PNG has no header");
-  const w = be32(hd, 0), h = be32(hd, 4), bd = hd[8], ct = hd[9], il = hd[12], ch = CHANNELS[ct];
-  if (!ch || ![1, 2, 4, 8, 16].includes(bd)) throw new Error(`Unsupported PNG (colour type ${ct}, depth ${bd})`);
-  const plte = chunks.find((c) => c.type === "PLTE")?.data, trns = chunks.find((c) => c.type === "tRNS")?.data;
-  const raw = unzlibSync(concat(chunks.filter((c) => c.type === "IDAT").map((c) => c.data)));
-  const im = newImg(w, h), bpp = Math.max(1, (ch * bd) >> 3), max = (1 << Math.min(bd, 8)) - 1;
-  const key = trns && (ct === 0 || ct === 2) ? Array.from({ length: ct ? 3 : 1 }, (_, i) => (trns[i * 2] << 8) | trns[i * 2 + 1]) : null;
+/** fast-png can't read interlaced PNGs below 8 bits (grey or palette): unfilter the Adam7 passes here into 8-bit samples. */
+function lowBitAdam7(b: Uint8Array, { w, h, depth: bd, type }: PngHeader): DecodedPng {
+  const chunks = pngChunks(b), raw = unzlibSync(concat(chunks.filter((c) => c.type === "IDAT").map((c) => c.data))), data = new Uint8Array(w * h);
+  const plte = chunks.find((c) => c.type === "PLTE")?.data, trns = chunks.find((c) => c.type === "tRNS")?.data, max = (1 << bd) - 1, grey = (v: number) => (type ? v : Math.round((v * 255) / max));
   let pos = 0;
-  for (const [x0, y0, dx, dy] of il ? ADAM7 : [[0, 0, 1, 1]]) {
-    const pw = Math.ceil((w - x0) / dx), ph = Math.ceil((h - y0) / dy);
+  for (const [x0, y0, dx, dy] of ADAM7) {
+    const pw = Math.ceil((w - x0) / dx), ph = Math.ceil((h - y0) / dy), stride = Math.ceil((pw * bd) / 8);
     if (pw <= 0 || ph <= 0) continue;
-    const stride = Math.ceil((pw * ch * bd) / 8);
-    let prev = new Uint8Array(stride), cur = new Uint8Array(stride);
-    for (let y = 0; y < ph; y++) {
-      const f = raw[pos++];
-      for (let x = 0; x < stride; x++) {
-        const v = raw[pos + x], a = x >= bpp ? cur[x - bpp] : 0, up = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
-        cur[x] = f === 0 ? v : f === 1 ? v + a : f === 2 ? v + up : f === 3 ? v + ((a + up) >> 1) : v + paeth(a, up, c);
-      }
-      pos += stride;
-      const sample = bd === 8 ? (i: number) => cur[i] : bd === 16 ? (i: number) => cur[i * 2] : (i: number) => (cur[(i * bd) >> 3] >> (8 - bd - ((i * bd) & 7))) & max;
-      const sample16 = bd === 16 ? (i: number) => (cur[i * 2] << 8) | cur[i * 2 + 1] : sample;
-      for (let x = 0; x < pw; x++) {
-        const o = (((y0 + y * dy) * w) + x0 + x * dx) * 4, s = x * ch, d = im.d;
-        if (ct === 3) { const p = sample(x); if (plte) (d[o] = plte[p * 3], d[o + 1] = plte[p * 3 + 1], d[o + 2] = plte[p * 3 + 2]); d[o + 3] = trns && p < trns.length ? trns[p] : 255; continue; }
-        const scale = (v: number) => (bd < 8 ? (v * 255) / max : v);
-        if (ct === 0 || ct === 4) { const g = scale(sample(s)); d[o] = d[o + 1] = d[o + 2] = g; d[o + 3] = ct === 4 ? sample(s + 1) : key && sample16(s) === key[0] ? 0 : 255; }
-        else { d[o] = sample(s); d[o + 1] = sample(s + 1); d[o + 2] = sample(s + 2); d[o + 3] = ct === 6 ? sample(s + 3) : key && sample16(s) === key[0] && sample16(s + 1) === key[1] && sample16(s + 2) === key[2] ? 0 : 255; }
-      }
-      [prev, cur] = [cur, prev];
+    let prev = new Uint8Array(stride);
+    for (let y = 0; y < ph; y++, pos += stride + 1) {
+      const f = raw[pos], cur = raw.slice(pos + 1, pos + 1 + stride);
+      for (let x = 0; x < stride; x++) { const a = x ? cur[x - 1] : 0, up = prev[x]; cur[x] += f === 1 ? a : f === 2 ? up : f === 3 ? (a + up) >> 1 : f === 4 ? paeth(a, up, x ? prev[x - 1] : 0) : 0; }
+      for (let x = 0; x < pw; x++) data[(y0 + y * dy) * w + x0 + x * dx] = grey((cur[(x * bd) >> 3] >> (8 - bd - ((x * bd) & 7))) & max);
+      prev = cur;
     }
   }
+  const palette = plte && Array.from({ length: plte.length / 3 }, (_, i) => [plte[i * 3], plte[i * 3 + 1], plte[i * 3 + 2], trns?.[i] ?? 255]);
+  return { width: w, height: h, depth: 8, channels: 1, data, text: {}, palette, transparency: trns && !type ? Uint16Array.of(grey(be16(trns, 0))) : undefined };
+}
+
+/** Any PNG → 8-bit RGBA, decoded by fast-png. */
+export function decodePng(b: Uint8Array): Img {
+  const hd = pngHeader(b), p = hd.interlace && hd.depth < 8 ? lowBitAdam7(b, hd) : decode(b), { width: w, height: h, depth: bd, channels: ch, palette, transparency: key } = p, im = newImg(w, h), d = im.d;
+  if (palette) { const rgb = convertIndexedToRgb(p), k = palette[0].length; for (let i = 0; i < w * h; i++) d.set(k === 4 ? rgb.subarray(i * 4, i * 4 + 4) : [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], 255], i * 4); return im; }
+  const src = p.data, stride = Math.ceil((w * ch * bd) / 8), max = 2 ** bd - 1;
+  const raw = (y: number, i: number) => (bd >= 8 ? src[y * w * ch + i] : (src[y * stride + ((i * bd) >> 3)] >> (8 - bd - ((i * bd) & 7))) & max);
+  const keyed = (y: number, s: number) => !!key?.length && [...key].every((k, c) => raw(y, s + c) === k);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const s = x * ch, o = (y * w + x) * 4, v = (c: number) => (bd === 16 ? raw(y, s + c) >> 8 : (raw(y, s + c) * 255) / max);
+      d[o] = v(0); d[o + 1] = v(ch < 3 ? 0 : 1); d[o + 2] = v(ch < 3 ? 0 : 2); d[o + 3] = ch === 2 || ch === 4 ? v(ch - 1) : keyed(y, s) ? 0 : 255;
+    }
   return im;
 }
 
 /** Filter rows: "adaptive" picks per row the filter with the smallest sum of |bytes|; a number forces one filter. */
-function filterRows(raw: Uint8Array, h: number, stride: number, bpp: number, mode: "adaptive" | number): Uint8Array {
+export function filterRows(raw: Uint8Array, h: number, stride: number, bpp: number, mode: "adaptive" | number): Uint8Array {
   const out = new Uint8Array(h * (stride + 1)), tmp = new Uint8Array(stride);
   for (let y = 0; y < h; y++) {
     const r = y * stride, p = r - stride, o = y * (stride + 1);
@@ -125,13 +126,16 @@ export function encodeIndexed(w: number, h: number, idx: Uint8Array, colors: Uin
   for (let i = 0; i < n; i++) { plte.set(colors.subarray(i * 4, i * 4 + 3), i * 3); if (colors[i * 4 + 3] !== 255) lastAlpha = i; }
   const extra: Chunk[] = [{ type: "PLTE", data: plte }];
   if (lastAlpha >= 0) extra.push({ type: "tRNS", data: Uint8Array.from({ length: lastAlpha + 1 }, (_, i) => colors[i * 4 + 3]) });
-  return assemble(w, h, bd, 3, raw, stride, 1, extra, { ...o, palette: true });
+  return assemble(w, h, bd, 3, raw, stride, 1, extra, { ...o, unfiltered: true });
 }
 
-function assemble(w: number, h: number, bd: number, ct: number, raw: Uint8Array, stride: number, bpp: number, extra: Chunk[], o: PngOpts & { palette?: boolean }): Uint8Array {
+/** 8-bit grey (ch 1) or RGBA (ch 4) bytes as an unfiltered PNG. */
+export const rawPng = (w: number, h: number, px: Uint8Array, ch: 1 | 4 = 4, level = 6) => assemble(w, h, 8, ch === 1 ? 0 : 6, px, w * ch, ch, [], { level, unfiltered: true });
+
+export function assemble(w: number, h: number, bd: number, ct: number, raw: Uint8Array, stride: number, bpp: number, extra: Chunk[], o: PngOpts & { unfiltered?: boolean }): Uint8Array {
   const level = (o.level ?? 6) as 6;
   // Palette and low-bit images compress best unfiltered; effort ≥ 2 tries every strategy and keeps the smallest.
-  const modes: ("adaptive" | number)[] = (o.effort ?? 0) >= 2 ? ["adaptive", 0, 1, 2, 4] : [o.palette || bd < 8 ? 0 : "adaptive"];
+  const modes: ("adaptive" | number)[] = (o.effort ?? 0) >= 2 ? ["adaptive", 0, 1, 2, 4] : [o.unfiltered || bd < 8 ? 0 : "adaptive"];
   let idat: Uint8Array | undefined;
   for (const m of modes) { const z = zlibSync(filterRows(raw, h, stride, bpp, m), { level }); if (!idat || z.length < idat.length) idat = z; }
   const ihdr = new Buf().u32(w).u32(h).u8(bd).u8(ct).u8(0).u8(0).u8(0).done();

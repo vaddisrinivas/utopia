@@ -1,0 +1,783 @@
+# nutri-meal-plan-week — Weekly Meal Plan
+
+## data
+start #2273a7b26d meals:[51] recipes:[12] ingredients:[43] shop:[24] weights:[8] waterlog:[10] exercise:[6] fasts:[4] fastcur:[0] goals:object stats:object rem:object ex:object draft:object rcp:object ing:object prof:object ui:object view:object
+computed /view/dow = "6"
+computed /view/wk0 = "2026-03-09"
+computed /view/wk6 = "2026-03-15"
+computed /view/wkend = "2026-03-16"
+computed /view/wkprev = "2026-03-08"
+computed /view/day = "2026-03-14"
+computed /view/days7 = [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","n":2},{"…#baf26f7d60
+computed /view/dm = []
+computed /view/sl/Breakfast = []
+computed /view/sl/Lunch = []
+computed /view/sl/Dinner = []
+computed /view/sl/Snack = []
+computed /view/dk/Breakfast = 0
+computed /view/dk/Lunch = 0
+computed /view/dk/Dinner = 0
+computed /view/dk/Snack = 0
+computed /view/d/plan = 0
+computed /view/d/eaten = 0
+computed /view/d/protein = 0
+computed /view/d/carbs = 0
+computed /view/d/fat = 0
+computed /view/d/burn = 0
+computed /view/tg/kcal = 1939
+computed /view/tg/protein = 149
+computed /view/tg/carbs = 214
+computed /view/tg/fat = 54
+computed /view/d/budget = 1939
+computed /view/d/left = 1939
+computed /view/d/leftabs = 1939
+computed /view/d/under = true
+computed /view/cl/eaten = 0
+computed /view/wkmeals = []
+computed /view/s/wkplan = 0
+computed /view/s/wkcount = 0
+computed /view/s/wkeaten = 0
+computed /view/s/wkavg = 0
+computed /view/shop = [{"date":"2026-12-08","done":false,"id":"s5","item":"C…#920d6b6a6c
+computed /view/s/toBuy = 21
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/rl = [{"carbs":26,"fat":11,"id":"r11","kcal":210,"name":"Ap…#8d1c5d0cc6
+computed /view/ings = [{"id":"i1_1","item":"Rolled oats","qty":"50 g","recip…#44272c60c6
+computed /view/wt = ∅
+computed /view/s/water = 0
+computed /view/s/burnToday = 0
+computed /view/streak = 9
+computed /view/exlist = [{"date":"2026-12-07","id":"e5","kcal":120,"mins":30,"…#717f799a58
+computed /view/fc = ∅
+computed /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#53d3ecd580
+computed /view/wsort = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#d8dec94cde
+computed /view/wdesc = [{"date":"2026-12-07","id":"w7","kg":82.6},{"date":"20…#b35235e2a5
+computed /view/wlast = {"date":"2026-12-07","id":"w7","kg":82.6}
+computed /view/wfirst = {"date":"2026-11-17","id":"w0","kg":84.2}
+computed /view/calc/bmr = 1774
+computed /view/calc/tdee = 2439
+computed /view/calc/target = 1939
+computed /view/calc/protein = 149
+computed /view/calc/fat = 54
+computed /view/calc/carbs = 214
+computed /view/wchange = -1.6
+reload same; reopen same
+without /meals: filled
+migrate 0→1: /$golden = 116; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗓️ Meal Plan" weight=1
+      Button#b_set variant="borderless" action=go{"to":"me"} @accessibility={"label":"Targets and settings"}
+        Icon#b_set_i name="settings"
+      Button#b_add action=plan_new{"slot":"Dinner"} variant="primary"
+        Text#b_add_t text="+ Meal"
+    Row#nav align="center" justify="spaceBetween"
+      Button#n1 action=go{"to":"home"}
+        Text#n1_t text="Week"
+      Button#n2 action=go{"to":"recipes"}
+        Text#n2_t text="Recipes"
+      Button#n3 action=go{"to":"shop"}
+        Text#n3_t text="Shop"
+      Button#n4 action=go{"to":"track"}
+        Text#n4_t text="Track"
+    Row#wk_row align="center" justify="spaceBetween"
+      Button#wk_p action=wk_prev{} @accessibility={"label":"Previous week"}
+        Text#wk_p_t text="◀"
+      Button#wk_l variant="borderless" action=wk_now{}
+        Text#wk_l_t text="Mar 9 – Mar 15"
+      Button#wk_n action=wk_next{} @accessibility={"label":"Next week"}
+        Text#wk_n_t text="▶"
+    List#strip
+      rows /view/days7 ×7
+        Row#st align="center"
+          Column#st_i weight=1
+            Text#st_d text="**Mon 9 Mar**"
+            Text#st_m text="0 meals · 0 kcal planned · 0 eaten" variant="caption"
+          Button#st_b action=pick_day{"date":"2026-03-09"} variant="borderless"
+            Text#st_b_t text="Open"
+        … 6 more rows #624ecb11f8
+    Calendar#cal data=[{"carbs":52,"date":"2026-12-07","eaten":true,"fat":9,…#cdb7825bd3 dateKey="date" value=""
+    Text#day_h text="## Saturday, Mar 14"
+    Gradient#hero colors=["#15803d","#0e7490"]
+      Row#hero_row align="center"
+        Ring#ring value=0 max=1939 label="kcal planned" size=110 color="#ffffff"
+        Column#hero_col weight=1
+          Text#hero_k text="Still to plan"
+          Text#hero_v text="# 1939 kcal"
+          Text#hero_s text="Target 1939 + exercise 0 · eaten 0"
+    Progress#pb_p label="Protein 0 / 149 g" value=0 max=149
+    Progress#pb_c label="Carbs 0 / 214 g" value=0 max=214
+    Progress#pb_f label="Fat 0 / 54 g" value=0 max=54
+    Text#cl_line text="Calorie Log: **0 kcal** eaten vs **0 kcal** planned." variant="caption"
+    Row#h_Breakfast align="center"
+      Text#ht_Breakfast text="### 🍳 Breakfast · 0 kcal" weight=1
+      Button#hb_Breakfast variant="borderless" action=plan_new{"slot":"Breakfast"} @accessibility={"label":"Plan Breakfast"}
+        Icon#hb_Breakfast_i name="add"
+    List#l_Breakfast
+      rows /view/sl/Breakfast ×0
+    Row#h_Lunch align="center"
+      Text#ht_Lunch text="### 🥗 Lunch · 0 kcal" weight=1
+      Button#hb_Lunch variant="borderless" action=plan_new{"slot":"Lunch"} @accessibility={"label":"Plan Lunch"}
+        Icon#hb_Lunch_i name="add"
+    List#l_Lunch
+      rows /view/sl/Lunch ×0
+    Row#h_Dinner align="center"
+      Text#ht_Dinner text="### 🍝 Dinner · 0 kcal" weight=1
+      Button#hb_Dinner variant="borderless" action=plan_new{"slot":"Dinner"} @accessibility={"label":"Plan Dinner"}
+        Icon#hb_Dinner_i name="add"
+    List#l_Dinner
+      rows /view/sl/Dinner ×0
+    Row#h_Snack align="center"
+      Text#ht_Snack text="### 🍎 Snack · 0 kcal" weight=1
+      Button#hb_Snack variant="borderless" action=plan_new{"slot":"Snack"} @accessibility={"label":"Plan Snack"}
+        Icon#hb_Snack_i name="add"
+    List#l_Snack
+      rows /view/sl/Snack ×0
+    Text#empty text="Nothing planned for this day. Tap + on a meal or plan a recipe." variant="caption"
+    Button#tip_b action=coach{}
+      Text#tip_b_t text="🧠 Coach tip for this day"
+    Markdown#tip_v text=""
+
+## screen plan
+  Column#root
+    Text#t text="## Plan a meal"
+    Column#pf
+      Text#pf_h text="### Fill in from a food database, a barcode or a description" variant="caption"
+      TextField#pf_q label="Search foods" variant="shortText" value="" placeholder="e.g. greek yogurt"
+      TextField#pf_g label="Grams per serving" variant="number" value=100
+      Row#pf_row align="center" justify="spaceBetween"
+        Button#pf_s action=search{}
+          Text#pf_s_t text="Search"
+        Button#pf_scan action=scan{}
+          Text#pf_scan_t text="Scan barcode"
+      List#pf_list
+        rows /ui/found/products ×0
+      Text#pf_empty text="No results yet. Search a food or brand; values are pe…#ec70932820 variant="caption"
+      Text#pf_sc text="Nothing scanned yet (phone camera needed)." variant="caption"
+      Card#pf_card
+        Button#pf_cb action=use_scanned{}
+          Text#pf_cb_t text="Use scanned food"
+      TextField#pf_say label="Or describe a meal" variant="longText" value="" placeholder="chicken curry with rice and a small naan"
+      Row#pf_arow align="center" justify="spaceBetween"
+        Button#pf_dict action=dictate{}
+          Text#pf_dict_t text="🎙️ Dictate"
+        Button#pf_est action=ai_est{}
+          Text#pf_est_t text="Estimate"
+        Button#pf_use2 action=ai_use{}
+          Text#pf_use2_t text="Use estimate"
+      Text#pf_res text="No estimate yet. The AI guesses calories and macros from your words." variant="caption"
+    TextField#f_name label="Meal" variant="shortText" value="" placeholder="e.g. Fish tacos" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#71e17ccce0
+    DateTimeInput#f_date label="Day" enableDate=true value=""
+    ChoicePicker#f_slot displayStyle="chips" variant="mutuallyExclusive" value=["Dinner"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 label="Slot"
+    TextField#f_prep label="Prep (minutes)" variant="number" value=20
+    TextField#f_kcal label="Calories (kcal)" variant="number" value=0
+    TextField#f_p label="Protein (g)" variant="number" value=0
+    TextField#f_c label="Carbs (g)" variant="number" value=0
+    TextField#f_f label="Fat (g)" variant="number" value=0
+    Button#save action=plan_save{} variant="primary"
+      Text#save_t text="Save to plan"
+    Button#save_e action=plan_eaten{}
+      Text#save_e_t text="Save as eaten"
+    Button#del action=plan_rm{} variant="borderless"
+      Text#del_t text=""
+    Button#cancel action=plan_cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen recipes
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📖 Recipes" weight=1
+      Button#b_new action=rcp_new{} variant="primary"
+        Text#b_new_t text="+ Recipe"
+    Row#nav align="center" justify="spaceBetween"
+      Button#n1 action=go{"to":"home"}
+        Text#n1_t text="Week"
+      Button#n2 action=go{"to":"recipes"}
+        Text#n2_t text="Recipes"
+      Button#n3 action=go{"to":"shop"}
+        Text#n3_t text="Shop"
+      Button#n4 action=go{"to":"track"}
+        Text#n4_t text="Track"
+    Text#day_l text="Planning onto **Sat, Mar 14**. Change the day on the Week screen." variant="caption"
+    ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
+    TextField#search label="Search" variant="shortText" value="" placeholder="Find a recipe…"
+    List#list
+      rows /view/rl ×12
+        Card#r
+          Row#r_b align="center"
+            Column#r_i weight=1
+              Text#r_n text="**Apple and almonds**"
+              Text#r_m text="Snack · 210 kcal · P5 C26 F11 · 1 min" variant="caption"
+            Button#r_plan action=plan_recipe{"carbs":26,"fat":11,"kcal":210,"name":"Apple …#fb02903cfc
+              Text#r_plan_t text="Plan"
+            Button#r_e variant="borderless" action=rcp_edit{"id":"r11","slot":"Snack"} @accessibility={"label":"Edit recipe"}
+              Icon#r_e_i name="edit"
+        … 11 more rows #b3bea116f5
+    Text#empty text="" variant="caption"
+    Text#ai_h text="### ✨ Week ideas"
+    TextField#prefs label="Preferences" variant="shortText" value="high protein, mostly vegetarian" placeholder="e.g. high protein, vegetarian"
+    Button#ai_b action=ideas{}
+      Text#ai_b_t text="Suggest dinners for the week"
+    Markdown#ai_v text="Ask for dinner ideas that fit your target."
+
+## screen recipe
+  Column#root
+    Text#t text="## New recipe"
+    Column#rf
+      Text#rf_h text="### Fill in from a food database, a barcode or a description" variant="caption"
+      TextField#rf_q label="Search foods" variant="shortText" value="" placeholder="e.g. greek yogurt"
+      TextField#rf_g label="Grams per serving" variant="number" value=100
+      Row#rf_row align="center" justify="spaceBetween"
+        Button#rf_s action=search{}
+          Text#rf_s_t text="Search"
+        Button#rf_scan action=scan{}
+          Text#rf_scan_t text="Scan barcode"
+      List#rf_list
+        rows /ui/found/products ×0
+      Text#rf_empty text="No results yet. Search a food or brand; values are pe…#ec70932820 variant="caption"
+      Text#rf_sc text="Nothing scanned yet (phone camera needed)." variant="caption"
+      Card#rf_card
+        Button#rf_cb action=use_scanned{}
+          Text#rf_cb_t text="Use scanned food"
+      TextField#rf_say label="Or describe a meal" variant="longText" value="" placeholder="chicken curry with rice and a small naan"
+      Row#rf_arow align="center" justify="spaceBetween"
+        Button#rf_dict action=dictate{}
+          Text#rf_dict_t text="🎙️ Dictate"
+        Button#rf_est action=ai_est{}
+          Text#rf_est_t text="Estimate"
+        Button#rf_use2 action=ai_use{}
+          Text#rf_use2_t text="Use estimate"
+      Text#rf_res text="No estimate yet. The AI guesses calories and macros from your words." variant="caption"
+    TextField#f_name label="Recipe" variant="shortText" value="" placeholder="e.g. Lentil soup" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    ChoicePicker#f_slot displayStyle="chips" variant="mutuallyExclusive" value=["Dinner"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 label="Usually eaten as"
+    TextField#f_prep label="Prep (minutes)" variant="number" value=20
+    TextField#f_kcal label="Calories (kcal)" variant="number" value=0
+    TextField#f_p label="Protein (g)" variant="number" value=0
+    TextField#f_c label="Carbs (g)" variant="number" value=0
+    TextField#f_f label="Fat (g)" variant="number" value=0
+    Button#save action=rcp_save{} variant="primary"
+      Text#save_t text="Save recipe"
+    Text#ing_h text="### Ingredients"
+    List#ing_list
+      rows /view/ings ×43
+        Row#ing align="center"
+          Text#ing_t text="Rolled oats · 50 g" weight=1
+          Button#ing_x variant="borderless" action=ing_rm{"id":"i1_1"} @accessibility={"label":"Remove ingredient"}
+            Icon#ing_x_i name="delete"
+        … 42 more rows #4cd34f77ac
+    Text#ing_empty text="" variant="caption"
+    TextField#ing_item label="Ingredient" variant="shortText" value=""
+    TextField#ing_qty label="Amount" variant="shortText" value=""
+    Button#ing_add action=ing_add{}
+      Text#ing_add_t text="+ Add ingredient"
+    Button#del action=rcp_rm{} variant="borderless"
+      Text#del_t text=""
+    Button#cancel action=rcp_cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen shop
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛒 Shopping" weight=1
+      Button#b_share variant="borderless" action=shop_share{} @accessibility={"label":"Share shopping list"}
+        Icon#b_share_i name="share"
+    Row#nav align="center" justify="spaceBetween"
+      Button#n1 action=go{"to":"home"}
+        Text#n1_t text="Week"
+      Button#n2 action=go{"to":"recipes"}
+        Text#n2_t text="Recipes"
+      Button#n3 action=go{"to":"shop"}
+        Text#n3_t text="Shop"
+      Button#n4 action=go{"to":"track"}
+        Text#n4_t text="Track"
+    Stat#stat label="Still to buy" value=21 caption="items from this week's recipes and your own"
+    TextField#ing_item label="Add item" variant="shortText" value=""
+    TextField#ing_qty label="Amount" variant="shortText" value=""
+    Button#ing_add action=shop_add{}
+      Text#ing_add_t text="+ Add to list"
+    List#list
+      rows /view/shop ×24
+        Row#r align="center"
+          CheckBox#r_c label="Carrots 2" value=false weight=1
+          Button#r_x variant="borderless" action=shop_rm{"id":"s5"} @accessibility={"label":"Remove item"}
+            Icon#r_x_i name="delete"
+        … 23 more rows #07c99f5dfd
+    Text#empty text="" variant="caption"
+    Button#clear action=shop_clear{} variant="borderless"
+      Text#clear_t text="Clear ticked items"
+
+## screen track
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📊 Track" weight=1
+    Row#nav align="center" justify="spaceBetween"
+      Button#n1 action=go{"to":"home"}
+        Text#n1_t text="Week"
+      Button#n2 action=go{"to":"recipes"}
+        Text#n2_t text="Recipes"
+      Button#n3 action=go{"to":"shop"}
+        Text#n3_t text="Shop"
+      Button#n4 action=go{"to":"track"}
+        Text#n4_t text="Track"
+    Row#stats align="center"
+      Stat#st1 label="Streak" value=9 caption="days ticking meals"
+      Stat#st2 label="Week plan" value=0 caption="kcal a day"
+      Stat#st3 label="Eaten" value=0 caption="meals this week"
+    Card#trend_card
+      Plot#trend variant="bar" title="Calories eaten (ticked meals) · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    Card#water_card
+      Column#water_col
+        Row#water_row align="center"
+          Text#water_t text="### 💧 Water 0 / 8" weight=1
+          Button#water_dn variant="borderless" action=water_down{} @accessibility={"label":"One glass less"}
+            Icon#water_dn_i name="close"
+          Button#water_up variant="borderless" action=water_up{} @accessibility={"label":"One glass more"}
+            Icon#water_up_i name="add"
+        Progress#water_bar label="glasses today" value=0 max=8
+    Card#act_card
+      Column#act_col
+        Text#act_t text="### 🏃 Steps and exercise"
+        Row#steps_row align="center"
+          Text#steps_v text="**0** steps today" weight=1
+          Button#b_steps action=steps{}
+            Text#b_steps_t text="Sync steps"
+        Progress#steps_bar label="of 10,000 steps" value=0 max=10000
+        Text#ex_v text="**0 kcal** exercise today, added to your daily budget" variant="caption"
+    Card#fast_card
+      Column#fast_col
+        Text#fast_t text="### ⏳ Fasting"
+        Text#fast_idle text="Not fasting. Pick a goal and start; you will get an a…#c3ebf2f02b variant="caption"
+        List#fast_list
+          rows /fastcur ×0
+        ChoicePicker#fast_goal displayStyle="chips" variant="mutuallyExclusive" value=["16"] options=[{"label":"12","value":"12"},{"label":"14","value":"14…#563b2476f0 label="Goal hours"
+        Button#fast_btn action=fast_toggle{} variant="primary"
+          Text#fast_btn_t text="Start fast"
+        List#fast_hist
+          rows /view/fasts ×4
+            Text#fh text="Dec 6 · **16.5 h** fasted (goal 16 h)" variant="caption"
+            … 3 more rows #427a6cbb65
+        Text#fast_hist_empty text="" variant="caption"
+    Text#exh text="### Log exercise"
+    Row#exf align="center"
+      TextField#ex_name label="What" variant="shortText" value="" weight=1
+      Button#p1 action=ex_preset{"kcal":120,"mins":30,"name":"Walk"}
+        Text#p1_t text="Walk"
+      Button#p2 action=ex_preset{"kcal":320,"mins":30,"name":"Run"}
+        Text#p2_t text="Run"
+    TextField#ex_mins label="Minutes" variant="number" value=30
+    TextField#ex_kcal label="Calories burned" variant="number" value=0
+    Button#ex_save action=ex_save{} variant="primary"
+      Text#ex_save_t text="Add exercise"
+    List#ex_list
+      rows /view/exlist ×6
+        Row#er align="center"
+          Text#er_i text="**Walk** · Dec 7 · 30 min · 120 kcal" weight=1
+          Button#er_x variant="borderless" action=ex_rm{"id":"e5"} @accessibility={"label":"Delete exercise"}
+            Icon#er_x_i name="delete"
+        … 5 more rows #b0d4ba0c7f
+    Text#ex_empty text="" variant="caption"
+
+## screen me
+  Column#root
+    Row#head align="center"
+      Button#back action=back{} variant="borderless"
+        Text#back_t text="Back"
+      Text#title text="## Targets and tracking" weight=1
+    Text#prof_t text="### Personal calorie target"
+    ChoicePicker#sex displayStyle="chips" variant="mutuallyExclusive" value=["male"] options=[{"label":"Male","value":"male"},{"label":"Female","value":"female"}] label="Sex"
+    TextField#age label="Age" variant="number" value=34
+    TextField#height label="Height (cm)" variant="number" value=178
+    TextField#weight label="Weight (kg)" variant="number" value=82.6
+    ChoicePicker#act displayStyle="chips" variant="mutuallyExclusive" value=["1.375"] options=[{"label":"Desk job","value":"1.2"},{"label":"Light","…#bf9ddd97dc label="Activity"
+    ChoicePicker#goal displayStyle="chips" variant="mutuallyExclusive" value=["lose"] options=[{"label":"Lose","value":"lose"},{"label":"Keep","valu…#350e0de9ed label="Goal"
+    Text#res text="Mifflin-St Jeor: BMR **1774** kcal, burn **2439**. Ta…#084729980e
+    Button#apply action=calc_apply{} variant="primary"
+      Text#apply_t text="Use this target"
+    Text#t_src text="Using Calorie Log's target: **1939 kcal**, protein 14…#e360a9ba3a variant="caption"
+    TextField#t_kcal label="Calories (kcal)" variant="number" value=1900
+    TextField#t_p label="Protein (g)" variant="number" value=140
+    TextField#t_c label="Carbs (g)" variant="number" value=200
+    TextField#t_f label="Fat (g)" variant="number" value=60
+    TextField#t_w label="Water (glasses)" variant="number" value=8
+    Text#w_h text="### ⚖️ Weight"
+    Row#w_log align="center"
+      TextField#w_in label="Weigh-in (kg)" variant="number" value=0 weight=1
+      Button#w_b action=weigh{} variant="primary"
+        Text#w_b_t text="Add"
+    Row#w_stats align="center"
+      Stat#ws1 label="Now" value=82.6 caption="kg"
+      Stat#ws2 label="Change" value=-1.6 caption="kg"
+    Plot#w_plot variant="line" title="Weight (kg)" data=[{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#d8dec94cde labelKey="date" valueKey="kg"
+    List#w_list
+      rows /view/wdesc ×8
+        Row#wr align="center"
+          Text#wr_i text="**82.6 kg** · Mon, Dec 7" weight=1
+          Button#wr_x variant="borderless" action=rm_w{"id":"w7"} @accessibility={"label":"Delete weigh-in"}
+            Icon#wr_x_i name="delete"
+        … 7 more rows #99d69fa8f5
+    Text#w_empty text="" variant="caption"
+    Text#rem_t text="### Reminders"
+    CheckBox#r_plan label="Plan your week, every Sunday" value=true
+    DateTimeInput#r_ptime label="Time" enableDate=false enableTime=true value="18:00"
+    CheckBox#r_tick label="Tick off today's meals, daily" value=false
+    DateTimeInput#r_ttime label="Time" enableDate=false enableTime=true value="20:00"
+    Button#r_save action=rem_save{} variant="primary"
+      Text#r_save_t text="Save reminders"
+
+## actions
+ai_est button={} toast=["Describe the meal first"]
+  headless ok "Describe the meal first" #874087c9e7
+ai_use button={} toast=["Tap Estimate first"]
+  headless ok "Tap Estimate first" #874087c9e7
+calc_apply button={} toast=["Daily target updated"] native=[["haptic",null]]
+  /goals/carbs = 214
+  /goals/fat = 54
+  /goals/kcal = 1939
+  /goals/protein = 149
+  headless ok "Daily target updated" #e509fcd714
+coach button={}
+  /ui/tip = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+dictate button={} native=[["dictate",null]]
+  /ui/say = "two lattes and a croissant"
+eat args={} native=[["haptic",null]]
+  /stats/last = "2026-03-14"
+  /stats/streak = 1
+  /view/streak = 1
+  headless ok "Done" #874087c9e7
+ex_preset button={"kcal":120,"mins":30,"name":"Walk"}
+  /ex/kcal = 120
+  /ex/name = "Walk"
+  headless ok "Done" #77d104ab9d
+ex_rm button={"id":"e5"}
+  /exercise = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
+  /view/exlist = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
+  headless ok "Done" #874087c9e7
+ex_save button={} toast=["Enter the calories burned"]
+  headless ok "Enter the calories burned" #874087c9e7
+fast_done args={} toast=["Fast complete"] native=[["haptic",null]]
+  /fastcur = ∅
+  /fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#6582dc7503
+  /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#6582dc7503
+  headless ok "Fast complete" #46e26f150e
+fast_toggle button={} toast=["Fast started"] native=[["notify",{"at":"2026-03-15T07:09:26.000Z","body":"You made it to 16 hours. Time to eat.","id":"fast","title":"Fast complete"}],["haptic",null]]
+  /fastcur = [{"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07…#b4ced04748
+  /view/fc = {"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07:…#eab6316640
+  headless ok "Fast started" #dac85e6466
+ideas button={}
+  /ui/ideas = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ing_add button={} toast=["Name the recipe first"]
+  headless ok "Name the recipe first" #874087c9e7
+ing_rm button={"id":"i1_1"}
+  /ingredients = [{"id":"i1_2","item":"Milk","qty":"150 ml","recipe":"O…#302521e971
+  /view/ings = [{"id":"i1_2","item":"Milk","qty":"150 ml","recipe":"O…#302521e971
+  headless ok "Done" #874087c9e7
+pick_day button={"date":"2026-03-09"}
+  /ui/day = "2026-03-09"
+  /view/day = "2026-03-09"
+  headless ok "Done" #f930d49dc5
+plan_cancel button={}
+  headless ok "Done" #874087c9e7
+plan_eaten button={} toast=["Name the meal first"]
+  headless ok "Name the meal first" #874087c9e7
+plan_edit args={} →plan
+  /draft/carbs = ∅
+  /draft/date = ∅
+  /draft/fat = ∅
+  /draft/kcal = ∅
+  /draft/name = ∅
+  /draft/prep = ∅
+  /draft/protein = ∅
+  /draft/slot/0 = ∅
+  /ui/editing = ∅
+  headless ok "Done" #22ad897f8c
+plan_new button={"slot":"Dinner"} →plan
+  /draft/date = "2026-03-14"
+  headless ok "Done" #7ac26043db
+plan_recipe button={"carbs":26,"fat":11,"kcal":210,"name":"Apple and almonds","pr…#fb02903cfc toast=["Planned, and its ingredients are on your shopping list"] native=[["haptic",null]]
+  /meals = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#3ce62ac583
+  /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#40577472e6
+  /view/d/carbs = 26
+  /view/d/fat = 11
+  /view/d/left = 1729
+  /view/d/leftabs = 1729
+  /view/d/plan = 210
+  /view/d/protein = 5
+  /view/dk/Snack = 210
+  /view/dm = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#2946569830
+  /view/s/toBuy = 23
+  /view/s/wkavg = 30
+  /view/s/wkcount = 1
+  /view/s/wkplan = 210
+  /view/shop = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#d722421dfd
+  /view/sl/Snack = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#2946569830
+  /view/wkmeals = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#2946569830
+  headless ok "Planned, and its ingredients are on your shopping list" #dedb6976e0
+plan_rm button={} toast=["Meal removed"]
+  /shop = []
+  /view/s/toBuy = 0
+  /view/shop = []
+  headless ok "Meal removed" #89081934e0
+plan_save button={} toast=["Name the meal first"]
+  headless ok "Name the meal first" #874087c9e7
+rcp_cancel button={}
+  headless ok "Done" #874087c9e7
+rcp_edit button={"id":"r11","slot":"Snack"} →recipe
+  /rcp/carbs = 26
+  /rcp/fat = 11
+  /rcp/id = "r11"
+  /rcp/kcal = 210
+  /rcp/name = "Apple and almonds"
+  /rcp/prep = 1
+  /rcp/protein = 5
+  /rcp/slot/0 = "Snack"
+  /ui/redit = "r11"
+  /ui/tgt = "rcp"
+  /view/ings = [{"id":"i11_1","item":"Apple","qty":"1","recipe":"Appl…#fc021240a7
+  headless ok "Done" #6c987ab833
+rcp_new button={} →recipe
+  /ui/tgt = "rcp"
+  headless ok "Done" #70a99cac41
+rcp_rm button={} toast=["Recipe deleted"]
+  /ingredients = []
+  /view/ings = []
+  headless ok "Recipe deleted" #371228f678
+rcp_save button={} toast=["Name the recipe first"]
+  headless ok "Name the recipe first" #874087c9e7
+rem_save button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T18:00","body":"Pick the meals and the shopping list takes care of itself.","id":"planweek","repeat":["sun"],"titl…#fc76d6d0b3
+  headless ok "Reminders saved" #874087c9e7
+rm_w button={"id":"w7"}
+  /view/wchange = -1.5
+  /view/wdesc = [{"date":"2026-12-05","id":"w6","kg":82.7},{"date":"20…#182bdeb975
+  /view/wlast/date = "2026-12-05"
+  /view/wlast/id = "w6"
+  /view/wlast/kg = 82.7
+  /view/wsort = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
+  /weights = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
+  headless ok "Done" #874087c9e7
+scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name,brands,nutriments"}]]
+  /ui/code = "https://utopia.dev"
+search button={} toast=["Type a food to search"]
+  headless ok "Type a food to search" #874087c9e7
+shop_add button={} toast=["Type an item"]
+  headless ok "Type an item" #874087c9e7
+shop_clear button={} toast=["Ticked items cleared"]
+  /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#35b6e6a5f8
+  /view/shop = [{"date":"2026-12-08","done":false,"id":"s5","item":"C…#87b40085de
+  headless ok "Ticked items cleared" #d9eefaf93f
+shop_rm button={"id":"s5"}
+  /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#7ac92e1a4c
+  /view/s/toBuy = 20
+  /view/shop = [{"date":"2026-12-09","done":false,"id":"s15","item":"…#9c1bb82549
+  headless ok "Done" #874087c9e7
+shop_share button={} native=[["share","🛒 Shopping list\n• Greek yogurt\n• Mixed berries\n• Honey\n• Carrots\n• Onion\n• Vegetable stock\n• Turkey mince\n• Pasta\n• Tinned…#7efda070c8
+steps button={} native=[["steps",null],["haptic",null]]
+  /ui/steps = 4321
+  headless ok "Done" #3893abd2f8
+use_found args={} toast=["Filled in; review and save"] native=[["haptic",null]]
+  /draft/name = "Food"
+  headless ok "Filled in; review and save" #a3857d13da
+use_scanned button={} toast=["Scan a barcode first"]
+  headless ok "Scan a barcode first" #874087c9e7
+water_down button={}
+  headless ok "Done" #874087c9e7
+water_up button={} native=[["haptic",null]]
+  /view/s/water = 1
+  /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#f6ae86d9cd
+  /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#d7a612afbe
+  headless ok "Done" #18116535ab
+weigh button={} toast=["Enter your weight"]
+  headless ok "Enter your weight" #874087c9e7
+wk_next button={}
+  /ui/day = "2026-03-16"
+  /ui/off = 7
+  /view/day = "2026-03-16"
+  /view/wk0 = "2026-03-16"
+  /view/wk6 = "2026-03-22"
+  /view/wkend = "2026-03-23"
+  /view/wkprev = "2026-03-15"
+  headless ok "Done" #6f3df355b4
+wk_now button={}
+  headless ok "Done" #874087c9e7
+wk_prev button={}
+  /ui/day = "2026-03-02"
+  /ui/off = -7
+  /view/day = "2026-03-02"
+  /view/wk0 = "2026-03-02"
+  /view/wk6 = "2026-03-08"
+  /view/wkend = "2026-03-09"
+  /view/wkprev = "2026-03-01"
+  headless ok "Done" #4a8df73baa
+
+## expressions ×167
+{"@call":"add","args":{"a":{"@call":"first…#31ba2cf89e → 16
+{"@call":"add","args":{"a":{"@path":"/view…#549846bbbe → 1939
+{"@call":"add","args":{"a":{"@path":"/view…#82c6de0b12 → 1
+{"@call":"addDays","args":{"date":{"@call"…#cfaca1a313 → "2026-03-09"
+{"@call":"addDays","args":{"date":{"@path"…#7cc1117e6b → "2026-03-08"
+{"@call":"addDays","args":{"date":{"@path"…#7aa8fb37ff → "2026-03-02"
+{"@call":"addDays","args":{"date":{"@path"…#8db2b353b3 → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@path"…#ac7d551dd5 → "2026-03-16"
+{"@call":"addDays","args":{"date":{"@path"…#29bf804b16 → "2026-03-09"
+{"@call":"addSeconds","args":{"seconds":{"…#809450987d → "2026-03-15T07:09:26.000Z"
+{"@call":"and","args":{"values":[{"@call":…#f31d6a551b → false
+{"@call":"concat","args":{"values":["**",{…#0282006f1d → "**Mon 9 Mar**"
+{"@call":"concat","args":{"values":["🛒 Sho…#d9538f63d7 → "🛒 Shopping list\n• Greek yogurt\n• Mixed berr…#4900726613
+{"@call":"concat","args":{"values":[{"@cal…#d7343669bc → "0 meals · 0 kcal planned · 0 eaten"
+{"@call":"concat","args":{"values":[{"@cal…#a2d153050f → "2026-03-14T18:00"
+{"@call":"concat","args":{"values":[{"@cal…#071a3a23e2 → "2026-03-14T20:00"
+{"@call":"count","args":{"list":{"@path":"…#73895463d6 → 21
+{"@call":"count","args":{"list":{"@path":"…#b844e63923 → 0
+{"@call":"daily","args":{"date":"date","da…#2ae6e8da45 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"date":…#2fc5780060 → []
+{"@call":"filter","args":{"list":{"@path":…#973416901e → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
+{"@call":"filter","args":{"list":{"@path":…#93f6232b1b → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
+{"@call":"filter","args":{"list":{"@path":…#6344e20eec → []
+{"@call":"filter","args":{"list":{"@path":…#b484101aaa → [{"date":"2026-12-08","done":false,"id":"s1","…#a76735bb2d
+{"@call":"filter","args":{"list":{"@path":…#95805ecfa9 → [{"date":"2026-12-08","done":true,"id":"s4","i…#a2e6541ecc
+{"@call":"filter","args":{"list":{"@path":…#77291523d8 → []
+{"@call":"filter","args":{"list":{"@path":…#918991165c → []
+{"@call":"filter","args":{"list":{"@path":…#60445c1f2a → []
+{"@call":"filter","args":{"list":{"@path":…#5e701a13e5 → []
+{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@call":…#7747df748f → null
+{"@call":"first","args":{"value":{"@path":"/draft/slot"}}} → "Dinner"
+{"@call":"first","args":{"value":{"@path":"/fastcur"}}} → null
+{"@call":"first","args":{"value":{"@path":"/rcp/slot"}}} → "Dinner"
+{"@call":"first","args":{"value":{"@path":"/view/wdesc"}}} → {"date":"2026-12-07","id":"w7","kg":82.6}
+{"@call":"first","args":{"value":{"@path":"/view/wsort"}}} → {"date":"2026-11-17","id":"w0","kg":84.2}
+{"@call":"formatDate","args":{"format":"i"…#c1839fdb11 → "6"
+{"@call":"formatString","args":{"value":"#…#5857926529 → "# 1939 kcal"
+{"@call":"formatString","args":{"value":"#…#d7a0697c37 → "## Saturday, Mar 14"
+{"@call":"formatString","args":{"value":"#…#2479aa7bdf → "### 🍎 Snack · 0 kcal"
+{"@call":"formatString","args":{"value":"#…#3944da8476 → "### 🍝 Dinner · 0 kcal"
+{"@call":"formatString","args":{"value":"#…#7cbef93f50 → "### 🍳 Breakfast · 0 kcal"
+{"@call":"formatString","args":{"value":"#…#d44d601e14 → "### 💧 Water 0 / 8"
+{"@call":"formatString","args":{"value":"#…#a8a90ecc38 → "### 🥗 Lunch · 0 kcal"
+{"@call":"formatString","args":{"value":"$…#50074ed66b → " ·  kcal per 100 g"
+{"@call":"formatString","args":{"value":"$…#583c66f113 → "Mar 9 – Mar 15"
+{"@call":"formatString","args":{"value":"$…#5ac3ef3e5e → " · ** h** fasted (goal  h)"
+{"@call":"formatString","args":{"value":"${item} ${qty}"}} → " "
+{"@call":"formatString","args":{"value":"${item} · ${qty}"}} → " · "
+{"@call":"formatString","args":{"value":"$…#cca43d08be → " kcal · P C F ·  min"
+{"@call":"formatString","args":{"value":"$…#6e2581526f → " ·  kcal · P C F ·  min"
+{"@call":"formatString","args":{"value":"*…#b9cd52fb1c → "**0** steps today"
+{"@call":"formatString","args":{"value":"*…#24596d20c0 → "**0 kcal** exercise today, added to your daily budget"
+{"@call":"formatString","args":{"value":"*…#07aa8b0dd8 → "** kg** · "
+{"@call":"formatString","args":{"value":"*…#795e7dba9b → "**** ·  ·  min ·  kcal"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"*…#0472f47ed1 → "****"
+{"@call":"formatString","args":{"value":"C…#b3be64147d → "Carbs 0 / 214 g"
+{"@call":"formatString","args":{"value":"E…#e09115da60 → "Estimate the calories and macros of this meal…#ce05375742
+{"@call":"formatString","args":{"value":"F…#d7348cf8cc → "Fat 0 / 54 g"
+{"@call":"formatString","args":{"value":"M…#249a2f3f9f → "Mifflin-St Jeor: BMR **1774** kcal, burn **24…#084729980e
+{"@call":"formatString","args":{"value":"P…#6b1afd7612 → "Planning onto **Sat, Mar 14**. Change the day…#7852b6db6f
+{"@call":"formatString","args":{"value":"P…#95ca86cde5 → "Protein 0 / 149 g"
+{"@call":"formatString","args":{"value":"S…#22fa3a1416 → "Started  · goal  h"
+{"@call":"formatString","args":{"value":"S…#84b8e516fa → "Suggest 5 dinner ideas for next week for one …#545aeeb70b
+{"@call":"formatString","args":{"value":"T…#23de8a386e → "Target 1939 + exercise 0 · eaten 0"
+{"@call":"formatString","args":{"value":"Y…#28c54c4f8c → "You are a friendly nutrition coach. For 2026-…#f2e83e3aa3
+{"@call":"formatString","args":{"value":"Y…#d0590aa49d → "You made it to 16 hours. Time to eat."
+{"@call":"formatString","args":{"value":"h…#9ca4af5796 → "https://world.openfoodfacts.org/api/v2/produc…#3d7295309c
+{"@call":"formatString","args":{"value":"h…#b052e793f2 → "https://world.openfoodfacts.org/cgi/search.pl…#30d5660035
+{"@call":"if","args":{"condition":{"@call"…#b99c4cb275 → 1
+{"@call":"if","args":{"condition":{"@call"…#7d7eb3a309 → 1939
+{"@call":"if","args":{"condition":{"@call"…#ab4215d3d0 → 9
+{"@call":"if","args":{"condition":{"@call"…#dc776d688e → "Food"
+{"@call":"if","args":{"condition":{"@call"…#a75ae221cd → "Calorie Log: **0 kcal** eaten vs **0 kcal** planned."
+{"@call":"if","args":{"condition":{"@call"…#356e584b07 → 214
+{"@call":"if","args":{"condition":{"@call"…#0111901b39 → 54
+{"@call":"if","args":{"condition":{"@call"…#18ac75d4ac → "Using Calorie Log's target: **1939 kcal**, pr…#e360a9ba3a
+{"@call":"if","args":{"condition":{"@call"…#9795e3994a → 1939
+{"@call":"if","args":{"condition":{"@call"…#9aa617e697 → 149
+{"@call":"if","args":{"condition":{"@call"…#f10f475a9a → "Food"
+{"@call":"if","args":{"condition":{"@call"…#4ff86cafb7 → "Workout"
+{"@call":"if","args":{"condition":{"@call"…#a864de68e4 → ""
+{"@call":"if","args":{"condition":{"@call"…#a42ab96570 → "Not fasting. Pick a goal and start; you will …#c3ebf2f02b
+{"@call":"if","args":{"condition":{"@call"…#389720c8e8 → "Start fast"
+{"@call":"if","args":{"condition":{"@call"…#41c514af6f → ""
+{"@call":"if","args":{"condition":{"@call"…#bb97889bd3 → ""
+{"@call":"if","args":{"condition":{"@call"…#465469ee6e → ""
+{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#294aa7a2c8 → "## Plan a meal"
+{"@call":"if","args":{"condition":{"@call"…#e30e6bdef3 → ""
+{"@call":"if","args":{"condition":{"@call"…#8fbc8fb88f → "No estimate yet. The AI guesses calories and …#d2d9e21354
+{"@call":"if","args":{"condition":{"@call"…#2db8c31948 → "No results yet. Search a food or brand; value…#ec70932820
+{"@call":"if","args":{"condition":{"@call"…#08d9d37faa → "Ask for dinner ideas that fit your target."
+{"@call":"if","args":{"condition":{"@call"…#37366a782d → "## New recipe"
+{"@call":"if","args":{"condition":{"@call"…#4c6058e45d → ""
+{"@call":"if","args":{"condition":{"@call"…#4b3b12acc8 → "Nothing scanned yet (phone camera needed)."
+{"@call":"if","args":{"condition":{"@call"…#3c07bdab28 → "Food"
+{"@call":"if","args":{"condition":{"@call"…#103d9e627f → ""
+{"@call":"if","args":{"condition":{"@call"…#fae57c425e → "Nothing planned for this day. Tap + on a meal…#f4d2d6151c
+{"@call":"if","args":{"condition":{"@call"…#7cc56bcb87 → ""
+{"@call":"if","args":{"condition":{"@call"…#4234566550 → ""
+{"@call":"if","args":{"condition":{"@call"…#27509c7f96 → 1939
+{"@call":"if","args":{"condition":{"@path"…#9e23913066 → "Still to plan"
+{"@call":"if","args":{"condition":{"@path"…#e979a0336e → "****"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/fastcur"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ing/item"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/rcp/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/code"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#8a5c279dc0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/redit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/say"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#646b18e52c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/view/wt"}}} → true
+{"@call":"length","args":{"value":{"@path"…#b330958819 → 0
+{"@call":"neq","args":{"a":{"@path":"/stat…#e4d9c2f65f → true
+{"@call":"not","args":{"value":{"@call":"g…#cd9805de0e → true
+{"@call":"not","args":{"value":{"@call":"g…#e14441490e → true
+{"@call":"not","args":{"value":{"@call":"l…#6eeba10b0f → true
+{"@call":"not","args":{"value":{"@path":"/$event/eaten"}}} → true
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"range","args":{"n":7}} → [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","…#baf26f7d60
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@path":"/rcp/name"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":0,"value…#3a927deae5 → 1774
+{"@call":"round","args":{"digits":0,"value…#4bb8f5f632 → 0
+{"@call":"round","args":{"digits":0,"value…#6d3c4c0c7d → 0
+{"@call":"round","args":{"digits":0,"value…#dea9e5f542 → 0
+{"@call":"round","args":{"digits":0,"value…#5881858a35 → 0
+{"@call":"round","args":{"digits":0,"value…#8cd8877683 → 0
+{"@call":"round","args":{"digits":0,"value…#6c9f0e4a2c → 0
+{"@call":"round","args":{"digits":0,"value…#1b1ea9b3fd → 0
+{"@call":"round","args":{"digits":0,"value…#541cf44dd5 → 0
+{"@call":"round","args":{"digits":0,"value…#f855303273 → 54
+{"@call":"round","args":{"digits":0,"value…#f9db075fb4 → 214
+{"@call":"round","args":{"digits":0,"value…#83d49356ea → 0
+{"@call":"round","args":{"digits":0,"value…#6c43b05fb1 → 149
+{"@call":"round","args":{"digits":0,"value…#4c8bf15da1 → 2439
+{"@call":"round","args":{"digits":0,"value…#40c4042912 → 0
+{"@call":"round","args":{"digits":0,"value…#dc29b1e126 → 0
+{"@call":"round","args":{"digits":0,"value…#fbde5234ae → 0
+{"@call":"round","args":{"digits":0,"value…#a9754f5456 → 0
+{"@call":"round","args":{"digits":0,"value…#9be47a7dc9 → 0
+{"@call":"round","args":{"digits":0,"value…#6772249075 → 0
+{"@call":"round","args":{"digits":0,"value…#040c78525e → 0
+{"@call":"round","args":{"digits":0,"value…#29d977d240 → 0
+{"@call":"round","args":{"digits":0,"value…#bf47ad636b → 0
+{"@call":"round","args":{"digits":0,"value…#ab0a30e6fa → 0
+{"@call":"round","args":{"digits":0,"value…#99619438d0 → 0
+{"@call":"round","args":{"digits":0,"value…#ea38e6cf64 → 0
+{"@call":"round","args":{"digits":0,"value…#05ed3a5257 → 0
+{"@call":"round","args":{"digits":1,"value…#22ca8e919c → 15.2
+{"@call":"round","args":{"digits":1,"value…#acac18906d → -1.6
+{"@call":"sort","args":{"by":"date","desc"…#481abddbfc → [{"date":"2026-12-07","id":"w7","kg":82.6},{"d…#b35235e2a5
+{"@call":"sort","args":{"by":"date","list"…#ee132415c5 → [{"date":"2026-11-17","id":"w0","kg":84.2},{"d…#d8dec94cde
+{"@call":"sort","args":{"by":"done","list"…#b545ebd244 → [{"date":"2026-12-08","done":false,"id":"s5","…#920d6b6a6c
+{"@call":"sort","args":{"by":"name","list"…#0ab68f8ac4 → [{"carbs":26,"fat":11,"id":"r11","kcal":210,"n…#8d1c5d0cc6
+{"@call":"sub","args":{"a":{"@path":"/view…#ff79df9158 → 1939
+{"@call":"sub","args":{"a":{"@path":"/view…#695381bae1 → -1
+{"@call":"sum","args":{"field":"glasses","…#74b95dad59 → 0
+{"@call":"take","args":{"list":{"@call":"s…#a13f8e3d5f → [{"date":"2026-12-07","id":"e5","kcal":120,"mi…#717f799a58
+{"@call":"take","args":{"list":{"@call":"s…#957f032fd3 → [{"date":"2026-12-06","goal":16,"hours":16.5,"…#53d3ecd580
+{"@call":"today","args":{}} → "2026-03-14"

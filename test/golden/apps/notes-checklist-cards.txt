@@ -1,0 +1,113 @@
+# notes-checklist-cards — Card Notes
+
+## data
+start #e009c6d02f notes:[3] draft:object ui:object view:object
+computed /view/list = [{"body":"Ridge trail","id":"s3","tag":"Fun","title":"…#0ea18d6ac0
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Home","value":1},{"label":"Work","value":1}…#027b78ba47
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗒️ Card Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Color by topic." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Home","value":"H…#6380b240a4
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Hike ideas"
+            Column#r_info weight=1
+              Text#r_title text="**Hike ideas**"
+              Text#r_meta text="Fun" variant="caption"
+            Badge#r_tag text="Fun" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1215f97eb9
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="By Tag" data=[{"label":"Home","value":1},{"label":"Work","value":1}…#027b78ba47
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Move-in list" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_tag label="Tag" displayStyle="chips" value=["Home"] options=[{"label":"Home","value":"Home"},{"label":"Work","valu…#8871a2396c
+    TextField#in_body label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Move-in list" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    ChoicePicker#in_tag label="Tag" displayStyle="chips" value=["Home"] options=[{"label":"Home","value":"Home"},{"label":"Work","valu…#8871a2396c
+    TextField#in_body label="Note" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/body = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/body = "Ridge trail"
+  /draft/id = "s3"
+  /draft/photo = ∅
+  /draft/tag = "Fun"
+  /draft/title = "Hike ideas"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Title is required"]
+  headless ok "Title is required" unchanged
+share button={} native=[["share","🗒️ Card Notes\n• Hike ideas\n• Move-in list\n• Q1 targets"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["🗒️ Ca…#55e5ae1f82 → "🗒️ Card Notes\n• Hike ideas\n• Move-in list\n• Q1 targets"
+{"@call":"concat","args":{"values":[{"@pat…#d2b5589e39 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/tag"}}} → "Home"
+{"@call":"formatString","args":{"value":"${tag}"}} → ""
+{"@call":"formatString","args":{"value":"${title}"}} → ""
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupCount","args":{"field":"tag…#db9d6a6c8f → [{"label":"Home","value":1},{"label":"Work","v…#027b78ba47
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"title","desc…#721074737a → [{"body":"Ridge trail","id":"s3","tag":"Fun","…#0ea18d6ac0

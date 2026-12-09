@@ -1,0 +1,8 @@
+{
+  "name": "cyberchef-grunt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stands in for grunt in cyberchef's postinstall (npx grunt exec:fixCryptoApiImports). Our bundlers and vitest resolve crypto-api without that patch.",
+  "license": "MIT",
+  "bin": { "grunt": "grunt.mjs" }
+}

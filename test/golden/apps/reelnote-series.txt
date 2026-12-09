@@ -1,0 +1,102 @@
+# reelnote-series — Series Tracker
+
+## data
+start #a8a3df2d2c seriess:[3] draft:object ui:object view:object
+computed /view/list = [{"ep":1,"id":"s2","season":2,"show":"Severance","stat…#d8a00ea1b2
+computed /view/s/count = 3
+computed /view/s/total = 8
+computed /view/s/avg = 2.7
+computed /view/chart = [{"label":"Watching","value":3},{"label":"Paused","val…#782f1340f8
+reload same; reopen same
+without /seriess: filled
+migrate 0→1: /$golden = 21; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📺 Series Tracker" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share seriess"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Series"
+    Text#tip text="Bump the episode after each one." variant="caption"
+    Row#stats
+      Stat#st_count label="Seriess" value=3
+      Stat#st_avg label="Avg Season" value=2.7
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Watching","value…#c348928a06
+    TextField#search label="Search" placeholder="Find seriess…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Severance**"
+              Text#r_meta text="2 · 1 · Paused" variant="caption"
+            Badge#r_tag text="Paused" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit series"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #fe6f772917
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Season by Status" data=[{"label":"Watching","value":3},{"label":"Paused","val…#782f1340f8
+
+## screen add
+  Column#root
+    Text#title text="## New series"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Slow Horses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    Slider#in_season label="Season" min=1 max=30 steps=29 value=1
+    Slider#in_ep label="Episode" min=0 max=60 steps=60 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Watching"] options=[{"label":"Watching","value":"Watching"},{"label":"Pau…#29cd8c53bc
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit series"
+    TextField#in_show label="Show" variant="shortText" value="" placeholder="e.g. Slow Horses" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e81a344544
+    Slider#in_season label="Season" min=1 max=30 steps=29 value=1
+    Slider#in_ep label="Episode" min=0 max=60 steps=60 value=0
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Watching"] options=[{"label":"Watching","value":"Watching"},{"label":"Pau…#29cd8c53bc
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete series"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/ep = 1
+  /draft/id = "s2"
+  /draft/season = 2
+  /draft/show = "Severance"
+  /draft/status = "Paused"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Series deleted"]
+  headless ok "Series deleted" unchanged
+save button={} toast=["Show is required"]
+  headless ok "Show is required" unchanged
+share button={} native=[["share","📺 Series Tracker\n• Severance\n• Slow Horses\n• Ted Lasso"]]
+
+## expressions ×14
+{"@call":"concat","args":{"values":["📺 Ser…#9b213ecd93 → "📺 Series Tracker\n• Severance\n• Slow Horses\n• Ted Lasso"
+{"@call":"find","args":{"id":{"@path":"/$e…#5c2e23ba1b → null
+{"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Watching"
+{"@call":"formatString","args":{"value":"$…#dec4a0ea4a → " ·  · "
+{"@call":"formatString","args":{"value":"**${show}**"}} → "****"
+{"@call":"groupSum","args":{"by":"status",…#a15bac8424 → [{"label":"Watching","value":3},{"label":"Paus…#782f1340f8
+{"@call":"if","args":{"condition":{"@call"…#d67cf933ef → ""
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/show"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/seriess"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#0450d0eff4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#95580666bc → 2.7
+{"@call":"round","args":{"digits":2,"value…#6b3f47845a → 8
+{"@call":"sort","args":{"by":"show","desc"…#a5036fb4f1 → [{"ep":1,"id":"s2","season":2,"show":"Severanc…#d8a00ea1b2

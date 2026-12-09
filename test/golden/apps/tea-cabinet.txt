@@ -1,0 +1,127 @@
+# tea-cabinet — Tea Cabinet
+
+## data
+start #710264e78c teas:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s2","low":true,"tea":"Assam","temp":95,"type":…#2c874caa28
+computed /view/s/count = 3
+computed /view/s/total = 260
+computed /view/s/avg = 86.7
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Green","value":75},{"label":"Black","value"…#3c6d57c270
+reload same; reopen same
+without /teas: filled
+migrate 0→1: /$golden = 18; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🍵 Tea Cabinet" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share teas"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Tea"
+    Text#tip text="Note temp and time." variant="caption"
+    Row#stats
+      Stat#st_count label="Teas" value=3
+      Stat#st_done label="Running low" value="1/3"
+      Stat#st_avg label="Avg Temp" value=86.7 caption="C"
+    Progress#progress value=1 max=3 label="1 of 3 running low"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Green","value":"…#d912eb6685
+    TextField#search label="Search" placeholder="Find teas…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s2","v":true}
+              Text#r_check_t text="✓"
+            Image#r_photo variant="avatar" url=∅ description="Assam"
+            Column#r_info weight=1
+              Text#r_title text="**Assam**"
+              Text#r_meta text="Black · 95 C" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tea"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #de6d20abc4
+    Text#empty text="" variant="caption"
+    Chart#chart title="Temp by Type" data=[{"label":"Green","value":75},{"label":"Black","value"…#3c6d57c270
+
+## screen add
+  Column#root
+    Text#title text="## New tea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_tea label="Tea" variant="shortText" value="" placeholder="e.g. Sencha" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e571b32520
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Green"] options=[{"label":"Green","value":"Green"},{"label":"Black","v…#95b315626c
+    Slider#in_temp label="Temp (C)" min=70 max=100 steps=30 value=70
+    CheckBox#in_low label="Running low" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit tea"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_tea label="Tea" variant="shortText" value="" placeholder="e.g. Sencha" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e571b32520
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Green"] options=[{"label":"Green","value":"Green"},{"label":"Black","v…#95b315626c
+    Slider#in_temp label="Temp (C)" min=70 max=100 steps=30 value=70
+    CheckBox#in_low label="Running low" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete tea"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/id = "s2"
+  /draft/low = true
+  /draft/photo = ∅
+  /draft/tea = "Assam"
+  /draft/temp = 95
+  /draft/type = "Black"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Tea deleted"]
+  headless ok "Tea deleted" unchanged
+save button={} toast=["Tea is required"]
+  headless ok "Tea is required" unchanged
+share button={} native=[["share","🍵 Tea Cabinet\n• Assam\n• Sencha\n• Tieguanyin"]]
+toggle button={"id":"s2","v":true} native=[["haptic",null]]
+  /teas/1/low = false
+  /view/list/0/low = false
+  /view/s/done = 0
+  headless ok "Done" unchanged
+
+## expressions ×20
+{"@call":"concat","args":{"values":["🍵 Tea…#9b0a6d3180 → "🍵 Tea Cabinet\n• Assam\n• Sencha\n• Tieguanyin"
+{"@call":"count","args":{"list":{"@path":"…#36abcfdd91 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#25802f9240 → null
+{"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Green"
+{"@call":"formatString","args":{"value":"$…#8c99699162 → "1 of 3 running low"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${tea}"}} → ""
+{"@call":"formatString","args":{"value":"$…#af9188873c → " ·  C"
+{"@call":"formatString","args":{"value":"**${tea}**"}} → "****"
+{"@call":"groupSum","args":{"by":"type","f…#94d01e3635 → [{"label":"Green","value":75},{"label":"Black"…#3c6d57c270
+{"@call":"if","args":{"condition":{"@call"…#8397e89d73 → ""
+{"@call":"if","args":{"condition":{"@path"…#222cbc8495 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/tea"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/teas"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@path":"/draft/tea"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#916a80b5f2 → 86.7
+{"@call":"round","args":{"digits":2,"value…#d1956c5f98 → 260
+{"@call":"sort","args":{"by":"tea","desc":…#6b057da596 → [{"id":"s2","low":true,"tea":"Assam","temp":95…#2c874caa28

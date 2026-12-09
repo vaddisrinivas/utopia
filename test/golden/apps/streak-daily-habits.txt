@@ -1,0 +1,103 @@
+# streak-daily-habits — Habit Streaks
+
+## data
+start #d552bfdd1b habits:[3] draft:object ui:object view:object
+computed /view/list = [{"best":14,"days":3,"habit":"No sugar","id":"s3"},{"b…#c645cbc4b2
+computed /view/s/count = 3
+computed /view/s/total = 20
+computed /view/s/avg = 6.7
+reload same; reopen same
+without /habits: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔥 Habit Streaks" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share habits"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Habit"
+    Text#tip text="Never miss twice." variant="caption"
+    Row#stats
+      Stat#st_count label="Habits" value=3
+      Stat#st_total label="Total Streak" value=20 caption="days"
+      Stat#st_avg label="Avg Streak" value=6.7 caption="days"
+    TextField#search label="Search" placeholder="Find habits…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**No sugar**"
+              Text#r_meta text="3 days · 14 days" variant="caption"
+            Button#r_inc action=bump{"id":"s3","v":3}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit habit"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #c3b191ffb1
+    Text#empty text="" variant="caption"
+
+## screen add
+  Column#root
+    Text#title text="## New habit"
+    TextField#in_habit label="Habit" variant="shortText" value="" placeholder="e.g. Read 10 pages" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0bd1c8b63f
+    TextField#in_days label="Streak (days)" variant="number" value=0
+    TextField#in_best label="Best (days)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit habit"
+    TextField#in_habit label="Habit" variant="shortText" value="" placeholder="e.g. Read 10 pages" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0bd1c8b63f
+    TextField#in_days label="Streak (days)" variant="number" value=0
+    TextField#in_best label="Best (days)" variant="number" value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete habit"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s3","v":3} native=[["haptic",null]]
+  /habits/2/days = 4
+  /view/list/0/days = 4
+  /view/s/avg = 7
+  /view/s/total = 21
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s3"} →edit
+  /draft/best = 14
+  /draft/days = 3
+  /draft/habit = "No sugar"
+  /draft/id = "s3"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Habit deleted"]
+  headless ok "Habit deleted" unchanged
+save button={} toast=["Habit is required"]
+  headless ok "Habit is required" unchanged
+share button={} native=[["share","🔥 Habit Streaks\n• No sugar\n• Read 10 pages\n• Stretch"]]
+
+## expressions ×13
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["🔥 Hab…#37bde3ec67 → "🔥 Habit Streaks\n• No sugar\n• Read 10 pages\n• Stretch"
+{"@call":"find","args":{"id":{"@path":"/$e…#49bee9b1b8 → null
+{"@call":"formatString","args":{"value":"$…#ac6bd24da6 → " days ·  days"
+{"@call":"formatString","args":{"value":"**${habit}**"}} → "****"
+{"@call":"if","args":{"condition":{"@call"…#b1c4293ec0 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#eba8a5b195 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/habits"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#9324fb87a3 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#68750a37d1 → 6.7
+{"@call":"round","args":{"digits":2,"value…#c86458536a → 20
+{"@call":"sort","args":{"by":"habit","desc…#2a843b1b04 → [{"best":14,"days":3,"habit":"No sugar","id":"…#c645cbc4b2

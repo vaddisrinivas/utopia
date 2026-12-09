@@ -1,0 +1,121 @@
+# sitter-notes — Sitter Notes
+
+## data
+start #7369ed2463 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"details":"Leo 7:30, Sam 8:30, book first","id":"s1"…#4b7eabca8e
+computed /view/s/count = 3
+computed /view/chart = [{"label":"Bedtime","value":1},{"label":"Allergy","val…#a0124949e9
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧸 Sitter Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="Hand this list over before you leave." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#209e39b65f
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Bedtime**"
+              Text#r_meta text="Bedtime" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #e02b1022a9
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Type" data=[{"label":"Bedtime","value":1},{"label":"Allergy","val…#a0124949e9
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Bedtime" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Bedtime","v…#5e591a62cd
+    TextField#in_details label="Details" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate details"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Bedtime" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    ChoicePicker#in_kind label="Type" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Bedtime","v…#5e591a62cd
+    TextField#in_details label="Details" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate details"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/details = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s1"} →edit
+  /draft/contact = ∅
+  /draft/details = "Leo 7:30, Sam 8:30, book first"
+  /draft/id = "s1"
+  /draft/kind = "Bedtime"
+  /draft/topic = "Bedtime"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Topic is required"]
+  headless ok "Topic is required" unchanged
+share button={} native=[["share","🧸 Sitter Notes\n• Bedtime\n• Parents' contact\n• Peanut allergy"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/topic = "Ada Lovelace"
+
+## expressions ×16
+{"@call":"and","args":{"values":[{"@call":…#2beca6102f → false
+{"@call":"concat","args":{"values":["🧸 Sit…#d788293370 → "🧸 Sitter Notes\n• Bedtime\n• Parents' contact…#ca57283aec
+{"@call":"concat","args":{"values":[{"@pat…#bdf8f148a2 → ""
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Food"
+{"@call":"formatString","args":{"value":"${kind}"}} → ""
+{"@call":"formatString","args":{"value":"**${topic}**"}} → "****"
+{"@call":"groupCount","args":{"field":"kin…#b7a3d8fab2 → [{"label":"Bedtime","value":1},{"label":"Aller…#a0124949e9
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#16498c9a48 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#f7d8f8183d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"topic","desc…#9e2bde6573 → [{"details":"Leo 7:30, Sam 8:30, book first","…#4b7eabca8e

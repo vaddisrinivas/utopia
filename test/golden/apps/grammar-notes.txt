@@ -1,0 +1,118 @@
+# grammar-notes — Grammar Notes
+
+## data
+start #5d82e5b3b2 rules:[3] draft:object ui:object view:object
+computed /view/list = [{"clear":false,"example":"mit dem Auto","id":"s3","la…#e4c1a54442
+computed /view/s/count = 3
+computed /view/s/done = 1
+computed /view/chart = [{"label":"Spanish","value":1},{"label":"French","valu…#385d2e60f1
+reload same; reopen same
+without /rules: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🔤 Grammar Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rules"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Rule"
+    Text#tip text="Add your own example." variant="caption"
+    Row#stats
+      Stat#st_count label="Rules" value=3
+      Stat#st_done label="Clear now" value="1/3"
+    Progress#progress value=1 max=3 label="1 of 3 clear now"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#d6730e4c01
+    TextField#search label="Search" placeholder="Find rules…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s3","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Dative prepositions**"
+              Text#r_meta text="German" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit rule"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #5f6af4ca95
+    Text#empty text="" variant="caption"
+    Chart#chart title="By Language" data=[{"label":"Spanish","value":1},{"label":"French","valu…#385d2e60f1
+
+## screen add
+  Column#root
+    Text#title text="## New rule"
+    TextField#in_rule label="Rule" variant="shortText" value="" placeholder="e.g. Subjunctive after 'quiero que'" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f238f56526
+    TextField#in_example label="Example" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate example"
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#e99bbb675a
+    CheckBox#in_clear label="Clear now" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit rule"
+    TextField#in_rule label="Rule" variant="shortText" value="" placeholder="e.g. Subjunctive after 'quiero que'" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f238f56526
+    TextField#in_example label="Example" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate example"
+    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#e99bbb675a
+    CheckBox#in_clear label="Clear now" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete rule"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/example = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/example = "mit dem Auto"
+  /draft/id = "s3"
+  /draft/lang = "German"
+  /draft/rule = "Dative prepositions"
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Rule deleted"]
+  headless ok "Rule deleted" unchanged
+save button={} toast=["Rule is required"]
+  headless ok "Rule is required" unchanged
+share button={} native=[["share","🔤 Grammar Notes\n• Dative prepositions\n• Passé composé with être\n• Subjunctive after 'quiero que'"]]
+toggle button={"id":"s3","v":false} native=[["haptic",null]]
+  /rules/2/clear = true
+  /view/list/0/clear = true
+  /view/s/done = 2
+  headless ok "Done" unchanged
+
+## expressions ×18
+{"@call":"concat","args":{"values":["🔤 Gra…#df64cf6aa5 → "🔤 Grammar Notes\n• Dative prepositions\n• Pas…#da3d07b52e
+{"@call":"concat","args":{"values":[{"@pat…#3a08f682fd → ""
+{"@call":"count","args":{"list":{"@path":"…#aae1ca355d → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#169e4e912d → null
+{"@call":"first","args":{"value":{"@path":"/draft/lang"}}} → "Spanish"
+{"@call":"formatString","args":{"value":"$…#e808359310 → "1 of 3 clear now"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"${lang}"}} → ""
+{"@call":"formatString","args":{"value":"**${rule}**"}} → "****"
+{"@call":"groupCount","args":{"field":"lan…#ef724f4be6 → [{"label":"Spanish","value":1},{"label":"Frenc…#385d2e60f1
+{"@call":"if","args":{"condition":{"@call"…#01977d98b4 → ""
+{"@call":"if","args":{"condition":{"@path"…#8340e99e32 → "  "
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/rule"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rules"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#6e7a7913f4 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"rule","desc"…#4083ec0e5c → [{"clear":false,"example":"mit dem Auto","id":…#e4c1a54442

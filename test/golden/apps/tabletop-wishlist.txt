@@ -1,0 +1,119 @@
+# tabletop-wishlist — Next Buy
+
+## data
+start #5c9987da82 wishs:[3] draft:object ui:object view:object
+computed /view/list = [{"id":"s1","owned":false,"price":55,"priority":"High"…#d65f762905
+computed /view/s/count = 3
+computed /view/s/total = 99
+computed /view/s/avg = 33
+computed /view/s/done = 1
+computed /view/chart = [{"label":"High","value":55},{"label":"Medium","value"…#218ecf678f
+reload same; reopen same
+without /wishs: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🛍️ Next Buy" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share wishs"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Wish"
+    Text#tip text="Check prices before buying." variant="caption"
+    Row#stats
+      Stat#st_count label="Wishs" value=3
+      Stat#st_done label="Bought" value="1/3"
+      Stat#st_avg label="Avg Price" value=33 caption="$"
+    Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"High","value":"H…#7c15cd6f4f
+    TextField#search label="Search" placeholder="Find wishs…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Button#r_check action=toggle{"id":"s1","v":false}
+              Text#r_check_t text="  "
+            Column#r_info weight=1
+              Text#r_title text="**Ark Nova**"
+              Text#r_meta text="55 $ · High" variant="caption"
+            Badge#r_tag text="High" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit wish"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #ae453da39f
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Price by Priority" data=[{"label":"High","value":55},{"label":"Medium","value"…#218ecf678f
+    Confetti#yay when=false
+
+## screen add
+  Column#root
+    Text#title text="## New wish"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Ark Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    TextField#in_price label="Price ($)" variant="number" value=0
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["High"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
+    CheckBox#in_owned label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit wish"
+    TextField#in_title label="Game" variant="shortText" value="" placeholder="e.g. Ark Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cdb3c9e934
+    TextField#in_price label="Price ($)" variant="number" value=0
+    ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["High"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
+    CheckBox#in_owned label="Bought" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete wish"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/price = 55
+  /draft/priority = "High"
+  /draft/title = "Ark Nova"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+remove button={} toast=["Wish deleted"]
+  headless ok "Wish deleted" unchanged
+save button={} toast=["Game is required"]
+  headless ok "Game is required" unchanged
+share button={} native=[["share","🛍️ Next Buy\n• Ark Nova\n• Cascadia\n• Sushi Go"]]
+toggle button={"id":"s1","v":false} native=[["haptic",null]]
+  /view/list/0/owned = true
+  /view/s/done = 2
+  /wishs/0/owned = true
+  headless ok "Done" unchanged
+
+## expressions ×21
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["🛍️ Ne…#7f0eccf0f7 → "🛍️ Next Buy\n• Ark Nova\n• Cascadia\n• Sushi Go"
+{"@call":"count","args":{"list":{"@path":"…#4ccfa29659 → 1
+{"@call":"find","args":{"id":{"@path":"/$e…#61dbdfb2ff → null
+{"@call":"first","args":{"value":{"@path":…#41752816f8 → "High"
+{"@call":"formatString","args":{"value":"$…#2d96805606 → "1 of 3 bought"
+{"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"$…#4e25923db2 → " $ · "
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"groupSum","args":{"by":"priority…#a8d87263b4 → [{"label":"High","value":55},{"label":"Medium"…#218ecf678f
+{"@call":"if","args":{"condition":{"@call"…#5c04a408d5 → ""
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#3512c901e5 → "  "
+{"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/wishs"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#625b702146 → 33
+{"@call":"round","args":{"digits":2,"value…#0b55bd088e → 99
+{"@call":"sort","args":{"by":"title","desc…#49d045e28a → [{"id":"s1","owned":false,"price":55,"priority…#d65f762905

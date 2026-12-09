@@ -17,6 +17,7 @@ import { bigWidgets, comingUp, find as findData, gridMetrics, homeBackground, ho
 import { Image } from "expo-image";
 import type { UtopiaPackage } from "../utopia/package";
 import { soloLive } from "../utopia/solo";
+import { hidden, hiddenRoute } from "../utopia/bundle";
 
 const { color: c, size: t, round: r, space: s } = theme;
 
@@ -71,6 +72,13 @@ const FolderTile = ({ f, h, w, size = 56, labels = true }: { f: Shelf; h: Home; 
     <Bare w={w} label={`Folder ${f.name}`} onPress={() => h.menu.folder(f)} onHold={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Bare>
   );
 const isApp = (x: UtopiaPackage | Shelf): x is UtopiaPackage => "utopia" in x;
+/** Chat is the way in: Home's box and bar hand what you type to Ask Utopia. */
+const chat = () => !hiddenRoute("/chat"), ask = (q = "") => q.trim() ? router.push({ pathname: "/chat", params: { q: q.trim() } }) : router.push("/chat");
+const AskBar = () => chat() ? (
+  <Pressable role="button" accessibilityLabel="Ask or tell Utopia" onPress={() => ask()} style={{ flexDirection: "row", alignItems: "center", gap: s(2), alignSelf: "stretch", marginHorizontal: s(4), paddingHorizontal: s(4), paddingVertical: s(3), borderRadius: r.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+    {glyph("auto-awesome", 20, c.accent)}<Text style={{ color: c.muted, fontSize: t.md }}>Ask or tell Utopia…</Text>
+  </Pressable>
+) : null;
 /** The top-right buttons every layout has. */
 const Head = ({ h, ask = true }: { h: Home; ask?: boolean }) => (
   <>
@@ -103,10 +111,11 @@ function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void;
   return (
     <View style={{ gap: s(3) }}>
       <Row>
-        <Field style={{ flex: 1 }} value={q} onChangeText={setQ} autoFocus={!!onClose} placeholder="Search apps and tools" returnKeyType="search" onSubmitEditing={() => (mine[0] ? go(mine[0].utopia.id) : shelf[0] ? h.menu.folder(shelf[0]) : more[0] ? get(more[0]) : shown[0] && go(shown[0].app.utopia.id))} />
+        <Field style={{ flex: 1 }} value={q} onChangeText={setQ} autoFocus={!!onClose} placeholder={chat() ? "Search, or ask Utopia…" : "Search apps and tools"} returnKeyType="search" onSubmitEditing={() => (mine[0] ? go(mine[0].utopia.id) : shelf[0] ? h.menu.folder(shelf[0]) : more[0] ? get(more[0]) : shown[0] ? go(shown[0].app.utopia.id) : ask(q))} />
         {onClose && <Pressable onPress={onClose} hitSlop={s(2)}><Text style={{ color: c.accent, fontSize: t.md, fontWeight: "600" }}>Cancel</Text></Pressable>}
       </Row>
       {failed.msg && failed.q === q ? <Banner>{failed.msg}</Banner> : null}
+      {chat() && find.length > 0 && <Row onPress={() => ask(q)} left={<Icon size={36}>{glyph("auto-awesome", 20, c.accent)}</Icon>} title={`Ask Utopia: “${q.trim()}”`} sub={<Text style={small}>Do it, change it or find out, across your apps</Text>} />}
       {[...mine.map((p) => [p, "Open"] as const), ...shelf.map((f) => [f, "Open"] as const), ...more.map((p) => [p, "Get"] as const)].map(([p, act]) => isApp(p) ? (
         <Row key={p.utopia.id} onPress={() => (act === "Open" ? go(p.utopia.id) : get(p))} left={<AppIcon app={p} size={36} />} title={p.name}
           sub={<Text numberOfLines={1} style={small}>{p.description}</Text>} right={<Text style={{ color: act === "Get" ? c.accent : c.muted, fontSize: t.md, fontWeight: "600" }}>{act}</Text>} />
@@ -116,7 +125,7 @@ function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void;
       ))}
       {shown.map((x, i) => <Row key={`hit:${i}`} onPress={() => go(x.app.utopia.id)} accessibilityLabel={`${x.text} in ${x.app.name}`} left={<AppIcon app={x.app} size={36} />} title={x.text} sub={<Text numberOfLines={1} style={small}>{x.app.name}</Text>} />)}
       {shown.length > 0 && data.more && <Text style={small}>more…</Text>}
-      {find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>Nothing matches “{q.trim()}”.</Text>}
+      {!chat() && find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>Nothing matches “{q.trim()}”.</Text>}
     </View>
   );
 }
@@ -157,7 +166,7 @@ function Springboard({ h }: { h: Home }) {
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
           {pages.map((apps, i) => (
-            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: 130, gap: s(3) }]}>
+            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: chat() ? 190 : 130, gap: s(3) }]}>
               {i === 0 && (stats.length > 0 || next) && (
                 <View style={{ flexDirection: "row", gap: s(3) }}>
                   {stats.map((x) => <Stat key={x.app.utopia.id} w={x} big={big} />)}
@@ -172,13 +181,14 @@ function Springboard({ h }: { h: Home }) {
               )}
               <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
                 {apps.map((x) => (isApp(x) ? <AppTile key={x.utopia.id} a={x} h={h} w={cell} size={gm.icon} labels={labels} /> : <FolderTile key={x.id} f={x} h={h} w={cell} size={gm.icon} labels={labels} />))}
-                {i === pages.length - 1 && <Tile label="Get more" accessibilityLabel="Get more apps" dim width={cell} onPress={() => router.push("/discover")}><Icon dashed size={gm.icon}>{glyph("add", 26, c.muted)}</Icon></Tile>}
+                {i === pages.length - 1 && !hidden("discover") && <Tile label="Get more" accessibilityLabel="Get more apps" dim width={cell} onPress={() => router.push("/discover")}><Icon dashed size={gm.icon}>{glyph("add", 26, c.muted)}</Icon></Tile>}
               </View>
             </ScrollView>
           ))}
         </ScrollView>
       )}
       <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
+        <View style={{ maxWidth: 520, width: "100%" }}><AskBar /></View>
         {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(2)} accessibilityLabel={`Page ${i + 1}`} style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} />)}</View>}
         <View style={{ flexDirection: "row", gap: s(3), padding: s(2), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
           {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
@@ -220,7 +230,7 @@ function IndexPage({ h }: { h: Home }) {
           <Section bare title={`All apps · ${h.apps.length}`}>
             {h.loose.filter((a) => !h.favorites.includes(a)).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
             {h.shelves.map((f) => <Fold key={f.id} f={f} onHold={() => h.menu.folder(f)} row={(a) => <AppRow a={a} h={h} right={ago(h, a)} />} />)}
-            <Row line left={glyph("add", 22, c.accent)} title="Get more apps and tools" onPress={() => router.push("/discover")} />
+            {!hidden("discover") && <Row line left={glyph("add", 22, c.accent)} title="Get more apps and tools" onPress={() => router.push("/discover")} />}
           </Section>
         </>
       )}
@@ -241,7 +251,7 @@ function Command({ h }: { h: Home }) {
       {!q && (
         <>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
-            {([["Ask AI", "auto-awesome", "/chat"], ["Scan", "qr-code-scanner", "/scan"], ["Create an app", "add", "/create"], ["Discover", "apps", "/discover"]] as const).map(([label, icon, to]) => (
+            {([["Ask AI", "auto-awesome", "/chat"], ["Scan", "qr-code-scanner", "/scan"], ["Create an app", "add", "/create"], ["Discover", "apps", "/discover"]] as const).filter(([, , to]) => !hiddenRoute(to)).map(([label, icon, to]) => (
               <Btn key={to} small icon={icon} label={label} onPress={() => router.push(to)} />
             ))}
           </View>

@@ -1,0 +1,123 @@
+# earbud-takeaways — Podcast Notes
+
+## data
+start #340208df69 notes:[3] draft:object ui:object view:object
+computed /view/list = [{"episode":"Lost Tapes","heard":"2026-12-03","id":"s3…#2315b78160
+computed /view/s/count = 3
+computed /view/s/total = 12
+computed /view/s/avg = 4
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
+reload same; reopen same
+without /notes: filled
+migrate 0→1: /$golden = 19; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📝 Podcast Notes" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share notes"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Note"
+    Text#tip text="One idea per note." variant="caption"
+    Row#stats
+      Stat#st_count label="Notes" value=3
+      Stat#st_week label="This week" value=3
+      Stat#st_avg label="Avg Stars" value=4 caption="★"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find notes…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Column#r_info weight=1
+              Text#r_title text="**Lost Tapes**"
+              Text#r_meta text="Dec 3 · 3 ★" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #b5c0966f69
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Notes by day" data=[{"episode":"The Deep Sea","heard":"2026-12-01","id":"…#c830111c43 dateKey="heard" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New note"
+    TextField#in_episode label="Episode" variant="shortText" value="" placeholder="e.g. The Deep Sea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_idea label="Takeaway" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate takeaway"
+    DateTimeInput#in_heard label="Heard on" enableDate=true value=""
+    Slider#in_rating label="Stars (★)" min=1 max=5 steps=4 value=1
+    CheckBox#f_remind label="🔔 Remind me on the heard on" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit note"
+    TextField#in_episode label="Episode" variant="shortText" value="" placeholder="e.g. The Deep Sea" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9bd7d5b40d
+    TextField#in_idea label="Takeaway" variant="longText" value=""
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate takeaway"
+    DateTimeInput#in_heard label="Heard on" enableDate=true value=""
+    Slider#in_rating label="Stars (★)" min=1 max=5 steps=4 value=1
+    CheckBox#f_remind label="🔔 Remind me on the heard on" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete note"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+dictate button={} native=[["dictate",null]]
+  /draft/idea = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+edit button={"id":"s3"} →edit
+  /draft/episode = "Lost Tapes"
+  /draft/heard = "2026-12-03"
+  /draft/id = "s3"
+  /draft/idea = "Check sources twice"
+  /draft/rating = 3
+  /draft/remind = ∅
+  /ui/editing = "s3"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/heard = "2026-03-14"
+  headless ok "Done" #67c38bccd7
+remove button={} toast=["Note deleted"]
+  headless ok "Note deleted" unchanged
+save button={} toast=["Episode is required"]
+  headless ok "Episode is required" unchanged
+share button={} native=[["share","📝 Podcast Notes\n• Lost Tapes\n• Market Moves\n• The Deep Sea"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#88d7c077ab → false
+{"@call":"concat","args":{"values":["📝 Pod…#0b21a4e110 → "📝 Podcast Notes\n• Lost Tapes\n• Market Moves\n• The Deep Sea"
+{"@call":"concat","args":{"values":[{"@pat…#58ce74e012 → ""
+{"@call":"count","args":{"above":{"heard":…#ae6cce76a5 → 3
+{"@call":"daily","args":{"date":"heard","d…#4ad5831504 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"formatString","args":{"value":"$…#68bc5db9c9 → " ·  ★"
+{"@call":"formatString","args":{"value":"**${episode}**"}} → "****"
+{"@call":"formatString","args":{"value":"📝…#df698ee13f → "📝 "
+{"@call":"formatString","args":{"value":"📝…#bae948b3cd → "📝 "
+{"@call":"if","args":{"condition":{"@call"…#97b3c894d5 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#87253aaba1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/notes"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#9c06a30e9f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#880cd973fb → 4
+{"@call":"round","args":{"digits":2,"value…#9d70480dc1 → 12
+{"@call":"sort","args":{"by":"heard","desc…#7fcbbf8461 → [{"episode":"Lost Tapes","heard":"2026-12-03",…#2315b78160
+{"@call":"today","args":{}} → "2026-03-14"

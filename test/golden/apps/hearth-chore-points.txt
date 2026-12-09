@@ -1,0 +1,121 @@
+# hearth-chore-points — Chore Points
+
+## data
+start #da392ff247 chores:[4] draft:object ui:object view:object
+computed /view/list = [{"chore":"Clean room","id":"s4","kid":"Mia","points":…#553d70dd08
+computed /view/s/count = 4
+computed /view/s/total = 11
+computed /view/s/avg = 2.8
+computed /view/chart = [{"label":"Mia","value":7},{"label":"Leo","value":3},{…#32b5a34b0c
+reload same; reopen same
+without /chores: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# ⭐ Chore Points" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share chores"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Chore"
+    Text#tip text="Trade points for treats." variant="caption"
+    Row#stats
+      Stat#st_count label="Chores" value=4
+      Stat#st_total label="Total Points" value=11 caption="pts"
+      Stat#st_avg label="Avg Points" value=2.8 caption="pts"
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mia","value":"Mi…#b92515b606
+    TextField#search label="Search" placeholder="Find chores…" value=""
+    List#list
+      rows /view/list ×4
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Clean room"
+            Column#r_info weight=1
+              Text#r_title text="**Clean room**"
+              Text#r_meta text="Mia · 5 pts" variant="caption"
+            Badge#r_tag text="Mia" tone="accent"
+            Button#r_inc action=bump{"id":"s4","v":5}
+              Text#r_inc_t text="+1"
+            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit chore"}
+              Text#r_edit_t text="Edit"
+        … 3 more rows #5e7d31612d
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Points by Kid" data=[{"label":"Mia","value":7},{"label":"Leo","value":3},{…#32b5a34b0c
+
+## screen add
+  Column#root
+    Text#title text="## New chore"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_chore label="Chore" variant="shortText" value="" placeholder="e.g. Make bed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    ChoicePicker#in_kid label="Kid" displayStyle="chips" value=["Mia"] options=[{"label":"Mia","value":"Mia"},{"label":"Leo","value":…#086d5f8f1a
+    Slider#in_points label="Points (pts)" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit chore"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_chore label="Chore" variant="shortText" value="" placeholder="e.g. Make bed" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a8feae3d71
+    ChoicePicker#in_kid label="Kid" displayStyle="chips" value=["Mia"] options=[{"label":"Mia","value":"Mia"},{"label":"Leo","value":…#086d5f8f1a
+    Slider#in_points label="Points (pts)" min=0 max=20 steps=20 value=0
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete chore"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+bump button={"id":"s4","v":5} native=[["haptic",null]]
+  /chores/3/points = 6
+  /view/chart/0/value = 8
+  /view/list/0/points = 6
+  /view/s/avg = 3
+  /view/s/total = 12
+  headless ok "Done" unchanged
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s4"} →edit
+  /draft/chore = "Clean room"
+  /draft/id = "s4"
+  /draft/kid = "Mia"
+  /draft/photo = ∅
+  /draft/points = 5
+  /ui/editing = "s4"
+  headless ok "Done" #93a3106355
+new button={} →add
+  headless ok "Done" unchanged
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Chore deleted"]
+  headless ok "Chore deleted" unchanged
+save button={} toast=["Chore is required"]
+  headless ok "Chore is required" unchanged
+share button={} native=[["share","⭐ Chore Points\n• Clean room\n• Feed dog\n• Make bed\n• Set table"]]
+
+## expressions ×16
+{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+{"@call":"concat","args":{"values":["⭐ Cho…#5d0a4cef4f → "⭐ Chore Points\n• Clean room\n• Feed dog\n• M…#1a1c23fcd2
+{"@call":"find","args":{"id":{"@path":"/$e…#0a717aca71 → null
+{"@call":"first","args":{"value":{"@path":"/draft/kid"}}} → "Mia"
+{"@call":"formatString","args":{"value":"${chore}"}} → ""
+{"@call":"formatString","args":{"value":"$…#bd78202305 → " ·  pts"
+{"@call":"formatString","args":{"value":"**${chore}**"}} → "****"
+{"@call":"groupSum","args":{"by":"kid","fi…#9be723751a → [{"label":"Mia","value":7},{"label":"Leo","val…#32b5a34b0c
+{"@call":"if","args":{"condition":{"@call"…#64eba1e859 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#5ef1b0345c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/chores"}}} → 4
+{"@call":"required","args":{"value":{"@pat…#37f9d05d0c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#2c42ff6692 → 2.8
+{"@call":"round","args":{"digits":2,"value…#e8c8f7bbab → 11
+{"@call":"sort","args":{"by":"chore","desc…#1d75f01c16 → [{"chore":"Clean room","id":"s4","kid":"Mia","…#553d70dd08

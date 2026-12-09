@@ -1,0 +1,126 @@
+# hearth-valuables-vault — Valuables Vault
+
+## data
+start #dcb0ea3a09 valuables:[3] draft:object ui:object view:object
+computed /view/list = [{"appraised":"2025-06-01","id":"s1","valuable":"Weddi…#3178ef9ff3
+computed /view/s/count = 3
+computed /view/s/total = 5950
+computed /view/s/avg = 1983.3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 0
+reload same; reopen same
+without /valuables: filled
+migrate 0→1: /$golden = 23; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 💎 Valuables Vault" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share valuables"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Valuable"
+    Text#tip text="Keep photos in cloud backup." variant="caption"
+    Row#stats
+      Stat#st_count label="Valuables" value=3
+      Stat#st_week label="This week" value=0
+      Stat#st_avg label="Avg Value" value=1983.3 caption="$"
+    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    TextField#search label="Search" placeholder="Find valuables…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Wedding ring"
+            Column#r_info weight=1
+              Text#r_title text="**Wedding ring**"
+              Text#r_meta text="3200 $ · Jun 1 · Safe" variant="caption"
+            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit valuable"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #f5dac92c5f
+    Text#empty text="" variant="caption"
+    Heatmap#heat title="Valuables by day" data=[{"appraised":"2025-06-01","id":"s1","valuable":"Weddi…#d9c6b7318b dateKey="appraised" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New valuable"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_valuable label="Valuable" variant="shortText" value="" placeholder="e.g. Wedding ring" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#48ea4c38ee
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_appraised label="Appraised" enableDate=true value=""
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Safe"
+    CheckBox#f_remind label="🔔 Remind me on the appraised" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit valuable"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_valuable label="Valuable" variant="shortText" value="" placeholder="e.g. Wedding ring" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#48ea4c38ee
+    TextField#in_value label="Value ($)" variant="number" value=0
+    DateTimeInput#in_appraised label="Appraised" enableDate=true value=""
+    TextField#in_where label="Where" variant="shortText" value="" placeholder="e.g. Safe"
+    CheckBox#f_remind label="🔔 Remind me on the appraised" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete valuable"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💎 "}]]
+  /ui/added = "added"
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s1"} →edit
+  /draft/appraised = "2025-06-01"
+  /draft/id = "s1"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/valuable = "Wedding ring"
+  /draft/value = 3200
+  /draft/where = "Safe"
+  /ui/editing = "s1"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/appraised = "2026-03-14"
+  headless ok "Done" #4fb77338d5
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Valuable deleted"]
+  headless ok "Valuable deleted" unchanged
+save button={} toast=["Valuable is required"]
+  headless ok "Valuable is required" unchanged
+share button={} native=[["share","💎 Valuables Vault\n• Wedding ring\n• Watch\n• Painting"]]
+
+## expressions ×19
+{"@call":"and","args":{"values":[{"@path":…#ef2b43cfba → false
+{"@call":"concat","args":{"values":["💎 Val…#c5ced69b1d → "💎 Valuables Vault\n• Wedding ring\n• Watch\n• Painting"
+{"@call":"count","args":{"above":{"apprais…#327b0e6652 → 0
+{"@call":"daily","args":{"date":"appraised…#5f5720db83 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#7903058699 → null
+{"@call":"formatString","args":{"value":"${valuable}"}} → ""
+{"@call":"formatString","args":{"value":"$…#e5bac698e6 → " $ ·  · "
+{"@call":"formatString","args":{"value":"**${valuable}**"}} → "****"
+{"@call":"formatString","args":{"value":"💎…#53ab7641c2 → "💎 "
+{"@call":"formatString","args":{"value":"💎…#c430034c01 → "💎 "
+{"@call":"if","args":{"condition":{"@call"…#90f2660c32 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#aa56087fe2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/valuables"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#a737f3500f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#967b93aee2 → 1983.3
+{"@call":"round","args":{"digits":2,"value…#8a18f44bdb → 5950
+{"@call":"sort","args":{"by":"appraised","…#526e8e544a → [{"appraised":"2025-06-01","id":"s1","valuable…#3178ef9ff3
+{"@call":"today","args":{}} → "2026-03-14"

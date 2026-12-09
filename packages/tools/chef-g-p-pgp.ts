@@ -5,7 +5,6 @@ import { sha224, sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
 import { inflateSync, unzlibSync } from "fflate";
 import { b64, hex, str, unb64, utf8, type Tool } from "./kit";
 import { big, bigBytes, concat, mk, modinv, modpow, rand } from "./chef-g-p-lib";
-import { crc, CRCS } from "./chef-g-p-hash";
 import { derOid, seq, tlv } from "./chef-g-p-asn1";
 
 // OpenPGP (RFC 4880 / RFC 6637 / LibrePGP): keys, encryption, signatures. Ed25519 + Curve25519 and RSA.
@@ -51,7 +50,7 @@ const mpi = (b: Uint8Array) => { let i = 0; while (i < b.length && !b[i]) i++; c
 const readMpi = (b: Uint8Array, o: number): [Uint8Array, number] => { const n = (((b[o] << 8) | b[o + 1]) + 7) >> 3; return [b.slice(o + 2, o + 2 + n), o + 2 + n]; };
 
 // ---------- Armor ----------
-const crc24 = (b: Uint8Array) => Number(crc(b, CRCS["CRC-24/OPENPGP"]));
+const crc24 = (b: Uint8Array) => { let c = 0xb704ce; for (const x of b) { c ^= x << 16; for (let k = 0; k < 8; k++) c = (c << 1) & 0x1000000 ? (c << 1) ^ 0x1864cfb : c << 1; } return c & 0xffffff; };
 export const armor = (type: string, data: Uint8Array) => { const c = crc24(data); return `-----BEGIN PGP ${type}-----\n\n${b64(data).match(/.{1,64}/g)!.join("\n")}\n=${b64(Uint8Array.of(c >> 16, (c >> 8) & 255, c & 255))}\n-----END PGP ${type}-----\n`; };
 type Clear = { text: string; sig: Uint8Array };
 function dearmor(s: string): { type: string; data: Uint8Array; clear?: Clear } {

@@ -1,0 +1,152 @@
+# hearth-volunteer-hours — Volunteer Hours
+
+## data
+start #7e3fa8ff1e shifts:[3] draft:object ui:object view:object
+computed /view/list = [{"cause":"Shelter dinner","date":"2026-12-05","hours"…#8b1d1b3644
+computed /view/s/count = 3
+computed /view/s/total = 9
+computed /view/s/avg = 3
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 9
+computed /view/chart = [{"label":"Helper","value":3},{"label":"Cook","value":…#b71e28fb66
+reload same; reopen same
+without /shifts: filled
+migrate 0→1: /$golden = 20; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🙌 Volunteer Hours" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share shifts"}
+        Icon#share_i name="share"
+      Button#add action=new{} variant="primary"
+        Text#add_t text="+ Shift"
+    Text#tip text="Get hours signed off." variant="caption"
+    Row#stats
+      Stat#st_count label="Shifts" value=3
+      Stat#st_total label="Total Hours" value=9 caption="h"
+      Stat#st_week label="This week" value=9 caption="h"
+    Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Helper","value":…#3e3b8a4db3
+    TextField#search label="Search" placeholder="Find shifts…" value=""
+    List#list
+      rows /view/list ×3
+        Card#row
+          Row#r_body align="center"
+            Image#r_photo variant="avatar" url=∅ description="Shelter dinner"
+            Column#r_info weight=1
+              Text#r_title text="**Shelter dinner**"
+              Text#r_meta text="Dec 5 · 4 h · Cook" variant="caption"
+            Badge#r_tag text="Cook" tone="accent"
+            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit shift"}
+              Text#r_edit_t text="Edit"
+        … 2 more rows #1f52e5a685
+    Text#empty text="" variant="caption"
+    Plot#chart variant="donut" title="Hours by Role" data=[{"label":"Helper","value":3},{"label":"Cook","value":…#b71e28fb66
+    Heatmap#heat title="Shifts by day" data=[{"cause":"Food bank","date":"2026-12-03","hours":3,"i…#418c6c3caa dateKey="date" weeks=12
+
+## screen add
+  Column#root
+    Text#title text="## New shift"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cause label="Cause" variant="shortText" value="" placeholder="e.g. Food bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb64011c35
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=24 steps=24 value=0
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Helper"] options=[{"label":"Helper","value":"Helper"},{"label":"Lead","…#02664c95c0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit shift"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
+    TextField#in_cause label="Cause" variant="shortText" value="" placeholder="e.g. Food bank" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb64011c35
+    Text#f_contact text="" variant="caption"
+    Button#f_who action=who{}
+      Text#f_who_t text="👤 Pick from contacts"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="📞 Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="💬 Text"
+    DateTimeInput#in_date label="Date" enableDate=true value=""
+    Slider#in_hours label="Hours (h)" min=0 max=24 steps=24 value=0
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Helper"] options=[{"label":"Helper","value":"Helper"},{"label":"Lead","…#02664c95c0
+    CheckBox#f_remind label="🔔 Remind me on the date" value=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#save action=save{} variant="primary"
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete shift"
+    Button#cancel action=cancel{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## actions
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙌 "}]]
+  /ui/added = "added"
+call button={} toast=["No phone number saved — pick from contacts"]
+cancel button={}
+  headless ok "Done" unchanged
+edit button={"id":"s2"} →edit
+  /draft/cause = "Shelter dinner"
+  /draft/contact = ∅
+  /draft/date = "2026-12-05"
+  /draft/hours = 4
+  /draft/id = "s2"
+  /draft/photo = ∅
+  /draft/remind = ∅
+  /draft/role = "Cook"
+  /ui/editing = "s2"
+  headless ok "Done" #93a3106355
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #2b729b8547
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+remove button={} toast=["Shift deleted"]
+  headless ok "Shift deleted" unchanged
+save button={} toast=["Cause is required"]
+  headless ok "Cause is required" unchanged
+share button={} native=[["share","🙌 Volunteer Hours\n• Shelter dinner\n• Food bank\n• Park cleanup"]]
+text button={} toast=["No phone number saved — pick from contacts"]
+who button={} native=[["pickContact",null]]
+  /draft/cause = "Ada Lovelace"
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+
+## expressions ×24
+{"@call":"and","args":{"values":[{"@call":…#3207341e6e → false
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["🙌 Vol…#db02946706 → "🙌 Volunteer Hours\n• Shelter dinner\n• Food b…#fb39893e05
+{"@call":"daily","args":{"date":"date","da…#ac58205ff2 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"find","args":{"id":{"@path":"/$e…#f6e4c2ce40 → null
+{"@call":"first","args":{"value":{"@path":"/draft/role"}}} → "Helper"
+{"@call":"formatString","args":{"value":"${cause}"}} → ""
+{"@call":"formatString","args":{"value":"$…#fc90a624e9 → " ·  h · "
+{"@call":"formatString","args":{"value":"**${cause}**"}} → "****"
+{"@call":"formatString","args":{"value":"🙌…#f7df5a7d69 → "🙌 "
+{"@call":"formatString","args":{"value":"🙌…#a6eeb472fb → "🙌 "
+{"@call":"groupSum","args":{"by":"role","f…#446503e21d → [{"label":"Helper","value":3},{"label":"Cook",…#b71e28fb66
+{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"if","args":{"condition":{"@call"…#24ee8aa581 → ""
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#248598f8fe → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"length","args":{"value":{"@path":"/shifts"}}} → 3
+{"@call":"required","args":{"value":{"@pat…#596e13a1c2 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#35e5039228 → 3
+{"@call":"round","args":{"digits":2,"value…#e9380e7f29 → 9
+{"@call":"round","args":{"digits":2,"value…#ad3a42bab9 → 9
+{"@call":"sort","args":{"by":"date","desc"…#4b810fb9bf → [{"cause":"Shelter dinner","date":"2026-12-05"…#8b1d1b3644
+{"@call":"today","args":{}} → "2026-03-14"
