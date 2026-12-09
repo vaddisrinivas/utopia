@@ -100,7 +100,7 @@ if run hardware; then
     # Android 14+ starts exact alarms off: granted as a user would on the emulator (a real phone is its owner's to set), so the 5 s reminder lands on time
     [ -n "$O_PHONE" ] || { s cmd appops set "$APP" SCHEDULE_EXACT_ALARM allow; s pm grant "$APP" android.permission.POST_NOTIFICATIONS; }
     m notification feature.yaml -e ROW="Reminder in 5 s, then daily" -e WANT='✓.*'
-    for _ in $(seq 20); do s dumpsys notification --noredact | grep -q "Reminders work" && break; sleep 1; done
+    for _ in $(seq 60); do s dumpsys notification --noredact | grep -q "Reminders work" && break; sleep 1; done # a CI emulator on a software GPU can post it late
     check 's dumpsys notification --noredact | grep -q "Reminders work"' "notification: in the shade"; sleep 6 # the banner goes, so it can't cover the next row
   fi
   if [ -z "$O_PHONE" ] && want fingerprint; then

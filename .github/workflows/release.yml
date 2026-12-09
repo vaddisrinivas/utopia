@@ -2,7 +2,7 @@
 # (docs/guide/fork.md): the web app on GitHub Pages, the Android APK and AAB, and the Mac app, attached to a GitHub release.
 # Android is signed with your upload key when these secrets are set, else with a debug key (fine to sideload, refused by Play):
 #   ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# Nothing is published until the device checks pass (devices.yml: Android, iPhone, iPad, the Mac app, Windows browsers).
+# Tag only after the device checks pass on a Mac (README "Releasing": Android, iPhone, iPad, the Mac app); here web and Windows browsers must pass too.
 # The Mac app is ad-hoc signed (first open: right-click › Open). iOS needs Xcode and your Apple team: build it on a Mac (README).
 name: Release
 on:
@@ -28,6 +28,7 @@ jobs:
   devices:
     needs: check
     uses: ./.github/workflows/devices.yml
+    with: { fast: true }
 
   web:
     needs: [check, devices] # the live site changes only after every device passed

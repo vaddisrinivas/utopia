@@ -45,7 +45,7 @@ const shoot = async (mode: "dark" | "light", width: number, height: number, path
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(`${url}${path}`, { waitUntil: "networkidle" });
   const allow = p.getByRole("button", { name: "Allow & open" }); // the first open of an app asks for consent
-  if (await allow.count()) await allow.click(), await p.waitForLoadState("networkidle");
+  if (await allow.count()) await allow.click(), await allow.waitFor({ state: "detached" }), await p.waitForLoadState("networkidle").catch(() => {}); // the app is open once its consent screen is gone; a slow request mustn't fail the shot (steady() waits for the pixels)
   await p.evaluate("document.fonts.ready.then(() => 0)"); // a string: tsx would inject helpers into a function
   await p.waitForTimeout(1500);
   await ctx.clock.setFixedTime(AT + 60e3); // …then stops, so every countdown and clock shows the same instant

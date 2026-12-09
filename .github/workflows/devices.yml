@@ -1,12 +1,15 @@
 name: Devices
 # Nightly device matrix (docs/design/parity.md, E12): the parity replay, the screenshot set and the faked hardware checks
-# on Android emulators, iOS simulators, the Mac app and Windows browsers. release.yml runs it too, and publishes only if it passes.
+# on Android emulators, iOS simulators, the Mac app and Windows browsers. release.yml runs only web and Windows (fast: true): the emulators,
+# simulators and Mac app run on a Mac before the tag (README "Releasing"), since GitHub's runners are slow and short of Macs.
 # Each job uploads review/ (new baselines under */new/<os>: commit them).
 on:
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
-  workflow_call: # release.yml: a release waits for every device
+  workflow_call: # release.yml
+    inputs:
+      fast: { type: boolean, default: false } # web and Windows only
 permissions:
   contents: read
 concurrency:
@@ -15,6 +18,7 @@ concurrency:
 jobs:
   # Android: a Release APK with EXPO_PUBLIC_UTOPIA_DEBUG=1, on an x86_64 emulator under KVM
   android:
+    if: ${{ !inputs.fast }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -70,6 +74,7 @@ jobs:
 
   # iOS: one Release simulator build, run on an iPhone and an iPad; taps through Maestro
   ios:
+    if: ${{ !inputs.fast }}
     runs-on: macos-26
     timeout-minutes: 120
     steps:
@@ -96,6 +101,7 @@ jobs:
   # Mac: the Mac app (scripts/mac.sh around the debug web build) launched on the runner's display, a throwaway profile; the parity replay in its WebKit.
   # The screenshot set is skipped: test/baselines/mac-app were taken on a Retina Mac and a runner's display draws differently.
   mac:
+    if: ${{ !inputs.fast }}
     runs-on: macos-26
     timeout-minutes: 45
     steps:

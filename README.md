@@ -157,6 +157,13 @@ Release builds are made on your own machine: no EAS, and nothing here uploads to
 
 Exactly what the owner must supply: a Google Play developer account and an upload keystore with its alias and passwords; an Apple Developer Program team id with Xcode signed in to it; a Developer ID Application certificate and a notarytool keychain profile; a privacy policy URL; and the choice of bundle ids (`dev.utopia.app`, `dev.utopia.mac`) before the first upload. Raise `ios.buildNumber` and `android.versionCode` in `app.json` before each upload.
 
+## Releasing
+
+1. Raise `version` in `package.json` and `app.json`, and `ios.buildNumber` and `android.versionCode`.
+2. On a Mac, run the device checks (they stay off your screen):
+   `scripts/devices/android.sh --profile modern --build`, `scripts/devices/android.sh --profile lowmem`, `scripts/devices/ios.sh --device "iPhone 17 Pro Max" --build`, `scripts/devices/ios.sh --device "iPad Pro 13-inch (M5)"`, and `sh scripts/vmac.sh start && npx tsx scripts/devices/mac.mts --build`.
+3. When all pass, push a `v*` tag. `release.yml` checks again, runs web and Windows browsers, then publishes the web app, APK, AAB and DMG. The emulators also run nightly on GitHub (`devices.yml`).
+
 ## Write your own generator
 
 Any program can write Utopia apps: it only has to emit the JSON above. Two things keep it honest:
