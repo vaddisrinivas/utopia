@@ -16,12 +16,12 @@ const SHOTS: [name: string, path: string, scrollTo?: string][] = [
   ["create", "/create"],
   ["search", "/find"],
   ["settings", "/settings"],
-  ["settings-home", "/settings", "Home screen"],
-  ["settings-appearance", "/settings", "Appearance"],
-  ["settings-ai", "/settings", "AI"],
-  ["settings-storage", "/settings", "Storage"],
-  ["settings-connections", "/settings", "Connections"],
-  ["settings-privacy", "/settings", "Privacy"],
+  ["settings-home", "/settings/home"],
+  ["settings-appearance", "/settings/appearance"],
+  ["settings-ai", "/settings/ai"],
+  ["settings-storage", "/settings/storage"],
+  ["settings-connections", "/settings/connections"],
+  ["settings-privacy", "/settings/privacy"],
   ["your-data", "/data"],
 ];
 

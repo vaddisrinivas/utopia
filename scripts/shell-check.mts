@@ -37,7 +37,7 @@ expect("wide: clicking an app in the sidebar opens it", path(wide) === "/app/hab
 await wide.screenshot({ path: `${out}/1-wide.png` });
 
 // 2. One app only, no exit code
-await wide.goto(`${url}/settings`, { waitUntil: "networkidle" });
+await wide.goto(`${url}/settings/lock`, { waitUntil: "networkidle" });
 await wide.getByLabel("Find an app to show alone").fill("Habits");
 await wide.getByRole("button", { name: /^\S+ Habits$/u }).first().click(); // the picker's "🔥 Habits", not the sidebar row
 await wide.getByRole("button", { name: "Show only Habits" }).click();
@@ -54,13 +54,16 @@ await wide.screenshot({ path: `${out}/2-only.png` });
 await wide.getByRole("button", { name: "Settings" }).click();
 await wide.waitForURL(/\/settings/);
 await settle(wide);
-expect("only Habits: the gear opens Settings", /Showing only/.test(await body(wide)));
+expect("only Habits: the gear opens Settings", /One app only/.test(await body(wide)));
+await wide.getByRole("button", { name: /^One app only/ }).first().click(); // its row on the Settings list
+await wide.waitForURL(/\/settings\/lock/); await settle(wide);
+expect("only Habits: its Settings page says so", /Showing only/.test(await body(wide)));
 await wide.getByRole("button", { name: "Show all apps" }).click();
 await wide.waitForURL((u) => u.pathname === "/");
 expect("Show all apps brings the sidebar back", (await labelled(wide, "Get more apps")) > 0);
 
 // 3. One app only with an exit code: Settings stays shut until it is entered
-await wide.goto(`${url}/settings`, { waitUntil: "networkidle" });
+await wide.goto(`${url}/settings/lock`, { waitUntil: "networkidle" });
 await wide.getByLabel("Find an app to show alone").fill("Habits");
 await wide.getByRole("button", { name: /^\S+ Habits$/u }).first().click(); // the picker's "🔥 Habits", not the sidebar row
 await wide.getByLabel("Exit code").fill("2468");
@@ -76,7 +79,7 @@ await settle(wide);
 expect("exit code: a wrong code does not open Settings", path(wide) === "/app/habits" && /doesn't match/.test(await body(wide)));
 await wide.getByLabel("Exit code").fill("2468");
 await wide.waitForURL(/\/settings/);
-expect("exit code: the right code opens Settings", /Showing only/.test(await body(wide)));
+expect("exit code: the right code opens Settings", /One app only/.test(await body(wide)));
 await wide.screenshot({ path: `${out}/3-code.png` });
 
 // 4. Narrow: no sidebar; an app opened by link has a Home button

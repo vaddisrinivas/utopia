@@ -20,7 +20,7 @@ const expect = (name: string, pass: boolean) => (pass ? ok : bad).push(name);
 const body = (p: Page) => p.textContent("body").then((t) => t ?? "");
 const code = `test-${Date.now().toString(36)}`;
 const sync = async (p: Page) => {
-  await p.goto(`${url}/settings`, { waitUntil: "networkidle" });
+  await p.goto(`${url}/settings/storage`, { waitUntil: "networkidle" });
   await p.getByLabel("Advanced", { exact: true }).click();
   await p.getByLabel("Encrypted relay", { exact: true }).click();
   await p.getByLabel("Relay URL").fill(relay);
@@ -75,8 +75,8 @@ await phone.evaluate(async (id) => {
   localStorage.removeItem(`utopia:signer:${id}`);
   await new Promise((r) => setTimeout(r, 300)); // the web mirror writes to IndexedDB a moment later
 }, upd);
-await phone.goto(`${url}/settings`, { waitUntil: "networkidle" });
-await phone.getByLabel("App sources").fill(source);
+await phone.goto(`${url}/settings/sources`, { waitUntil: "networkidle" });
+await phone.getByLabel("App sources", { exact: true }).fill(source);
 await phone.getByRole("button", { name: "Save & refresh" }).click();
 await phone.waitForTimeout(500);
 await phone.goto(`${url}/discover`, { waitUntil: "networkidle" });
