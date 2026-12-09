@@ -2,7 +2,7 @@
 // The debug build (EXPO_PUBLIC_UTOPIA_DEBUG=1) replays test/parity's recordings on its hidden /debug screen in Chromium, once per recorded time zone;
 // every hash must equal the Node one in test/parity/recordings.json. The Pages build must have no such screen: its /debug goes home.
 import { readFileSync } from "node:fs";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 
 const [url = "http://localhost:8095", pages = "http://localhost:8094"] = process.argv.slice(2);
 const { zones, recordings } = JSON.parse(readFileSync("test/parity/recordings.json", "utf8")) as { zones: string[]; recordings: { app: string; hash: Record<string, string> }[] };
@@ -15,7 +15,8 @@ const open = async (zone: string) => {
   p.on("pageerror", (e) => errors.push(e.message));
   return p;
 };
-const RESULT = `JSON.parse(document.querySelector('[data-testid="parity-result"]')?.textContent || "{}")`; // a string: tsx would inject helpers into a function
+/** The parity screen's result, read off the page: no script evaluated in it (its Content-Security-Policy refuses eval). */
+const result = async (p: Page) => JSON.parse((await p.getByTestId("parity-result").textContent()) || "{}");
 
 for (const zone of zones) {
   const p = await open(zone);
@@ -23,8 +24,8 @@ for (const zone of zones) {
   const screen = await p.getByTestId("parity-result").waitFor({ timeout: 20000 }).then(() => true, () => false);
   expect(`${zone}: ${url}/debug shows the parity screen (a build with EXPO_PUBLIC_UTOPIA_DEBUG=1)`, screen);
   if (!screen) continue;
-  await p.waitForFunction(`${RESULT}.done === true`, null, { timeout: 60000 });
-  const got = (await p.evaluate(RESULT)) as { zone: string; recorded?: string; locale: string; hashes: Record<string, string> };
+  await p.getByTestId("parity-result").filter({ hasText: /"done":\s*true/ }).waitFor({ timeout: 60000 });
+  const got = (await result(p)) as { zone: string; recorded?: string; locale: string; hashes: Record<string, string> };
   expect(`${zone}: the page runs in ${zone} (${got.zone}, ${got.locale})`, got.recorded === zone);
   const off = recordings.filter((r) => got.hashes[r.app] !== r.hash[zone]);
   expect(`${zone}: ${recordings.length - off.length} of ${recordings.length} replays match Node${off.map((r) => `\n    ${r.app}: ${got.hashes[r.app]} (Node ${r.hash[zone]})`).join("")}`, !off.length);
