@@ -41,6 +41,7 @@ jobs:
           NODE_ENV: production
         run: |
           npx expo prebuild -p android --no-install
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties # R8 runs out of the default 2 GB heap
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash
       - name: Enable KVM
