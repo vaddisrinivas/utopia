@@ -75,5 +75,5 @@ Differences by phone:
 
 ## Limits
 
-- Siri, Shortcuts "actions" and Android app actions for these actions are planned (the shared action list exists), but they aren't available yet. Use the links above.
+- For Siri, Shortcuts actions, Spotlight, Google Assistant and Gemini, see [Siri, Assistant and Gemini](voice.md): they reach the same actions without a link.
 - Values passed in a link are always text.

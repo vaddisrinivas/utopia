@@ -28,6 +28,7 @@ Search above, or start here:
 - [Connectors](connectors.md): your MCP servers (Composio, Pipedream, Nango, your own), for apps, Workflows and the Assistant.
 - [Workflows](workflows.md): rules on items, time, battery, network, place and outside services.
 - [Action links and NFC](action-links.md): run an action from a link, QR code or tag.
+- [Siri, Assistant and Gemini](voice.md): open apps, add to lists and run actions by voice, Shortcuts and Spotlight.
 - [Share into Utopia](share-into.md): send things from other apps into a list.
 - [Sharing and roles](sharing.md): live shared data with other people.
 - [Background runs](background-runs.md) and the [always-on runner](runner.md).

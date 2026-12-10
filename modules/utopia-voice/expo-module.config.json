@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["UtopiaVoiceModule"] },
+  "android": { "modules": ["expo.modules.utopiavoice.UtopiaVoiceModule"] }
+}

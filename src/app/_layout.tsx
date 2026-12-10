@@ -35,6 +35,7 @@ import { Intro } from "../shell/Intro";
 import { installKeys } from "../shell/keys";
 import { listen } from "../shell/undo";
 import { startWidget } from "../shell/widget";
+import { startVoice } from "../shell/voice";
 import { onHome } from "../utopia/home";
 import type { UtopiaPackage } from "../utopia/package";
 
@@ -56,6 +57,7 @@ function start() {
   if (takeSecretsLost()) library.note({ app: "utopia", title: "Saved keys were cleared", body: "This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings." }); // never the values
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers
+  startVoice(); // Siri, Shortcuts, Spotlight, Assistant and Gemini: the apps and actions they offer, and what they ask
   startReminders(library.note); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
   startPushTaps((id) => router.push(`/app/${id}` as never), (r) => r.text && toast(r.text)); // a tapped push opens the app, or runs its action link once you've allowed that app's links
 }

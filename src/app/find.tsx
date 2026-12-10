@@ -1,4 +1,4 @@
-import { Stack, router, useFocusEffect } from "expo-router";
+import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { glyph } from "../renderer/kit";
@@ -12,7 +12,8 @@ const c = theme.color, t = theme.size;
 
 /** Search inside every app: one index over the list items of apps you allowed, results grouped by app; a tap opens the item. */
 export default function Find() {
-  const [q, setQ] = useState(""), [dq, setDq] = useState("");
+  const said = useLocalSearchParams<{ q?: string }>().q ?? ""; // Siri's search (plugins/voice) opens find?q=…
+  const [q, setQ] = useState(said), [dq, setDq] = useState(said);
   const apps = installed();
   // Built once per visit (and offered to the OS); the index is small and rebuilding on each keystroke isn't worth it.
   const index = useMemo(() => buildIndex(apps), [apps]);

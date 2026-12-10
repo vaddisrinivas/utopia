@@ -1,0 +1,1 @@
+{ "name": "utopia-voice", "version": "1.0.0", "private": true, "description": "Siri, Shortcuts, Assistant and Gemini for every app inside Utopia: the index the native intents read, and the bridge to JS (docs/guide/voice.md)" }
