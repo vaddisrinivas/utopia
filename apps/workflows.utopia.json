@@ -2575,7 +2575,7 @@
           }
          }
         },
-        "then": "Nothing to watch yet: connect Notion, GitHub, Linear, Google or n8n in Settings → Connections and let Workflows use it.",
+        "then": "Nothing to watch yet: an app's own connector that can be watched, connected in Settings → Connections with Workflows switched on.",
         "else": ""
        }
       },

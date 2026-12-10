@@ -1,5 +1,5 @@
-// A connector (packages/connectors, docs/design/connectors.md) from an OpenAPI spec, for the operations you name:
-//   npx tsx scripts/connector.mts <spec.yaml|json> <id> "<Name>" <operationId[=opName]>… [--icon 🗂️] [--out packages/connectors/<id>.json]
+// An app's own connector (its utopia.connectors, docs/design/connectors.md) from an OpenAPI spec, for the operations you name:
+//   npx tsx scripts/connector.mts <spec.yaml|json> <id> "<Name>" <operationId[=opName]>… [--icon 🗂️] [--out <id>.json]
 // Path and query parameters and JSON body fields become {placeholders}; the security scheme becomes the auth. Multipart bodies
 // (file uploads) are left out: a connector sends JSON.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -41,7 +41,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), flag = (f: string) => { const i = args.indexOf(f); return i < 0 ? undefined : args.splice(i, 2)[1]; };
   const icon = flag("--icon"), out = flag("--out"), [spec, id, name, ...ops] = args;
   if (!spec || !id || !name || !ops.length) (console.error('npx tsx scripts/connector.mts <spec> <id> "<Name>" <operationId[=opName]>… [--icon 🗂️] [--out file]'), process.exit(1));
-  const file = out ?? `packages/connectors/${id}.json`;
+  const file = out ?? `${id}.json`;
   writeFileSync(file, JSON.stringify(fromOpenApi(readFileSync(spec, "utf8"), id, name, ops, icon), null, 2) + "\n");
   console.log(`wrote ${file}`);
 }

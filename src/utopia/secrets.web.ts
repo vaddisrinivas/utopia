@@ -9,7 +9,7 @@ import { saveFailed } from "./storage";
  * Without IndexedDB or WebCrypto (tests, some private modes) it falls back to plain localStorage as before.
  * Snapshots and the sync folder are built from library keys, never these.
  */
-const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook"];
+const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook", "google", "clouds"];
 const old = (n: Secret) => `utopia:${n}`; // where plain copies were kept
 const MARK = "utopia:secretsHave"; // names held, in real localStorage: if one reads empty later, site data was cleared (names only, never values)
 const mark = () => ls()?.setItem(MARK, [...mem.keys()].join(","));

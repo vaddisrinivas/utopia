@@ -29,7 +29,6 @@ Check nothing still names someone else's app: `npm run brand:check` (CI runs it 
 | `repo` | `owner/name` on GitHub: help links, the catalog, releases |
 | `sources` | App catalog links every new install starts with |
 | `google` | Google OAuth client ids for web, iOS and Android: Google Drive connects in one tap |
-| `connectors` | Client ids for connectors that would otherwise ask for one: connector id → client id |
 | `pushProjectId` | An Expo project id, to turn on push from outside |
 | `bundle` | What a new install starts with (below) |
 

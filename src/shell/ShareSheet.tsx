@@ -1,4 +1,5 @@
 // App menu › Share data live (shared.ts): start sharing on a relay, show the link, see who can change what, add or remove someone, leave.
+import { myRelay } from "../utopia/connectors";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { Banner, Btn, Field, H, Muted, QRSheet, Row, Sheet, toast } from "../renderer/ui";
@@ -10,7 +11,7 @@ import type { UtopiaPackage } from "../utopia/package";
 const may = (r: Role) => (can(r, "manage") ? "owner: changes it and decides who's in" : can(r, "write") ? "editor: can change it" : "viewer: can only see it");
 
 export function ShareSheet({ pkg, id, open, onClose }: { pkg: UtopiaPackage; id: string; open: boolean; onClose: () => void }) {
-  const [relay, setRelay] = useState(library.syncConfig()?.relay ?? ""), [err, setErr] = useState(""), [qr, setQr] = useState(""), [, redraw] = useState(0);
+  const [relay, setRelay] = useState(myRelay()), [err, setErr] = useState(""), [qr, setQr] = useState(""), [, redraw] = useState(0);
   const c = library.shareOf(id), base = library.sharedBase(id), members = Object.entries(base.members ?? {}), asks = Object.entries(c?.role === "owner" ? library.shareAsks(id) : {});
   const run = (f: () => Promise<unknown>, said: string) => void f().then(() => (setErr(""), redraw((n) => n + 1), toast(said))).catch((e: Error) => setErr(e.message));
   const copy = (text: string) => void Clipboard.setStringAsync(text).then(() => toast("Link copied: only send it to people you share with"));

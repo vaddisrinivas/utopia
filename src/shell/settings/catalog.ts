@@ -1,55 +1,54 @@
 import type { StringKey } from "../strings/en";
 
 /** The groups the Settings landing files sections under, top to bottom. */
-export type Category = "you" | "apps" | "device" | "data" | "connections" | "about";
+export type Category = "data" | "ai" | "apps" | "privacy" | "look" | "help";
 
 /** Each group with the string key for its heading. */
 export const CATEGORIES: { id: Category; title: StringKey }[] = [
-  { id: "you", title: "cat.you" },
-  { id: "apps", title: "cat.apps" },
-  { id: "device", title: "cat.device" },
   { id: "data", title: "cat.data" },
-  { id: "connections", title: "cat.connections" },
-  { id: "about", title: "cat.about" },
+  { id: "ai", title: "cat.ai" },
+  { id: "apps", title: "cat.apps" },
+  { id: "privacy", title: "cat.privacy" },
+  { id: "look", title: "cat.look" },
+  { id: "help", title: "cat.help" },
 ];
 
 /**
- * What the landing needs from a section; its body lives in its own file and opens on its own page (/settings/<id>).
- * `title`/`keywords` are the English words search matches (the section still renders its own translated heading);
- * `icon` is a Material icon and `summary` the one line under the title on the landing.
+ * What the landing needs from a section; its body lives in its own file and opens on its own page (/settings/<id>), or at `href` when it is
+ * a screen of its own. `title`/`keywords` are the English words search matches, so a section's keywords name every option on it, those under
+ * "More" too (the section still renders its own translated heading); `icon` is a Material icon and `summary` the one line under the title on the landing.
  */
-export type SectionMeta = { id: string; title: string; keywords: string; category: Category; icon: string; summary: string };
+export type SectionMeta = { id: string; title: string; keywords: string; category: Category; icon: string; summary: string; href?: string };
 
 /**
  * Every section, in landing order, with its category and the words search matches.
  * Pure data (no components) so it is testable on its own; index.ts pairs each `id` with its component file.
  */
 export const SECTION_META: SectionMeta[] = [
-  { id: "home", category: "you", icon: "grid-view", title: "Home screen", summary: "Layout, grid, labels, widgets, background", keywords: "layout grid launcher dock wallpaper start folders" },
-  { id: "appearance", category: "you", icon: "palette", title: "Appearance", summary: "Light or dark, accent colour, font, density", keywords: "theme dark light mode colour color display font density" },
-  { id: "accessibility", category: "you", icon: "accessibility-new", title: "Accessibility", summary: "Text size, contrast, motion", keywords: "text size scale high contrast reduce motion vision legible large a11y" },
-  { id: "language", category: "you", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
+  { id: "storage", category: "data", icon: "folder", title: "Storage", summary: "Where your apps and data live", keywords: "space disk device folder webdav drive google account sign in client json passkey drime relay nostr sync code pair scan join shared link save location browser storage" },
+  { id: "backup", category: "data", icon: "backup", title: "Backup", summary: "Back up and restore", keywords: "export restore copy safety automatic daily weekly onedrive dropbox encrypt seal sync code merge replace import" },
+  { id: "connections", category: "data", icon: "link", title: "Connections", summary: "Your MCP servers", keywords: "accounts link oauth integrations services connectors sign in mcp server composio pipedream nango tailnet relay send through" },
+  { id: "import", category: "data", icon: "file-download", title: "Import", summary: "From Notion, Keep, Todoist or CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
+  { id: "data", category: "data", icon: "table-chart", title: "Your data", summary: "Every app's data and workflows", keywords: "database records browse manage tables workflows schedules", href: "/data" },
 
-  { id: "ai", category: "apps", icon: "auto-awesome", title: "AI", summary: "Your key or server, or this device's own AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama gemini claude openai key" },
-  { id: "apps", category: "apps", icon: "apps", title: "Apps", summary: "What's installed, updates, removing", keywords: "installed manage uninstall catalog remove update" },
+  { id: "ai", category: "ai", icon: "auto-awesome", title: "AI", summary: "Your key, server or this device's AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama lm studio gemini claude openai key server browser" },
+
+  { id: "apps", category: "apps", icon: "apps", title: "Apps", summary: "What's installed, repair, clear, remove", keywords: "installed manage uninstall catalog remove update clear data repair" },
   { id: "sources", category: "apps", icon: "storefront", title: "App sources", summary: "Where new apps come from", keywords: "catalog registry install feed repository publisher keys" },
-  { id: "lock", category: "apps", icon: "lock", title: "One app only", summary: "Lock Utopia to a single app", keywords: "lock kiosk single exit code pin focus child" },
-  { id: "solo", category: "apps", icon: "filter-1", title: "Show as one app", summary: "Give an app its own icon and window", keywords: "solo merge single launcher standalone child apps" },
+  { id: "home", category: "apps", icon: "grid-view", title: "Home screen", summary: "Layout, grid, background", keywords: "layout grid labels widgets launcher dock wallpaper background start folders covers" },
+  { id: "solo", category: "apps", icon: "filter-1", title: "Show as one app", summary: "An app with its own icon", keywords: "solo merge single launcher standalone child apps of their own home screen" },
+  { id: "features", category: "apps", icon: "smartphone", title: "Phone features", summary: "Try camera, NFC, push, widgets", keywords: "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
+  { id: "shortcuts", category: "apps", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
 
-  { id: "features", category: "device", icon: "smartphone", title: "Phone features", summary: "Try the camera, NFC, push, places, widgets and more", keywords: "camera nfc tag sensors bluetooth hardware permissions push notification place geofence arrive leave widget background test try" },
-  { id: "shortcuts", category: "device", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a computer or tablet keyboard", keywords: "keys hotkeys accessibility bindings" },
+  { id: "privacy", category: "privacy", icon: "privacy-tip", title: "Privacy", summary: "What each app may use, read and send", keywords: "permissions revoke allow call log data access tracking dashboard shared locked apps lock again relock" },
+  { id: "lock", category: "privacy", icon: "lock", title: "One app only", summary: "Lock Utopia to a single app", keywords: "lock kiosk single exit code pin focus child touch id windows hello guided access" },
 
-  { id: "storage", category: "data", icon: "folder", title: "Storage", summary: "This device, a folder, Google Drive or Drime", keywords: "space disk device folder webdav drive drime save location sync" },
-  { id: "data", category: "data", icon: "table-chart", title: "Data", summary: "Browse every app's data", keywords: "database records browse manage tables" },
-  { id: "import", category: "data", icon: "file-download", title: "Import", summary: "Bring data in from Notion, Keep, Todoist, CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
-  { id: "backup", category: "data", icon: "backup", title: "Backup", summary: "Save and restore everything", keywords: "export restore copy safety" },
+  { id: "appearance", category: "look", icon: "palette", title: "Appearance", summary: "Light or dark, colour, font", keywords: "theme dark light mode accent colour color display font density" },
+  { id: "accessibility", category: "look", icon: "accessibility-new", title: "Accessibility", summary: "Text size, contrast, motion", keywords: "text size scale high contrast reduce motion vision legible large a11y" },
+  { id: "language", category: "look", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
 
-  { id: "connections", category: "connections", icon: "link", title: "Connections", summary: "Notion, Google, Linear, GitHub, webhooks", keywords: "accounts link oauth integrations services connectors sign in mcp" },
-  { id: "privacy", category: "connections", icon: "privacy-tip", title: "Privacy", summary: "What each app read and sent", keywords: "permissions call log data access tracking dashboard" },
-
-  { id: "help", category: "about", icon: "help-outline", title: "Help", summary: "How everything works", keywords: "docs documentation guide manual support learn how reference" },
-  { id: "welcome", category: "about", icon: "waving-hand", title: "Welcome", summary: "The intro tour again", keywords: "onboarding intro tour getting started" },
-  { id: "diagnostics", category: "about", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, device checks", keywords: "logs debug version about system info" },
+  { id: "help", category: "help", icon: "help-outline", title: "Help", summary: "The guide, the reference, the intro again", keywords: "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
+  { id: "diagnostics", category: "help", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, device checks", keywords: "logs debug version about system info" },
 ];
 
 /** Fold case and accents so "idioma" matches "Idioma" and a search for "cafe" finds "café". */

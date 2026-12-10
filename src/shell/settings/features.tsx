@@ -26,15 +26,15 @@ const opt = <T,>(name: () => T): T | null => {
 const PHONE: Feature[] = [
   f("nfc", "nfc", "NFC tag"),
   {
-    icon: "edit", label: "Write a test NFC tag", note: "Writes a link to this page onto a blank or rewritable tag. Tap the tag later and Utopia opens here.",
+    icon: "edit", label: "Write a test NFC tag", note: "Tapping the tag later opens this page.",
     run: async () => ((await native("nfc", { write: link("settings/features") })) === undefined ? "Written" : "Written: tap the tag to try it"),
   },
   {
-    icon: "campaign", label: "Push from outside", note: "Lets your always-on runner or a webhook reach this phone while Utopia is closed.",
+    icon: "campaign", label: "Push from outside", note: "Your runner or a webhook reaches this phone while Utopia is closed.",
     run: async () => { const r = await registerPush(); if (!r.ok) throw new Error(r.why ?? "Not available"); return "Ready: this phone can get push"; },
   },
   {
-    icon: "place", label: "Place triggers (arrive / leave)", note: "Make a rule in an app's Workflows: When I arrive at or leave a place. This checks that the phone can watch places with Utopia closed.",
+    icon: "place", label: "Place triggers (arrive / leave)", note: "Checks the phone can watch places for Workflows rules.",
     run: async () => {
       if (web) throw new Error("Phones only: browsers and computers can't watch places");
       const Loc = opt(() => require("expo-location") as typeof import("expo-location"));
@@ -57,7 +57,7 @@ const PHONE: Feature[] = [
     },
   },
   {
-    icon: "update", label: "Background runs", note: "Runs apps' schedules and timed workflow rules while Utopia is closed, about every 15 minutes when the phone allows.",
+    icon: "update", label: "Background runs", note: "Schedules and timed rules run about every 15 minutes while closed.",
     run: async () => {
       if (web) throw new Error("Phones only: here they catch up each time you open Utopia");
       const BT = opt(() => require("expo-background-task") as typeof import("expo-background-task"));
@@ -145,7 +145,7 @@ export function Features() {
   };
   return (
     <View style={{ gap: theme.space(5) }}>
-      <Muted>What apps can use on this {web ? "browser" : "phone"}. Tap Test to try each one for real; a ✗ says what to change.</Muted>
+      <Muted>What apps can use on this {web ? "browser" : "phone"}. Test tries each one; a ✗ says what to change.</Muted>
       {GROUPS.map(([title, rows]) => (
         <Section key={title} title={title}>
           {rows.map((x) => (

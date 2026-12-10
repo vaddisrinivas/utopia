@@ -39,7 +39,10 @@ import { log } from "./log";
 import { onChanged, saveFailed } from "./storage";
 import { secret, setSecret } from "./secrets";
 import { client } from "./ai";
-import { merge3, space, syncOnce, type Conflict } from "./sync";
+import { merge3, newCode, space, syncOnce, type Conflict } from "./sync";
+import { isNostr, nostrIo } from "./nostr";
+import { googleIo } from "./google";
+import { vaultIn, vaultOut } from "./vault";
 import { close, Closed, joinShare, newShare, roleOf, rotate, slice, syncShare, within, type Asks, type Members, type Role, type Share as LiveShare, type Slice } from "./shared";
 import { forgetReminders, remind, when } from "./reminders";
 import { deflateSync, Inflate, strFromU8, strToU8 } from "fflate";
@@ -76,6 +79,8 @@ ring.read = () => read<Ring>("utopia:keys", {});
 ring.write = (r) => write("utopia:keys", r);
 
 const keys: Record<string, ReturnType<typeof space>> = {};
+const syncSecret = (): { relay: string; code: string } | null => { try { return JSON.parse(secret("sync")); } catch { return null; } };
+const vaultKey = () => { const code = library.vaultCode(); return (keys[code] ??= space(code)).key; };
 const synced = new Set<() => void>();
 onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload like after a sync
 const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonObject) => void>();
@@ -200,6 +205,7 @@ export const library = {
     folders: homeFolders(read("utopia:folders", [])), // home folders (home.ts), always present: [] says they were all deleted
     ...(() => { const locks = snapLocks(library.ids()); return locks && { locks }; })(),
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
+    ...(() => { const vault = vaultOut(vaultKey()); return Object.keys(vault).length ? { vault } : {}; })(), // your secrets and connector settings, sealed
   }),
   /**
    * Takes in a merged snapshot. A changed app passes the link gate (check, signature, the pin here, else the one that came with it);
@@ -242,6 +248,7 @@ export const library = {
     write("utopia:gone", s.gone ?? {});
     write("utopia:changed", { ...read("utopia:changed", {}), ...s.changed });
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
+    vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
     return library.snapshot();
   },
   // --- push from outside (N7): each device's Expo push token, kept in the synced snapshot so the always-on runner (runner/*)
@@ -277,14 +284,21 @@ export const library = {
   },
   /** Values that lost a sync clash (newest first), kept 90 days. */
   conflicts: () => read<Conflict[]>("utopia:conflicts", []),
-  syncConfig: (): { relay: string; code: string } | null => { try { return JSON.parse(secret("sync")); } catch { return null; } },
-  setSync: (c: { relay: string; code: string } | null) => (setSecret("sync", c ? JSON.stringify(c) : ""), ls().removeItem("utopia:syncBase")),
+  /** Sync on: where to (a relay URL, "nostr" for the public Nostr relays, "google" for your Google account) and your code. Null while off; the code stays (vaultCode). */
+  syncConfig: (): { relay: string; code: string } | null => { const c = syncSecret(); return c?.relay && c.code ? c : null; },
+  /** Off (null) keeps your code: it is who you are on every device (docs/design/everywhere.md). A new code starts a fresh merge. */
+  setSync: (c: { relay: string; code: string } | null) => {
+    if (!c || c.code !== syncSecret()?.code) ls().removeItem("utopia:syncBase");
+    setSecret("sync", JSON.stringify(c ?? { relay: "", code: library.vaultCode() }));
+  },
+  /** Your sync code, made on first use: the key your secrets travel under, whether sync is on or not. */
+  vaultCode: (): string => { const c = syncSecret(); if (c?.code) return c.code; const code = newCode(); setSecret("sync", JSON.stringify({ relay: "", code })); return code; },
   syncedAt: () => read<number>("utopia:syncAt", 0),
   folderAt: () => read<number>("utopia:folderAt", 0),
   /** Every sync target in turn: the encrypted relay, then your folder. */
   async sync(ask = false): Promise<boolean> {
     try {
-      const relay = await library.syncRelay(), folder = await library.syncFolder(ask);
+      const relay = await library.syncRelay(ask), folder = await library.syncFolder(ask);
       for (const id of Object.keys(library.shares())) await library.syncShared(id).catch((e) => log(id, "sync", (e as Error).message)); // one share failing doesn't stop the rest
       if (relay || folder) synced.forEach((f) => f());
       return relay || folder;
@@ -306,13 +320,13 @@ export const library = {
     write("utopia:folderAt", Date.now());
     return true;
   },
-  async syncRelay(): Promise<boolean> {
-    const c = library.syncConfig();
-    if (!c) return false;
+  async syncRelay(ask = false): Promise<boolean> {
+    const c = library.syncConfig(), io = c?.relay === "google" ? await googleIo(ask) : c && isNostr(c.relay) ? nostrIo(c.relay, (keys[c.code] ??= space(c.code))) : c?.relay;
+    if (!c || !io) return false; // your Google account without a token yet: a tap signs in again
     keys[c.code] ??= space(c.code);
     const seen = `utopia:syncRev:${keys[c.code].id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
     const v2 = `utopia:syncV2:${keys[c.code].id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
-    const merged = (await syncOnce(c.relay, c.code, read("utopia:syncBase", {}), library.snapshot(), keys[c.code], {
+    const merged = (await syncOnce(io, c.code, read("utopia:syncBase", {}), library.snapshot(), keys[c.code], {
       get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))), // highest revision seen: never accept lower
       tagged: () => read<boolean>(v2, false), tag: () => write(v2, true),
     }, merging)) as Snapshot;
@@ -531,7 +545,14 @@ export async function pickPackage(): Promise<UtopiaPackage | null> {
   return res.canceled ? null : readPackage(res.assets[0].uri);
 }
 /** An app file at `uri` (picked, shared in, or opened with Utopia). */
-export const readPackage = async (uri: string) => parsePackage(JSON.parse(Platform.OS === "web" ? await fetch(uri).then((r) => r.text()) : await new File(uri).text()));
+export const readPackage = async (uri: string) => parsePackage(JSON.parse(await readText(uri)));
+/** A picked or shared file's text. */
+export const readText = (uri: string) => (Platform.OS === "web" ? fetch(uri).then((r) => r.text()) : new File(uri).text());
+/** Pick a text file (JSON by default): its text, or null if cancelled. */
+export async function pickText(types = ["application/json"]): Promise<string | null> {
+  const res = await DocumentPicker.getDocumentAsync({ type: [...types, "*/*"], copyToCacheDirectory: true });
+  return res.canceled ? null : readText(res.assets[0].uri);
+}
 
 /** Native ops a package may call (gated by its declared permissions at install). */
 /** Web: shrink a picked photo to a small JPEG data URL so it fits in local storage. Native: copy it out of the picker cache (a media file). */

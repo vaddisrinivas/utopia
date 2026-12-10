@@ -8,8 +8,9 @@ export type OAuth = { authorize: string; token: string; clientId: string; scopes
 /**
  * `watch`: what a Workflows rule `when: "connector"` watches for new items: the field that names each, and the argument that takes the last check's time.
  * `tool` (MCP transport only): the MCP tool this op calls (defaults to the op's `name`, then its key); an MCP op has no `path`, and `body` is the tool's arguments.
+ * `about`, `input`, `ro`: an op made from a server's tool list (mcpOps): its description, input JSON Schema, and whether it only reads.
  */
-export type Op = { name?: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; path?: string; tool?: string; query?: Record<string, unknown>; body?: unknown; pick?: string; watch?: { id: string; since?: string } };
+export type Op = { name?: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; path?: string; tool?: string; query?: Record<string, unknown>; body?: unknown; pick?: string; watch?: { id: string; since?: string }; about?: string; input?: unknown; ro?: true };
 /** `transport`: how a call is made. `"http"` (default): REST, one op → one request under `base`. `"mcp"`: `base` is an MCP server's Streamable-HTTP endpoint and each op → one `tools/call`. */
 export type Connector = { id: string; name: string; icon?: string; base: string; transport?: "http" | "mcp"; auth: Auth; headers?: Record<string, string>; browser?: boolean; ops: Record<string, Op> };
 /**
@@ -165,8 +166,9 @@ export async function callConnector(c: Connector, op: string, args: Record<strin
   return pick(v, o.pick);
 }
 
-// --- MCP transport (docs/design/mcp.md): an MCP server as a connector. One JSON-RPC 2.0 message per call on the single
-// Streamable-HTTP endpoint (`base`), stateless (no initialize/session handshake), so it rides the same relay `/fwd` as REST. ---
+// --- MCP transport (docs/design/mcp.md): an MCP server as a connector. JSON-RPC 2.0 on the single Streamable-HTTP endpoint
+// (`base`): one `initialize` per server and account, its Mcp-Session-Id reused until the server forgets it (404, then once more
+// from `initialize`). A server that sends no session id, or refuses `initialize`, is called statelessly. Rides the relay `/fwd` like REST. ---
 /** An MCP message out of an SSE or JSON answer: the last `data:` line that parses as an object, else the plain JSON. */
 const mcpParse = (text: string): unknown => {
   const t = text.trim();
@@ -189,36 +191,91 @@ const mcpValue = (result: unknown): unknown => {
   if (text) { try { return JSON.parse(text); } catch { return text; } }
   return result.content ?? result;
 };
-/** One JSON-RPC request to the MCP endpoint, the result unwrapped (a JSON-RPC error, or a non-200 with no message, throws the server's own reason). */
+// Open sessions, in memory only: endpoint + token → the headers each later message carries (Mcp-Session-Id, MCP-Protocol-Version).
+const sessions = new Map<string, Promise<Record<string, string>>>();
+/** Forget every MCP session (tests; a server forgetting one is handled on its own). */
+export const mcpForget = () => sessions.clear();
+/** One JSON-RPC request to the MCP endpoint, the result unwrapped (a JSON-RPC error, or a non-200 with no message, throws the server's own reason; a 401 carries `www`, its WWW-Authenticate). */
 async function mcpRpc(c: Connector, endpoint: string, method: string, params: unknown, cred: Cred, f: typeof fetch, via?: string): Promise<unknown> {
-  const headers: Record<string, string> = { accept: "application/json, text/event-stream", "content-type": "application/json", ...c.headers };
-  authorize(c, cred, headers);
-  const { r, text } = await send(c, endpoint, endpoint, "POST", headers, JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), f, via);
-  const msg = mcpParse(text);
-  if (isObj(msg) && isObj(msg.error)) throw Object.assign(new Error(`${c.name} said ${typeof msg.error.message === "string" ? msg.error.message : "an MCP error"}`), { status: r.status });
-  if (!r.ok || !isObj(msg)) throw Object.assign(new Error(`${c.name} said ${r.status}`), { status: r.status });
+  const post = async (method: string, params: unknown, extra: Record<string, string>, note = false) => {
+    const headers: Record<string, string> = { accept: "application/json, text/event-stream", "content-type": "application/json", ...c.headers, ...extra };
+    authorize(c, cred, headers);
+    const { r, text } = await send(c, endpoint, endpoint, "POST", headers, JSON.stringify({ jsonrpc: "2.0", ...(!note && { id: 1 }), method, params }), f, via);
+    return { r, msg: mcpParse(text) };
+  };
+  const fail = (r: Response, msg: unknown) =>
+    Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
+  const key = `${endpoint} ${cred.token ?? ""}`;
+  const open = () => {
+    let p = sessions.get(key);
+    if (!p) sessions.set(key, (p = (async () => {
+      const { r, msg } = await post("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Utopia", version: "1" } }, {});
+      if (r.status === 401) throw fail(r, msg);
+      const sid = r.headers.get("mcp-session-id"), v = isObj(msg) && isObj(msg.result) ? msg.result.protocolVersion : undefined;
+      const extra: Record<string, string> = { ...(sid && { "mcp-session-id": sid }), ...(typeof v === "string" && { "mcp-protocol-version": v }) };
+      if (r.ok && isObj(msg) && msg.result) await post("notifications/initialized", undefined, extra, true).catch(() => {});
+      return extra;
+    })().catch((e) => (sessions.delete(key), Promise.reject(e)))));
+    return p;
+  };
+  let extra = await open(), { r, msg } = await post(method, params, extra);
+  if (r.status === 404 && extra["mcp-session-id"]) { // the session expired: start a new one, once
+    sessions.delete(key);
+    ({ r, msg } = await post(method, params, (extra = await open())));
+  }
+  if (!r.ok || !isObj(msg) || isObj(msg.error)) throw fail(r, msg);
   return msg.result;
 }
-const mcpBase = (c: Connector, cred: Cred) => (c.base === "ask" ? cred.base ?? "" : c.base).replace(/\/+$/, "");
+/** The endpoint: a query string is kept (some hosted servers put the user in it), but only the rest has to be a base a token may go to. */
+const mcpBase = (c: Connector, cred: Cred) => {
+  const b = c.base === "ask" ? cred.base ?? "" : c.base, q = b.indexOf("?"), at = (q < 0 ? b : b.slice(0, q)).replace(/\/+$/, "");
+  if (!baseOk(at)) throw new Error(`${c.name} needs a web address: connect it in Settings → Connections`);
+  if (c.auth.type !== "none" && !cred.token) throw new Error(`Connect ${c.name} in Settings → Connections`);
+  return q < 0 ? at : at + b.slice(q);
+};
 /** An op on an MCP connector → one `tools/call`. The op's `tool` (or its `name`/key) is the tool; its `body` filled from `args` (or `args` itself) the arguments. */
 export async function callMcp(c: Connector, op: string, args: Record<string, unknown>, cred: Cred, f: typeof fetch = (...a) => fetch(...a), via?: string): Promise<unknown> {
   const o = Object.hasOwn(c.ops, op) ? c.ops[op] : undefined;
   if (!o) throw new Error(`${c.name} has no ${op}`);
-  const base = mcpBase(c, cred);
-  if (!baseOk(base)) throw new Error(`${c.name} needs a web address: connect it in Settings → Connections`);
-  if (c.auth.type !== "none" && !cred.token) throw new Error(`Connect ${c.name} in Settings → Connections`);
-  const name = o.tool ?? o.name ?? op, toolArgs = o.body !== undefined ? fill(o.body, args) : args;
+  const base = mcpBase(c, cred), name = o.tool ?? o.name ?? op, toolArgs = o.body !== undefined ? fill(o.body, args) : args;
   const result = await mcpRpc(c, base, "tools/call", { name, arguments: toolArgs ?? {} }, cred, f, via);
   if (isObj(result) && result.isError) throw new Error(`${c.name}: ${mcpText(result) || "that tool failed"}`);
   return o.pick ? pick(result, o.pick) : mcpValue(result);
 }
+export type McpTool = { name: string; title?: string; description?: string; inputSchema?: unknown; annotations?: { readOnlyHint?: boolean } };
 /** The MCP server's own tool list (`tools/list`), each `{ name, description?, inputSchema? }` — for an app or the picker to show what it offers. */
-export async function mcpTools(c: Connector, cred: Cred, f: typeof fetch = (...a) => fetch(...a), via?: string): Promise<{ name: string; description?: string; inputSchema?: unknown }[]> {
-  const base = mcpBase(c, cred);
-  if (!baseOk(base)) throw new Error(`${c.name} needs a web address: connect it in Settings → Connections`);
-  if (c.auth.type !== "none" && !cred.token) throw new Error(`Connect ${c.name} in Settings → Connections`);
-  const result = await mcpRpc(c, base, "tools/list", {}, cred, f, via);
-  return isObj(result) && Array.isArray(result.tools) ? (result.tools as { name: string; description?: string; inputSchema?: unknown }[]) : [];
+export async function mcpTools(c: Connector, cred: Cred, f: typeof fetch = (...a) => fetch(...a), via?: string): Promise<McpTool[]> {
+  const result = await mcpRpc(c, mcpBase(c, cred), "tools/list", {}, cred, f, via);
+  return isObj(result) && Array.isArray(result.tools) ? (result.tools as McpTool[]) : [];
+}
+/** A server's tools as ops, one each, so apps, Workflows and the assistant use them with no hand-written op. The key is the tool's name made op-safe. */
+export const mcpOps = (tools: McpTool[]): Record<string, Op> =>
+  Object.fromEntries(tools.filter((t) => isObj(t) && typeof t.name === "string" && t.name).map((t) => [
+    t.name.replace(/\W/g, "_").replace(/^[^A-Za-z]/, "t$&"),
+    { tool: t.name, name: t.title ?? t.name, ...(t.description && { about: String(t.description).slice(0, 500) }), ...(isObj(t.inputSchema) && { input: t.inputSchema }), ...(t.annotations?.readOnlyHint && { ro: true as const }) },
+  ]));
+
+/**
+ * MCP authorization (spec 2025-06-18): after a 401, where to sign in. The resource metadata named in WWW-Authenticate (else the
+ * server's well-known one) gives the authorization server; its metadata the endpoints; dynamic client registration a public client
+ * for `redirect`. The OAuth to put in the connector's `auth.oauth`; signIn then runs the usual PKCE sign-in.
+ */
+export async function mcpOAuth(base: string, www: string | undefined, redirect: string, f: typeof fetch = (...a) => fetch(...a)): Promise<OAuth> {
+  const json = async (u: string, init?: RequestInit) => {
+    const r = await f(u, { ...init, headers: { accept: "application/json", ...init?.headers } });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !isObj(j)) throw new Error(`${new URL(u).host} has no sign-in for this server`);
+    return j;
+  };
+  const at = new URL(base), meta = /resource_metadata="([^"]+)"/.exec(www ?? "")?.[1] ?? `${at.origin}/.well-known/oauth-protected-resource`;
+  const pr = await json(meta).catch(() => ({}) as Record<string, unknown>), issuer = String((Array.isArray(pr.authorization_servers) && pr.authorization_servers[0]) || at.origin).replace(/\/+$/, "");
+  const iu = new URL(issuer), path = iu.pathname === "/" ? "" : iu.pathname;
+  const as = await json(`${iu.origin}/.well-known/oauth-authorization-server${path}`).catch(() => json(`${iu.origin}/.well-known/openid-configuration${path}`));
+  if (typeof as.authorization_endpoint !== "string" || typeof as.token_endpoint !== "string" || typeof as.registration_endpoint !== "string") throw new Error(`${iu.host} doesn't let apps register: paste a token instead`);
+  const reg = await json(as.registration_endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "Utopia", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" }) });
+  if (typeof reg.client_id !== "string") throw new Error(`${iu.host} didn't register Utopia`);
+  const scopes = Array.isArray(pr.scopes_supported) ? pr.scopes_supported.filter((s): s is string => typeof s === "string") : [];
+  return { authorize: as.authorization_endpoint, token: as.token_endpoint, clientId: reg.client_id, ...(scopes.length && { scopes }), params: { resource: base.split("?")[0] } };
 }
 
 // OAuth 2 sign-in with PKCE (RFC 7636): no client secret anywhere, so only services that take a public client work.

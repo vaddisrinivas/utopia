@@ -1,10 +1,11 @@
 // Connectors (docs/design/connectors.md): outside services as data, called on your account, only where you allowed it.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { CONNECTORS } from "../packages/connectors";
+import { CONNECTORS as BUILT_IN } from "../packages/connectors";
+import { CONNECTORS } from "./fixtures/connectors";
 // @ts-expect-error tsx-only script path
 import { fromOpenApi } from "../scripts/connector.mts";
-import { accountOf, accounts, allowApp, appsFor, authorizeUrl, builtIn, callConnector, connCalls, connectorProblems, cred, exchangeCode, forgetCalls, parseTarget, pkce, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
+import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, authorizeUrl, builtIn, callConnector, connCalls, connectorProblems, cred, exchangeCode, forgetCalls, parseTarget, pkce, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
 import { runFlows, targets, testFlow } from "../src/utopia/flows";
 import { parsePack, ruleApps } from "../src/utopia/pack";
 import { asksMore, check, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
@@ -32,6 +33,7 @@ beforeEach(() => {
   mem.notes = [];
   calls = [];
   answer = () => Response.json({ ok: true });
+  setBuiltIns(CONNECTORS); // the old built-ins as test data for the REST paths
   const ls = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) });
   vi.stubGlobal("fetch", fake);
@@ -43,11 +45,10 @@ const make = (id: string, connectors: unknown, extra: Record<string, unknown> = 
   ({ name: id, description: "", utopia: { v: 1, id, permissions: ["web"], connectors, actions: { find: [{ native: "connector", args: { use: "notion.search", query: "${/q}" }, into: "/found" }] }, ...extra }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { q: "", found: [], notes: [] }, components: [{ id: "root", component: "Button", child: "t", action: { event: { name: "find" } } }, { id: "t", component: "Text", text: "Find" }] } }] }) as unknown as UtopiaPackage;
 
 describe("built-in connectors", () => {
-  it("are all valid, one file each, loaded on demand", async () => {
-    const files = readdirSync("packages/connectors").filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
-    expect(Object.keys(CONNECTORS).sort()).toEqual(files);
-    for (const c of Object.values(CONNECTORS)) expect(connectorProblems(c)).toEqual([]);
-    expect(Object.keys(await builtIn())).toContain("notion");
+  it("there are none: MCP servers you add (and an app's own) are the connectors", async () => {
+    expect(BUILT_IN).toEqual({});
+    expect(readdirSync("packages/connectors").filter((f) => f.endsWith(".json"))).toEqual([]);
+    for (const c of Object.values(CONNECTORS)) expect(connectorProblems(c)).toEqual([]); // the old ones, kept as REST test data
   });
 
   it("Drime's is what scripts/connector.mts makes from packages/drime/openapi.yaml", () => {
@@ -341,5 +342,41 @@ describe("the privacy call log (N15)", () => {
     await go("search");
     forgetCalls();
     expect(localStorage.getItem("utopia:connlog")).toBeNull();
+  });
+});
+
+describe("MCP servers you add by hand", () => {
+  const srv = (id: string): Connector => ({ id, name: "My MCP", transport: "mcp", base: "https://mcp.example.com/mcp", auth: { type: "bearer" }, browser: false, ops: { search: { tool: "search" } } });
+
+  it("add, edit, remove: any number, kept as a setting; removing forgets the account", async () => {
+    const a = serverId("My MCP");
+    expect(a).toBe("mcp-my-mcp");
+    setServer(a, srv(a));
+    const b = serverId("My MCP");
+    expect(b).toBe("mcp-my-mcp-2");
+    setServer(b, { ...srv(b), name: "Second" });
+    setServer(a, { ...srv(a), name: "Renamed" }); // edit replaces in place
+    expect(myServers().map((s) => [s.id, s.name])).toEqual([["mcp-my-mcp-2", "Second"], ["mcp-my-mcp", "Renamed"]]);
+    expect(JSON.parse(localStorage.getItem("utopia:mcpServers")!)).toHaveLength(2);
+    expect((await accounts({})).map((u) => u.key)).toEqual(expect.arrayContaining([a, b]));
+    setCred(a, { token: "T" });
+    allowApp(a, "workflows");
+    expect(workflowTargets(() => undefined)).toContainEqual({ label: "🔌 Renamed › search", value: `connector:${a}/search` });
+    setServer(a, null);
+    expect(cred(a)).toBeUndefined();
+    expect(appsFor(a)).toEqual([]);
+    setServer(b, null);
+    expect(localStorage.getItem("utopia:mcpServers")).toBeNull();
+  });
+
+  it("apps and Workflows reach it by key, only once allowed", async () => {
+    setServer("mcp-x", srv("mcp-x"));
+    expect((await usesOf("notes", ["mcp-x"]))[0]).toMatchObject({ key: "mcp-x", own: false });
+    expect((await accountOf("mcp-x", () => undefined)).def.name).toBe("My MCP");
+    setCred("mcp-x", { token: "T" });
+    answer = () => Response.json({ jsonrpc: "2.0", id: 1, result: { structuredContent: { hits: 1 } } });
+    await expect(runAs("assistant", { key: "mcp-x", def: srv("mcp-x"), own: false }, "search", {})).rejects.toThrow("Allow this app");
+    allowApp("mcp-x", "assistant");
+    expect(await runAs("assistant", { key: "mcp-x", def: srv("mcp-x"), own: false }, "search", {})).toEqual({ hits: 1 });
   });
 });

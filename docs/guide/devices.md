@@ -19,7 +19,7 @@ Testing a reminder sets one for 5 seconds from now, then daily. Use **Cancel the
 
 An app must say which features it needs. You approve them when you install it. Later you can change your mind.
 
-- Settings → Apps: each app has a switch per feature ("Can use Camera"), plus **Revoke**.
+- Settings → Privacy: each app has a switch per feature ("Can use Camera"), plus **Revoke**.
 - Settings → Privacy: the same switches, what each app used this week, and its recent calls to outside services.
 
 A switched-off feature is refused when the app tries it. Switches are per device and are not synced.

@@ -72,7 +72,7 @@ newer data kept: 2
       TextField#p_pct label="Percent" variant="number" value="20" weight=1 placeholder="20"
     ChoicePicker#net_pick label="Network" options=[{"label":"Goes offline","value":"offline"},{"label":"…#52bb113ffa value=["offline"] variant="mutuallyExclusive" displayStyle="chips"
     Text#watch_sub text="For a connected service: pick what to watch. Checked …#73a57f0ed5 variant="caption"
-    Text#watch_none text="Nothing to watch yet: connect Notion, GitHub, Linear,…#bfb09fd3d4 variant="caption"
+    Text#watch_none text="Nothing to watch yet: an app's own connector that can…#9d2793a1b0 variant="caption"
     List#watch
       rows /$apps/$watches ×0
     Badge#watch_on text="Nothing picked" tone="muted" icon="mdi:eye-outline"
@@ -195,7 +195,7 @@ save button={} toast=["Pick what starts it (When…)"]
 {"@call":"if","args":{"condition":{"@call"…#b5e68d91c3 → "Set up a sync relay first (Settings → Storage…#3d9272373f
 {"@call":"if","args":{"condition":{"@call"…#30d5183d5d → "No apps switched on yet — Settings → Your data."
 {"@call":"if","args":{"condition":{"@call"…#d6fbaf540f → "⚠️ No apps to connect yet. Switch apps on in …#9a59a011fe
-{"@call":"if","args":{"condition":{"@call"…#f5f9dc8157 → "Nothing to watch yet: connect Notion, GitHub,…#bfb09fd3d4
+{"@call":"if","args":{"condition":{"@call"…#411a78859e → "Nothing to watch yet: an app's own connector …#9d2793a1b0
 {"@call":"if","args":{"condition":{"@call"…#957d8c5cc6 → "When … gets a new item → …"
 {"@call":"if","args":{"condition":{"@call"…#4936201712 → "muted"
 {"@call":"if","args":{"condition":{"@call"…#876f27b734 → "Nothing picked"

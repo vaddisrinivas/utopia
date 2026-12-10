@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import habits from "../apps/habits.utopia.json";
 // @ts-expect-error tsx-only script path
@@ -131,7 +131,7 @@ describe("runtime + renderer", () => {
     let saved: unknown;
     const rt = new AppRuntime(parsePackage(habits), undefined, { save: (d) => (saved = d), native: async (k, a) => void shared.push([k, a]) });
     render(<AppView runtime={rt} />);
-    expect(screen.getAllByText("Drink water").length).toBe(2);
+    await waitFor(() => expect(screen.getAllByText("Drink water").length).toBe(2)); // the chart has the label too, once it loads (the first time one shows)
     expect(rt.data.stats).toEqual({ done: 1, total: 2 });
 
     fireEvent.click(screen.getByText("⬜️"));

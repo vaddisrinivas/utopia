@@ -11,7 +11,7 @@ Utopia can show just one app and hide everything else. Use it for a kid's tablet
 
 ### Turn it on
 
-1. Open **Settings → Apps → One app only**.
+1. Open **Settings → Privacy & security → One app only**.
 2. Search and tap the app.
 3. Optional: type an **Exit code**, 4 to 12 digits.
 4. Tap **Show only (app name)**.
@@ -27,13 +27,15 @@ Open the gear in the locked app. Settings opens only after a check:
 
 ### Turn it off
 
-Open **Settings → Apps → One app only** and tap **Show all apps**. To change the app or the code, pick again and tap the button. Leave the code field empty to keep your current code.
+Open **Settings → Privacy & security → One app only** and tap **Show all apps**. To change the app or the code, pick again and tap the button. Leave the code field empty to keep your current code.
 
 ### Device check on the web
 
-On the web, the check uses a passkey, so Touch ID or Windows Hello. This is off by default. Turn on **Touch ID or Windows Hello instead of the code** in the same section. The first time you enter the code, Utopia saves a passkey for the site in your device's passwords. Until you turn it on, the web uses only the code.
+On the web, the check uses a passkey, so Touch ID or Windows Hello. This is off by default. Turn on **Touch ID or Windows Hello instead of the code** under **More** in the same section. The first time you enter the code, Utopia saves a passkey for the site in your device's passwords. Until you turn it on, the web uses only the code.
 
 ### Extra protection on phones
+
+The same tips show under **More** in One app only.
 
 - **Android:** with an exit code, Utopia also pins the screen so the phone stays in Utopia. In Android Settings → Security → App pinning, turn on locking the phone before unpinning. Otherwise someone can unpin by holding Back and Overview. Pinning ends when the phone restarts. It starts again when you open Utopia.
 - **iPhone:** turn on Guided Access (Settings → Accessibility → Guided Access) and triple-click the side button in Utopia.
@@ -61,7 +63,7 @@ This is separate from the kiosk. In the app list's long-press menu, choose **Loc
 
 - The app's data is encrypted wherever it goes: on the device, in History, in sync and in backups.
 - It opens with your device's own check: Face ID, Touch ID or the phone passcode.
-- It locks again after Utopia has been in the background for a while. Change this under **Settings → Apps → Locked apps lock again after**. The default is 5 minutes.
+- It locks again after Utopia has been in the background for a while. Change this under **Settings → Privacy → Locked apps lock again after**. The default is 5 minutes.
 - Other apps, workflows, search and the AI can't read a locked app's data.
 - Your other devices get the key through your sync code.
 - **There is no recovery.** If every device that holds the key is lost, the data is gone for good.

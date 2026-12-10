@@ -25,7 +25,7 @@ Search above, or start here:
 
 ## Apps working together
 
-- [Connectors](connectors.md): Notion, GitHub, Linear, Google and more.
+- [Connectors](connectors.md): your MCP servers (Composio, Pipedream, Nango, your own), for apps, Workflows and the Assistant.
 - [Workflows](workflows.md): rules on items, time, battery, network, place and outside services.
 - [Action links and NFC](action-links.md): run an action from a link, QR code or tag.
 - [Share into Utopia](share-into.md): send things from other apps into a list.

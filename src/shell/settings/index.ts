@@ -15,7 +15,6 @@ import { Language } from "./language";
 import { OneApp } from "./lock";
 import { Privacy } from "./privacy";
 import { ShowAsOne } from "./solo";
-import { Welcome } from "./welcome";
 import { Shortcuts } from "./shortcuts";
 import { Sources } from "./sources";
 import { Storage } from "./storage";
@@ -38,7 +37,6 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   language: Language,
   ai: Ai,
   shortcuts: Shortcuts,
-  welcome: Welcome,
   apps: Apps,
   features: Features,
   lock: OneApp,

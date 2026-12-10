@@ -8,6 +8,7 @@ import { hasCode, lockTo, lockedApp, showAll } from "../../utopia/lock";
 import { passkeyOn, setPasskeyOn, webPasskeySupported } from "../../utopia/webPasskey";
 import type { SectionProps } from ".";
 import { t as tr } from "../strings";
+import { More } from "./more";
 
 const { color: c, size: t, space: s } = theme;
 
@@ -34,7 +35,7 @@ export function OneApp({ say }: SectionProps) {
   };
   return (
     <Section title={tr("oneApp.title")}>
-      <Muted>Utopia opens straight into one app and hides the rest: good for kids, a kitchen timer, sleep sounds or a shared tablet. To change it, come back here from the gear in that app.</Muted>
+      <Muted>Opens straight into one app and hides the rest. Come back here from the gear in that app.</Muted>
       {current && (
         <Row>
           <View style={{ flex: 1 }}><Text style={{ color: c.text, fontSize: t.lg }}>Showing only {current.utopia.icon} {current.name}{hasCode() ? " · exit code on" : ""}</Text></View>
@@ -47,10 +48,14 @@ export function OneApp({ say }: SectionProps) {
       </View>
       <Field value={pin} onChangeText={(x) => setPin(x.replace(/\D/g, ""))} keyboardType="number-pad" secureTextEntry maxLength={12} placeholder={now && hasCode() ? "New exit code (empty keeps yours)" : "Exit code (optional, 4+ digits)"} accessibilityLabel="Exit code" />
       <Btn label={chosen ? `Show only ${chosen.name}` : "Choose an app first"} kind="primary" disabled={!chosen || (pin.length > 0 && pin.length < 4)} onPress={lock} />
-      {hello !== null && (
-        <Row title="Touch ID or Windows Hello instead of the code" right={<Switch value={hello} onValueChange={(v) => (setPasskeyOn(v), setHello(v))} accessibilityLabel="Use Touch ID or Windows Hello for the exit code" trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />} />
-      )}
-      <Muted>With an exit code, coming back here takes Face ID or fingerprint, or the code.{hello !== null ? " On the web that needs the switch above: the first check saves a passkey for this site in your device's passwords." : ""} {PIN_TIP[Platform.OS === "android" ? "android" : Platform.OS === "ios" ? "ios" : "web"]}</Muted>
+      <Muted>With an exit code, leaving takes Face ID, fingerprint or the code.</Muted>
+      {/* the web's Touch ID / Windows Hello switch, and each platform's tip for a full lock: rare, so under More */}
+      <More>
+        {hello !== null && (
+          <Row title="Touch ID or Windows Hello instead of the code" sub="Saves a passkey for this site on the first check" right={<Switch value={hello} onValueChange={(v) => (setPasskeyOn(v), setHello(v))} accessibilityLabel="Use Touch ID or Windows Hello for the exit code" trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} />} />
+        )}
+        <Muted>{PIN_TIP[Platform.OS === "android" ? "android" : Platform.OS === "ios" ? "ios" : "web"]}</Muted>
+      </More>
     </Section>
   );
 }

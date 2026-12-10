@@ -14,11 +14,24 @@ Utopia is a home for small apps: habits, notes, money, timers and more. What you
 
 ![Settings](img/settings.png)
 
+## Settings
+
+Settings is one short list in six groups. Search finds any option, even one under **More**.
+
+- **Accounts & data**: Storage, Backup, Connections, Import, Your data.
+- **AI**: your key or server.
+- **Apps**: Apps, App sources, Home screen, Show as one app, Phone features, Keyboard shortcuts.
+- **Privacy & security**: Privacy (what each app may use), One app only.
+- **Look**: Appearance, Accessibility, Language.
+- **Help**: the guide, the reference, the intro again; Diagnostics.
+
+Rare or advanced options sit under a **More** row at the end of their panel. Tap it to open them.
+
 ## First run
 
-The first time Utopia opens, a three-card Welcome appears: your apps in one place, your data stays here, make your own. Tap **Start**.
+The first time Utopia opens, a Welcome appears: tap **Start fresh**, or **I have another device** to bring your apps over.
 
-To see it again: Settings → Welcome → **Show the intro**.
+To see it again: Settings → Help → **Show the intro**.
 
 ## The home screen
 
@@ -42,13 +55,13 @@ More apps can come from a source: Settings → App sources, then paste a link to
 
 ## Manage and remove apps
 
-Settings → Apps lists every installed app. For each one you can:
+Settings → Apps lists every installed app and how much it keeps. For each one you can:
 
-- Switch off a device feature it asked for (camera, location, and so on).
-- **Revoke** its consent.
 - **Clear data**: it starts as new. History keeps a copy.
 - **Remove**: the app and its data leave this device. You get an Undo.
 - **Repair with AI**, shown when an app keeps failing.
+
+What an app may use is in Settings → Privacy: a switch per device feature it asked for (camera, location, and so on), and **Revoke** for its consent.
 
 ## Inbox
 

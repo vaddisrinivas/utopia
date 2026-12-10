@@ -5,7 +5,7 @@ import { BRAND, brandErrors, link, repoUrl, type Brand } from "../src/brand";
 
 const ok: Brand = {
   name: "Kitchen Pal", slug: "kitchen-pal", id: "io.github.someone.kitchenpal", macId: "io.github.someone.kitchenpal.mac", scheme: "kitchenpal",
-  domain: "", repo: "someone/kitchen-pal", sources: [], google: { web: "", ios: "", android: "" }, connectors: {}, pushProjectId: "",
+  domain: "", repo: "someone/kitchen-pal", sources: [], google: { web: "", ios: "", android: "" }, pushProjectId: "",
 };
 
 describe("brand.json", () => {
@@ -26,7 +26,6 @@ describe("brand.json", () => {
     expect(e({ domain: "https://example.com" })).toMatch(/^domain:/);
     expect(e({ repo: "kitchen-pal" })).toMatch(/^repo:/);
     expect(e({ sources: ["http://plain.example/index.json"] })).toMatch(/^sources:/);
-    expect(e({ connectors: { notion: "" } })).toMatch(/^connectors:/);
     expect(e({ bundle: { solo: "a", lock: "b" } })).toMatch(/solo or lock/);
     expect(e({ bundle: { hide: ["settings" as never] } })).toMatch(/bundle\.hide/);
     expect(e({ bundle: { ai: { url: "ollama.local" } } })).toMatch(/bundle\.ai/);

@@ -19,8 +19,8 @@ export type Brand = {
   sources: string[];
   /** Google OAuth client ids per platform (public: sign-in uses PKCE, no secret). Baked in, Google Drive connects in one tap. */
   google: { web: string; ios: string; android: string };
-  /** Client ids for connectors whose sign-in says clientId "ask": connector id → your OAuth app's client id. */
-  connectors: Record<string, string>;
+  /** OneDrive and Dropbox app client ids for Backup (clouds.ts; public, PKCE). Missing: Settings asks for yours. */
+  clouds?: Partial<Record<"onedrive" | "dropbox", string>>;
   /** Expo project id for push from outside (empty: push stays off). */
   pushProjectId: string;
   /** What a new install starts with. All optional; empty keeps Utopia's defaults. */
@@ -60,7 +60,6 @@ export function brandErrors(b: Partial<Brand>): string[] {
   if (!str("repo") || !REPO.test(b.repo!)) out.push("repo: owner/name on GitHub");
   if (!Array.isArray(b.sources) || b.sources.some((s) => typeof s !== "string" || !/^https:\/\//.test(s))) out.push("sources: a list of https links");
   if (!b.google || ["web", "ios", "android"].some((k) => typeof (b.google as Record<string, unknown>)[k] !== "string")) out.push("google: { web, ios, android } client ids (\"\" for none)");
-  if (!b.connectors || typeof b.connectors !== "object" || Object.values(b.connectors).some((v) => typeof v !== "string" || !v)) out.push("connectors: connector id → client id");
   if (typeof b.pushProjectId !== "string") out.push('pushProjectId: an Expo project id, or ""');
   const n = b.bundle, app = (x: unknown) => x === undefined || (typeof x === "string" && /^[a-z0-9-]*$/.test(x)), url = (x: unknown) => x === undefined || x === "" || (typeof x === "string" && /^https?:\/\/\S+$/.test(x));
   if (n !== undefined) {

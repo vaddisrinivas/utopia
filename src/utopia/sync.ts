@@ -148,6 +148,9 @@ export function mergeSnapshots(base: Json, mine: Json, theirs: Json, now = Date.
   const key = (c: Conflict) => `${c.app}\n${c.path}\n${c.at}`, had = new Set<string>();
   const conflicts = [...found, ...(M.conflicts ?? []), ...(T.conflicts ?? [])]
     .filter((c) => now - c.at <= KEEP && !had.has(key(c)) && !!had.add(key(c))).sort((x, y) => y.at - x.at).slice(0, 20);
+  const vault = vaultMerge(M.vault, T.vault); // per entry the newer, never merged inside: each is sealed on its own
+  if (vault) out.vault = vault;
+  else delete out.vault;
   if (Object.keys(changed).length) out.changed = sorted(changed);
   if (Object.keys(gone).length) out.gone = sorted(gone);
   if (conflicts.length) out.conflicts = conflicts;
@@ -193,21 +196,48 @@ type Seen = { get(): number; set(rev: number): void; tagged?(): boolean; tag?():
  * `wrap` sits between the blob and the snapshot (shared.ts: a signed envelope): `open` may refuse or ignore what was pulled, `seal` wraps what is pushed.
  */
 export type Wrap = { open(theirs: Json, rev: number): Json; seal(merged: Json, rev: number): Json };
-export async function syncOnce(relay: string, code: string, base: Json, mine: Json, s = space(code), seen?: Seen, box?: Box, wrap?: Wrap): Promise<Json> {
-  const url = `${relay.replace(/\/$/, "")}/s/${s.id}`;
+/**
+ * Where a space's one blob lives: `get` the newest and its revision; `put` a blob for revision rev+1, false if another device wrote rev+1 first.
+ * `fork`: a write this device thought had stood was replaced by another device's at the same revision (relays without compare-and-swap).
+ */
+export type Io = { get(): Promise<{ rev: number; blob?: string; fork?: boolean }>; put(rev: number, blob: string): Promise<boolean> };
+/** A relay over HTTP (scripts/relay.mts): GET and PUT /s/<id>, 409 when the revision moved on. */
+export const httpIo = (relay: string, id: string): Io => {
+  const url = `${relay.replace(/\/$/, "")}/s/${id}`;
+  return {
+    get: () => fetch(url).then((r) => (r.ok ? r.json() : { rev: 0 })),
+    put: async (rev, blob) => {
+      const put = await fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev, blob }) });
+      if (put.ok || put.status === 409) return put.ok;
+      throw new Error(`Sync relay said ${put.status}`);
+    },
+  };
+};
+export async function syncOnce(relay: string | Io, code: string, base: Json, mine: Json, s = space(code), seen?: Seen, box?: Box, wrap?: Wrap): Promise<Json> {
+  const io = typeof relay === "string" ? httpIo(relay, s.id) : relay;
   for (let tries = 0; tries < 4; tries++) {
-    const got = await fetch(url).then((r) => (r.ok ? r.json() : { rev: 0 })) as { rev: number; blob?: string };
+    const got = await io.get();
     const tagged = got.blob?.startsWith(TAG);
     if (got.rev < (seen?.get() ?? 0) || (got.blob && !tagged && seen?.tagged?.())) throw new Error("The relay sent an older copy. If it was reset on purpose, use a new sync code.");
     const pulled = got.blob ? open(s.key, got.blob, s.id, got.rev) : base, theirs = got.blob && wrap ? wrap.open(pulled, got.rev) : pulled;
     seen?.set(got.rev);
     if (tagged) seen?.tag?.();
-    const merged = mergeSnapshots(base, mine, theirs, Date.now(), box);
+    const merged = mergeSnapshots(got.fork ? {} : base, mine, theirs, Date.now(), box); // a fork: no base, so neither side's changes read as deleted
     if (same(merged, theirs) && got.blob) return merged;
     const next = got.rev + 1; // the revision the relay will give this write
-    const put = await fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev: got.rev, blob: seal(s.key, wrap ? wrap.seal(merged, next) : merged, s.id, next) }) });
-    if (put.ok) return seen?.set(next), seen?.tag?.(), merged;
-    if (put.status !== 409) throw new Error(`Sync relay said ${put.status}`);
+    if (await io.put(got.rev, seal(s.key, wrap ? wrap.seal(merged, next) : merged, s.id, next))) return seen?.set(next), seen?.tag?.(), merged;
   }
   throw new Error("Sync kept colliding: try again");
+}
+
+/** Merging two vaults: per entry the newer `at`, ties by blob, so both devices pick the same. */
+/** Secrets and settings as vault.ts seals them: entry name → when it last changed and its sealed value. */
+export type Vault = Record<string, { at: number; blob: string }>;
+export function vaultMerge(a: unknown, b: unknown): Vault | undefined {
+  const A = (a ?? {}) as Vault, B = (b ?? {}) as Vault, out: Vault = {};
+  for (const n of [...new Set([...Object.keys(A), ...Object.keys(B)])].sort()) {
+    const x = A[n], y = B[n];
+    out[n] = !x ? y : !y ? x : x.at !== y.at ? (x.at > y.at ? x : y) : x.blob >= y.blob ? x : y;
+  }
+  return Object.keys(out).length ? out : undefined;
 }

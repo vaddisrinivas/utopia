@@ -1,11 +1,11 @@
 ---
 title: Your Data, Backup and History
-summary: See where your data flows, back everything up to one file, restore it, and undo changes with History.
+summary: See where your data flows, back everything up to a file, a folder, Google Drive, OneDrive or Dropbox (daily or weekly if you like), restore it, and undo changes with History.
 ---
 
 # Your Data, Backup and History
 
-Your apps and their data live on your device. This page covers three tools: **Your data & workflows** (who can read what), **Backup** (everything in one file), and **History** (the last few versions of an app, so you can undo).
+Your apps and their data live on your device. This page covers three tools: **Your data & workflows** (who can read what), **Backup** (everything in one file, kept where you choose), and **History** (the last few versions of an app, so you can undo).
 
 
 ![Your data](img/your-data.png)
@@ -30,9 +30,38 @@ This screen does not edit the records themselves. To change an app's data, open 
 ## Back up everything
 
 1. Open **Settings → Data → Backup**.
-2. Tap **Export everything**.
+2. Under **Back up to**, choose where:
+   - **This device:** a file. On the web it downloads. On a phone the share sheet opens, so you can save it to Files, Drive or send it to yourself.
+   - **Your Storage folder:** whatever **Settings → Storage → A folder** uses: a folder you picked, WebDAV, Drime or Google Drive. Set that up first under [Storage](storage.md).
+   - **OneDrive** or **Dropbox:** tap **Connect** and sign in. Utopia gets its own app folder there (Apps › Utopia) and sees nothing else.
+3. Tap **Back up now**.
 
-You get one file, named like `utopia-backup-2026-12-08.json`. On the web it downloads. On a phone it opens the share sheet, so you can save it to Files, Drive or send it to yourself.
+A file is named like `utopia-backup-2026-12-08.json`. In a folder or an account each backup is named to the second, like `utopia-backup-2026-12-08-071500.json`. Utopia keeps the newest 10 there. Older ones go to the trash on Google Drive, OneDrive and Dropbox; on WebDAV, Drime or a picked folder they are deleted.
+
+Under the buttons you see "Last backup … to …", and why the last automatic one failed, if it did.
+
+### Automatic backups
+
+Set **Automatically** to **Daily** or **Weekly**. It needs a folder or an account: a file needs you to save it.
+
+- Utopia checks while it is open: at start, when you come back to it, and every minute after.
+- On a phone it also checks in the background now and then, like [background runs](background-runs.md).
+- The setting is per device. Each device backs itself up on its own schedule.
+- If a run fails (you're offline, or the account needs signing in again), it tries again an hour later.
+- On the web, Google Drive and a picked folder may need a tap first: open Backup and tap **Back up now** once.
+
+### Encrypt with my sync code
+
+Open **More** and turn on **Encrypt with my sync code** to seal the backup with a key from your sync code. Only a device with the same sync code can open it. A device you joined with sync has it. Without that code the backup can't be opened, so keep the code somewhere safe.
+
+### OneDrive and Dropbox need a client id
+
+Each service only lets a registered app sign in. If your copy of Utopia came with a client id (brand.json `connectors.onedrive` / `connectors.dropbox`), just tap **Connect**. Otherwise register your own, free, and paste its client id:
+
+- **OneDrive:** Microsoft Entra admin center › App registrations › New registration. Supported accounts: personal and work. Add redirect URIs: your Utopia web address plus `/oauth` as **Single-page application**, and `utopia://oauth` as **Mobile and desktop**. API permissions: Microsoft Graph › delegated › `Files.ReadWrite.AppFolder` and `offline_access`. No secret.
+- **Dropbox:** dropbox.com/developers › Create app › Scoped access › **App folder**. Permissions: `files.metadata.read`, `files.content.read`, `files.content.write`. Redirect URIs: the same two. Use the **App key** as the client id. No secret.
+
+The sign-in is kept with your other secrets on this device and reaches your other devices sealed in the sync, like your connections.
 
 ### What a backup holds
 
@@ -53,8 +82,8 @@ Back up secrets separately, or sign in again after a restore.
 
 ## Restore a backup
 
-1. Open **Settings → Data → Backup → Import**.
-2. Pick the backup file.
+1. Open **Settings → Data → Backup**.
+2. Either tap **Show backups there** to list the backups in the chosen folder or account, newest first, and tap one; or tap **Import** and pick a file.
 3. Check the summary: "N apps (M new here) · K list items".
 4. Choose one:
    - **Merge:** keeps what you have and adds what the backup has. When both have changed the same thing, yours wins.
@@ -91,8 +120,11 @@ A backup is a single copy. To keep several devices in step, use sync or a folder
 | --- | --- | --- | --- |
 | Yes (file downloads) | Yes | Yes (share sheet) | Yes (share sheet) |
 
+Automatic backups run while Utopia is open everywhere, and in the background on phones only. Drime works on phones only. Google Drive sign-in follows [Storage](storage.md).
+
 ## Limits
 
-- Backups are manual. There is no schedule.
-- A backup file isn't encrypted. Keep it somewhere private.
+- Automatic backups run only while Utopia is open, or when a phone wakes it in the background. They never run to a file.
+- A backup isn't encrypted unless you turn on **Encrypt with my sync code**. Keep it somewhere private.
+- OneDrive and Dropbox need a client id (above).
 - History is per device and holds 5 versions.

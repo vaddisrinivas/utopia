@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { View } from "react-native";
 import { Btn, Field, Muted, Row, Section } from "../../renderer/ui";
 import { DEVICE, ask, client, defaultModel, onDevice } from "../../utopia/ai";
 import { library } from "../../utopia/device";
 import { t } from "../strings";
+import { More } from "./more";
 
 /** Your own AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save. */
 export function Ai() {
@@ -30,20 +30,23 @@ export function Ai() {
   const on = library.ai();
   return (
     <Section title={t("ai.title")}>
-      <Muted>A key alone picks its provider: sk-ant-… Claude · AIza… Gemini · sk-or-… OpenRouter · others OpenAI. Or give any OpenAI-style server (LiteLLM, Ollama, LM Studio) and its key if it needs one. The key stays on this device and only goes to that server; on the web it is stored encrypted, but code running in this page could still read it.</Muted>
+      <Muted>An API key picks its provider: Claude, Gemini, OpenRouter or OpenAI.</Muted>
       {url === DEVICE ? null : (
         <>
-          <Field value={url} onChangeText={setUrl} autoCapitalize="none" placeholder="Server (optional), e.g. http://localhost:11434/v1" accessibilityLabel="AI server" />
           <Field value={key} onChangeText={setKey} secureTextEntry autoCapitalize="none" placeholder="API key" accessibilityLabel="API key" />
-          <Field value={model} onChangeText={setModel} autoCapitalize="none" placeholder={defaultModel(key, url) ? `Model (default ${defaultModel(key, url)})` : "Model"} accessibilityLabel="Model" />
+          {/* any OpenAI-style server, and a model other than the provider's default: rare, so under More */}
+          <More open={!!(url || model)}>
+            <Field value={url} onChangeText={setUrl} autoCapitalize="none" placeholder="Server (optional), e.g. http://localhost:11434/v1" accessibilityLabel="AI server" />
+            <Field value={model} onChangeText={setModel} autoCapitalize="none" placeholder={defaultModel(key, url) ? `Model (default ${defaultModel(key, url)})` : "Model"} accessibilityLabel="Model" />
+          </More>
         </>
       )}
       <Row>
         {url === DEVICE ? <Btn label="Use a key or server" onPress={() => void save("")} /> : <Btn label="Save & test" kind="primary" onPress={() => void save()} />}
-        {builtIn && url !== DEVICE ? <Btn label="Use this browser's AI" onPress={() => void save(DEVICE)} /> : null}
-        <View style={{ flex: 1 }}><Muted>{state || on?.name || "No AI yet: AI features are off"}</Muted></View>
+        {builtIn && url !== DEVICE ? <Btn label="Use this browser's AI" kind="ghost" onPress={() => void save(DEVICE)} /> : null}
       </Row>
-      {url === DEVICE ? <Muted>Answers come from the browser's own model: free, private, offline. It is small: it answers questions, chats, and makes simple apps (a list, log, checklist or counter), but can't change an app.</Muted> : null}
+      <Muted>{state || on?.name || "No AI yet: AI features are off"}</Muted>
+      {url === DEVICE ? <Muted>{"The browser's own model: free, private, offline, and small. It can't change an app."}</Muted> : null}
     </Section>
   );
 }

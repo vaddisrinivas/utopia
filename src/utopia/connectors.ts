@@ -88,17 +88,47 @@ let known: Record<string, Connector> = {}; // what builtIn() gave, for the Workf
 /** Tests: a fixed set of built-ins. */
 export const setBuiltIns = (c: Record<string, Connector>) => ((load = async () => c), (builtins = undefined));
 
-/** The connectors an app lists in utopia.connectors, resolved: a built-in by id, or its own (an account of its own too). */
+// MCP servers you added by hand (Settings → Connections): connectors with transport "mcp", keyed "mcp-<name>", their ops made from the
+// server's tool list when you connect. Not secret (the token is in "conn"), so a setting that travels in the vault (vault.ts).
+const MINE = "utopia:mcpServers";
+export const myServers = (): Connector[] => {
+  try {
+    const a = JSON.parse(ls().getItem(MINE) ?? "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+};
+const myServer = (key: string) => myServers().find((s) => s.id === key);
+/** Adds, replaces (same id) or removes (def null: its account too) a server of yours. */
+export function setServer(id: string, def: Connector | null) {
+  const next = [...myServers().filter((s) => s.id !== id), ...(def ? [def] : [])];
+  if (next.length) ls().setItem(MINE, JSON.stringify(next));
+  else ls().removeItem(MINE);
+  if (!def) setCred(id, null);
+}
+/** A new server's id from its name: "mcp-<name>", made unique among yours. */
+export const serverId = (name: string) => {
+  const b = `mcp-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").replace(/^mcp-/, "") || "server"}`;
+  let id = b;
+  for (let i = 2; myServer(id); i++) id = `${b}-${i}`;
+  return id;
+};
+
+/** The connectors an app lists in utopia.connectors, resolved: a built-in (or one of your servers) by id, or its own (an account of its own too). */
 export async function usesOf(app: string, list: unknown): Promise<Use[]> {
   const b = await builtIn();
-  return (Array.isArray(list) ? list : []).flatMap((x): Use[] =>
-    typeof x === "string" ? (Object.hasOwn(b, x) ? [{ key: x, def: b[x], own: false }] : []) : !connectorProblems(x).length ? [{ key: `${app}.${(x as Connector).id}`, def: x as Connector, own: true }] : []);
+  return (Array.isArray(list) ? list : []).flatMap((x): Use[] => {
+    const def = typeof x === "string" ? (Object.hasOwn(b, x) ? b[x] : myServer(x)) : undefined;
+    return def ? [{ key: x as string, def, own: false }] : typeof x !== "string" && !connectorProblems(x).length ? [{ key: `${app}.${(x as Connector).id}`, def: x as Connector, own: true }] : [];
+  });
 }
 
 /** The relay set for sync (Settings → Storage), or "": it also forwards calls (`/fwd`) and takes webhooks (`/hook`). */
 export const myRelay = (): string => {
   try {
-    return String((JSON.parse(secret("sync")) as { relay?: unknown }).relay ?? "").trim().replace(/\/+$/, "");
+    const r = String((JSON.parse(secret("sync")) as { relay?: unknown }).relay ?? "").trim().replace(/\/+$/, "");
+    return /^https?:\/\//.test(r) ? r : ""; // your own relay passes calls on; the public Nostr relays (sync's default) can't
   } catch {
     return "";
   }
@@ -136,9 +166,9 @@ export async function runConnector(app: string, list: unknown, args: Record<stri
   return runAs(app, u, op, rest, f);
 }
 
-/** Every account there is to connect: the built-in connectors, then the ones installed apps bring (`apps`: id → utopia.connectors). */
+/** Every account there is to connect: the built-in connectors, your servers, then the ones installed apps bring (`apps`: id → utopia.connectors). */
 export async function accounts(apps: Record<string, unknown>): Promise<(Use & { by: string[] })[]> {
-  const b = await builtIn(), out = new Map<string, Use & { by: string[] }>(Object.entries(b).map(([k, def]) => [k, { key: k, def, own: false, by: [] }]));
+  const b = { ...(await builtIn()), ...Object.fromEntries(myServers().map((s) => [s.id, s])) }, out = new Map<string, Use & { by: string[] }>(Object.entries(b).map(([k, def]) => [k, { key: k, def, own: false, by: [] }]));
   for (const [app, list] of Object.entries(apps)) for (const u of await usesOf(app, list)) (out.get(u.key) ?? out.set(u.key, { ...u, by: [] }).get(u.key)!).by.push(app);
   return [...out.values()];
 }
@@ -148,15 +178,17 @@ export const workflowTarget = (u: Use, op: string) => `connector:${u.key}/${op}`
 /** An account by its key: a built-in connector, or an app's own ("<app>.<id>", read from that app's utopia.connectors). */
 export async function accountOf(key: string, listOf: (app: string) => unknown): Promise<Use> {
   const [app, id] = key.includes(".") ? key.split(".") : ["", key];
-  const u = app ? (await usesOf(app, listOf(app))).find((x) => x.def.id === id && x.own) : (await builtIn())[key] && { key, def: (await builtIn())[key], own: false };
+  const def = app ? undefined : (await builtIn())[key] ?? myServer(key);
+  const u = app ? (await usesOf(app, listOf(app))).find((x) => x.def.id === id && x.own) : def && { key, def, own: false };
   if (!u) throw new Error(`No connector ${key}`);
   return u;
 }
 /** The Workflows picker's connector targets: accounts you connected and let Workflows use, each op. Built-ins once loaded (startFlows loads them). `watch`: only ops that can be watched, as "<account>/<op>". */
 export function workflowTargets(listOf: (app: string) => unknown, watch = false) {
-  return Object.keys(grants()).filter((k) => appsFor(k).includes("workflows") && (cred(k) || known[k]?.auth.type === "none")).flatMap((key) => {
+  const top = (k: string) => known[k] ?? myServer(k);
+  return Object.keys(grants()).filter((k) => appsFor(k).includes("workflows") && (cred(k) || top(k)?.auth.type === "none")).flatMap((key) => {
     const [app, id] = key.includes(".") ? key.split(".") : ["", key];
-    const def = app ? (Array.isArray(listOf(app)) ? (listOf(app) as unknown[]) : []).find((c): c is Connector => !!c && typeof c === "object" && (c as Connector).id === id) : known[key];
+    const def = app ? (Array.isArray(listOf(app)) ? (listOf(app) as unknown[]) : []).find((c): c is Connector => !!c && typeof c === "object" && (c as Connector).id === id) : top(key);
     return def ? Object.entries(def.ops).filter(([, o]) => !watch || o.watch).map(([op, o]) => ({ label: `${def.icon ?? "🔌"} ${def.name} › ${o.name ?? op}`, value: watch ? `${key}/${op}` : workflowTarget({ key, def, own: !!app }, op) })) : [];
   });
 }

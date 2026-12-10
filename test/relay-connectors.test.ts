@@ -3,7 +3,7 @@
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONNECTORS } from "../packages/connectors";
+import { CONNECTORS } from "./fixtures/connectors";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const secrets = vi.hoisted(() => new Map<string, string>());

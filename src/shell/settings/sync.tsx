@@ -7,11 +7,12 @@ import { newCode } from "../../utopia/sync";
 import { forgetDrive } from "../../utopia/drive";
 import { forgetFolder } from "../../utopia/store";
 import { defaultRelay } from "../../utopia/bundle";
+import { More } from "./more";
 
-/** Storage, Advanced: sync through a relay with one code on every device; pair another device by QR. `changed` redraws Settings after a sync brings apps; `onChange` after what is in use changes. */
+/** Storage › All your devices: sync through a relay with one code on every device; pair another device by QR. `changed` redraws Settings after a sync brings apps; `onChange` after what is in use changes. */
 export function RelayPanel({ changed, onChange }: { changed: () => void; onChange: () => void }) {
-  const [relay, setRelay] = useState(library.syncConfig()?.relay ?? defaultRelay());
-  const [code, setCode] = useState(library.syncConfig()?.code ?? "");
+  const was = library.syncConfig()?.relay, [relay, setRelay] = useState(was && was !== "google" ? was : defaultRelay() || "nostr"); // "google": Your Google account's own panel
+  const [code, setCode] = useState(library.syncConfig()?.code ?? library.vaultCode());
   const [pair, setPair] = useState(""), [link, setLink] = useState("");
   const [state, setState] = useState(library.syncedAt() ? `Last synced ${new Date(library.syncedAt()).toLocaleString()}` : "Not set up");
   const syncNow = async () => {
@@ -33,10 +34,9 @@ export function RelayPanel({ changed, onChange }: { changed: () => void; onChang
   return (
     <>
       <QRSheet title="Scan on your other device to sync" text={pair} onClose={() => setPair("")} />
-      <Muted>Your own relay: use the same sync code on each of your devices. Everything is encrypted on the device with that code; the relay only stores ciphertext.</Muted>
-      <Field value={relay} onChangeText={setRelay} autoCapitalize="none" placeholder="Relay URL, e.g. http://your-pi:8787" accessibilityLabel="Relay URL" />
+      <Muted>Tap Pair here, then scan it on your other device, or type the same code.</Muted>
       <Row>
-        <Field style={{ flex: 1 }} value={code} onChangeText={setCode} autoCapitalize="none" placeholder="Sync code" accessibilityLabel="Sync code" />
+        <Field style={{ flex: 1 }} value={code} onChangeText={setCode} selectTextOnFocus autoCapitalize="none" placeholder="Sync code" accessibilityLabel="Sync code" />
         <Btn label="New" kind="ghost" onPress={() => setCode(newCode())} />
       </Row>
       <Row>
@@ -44,10 +44,14 @@ export function RelayPanel({ changed, onChange }: { changed: () => void; onChang
         {relay.trim() && code.trim() ? <Btn icon="qr-code-2" label="Pair" kind="ghost" onPress={() => setPair(`utopia-sync:${JSON.stringify({ relay: relay.trim(), code: code.trim() })}`)} /> : <Btn icon="qr-code-scanner" label="Scan to pair" kind="ghost" onPress={() => router.push("/scan")} />}
         <View style={{ flex: 1 }}><Muted>{state}</Muted></View>
       </Row>
-      <Row>
-        <Field style={{ flex: 1 }} value={link} onChangeText={setLink} autoCapitalize="none" placeholder="A shared app's link (utopia-share:…)" accessibilityLabel="Shared app link" />
-        <Btn label="Join" kind="ghost" disabled={!link.trim()} onPress={join} />
-      </Row>
+      {/* the relay ("nostr": public Nostr relays, no server) and joining someone's shared app: rare, so under More */}
+      <More open={relay !== (defaultRelay() || "nostr")}>
+        <Field value={relay} onChangeText={setRelay} autoCapitalize="none" placeholder="nostr, or your relay, e.g. http://your-pi:8787" accessibilityLabel="Relay URL" />
+        <Row>
+          <Field style={{ flex: 1 }} value={link} onChangeText={setLink} autoCapitalize="none" placeholder="A shared app's link (utopia-share:…)" accessibilityLabel="Shared app link" />
+          <Btn label="Join" kind="ghost" disabled={!link.trim()} onPress={join} />
+        </Row>
+      </More>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
 import { Stack, router, useFocusEffect } from "expo-router";
 import { useReduceMotion } from "../renderer/motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -140,7 +140,7 @@ const box: ViewStyle = { flex: 1, backgroundColor: c.surface, borderRadius: r.lg
 /** The widget tile, taller with a bigger number when the home's "larger tiles" is on. */
 const boxOf = (big: boolean): ViewStyle => (big ? { ...box, minHeight: 150, padding: s(5) } : box);
 const Stat = ({ w, big = false }: { w: NonNullable<ReturnType<typeof widget>>; big?: boolean }) => (
-  <Pressable style={boxOf(big)} onPress={() => go(w.app.utopia.id)}>
+  <Pressable role="button" accessibilityLabel={`${w.app.name}: ${w.stats[0].value} ${w.stats[0].label}`} style={boxOf(big)} onPress={() => go(w.app.utopia.id)}>
     <Text style={small}>{w.app.name}</Text>
     <Text style={{ color: c.text, fontSize: big ? 36 : t.xl, fontWeight: "600" }}>{w.stats[0].value}</Text>
     <Text numberOfLines={1} style={small}>{w.stats[0].label}</Text>
@@ -159,9 +159,9 @@ function Springboard({ h }: { h: Home }) {
   if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: s(3) }]} keyboardShouldPersistTaps="handled"><Search q={q} setQ={setQ} h={h} onClose={() => setQ(null)} /></ScrollView>;
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <View style={[wide, { flexDirection: "row", alignItems: "flex-end", paddingTop: s(2) }]}>
+      <View style={[wide, { flexDirection: "row", alignItems: "center", paddingTop: s(2) }]}>
         <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text></View>
-        <Head h={h} />
+        <Head h={h} ask={!chat()} /* the Ask bar below is the way in */ />
       </View>
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
@@ -171,7 +171,7 @@ function Springboard({ h }: { h: Home }) {
                 <View style={{ flexDirection: "row", gap: s(3) }}>
                   {stats.map((x) => <Stat key={x.app.utopia.id} w={x} big={big} />)}
                   {next && (
-                    <Pressable style={boxOf(big)} onPress={() => go(next.app.utopia.id)}>
+                    <Pressable role="button" accessibilityLabel={`Next: ${next.text}, ${when(next.date)}, ${next.app.name}`} style={boxOf(big)} onPress={() => go(next.app.utopia.id)}>
                       <Text style={small}>Next</Text>
                       <Text numberOfLines={2} style={{ color: c.text, fontSize: big ? t.xl : t.lg, fontWeight: "600" }}>{next.text}</Text>
                       <Text style={[small, isToday(next.date) && { color: c.accent }]}>{when(next.date)} · {next.app.name}</Text>
@@ -189,10 +189,10 @@ function Springboard({ h }: { h: Home }) {
       )}
       <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
         <View style={{ maxWidth: 520, width: "100%" }}><AskBar /></View>
-        {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(2)} accessibilityLabel={`Page ${i + 1}`} style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} />)}</View>}
-        <View style={{ flexDirection: "row", gap: s(3), padding: s(2), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+        {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(3)} accessibilityLabel={`Page ${i + 1}`} style={{ padding: s(2) }}><View style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} /></Pressable>)}</View>}
+        <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>{/* six fit inside the Ask bar's width on a phone */}
           {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
-          {([["search", "Search", () => setQ("")], [library.key() ? "add" : "lock-outline", "Create an app", () => router.push("/create")]] as const).map(([icon, label, on]) => (
+          {([["search", "Search", () => setQ("")], ["add", "Create an app", () => router.push("/create")]] as const).map(([icon, label, on]) => (
             <Pressable key={label} role="button" onPress={on} accessibilityLabel={label}><Icon size={48}>{glyph(icon, 24, c.text)}</Icon></Pressable>
           ))}
         </View>

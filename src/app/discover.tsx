@@ -108,10 +108,10 @@ export default function Discover() {
         ListHeaderComponent={
           <View style={{ gap: s(3) }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
             <Field value={q} onChangeText={type} placeholder="Search apps" autoFocus={!!q} />
-            <View style={{ flexDirection: "row", gap: s(2), flexWrap: "wrap" }}>
-              <Btn icon="folder-open" label="Open file" kind="ghost" onPress={file} />
-              <Btn icon="link" label="Paste link" kind="ghost" onPress={() => setLink(link === null ? "" : null)} />
-              <Btn icon="qr-code-scanner" label="Scan" kind="ghost" onPress={() => router.push("/scan")} />
+            <View style={{ flexDirection: "row", gap: s(2), flexWrap: "wrap" }}>{/* small: all three fit one row on a phone */}
+              <Btn small icon="folder-open" label="Open file" kind="ghost" onPress={file} />
+              <Btn small icon="link" label="Paste link" kind="ghost" onPress={() => setLink(link === null ? "" : null)} />
+              <Btn small icon="qr-code-scanner" label="Scan" kind="ghost" onPress={() => router.push("/scan")} />
             </View>
             {banner("file")}
             {link !== null && (

@@ -4,7 +4,7 @@ import { log } from "./log";
 import { openStorage } from "./storage";
 
 /**
- * Runs while Utopia is closed, phones only: apps' schedules and workflows' time (and other outside) rules, when the system wakes Utopia.
+ * Runs while Utopia is closed, phones only: apps' schedules, workflows' time (and other outside) rules and an automatic backup that is due, when the system wakes Utopia.
  * Asks for every 15 minutes: Android runs it at least that far apart; iOS when it chooses, never after Utopia is swiped away. Web, Mac and
  * Windows catch up on open (schedule.ts). Imported at the top of the root layout, so the task is defined before the system calls it.
  */
@@ -19,6 +19,7 @@ export async function backgroundRun(now = Date.now()) {
   try {
     await openStorage();
     await runInBackground(now);
+    await import("./backups").then((b) => b.autoBackup(now)).catch(() => undefined); // a backup that can't run doesn't fail the rest (autoBackup notes why)
     return true;
   } catch (e) {
     log("", "workflow", `a background run failed: ${String(e)}`);

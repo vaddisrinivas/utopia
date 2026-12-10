@@ -6,19 +6,21 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
+import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
 import { makeMcpServer, mcpListener, type McpDeps } from "../runner/mcp";
 import type { Action } from "../src/utopia/registry";
 
-// --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw. ---
+// --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw (`seen`: past the handshake; `all`: everything). ---
 type Seen = { method: string; params: Record<string, unknown>; headers: Record<string, string>; url: string };
-let seen: Seen[] = [];
-let reply: (m: string, p: Record<string, unknown>) => unknown;
+let seen: Seen[] = [], all: Seen[] = [];
+let reply: (m: string, p: Record<string, unknown>, h: Record<string, string>) => unknown;
 const sse = (obj: unknown) => new Response(`event: message\ndata: ${JSON.stringify(obj)}\n\n`, { headers: { "content-type": "text/event-stream" } });
 const fakeMcp: typeof fetch = async (u, init = {}) => {
   const body = JSON.parse(String(init.body ?? "{}")) as { method: string; params?: Record<string, unknown>; id?: unknown };
-  seen.push({ method: body.method, params: body.params ?? {}, headers: (init.headers as Record<string, string>) ?? {}, url: String(u) });
-  const result = reply(body.method, body.params ?? {});
+  const one = { method: body.method, params: body.params ?? {}, headers: (init.headers as Record<string, string>) ?? {}, url: String(u) };
+  all.push(one);
+  if (body.method !== "initialize" && !body.method.startsWith("notifications/")) seen.push(one);
+  const result = reply(body.method, body.params ?? {}, one.headers);
   if (result instanceof Response) return result;
   return Response.json({ jsonrpc: "2.0", id: body.id ?? 1, ...(isErr(result) ? { error: result.error } : { result }) });
 };
@@ -26,7 +28,7 @@ const isErr = (r: unknown): r is { error: unknown } => !!r && typeof r === "obje
 
 const MCP: Connector = { id: "demo", name: "Demo MCP", transport: "mcp", base: "https://mcp.example.com/mcp", auth: { type: "bearer" }, ops: { search: { tool: "search_docs", body: { q: "{q}" }, pick: "structuredContent.hits" }, ping: {} } };
 
-beforeEach(() => { seen = []; reply = () => ({ content: [{ type: "text", text: "ok" }] }); });
+beforeEach(() => { seen = []; all = []; mcpForget(); reply = () => ({ content: [{ type: "text", text: "ok" }] }); });
 
 describe("direction 1 — an MCP server as a connector", () => {
   it("one op is one tools/call with the tool name and filled arguments; the token rides along", async () => {
@@ -87,6 +89,79 @@ describe("direction 1 — an MCP server as a connector", () => {
   });
 });
 
+describe("MCP sessions, tool lists and sign-in", () => {
+  const T: Cred = { token: "T" };
+  const withSid = (sid: string, body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "mcp-session-id": sid } });
+
+  it("initializes once, then every call carries the session id and protocol version", async () => {
+    reply = (m) => (m === "initialize" ? withSid("s1", { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-06-18" } }) : { content: [{ type: "text", text: "ok" }] });
+    await callMcp(MCP, "ping", {}, T, fakeMcp);
+    await callMcp(MCP, "ping", {}, T, fakeMcp);
+    expect(all.map((x) => x.method)).toEqual(["initialize", "notifications/initialized", "tools/call", "tools/call"]);
+    expect(all[0].headers["mcp-session-id"]).toBeUndefined();
+    for (const x of all.slice(1)) expect(x.headers).toMatchObject({ "mcp-session-id": "s1", "mcp-protocol-version": "2025-06-18" });
+  });
+
+  it("a forgotten session (404) starts a new one and sends the call again", async () => {
+    let n = 0;
+    reply = (m, _p, h) =>
+      m === "initialize" ? withSid(`s${++n}`, { jsonrpc: "2.0", id: 1, result: {} }) : h["mcp-session-id"] === "s1" ? new Response("gone", { status: 404 }) : { content: [{ type: "text", text: `on ${h["mcp-session-id"]}` }] };
+    expect(await callMcp(MCP, "ping", {}, T, fakeMcp)).toBe("on s2");
+    expect(all.filter((x) => x.method === "initialize")).toHaveLength(2);
+    expect(await callMcp(MCP, "ping", {}, T, fakeMcp)).toBe("on s2"); // and keeps the new one
+  });
+
+  it("a stateless server (no session id, or no initialize at all) still works", async () => {
+    reply = (m) => (m === "initialize" ? new Response("", { status: 405 }) : { content: [{ type: "text", text: "plain" }] });
+    expect(await callMcp(MCP, "ping", {}, T, fakeMcp)).toBe("plain");
+    expect(seen[0].headers["mcp-session-id"]).toBeUndefined();
+  });
+
+  it("reads the session id and the answer out of an SSE-framed initialize and call", async () => {
+    reply = (m) =>
+      m === "initialize"
+        ? new Response(`event: message\nid: 1\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-03-26" } })}\n\n`, { headers: { "content-type": "text/event-stream", "mcp-session-id": "sse" } })
+        : sse({ jsonrpc: "2.0", id: 1, result: { tools: [{ name: "a" }] } });
+    expect(await mcpTools(MCP, T, fakeMcp)).toEqual([{ name: "a" }]);
+    expect(seen[0].headers).toMatchObject({ "mcp-session-id": "sse", "mcp-protocol-version": "2025-03-26" });
+  });
+
+  it("turns a tool list into ops: op-safe keys, the real tool name, description, schema, read-only", async () => {
+    reply = (m) => (m === "tools/list" ? { tools: [{ name: "search-docs", description: "Find docs", inputSchema: { type: "object", properties: { q: { type: "string" } } }, annotations: { readOnlyHint: true } }, { name: "2fa.send", title: "Send code" }, { nope: 1 }] } : { structuredContent: { ok: 1 } });
+    const ops = mcpOps(await mcpTools(MCP, T, fakeMcp));
+    expect(ops).toEqual({
+      search_docs: { tool: "search-docs", name: "search-docs", about: "Find docs", input: { type: "object", properties: { q: { type: "string" } } }, ro: true },
+      t2fa_send: { tool: "2fa.send", name: "Send code" },
+    });
+    const made: Connector = { ...MCP, ops };
+    expect(connectorProblems(made)).toEqual([]);
+    expect(await callMcp(made, "search_docs", { q: "x" }, T, fakeMcp)).toEqual({ ok: 1 });
+    expect(seen.at(-1)!.params).toEqual({ name: "search-docs", arguments: { q: "x" } });
+  });
+
+  it("keeps a query string on the endpoint (hosted servers put the user there)", async () => {
+    await callMcp({ ...MCP, base: "https://mcp.example.com/v3/mcp/abc?user_id=me" }, "ping", {}, T, fakeMcp);
+    expect(seen[0].url).toBe("https://mcp.example.com/v3/mcp/abc?user_id=me");
+  });
+
+  it("a 401 carries WWW-Authenticate; discovery + registration give the OAuth to sign in with", async () => {
+    reply = () => new Response("", { status: 401, headers: { "www-authenticate": 'Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource/mcp"' } });
+    const e = (await callMcp(MCP, "ping", {}, T, fakeMcp).catch((x) => x)) as { status: number; www: string };
+    expect(e.status).toBe(401);
+    const asked: string[] = [];
+    const meta: typeof fetch = async (u, init) => {
+      asked.push(`${init?.method ?? "GET"} ${String(u)}`);
+      const url = String(u);
+      if (url.endsWith("/oauth-protected-resource/mcp")) return Response.json({ authorization_servers: ["https://auth.example.com"], scopes_supported: ["read"] });
+      if (url === "https://auth.example.com/.well-known/oauth-authorization-server") return Response.json({ authorization_endpoint: "https://auth.example.com/authorize", token_endpoint: "https://auth.example.com/token", registration_endpoint: "https://auth.example.com/register" });
+      if (url.endsWith("/register")) return Response.json({ client_id: "c-123", ...JSON.parse(String(init!.body)) });
+      return new Response("", { status: 404 });
+    };
+    expect(await mcpOAuth(MCP.base, e.www, "https://utopia.test/oauth", meta)).toEqual({ authorize: "https://auth.example.com/authorize", token: "https://auth.example.com/token", clientId: "c-123", scopes: ["read"], params: { resource: MCP.base } });
+    expect(asked.at(-1)).toBe("POST https://auth.example.com/register");
+  });
+});
+
 // --- Through the real relay: an MCP connector call forwarded by scripts/relay.mts /fwd. ---
 describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   const dir = mkdtempSync(join(tmpdir(), "mcp-relay-"));
@@ -107,10 +182,11 @@ describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   afterAll(() => (server.close(), vi.unstubAllGlobals()));
 
   it("forwards the tools/call to the MCP endpoint and streams the result back", async () => {
-    reply = (_m, p) => ({ structuredContent: { hits: (p as { name?: string }).name } });
+    reply = (m, p) => (m === "initialize" ? new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { headers: { "content-type": "application/json", "mcp-session-id": "via-relay" } }) : { structuredContent: { hits: (p as { name?: string }).name } });
     const got = await callMcp(MCP, "search", { q: "x" }, { token: "T" }, route, url);
     expect(got).toBe("search_docs"); // pick (structuredContent.hits) applied to the forwarded answer
     expect(seen[0].url).toBe("https://mcp.example.com/mcp"); // the relay reached the real endpoint, not /fwd
+    expect(seen[0].headers["mcp-session-id"]).toBe("via-relay"); // the relay passed the session id back
     expect(readdirSync(dir).join()).not.toMatch(/fwd/); // the relay kept nothing
   });
 });

@@ -200,8 +200,10 @@ describe("Settings › Show as one app", () => {
   it("picks an app and opens it; Stop turns it off", async () => {
     const say = vi.fn(), changed = vi.fn();
     render(<ShowAsOne say={say} changed={changed} />);
-    expect(screen.getByText(/isn't a lock/)).toBeTruthy();
-    expect(screen.getByText(/doesn't sync/)).toBeTruthy();
+    expect(screen.getByText(/Not a lock/)).toBeTruthy();
+    expect(screen.getByText(/This device only/)).toBeTruthy();
+    expect(screen.queryByText(/keeps its name and picture/)).toBeNull(); // under More until it's opened
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByText(/keeps its name and picture/)).toBeTruthy(); // where it can't change things (the web's wording; phones say the icon, name and splash stay Utopia's)
     fireEvent.change(screen.getByLabelText("Find an app to show Utopia as"), { target: { value: habits.name } });
     fireEvent.click(screen.getByRole("button", { name: `${habits.utopia.icon} ${habits.name}` }));

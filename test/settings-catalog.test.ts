@@ -1,4 +1,4 @@
-// Settings landing: every section files under one of the five categories, and search filters by title/keywords.
+// Settings landing: every section files under one of the six groups, and search filters by title/keywords.
 import { expect, it } from "vitest";
 import { CATEGORIES, SECTION_META, byCategory, matches, norm, search } from "../src/shell/settings/catalog";
 
@@ -48,10 +48,25 @@ it("a query that matches nothing yields no sections", () => {
 
 it("byCategory keeps CATEGORIES order and drops empty groups", () => {
   const groups = byCategory(SECTION_META);
-  expect(groups.map((g) => g.id)).toEqual(CAT_IDS); // all five present, in order
+  expect(groups.map((g) => g.id)).toEqual(CAT_IDS); // all six present, in order
   const flat = groups.flatMap((g) => g.items.map((i) => i.id));
   expect(flat.sort()).toEqual(SECTION_META.map((s) => s.id).sort()); // nothing lost
   // After a narrow search only the matching group survives.
   const narrowed = byCategory(search(SECTION_META, "kiosk"));
-  expect(narrowed.map((g) => g.id)).toEqual(["apps"]);
+  expect(narrowed.map((g) => g.id)).toEqual(["privacy"]);
+});
+
+it("search finds the options under More, and the ones that moved, by their section", () => {
+  const where = (q: string) => search(SECTION_META, q).map((s) => s.id);
+  expect(where("webdav")).toContain("storage");
+  expect(where("drime")).toContain("storage");
+  expect(where("relay")).toEqual(expect.arrayContaining(["storage", "connections"]));
+  expect(where("google client")).toEqual(["storage"]); // moved from Connections
+  expect(where("encrypt")).toEqual(["backup"]);
+  expect(where("model")).toEqual(["ai"]);
+  expect(where("ollama")).toEqual(["ai"]);
+  expect(where("revoke")).toEqual(["privacy"]); // moved from Apps
+  expect(where("relock")).toEqual(["privacy"]);
+  expect(where("guided access")).toEqual(["lock"]);
+  expect(where("intro")).toEqual(["help"]); // Welcome is a row of Help now
 });

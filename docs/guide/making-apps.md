@@ -26,8 +26,8 @@ If you already have an app with that name, Utopia asks before replacing it.
 Settings → AI. Fill in what you have, then tap **Save & test**. Utopia sends one test message and shows the reply.
 
 - **A key alone** picks the provider by its start: `sk-ant-` Claude, `AIza` Gemini, `sk-or-` OpenRouter, anything else OpenAI.
-- **A server address**: any OpenAI-style server. OpenRouter, LiteLLM, Ollama and LM Studio all work. Add its key if it needs one.
-- **Model** is optional. A default is used if you leave it empty.
+- **A server address** (under **More**): any OpenAI-style server. OpenRouter, LiteLLM, Ollama and LM Studio all work. Add its key if it needs one.
+- **Model** (under **More**) is optional. A default is used if you leave it empty.
 - **Use this browser's AI**: shown only in a browser that has one (Chrome's built-in model).
 
 ## No key? Use any chatbot

@@ -11,9 +11,18 @@ Both stay thin and data-only: no app code runs, no app sees a token, and nothing
 ## The transport we use
 
 MCP's **Streamable HTTP**: JSON-RPC 2.0 messages POSTed to one endpoint URL; a reply is either `application/json` or a
-`text/event-stream` (SSE) carrying one `data:` line. We use it **statelessly** — one message per call, no `initialize`/session
-handshake and no `Mcp-Session-Id` — so a call is a single request that rides the existing relay `/fwd` (below) unchanged. This
-works with any server that doesn't require a per-session handshake; a server that mandates one is out of scope for now.
+`text/event-stream` (SSE) carrying one `data:` line. The first call to a server (per endpoint and token) sends `initialize` and
+`notifications/initialized`; the `Mcp-Session-Id` and negotiated `MCP-Protocol-Version` it gets back ride every later message,
+in memory only. A 404 on a session means it expired: one new `initialize`, then the call again. A server that sends no session
+id, or refuses `initialize`, is called statelessly. Each message is still one request, so it rides the relay `/fwd` (below),
+which passes `Mcp-Session-Id` and `WWW-Authenticate` back.
+
+Your own servers (Settings → Connections → **Add MCP server**) are connectors kept in the `utopia:mcpServers` setting (it
+travels in the vault), keyed `mcp-<name>`; their token is in `conn` like any account. On Connect, `tools/list` becomes their ops
+(`mcpOps`: one per tool, with its description, input schema and read-only hint), so apps (listing the key), Workflows and the
+assistant (`agent.ts`, a tool per op; one not marked read-only waits for a tap) use them with no hand-written op. A 401 with
+`WWW-Authenticate` starts MCP authorization (`mcpOAuth`): protected-resource metadata → authorization-server metadata →
+dynamic client registration of a public client → the usual PKCE sign-in.
 
 ## Out: an MCP server as a connector
 
@@ -96,7 +105,7 @@ tool/RPC errors, tools/list, validation, and a call forwarded through the real r
 
 ## Not yet
 
-- Stateful MCP servers (the `initialize`/session handshake); servers that stream multiple messages per call.
+- Servers that stream multiple messages per call, or need the GET stream (server→client requests).
 - MCP `resources` and `prompts` (only `tools` so far), and server→client notifications.
 - Wiring `runner/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
   it needs the app's headless build so `src/utopia/device.ts`/`registry.ts` resolve under Node.

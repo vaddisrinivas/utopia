@@ -72,10 +72,10 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
   }
 }
 
-/** Starts checking (at once, on each return to the foreground, every minute); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */
+/** Starts checking (at once, on each return to the foreground, every minute) schedules and the automatic backup (backups.ts); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */
 export function startSchedules(rec: Recorder, also?: () => void) {
   record = rec;
-  const tick = () => (void runDue().catch(() => undefined), also?.());
+  const tick = () => (void runDue().catch(() => undefined), also?.(), void import("./backups").then((b) => b.autoBackup()).catch(() => undefined)); // an automatic backup when one is due
   tick();
   const every = setInterval(tick, MINUTE), sub = AppState.addEventListener("change", (s) => s === "active" && tick());
   return () => (clearInterval(every), sub.remove());

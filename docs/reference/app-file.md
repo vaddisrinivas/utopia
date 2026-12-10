@@ -31,7 +31,7 @@ An app is one JSON file: an A2UI v1.0 screen file plus a `utopia` block. The JSO
 | `permissions` | array | What the app may use on the device. See [Native ops and permissions](native.md). |
 | `actions` | object | Event name → list of ops the app runs. See [Actions](actions.md). |
 | `hosts` | array | Web hosts `fetch`, `Embed`, `Lottie` and `Media` may reach (https only). |
-| `connectors` | array | Outside services it calls with the `connector` native: a built-in id or its own connector. See [Connectors](connectors.md). |
+| `connectors` | array | Outside services it calls with the `connector` native: one of your MCP servers by key (`mcp-<name>`) or its own connector. See [Connectors](connectors.md). |
 | `blocks` | array | Component packs it uses: a built-in pack id (`layout`) or its own pack inline. |
 | `shares` | array | Top-level lists other apps may read, with your consent. |
 | `uses` | array | Other apps' shared lists it reads (`app/list`), mounted read-only at `/$apps/app/list`. |

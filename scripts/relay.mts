@@ -23,7 +23,7 @@ const load = (id: string) => { try { return JSON.parse(readFileSync(file(id), "u
 const FWD = process.env.RELAY_FWD ?? "on", CAP = 1_000_000, HOOK_CAP = 16_384, HOOK_Q = 50, HOOK_TTL = 3 * 864e5;
 const BUILTIN = [...new Set(Object.values(CONNECTORS).filter((c) => c.base !== "ask").map((c) => new URL(c.base).origin))];
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"], DROP = new Set(["host", "connection", "content-length", "transfer-encoding", "cookie", "origin", "referer", "keep-alive", "upgrade", "te", "trailer", "proxy-authorization"]);
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,PUT,POST,OPTIONS", "access-control-allow-headers": "content-type,x-hook-key", "access-control-expose-headers": "x-relay-error" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,PUT,POST,OPTIONS", "access-control-allow-headers": "content-type,x-hook-key", "access-control-expose-headers": "x-relay-error,mcp-session-id,www-authenticate" };
 type Hook = { lock: string; q: { at: number; box: string }[] };
 const hookFile = (id: string) => `${dir}/hooks/${id}.json`;
 const loadHook = (id: string): Hook | null => { try { return JSON.parse(readFileSync(hookFile(id), "utf8")); } catch { return null; } };
@@ -57,7 +57,8 @@ async function forward(req: IncomingMessage, res: ServerResponse, out: Out) {
   } catch {
     return out(502, {}, "couldn't reach the service");
   }
-  res.writeHead(r.status, { ...CORS, "content-type": r.headers.get("content-type") ?? "application/octet-stream" });
+  const pass = Object.fromEntries(["mcp-session-id", "www-authenticate"].flatMap((k) => (r.headers.get(k) ? [[k, r.headers.get(k)!]] : []))); // an MCP session, and where to sign in
+  res.writeHead(r.status, { ...CORS, ...pass, "content-type": r.headers.get("content-type") ?? "application/octet-stream" });
   let n = 0;
   try {
     for await (const c of (r.body ?? []) as AsyncIterable<Uint8Array>) {

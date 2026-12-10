@@ -25,7 +25,7 @@ export type UtopiaMeta = {
   actions?: Record<string, Op[]>;
   /** web hosts the app may GET from with {"native":"fetch"} (subdomains included), shown at install */
   hosts?: string[];
-  /** outside services the app calls with {"native":"connector"}: a built-in one's id ("notion") or its own (connector.ts), shown at install; each needs your account and your OK in Settings → Connections */
+  /** outside services the app calls with {"native":"connector"}: one of your MCP servers by key ("mcp-notion") or its own (connector.ts), shown at install; each needs your account and your OK in Settings → Connections */
   connectors?: (string | Connector)[];
   /** component packs this app uses: a built-in pack's id ("layout") or its own pack inline (renderer/blocks.ts). New building blocks kept as data — a block is a template of built-in components, expanded before render. Grants nothing. */
   blocks?: (string | ComponentPack)[];

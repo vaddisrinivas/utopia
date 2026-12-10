@@ -25,9 +25,11 @@ export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disable
     onPress={onPress}
     disabled={disabled}
     accessibilityLabel={a11y || label || icon}
+    hitSlop={small ? s(1.5) : undefined} // a small one still takes a 44 pt tap
     style={({ pressed }) => ({
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "center", // stretched full width (a sheet's main button), its label stays in the middle
       gap: s(2),
       opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
       paddingVertical: s(small ? 2 : 3),
@@ -193,13 +195,13 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
       : step?.name ? <Name label={step.label} name={step.name} onNo={close} onDone={(n) => (close(), step.name?.onName(n))} />
       : (
         <>
-          {title ? <Text numberOfLines={1} style={{ color: c.muted, fontFamily: f, fontSize: t.sm }}>{title}</Text> : null}
-          <ScrollView style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(3) }}>
+          {title ? <Text numberOfLines={1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: "700" }}>{title}</Text> : null}
+          <ScrollView style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1) }}>
             {rows.map((m, i) => [
               m.group && m.group !== rows[i - 1]?.group ? <Text key={`g${i}`} style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: i ? s(2) : 0 }}>{m.group}</Text> : null,
               <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}
-                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(3), paddingVertical: s(1), opacity: pressed ? 0.7 : 1, ...(m.danger && i > 0 && !rows[i - 1].danger && { borderTopWidth: 1, borderTopColor: c.border, paddingTop: s(4) }) })}>
-                {m.left ?? (m.icon ? glyph(m.icon, 20, m.danger ? c.danger : c.muted) : null)}
+                style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(3), minHeight: 44, opacity: pressed ? 0.7 : 1, ...(m.danger && i > 0 && !rows[i - 1].danger && { borderTopWidth: 1, borderTopColor: c.border, marginTop: s(2), paddingTop: s(2) }) })}>
+                {m.left ?? (m.icon ? <View style={{ width: 28, alignItems: "center" }}>{glyph(m.icon, 20, m.danger ? c.danger : c.muted)}</View> : null) /* as wide as an app's icon, so every label lines up */}
                 <Text numberOfLines={1} style={{ flexShrink: 1, color: m.danger ? c.danger : c.text, fontFamily: f, fontSize: t.lg }}>{m.label}</Text>
               </Pressable>,
             ])}

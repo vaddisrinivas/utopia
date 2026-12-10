@@ -5,7 +5,8 @@ import { homeFolders, type HomeFolder, type Snapshot } from "./folder";
 import { HOMES } from "./home";
 import { parsePackage } from "./package";
 import { admit, type Signed } from "./sign";
-import { merge3 } from "./sync";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { merge3, open, seal, space } from "./sync";
 import { pickText, sendFile } from "./files";
 
 /**
@@ -26,6 +27,19 @@ export function makeBackup(): Backup {
 
 export const backupName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}.json`;
 
+/** "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it. */
+let keyFor: [string, Uint8Array] | undefined;
+const backupKey = () => {
+  const code = library.vaultCode();
+  if (keyFor?.[0] !== code) keyFor = [code, sha256(new Uint8Array([...space(code).key, 4]))];
+  return keyFor[1];
+};
+/** The file's text: the backup as is, or `sealed` (its `at` still readable, for the date). */
+export const backupText = (sealed = false) => {
+  const b = makeBackup();
+  return JSON.stringify(sealed ? { utopia: "backup", v: 1, at: b.at, sealed: seal(backupKey(), b) } : b, null, 1);
+};
+
 /** Reads a backup file; every app must be a valid package with an intact signature (a backup file is untrusted input). */
 export function parseBackup(text: string): Backup {
   let b: unknown;
@@ -33,6 +47,13 @@ export function parseBackup(text: string): Backup {
     b = JSON.parse(text);
   } catch {
     throw new Error("That isn't a Utopia backup");
+  }
+  if (isObj(b) && b.utopia === "backup" && typeof b.sealed === "string") {
+    try {
+      b = open(backupKey(), b.sealed);
+    } catch {
+      throw new Error("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.");
+    }
   }
   if (!isObj(b) || b.utopia !== "backup" || b.v !== 1 || !isObj(b.apps)) throw new Error("That isn't a Utopia backup");
   const apps: Backup["apps"] = {};
@@ -93,7 +114,7 @@ export function restoreBackup(b: Backup, how: "merge" | "replace") {
 }
 
 /** The file goes out the way a shared app does: a download on the web, the Share sheet on a phone. */
-export const exportBackup = () => sendFile(backupName(), JSON.stringify(makeBackup(), null, 1), "application/json", "Utopia backup");
+export const exportBackup = (sealed = false) => sendFile(backupName(), backupText(sealed), "application/json", "Utopia backup");
 
 /** A file picker (the system's on a phone). null when nothing was picked. */
 export async function pickBackup(): Promise<Backup | null> {

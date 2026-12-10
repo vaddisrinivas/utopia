@@ -1,6 +1,6 @@
 ---
 title: Storage
-summary: Keep your apps on this device, in a folder, in Google Drive or Drime, or synced by your own relay.
+summary: Keep your apps on this device, on all your devices (encrypted sync, no server to set up), in your own Google account (encrypted, sign in with Google), or in a folder, Google Drive or Drime.
 ---
 
 # Storage
@@ -17,13 +17,13 @@ Settings → Storage shows **In use now** and when it last synced.
 Nothing is copied anywhere else. This is the default.
 
 - Phones keep your data on the device until you delete the app.
-- A web browser may delete its storage when space runs low. Settings → Storage shows **Browser storage**: whether the browser promises to keep it, and how much room it uses.
+- A web browser may delete its storage when space runs low. Under **This device only**, Settings → Storage shows **Browser storage**: whether the browser promises to keep it, and how much room it uses.
 
 For a safety copy, use Settings → Backup: **Export everything** makes one file. Your AI key, sync code and folder logins are never in it.
 
 ## A folder
 
-Choose **A folder**. Every app and its data becomes a plain file in a folder. Anything that syncs a folder can carry it to your other devices: iCloud, Dropbox, OneDrive, Google Drive for desktop, Syncthing. Pick the same folder on each device.
+Choose **A folder**. Every app and its data becomes a plain file in a folder. Anything that syncs a folder can carry it to your other devices: iCloud, Dropbox, OneDrive, Google Drive for desktop, Syncthing. Pick the same folder on each device. Apps can also show your photos, videos and music from it.
 
 Tap **Choose folder**, then **Sync** to sync now. The link button forgets the folder.
 
@@ -38,31 +38,57 @@ Files in a folder are plain, readable files. They are not encrypted. A locked ap
 
 On the web, tap **Connect Google Drive**. Utopia makes one folder named Utopia and sees only the files it made there. Nothing else in your Drive.
 
-- Web only. On phones and in the Mac app, Drive sign-in is not built yet. On phones, pick a folder that Drive syncs instead.
-- The button is off until the build has a Google client id. If it is off, Settings says so.
+- Web; phones from the build with `expo-auth-session` (see Your Google account). The Mac app: not yet.
+- The button is off until there is a Google client: the build's, or yours (add it under **Your Google account**). If it is off, Settings says so.
 - The sign-in lasts about an hour. After a reload, Sync may show Google's window again.
 
 ## Drime
 
-Phones only. Paste a Drime access token (in Drime: Account settings → Developers) and tap **Connect Drime**. Utopia checks the token first and keeps its files in a folder named Utopia.
+Phones only. Under **A folder**, open **More**, paste a Drime access token (in Drime: Account settings → Developers) and tap **Connect Drime**. Utopia checks the token first and keeps its files in a folder named Utopia.
 
 Drime refuses browsers, so this does not work on the web or in the Mac app. The token stays on the device with your other secrets.
 
 ## WebDAV
 
-Under **A folder**, enter a WebDAV address, such as one made by rclone or Nextcloud: `https://user:pass@host/Utopia/`. Utopia keeps the password in the secure store, not in the folder.
+Under **A folder**, open **More** and enter a WebDAV address, such as one made by rclone or Nextcloud: `https://user:pass@host/Utopia/`. Utopia keeps the password in the secure store, not in the folder.
 
-## Sync between devices (relay)
+## All your devices
 
-Tap **Advanced**, then **Encrypted relay**. You need a relay you run (`scripts/relay.mts`). Enter its address and a sync code, and tap **Sync now**.
+Tap **All your devices**, then **Sync now**. Your apps, data, connected accounts, AI key and settings follow you to every device that has your sync code.
 
-- Use the same code on every device. Tap **New** to make one.
-- To add a device fast, tap **Pair** on one and **Scan to pair** on the other.
-- Edits made on two devices are merged. Both survive.
+- Your code is made on the first start. To add a device, tap **Pair** on one and **Scan to pair** on the other, or type the same code.
+- The relay is `nostr` by default: free public Nostr relays, nothing to set up. Or give your own under **More** (`scripts/relay.mts`). **More** also has the field to join someone's shared app by its link.
+- Edits made on two devices are merged. Both survive. A device joining keeps what only it had.
+- Write your code down: it is the only way back in if you lose every device.
 
-What the relay sees: a random space ID, a revision number, and ciphertext. Your sync code makes the key on your device. The relay never has it.
+What the relays see: a random ID, a revision number, and ciphertext. Your sync code makes the key on your device. No relay ever has it. Secrets also travel sealed one by one, so a folder or backup that holds your data still sees only ciphertext for them.
 
 Your relay can also forward some connector calls. That path is not encrypted: see [Connectors](connectors.md).
+
+## Your Google account
+
+Tap **Your Google account**, then **Sign in with Google**. Do the same on each device. Everything that **All your devices** carries goes into one file in a hidden folder of your own Google Drive (Drive's app folder: you don't see it in Drive, and Utopia sees nothing else).
+
+- **Your Google client**: a build without one asks for yours first. Google wants one client per kind, both from Google Cloud › APIs & Services › Credentials › Create credentials › OAuth client ID:
+  - **Web** (for the web and the Mac app): type *Web application*, with the address you open Utopia at (`https://apps.thetechcruise.com`, or your own) under *Authorised JavaScript origins*. Download its JSON and paste or pick it in Utopia on the web.
+  - **Phones** (iPhone, iPad and Android): type *iOS*, with the app's id as the bundle id (`dev.utopia.app` in this build). Paste its client id in Utopia on a phone. Android uses the same one.
+  - With one set, it sits under **More**, to change or remove. Both reach your other devices with your secrets.
+  - While your Google project is in *Testing*, add your own Google address as a test user, and Google signs you out every 7 days. Publish it (*In production*) to stop that: Drive's two permissions need no review.
+- The file is sealed on the device with your sync code, as above. Google holds only ciphertext.
+- On your first device that's all. On the next one, Utopia sees the data is already there and asks how to unlock it: **Unlock with passkey**, the code from your other device, or **Scan to pair**.
+- **Add a passkey** (web, opt-in): makes a passkey that Apple or Google syncs to your other devices. Your sync code is kept in Google sealed under a key only that passkey can give (WebAuthn PRF), never the key itself. A new device then needs no code: sign in with Google, tap **Unlock with passkey**. Browsers or passkeys without PRF say so; your code still works.
+- Two devices writing at once both keep their changes: a write is read back, and one that lost merges again.
+- **Sign out** stops syncing here. Your data stays in Google and on this device.
+- Phones sign in through the system browser and keep a refresh token in the Keychain or Keystore, on that device only. This needs a phone build that includes `expo-auth-session`.
+
+### What Google asks you to allow
+
+| Scope | Used for | Google's tier |
+| --- | --- | --- |
+| `drive.appdata` | Your Google account's sync file | Non-sensitive: no review |
+| `drive.file` | The Utopia folder (Google Drive above) | Non-sensitive: no review |
+| Sensitive (e.g. Calendar, Tasks) | Not asked today; a later feature would add it to the same sign-in | Sensitive: Google's free verification before a published app shows them without a warning |
+| Restricted (all of Drive, Gmail) | Not asked by Utopia | Restricted: a paid yearly security assessment. Only with your own Google client (Settings › Storage › Your Google account), where you are the developer |
 
 ## What is encrypted
 
@@ -70,11 +96,12 @@ Your relay can also forward some connector calls. That path is not encrypted: se
 | --- | --- |
 | This device only | Protected by the device or browser |
 | Folder, Google Drive, Drime, WebDAV | No: plain files you can read |
-| Relay | Yes, end to end |
-| Secrets (AI key, sync code, logins, tokens) | Kept in the Keychain or Keystore on phones; encrypted in the browser on web. Never in a folder, backup or snapshot |
+| All your devices (relay) | Yes, end to end |
+| Your Google account | Yes, end to end: Google holds ciphertext |
+| Secrets (AI key, logins, tokens, your Google client) | Kept in the Keychain or Keystore on phones; encrypted in the browser on web. They reach your other devices sealed with your sync code; the code itself never leaves the device |
 
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- |
-| Yes: device, folder (Chrome/Edge), Drive, WebDAV, relay. No Drime | Yes: same as web, no Drime | Yes: device, folder, Drime, WebDAV, relay. No Drive | Yes: same as iPhone |
+| Yes: device, folder (Chrome/Edge), Drive, WebDAV, relay, Google account, passkey | Yes: same as web, no Drime, no passkey | Yes: device, folder, Drime, WebDAV, relay; Drive and Google account from the expo-auth-session build. No passkey (the code or Pair) | Yes: same as iPhone |

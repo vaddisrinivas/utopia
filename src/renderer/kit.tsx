@@ -5,19 +5,25 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
 import LottiePlayer from "./LottiePlayer";
 import { useReduceMotion } from "./motion";
-import { Calendar as Cal } from "react-native-calendars";
 import ConfettiCannon from "react-native-confetti-cannon";
-import * as G from "react-native-gifted-charts";
 import { Image } from "expo-image";
 import MD, { MarkdownIt } from "react-native-markdown-display";
 import QRCode from "react-native-qrcode-svg";
 import { WebView } from "react-native-webview";
-import { createContext, createElement, useContext, useEffect, useRef, useState } from "react";
+import { createContext, createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType } from "react";
 import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextStyle } from "react-native";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { theme } from "./theme";
 
 const c = theme.color, web = Platform.OS === "web";
+/** A library component that loads the first time one shows (charts, the calendar), so they stay out of the app's first load. */
+function later<C>(load: () => Promise<C>): C {
+  const L = lazy(async () => ({ default: (await load()) as unknown as ComponentType<object> }));
+  return ((p: object) => <Suspense fallback={null}><L {...p} /></Suspense>) as unknown as C;
+}
+const charts = () => import("react-native-gifted-charts");
+const G = { PieChart: later(() => charts().then((m) => m.PieChart)), RadarChart: later(() => charts().then((m) => m.RadarChart)), BarChart: later(() => charts().then((m) => m.BarChart)), PopulationPyramid: later(() => charts().then((m) => m.PopulationPyramid)), LineChart: later(() => charts().then((m) => m.LineChart)) };
+const Cal = later(() => import("react-native-calendars").then((m) => m.Calendar));
 const PALETTE = c.series;
 /** Hosts the current app declared; remote content (Embed, Lottie) loads only from these. */
 export const KitHosts = createContext<readonly string[]>([]);

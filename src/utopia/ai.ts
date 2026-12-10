@@ -1,8 +1,3 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { LanguageModel } from "ai";
-import { fetch as streamingFetch } from "expo/fetch";
-import { Platform } from "react-native";
 import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "./forge";
 import { check, lint, type UtopiaPackage } from "./package";
 import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
@@ -17,7 +12,7 @@ const KNOWN = [
   ["sk-or-", "OpenRouter", "https://openrouter.ai/api/v1", "openrouter/auto"],
   ["", "OpenAI", "https://api.openai.com/v1", "gpt-5.5"],
 ] as const;
-const known = (key: string) => KNOWN.find(([p]) => key.startsWith(p))!;
+export const known = (key: string) => KNOWN.find(([p]) => key.startsWith(p))!;
 
 export type Msg = { role: "user" | "assistant"; content: string };
 type Effort = "low" | "medium" | "high";
@@ -95,17 +90,6 @@ export function client(key = "", model = "", url = ""): AI | null {
   return name === "Claude" ? claude(key, model || fallback) : compat(base, key, model || fallback, name);
 }
 export const defaultModel = (key: string, url = "") => (url ? "" : !key ? MODEL : known(key)[3]);
-
-/** The same AI from Settings as an AI SDK model, for the assistant's tool loop (agent.ts). Phones stream through expo/fetch. Null for none or the browser's own model. */
-export function languageModel(key = "", model = "", url = ""): LanguageModel | null {
-  const fetch = Platform.OS === "web" ? undefined : (streamingFetch as unknown as typeof globalThis.fetch);
-  if (url === DEVICE || (!url && !key)) return null;
-  if (url) return createOpenAICompatible({ name: new URL(url).host, baseURL: url, apiKey: key || undefined, fetch })(model || "default");
-  const [, name, base, fallback] = known(key);
-  return name === "Claude"
-    ? createAnthropic({ apiKey: key, headers: { "anthropic-dangerous-direct-browser-access": "true" }, fetch })(model || fallback)
-    : createOpenAICompatible({ name, baseURL: base, apiKey: key, fetch })(model || fallback);
-}
 
 /**
  * Describe → app (or change an existing app). Validates against the format and feeds problems back

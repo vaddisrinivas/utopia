@@ -127,12 +127,12 @@ ${table(["Permission", "Lets an app", "Native ops"], PERMISSIONS.map((p) => [cod
 const AUTH = TEXT.auth;
 const authOf = (c: Connector) => [AUTH[c.auth.type] ?? c.auth.type, c.auth.oauth && c.auth.type !== "oauth" ? "or Sign in" : ""].filter(Boolean).join(" ");
 const list = Object.values(CONNECTORS);
-const connectors = page("Connectors", "Every built-in connector: how you sign in, where it works and what it can do.", `
-Connectors are JSON (\`packages/connectors/*.json\`). An app lists the ones it uses in \`utopia.connectors\` and calls an op with \`{"native": "connector", "args": {"use": "<id>.<op>", …}}\`. You connect each once in Settings → Connections. See the [guide](../guide/connectors.md).
+const connectors = page("Connectors", "How an app names a connector, and the built-in ones (none now: MCP servers you add stand in).", `
+An app lists the connectors it uses in \`utopia.connectors\`: one of your MCP servers by its key (\`mcp-<name>\`), or its own connector as JSON. It calls an op with \`{"native": "connector", "args": {"use": "<id>.<op>", …}}\`. You connect each once in Settings → Connections. See the [guide](../guide/connectors.md) and [MCP](../guide/mcp.md).
 
 ## Built in
 
-${table(["Connector", "Id", "Sign in with", "Address", "In a browser"], list.map((c) => [`${c.icon ?? ""} ${c.name}`.trim(), code(c.id), authOf(c), c.base === "ask" ? "you enter it" : new URL(c.base).host, c.browser === false ? "No: phones, or the web and Mac app through your relay" : "Yes"]))}
+${list.length ? table(["Connector", "Id", "Sign in with", "Address", "In a browser"], list.map((c) => [`${c.icon ?? ""} ${c.name}`.trim(), code(c.id), authOf(c), c.base === "ask" ? "you enter it" : new URL(c.base).host, c.browser === false ? "No: phones, or the web and Mac app through your relay" : "Yes"])) : "None. Add an MCP server in Settings → Connections instead."}
 
 ${list.map((c) => `## ${c.name}\n\n${table(["Op", "Name", "Kind", "Watchable"], Object.entries(c.ops).map(([k, o]) => [code(`${c.id}.${k}`), o.name ?? k, c.transport === "mcp" ? `MCP tool ${o.tool ?? k}` : `${o.method ?? "GET"} ${o.path ?? ""}`, o.watch ? "yes" : ""]))}`).join("\n\n")}
 `);
@@ -179,7 +179,7 @@ These pages are written by \`scripts/docs-ref.mts\` from the code, so they match
 - [Components](components.md): what screens are made of, and functions.
 - [Actions](actions.md): ops, and which actions outside callers can run.
 - [Native ops and permissions](native.md): device features and the permission each needs.
-- [Connectors](connectors.md): built-in outside services.
+- [Connectors](connectors.md): how an app names a connector.
 - [Workflow triggers](triggers.md): what can start a workflow.
 - [Shared data types](types.md): common list shapes.
 `);

@@ -67,7 +67,7 @@
         },
         "hosts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$" } },
         "connectors": {
-          "description": "Outside services the app calls with {\"native\":\"connector\"}: a built-in connector's id, or the app's own connector.",
+          "description": "Outside services the app calls with {\"native\":\"connector\"}: one of the person's MCP servers by key (mcp-<name>), or the app's own connector.",
           "type": "array",
           "items": { "anyOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/connector" }] }
         },

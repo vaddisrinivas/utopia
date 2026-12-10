@@ -13,6 +13,6 @@ These pages are written by `scripts/docs-ref.mts` from the code, so they match t
 - [Components](components.md): what screens are made of, and functions.
 - [Actions](actions.md): ops, and which actions outside callers can run.
 - [Native ops and permissions](native.md): device features and the permission each needs.
-- [Connectors](connectors.md): built-in outside services.
+- [Connectors](connectors.md): how an app names a connector.
 - [Workflow triggers](triggers.md): what can start a workflow.
 - [Shared data types](types.md): common list shapes.

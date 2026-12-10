@@ -7,15 +7,36 @@ summary: Use an MCP server as a connector, and let an outside agent reach your a
 
 MCP is a standard way for AI assistants to talk to tools. Utopia supports it in two directions. An app can use an MCP server as a connector. And Utopia can offer your apps to an outside agent, such as Claude. This page is technical. You only need it if you already use MCP.
 
+## Add your own MCP servers
+
+Add as many as you like. Each works like any other [connector](connectors.md).
+
+1. Settings → Connections → **Add MCP server**.
+2. Tap a preset, or fill in a name and the server's address.
+3. Pick how it takes your key: **None or sign-in**, **Bearer token**, or a named **Header**. Add more headers if the server needs them.
+4. Tap **Add server**, then tap the server in the list, paste its key and tap **Connect**.
+5. Switch on Workflows, the Assistant, and any app that may use it.
+
+On Connect, Utopia asks the server for its tools. Each tool becomes an op that Workflows, the Assistant and apps can call. No setup per tool. **Reload tools** asks again after the server changes. The Assistant asks you before it runs a tool the server does not mark as read-only.
+
+If the server wants you to sign in (OAuth), Connect shows **Sign in with** the server. Utopia registers itself with the server and signs in. No client id or secret needed.
+
+**Edit** changes a server, **Remove** deletes it and its key. Your servers and keys go to your other devices, sealed with your sync code.
+
+### Presets
+
+| Preset | Address | Key |
+| --- | --- | --- |
+| Composio | Your server's address from Composio › MCP | The address is the key: keep it private |
+| Pipedream | Your server's address from mcp.pipedream.com | Sign in if it asks |
+| Nango | `https://api.nango.dev/mcp` | Your Nango secret key, plus the `connection-id` and `provider-config-key` headers |
+| MCP on my tailnet | `https://<machine>.<tailnet>.ts.net/mcp` | Your server's token |
+
+For a server on your tailnet, run `tailscale serve` on its machine for an https `*.ts.net` address. Only your own devices reach it. On the web, the server must allow this site (CORS), or turn on **Send through my relay** if your relay is on the tailnet too.
+
 ## Use an MCP server in an app
 
-An MCP server works like any other [connector](connectors.md). An app lists it, you connect it once, and you switch it on per app.
-
-1. Install an app that lists an MCP server. There is no button to add a server by hand yet: the app brings it.
-2. Settings → Connections → the server. Paste its token, then tap **Connect**.
-3. Switch on the apps that may use it.
-
-An op in the app calls one tool on the server. The token never reaches the app.
+An app can also bring an MCP server, or list one of yours by its key (`mcp-<name>`). You connect it once and switch it on per app. An op calls one tool on the server. The token never reaches the app.
 
 An MCP connector looks like this:
 
@@ -32,9 +53,10 @@ An MCP connector looks like this:
 
 ### Limits
 
-- Only the Streamable HTTP kind, called statelessly: one request per call, no session handshake. A server that requires a session will not work.
+- Only the Streamable HTTP kind. Sessions work: Utopia starts one and starts again when the server forgets it. Old SSE-only servers do not.
 - Only tools. Not resources or prompts.
-- Most MCP servers refuse browsers. On the web and in the Mac app, turn on **Send through my relay** (Settings → Connections). Your relay then sees the call, the token included. See [Connectors](connectors.md).
+- Most MCP servers refuse browsers. On the web and in the Mac app, turn on **Send through my relay** (Settings → Connections → **More**). Your relay then sees the call, the token included. See [Connectors](connectors.md).
+- Sign-in needs a server that lets apps register themselves. Otherwise paste a token.
 
 ## Let an agent use your apps
 

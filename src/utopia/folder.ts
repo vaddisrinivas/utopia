@@ -6,7 +6,7 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { JsonObject } from "../a2ui";
 import type { Lock } from "./applock";
 import type { UtopiaPackage } from "./package";
-import { mergeSnapshots, type Box, type Conflict } from "./sync";
+import { mergeSnapshots, type Box, type Conflict, type Vault } from "./sync";
 
 /** changed, gone and conflicts drive clash and deletion handling in `mergeSnapshots`; signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
 export type Snapshot = {
@@ -14,6 +14,8 @@ export type Snapshot = {
   signers?: Record<string, string>; changed?: Record<string, number>; gone?: Record<string, number>; conflicts?: Conflict[]; folders?: HomeFolder[]; locks?: Record<string, Lock>;
   /** Push from outside (N7): each device's Expo push token → its platform and when it last registered, so the always-on runner can reach a closed phone. Merges like any field; stale ones are pruned on read. */
   push?: Record<string, { platform: string; at: number }>;
+  /** Your secrets and connector settings, each sealed with your sync code's key (vault.ts). */
+  vault?: Vault;
 };
 /** A folder of apps on the home screen. Its name is your text: synced as data, never part of a file name. */
 export type HomeFolder = { id: string; name: string; apps: string[] };

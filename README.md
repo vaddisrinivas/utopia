@@ -32,7 +32,7 @@ Full guide: **[Help](https://apps.thetechcruise.com/docs)** in the web app (Sett
 - **One file runs everywhere**: an [A2UI v1.0](https://github.com/a2ui-project/a2ui) surface plus a small `utopia` block, native on iOS and Android, and in the browser.
 - **A real component kit**: charts, calendars, maps, video, QR, markdown and 20k icons. [Components](docs/reference/components.md).
 - **Phone features behind consent**: camera, location, reminders, contacts, calendar, biometrics, health, NFC and more, each behind a permission you approve. [Native ops](docs/reference/native.md).
-- **Your data, your storage**: on the device, a folder, Google Drive, Drime, or end-to-end encrypted sync through your own relay. [Storage](docs/guide/storage.md).
+- **Your data, your storage**: on the device, on all your devices (end-to-end encrypted, with your connected accounts and keys; free public Nostr relays or your own), or a folder, Google Drive or Drime. [Storage](docs/guide/storage.md).
 - **Apps that work together**: shared data with consent, [workflows](docs/guide/workflows.md) on items, time, battery, network, place and outside services, [connectors](docs/guide/connectors.md) (Notion, GitHub, Linear, Google, n8n…), [action links and NFC](docs/guide/action-links.md), [MCP](docs/guide/mcp.md).
 - **Sharing and signing**: send a file, link or QR; live shared data with roles; ed25519-signed apps pinned to their publisher. [Sharing](docs/guide/sharing.md), [publisher keys](docs/guide/publisher-keys.md).
 - **Make it yours**: three home screens, widgets, folders, themes, accessibility, one app only. [Home](docs/guide/home.md), [themes](docs/guide/themes-accessibility.md).
@@ -116,20 +116,41 @@ A pack gets several apps at once: `packs/<id>.pack.json` is `{ "name", "icon", "
 
 Generated from the code, so they match this build: [components and functions](docs/reference/components.md), [native ops and permissions](docs/reference/native.md), [actions and the action registry](docs/reference/actions.md), [the app file](docs/reference/app-file.md). Component packs (custom building blocks kept as data): `docs/design/component-packs.md`. Action links, Shortcuts, Tasker and NFC tags: [the guide](docs/guide/action-links.md). Regenerate with `npm run docs` (part of `npm run catalog`).
 
+## Using the web app (PWA): what won't work
+
+Utopia in a browser, installed to the home screen or not, runs the same apps and keeps the same data. A browser can't reach some of the phone's features. Full table: [What works where](docs/guide/devices.md#what-works-where).
+
+| Doesn't work on the web | Use instead |
+| --- | --- |
+| Anything while Utopia is closed: reminders, schedules, workflows and sync wait until you open it | The phone apps (Android about every 15 min, iPhone when the system allows) |
+| Step counter, compass, health data (Apple Health, Health Connect) | The phone apps |
+| Face ID or fingerprint, except through a passkey (opt-in) | The phone apps |
+| NFC (only Chrome on Android), contacts (only where the browser allows) | The phone apps |
+| Home-screen widgets: only the widgets inside Utopia | The phone apps |
+| Drime: it lets browsers in only from its own site | The phone apps, or a folder, Google Drive, WebDAV |
+| Folder sync in Safari and Firefox: picking a folder needs Chrome or Edge | Chrome or Edge, Google Drive, WebDAV, or "All your devices" |
+| Sharing into Utopia from other apps in Safari | Install from Chrome or Edge, or the phone apps |
+| Most MCP servers: they don't accept calls from a web page | Turn on **Send through my relay** (your relay then sees the calls), or the phone apps |
+| Keeping your data if you never install it: Safari may clear a site's storage after weeks away | Install it (Add to Home Screen), or use any sync or backup |
+
+It works the same on the web: apps, data, AI, Sign in with Google, your devices' sync, backups to Google Drive, OneDrive and Dropbox, QR scanning, printing and sharing out. Sign in with Google needs your Google web client to list the address you open Utopia at (see [Storage](docs/guide/storage.md#your-google-account)).
+
 ## Google Drive
 
-On the web, Settings → Your folder → **Connect Google Drive** keeps your library in a `Utopia` folder in Drive, through Drive's own API (`src/utopia/drive.ts`). It asks only for `drive.file`: Utopia sees the files it made, nothing else in your Drive (so files you add to that folder on drive.google.com stay invisible to it). The access token lives in memory for an hour; a sync renews it, and after a reload the Sync button may show Google's window again. Phones: not yet (sign-in there needs a native module, so a rebuild); they can still pick a folder Drive syncs.
+On the web, Settings → Your folder → **Connect Google Drive** keeps your library in a `Utopia` folder in Drive, through Drive's own API (`src/utopia/drive.ts`). It asks only for `drive.file`: Utopia sees the files it made, nothing else in your Drive (so files you add to that folder on drive.google.com stay invisible to it). The access token lives in memory for an hour; a sync renews it, and after a reload the Sync button may show Google's window again. Phones sign in through the system browser (`expo-auth-session`, `src/utopia/googleNative.ts`): that needs a native rebuild. The same sign-in powers Settings → Storage → **Your Google account**: the end-to-end encrypted sync as one hidden file in Drive's app folder (`drive.appdata`), with an opt-in passkey (WebAuthn PRF) so a new device needs no code ([Storage](docs/guide/storage.md#your-google-account)).
+
+Scope tiers: `drive.file` and `drive.appdata` are non-sensitive (no review); sensitive ones such as Calendar need Google's free verification (Utopia asks for none today); restricted scopes need a paid yearly security assessment, so Utopia never asks for them: use your own client JSON (Settings → Connections) for those.
 
 The button stays off until the app has a Google OAuth client id. Ids are public; there is no client secret anywhere. To make them (free):
 
 1. [console.cloud.google.com](https://console.cloud.google.com/) → project picker → **New project** (e.g. `Utopia`) → **Create**, then select it.
 2. **APIs & Services → Library** → search **Google Drive API** → **Enable**.
 3. **Google Auth Platform → Branding** → **Get started**: app name `Utopia`, your support email → **Audience: External** → contact email → agree → **Create**.
-4. **Google Auth Platform → Data Access → Add or remove scopes** → filter `drive.file` → tick `.../auth/drive.file` → **Update** → **Save**. It is a non-sensitive scope: no verification review.
+4. **Google Auth Platform → Data Access → Add or remove scopes** → tick `.../auth/drive.file` and `.../auth/drive.appdata` → **Update** → **Save**. Both are non-sensitive: no verification review.
 5. **Google Auth Platform → Audience**: while the app is in **Testing**, add your Google account under **Test users** (only listed accounts can sign in). **Publish app** to let anyone sign in.
 6. **Google Auth Platform → Clients → Create client**:
    - **Web application**, name `Utopia web`. **Authorized JavaScript origins**: `https://apps.thetechcruise.com`, plus `http://localhost` and `http://localhost:8081` for `npm run web`. No redirect URIs (the popup flow doesn't use them). **Create**, copy the **Client ID**. Ignore the client secret it shows: don't copy it anywhere.
-   - **iOS**, bundle ID `dev.utopia.app`, and **Android**, package `dev.utopia.app` with the SHA-1 of the signing key (`keytool -list -v -keystore <your keystore>`): not used yet; make them in the same project when phone sign-in lands, so every device sees the same files.
+   - **iOS**, bundle ID `dev.utopia.app`: phones sign in with it and come back on `dev.utopia.app:/oauth`. **Android**, package `dev.utopia.app` with the SHA-1 of the signing key (`keytool -list -v -keystore <your keystore>`), then **Advanced settings → Enable custom URI scheme**; or use the iOS client on Android too. Same project, so every device sees the same files.
 7. Put the ids in `app.json` → `expo.extra.googleClientId` (`web`, `ios`, `android`) and rebuild. Metro caches the old app.json in the bundle, so clear it once: `npx expo export -p web --clear`, then `npm run build:web`.
 
 The web build's content policy (`scripts/pwa.mjs`) lets in exactly one outside script, `https://accounts.google.com/gsi/client`, loaded only when someone connects Drive.
@@ -140,7 +161,7 @@ The web build's content policy (`scripts/pwa.mjs`) lets in exactly one outside s
 - **Consent first.** The consent screen lists every permission an app declares, the data it reads from other apps and the hosts it loads content from. Native calls outside what the app declared are refused at run time.
 - **Declared hosts.** `fetch`, `Embed` and `Lottie` reach only `https` hosts listed in the app's `hosts`.
 - **Signing and pinning.** `npm run publish:apps` signs each app with ed25519 using a local key that is never committed. Devices pin the publisher per app: an update signed by someone else, or changed after signing, is refused.
-- **Private sync.** Sync is end-to-end encrypted with a key derived from your sync code. The relay sees a random space id, a revision number and ciphertext.
+- **Private sync.** Sync is end-to-end encrypted with a key derived from your sync code, made on first start. Relays (free public Nostr relays by default, or your own) see a random id, a revision number and ciphertext. Your secrets and connected accounts travel sealed the same way, to your own devices only.
 - **Regex safety.** Validation regexes are length-capped, and backreferences, lookbehinds and nested unbounded quantifiers are rejected.
 
 See [SECURITY.md](SECURITY.md) to report a problem.

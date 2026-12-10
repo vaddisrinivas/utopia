@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format } from "date-fns/format"; // the one function, not all of date-fns (Metro bundles a whole index)
 import { ExpressionError, formatString, toBoolean, type A2uiFunction } from "./expressions";
 
 export type ValidationResult = { valid: boolean; code?: string; message?: string; severity?: "error" | "warning" | "info" };

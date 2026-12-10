@@ -3,11 +3,12 @@ import { saveFailed } from "./storage";
 
 /**
  * The AI key, the sync settings (relay and code), shared apps' share codes (shared.ts), the WebDAV login, the Drime token, connected accounts (connectors.ts) and the webhook key (webhooks.ts). Phones: the Keychain (iOS) or the Keystore (Android),
- * on this device only, so none of them sits in localStorage, a snapshot, the sync folder or a phone backup. Web: secrets.web.ts.
+ * on this device only, so none of them sits in localStorage, the sync folder or a phone backup in the clear. Web: secrets.web.ts. Your own devices get them through the
+ * snapshot's vault (vault.ts), each sealed with your sync code's key. `google`: your Google OAuth client (drive.ts googleClient); `googleRefresh`: phones' Google refresh token (googleNative.ts), this device only.
  * Phones also keep each locked app's key here (`lock.<app id>`, applock.ts): read fresh each time, so it leaves memory on relock.
  */
-export type Secret = "key" | "sync" | "dav" | "drime" | "conn" | "share" | "hook" | `lock.${string}`;
-const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook"];
+export type Secret = "key" | "sync" | "dav" | "drime" | "conn" | "share" | "hook" | "google" | "googleRefresh" | "clouds" | `lock.${string}`;
+const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook", "google", "clouds"];
 const opts = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }; // never restored onto another phone
 const id = (n: Secret) => `utopia.${n}`; // Secure Store keys take letters, digits, . - _
 const old = (n: Secret) => `utopia:${n}`; // where earlier versions kept it

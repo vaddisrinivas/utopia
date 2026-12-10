@@ -1,4 +1,3 @@
-import Constants from "expo-constants";
 import { useState } from "react";
 import { Platform } from "react-native";
 import { glyph } from "../../renderer/kit";
@@ -6,12 +5,11 @@ import { theme } from "../../renderer/theme";
 import { Btn, Field, Muted, Row } from "../../renderer/ui";
 import { library } from "../../utopia/device";
 import { secret, setSecret } from "../../utopia/secrets";
-import { connectDrive, driveOn, forgetDrive } from "../../utopia/drive";
+import { connectDrive, driveOn, forgetDrive, googleClientId } from "../../utopia/drive";
 import { connectDrime, drimeOn, forgetDrime } from "../../utopia/drime";
 import { forgetFolder, pickFolder } from "../../utopia/store";
+import { More } from "./more";
 
-/** This platform's Google OAuth client id, app.json `expo.extra.googleClientId`: empty until the owner makes one (README). */
-const googleClientId = (): string => (Constants.expoConfig?.extra?.googleClientId as Record<string, string> | undefined)?.[Platform.OS] ?? "";
 
 /** Storage, "A folder": every app and its data as plain files in a system folder that syncs, in Google Drive or Drime itself, or on a WebDAV server. `onUse` runs once a folder is in use (the relay then steps aside), `onChange` after anything that changes what is in use. */
 export function FolderPanel({ onUse, onChange }: { onUse: () => void; onChange: () => void }) {
@@ -52,7 +50,7 @@ export function FolderPanel({ onUse, onChange }: { onUse: () => void; onChange: 
   };
   return (
     <>
-      <Muted>Plain files in a folder that syncs: Google Drive, OneDrive, Dropbox, iCloud, or any folder rclone or Syncthing keeps in sync. Your other devices pick the same folder. Apps can also show your photos, videos and music from it.</Muted>
+      <Muted>Pick the same folder on your other devices.</Muted>
       <Row>
         <Btn icon="folder-open" label={folder && !drive && !drime ? "Change folder" : "Choose folder"} kind="primary" onPress={() => void pickFolder().then((n) => (forgetDrive(), forgetDrime(), setDrive(false), setDrime(false), setFolder(n), folderNow())).catch(fail)} />
         {folder ? <Btn icon="sync" label="Sync" kind="ghost" onPress={() => void folderNow()} /> : null}
@@ -63,17 +61,20 @@ export function FolderPanel({ onUse, onChange }: { onUse: () => void; onChange: 
       <Row>
         <Btn icon="add-to-drive" label={drive ? "Google Drive connected" : "Connect Google Drive"} kind="ghost" disabled={!web || !clientId || drive} onPress={() => void connectDrive(clientId).then((n) => (forgetDrime(), setDrime(false), setDrive(true), setDav(""), setFolder(n), folderNow())).catch(fail)} />
       </Row>
-      {drive ? null : !web ? <Muted>Google Drive sign-in works on the web for now.</Muted> : !clientId ? <Muted>Connecting Google Drive needs a Google client id in app.json (see the README).</Muted> : <Muted>Utopia makes one folder named Utopia in your Drive and sees only the files it made there.</Muted>}
-      {/* Drime: your own access token, kept on this device like the AI key; checked with Drime before it is kept. Phones only:
-          Drime's API answers browsers from its own sites only (CORS), and the Mac app is a browser too */}
-      {drime || web ? null : (
-        <Row>
-          <Field value={token} onChangeText={setToken} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="…or a Drime access token (Account settings → Developers)" accessibilityLabel="Drime access token" onSubmitEditing={() => void linkDrime()} style={{ flex: 1 }} />
-          <Btn icon="cloud" label="Connect Drime" kind="ghost" disabled={!token.trim()} onPress={() => void linkDrime()} />
-        </Row>
-      )}
-      {drime ? <Muted>Drime connected. Utopia keeps its files in a folder named Utopia in your Drime.</Muted> : web ? <Muted>Drime works in the phone app: Drime lets browsers reach it only from its own site.</Muted> : null}
-      <Field value={dav} onChangeText={setDav} autoCapitalize="none" placeholder="…or a WebDAV address (rclone serve webdav, Nextcloud): https://user:pass@host/Utopia/" accessibilityLabel="WebDAV address" onSubmitEditing={saveDav} />
+      {drive ? null : !web ? <Muted>Google Drive sign-in works on the web for now.</Muted> : !clientId ? <Muted>Google Drive needs your Google client: add it under Your Google account.</Muted> : <Muted>A folder named Utopia: Utopia sees only its own files.</Muted>}
+      {/* Drime and WebDAV: rare, so under More (open while one is in use) */}
+      <More open={drime || !!dav}>
+        {/* Drime: your own access token, kept on this device like the AI key; checked with Drime before it is kept. Phones only:
+            Drime's API answers browsers from its own sites only (CORS), and the Mac app is a browser too */}
+        {drime || web ? null : (
+          <Row>
+            <Field value={token} onChangeText={setToken} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="…or a Drime access token (Account settings → Developers)" accessibilityLabel="Drime access token" onSubmitEditing={() => void linkDrime()} style={{ flex: 1 }} />
+            <Btn icon="cloud" label="Connect Drime" kind="ghost" disabled={!token.trim()} onPress={() => void linkDrime()} />
+          </Row>
+        )}
+        {drime ? <Muted>Drime connected. Utopia keeps its files in a folder named Utopia in your Drime.</Muted> : web ? <Muted>Drime works in the phone app: Drime lets browsers reach it only from its own site.</Muted> : null}
+        <Field value={dav} onChangeText={setDav} autoCapitalize="none" placeholder="…or a WebDAV address (rclone serve webdav, Nextcloud): https://user:pass@host/Utopia/" accessibilityLabel="WebDAV address" onSubmitEditing={saveDav} />
+      </More>
     </>
   );
 }

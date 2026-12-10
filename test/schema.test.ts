@@ -2,7 +2,7 @@
 // and files check() refuses for their shape the schema refuses too.
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { CONNECTORS } from "../packages/connectors";
+import { CONNECTORS } from "./fixtures/connectors";
 import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../src/utopia/package";
 
 type S = Record<string, any>;

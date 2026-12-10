@@ -5,6 +5,7 @@ import { Btn, Icon, Muted, Row, Section, toast, useAsk } from "../../renderer/ui
 import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls } from "../../utopia/connectors";
 import { library } from "../../utopia/device";
 import { perms } from "../../utopia/perms";
+import { relockMin, setRelockMin } from "../../utopia/applock";
 import { Permissions } from "./permissions";
 import type { SectionProps } from "./index";
 
@@ -13,7 +14,7 @@ const s = theme.space;
 const host = (relay: string) => { try { return new URL(relay).host; } catch { return relay; } };
 const when = (at: number) => new Date(at).toLocaleString();
 
-/** Per app: what it read, the outside services it called, and who it shared with — each with a way to revoke. */
+/** How soon locked apps lock again; then per app: what it may use (revoke, or one switch per permission), what it read, the outside services it called, and who it shared with — each with a way to revoke. */
 export function Privacy({ say }: SectionProps) {
   const [, redraw] = useReducer((n: number) => n + 1, 0), [asking, ask] = useAsk();
   const act = (fn: () => void) => (fn(), redraw());
@@ -22,16 +23,18 @@ export function Privacy({ say }: SectionProps) {
   return (
     <Section title="Privacy">
       {asking}
-      <Muted>What each app read, which outside services it called, and who it shares with. Everything here stays on this device.</Muted>
+      <Muted>What each app may use, read, call and share. Kept on this device.</Muted>
+      <Row title="Locked apps lock again after" sub="this long in the background" right={<Btn small label={`${relockMin()} min`} a11y="Minutes before locked apps lock again" onPress={() => act(() => setRelockMin([1, 5, 15, 60][([1, 5, 15, 60].indexOf(relockMin()) + 1) % 4]))} />} />
       {apps.length ? null : <Muted>No apps installed.</Muted>}
       {apps.map((a) => {
         const id = a.utopia.id;
         const share = library.shareOf(id);
         const p = appPrivacy(id, perms.week(id), log, share ? { role: share.role, relay: share.relay, members: Object.keys(library.sharedBase(id).members ?? {}).length } : null);
-        const calls = p.calls.slice(0, 8);
+        const calls = p.calls.slice(0, 8), granted = library.granted(id);
         return (
           <View key={id} style={{ gap: s(2) }}>
-            <Row left={<Icon icon={a.utopia.icon} color={a.utopia.color} size={36} />} title={a.name} sub={`${(a.utopia.permissions ?? []).join(" · ") || "no permissions"}`} />
+            <Row left={<Icon icon={a.utopia.icon} color={a.utopia.color} size={36} />} title={a.name} sub={`${(a.utopia.permissions ?? []).join(" · ") || "no permissions"} · ${granted ? "allowed" : "not allowed"}`}
+              right={granted && a.utopia.permissions?.length ? <Btn small label="Revoke" a11y={`Revoke ${a.name}'s permissions`} kind="ghost" onPress={() => act(() => library.revoke(id))} /> : undefined} />
             <Permissions id={id} name={a.name} permissions={a.utopia.permissions ?? []} />
             {calls.length ? (
               <>

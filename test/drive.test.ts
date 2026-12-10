@@ -1,4 +1,5 @@
-import { driveStore } from "../src/utopia/drive";
+import { driveStore, storeIo } from "../src/utopia/drive";
+import { open, space, syncOnce } from "../src/utopia/sync";
 import { syncFolder, type Snapshot } from "../src/utopia/folder";
 
 /** Google Drive v3 in memory, as `fetch`: the calls driveStore makes, with drive.file's view (this app's files only). */
@@ -173,5 +174,82 @@ describe("Google Drive folder", () => {
     expect(await openDrive(true)).not.toBeNull();
     forgetDrive();
     expect([driveOn(), local.has("utopia:drive")]).toEqual([false, false]);
+  });
+});
+
+describe("Your Google account: the sealed snapshot as one file in Drive's app folder", () => {
+  const code = "abcd-efgh", s = space(code);
+  /** A device: its own localStorage (what it last wrote) and its own view of Drive. */
+  const device = () => {
+    const local = new Map<string, string>(), ls = { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) };
+    let base: unknown = {};
+    const io = () => (vi.stubGlobal("localStorage", ls), storeIo(driveStore("tok", { folder: "appDataFolder" }), "utopia-sync.json", 0));
+    return { io, round: async (mine: unknown = base) => (base = await syncOnce(io(), code, base, mine, s)) };
+  };
+  const inDrive = () => g.files.filter((f) => f.name === "utopia-sync.json");
+  const apps = (f = inDrive()[0]) => { const j = JSON.parse(f.body); return Object.keys((open(s.key, j.blob, s.id, j.rev) as Snapshot).apps).sort(); };
+
+  it("round trip: one hidden file in appDataFolder, ciphertext only, read back on another device", async () => {
+    const a = device();
+    await a.round(snap(["notes"]));
+    expect(inDrive()).toHaveLength(1);
+    expect(inDrive()[0].parents).toEqual(["appDataFolder"]);
+    expect(inDrive()[0].body).not.toContain("notes");
+    expect(JSON.parse(inDrive()[0].body).rev).toBe(1);
+    const b = device();
+    expect(await b.io().get()).toMatchObject({ rev: 1 });
+    expect(Object.keys(((await b.round(snap(["todo"]))) as Snapshot).apps).sort()).toEqual(["notes", "todo"]);
+    expect([JSON.parse(inDrive()[0].body).rev, apps()]).toEqual([2, ["notes", "todo"]]);
+  });
+
+  it("two devices writing at once: neither loses its change", async () => {
+    const a = device(), b = device();
+    await a.round(snap(["notes"]));
+    await b.round(snap(["notes"]));
+    await Promise.all([a.round(snap(["notes", "a"])), b.round(snap(["notes", "b"]))]);
+    await a.round(); // a round each, as the next sync would (each device's library is what its last round left)
+    await b.round();
+    expect(inDrive()).toHaveLength(1);
+    expect(apps()).toEqual(["a", "b", "notes"]);
+  });
+
+  it("two first devices make two files at once: the oldest wins and the other's write reads as a fork, merged with no base", async () => {
+    const a = device(), b = device();
+    await Promise.all([a.round(snap(["a"])), b.round(snap(["b"]))]);
+    expect(inDrive()).toHaveLength(2);
+    await b.round();
+    await a.round();
+    expect(apps()).toEqual(["a", "b"]); // the oldest file has both
+  });
+
+  it("a write overtaken at the same revision is a fork; a newer revision makes put pull again", async () => {
+    const a = device(), io = a.io();
+    expect(await io.put(0, "aa")).toBe(true);
+    Object.assign(inDrive()[0], { body: JSON.stringify({ rev: 1, h: "other", blob: "bb" }) });
+    expect(await io.get()).toEqual({ rev: 1, blob: "bb", fork: true });
+    Object.assign(inDrive()[0], { body: JSON.stringify({ rev: 5, h: "x", blob: "cc" }) });
+    expect(await io.put(1, "dd")).toBe(false);
+  });
+});
+
+describe("one Google token for Drive, sync and the Google connectors", () => {
+  it("asks for what it holds plus what's new, and reuses one token that carries them", async () => {
+    const local = new Map<string, string>(), asks: string[] = [];
+    vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) });
+    vi.stubGlobal("document", { createElement: () => ({ remove() {} }), head: { appendChild: (x: { onload: () => void }) => x.onload() } });
+    vi.stubGlobal("google", { accounts: { oauth2: { hasGrantedAllScopes: () => true, initTokenClient: (c: { scope: string; callback: (r: object) => void }) => ({ requestAccessToken: () => (asks.push(c.scope), c.callback({ access_token: "tok", expires_in: 3599, scope: `${c.scope} openid` })) }) } } });
+    vi.resetModules();
+    const d = await import("../src/utopia/drive"), CAL = "https://www.googleapis.com/auth/calendar.events";
+    await d.signInGoogle("cid");
+    expect([d.googleOn(), asks]).toEqual([true, [`${d.APPDATA} ${d.SCOPE}`]]);
+    expect(await d.appData()).not.toBeNull();
+    expect(await d.googleAccess("cid", [CAL], "Google Calendar", true)).toBe("tok");
+    expect(asks[1]).toBe(`${d.APPDATA} ${d.SCOPE} ${CAL}`); // incremental: one token for all three
+    expect(await d.googleAccess("cid", [CAL], "Google Calendar")).toBe("tok");
+    expect(await d.appData()).not.toBeNull();
+    expect(asks).toHaveLength(2);
+    expect([...local.values()].some((v) => v.includes("tok"))).toBe(false);
+    await d.signOutGoogle();
+    expect(d.googleOn()).toBe(false);
   });
 });

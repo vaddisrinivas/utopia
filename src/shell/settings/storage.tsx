@@ -10,18 +10,20 @@ import { forgetFolder } from "../../utopia/store";
 import { secret } from "../../utopia/secrets";
 import { keepStorage, storageState } from "../../utopia/persist";
 import { FolderPanel } from "./folder";
+import { GooglePanel } from "./google";
 import { RelayPanel } from "./sync";
 import type { SectionProps } from ".";
 import { t as tr } from "../strings";
 
-type Mode = "device" | "folder" | "relay";
+type Mode = "device" | "folder" | "relay" | "google";
 const { color: c } = theme;
 const ls = () => globalThis.localStorage;
 
 /** What is in use now and when it last synced, read from what is stored (the mechanisms keep their own state). */
 const inUse = (): { mode: Mode; text: string } => {
   const at = (t: number) => (t ? `last synced ${new Date(t).toLocaleString()}` : "not synced yet");
-  if (library.syncConfig()) return { mode: "relay", text: `Encrypted relay, ${at(library.syncedAt())}` };
+  if (library.syncConfig()?.relay === "google") return { mode: "google", text: `Your Google account, ${at(library.syncedAt())}` };
+  if (library.syncConfig()) return { mode: "relay", text: `All your devices, ${at(library.syncedAt())}` };
   const dav = JSON.parse(secret("dav") || "null") as { url: string } | null, name = ls().getItem("utopia:folderName");
   if (dav || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav ? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
   return { mode: "device", text: "This device only, nothing leaves it" };
@@ -38,10 +40,10 @@ function Kept() {
   return <Row title="Browser storage" sub={t || "Checking…"} accessibilityLabel="Browser storage" />;
 }
 
-/** Where your apps and data live: this device, a folder, or (Advanced) the encrypted relay. One choice; the mechanisms are unchanged. */
-export function Storage({ changed }: SectionProps) {
+/** Where your apps and data live: this device, your devices (encrypted sync), or a folder. One choice; the mechanisms are unchanged. */
+export function Storage({ changed, say }: SectionProps) {
   const [, bump] = useState(0), now = inUse();
-  const [pick, setPick] = useState<Mode>(now.mode), [adv, setAdv] = useState(now.mode === "relay");
+  const [pick, setPick] = useState<Mode>(now.mode);
   const redraw = () => bump((n) => n + 1);
   const choose = (m: Mode) => {
     setPick(m);
@@ -56,13 +58,14 @@ export function Storage({ changed }: SectionProps) {
   return (
     <Section title={tr("storage.title")}>
       <Row title="In use now" sub={now.text} />
-      <Kept />
       {opt("device", "This device only", "Nothing is copied anywhere else.")}
-      {opt("folder", "A folder", Platform.OS === "web" ? "A system folder, a WebDAV server or Google Drive." : "A folder from Files, a WebDAV server, Google Drive or Drime.")}
+      {pick === "device" ? <Kept /> : null}
+      {opt("relay", "All your devices", "End-to-end encrypted. No account needed.")}
+      {pick === "relay" ? <RelayPanel changed={changed} onChange={redraw} /> : null}
+      {opt("google", "Your Google account", "Encrypted in your own Google Drive.")}
+      {pick === "google" ? <GooglePanel changed={changed} onChange={redraw} say={say} /> : null}
+      {opt("folder", "A folder", Platform.OS === "web" ? "Plain files: a folder, Google Drive or WebDAV." : "Plain files: Files, Google Drive, Drime or WebDAV.")}
       {pick === "folder" ? <FolderPanel onUse={() => library.setSync(null)} onChange={redraw} /> : null}
-      <Row title={adv ? "Hide advanced" : "Advanced"} left={glyph(adv ? "expand-less" : "expand-more", 22, c.muted)} onPress={() => setAdv(!adv)} accessibilityLabel="Advanced" />
-      {adv ? opt("relay", "Encrypted relay", "Your own relay server and a sync code. Only ciphertext leaves the device.") : null}
-      {adv && pick === "relay" ? <RelayPanel changed={changed} onChange={redraw} /> : null}
     </Section>
   );
 }

@@ -18,14 +18,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: b.name,
     slug: b.slug,
-    scheme: b.scheme,
+    scheme: [b.scheme, b.id], // the app id too: Google sends phones back to it after sign-in (src/utopia/googleNative.ts)
     ios: { ...config.ios, bundleIdentifier: b.id },
     android: { ...config.android, package: b.id, ...(filters && { intentFilters: filters }) },
     plugins,
     extra: {
       ...config.extra,
       googleClientId: b.google,
-      connectorClientIds: b.connectors,
       ...(b.pushProjectId && { eas: { ...(config.extra?.eas as object), projectId: b.pushProjectId } }),
     },
   };

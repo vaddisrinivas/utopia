@@ -2,19 +2,35 @@
 // Its tools are the MCP server's (runner/mcp.ts: list apps, read one, every app action) plus a few for lists, apps and screens.
 // Risky steps (removing, installing, making an app, an action that clears or deletes) wait for a tap; a change keeps the app's
 // version first, so the chat offers Undo (library.restore).
-import { jsonSchema, stepCountIs, tool, ToolLoopAgent, type ToolSet } from "ai";
+import { createAnthropic } from "@ai-sdk/anthropic";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { jsonSchema, stepCountIs, tool, ToolLoopAgent, type LanguageModel, type ToolSet } from "ai";
+import { fetch as streamingFetch } from "expo/fetch";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 import { makeMcpServer } from "../../runner/mcp";
 import { SECTION_META } from "../shell/settings/catalog";
-import { generate, languageModel } from "./ai";
+import { DEVICE, generate, known } from "./ai";
 import { isShut } from "./applock";
 import { catalog } from "./bundled";
+import { appsFor, myServers, runAs } from "./connectors";
 import { library } from "./device";
 import { initialData } from "./package";
 import { runHeadless } from "./headless";
 import type { JsonObject } from "../a2ui/types";
 import { actions, validate } from "./registry";
 import { buildIndex, searchIndex } from "./search";
+
+/** The same AI from Settings as an AI SDK model (here, not in ai.ts, so the AI SDK loads with the chat only), for the assistant's tool loop. Phones stream through expo/fetch. Null for none or the browser's own model. */
+export function languageModel(key = "", model = "", url = ""): LanguageModel | null {
+  const fetch = Platform.OS === "web" ? undefined : (streamingFetch as unknown as typeof globalThis.fetch);
+  if (url === DEVICE || (!url && !key)) return null;
+  if (url) return createOpenAICompatible({ name: new URL(url).host, baseURL: url, apiKey: key || undefined, fetch })(model || "default");
+  const [, name, base, fallback] = known(key);
+  return name === "Claude"
+    ? createAnthropic({ apiKey: key, headers: { "anthropic-dangerous-direct-browser-access": "true" }, fetch })(model || fallback)
+    : createOpenAICompatible({ name, baseURL: base, apiKey: key, fetch })(model || fallback);
+}
 
 /** What a change returns: the chat shows `undo` as a button. */
 export type Changed = { ok: boolean; text: string; undo?: { app: string; at: number } };
@@ -49,6 +65,15 @@ export function tools(): ToolSet {
         const text = r.result.content.map((c) => c.text).join("");
         return dot > 0 ? { ok: !r.result.isError, text, ...(!r.result.isError && { undo }) } : text; // nothing to undo when it didn't run
       },
+    });
+  }
+  // your MCP servers' tools (Settings → Connections), once you let the assistant use that server; one that may change something waits for a tap
+  for (const def of myServers()) if (appsFor(def.id).includes("assistant")) for (const [op, o] of Object.entries(def.ops)) {
+    out[`${def.id}_${op}`.replace(/[^\w-]/g, "_").slice(0, 64)] = tool({
+      description: `${def.name}: ${o.about ?? o.name ?? op}`,
+      inputSchema: jsonSchema({ type: "object", properties: {}, ...(o.input as object) }),
+      needsApproval: !o.ro,
+      execute: async (args) => JSON.stringify(await runAs("assistant", { key: def.id, def, own: false }, op, args as Record<string, unknown>)).slice(0, 20_000),
     });
   }
   out.search = tool({

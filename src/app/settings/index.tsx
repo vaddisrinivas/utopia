@@ -11,7 +11,7 @@ const { color: c, size: ts, space: sp } = theme;
 
 /**
  * Settings landing: a search box over short rows, grouped by category. Each row (icon, title, one line of what's inside) opens its
- * section on its own page, /settings/<id>, so the landing stays one screen long. Section bodies live in src/shell/settings.
+ * section on its own page, /settings/<id> (or its own screen, `href`), so the landing stays one screen long. Section bodies live in src/shell/settings.
  */
 export default function Settings() {
   const [q, setQ] = useState("");
@@ -37,7 +37,7 @@ export default function Settings() {
                     sub={e.summary}
                     right={glyph("chevron-right", 20, c.muted)}
                     accessibilityLabel={`${e.title}: ${e.summary}`}
-                    onPress={() => router.push(`/settings/${e.id}` as never)}
+                    onPress={() => router.push((e.href ?? `/settings/${e.id}`) as never)}
                   />
                 ))}
               </Card>
