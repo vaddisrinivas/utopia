@@ -4,12 +4,13 @@
 // links all read this list; the screens call `command()` too where that is cheap. Apps' own actions stay in registry.ts.
 // A destructive command always waits for a person: the chat's Allow, or the confirm screen (src/app/voice/[do].tsx) naming it.
 // Heavy modules load when a command runs, so the list itself is cheap to read (tests, the voice index).
-import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY } from "../renderer/theme";
+import { parseText } from "../utopia/yaml";
+import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, themePacks } from "../renderer/theme";
 import { BRAND } from "../brand";
 import { ran } from "../utopia/channel";
 import { library, linkFor } from "../utopia/device";
 import type { UtopiaPackage } from "../utopia/package";
-import { LANGUAGES, setLang, type Lang } from "./strings";
+import { languages, setLang } from "./strings";
 
 type Param = { type: "string" | "number" | "boolean"; about: string; enum?: readonly string[]; optional?: true };
 export type Command = {
@@ -232,12 +233,14 @@ export const COMMANDS: Command[] = [
   { id: "set_theme", title: "Light or dark", about: "Light, dark, or follow the device.", params: choice("the mode", ["system", "light", "dark"]), run: (p) => (pref(THEME_KEY, s(p.value), "Appearance changed"), `Theme: ${s(p.value)}`) },
   { id: "set_accent", title: "Accent colour", about: "Utopia's accent colour.", params: choice("the colour", [...Object.keys(ACCENTS), "wallpaper"]), run: (p) => (pref(ACCENT_KEY, s(p.value), "Appearance changed"), `Accent: ${s(p.value)}`) },
   { id: "set_density", title: "Density", about: "Roomier or more compact screens.", params: choice("the density", DENSITIES), run: (p) => (pref(DENSITY_KEY, s(p.value), "Appearance changed"), `Density: ${s(p.value)}`) },
+  { id: "set_theme_pack", title: "Theme pack", about: "An installed theme pack (colours, corners, font); none goes back to the built-in look.", params: { value: { type: "string", about: "an installed pack's id, or none" } },
+    run: (p) => { const v = s(p.value); if (v !== "none" && !(v in themePacks())) return `No theme pack ${v}`; pref(THEME_PACK_KEY, v === "none" ? null : v, "Appearance changed"); return `Theme pack: ${v}`; } },
   { id: "set_font", title: "Font", about: "The base font.", params: choice("the font", Object.keys(FONTS)), run: (p) => (pref(FONT_KEY, s(p.value), "Appearance changed"), `Font: ${s(p.value)}`) },
   { id: "set_text_size", title: "Text size", about: "Make text smaller or larger.", params: choice("the size", TEXT_SCALES), run: (p) => (pref(TEXT_SCALE_KEY, s(p.value), "Accessibility changed"), `Text size: ${s(p.value)}`) },
   { id: "high_contrast", title: "High contrast", about: "Stronger colours and borders.", params: on, run: (p) => (pref(HIGH_CONTRAST_KEY, p.on ? "on" : "off", "Accessibility changed"), `High contrast ${p.on ? "on" : "off"}`) },
   { id: "reduce_motion", title: "Reduce motion", about: "Fewer animations, or follow the device.", params: choice("on, off or system", REDUCE_MOTION), run: (p) => (pref(REDUCE_MOTION_KEY, s(p.value), "Accessibility changed"), `Reduce motion: ${s(p.value)}`) },
-  { id: "set_language", title: "Language", about: "The language Utopia speaks; device follows the phone.", params: choice("the language", ["device", ...Object.keys(LANGUAGES)]),
-    run: (p) => { const l = s(p.value); if (l !== "device" && !(l in LANGUAGES)) return `No language ${l}`; setLang(l === "device" ? null : (l as Lang)); reload("Language changed"); return `Language: ${l}`; } },
+  { id: "set_language", title: "Language", about: "The language Utopia speaks; device follows the phone.", params: { value: { type: "string", about: "device, or a language code (en, es, de, … or an installed pack's)" } }, // not an enum: a pack installed now is chosen at once
+    run: (p) => { const l = s(p.value); if (l !== "device" && !languages().includes(l)) return `No language ${l}`; setLang(l === "device" ? null : l); reload("Language changed"); return `Language: ${l}`; } },
   { id: "home_layout", title: "Home screen layout", about: "Icon size, labels under icons, and big widgets on home.",
     params: { size: { type: "string", about: "icon size", enum: ["small", "medium", "large"], optional: true }, labels: { type: "boolean", about: "names under icons", optional: true }, big_widgets: { type: "boolean", about: "big widgets", optional: true } },
     run: async (p) => ((await import("../utopia/home")).setHomeCustom({ ...(p.size ? { size: s(p.size) as "small" } : {}), ...(p.labels != null && { labels: !!p.labels }), ...(p.big_widgets != null && { bigWidgets: !!p.big_widgets }) }), "Home updated") },
@@ -270,9 +273,9 @@ export const COMMANDS: Command[] = [
       return JSON.stringify({ flow: f, test: testFlow(f).text });
     } },
   { id: "suggest_flows", title: "Suggest workflows", about: "Workflow recipes made from the apps installed here, not yet added.", run: async () => JSON.stringify((await import("../../packages/runner/flows")).recipes()) },
-  { id: "add_flow", title: "Add a workflow", about: "Save a workflow rule (JSON from draft_flow or suggest_flows) into Workflows. It runs on this device.", destructive: true,
-    params: { flow: { type: "string", about: "the rule as JSON" } },
-    run: async (p) => `Added ${(await import("../../packages/runner/flows")).addFlow(JSON.parse(s(p.flow)))}` },
+  { id: "add_flow", title: "Add a workflow", about: "Save a workflow (an automation, as JSON or YAML, from draft_flow or suggest_flows) into Workflows. It runs on this device.", destructive: true,
+    params: { flow: { type: "string", about: "the workflow as JSON or YAML" } },
+    run: async (p) => `Added ${(await import("../../packages/runner/flows")).addFlow(parseText(s(p.flow)) as never)}` },
 ];
 
 export const commandOf = (id: string) => COMMANDS.find((c) => c.id === id);

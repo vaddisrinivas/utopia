@@ -79,6 +79,7 @@ enum Check {
     let ping = ask(["op": "ping"]).0 as? [String: Any]
     expect(ping?["version"] as? String == "dev" && ping?["ops"] as? [String] == ["count", "nearby", "notify", "ocr", "ping", "print"], "ping gives the version and working ops")
     expect(ask(["op": "nearby", "args": ["do": "nope"]]).1 == "nearby: unknown do" && ask(["op": "nearby", "args": ["do": "connect", "id": "gone"]]).0 == nil, "nearby: an unknown step is refused; a peer that isn't there connects to nothing")
+    expect(ask(["op": "nearby", "args": ["do": "dial", "host": "127.0.0.1", "port": 0]]).0 == nil, "nearby: dialling port 0 connects to nothing")
 
     // notify: bad args are refused before the centre sees anything.
     let later = Date().timeIntervalSince1970 * 1000 + 864e5

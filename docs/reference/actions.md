@@ -28,6 +28,8 @@ summary: The ops an app's actions run, and which actions outside callers can run
 | `toast` | — | Show a short message. |
 | `ask` | `into`, `json` | Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai. |
 | `native` | `args`, `into` | Use the device or an outside service. See [Native ops and permissions](native.md). |
+| `call` | `args` | Run another of the app's actions; `args` arrive there as `/$event/<name>`. |
+| `script` | `args`, `into` | Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only `args`; the answer goes `into` a path. Limited to 2 s and 64 KB. |
 
 Migrations may use only data ops: set, add, remove, patch, toggle, inc, move, reset, if, each.
 
@@ -35,7 +37,7 @@ Migrations may use only data ops: set, add, remove, patch, toggle, inc, move, re
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `src/utopia/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `src/utopia/runlink.ts`.
 
-Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`.
+Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`.
 
 ## Callable actions in the starter apps
 

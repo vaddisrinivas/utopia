@@ -1,13 +1,131 @@
 ---
 title: Workflows
-summary: Rules that move items between your apps, or react to time, battery, network and outside services.
+summary: Workflows in Home Assistant's automation format: triggers, conditions and actions that move items between your apps, or react to time, battery, network and outside services.
 ---
 
 # Workflows
 
 Workflows are "when this happens, do that" rules. You build them in the Workflows app. You can add an item to a list, notify yourself, read something aloud, change a field, or run an app's action.
 
+Workflows are written in [Home Assistant's automation format](https://www.home-assistant.io/docs/automation/): `alias`, `id`, `mode`, `triggers`, `conditions` and `actions`. If you know that format, you already know this one. The builder below makes the same thing without typing, and you can show, edit and paste any workflow as [YAML](#write-it-as-yaml). Workflows made earlier keep working.
+
 Nothing moves between apps unless you switch those apps on first.
+
+## Build with blocks
+
+Next to the YAML box, tap **Build with blocks**. Snap together triggers (**When**), conditions (**Only if**) and actions (**Then**: notify, say, add an item, run an app's action, wait, if/else, choose, repeat). Pick one of your workflows to change it, or start a new one, then tap **Apply**. It is the same Home Assistant automation as the YAML box, so a workflow built from blocks opens as YAML and the other way round. Anything the blocks have no piece for stays as an **other (JSON)** block, so nothing is lost. Where you put the blocks is kept in the workflow's `ui` key, which the engine ignores; if you change the YAML by hand, the blocks are laid out again.
+
+The editor is a page Utopia carries and works offline on the web, phones and the Mac. Zoom with the wheel or a pinch; to delete a block, drag it to the block list.
+
+## Write it as YAML
+
+At the bottom of the Workflows app, tap **Show mine as YAML**. Change it, then tap **Apply**. A list replaces your workflows. One workflow is added, or replaces the one with the same `id`. JSON works there too, and the one-tap recipes put their YAML in the same box.
+
+```yaml
+alias: Done tasks go in my journal
+id: done-to-journal
+mode: single            # single (default), restart, queued or parallel; `max` limits queued and parallel
+triggers:
+  - trigger: state
+    entity_id: tasks/tasks     # an opted-in app's list: app/list
+    event: changed             # added, changed or removed
+    attribute: done
+    to: true
+conditions:                    # all must hold; and, or, not work too
+  - condition: template
+    value_template: { "!=": [{ var: item.title }, ""] }
+actions:                       # run in order; {field} is a field of the item
+  - action: add_item
+    target: journal/entries
+    data: { text: "Finished {title}" }
+  - delay: "00:10:00"
+  - action: notify
+    data: { message: "{steps.1.text} is in your journal" }
+```
+
+An error says what is wrong in plain words. A broken workflow is left off and noted in the device log.
+
+### Triggers
+
+`triggers:` is a list (the singular `trigger:` works too). Each one starts with `trigger:` (or `platform:`). A workflow with several triggers runs for any of them.
+
+| `trigger:` | What starts it |
+| --- | --- |
+| `time` | `at: "08:00"`. Add `weekday: [mon, fri]` for some days. |
+| `time_pattern` | `minutes: "/15"` (every 15 minutes) or `hours: "/2"`. Or `minutes: 30` for half past, every hour. |
+| `state` | An item in a list: `entity_id: app/list`, `event: added \| changed \| removed` (default `changed`), `attribute` and `to` for one field becoming a value. |
+| `numeric_state` | `entity_id: battery` with `above` or `below` a percent. Or a list: `entity_id: app/list`, `attribute`, `above`, `below`. |
+| `zone` | `lat`, `lng`, `radius` (metres), `event: enter \| leave`. Phones only. |
+| `event` | `event_type: timer.done`: a message on the data channel (an app's event, a command, a webhook that names a `topic`). |
+| `webhook` | A post to your relay address. Add `field` and `is` to filter. |
+| `template` | A condition you define yourself: see [Your own trigger](#your-own-trigger). |
+| `connector`, `network`, `battery`, `wifi`, `bluetooth`, `focus` | Utopia's own, as described below. Any fields go as written, for example `trigger: connector`, `use: notion/rows`. |
+
+Give a trigger an `id:` and test it in a condition with `condition: trigger`, `id: …`.
+
+### Conditions
+
+`conditions:` is a list. All of them must hold.
+
+- `condition: and | or | not`, each with its own `conditions:`.
+- `condition: state` with `attribute` (the item's field) and `state` (a value, or a list of values).
+- `condition: numeric_state` with `attribute`, `above`, `below`.
+- `condition: time` with `after`, `before` and `weekday`.
+- `condition: trigger` with `id`.
+- `condition: template` with `value_template`: JsonLogic (`{"==": [{"var": "item.done"}, true]}`) or the same expressions apps use. It can look at `item`, `before`, `steps`, `trigger.id` and `now` (`time`, `date`, `weekday`).
+
+### Actions
+
+`actions:` run in order. Each one's result is `{steps.N}` for the ones after it.
+
+| Action | What it does |
+| --- | --- |
+| `action: add_item`, `target: app/list`, `data` | Adds an item. Leave `data` out and Utopia matches text, link, file and date by the roles each list declares. |
+| `action: notify` or `speak`, `data: {message, title}` | Notifies you, or reads aloud (and leaves it in your inbox). |
+| `action: set_field`, `data` | Changes fields of the item that started the workflow. |
+| `action: run_action`, `target: app/action` | Runs an app's action in the background. `data` is its event (the item, if left out). |
+| `action: command`, `target: id` | Runs a Utopia command that takes nothing away. |
+| `action: connector`, `target: account/op`, `data` | Calls a connected service. |
+| `delay` | `"00:10:00"`, `{ minutes: 10 }`, `600` (seconds) or `10m`. |
+| `variables` | `{ who: "{name}" }`: later actions and conditions read `{who}`. |
+| `if`, `then`, `else` | A list of conditions, then the actions for each case. |
+| `choose` | `- conditions: […]` with `sequence: […]`, and a `default`. |
+| `repeat` | `count`, or `for_each` a list, or `while` / `until` conditions, with a `sequence`. At most 100 times. `{repeat.index}` and `{repeat.item}` say where it is. |
+| `parallel` | Several actions at once. |
+| `stop` | Ends the workflow, with a reason (`error: true` to count it as a failure). |
+
+A `delay` can't sit inside `if`, `choose`, `repeat` or `parallel`: put it before them. `wait_for_trigger` isn't supported yet. Use `delay`.
+
+### Modes
+
+`mode` says what happens when a workflow starts again while it is still running:
+
+- `single` (the default): the new run is skipped.
+- `restart`: the old run stops, and the new one starts.
+- `queued`: the new run waits its turn.
+- `parallel`: both run.
+
+For `queued` and `parallel`, `max` is how many may be running or waiting (10 if you don't say).
+
+### Your own trigger
+
+A trigger doesn't have to be one Utopia ships with. A `template` trigger asks something on a timer, tests the answer, and fires when the test turns from false to true, and not again while it stays true:
+
+```yaml
+alias: Tell me when it's hot
+id: hot
+triggers:
+  - trigger: template
+    poll:
+      url: https://example.com/weather.json   # https only; or use: account/op for a connector
+      every: 10m                              # 1 minute at least, 5 minutes if you leave it out
+    value_template: { ">": [{ var: value.temp }, 30] }
+actions:
+  - action: notify
+    data: { message: "It is {temp} degrees" }
+```
+
+`value` is what came back (JSON is read for you), and its fields are `{temp}` in the actions. With no `poll`, the template looks only at the clock (`now`). A poll that fails is noted in the device log and tried again at the next check.
 
 ## Turn it on
 
@@ -15,7 +133,9 @@ Nothing moves between apps unless you switch those apps on first.
 2. Switch on each app a rule may use. Only switched-on apps show up in the Workflows app, and only by list name, never their data.
 3. Open the Workflows app and tap **＋ New workflow**, or start from a one-tap recipe (for example **New note → notify me**).
 
-## Build a rule
+## Build one in the app
+
+The builder makes a workflow with a form, saved in the older format described under the headings below. **Show mine as YAML** turns it into the format above.
 
 A rule has three steps: **1 · When…**, **2 · Then…** and **3 · What to write**. Write `{field}` anywhere to fill in a value from the item that started the rule, like `{title}` or `{amount}`. Tap **Save workflow**.
 
@@ -101,7 +221,7 @@ Rules can also start on an event: another app's (for example a timer finishing),
 
 **One device.** Each rule runs on one device, so your synced phone and laptop never both run it. A rule you made runs on the device you made it on.
 
-The format is described in `docs/design/channel.md` in the source.
+The older format (`when`, `on`, `then`, `steps`) is described in `docs/design/channel.md` in the source. It runs on the same engine: an automation is turned into these rules, one for each trigger.
 
 ## Dry run
 
@@ -112,6 +232,7 @@ Open **Settings → Data → Your data & workflows**. Under **Workflow rules**, 
 ## Limits
 
 - Changes that arrive by sync fire nothing.
+- A workflow that has `delay` keeps its place for later, but a `mode` doesn't count a run that is waiting on a delay as running.
 - A rule that feeds another rule is fine. A loop stops after a few hops.
 - Rules on a phone run only while Utopia is open or when the system wakes it.
 

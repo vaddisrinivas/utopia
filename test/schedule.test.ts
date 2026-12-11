@@ -205,4 +205,29 @@ describe("runs while Utopia is open", () => {
     expect(await runDue(at(2026, 12, 10))).toBe(1);
     expect(flowRuns()).toHaveLength(1);
   });
+
+  it("an app can ask to run an action in the background: the same rules as a schedule entry", async () => {
+    const { natives } = await import("../packages/native/registry");
+    const run = natives.get("background")!.run!, call = (a: Record<string, unknown>) => run({ kind: "background", args: a, a, text: "", web: true, app: "day" }) as Promise<string[]>;
+    install(undefined, ["background", "notify", "camera"]);
+    await expect(call({ run: "nope", every: "day" })).rejects.toThrow("no action nope");
+    await expect(call({ run: "scanIt", every: "day" })).rejects.toThrow("needs the screen");
+    await expect(call({ run: "resetDay", every: "yearly" })).rejects.toThrow("Say when");
+    stop = startFlows();
+    expect(await call({ run: "resetDay", at: "00:00" })).toEqual(["Runs Reset day every day at 00:00"]);
+    expect(await call({})).toHaveLength(1);
+    expect(await runDue(at(2026, 12, 7, 11))).toBe(0); // first sight only counts
+    expect(await runDue(at(2026, 12, 8))).toBe(1);
+    expect(data().resets).toBe(1);
+    expect(await call({ run: "resetDay", off: true })).toEqual([]);
+    expect(await runDue(at(2026, 12, 9))).toBe(0);
+  });
+  it("an app that isn't allowed yet doesn't run what it asked for", async () => {
+    const { natives } = await import("../packages/native/registry");
+    install(undefined, ["background", "notify", "camera"], false);
+    await natives.get("background")!.run!({ kind: "background", args: {}, a: { run: "resetDay" }, text: "", web: true, app: "day" });
+    await runDue(at(2026, 12, 7, 11));
+    expect(await runDue(at(2026, 12, 8))).toBe(0);
+    expect(data().resets).toBe(0);
+  });
 });

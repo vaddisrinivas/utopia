@@ -4,9 +4,11 @@
 // one still opens the confirm screen. Kept per device (`utopia:quick`), like reminders; never synced.
 import { link } from "../brand";
 import type { Command } from "../shell/commands";
+import { contributors, shortcutsOf } from "./contributes";
+import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
 
-export type Quick = { key: string; label: string; ask: VoiceAsk };
+export type Quick = { key: string; label: string; ask: VoiceAsk; phrase?: string };
 const KEY = "utopia:quick", TRUST = "utopia:quickKey", RAN = "utopia:quickRan";
 const ls = () => globalThis.localStorage;
 const hear = new Set<() => void>();
@@ -24,6 +26,8 @@ export const quickable = (c: Command) => !NOT_QUICK[c.id];
 export const quick = (): Quick[] => {
   try { const l = JSON.parse(ls().getItem(KEY) ?? "[]"); return Array.isArray(l) ? l : []; } catch { return []; }
 };
+/** The person's quick actions, then the shortcuts installed, allowed apps add (`utopia.contributes.shortcuts`; they leave with the app). */
+export const withApps = (): Quick[] => [...quick(), ...shortcutsOf(contributors(library.all(), library.granted))];
 const save = (l: Quick[]) => (ls().setItem(KEY, JSON.stringify(l)), hear.forEach((f) => f()));
 export const onQuick = (f: () => void) => (hear.add(f), () => void hear.delete(f));
 
@@ -35,7 +39,7 @@ export function addQuick(ask: VoiceAsk, label?: string): Quick {
 }
 export const removeQuick = (key: string) => save(quick().filter((q) => q.key !== key));
 /** One by its key or its label as said. */
-export const quickOf = (said: string) => quick().find((q) => q.key === said || q.label.toLowerCase() === said.trim().toLowerCase());
+export const quickOf = (said: string) => withApps().find((q) => [q.key, q.label, q.phrase].some((x) => x?.toLowerCase() === said.trim().toLowerCase()));
 
 /**
  * This device's key: a link carrying it runs like a tap (Android shortcuts and Routines, a widget's fallback), any other link opens the
@@ -60,7 +64,7 @@ export async function runTapped(tapped: { k: string; at: number }[] = [], done: 
   const last = Number(ls().getItem(RAN)) || 0, todo = tapped.filter((t) => t.at > last).sort((a, b) => a.at - b.at);
   if (!todo.length) return;
   ls().setItem(RAN, String(todo[todo.length - 1].at));
-  for (const t of todo) { const q = quick().find((x) => x.key === t.k); if (q) done(await runQuick(q), q); }
+  for (const t of todo) { const q = withApps().find((x) => x.key === t.k); if (q) done(await runQuick(q), q); }
 }
 
 /** A command said as "<id> <first value>" or "<app>/<action>": the request a quick action keeps. */

@@ -1,5 +1,8 @@
 import type { ComponentType } from "react";
-import { SECTION_META, type SectionMeta } from "./catalog";
+import { listed, SECTION_META, type SectionMeta } from "./catalog";
+import { contributing } from "../../utopia/home";
+import { settingsOf } from "../../utopia/contributes";
+import { hidden } from "../../utopia/bundle";
 import { system } from "../sys";
 import { Modes } from "./modes";
 import { QuickActions } from "./quick";
@@ -47,3 +50,6 @@ export const SECTIONS: SectionEntry[] = SECTION_META.map((m) => {
   if (!Component) throw new Error(`settings: no component for section "${m.id}"`);
   return { ...m, Component };
 });
+
+/** The sections to list now: the system ones the shell profile shows (utopia/bundle.ts), then one row per installed, allowed app that adds a screen (`contributes.settings`). */
+export const sections = (): SectionMeta[] => listed(settingsOf(contributing()), hidden);

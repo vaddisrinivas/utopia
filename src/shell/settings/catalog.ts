@@ -53,6 +53,9 @@ export const SECTION_META: SectionMeta[] = [
   { id: "diagnostics", category: "help", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, crash reports", keywords: "logs debug version about system info crash reports errors send automatically" },
 ];
 
+/** The sections to list: the system ones the shell profile doesn't leave out, then `extra` (rows apps add, contributes.ts). Never replaces or hides a system one for an app. */
+export const listed = (extra: SectionMeta[], hide: (what: string) => boolean): SectionMeta[] => [...SECTION_META.filter((m) => !hide(`settings/${m.id}`)), ...extra];
+
 /** Fold case and accents so "idioma" matches "Idioma" and a search for "cafe" finds "café". */
 export const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 

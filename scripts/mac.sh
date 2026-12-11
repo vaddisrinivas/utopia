@@ -11,7 +11,7 @@
 # - Camera: an app with the camera (e.g. scan a code) → Utopia asks, then macOS asks once with the words below; microphone and speech the same.
 # - Location: an app that asks for your location → macOS asks; may need a private WebKit hook (not done), so note what happens.
 # - A link: `open "utopia://open#z…"` (a shared app's link with https://…/open swapped for utopia://open) → Utopia's open screen.
-# - A file: an app's .utopia.json via Open With → Utopia, or dropped on its Dock icon → the open screen; nothing installs until you say so.
+# - A file: an app's .utopia.json or .utopia.yaml via Open With → Utopia, or dropped on its Dock icon → the open screen; nothing installs until you say so.
 #   macOS types files by the last extension only, so a double-click opens the default JSON app unless Utopia is picked for it.
 # - A reminder after quitting: set one a minute ahead, allow notifications at the first one, quit Utopia (⌘Q) → it still comes; clicking it opens the inbox.
 # - Print: an app's print action (or ⌘P where an app offers it) → the print panel, as a sheet on the window.
@@ -107,13 +107,18 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>UTTypeDescription</key><string>Utopia app</string>
     <key>UTTypeConformsTo</key><array><string>public.json</string></array>
     <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>utopia.json</string></array></dict>
+  </dict><dict>
+    <key>UTTypeIdentifier</key><string>$APPID-yaml</string>
+    <key>UTTypeDescription</key><string>Utopia app (YAML)</string>
+    <key>UTTypeConformsTo</key><array><string>public.yaml</string></array>
+    <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>utopia.yaml</string><string>utopia.yml</string></array></dict>
   </dict></array>
   <key>CFBundleDocumentTypes</key><array>
     <dict>
       <key>CFBundleTypeName</key><string>Utopia app</string>
       <key>CFBundleTypeRole</key><string>Viewer</string>
       <key>LSHandlerRank</key><string>Owner</string>
-      <key>LSItemContentTypes</key><array><string>$APPID-file</string></array>
+      <key>LSItemContentTypes</key><array><string>$APPID-file</string><string>$APPID-yaml</string></array>
     </dict>
     <dict>
       <key>CFBundleTypeName</key><string>JSON</string>

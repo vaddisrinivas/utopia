@@ -1,6 +1,6 @@
 import { Directory, File } from "expo-file-system";
 import { drimeOn, forgetDrime, openDrime } from "../../src/utopia/drime";
-import { davStore, type Store } from "../../src/utopia/folder";
+import { openDav, type Store } from "../../src/utopia/folder";
 import { secret, setSecret } from "./secrets";
 
 /** Phones: a folder picked with the system picker (Files on iOS — iCloud, Drive, OneDrive, Dropbox — or any folder on Android), WebDAV, or Drime (drime.ts). */
@@ -16,7 +16,7 @@ export const forgetFolder = async () => (setSecret("dav", ""), forgetDrime(), ["
 export async function openFolder(_ask = false): Promise<Store | null> {
   if (drimeOn()) return openDrime();
   const dav = JSON.parse(secret("dav") || "null");
-  if (dav?.url) return davStore(dav.url, dav.user, dav.pass);
+  if (dav?.url) return openDav(dav);
   const uri = ls().getItem("utopia:folder");
   if (!uri) return null;
   const dir = new Directory(uri), files = () => dir.list().filter((f): f is File => f instanceof File), find = (n: string) => files().find((f) => f.name === n);

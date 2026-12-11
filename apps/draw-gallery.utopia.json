@@ -1,0 +1,451 @@
+{
+ "name": "Draw Gallery",
+ "description": "One of each drawing block: SVG, Vega-Lite chart, Skia, Rive, animation and picture export.",
+ "utopia": {
+  "v": 1,
+  "id": "draw-gallery",
+  "icon": "🎨",
+  "color": "#6366f1",
+  "category": "Tools",
+  "permissions": [
+   "web"
+  ],
+  "hosts": [
+   "cdn.rive.app"
+  ],
+  "actions": {
+   "add": [
+    {
+     "inc": "/n",
+     "by": 1
+    }
+   ],
+   "reset": [
+    {
+     "set": "/n",
+     "to": 1
+    }
+   ],
+   "tap": [
+    {
+     "set": "/tap/x",
+     "to": {
+      "@path": "/$event/x"
+     }
+    },
+    {
+     "set": "/tap/y",
+     "to": {
+      "@path": "/$event/y"
+     }
+    }
+   ],
+   "riveDone": [
+    {
+     "toast": "Rive says done"
+    }
+   ],
+   "make": [
+    {
+     "native": "picture",
+     "args": {
+      "width": 480,
+      "height": 240,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 80\"><rect width=\"160\" height=\"80\" rx=\"12\" fill=\"#0ea5e9\"/><text x=\"10\" y=\"40\" font-size=\"28\" fill=\"#fff\">Level {{n}}</text></svg>",
+      "values": {
+       "n": {
+        "@path": "/n"
+       }
+      }
+     },
+     "into": "/pic"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "n": 3,
+     "tap": {
+      "x": 150,
+      "y": 100
+     },
+     "pic": "",
+     "rows": [
+      {
+       "day": "Mon",
+       "v": 3
+      },
+      {
+       "day": "Tue",
+       "v": 5
+      },
+      {
+       "day": "Wed",
+       "v": 2
+      },
+      {
+       "day": "Thu",
+       "v": 7
+      },
+      {
+       "day": "Fri",
+       "v": 4
+      }
+     ]
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "note",
+       "moving",
+       "h1",
+       "svg",
+       "h2",
+       "vega",
+       "h3",
+       "skia",
+       "tapped",
+       "more",
+       "h4",
+       "rive",
+       "h5",
+       "make",
+       "pic"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🎨 Draw gallery"
+     },
+     {
+      "id": "note",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Every picture here is data: SVG, Vega-Lite, Skia commands and a Rive file. Nothing is built into the shell."
+     },
+     {
+      "id": "moving",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "✨ Level ${/n}"
+       }
+      },
+      "from": {
+       "opacity": 0,
+       "translateY": 12
+      },
+      "animate": {
+       "opacity": 1,
+       "translateY": 0
+      },
+      "transition": {
+       "type": "timing",
+       "duration": 400
+      }
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "## Svg"
+     },
+     {
+      "id": "svg",
+      "component": "Svg",
+      "width": 160,
+      "height": 80,
+      "values": {
+       "n": {
+        "@path": "/n"
+       },
+       "w": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/n"
+         },
+         "b": 10
+        }
+       }
+      },
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 80\"><rect width=\"160\" height=\"80\" rx=\"12\" fill=\"#0ea5e9\"/><rect x=\"10\" y=\"54\" width=\"{{w}}\" height=\"12\" rx=\"6\" fill=\"#fff\"/><text x=\"10\" y=\"40\" font-size=\"28\" fill=\"#fff\">Level {{n}}</text></svg>"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "## VegaChart"
+     },
+     {
+      "id": "vega",
+      "component": "VegaChart",
+      "width": 300,
+      "height": 160,
+      "data": {
+       "@path": "/rows"
+      },
+      "spec": {
+       "mark": {
+        "type": "bar",
+        "cornerRadius": 4
+       },
+       "encoding": {
+        "x": {
+         "field": "day",
+         "type": "nominal",
+         "sort": null
+        },
+        "y": {
+         "field": "v",
+         "type": "quantitative"
+        },
+        "color": {
+         "value": "#0ea5e9"
+        }
+       }
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Text",
+      "text": "## Skia (tap it)"
+     },
+     {
+      "id": "skia",
+      "component": "Skia",
+      "width": 300,
+      "height": 200,
+      "background": "#111827",
+      "onTap": {
+       "event": {
+        "name": "tap"
+       }
+      },
+      "onDrag": {
+       "event": {
+        "name": "tap"
+       }
+      },
+      "draw": [
+       {
+        "t": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 90,
+        "r": 12,
+        "fill": {
+         "linear": {
+          "from": [
+           0,
+           0
+          ],
+          "to": [
+           300,
+           0
+          ],
+          "colors": [
+           "#6366f1",
+           "#ec4899"
+          ]
+         }
+        }
+       },
+       {
+        "t": "shader",
+        "x": 10,
+        "y": 100,
+        "w": 120,
+        "h": 60,
+        "animate": true,
+        "uniforms": {},
+        "src": "uniform float2 iResolution; uniform float iTime; half4 main(float2 p) { float2 uv = p / iResolution; return half4(uv.x, uv.y, 0.5 + 0.5 * sin(iTime), 1.0); }"
+       },
+       {
+        "t": "group",
+        "transform": [
+         {
+          "translateX": 210
+         },
+         {
+          "translateY": 130
+         }
+        ],
+        "draw": [
+         {
+          "t": "circle",
+          "x": 0,
+          "y": 0,
+          "r": 30,
+          "fill": {
+           "radial": {
+            "c": [
+             0,
+             0
+            ],
+            "r": 30,
+            "colors": [
+             "#fde047",
+             "#f59e0b"
+            ]
+           }
+          }
+         },
+         {
+          "t": "line",
+          "x1": -40,
+          "y1": 0,
+          "x2": 40,
+          "y2": 0,
+          "stroke": "#fff",
+          "width": 2
+         }
+        ]
+       },
+       {
+        "t": "path",
+        "d": "M 20 190 Q 80 150 140 190",
+        "stroke": "#34d399",
+        "width": 4,
+        "cap": "round"
+       },
+       {
+        "t": "text",
+        "x": 16,
+        "y": 50,
+        "size": 26,
+        "text": "Skia",
+        "fill": "#fff"
+       },
+       {
+        "t": "circle",
+        "x": {
+         "@path": "/tap/x"
+        },
+        "y": {
+         "@path": "/tap/y"
+        },
+        "r": 8,
+        "fill": "#fff",
+        "opacity": 0.9
+       }
+      ]
+     },
+     {
+      "id": "tapped",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Last tap: ${/tap/x}, ${/tap/y}"
+       }
+      }
+     },
+     {
+      "id": "more",
+      "component": "Row",
+      "children": [
+       "add",
+       "reset"
+      ]
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "add"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+1 level"
+     },
+     {
+      "id": "reset",
+      "component": "Button",
+      "child": "reset_t",
+      "action": {
+       "event": {
+        "name": "reset"
+       }
+      }
+     },
+     {
+      "id": "reset_t",
+      "component": "Text",
+      "text": "Reset"
+     },
+     {
+      "id": "h4",
+      "component": "Text",
+      "text": "## Rive"
+     },
+     {
+      "id": "rive",
+      "component": "Rive",
+      "url": "https://cdn.rive.app/animations/vehicles.riv",
+      "machine": "bumpy",
+      "width": 300,
+      "height": 160,
+      "inputs": {
+       "level": {
+        "@path": "/n"
+       }
+      },
+      "events": {
+       "done": {
+        "event": {
+         "name": "riveDone"
+        }
+       }
+      }
+     },
+     {
+      "id": "h5",
+      "component": "Text",
+      "text": "## Picture export"
+     },
+     {
+      "id": "make",
+      "component": "Button",
+      "child": "make_t",
+      "action": {
+       "event": {
+        "name": "make"
+       }
+      }
+     },
+     {
+      "id": "make_t",
+      "component": "Text",
+      "text": "Save the SVG as a picture"
+     },
+     {
+      "id": "pic",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/pic"
+      },
+      "description": "The saved picture"
+     }
+    ]
+   }
+  }
+ ]
+}

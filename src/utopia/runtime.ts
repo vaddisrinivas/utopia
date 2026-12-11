@@ -1,7 +1,9 @@
-import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type ActionMessage, type EvalContext, type JsonObject } from "../a2ui";
+import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "../a2ui";
 import { blockMap, expandMessages } from "../renderer/blocks";
 import { newId } from "./id";
-import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, migrationsDue, shapeOf, surfaces, type Shape, utopiaCatalogSpec, type Op, type UtopiaPackage } from "./package";
+import { appFunctions } from "./functions";
+import { runSandboxed } from "./toolhost";
+import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
 export type RuntimeHost = {
@@ -15,6 +17,8 @@ export type RuntimeHost = {
   linked?(): JsonObject;
   /** A system app's live view of Utopia (src/shell/sys.ts), mounted read-only at /$sys. */
   sys?(): JsonObject;
+  /** The language the app's own `strings` are read in (default English). */
+  lang?: string;
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -24,7 +28,7 @@ const fill = (base: unknown, mine: unknown): unknown =>
 /** Stops a runaway loop (nested each) from freezing the app; real actions use a handful of steps. */
 const MAX_STEPS = 5000;
 /** One top-level action, shared by its nested `if` / `each` runs; or a migration, which only changes data and walks every saved item, so it gets more steps. */
-type Act = { awaited: boolean; steps: number; migrating?: boolean };
+type Act = { awaited: boolean; steps: number; migrating?: boolean; depth?: number };
 /** Waiting on the device or AI lets the person type meanwhile: from here a failure keeps what happened rather than roll back over them. */
 const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p));
 
@@ -43,12 +47,16 @@ export class AppRuntime {
   /** computed values in dependency order, so one that reads another sees its fresh result */
   private readonly computed: [path: string, seg: string[], expr: unknown][];
   private readonly failed = new Set<string>();
+  /** the built-ins plus the app's own `utopia.functions` */
+  private readonly fns: Readonly<Record<string, A2uiFunction>>;
 
   /** `bare`: the data only, no screens built (see `values`). */
   constructor(readonly pkg: UtopiaPackage, saved: JsonObject | undefined, private host: RuntimeHost = {}, private readonly bare = false) {
     const computed = pkg.utopia.computed ?? {};
     this.computed = computedOrder(computed).order.flatMap<[string, string[], unknown]>((path) => { const seg = parsePointer(path); return seg?.length ? [[path, seg, computed[path]]] : []; });
-    this.processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
+    const base = catalogFor(pkg.utopia);
+    this.fns = { ...base.functions, ...appFunctions(pkg.utopia.functions, base.functions) };
+    this.processor = new MessageProcessor({ catalogs: [{ ...base, functions: this.fns }], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
     if (!bare) this.processor.process(expandMessages(pkg.messages, blockMap(pkg.utopia.blocks))); // custom building blocks → built-in components (renderer/blocks.ts)
     const mine = saved ? this.migrate(saved) : {}, data = fill(initialData(pkg), mine) as JsonObject;
     if (saved && !(DATA_VERSION in mine)) delete data[DATA_VERSION]; // unversioned data a migration failed on stays unversioned, so it's tried again
@@ -102,7 +110,7 @@ export class AppRuntime {
   }
 
   private mounts(): JsonObject {
-    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}) };
+    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}), ...(this.pkg.utopia.strings ? { $t: appStrings(this.pkg.utopia, this.host.lang ?? "en") } : {}) }; // $t: the app's own words, read by t()
   }
 
   get current() {
@@ -132,7 +140,7 @@ export class AppRuntime {
   }
 
   private persist() {
-    const { $apps: _, ...own } = this.data; // linked data is never saved into this app
+    const { $apps: _, $t: __, ...own } = this.data; // linked data and the app's own words are never saved into its data
     if (this.host.sys) delete own.$sys; // nor a system app's view of Utopia; any other app's own "$sys" key is its data
     this.host.save?.(own);
   }
@@ -145,6 +153,24 @@ export class AppRuntime {
     const ops = this.pkg.utopia.actions?.[name];
     if (!ops) return this.host.toast?.(`No handler for “${name}”`);
     await this.run(ops, context);
+  }
+
+  /** What the app's own embedded pages may do (renderer/kit.tsx Embed, bridge.ts): the same data, actions and natives the app has, no more. */
+  read = (path: string) => { const seg = parsePointer(path); if (!seg?.length) throw new Error(`Bad path ${path}`); return this.get(seg) ?? null; };
+  write(path: string, value: unknown) {
+    const seg = parsePointer(path);
+    if (!seg?.length || /^\$(apps|sys)$/.test(seg[0])) throw new Error(`Can't write ${path}`);
+    this.put(seg, value);
+    this.sync();
+  }
+  call(name: string, args: Record<string, unknown> = {}) {
+    const ops = this.pkg.utopia.actions?.[name];
+    if (!Array.isArray(ops)) throw new Error(`No action ${name}`);
+    return this.run(ops, args);
+  }
+  native(kind: string, args: unknown) {
+    if (!this.host.native) throw new Error(`${kind} is not available here`);
+    return this.host.native(kind, args);
   }
 
   /** One top-level action: shown after every step, saved once at the end; a failure before any device or AI call undoes it all. */
@@ -177,7 +203,7 @@ export class AppRuntime {
   }
 
   private ctx(event: Record<string, unknown>): EvalContext {
-    return { data: { ...this.data, $event: event }, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions };
+    return { data: { ...this.data, $event: event }, scope: ROOT_SCOPE, functions: this.fns };
   }
   private eval = (v: unknown, event: Record<string, unknown>) => evaluate(v, this.ctx(event));
   /** A formula that throws yields empty; it's recorded once, not on every change. */
@@ -211,6 +237,20 @@ export class AppRuntime {
     const fit = fitList(answer, shape);
     if (!fit) throw new Error(`The AI's answer didn't fit ${seg.join("/")}`);
     return fit;
+  }
+
+  /** App-supplied JS in the assistant's sandbox (toolhost.ts): no network, no device; sees only `args`; its returned JSON goes into `into`. Bounded by LIMITS. */
+  private script(op: Op, args: unknown, act: Act, event: Record<string, unknown>) {
+    const seg = this.path(op.into, event);
+    let out = "";
+    const run = runSandboxed(`__done((function () {\n${String(op.script)}\n})())`, { args: JSON.parse(JSON.stringify(args ?? null)), __done: (x: unknown) => void (out = JSON.stringify(x) ?? "") }, () => false, { maxMs: LIMITS.scriptMs });
+    if (!run) throw new Error("scripts aren't available here: this Utopia has no sandbox");
+    return waitOn(act, run).then((r) => {
+      if (r.error) throw new Error(`script: ${String((r.error as Error)?.message ?? r.error)}`);
+      if (!out) throw new Error("script: it must return a value");
+      if (out.length > LIMITS.scriptKB * 1024) throw new Error(`script: its answer is over ${LIMITS.scriptKB} KB`);
+      this.put(seg, JSON.parse(out));
+    });
   }
 
   private step(op: Op, event: Record<string, unknown>, act: Act): void | Promise<void> {
@@ -306,6 +346,16 @@ export class AppRuntime {
       if (!this.host.native) throw new Error(`${String(op.native)} is not available here`);
       return waitOn(act, this.host.native(String(op.native), "args" in op ? v("args") : undefined)).then((result) => void (op.into && result !== undefined && this.put(this.path(op.into, event), result)));
     }
+    if ("call" in op) { // another of the app's actions, its arguments at /$event/<name>
+      const ops = this.pkg.utopia.actions?.[String(op.call)], d = (act.depth ?? 0) + 1;
+      if (!Array.isArray(ops)) throw new Error(`call: no action ${String(op.call)}`);
+      if (d > LIMITS.depth) throw new Error(`call: actions calling actions more than ${LIMITS.depth} deep`);
+      const args = v("args");
+      act.depth = d;
+      const wait = this.steps(ops, isObj(args) ? args : {}, act), up = () => void (act.depth = d - 1);
+      return wait ? wait.then(up) : up();
+    }
+    if ("script" in op) return this.script(op, v("args"), act, event);
     throw new Error(`Unknown op ${Object.keys(op)[0]}`);
   }
 }

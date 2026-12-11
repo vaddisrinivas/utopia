@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "1.5.0",
+    "version": "1.6.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "6",
+      "buildNumber": "7",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -40,7 +40,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 6,
+      "versionCode": 7,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -142,6 +142,14 @@
       "expo-video",
       "react-native-health-connect",
       [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "neverForLocation": true,
+          "bluetoothAlwaysPermission": "Apps you open can connect to Bluetooth devices when you ask."
+        }
+      ],
+      [
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Apps you open can read the health data you allow, like sleep, heart rate and workouts.",
@@ -189,7 +197,11 @@
             "text/*",
             "image/*",
             "video/*",
-            "application/json"
+            "application/json",
+            "application/yaml",
+            "application/x-yaml",
+            "text/yaml",
+            "text/x-yaml"
           ]
         }
       ],
@@ -233,6 +245,7 @@
           ]
         }
       ],
+      "./plugins/gradle.js",
       "./plugins/voice.js",
       "./plugins/modes.js",
       "./plugins/nearby.js",

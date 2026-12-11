@@ -11,6 +11,7 @@ import { onChanged, saveFailed } from "./storage";
 import { secret, setSecret } from "../../packages/native/secrets";
 import { client } from "./ai";
 import { merge3, newCode, space, syncOnce, type Conflict, type Io } from "./sync";
+import { climb, routeList, type Route } from "./routes";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { isNostr, nostrIo } from "./nostr";
 import { googleIo } from "./google";
@@ -23,6 +24,7 @@ import { deflateSync, Inflate, strFromU8, strToU8 } from "fflate";
 import { b64, unb64 } from "./base64";
 import { link } from "../brand";
 import { z } from "zod";
+import { parseText } from "./yaml";
 
 import { blobHome, kept, named, sweep } from "../../packages/native/device";
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
@@ -52,6 +54,7 @@ const keys: Record<string, ReturnType<typeof space>> = {};
 const syncSecret = (): { relay: string; code: string } | null => { try { return JSON.parse(secret("sync")); } catch { return null; } };
 const vaultKey = () => { const code = library.vaultCode(); return (keys[code] ??= space(code)).key; };
 const synced = new Set<() => void>();
+const dials: { near?: () => Promise<boolean>; peers?: (addrs: string[]) => Promise<boolean> } = {}; // how to reach devices nearby and at known addresses (nearbyHere.ts)
 onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload like after a sync
 const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonObject) => void>();
 export type Note = { app: string; title: string; body: string; at: number };
@@ -271,13 +274,42 @@ export const library = {
   vaultCode: (): string => { const c = syncSecret(); if (c?.code) return c.code; const code = newCode(); setSecret("sync", JSON.stringify({ relay: "", code })); return code; },
   syncedAt: () => read<number>("utopia:syncAt", 0),
   folderAt: () => read<number>("utopia:folderAt", 0),
-  /** Every sync target in turn: the encrypted relay, then your folder. */
+  /** The order sync tries its routes (routes.ts): nearby, a known address, your relay, Nostr, your folder. A setting; the first that works ends the round. */
+  routes: (): Route[] => routeList(read<unknown>("utopia:syncRoutes", null)),
+  /** Saves the order ("" back to the default). Nostr as a fallback to your own relay needs it named here: it is public. */
+  setRoutes: (v: string) => (v.trim() ? write("utopia:syncRoutes", routeList(v)) : ls().removeItem("utopia:syncRoutes")),
+  /** Which route last carried a sync, for Storage's status. */
+  syncedVia: () => read<string>("utopia:syncVia", ""),
+  /** The last address each of your devices was reached at (LAN or Tailscale), for the "peers" route; `manual` ones you typed. This device only: an address means nothing on another. */
+  peers: {
+    addrs: () => read<Record<string, { addr: string; at: number }>>("utopia:peerAddrs", {}),
+    remember: (peer: string, addr: string) => {
+      if (!addr || library.peers.addrs()[peer]?.addr === addr) return;
+      const all = { ...library.peers.addrs(), [peer]: { addr, at: Date.now() } };
+      write("utopia:peerAddrs", Object.fromEntries(Object.entries(all).sort(([, a], [, b]) => b.at - a.at).slice(0, 20)));
+    },
+    manual: () => read<string[]>("utopia:peerManual", []),
+    setManual: (list: string[]) => write("utopia:peerManual", list.map((x) => x.trim()).filter((x) => /^[\w.[\]:-]+$/.test(x)).slice(0, 10)),
+    /** Every address to try: the ones you typed, then the last seen, newest first. */
+    all: () => [...new Set([...library.peers.manual(), ...Object.values(library.peers.addrs()).sort((a, b) => b.at - a.at).map((x) => x.addr)])],
+  },
+  /** nearbyHere.ts says how to reach devices on this Wi-Fi, and at known addresses, while it runs. */
+  setDials: (d: { near?: () => Promise<boolean>; peers?: (addrs: string[]) => Promise<boolean> }) => void ((dials.near = d.near), (dials.peers = d.peers)),
+  /** Every route in the order you set, until one works (routes.ts); the three-way merge is the same on each. */
   async sync(ask = false): Promise<boolean> {
     try {
-      const relay = await library.syncRelay(ask), folder = await library.syncFolder(ask);
+      const c = library.syncConfig(), explicit = ls().getItem("utopia:syncRoutes") !== null, lap = <T,>(f: () => Promise<T>) => Promise.race([f(), new Promise<T>((_, no) => setTimeout(() => no(new Error("took too long")), 20_000))]);
+      const { via, error } = await climb(library.routes(), {
+        nearby: () => (dials.near && c ? lap(dials.near) : undefined),
+        peers: () => (dials.peers && c && library.peers.all().length ? lap(() => dials.peers!(library.peers.all())) : undefined),
+        relay: () => (c && c.relay !== "nostr" ? library.syncRelay(ask) : undefined),
+        nostr: () => (c && (c.relay === "nostr" || explicit) ? library.syncRelay(ask, "nostr") : undefined),
+        folder: () => library.syncFolder(ask),
+      }, (r, e) => log("", "sync", `${r}: ${e instanceof Error ? e.message : "failed"}`));
       for (const id of Object.keys(library.shares())) await library.syncShared(id).catch((e) => log(id, "sync", (e as Error).message)); // one share failing doesn't stop the rest
-      if (relay || folder) synced.forEach((f) => f());
-      return relay || folder;
+      if (via) { write("utopia:syncVia", via); synced.forEach((f) => f()); }
+      if (!via && error) throw error;
+      return !!via;
     } catch (e) {
       log("", "sync", e instanceof Error ? e.message : "sync failed");
       throw e;
@@ -296,8 +328,9 @@ export const library = {
     write("utopia:folderAt", Date.now());
     return true;
   },
-  async syncRelay(ask = false): Promise<boolean> {
-    const c = library.syncConfig(), io = c?.relay === "google" ? await googleIo(ask) : c && isNostr(c.relay) ? nostrIo(c.relay, (keys[c.code] ??= space(c.code))) : c?.relay;
+  /** `via`: another route's address for this round (the public Nostr relays as a fallback), with the same code. */
+  async syncRelay(ask = false, via?: string): Promise<boolean> {
+    const c0 = library.syncConfig(), c = c0 && via ? { ...c0, relay: via } : c0, io = c?.relay === "google" ? await googleIo(ask) : c && isNostr(c.relay) ? nostrIo(c.relay, (keys[c.code] ??= space(c.code))) : c?.relay;
     if (!c || !io) return false; // your Google account without a token yet: a tap signs in again
     keys[c.code] ??= space(c.code);
     // media files first, sealed, to the storage you picked (blobs.ts); the relay carries only the data naming them
@@ -448,7 +481,7 @@ export const library = {
   /** The full package behind a listing: index entries are downloaded on demand. */
   fetchApp: async (p: Listing): Promise<UtopiaPackage> => {
     if (!p.url) return p;
-    const got = parsePackage(await (await fetch(p.url)).json());
+    const got = parsePackage(parseText(await (await fetch(p.url)).text())); // JSON or YAML
     // rev() trusts a stored rev, so hash the file without it: a swapped file can't just claim the listed rev
     const { rev: _, ...meta } = got.utopia, signer = verify(got as Signed);
     if (got.utopia.id !== p.utopia.id || (p.utopia.rev && rev({ ...got, utopia: meta as UtopiaMeta }) !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
@@ -496,7 +529,19 @@ const inflateCapped = (z: Uint8Array) => {
 export const fromLink = (link: string): Shared => {
   const h = link.replace(/^.*#/, ""); // older links are plain base64 JSON
   if (h.length > 2_000_000) throw tooBig();
-  const v = JSON.parse(h.startsWith("z") ? strFromU8(inflateCapped(unb64(h.slice(1)))) : new TextDecoder().decode(unb64(h)));
+  return sharedOf(parseText(h.startsWith("z") ? strFromU8(inflateCapped(unb64(h.slice(1)))) : new TextDecoder().decode(unb64(h))) as never); // a double-clicked .utopia.yaml arrives the same way as a .utopia.json
+};
+/** What someone pastes: a share link, the address of an app file (`.utopia.json`, `.utopia.yaml`) or the text of one, as JSON or YAML. */
+export async function fromAny(text: string): Promise<Shared> {
+  const t = text.trim();
+  if (/^https?:\/\//i.test(t) && !t.includes("/open#")) {
+    const r = await fetch(t);
+    if (!r.ok) throw new Error(`That address said ${r.status}`);
+    return sharedOf(parseText((await r.text()).slice(0, 4_000_000)) as never);
+  }
+  return /^[{[]|\n/.test(t) ? sharedOf(parseText(t) as never) : fromLink(t);
+}
+const sharedOf = (v: { pkg?: unknown; data?: JsonObject } & Record<string, unknown>): Shared => {
   if (!v?.pkg) return { pkg: parsePackage(v) };
   if (v.data != null && (typeof v.data !== "object" || Array.isArray(v.data))) throw new Error("Unreadable data");
   if (v.data && strToU8(JSON.stringify(v.data)).length > 1_000_000) throw new Error("This link carries over 1 MB of data, so it wasn't opened");

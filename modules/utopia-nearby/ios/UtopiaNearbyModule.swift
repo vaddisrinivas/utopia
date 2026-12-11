@@ -11,6 +11,7 @@ public class UtopiaNearbyModule: Module {
     Function("start") { (tag: String?, pair: String?, ble: Bool) in try self.core.start(tag: tag, pair: pair, ble: ble) }
     Function("stop") { self.core.stop() }
     Function("connect") { (id: String) -> String? in self.core.connect(id) }
+    Function("dial") { (host: String, port: Int) -> String? in self.core.dial(host, port) }
     Function("send") { (conn: String, line: String) in self.core.send(conn, line) }
     Function("close") { (conn: String) in self.core.close(conn) }
   }

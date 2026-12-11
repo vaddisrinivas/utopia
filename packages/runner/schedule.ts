@@ -2,7 +2,7 @@ import { AppState, Platform } from "react-native";
 import { library } from "../../src/utopia/device";
 import { allowed, runHeadless } from "./headless";
 import { installed } from "../../src/utopia/home";
-import { schedules, type scheduleOf, type UtopiaPackage } from "../../src/utopia/package";
+import { scheduleOf, schedules, type UtopiaPackage } from "../../src/utopia/package";
 
 /**
  * App schedules (`utopia.schedule`): while Utopia is open, each entry due since it last ran runs once through the headless runner, never a backlog
@@ -20,6 +20,26 @@ export const WHILE_OPEN = `These run while Utopia is open, and once when you com
   Platform.OS === "android" ? "While it's closed, Android runs them about every 15 minutes, sometimes later."
   : Platform.OS === "ios" ? "While it's closed, iPhone and iPad run them when the system chooses, often hours apart, and never after you swipe Utopia away."
   : "While Utopia is closed, nothing runs here."} For an exact time, use a reminder.`;
+
+const ASKED = "utopia:asked-schedules", MAX_ASKED = 5;
+const readAsked = (): Record<string, unknown[]> => {
+  try {
+    return JSON.parse(globalThis.localStorage.getItem(ASKED) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
+/** The runs an app asked for while running (the `background` native), that this Utopia can read; on this device only, run like its `schedule` entries. */
+export const asked = (id: string) => (readAsked()[id] ?? []).flatMap((s) => scheduleOf(s) ?? []);
+/** Records (or with `off`, drops) an app's request to run `run`; returns what it has asked for now. The caller has checked the action exists. */
+export function ask(id: string, s: { run: string; every?: unknown; at?: unknown; days?: unknown }, off = false) {
+  const all = readAsked(), entry = scheduleOf(s);
+  if (!off && !entry) throw new Error("Say when: every hour, day, week or month, at HH:MM");
+  const rest = (all[id] ?? []).filter((x) => (x as { run?: string })?.run !== s.run), next = off ? rest : [...rest, { run: s.run, every: s.every, at: s.at, days: s.days }];
+  if (next.length > MAX_ASKED) throw new Error(`An app can ask for ${MAX_ASKED} background runs at most`);
+  globalThis.localStorage.setItem(ASKED, JSON.stringify({ ...all, [id]: next }));
+  return asked(id);
+}
 
 /** The latest time at or before `now` the entry was due, in local time (so 00:00 stays 00:00 across daylight saving); -Infinity if none in the last month. */
 export function lastDue(s: Entry, now: number): number {
@@ -54,7 +74,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
   busy = true;
   try {
     const last = read(), next: Record<string, number> = {}, due: [UtopiaPackage, Entry][] = [];
-    for (const pkg of installed()) for (const s of schedules(pkg)) {
+    for (const pkg of installed()) for (const s of [...schedules(pkg), ...asked(pkg.utopia.id)]) {
       const k = `${pkg.utopia.id}\n${JSON.stringify(s)}`, was = last[k], ok = allowed(pkg), run = was !== undefined && ok && lastDue(s, now) > was;
       if (k in next) continue; // the same entry twice runs once
       if (run) due.push([pkg, s]);

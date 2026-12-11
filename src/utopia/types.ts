@@ -12,8 +12,15 @@ import task from "../../packages/types/task.json";
 /** One shared type: its fields (a Shape) and, optionally, the share-sheet/workflow roles a consumer's list inherits. */
 export type TypeDef = { id: string; label: string; fields: Shape; accepts?: Accepts };
 export const TYPES: Record<string, TypeDef> = Object.fromEntries(([task, event, contact, note, place] as unknown as TypeDef[]).map((t) => [t.id, t]));
-/** The type names this Utopia knows; a list may name one this build doesn't (lint warns, it still installs). */
+/** The built-in type names; installed apps may add more (`utopia.contributes.types`, adopted below). A list may name one this build doesn't know (lint warns, it still installs). */
 export const TYPE_IDS = Object.keys(TYPES);
+/** Whether a type is known here: built in, or added by an installed app. */
+export const knownType = (name: string) => Object.hasOwn(TYPES, name);
+/** Makes `extra` (types contributed by installed, allowed apps) the added types; a built-in one is never replaced. */
+export function adoptTypes(extra: Record<string, TypeDef>) {
+  for (const id of Object.keys(TYPES)) TYPE_IDS.includes(id) || delete TYPES[id];
+  for (const [id, d] of Object.entries(extra)) TYPE_IDS.includes(id) || (TYPES[id] = d);
+}
 
 /** The common fields of a shared type, or undefined for none/an unknown name. */
 export const typeShape = (name: unknown): Shape | undefined => (typeof name === "string" ? TYPES[name]?.fields : undefined);

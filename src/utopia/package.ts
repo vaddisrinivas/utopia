@@ -2,7 +2,10 @@ import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePo
 import { blockMap, blocksProblems, expandMessages, type ComponentPack } from "../renderer/blocks";
 import { connectorProblems, type Connector } from "./connector";
 import { utopiaFunctions } from "./functions";
-import { TYPE_IDS, typeAccepts, typeShape } from "./types";
+import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
+import { contributesProblems, pointersOf, type Contributes } from "./contributes";
+import "../../packages/native/catalog";
+import { NATIVE as NATIVES } from "../../packages/native/registry";
 
 /**
  * A Utopia package is one file: an A2UI v1.0 sample-shaped screen file (`name`, `description`, `messages`)
@@ -18,8 +21,12 @@ export type UtopiaMeta = {
   category?: string;
   /** content hash set by the publisher; an app source's index compares it to spot updates */
   rev?: string;
-  /** the format level this app needs (see LEVEL); an older Utopia refuses it with one message */
-  needs?: number;
+  /** what this app can't run without: a format level (a number, see LEVEL) or feature names ("component:Gauge", "native:nfc"; see CAPABILITIES). An older Utopia refuses it with one message naming what it lacks. */
+  needs?: number | string[];
+  /** feature names the app would like but works without: what's missing degrades (an unknown component draws a small "needs a newer Utopia" note, an unknown native fails with its message) */
+  wants?: string[];
+  /** words the app shows, by language then key: { "en": { "hi": "Hello" }, "de": { "hi": "Hallo" } }; read with ${t(key: 'hi')} in the device's language, English if it has none */
+  strings?: Record<string, Record<string, string>>;
   permissions?: Permission[];
   /** event name → ops run by the local agent */
   actions?: Record<string, Op[]>;
@@ -41,8 +48,12 @@ export type UtopiaMeta = {
   subscribes?: string[];
   /** data path → dynamic value, recomputed after every change */
   computed?: Record<string, unknown>;
+  /** name → {params, body}: a macro callable like a built-in, `{"@call": name, args}`; the body reads its arguments at /$arg/<param> */
+  functions?: Record<string, { params?: string[]; body: unknown }>;
   /** home-screen widget: up to 3 numbers from the app's data (pointers), `of` makes it a progress toward that number */
   widget?: { label: string; value: string; of?: string; unit?: string }[];
+  /** what this app adds to the shell once installed and allowed: a Settings screen, a home card, a richer widget, shortcuts, shared types, Discover categories (contributes.ts) */
+  contributes?: Contributes;
   /** top-level list key → its items' fields and their types (shapeOf reads an undeclared list from its first starting item) */
   lists?: Record<string, Shape>;
   /** list key → a shared type name (types.ts: task, event, contact, note, place), so its fields and accepts follow a common shape and any producer/consumer of that type interoperate without a private agreement */
@@ -59,7 +70,9 @@ export type UtopiaMeta = {
 export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Tools"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** The app's category; none, or one this Utopia doesn't know yet, is "Other". */
-export const categoryOf = (p: UtopiaPackage): Category | "Other" => (CATEGORIES as readonly unknown[]).includes(p.utopia.category) ? (p.utopia.category as Category) : "Other";
+export const categoryOf = (p: UtopiaPackage): Category | "Other" => (CATEGORIES as readonly unknown[]).includes(p.utopia.category) || (typeof p.utopia.category === "string" && (EXTRA_CATEGORIES.includes(p.utopia.category) || !!p.utopia.contributes?.categories?.includes?.(p.utopia.category))) ? (p.utopia.category as Category) : "Other";
+/** Discover categories added by installed, allowed apps (`contributes.categories`), set by home.ts; read in place, never replaced. */
+export const EXTRA_CATEGORIES: string[] = [];
 export const FIELD_TYPES = ["text", "longtext", "number", "choice", "bool", "date", "image", "url"] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export type Shape = Record<string, FieldType>;
@@ -75,35 +88,27 @@ export type Every = (typeof EVERY)[number];
 export const CATALOG_ID = "https://utopia.dev/catalog/v1";
 export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress", "Board"] as const;
 /** Library-backed elements (src/renderer/kit.tsx). */
-export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "TimeGrid", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring", "RichText", "Sketch"] as const;
-export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health"] as const;
+export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "TimeGrid", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring", "RichText", "Sketch", "Svg", "Skia", "Rive", "VegaChart"] as const;
+export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health", "bluetooth", "serial", "background"] as const;
 export type Permission = (typeof PERMISSIONS)[number];
-export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "go", "back", "if", "each", "toast", "ask", "native"] as const;
+export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "go", "back", "if", "each", "toast", "ask", "native", "call", "script"] as const;
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "lists", "types", "needs", "accepts", "dataVersion", "migrations", "schedule"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions"],
   schedule: ["run", "every", "at", "days"],
   set: ["to"], add: ["item", "top"], remove: ["id", "all"], patch: ["id", "with"], toggle: [], inc: ["by"], move: ["id", "by"], reset: [],
-  go: [], back: [], if: ["then", "else"], each: ["do"], toast: [], ask: ["into", "json"], native: ["args", "into"],
+  go: [], back: [], if: ["then", "else"], each: ["do"], toast: [], ask: ["into", "json"], native: ["args", "into"], call: ["args"], script: ["args", "into"],
 };
 /** The ops a migration may use: it only reshapes data, with no screen, device or AI. */
 export const DATA_OPS: readonly string[] = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "if", "each"];
 /** Where saved data keeps its dataVersion (none is 0): inside the data, so it travels with sync and backups; `$` like /$apps, so no app binds to it by accident. */
 export const DATA_VERSION = "$version";
-/** This build's format level. It goes up when the app format gains something older Utopias can't run; an app whose `utopia.needs` is above it is refused with one clear problem. */
+/** The old format level. `needs: <number>` above it still refuses an app; new features are asked for by name (CAPABILITIES) and never raise it. */
 export const LEVEL = 1;
 /** Hard limits, far above every app in apps/ (largest on 2026-12-07, after the flagship rebuilds: 198 KB file, 22 KB starting data, 44 actions, ops nested 8 deep). */
-export const LIMITS = { fileKB: 512, dataKB: 200, actions: 200, depth: 8 } as const;
-export const NATIVE = {
-  share: "share", haptic: null, clipboard: null, speak: null, battery: null, play: null, loop: null, dropFile: "files", call: null, sms: null, email: null,
-  pickImage: "camera", scan: "camera", location: "location", heading: "location", notify: "notify", openUrl: "web", steps: "motion",
-  dictate: "microphone", record: "microphone", pickContact: "contacts", addEvent: "calendar", unlock: "biometrics", pickFile: "files", fetch: "web", tool: null, shareFile: "share",
-  paste: null, print: null, pdf: "share", awake: null, brightness: null, device: null, network: null, locale: null, navigate: null, settings: null,
-  motion: "motion", pressure: "motion", events: "calendar", address: "location", badge: "notify", savePhoto: "camera", pickVideo: "camera", nfc: "nfc", folder: "files", smsCode: "sms", connector: "web", health: "health",
-  thumbnail: null, ocr: null, mediaSearch: null, // media pipeline (media.ts): process images/text the app already holds, nothing leaves the device
-  publish: null, // an event on the data channel under the app's own id (channel.ts): {"native": "publish", "args": {"event": "done", "data": …}}
-  invite: null, // the app's live-share sheet (shared.ts): invite people, see who's in
-} as const;
+export const LIMITS = { fileKB: 512, dataKB: 200, actions: 200, depth: 8, scriptMs: 2000, scriptKB: 64, functions: 50 } as const;
+/** Op → the permission it needs (null: none), derived from the native registry (packages/native/registry.ts): each native says its own. */
+export const NATIVE = NATIVES as Record<string, Permission | null | undefined>;
 /** A reminder's `repeat` (notify): day, week, month, year, or weekdays like ["mon","thu"] (→ [1, 4]). Anything else: undefined, so it fires once. */
 export type Repeat = "day" | "week" | "month" | "year" | number[];
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -113,7 +118,7 @@ export function repeatOf(v: unknown): Repeat | undefined {
   return days.length && !days.includes(-1) ? [...new Set(days)].sort() : undefined;
 }
 /** Natives that need the person at the screen (a picker, a prompt, a sheet, another app opening): a run without the app's screen refuses them (schedules, headless.ts). */
-export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite"];
+export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen"];
 /** The first native in these ops, at any depth, that needs the screen. */
 export const needsScreen = (ops: unknown): string | undefined => {
   let hit: string | undefined;
@@ -161,6 +166,22 @@ export const utopiaCatalogSpec: CatalogSpec = {
   id: CATALOG_ID,
   components: new Set([...BASIC_COMPONENT_TYPES, ...UTOPIA_COMPONENTS, ...KIT_COMPONENTS]),
   functions: { ...basicFunctions, ...utopiaFunctions },
+};
+
+/** Every feature this build has, by name, for `needs` and `wants`: component:Name, function:name, op:name, native:name, key:name (a `utopia` block key). A new feature joins by being in those lists. */
+const kindOf = (n: string) => (utopiaCatalogSpec.components.has(n) ? "component" : n in utopiaCatalogSpec.functions ? "function" : (OPS as readonly string[]).includes(n) ? "op" : n in NATIVE ? "native" : "key");
+export const CAPABILITIES: ReadonlySet<string> = new Set([...utopiaCatalogSpec.components, ...Object.keys(utopiaCatalogSpec.functions), ...OPS, ...Object.keys(NATIVE), ...KEYS.utopia].map((n) => `${kindOf(n)}:${n}`));
+/** The names an app asks for (`needs` as a list, or `wants`) that this build lacks. */
+export const lacking = (names: unknown): string[] => (Array.isArray(names) ? names.filter((n): n is string => typeof n === "string" && !CAPABILITIES.has(n)) : []);
+/** The catalog for one app: the optional components it `wants` but this build lacks are let through (the renderer draws a note), so the app still opens. */
+export const catalogFor = (meta: Partial<UtopiaMeta>): CatalogSpec => {
+  const extra = lacking(meta.wants).filter((n) => n.startsWith("component:")).map((n) => n.slice(10));
+  return extra.length ? { ...utopiaCatalogSpec, components: new Set([...utopiaCatalogSpec.components, ...extra]) } : utopiaCatalogSpec;
+};
+/** The app's words in a language, English filling what it lacks. */
+export const appStrings = (meta: Partial<UtopiaMeta>, lang: string): Record<string, string> => {
+  const all = isObj(meta.strings) ? meta.strings : {};
+  return { ...(isObj(all.en) ? all.en : {}), ...(lang !== "en" && isObj(all[lang]) ? all[lang] : {}) } as Record<string, string>;
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -234,6 +255,8 @@ export function parsePackage(input: unknown, system = false): UtopiaPackage {
   return input as UtopiaPackage;
 }
 
+/** The `wants` of the package being checked (check runs to the end without awaiting, so one shared list is safe). */
+let wantedNow: unknown[] = [];
 export function check(input: unknown, system = false): string[] {
   const out: string[] = [];
   if (!isObj(input)) return ["package must be a JSON object"];
@@ -241,6 +264,8 @@ export function check(input: unknown, system = false): string[] {
   if (typeof p.name !== "string" || !p.name) out.push("name is required");
   if (typeof p.description !== "string") out.push("description is required");
   if (isObj(p.utopia) && typeof p.utopia.needs === "number" && Number.isInteger(p.utopia.needs) && p.utopia.needs > LEVEL) return ["This app needs a newer Utopia"];
+  if (isObj(p.utopia) && lacking(p.utopia.needs).length) return [`This app needs a newer Utopia: it uses ${lacking(p.utopia.needs).join(", ")}`];
+  wantedNow = isObj(p.utopia) && Array.isArray(p.utopia.wants) ? p.utopia.wants : [];
   if (!isObj(p.utopia) || p.utopia.v !== 1 || typeof p.utopia.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(p.utopia.id))
     out.push('utopia must be {"v":1,"id":"kebab-id",...}');
   else if (p.utopia.id === "utopia") out.push('id "utopia" is Utopia\'s own (its system apps run as it); pick another'); // reserved: never installed, imported, synced or restored
@@ -249,7 +274,7 @@ export function check(input: unknown, system = false): string[] {
   const size = kb(p);
   if (size > LIMITS.fileKB) return [`the file is ${size} KB; the limit is ${LIMITS.fileKB} KB`];
 
-  const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec], limits: { componentsPerSurface: 400 } });
+  const processor = new MessageProcessor({ catalogs: [catalogFor(isObj(p.utopia) ? p.utopia : {})], limits: { componentsPerSurface: 400 } });
   out.push(...blocksProblems(p.utopia.blocks, utopiaCatalogSpec.components)); // component packs (renderer/blocks.ts), then expand each block into built-in components so the rest checks what renders
   processor.process(expandMessages(p.messages, blockMap(p.utopia.blocks))).forEach((e) => out.push(`A2UI ${e.path ?? ""}: ${e.message}`));
   const ids = processor.surfaceIds();
@@ -296,11 +321,13 @@ export function check(input: unknown, system = false): string[] {
     if (screen === null) out.push(`schedule ${i}: run ${typeof run === "string" ? `"${run}" isn't one of its actions` : "must name one of its actions"}; ${hint}`);
     else if (screen) out.push(`schedule ${i}: ${String(run)} uses ${screen}, which needs the app on screen; a schedule runs without it`);
   });
+  functionProblems(p.utopia.functions).forEach((m) => out.push(m));
   for (const path of Object.keys(p.utopia.computed ?? {})) if (!parsePointer(path)?.length) out.push(`computed: bad path ${path}`);
   for (const loop of computedOrder(isObj(p.utopia.computed) ? p.utopia.computed : {}).loops) // no order gives each a fresh value
     out.push(`computed: ${loop.length > 1 ? `${loop.slice(0, -1).join(", ")} and ${loop.at(-1)} read each other` : `${loop[0]} reads itself`}`);
   for (const w of p.utopia.widget ?? []) for (const ptr of [w?.value, w?.of]) if (ptr !== undefined && !parsePointer(ptr)?.length) out.push(`widget: bad path ${String(ptr)}`);
   // Every path starts at data the app has (or computes), so a typo fails here instead of showing blank; a list op meets a list or nothing yet.
+  out.push(...contributesProblems(p.utopia.contributes, surfaces(p), Object.keys(actions), FIELD_TYPES, TYPE_IDS, CATEGORIES));
   const roots = [...Object.keys(start), ...Object.keys(p.utopia.computed ?? {}).flatMap((k) => parsePointer(k)?.slice(0, 1) ?? [])];
   for (const [path, at, listOp] of whole ? dataPaths(p) : []) {
     const seg = parsePointer(path);
@@ -368,6 +395,7 @@ function dataPaths(p: UtopiaPackage, all = false): [path: string, at: string, li
   Object.entries(isObj(p.utopia.actions) ? p.utopia.actions : {}).forEach(([name, list]) => ops(list, `action ${name}`));
   Object.entries(isObj(p.utopia.computed) ? p.utopia.computed : {}).forEach(([path, v]) => refs(v, `computed ${path}`));
   (Array.isArray(p.utopia.widget) ? p.utopia.widget : []).forEach((w) => isObj(w) && [w.value, w.of].forEach((ptr) => see(ptr, "widget")));
+  pointersOf(p.utopia.contributes).forEach((ptr) => see(ptr, "contributes"));
   (Array.isArray(p.utopia.shares) ? p.utopia.shares : []).forEach((k) => see(`/${k}`, "shares"));
   for (const s of creates(p)) for (const def of isObj(s) && Array.isArray(s.components) ? s.components : []) {
     const at = `surface ${s.surfaceId} component ${isObj(def) ? def.id : ""}`;
@@ -483,6 +511,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   const out: string[] = [], events = new Set<unknown>(), data = initialData(p);
   JSON.stringify(expandMessages(p.messages, blockMap(p.utopia.blocks)), (_, v) => (isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event (an action, a Board's open…), blocks' too, at any depth
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
+  JSON.stringify(p.utopia.actions, (_, v) => (isObj(v) && typeof v.call === "string" && events.add(v.call), v)); // an action another calls is triggered
   Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}`));
   const walk = (ops: Op[], at: string, migration = false): void => ops.forEach((op, i) => {
     if (!isObj(op)) return; // check() names it (a migration's: below)
@@ -493,6 +522,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
       out.push(`${at} op ${i}: remove without "id" empties the whole list; add "all": true if that's meant`);
     const rep = op.native === "notify" && isObj(op.args) ? op.args.repeat : undefined; // a value worked out at run time is checked then
     if (rep !== undefined && !isObj(rep) && !String(rep).includes("${") && !repeatOf(rep)) out.push(`${at} op ${i}: notify repeat ${JSON.stringify(rep).slice(0, 40)} isn't known, so it fires once; use day, week, month, year or weekdays like ["mon","thu"]`);
+    if (typeof op.call === "string") { if (!Object.hasOwn(isObj(p.utopia.actions) ? p.utopia.actions : {}, op.call)) out.push(`${at} op ${i}: call "${op.call}" isn't one of its actions`); }
     ["then", "else", "do"].forEach((b) => Array.isArray(op[b]) && walk(op[b] as Op[], `${at} op ${i} ${b}`, migration));
   });
   for (const [name, ops] of Object.entries(isObj(p.utopia.actions) ? p.utopia.actions : {})) {
@@ -505,7 +535,14 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   const need = neededPerms(p);
   (p.utopia.permissions ?? []).forEach((x) => x === "flows" || need.has(x) || !(PERMISSIONS as readonly string[]).includes(x) || out.push(`permission ${x}: no op needs it; remove it`));
   const needs: unknown = p.utopia.needs;
-  if (needs !== undefined && !(Number.isInteger(needs) && (needs as number) >= 0)) out.push(`needs: must be a whole number, 0 or more, not ${JSON.stringify(needs)?.slice(0, 40)}`);
+  if (needs !== undefined && !(Array.isArray(needs) ? needs.every((n) => typeof n === "string") : Number.isInteger(needs) && (needs as number) >= 0)) out.push(`needs: must be a whole number, 0 or more, or a list of feature names like "component:Gauge", not ${JSON.stringify(needs)?.slice(0, 40)}`);
+  const wants: unknown = p.utopia.wants;
+  if (wants !== undefined && !(Array.isArray(wants) && wants.every((n) => typeof n === "string" && /^(component|function|op|native|key):\S+$/.test(n)))) out.push('wants: must be a list of feature names like "component:Gauge" or "native:nfc"');
+  const words: unknown = p.utopia.strings;
+  if (words !== undefined) {
+    if (!isObj(words) || !Object.values(words).every((l) => isObj(l) && Object.values(l).every((v) => typeof v === "string"))) out.push('strings: must look like {"en": {"key": "text"}, "de": {"key": "Text"}}');
+    else if (isObj(words.en)) for (const [l, t] of Object.entries(words)) for (const k of Object.keys(isObj(t) ? t : {})) k in words.en || out.push(`strings.${l}.${k}: English has no "${k}" (the fallback); add it to "en"`);
+  }
   const dv: unknown = p.utopia.dataVersion, migs: unknown = p.utopia.migrations;
   if (dv !== undefined && !(Number.isInteger(dv) && (dv as number) >= 0)) out.push(`dataVersion: must be a whole number, 0 or more, not ${JSON.stringify(dv)?.slice(0, 40)}`);
   if (migs !== undefined && !isObj(migs)) out.push('migrations: must look like {"<version>": [ops]}');
@@ -562,7 +599,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   for (const [key, t] of Object.entries(isObj(typ) ? typ : {})) {
     const at = `types ${key}`;
     if (!known.includes(key)) out.push(`${at}: no list "${key}" in lists or the starting data; ${suggest(key, known)}`);
-    else if (typeof t !== "string" || !TYPE_IDS.includes(t)) out.push(`${at}: unknown type ${JSON.stringify(t)?.slice(0, 40)}; ${suggest(String(t), TYPE_IDS)}`);
+    else if (typeof t !== "string" || !knownType(t)) out.push(`${at}: unknown type ${JSON.stringify(t)?.slice(0, 40)}; ${suggest(String(t), TYPE_IDS)}`);
   }
   const acc: unknown = p.utopia.accepts;
   if (acc !== undefined && !isObj(acc)) out.push('accepts: must look like {"<list key>": {"text": "<field>", "url": "<field>", "file": "<field>", "date": "<field>"}}');
@@ -574,6 +611,20 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
       if (!(ROLES as readonly string[]).includes(r)) out.push(`${at}: unknown role "${r}"; ${suggest(r, ROLES)}`);
       else if (typeof f !== "string" || !f) out.push(`${at}: ${r} must name a field`);
       else if (shape && !Object.hasOwn(shape, f)) out.push(`${at}: ${r} is "${f}", which ${key} doesn't have; ${suggest(f, Object.keys(shape))}`);
+  }
+  return out;
+}
+
+/** `utopia.functions` problems: a list of {params, body}, named apart from the built-ins (they'd never run). */
+function functionProblems(fns: unknown): string[] {
+  if (fns === undefined) return [];
+  if (!isObj(fns)) return ["functions: must be an object of name → {params, body}"];
+  const out = Object.keys(fns).length > LIMITS.functions ? [`functions: more than ${LIMITS.functions}`] : [];
+  for (const [name, f] of Object.entries(fns)) {
+    const at = `function ${name}`;
+    if (!/^[A-Za-z_]\w*$/.test(name) || name in utopiaCatalogSpec.functions) out.push(`${at}: pick a plain name that isn't a built-in function`);
+    if (!isObj(f) || !("body" in f)) out.push(`${at}: needs a "body" expression`);
+    else if (f.params !== undefined && (!Array.isArray(f.params) || f.params.some((x) => typeof x !== "string" || !/^\w+$/.test(x)))) out.push(`${at}: params must be a list of plain names`);
   }
   return out;
 }
@@ -592,10 +643,15 @@ function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out:
     if (kind === "go" && !ids.includes(target as string)) out.push(`${where}: go to unknown surface ${String(target)}`);
     if (kind === "if") ["then", "else"].forEach((b) => (op as Op)[b] !== undefined && checkOps((op as Op)[b], `${where} ${b}`, ids, perms, out, system, depth + 1));
     if (kind === "each") checkOps((op as Op).do, `${where} do`, ids, perms, out, system, depth + 1);
+    if (kind === "call" && (typeof target !== "string" || !target)) out.push(`${where}: call needs the name of one of the app's actions`);
+    if (kind === "script") {
+      if (typeof target !== "string" || !target.trim()) out.push(`${where}: script needs JavaScript that returns a value`);
+      if (typeof (op as Op).into !== "string" || !parsePointer((op as Op).into as string)?.length || /^\/\$(apps|sys)(\/|$)/.test((op as Op).into as string)) out.push(`${where}: script needs "into": an absolute data path like "/result"`);
+    }
     if (kind === "ask" && !perms.includes("ai")) out.push(`${where}: ask needs permission "ai"`);
     if (kind === "native") {
       const need = NATIVE[target as keyof typeof NATIVE];
-      if (need === undefined && !(system && String(target).startsWith("sys."))) out.push(`${where}: unknown native ${String(target)}; use ${Object.keys(NATIVE).join(", ")}`);
+      if (need === undefined && !(system && String(target).startsWith("sys.")) && !wantedNow.includes(`native:${String(target)}`)) out.push(`${where}: unknown native ${String(target)}; use ${Object.keys(NATIVE).join(", ")}`);
       else if (need && !perms.includes(need)) out.push(`${where}: native ${String(target)} needs permission "${need}"`);
     }
   });

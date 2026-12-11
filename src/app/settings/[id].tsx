@@ -6,6 +6,7 @@ import { Empty, page, useToast } from "../../renderer/ui";
 import { HELP } from "../../shell/docs/help";
 import { docHref } from "../../shell/docs/links";
 import { SECTIONS } from "../../shell/settings";
+import { hidden } from "../../utopia/bundle";
 import { t, type StringKey } from "../../shell/strings";
 import { en } from "../../shell/strings/en";
 
@@ -18,7 +19,7 @@ const title = (id: string, fallback: string) => { const k = `${id === "diagnosti
 export default function SettingsSection() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [toast, say] = useToast(), [, changed] = useReducer((n: number) => n + 1, 0);
-  const e = SECTIONS.find((s) => s.id === id);
+  const e = SECTIONS.find((s) => s.id === id && !hidden(`settings/${s.id}`));
   if (!e) return <Empty icon="search-off" title={t("settings.none", { q: String(id) })} />;
   return (
     <View style={{ flex: 1 }}>

@@ -52,6 +52,27 @@ Drime refuses browsers, so this does not work on the web or in the Mac app. The 
 
 Under **A folder**, open **More** and enter a WebDAV address, such as one made by rclone or Nextcloud: `https://user:pass@host/Utopia/`. Utopia keeps the password in the secure store, not in the folder.
 
+## Any storage (S3, your own server)
+
+Under **A folder → More**, paste a connector's JSON and its key, then **Use this storage**. The connector needs four ops: `list`, `get`, `put` and `delete` (`url` is optional). Nothing else in Utopia changes: your apps, data and photos go there like to any folder, and Utopia keeps the key in the secure store.
+
+An S3 bucket (AWS, Backblaze B2, MinIO, Cloudflare R2). The key is `access-key-id:secret`:
+
+```json
+{"id": "s3", "name": "My bucket", "base": "https://s3.eu-west-1.amazonaws.com/my-bucket",
+ "auth": {"type": "basic"}, "sign": {"type": "sigv4", "region": "eu-west-1", "service": "s3"}, "retry": {},
+ "ops": {
+  "list": {"path": "/", "query": {"list-type": "2"}},
+  "get": {"path": "/{name}"},
+  "put": {"method": "PUT", "path": "/{name}", "body": "{data}"},
+  "delete": {"method": "DELETE", "path": "/{name}"}}}
+```
+
+Your own server (a bearer token), or WebDAV (`"method": "PROPFIND"` with a `Depth: 1` header) are the same shape. The ops are described in the [connector reference](../reference/connectors.md#storage-ops-and-more-op-fields). The list may be a JSON list of names (or of objects, with `map` to a `name`), or the XML S3 and WebDAV send.
+
+- **Where it won't work:** a service that refuses browsers (no CORS) can't be used on the web or in the Mac app unless you send it through a relay; files can't go through a relay at all, so use a phone for those.
+- The storage is the folder: one place at a time, and choosing it steps the others aside.
+
 ## All your devices
 
 Tap **All your devices**, then **Sync now**. Your apps, data, connected accounts, AI key and settings follow you to every device that has your sync code.
@@ -70,6 +91,18 @@ On phones and the Mac app, **Find my devices nearby** (on by default on phones) 
 - **A new device:** tap **Pair nearby** on it (same Wi-Fi). Your other device asks **Pair *name*?**. Both show a 6-digit number: say yes on both only if the numbers match. Then the code goes across, encrypted. Nothing pairs without both yeses.
 - What others nearby see: a random tag that changes every 10 minutes and looks different each time. Only your devices can tell it's yours. A device waiting to pair shows its name until it's paired or 2 minutes pass.
 - The web can't look for devices nearby: it keeps syncing through the relay.
+
+### The order sync tries (fallbacks)
+
+**All your devices → More → Sync order** is a list, tried in turn, and the first that works ends the round: `nearby, peers, relay, nostr, folder`.
+
+- **nearby:** your devices on the same Wi-Fi, found now.
+- **peers:** a device's last known address (its LAN or Tailscale address, remembered after you pair or sync nearby), tried directly. Add addresses by hand under **Device addresses**: `host:port`, a Tailscale name works. Phones and the Mac app dial it with the same encrypted channel as a device found nearby (only addresses of your own paired devices, and the other side must still prove it holds your sync code). The web can't open raw connections: there this step says "not available here" and the next one runs.
+- **relay:** your relay, or your Google account.
+- **nostr:** the free public Nostr relays. Everything is sealed with your code's key first. It is on if Nostr is your relay; to use it as a fallback for your own relay, name it in the list (the first save makes the list explicit).
+- **folder:** your folder or other storage.
+
+A step that isn't set up is skipped; one that fails is logged and the next tries. Every step runs the same encrypted merge. Leave the field empty for the default order. **In use now** says which step carried the last sync. The web has no nearby or peers steps.
 
 ### Photos and files
 

@@ -49,7 +49,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         do { reply(try await self.notify(args), nil) } catch { reply(nil, (error as? Refused)?.why ?? error.localizedDescription) }
       }
     }
-    // Your devices nearby (modules/utopia-nearby/ios/Nearby.swift; src/utopia/nearbyHere.ts): { do: start|stop|connect|send|close, … };
+    // Your devices nearby (modules/utopia-nearby/ios/Nearby.swift; src/utopia/nearbyHere.ts): { do: start|stop|connect|dial|send|close, … };
     // its events come to the page as a "utopia-nearby" event.
     nearby.emit = { [weak self] kind, body in
       guard let data = try? JSONSerialization.data(withJSONObject: body.merging(["kind": kind]) { a, _ in a }), let json = String(data: data, encoding: .utf8) else { return }
@@ -61,6 +61,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
       case "start": do { try n.start(tag: s("tag"), pair: s("pair"), ble: a["ble"] as? Bool ?? false); reply(true, nil) } catch { reply(nil, error.localizedDescription) }
       case "stop": n.stop(); reply(true, nil)
       case "connect": reply(s("id").flatMap(n.connect), nil)
+      case "dial": reply(s("host").flatMap { h in (a["port"] as? Int).flatMap { n.dial(h, $0) } }, nil)
       case "send": n.send(s("conn") ?? "", s("line") ?? ""); reply(true, nil)
       case "close": n.close(s("conn") ?? ""); reply(true, nil)
       default: reply(nil, "nearby: unknown do")

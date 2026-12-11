@@ -28,6 +28,8 @@ Search above, or start here:
 
 - [Connectors](connectors.md): your MCP servers (Composio, Pipedream, Nango, your own), for apps, Workflows and the Assistant.
 - [Workflows](workflows.md): rules on items, time, battery, network, place and outside services.
+- [Apps that add to Utopia](shell-contributions.md): a Settings screen, home card, richer widget, shortcuts, types and categories as data; shell profiles.
+- [App logic](app-logic.md): functions, sub-actions, scripts and offline pages inside an app file.
 - [Modes](modes.md): Work, Sleep, Drive: apps on home, quiet, theme and commands, switched by Focus, Wi-Fi, Bluetooth, time or routines.
 - [Action links and NFC](action-links.md): run an action from a link, QR code or tag.
 - [Ask Utopia](assistant.md): the assistant does anything you can do by hand, on this device's own AI first.
@@ -48,6 +50,7 @@ Search above, or start here:
 
 - [Writing, links and sketches](writing.md): rich text, checklists, [[note links]], folders, drawing, text from a photo.
 - [Barcodes and QR codes](barcodes.md)
+- [Drawing, charts and animation](drawing.md)
 - [Health data](health.md)
 
 ## Publishing

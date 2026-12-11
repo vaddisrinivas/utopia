@@ -29,7 +29,7 @@ const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|star
 const MANUAL: Record<string, string> = {
   // reads, not actions (their names only look like verbs)
   installed: "read", installable: "read", "library.granted": "read", "library.pinned": "read", "library.shareAsks": "read", "library.shareOf": "read", "library.sharedBase": "read",
-  "library.signer": "read", "library.syncedAt": "read", lockedApp: "read", usedThisWeek: "read", starterIds: "read", connectorAsks: "read", newCode: "makes a code", newId: "makes an id", showLabels: "read",
+  "library.signer": "read", "library.syncedAt": "read", "library.syncedVia": "read", connectorProblems: "a check", "library.setRoutes": "the sync order is typed in Settings → Storage; sync itself is a command", lockedApp: "read", usedThisWeek: "read", starterIds: "read", connectorAsks: "read", newCode: "makes a code", newId: "makes an id", showLabels: "read",
   // the shell starting up or working underneath, not a person's action
   startFlows: "start-up", startModes: "start-up", startWidget: "start-up", publishOSIndex: "offers the search index to the OS", shownApps: "read", showsWidget: "read", startButtons: "start-up", runQuick: "a quick action runs its own command or app action", startPushTaps: "start-up", startReminders: "start-up", "library.syncSoon": "after a change", "library.apply": "inside sync and import",
   "library.keep": "History before a change (edit_list and every command that changes data keep one)", "library.save": "app data: edit_list and each app's actions",
@@ -38,6 +38,7 @@ const MANUAL: Record<string, string> = {
   "library.setKey": "a secret typed by the person (Settings → AI)", "library.setAiUrl": "where your data goes: typed by the person (cloud_ai picks device or cloud)", setSecret: "a secret",
   setCred: "an account's token", forgetGoogle: "with an account's token", signIn: "an account's sign-in", signInGoogle: "Google's sign-in (sign_in_google opens it)", setGoogleClient: "a Google client id, typed",
   connectCloud: "a cloud's sign-in (backup_to)", forgetCloud: "with a cloud's sign-in (backup_to)", connectDrive: "Google's sign-in", connectDrime: "a Drime sign-in", forgetDrive: "storage_local", forgetFolder: "storage_local", forgetDrime: "storage_local",
+  installPack: "a language file the person pastes (set_language then picks it)", removePack: "with the language pack list (set_language)",
   lockWithPasskey: "a passkey", unlockWithPasskey: "a passkey", setPasskeyOn: "a passkey", unlock: "the device's own unlock", keepStorage: "the browser's own prompt",
   restoreBackup: "a file the person picks (restore_backup opens Backup)", exportCsv: "a file the person saves", setIconOverride: "a picture the person picks", clearIconOverride: "with the icon picker", setFolderCover: "a picture the person picks",
   "library.setSources": "trusting a publisher: typed by the person", setRelayOn: "where server calls go: the person's choice", setFormat: "the Publish screen's own choice", showKeepNote: "a note sheet on screen",

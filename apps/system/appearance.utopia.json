@@ -1,12 +1,14 @@
 {
   "name": "Appearance",
-  "description": "Light or dark, an accent colour, density and a base font. A change saves and reloads Utopia.",
+  "description": "Light or dark, a theme pack, an accent colour, density and a base font. A change saves and reloads Utopia.",
   "utopia": {
     "v": 1,
     "id": "sys-appearance",
     "icon": "🎨",
     "actions": {
-      "set": [{ "native": "sys.appearance.set", "args": { "what": { "@path": "/$event/what" }, "v": { "@path": "/$event/v" } } }]
+      "set": [{"native": "sys.appearance.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}],
+      "install": [{"native": "sys.appearance.install", "args": {"json": {"@path": "/draft"}}}],
+      "remove": [{"native": "sys.appearance.remove", "args": {"v": {"@path": "/$event/v"}}}]
     }
   },
   "messages": [
@@ -15,26 +17,34 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {},
+        "dataModel": {"draft": ""},
         "components": [
-          { "id": "root", "component": "Column", "children": ["mode", "accentHead", "accents", "densityHead", "density", "fontHead", "font", "note"] },
-          { "id": "mode", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/appearance/mode" } },
-          { "id": "accentHead", "component": "Text", "text": { "@path": "/$sys/t/appearance.accent" } },
-          { "id": "accents", "component": "List", "direction": "horizontal", "children": { "componentId": "swatch", "path": "/$sys/appearance/accents" } },
-          { "id": "swatch", "component": "Button", "variant": "borderless", "child": "swatchGlyph", "@accessibility": { "label": { "@path": "label" }, "checked": { "@path": "on" } }, "action": { "event": { "name": "set", "context": { "what": "accent", "v": { "@path": "id" } } } } },
-          { "id": "swatchGlyph", "component": "Glyph", "name": { "@path": "icon" }, "size": 36, "color": { "@path": "color" } },
-          { "id": "densityHead", "component": "Text", "text": { "@path": "/$sys/t/appearance.density" } },
-          { "id": "density", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/appearance/density" } },
-          { "id": "fontHead", "component": "Text", "text": { "@path": "/$sys/t/appearance.font" } },
-          { "id": "font", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/appearance/font" } },
-          { "id": "note", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/appearance.note" } },
-          { "id": "pill", "component": "Row", "children": ["pillOn", "pillOff"] },
-          { "id": "pillOn", "component": "Column", "children": { "componentId": "onBtn", "path": "on" } },
-          { "id": "pillOff", "component": "Column", "children": { "componentId": "offBtn", "path": "off" } },
-          { "id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
-          { "id": "onText", "component": "Text", "text": { "@path": "label" } },
-          { "id": "offBtn", "component": "Button", "child": "offText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
-          { "id": "offText", "component": "Text", "text": { "@path": "label" } }
+          {"id": "root", "component": "Column", "children": ["mode", "packHead", "pack", "packs", "draft", "install", "accentHead", "accents", "densityHead", "density", "fontHead", "font", "note"]},
+          {"id": "mode", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/appearance/mode"}},
+          {"id": "accentHead", "component": "Text", "text": {"@path": "/$sys/t/appearance.accent"}},
+          {"id": "accents", "component": "List", "direction": "horizontal", "children": {"componentId": "swatch", "path": "/$sys/appearance/accents"}},
+          {"id": "swatch", "component": "Button", "variant": "borderless", "child": "swatchGlyph", "@accessibility": {"label": {"@path": "label"}, "checked": {"@path": "on"}}, "action": {"event": {"name": "set", "context": {"what": "accent", "v": {"@path": "id"}}}}},
+          {"id": "swatchGlyph", "component": "Glyph", "name": {"@path": "icon"}, "size": 36, "color": {"@path": "color"}},
+          {"id": "densityHead", "component": "Text", "text": {"@path": "/$sys/t/appearance.density"}},
+          {"id": "density", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/appearance/density"}},
+          {"id": "fontHead", "component": "Text", "text": {"@path": "/$sys/t/appearance.font"}},
+          {"id": "font", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/appearance/font"}},
+          {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/appearance.note"}},
+          {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},
+          {"id": "pillOn", "component": "Column", "children": {"componentId": "onBtn", "path": "on"}},
+          {"id": "pillOff", "component": "Column", "children": {"componentId": "offBtn", "path": "off"}},
+          {"id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {"id": "onText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "offBtn", "component": "Button", "child": "offText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {"id": "offText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "packHead", "component": "Text", "text": {"@path": "/$sys/t/appearance.theme"}},
+          {"id": "pack", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/appearance/pack"}},
+          {"id": "packs", "component": "List", "direction": "horizontal", "children": {"componentId": "packBtn", "path": "/$sys/appearance/packs"}},
+          {"id": "packBtn", "component": "Button", "child": "packText", "action": {"event": {"name": "remove", "context": {"v": {"@path": "id"}}}}},
+          {"id": "packText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "draft", "component": "TextField", "placeholder": {"@path": "/$sys/t/appearance.themePaste"}, "value": {"@path": "/draft"}, "@accessibility": {"label": {"@path": "/$sys/t/appearance.themePaste"}}},
+          {"id": "install", "component": "Button", "variant": "primary", "child": "installText", "action": {"event": {"name": "install", "context": {}}}},
+          {"id": "installText", "component": "Text", "text": {"@path": "/$sys/t/appearance.themeInstall"}}
         ]
       }
     }

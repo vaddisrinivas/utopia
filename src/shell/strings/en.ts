@@ -17,6 +17,10 @@ export const en = {
   // Language
   "language.title": "Language",
   "language.device": "Match device",
+  "language.pack": "Add a language",
+  "language.paste": "Paste a language pack (JSON)",
+  "language.install": "Install and use",
+  "language.remove": "Remove {name}",
   "language.note": "Changing this reloads Utopia. Common words in apps change too; an app's menu has Translate this app for the rest.",
   // Appearance
   "appearance.title": "Appearance",
@@ -40,6 +44,11 @@ export const en = {
   "appearance.font.system": "System",
   "appearance.font.serif": "Serif",
   "appearance.font.mono": "Mono",
+  "appearance.theme": "Theme pack",
+  "appearance.theme.none": "None",
+  "appearance.themePaste": "Paste a theme pack (JSON)",
+  "appearance.themeInstall": "Install and use",
+  "appearance.themeRemove": "Remove {name}",
   "appearance.note": "Changing this reloads Utopia.",
   // Accessibility
   "accessibility.title": "Accessibility",

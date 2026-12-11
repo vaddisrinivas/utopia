@@ -4,7 +4,7 @@
 import { router } from "expo-router";
 import { AppState } from "react-native";
 import { addUserInteractionListener } from "expo-widgets";
-import { onQuick, quick, runTapped } from "../utopia/quick";
+import { onQuick, runTapped, withApps } from "../utopia/quick";
 import { tell } from "../../packages/native/reminders";
 
 export type Tap = { k: string; at: number };
@@ -14,7 +14,7 @@ export const NAME = "UtopiaActions";
 /** `draw` writes props (plus the platform's look); `read` gets the taps the widget kept. Returns what stops it. */
 export function startActions(draw: (p: ActionProps) => void, read: () => Promise<Tap[]>) {
   let said = "", busy = Promise.resolve();
-  const items = () => quick().map((q) => ({ key: q.key, label: q.label }));
+  const items = () => withApps().map((q) => ({ key: q.key, label: q.label }));
   const push = () => draw({ items: items(), tapped: [], said });
   const drain = () => (busy = busy.then(async () => {
     let ran = false;

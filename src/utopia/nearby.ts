@@ -158,3 +158,9 @@ export function lines(write: (line: string) => void, close: () => void, wait = 1
   };
   return chan;
 }
+
+/** "host:port" (an IPv6 host in [brackets]) → its parts, or null. */
+export function splitAddr(a: string): { host: string; port: number } | null {
+  const m = /^(?:\[([^\]]+)\]|([^:\s]+)):(\d{1,5})$/.exec(a.trim()), port = Number(m?.[3]);
+  return m && port > 0 && port < 65536 ? { host: m[1] ?? m[2], port } : null;
+}

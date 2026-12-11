@@ -1,4 +1,4 @@
-import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "../src/utopia/nearby";
+import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, splitAddr, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "../src/utopia/nearby";
 import { space, syncOnce } from "../src/utopia/sync";
 
 /** Two Chans joined like a socket, through JSON lines as the native side carries them. */
@@ -122,5 +122,16 @@ describe("LAN sync", () => {
     expect(await io.put(50, seal(s.key, snap(["x"]), s.id, 51))).toBe(false); // another revision
     expect(await io.put(100, seal(other.key, snap(["x"]), s.id, 101))).toBe(false); // another key
     expect(applied).toBe(0);
+  });
+});
+
+describe("splitAddr", () => {
+  it("reads host:port, names and bracketed IPv6", () => {
+    expect(splitAddr("192.168.1.5:4000")).toEqual({ host: "192.168.1.5", port: 4000 });
+    expect(splitAddr("mac.tail1234.ts.net:51234")).toEqual({ host: "mac.tail1234.ts.net", port: 51234 });
+    expect(splitAddr("[fe80::1]:9")).toEqual({ host: "fe80::1", port: 9 });
+  });
+  it("refuses anything else", () => {
+    for (const a of ["", "host", "host:0", "host:70000", "a b:1", "::1:5"]) expect(splitAddr(a)).toBeNull();
   });
 });

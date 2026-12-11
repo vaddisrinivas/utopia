@@ -70,6 +70,14 @@ describe("remote content obeys the app's hosts", () => {
     expect(screen.getAllByText(/Embed blocked/).length).toBe(2);
     expect(document.querySelectorAll("iframe").length).toBe(1);
   });
+  it("Embed asset: a page the shell carries loads on demand into the offline sandbox; an unknown name says so", async () => {
+    show([], [{ component: "Embed", asset: "blocks" }, { component: "Embed", asset: "constructor" }]);
+    expect(screen.getByText(/No page called constructor/)).toBeTruthy();
+    const frame = await vi.waitFor(() => { const f = document.querySelector("iframe"); if (!f) throw new Error("not loaded yet"); return f; });
+    expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(frame.getAttribute("srcdoc")).toContain("Content-Security-Policy");
+    expect(frame.getAttribute("srcdoc")).toContain('id="apply"');
+  });
   it("Map tiles", () => {
     show([], [{ component: "Map", lat: 1, lng: 1 }]);
     expect(srcs()).toEqual([]);

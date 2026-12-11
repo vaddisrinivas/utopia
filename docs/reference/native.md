@@ -65,8 +65,20 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `thumbnail` | — |  | A small image of a photo or file. |
 | `ocr` | — |  | Text read from a photo, on the device. |
 | `mediaSearch` | — |  | Rank items by how well their text matches a query, on the device. |
+| `picture` | — |  | A drawing (`svg`, `skia` commands or a Vega-Lite `chart`) as a PNG kept in the app's files: `{"native": "picture", "args": {"svg": "…", "width": 600, "height": 400}, "into": "/path"}`. For widgets, the lock screen, a watch or a notification (`image`). Phones and the web (the Mac app too). |
 | `publish` | — |  | Puts an event on the data channel under the app's own id: `{"native": "publish", "args": {"event": "done", "data": …}}` becomes topic `<app>.done`. Apps and workflows that were granted it hear it. |
 | `invite` | — | screen | Opens the app's live-share sheet: start sharing, invite people (QR or link), see who's in and their roles. Who it's shared with is at `/$apps/$share` (`on`, `role`, `count`, `members`, `options` for a person picker). |
+| `bleScan` | bluetooth | screen | Find Bluetooth LE devices: `{services?, name?, seconds?}` gives `[{id, name}]`. In a browser you pick one from its own chooser, and only the listed services can be used afterwards. Needs the screen. |
+| `bleConnect` | bluetooth |  | Connect to a device `bleScan` found: `{id}` gives `{id, name}`. |
+| `bleRead` | bluetooth |  | Read a characteristic: `{id, service, characteristic}` gives `{hex, text}`. Short ids like `180d` work. |
+| `bleWrite` | bluetooth |  | Write to a characteristic: `{id, service, characteristic, text or hex, reply?}`. |
+| `bleSubscribe` | bluetooth |  | Get a characteristic's notifications as the app's own event (`event`, default `ble`: `{id, service, characteristic, hex, text}`); `off: true` stops. |
+| `bleDisconnect` | bluetooth |  | Disconnect from a device: `{id}`. |
+| `serialOpen` | serial | screen | Open a USB serial port (you pick it): `{baud?, event?}`. Chrome and Edge only; not on phones. Needs the screen. |
+| `serialWrite` | serial |  | Send to the open port: `{text or hex}`. |
+| `serialRead` | serial |  | What the open port sent since the last read: `{hex, text}`. |
+| `serialClose` | serial |  | Close the open port. |
+| `background` | background |  | Ask to run one of the app's actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission. |
 
 ## Permissions
 
@@ -88,3 +100,6 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `flows` | Take part in workflows. | — |
 | `sms` | Read a texted code (Android). | `smsCode` |
 | `health` | Read health data. | `health` |
+| `bluetooth` | Find and talk to Bluetooth LE devices. | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` |
+| `serial` | Talk to a USB serial device (Chrome and Edge). | `serialOpen`, `serialWrite`, `serialRead`, `serialClose` |
+| `background` | Run its own actions every hour, day, week or month in the background. | `background` |

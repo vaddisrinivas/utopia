@@ -3,38 +3,38 @@ import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { BackHandler, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { AppPage, AppView } from "../../renderer/AppView";
-import { theme } from "../../renderer/theme";
-import { glyph } from "../../renderer/kit";
-import { Btn, Card, Empty, Field, H, HeadBtn, Menu, Muted, page, QRSheet, Row, Sheet, toast, type MenuItem } from "../../renderer/ui";
-import { AppIcon } from "../../shell/AppIcon";
-import { ask } from "../../utopia/ai";
-import { smallAI } from "../../utopia/brain";
-import { STARTERS, catalog } from "../../utopia/bundled";
-import { log } from "../../utopia/log";
-import { library, linkFor, native, sharePackage, STOLEN } from "../../utopia/device";
-import { people } from "../../utopia/shared";
-import { checkBudget } from "../../utopia/budget";
-import { checkNative } from "../../utopia/perms";
-import { fingerprint, rev } from "../../utopia/sign";
-import { asksMore, connectorAsks, gate, schedules } from "../../utopia/package";
-import { onRan } from "../../../packages/runner/headless";
-import { scheduleText, WHILE_OPEN } from "../../../packages/runner/schedule";
-import { actionTargets, hookAddress, recipes, targets, watchTargets } from "../../../packages/runner/flows";
-import { linkProblems, linked } from "../../utopia/home";
-import { askLines, asks, asksAny, open } from "../../utopia/channel";
-import { canUseFace, hasCode, lockedApp, pass } from "../../utopia/lock";
-import { openShell, showAsOne, soloApp, stopSolo, tint, wantsSolo } from "../../utopia/solo";
-import { AppRuntime } from "../../utopia/runtime";
-import { lang, t } from "../../shell/strings";
-import { forget, localize, translateApp, translations } from "../../shell/strings/localize";
-import { isToolApp } from "../../utopia/toolhost";
-import { CsvSheet } from "../../shell/CsvSheet";
-import { ShareSheet } from "../../shell/ShareSheet";
-import { LockedApp, useShut } from "../../shell/LockedApp";
-import { WHY } from "../../utopia/why";
-import { listen, removeApp, resetData } from "../../shell/undo";
-import { hidden } from "../../utopia/bundle";
+import { AppPage, AppView } from "../../../renderer/AppView";
+import { theme } from "../../../renderer/theme";
+import { glyph } from "../../../renderer/kit";
+import { Btn, Card, Empty, Field, H, HeadBtn, Menu, Muted, page, QRSheet, Row, Sheet, toast, type MenuItem } from "../../../renderer/ui";
+import { AppIcon } from "../../../shell/AppIcon";
+import { ask } from "../../../utopia/ai";
+import { smallAI } from "../../../utopia/brain";
+import { STARTERS, catalog } from "../../../utopia/bundled";
+import { log } from "../../../utopia/log";
+import { library, linkFor, native, sharePackage, STOLEN } from "../../../utopia/device";
+import { people } from "../../../utopia/shared";
+import { checkBudget } from "../../../utopia/budget";
+import { checkNative } from "../../../utopia/perms";
+import { fingerprint, rev } from "../../../utopia/sign";
+import { asksMore, connectorAsks, gate, schedules } from "../../../utopia/package";
+import { onRan } from "../../../../packages/runner/headless";
+import { scheduleText, WHILE_OPEN } from "../../../../packages/runner/schedule";
+import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "../../../../packages/runner/flows";
+import { linkProblems, linked } from "../../../utopia/home";
+import { askLines, asks, asksAny, open } from "../../../utopia/channel";
+import { canUseFace, hasCode, lockedApp, pass } from "../../../utopia/lock";
+import { openShell, showAsOne, soloApp, stopSolo, tint, wantsSolo } from "../../../utopia/solo";
+import { AppRuntime } from "../../../utopia/runtime";
+import { lang, t } from "../../../shell/strings";
+import { forget, localize, translateApp, translations } from "../../../shell/strings/localize";
+import { isToolApp } from "../../../utopia/toolhost";
+import { CsvSheet } from "../../../shell/CsvSheet";
+import { ShareSheet } from "../../../shell/ShareSheet";
+import { LockedApp, useShut } from "../../../shell/LockedApp";
+import { WHY } from "../../../utopia/why";
+import { listen, removeApp, resetData } from "../../../shell/undo";
+import { hidden } from "../../../utopia/bundle";
 
 
 /** What an app may touch: an update that asks for more waits for Discover › Update instead of arriving on its own. */
@@ -68,7 +68,7 @@ function UnlockSheet({ onClose }: { onClose: () => void }) {
 }
 
 export default function AppScreen() {
-  const { id, solo: soloQ } = useLocalSearchParams<{ id: string; solo?: string }>();
+  const { id, solo: soloQ, screen } = useLocalSearchParams<{ id: string; solo?: string; screen?: string }>(); // utopia://app/<id>/<screen> opens that screen of the app
   const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false);
   useEffect(() => { // not installed yet: get it from the built-in catalog; installed from it: take a newer version (your data stays)
     const listed = catalog().then((l) => l.find((p) => p.utopia.id === id));
@@ -103,8 +103,9 @@ export default function AppScreen() {
   const runtime = useMemo(() => {
     if (!pkg || shut || (!allowed && (perms.length || asksAny(pkg.utopia)))) return null;
     const tool = isToolApp(pkg); // built-in tools are exempt from call budgets
-    return new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
+    const rt = new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
       save: (d) => ch.save(d),
+      lang: lang(),
       toast,
       failed: (kind, m) => log(id, kind, m),
       ask: smallAI() ? (p) => {
@@ -112,7 +113,7 @@ export default function AppScreen() {
         if (no) throw new Error(`${pkg.name} ${no}`);
         return ask(smallAI(p.length)!, p);
       } : undefined,
-      linked: () => ({ ...ch.linked(), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
+      linked: () => ({ ...ch.linked(), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $yaml: rulesYaml(), $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
       native: (kind, args) => {
         if (kind === "invite") return Promise.resolve(void setSharing(true)); // the live-share sheet, from inside the app
         const no = gate(pkg.utopia, kind, args) ?? checkNative(id, kind) ?? checkBudget(id, kind, tool);
@@ -120,8 +121,10 @@ export default function AppScreen() {
         return native(kind, kind === "notify" ? { title: pkg.name, ...(args as object) } : args, id); // a reminder reaches the inbox when it comes due
       },
     });
+    if (screen) void rt.run([{ go: screen }], {}).catch(() => undefined); // a name the app doesn't have leaves it on its first screen
+    return rt;
     // gen: rebuild after reset
-  }, [pkg, allowed, gen, shut]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pkg, allowed, gen, shut, screen]); // eslint-disable-line react-hooks/exhaustive-deps
   // Another device changed this app's data: reload it.
   useEffect(() => library.onSynced(() => {
     const { $apps: _, ...own } = runtime?.data ?? {};

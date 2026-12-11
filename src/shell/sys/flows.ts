@@ -31,7 +31,7 @@ export const flows: Sys = {
           links: one(callable([a]).length, { id, on: linksOn(id), sub: link(`run/${id}/…`), label: `Links can run ${a.name}'s actions` }),
         };
       }),
-      rules: rules().map((f) => ({ id: f.id, name: f.name || f.id, tried: tried[f.id] ?? "" })), noRules: one(!rules().length, {}),
+      rules: rules().map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: tried[f.id] ?? "" })), noRules: one(!rules().length, {}),
       timed, whileOpen: one(timed.length, { text: WHILE_OPEN }),
       runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: `${r.text} · ${new Date(r.at).toLocaleString()}`, failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),

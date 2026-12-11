@@ -3,7 +3,7 @@
 import type { AI } from "../../utopia/ai";
 import type { UtopiaPackage } from "../../utopia/package";
 import { extractJson } from "../../utopia/prompt";
-import { lang } from ".";
+import { lang, langName } from ".";
 import { LANGUAGES, type Words } from "./tables";
 
 /** Keys whose literal strings people read. Values, ids, paths, icon names and option `value`s are never touched. */
@@ -16,7 +16,7 @@ const cache = (app: string, l = lang()) => `utopia:tr:${l}:${app}`;
 export function word(s: string, mine: Words = {}, l = lang()): string {
   if (mine[s]) return mine[s];
   const [, pre, core, post] = PARTS.exec(s) ?? [];
-  const w = core && (mine[core] ?? LANGUAGES[l][2][core]);
+  const w = core && (mine[core] ?? LANGUAGES[l as keyof typeof LANGUAGES]?.[2][core]);
   return w ? pre + w + post : s;
 }
 
@@ -59,7 +59,7 @@ export function untranslated(pkg: UtopiaPackage, l = lang()): string[] {
 /** Ask the person's own AI for the rest of this app's words, in batches, and keep them on this device. Returns how many it added. */
 export async function translateApp(ai: AI, pkg: UtopiaPackage, l = lang()): Promise<number> {
   const todo = untranslated(pkg, l), mine = { ...translations(pkg.utopia.id, l) };
-  const system = `Translate a small app's interface strings from English into ${LANGUAGES[l][0]} (${l}). Keep \${...} placeholders, emoji, markdown markers, numbers and units exactly. Short, natural UI wording. Reply with only a JSON object mapping each given string to its translation.`;
+  const system = `Translate a small app's interface strings from English into ${langName(l)} (${l}). Keep \${...} placeholders, emoji, markdown markers, numbers and units exactly. Short, natural UI wording. Reply with only a JSON object mapping each given string to its translation.`;
   for (let i = 0; i < todo.length; i += 120) {
     const got = extractJson(await ai.reply([{ role: "user", content: JSON.stringify(todo.slice(i, i + 120)) }], "low", system)) as Record<string, unknown>;
     for (const [k, v] of Object.entries(got ?? {})) if (typeof v === "string" && v.trim() && todo.includes(k)) mine[k] = v;

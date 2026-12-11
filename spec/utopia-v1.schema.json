@@ -18,6 +18,7 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "parts": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "kind": { "enum": ["stat", "progress", "text", "list", "picture"] }, "label": { "type": "string" }, "value": { "type": "string", "pattern": "^/." }, "of": { "type": "string", "pattern": "^/." }, "unit": { "type": "string" }, "field": { "type": "string" }, "max": { "type": "integer" }, "draw": { "type": "object" } } } },
     "componentPack": {
       "description": "A pack of building blocks kept as data (src/renderer/blocks.ts). Each block is a template of built-in components with {\"$prop\"}/{\"$slot\"} holes.",
       "type": "object",
@@ -58,7 +59,9 @@
         "color": { "type": "string" },
         "category": { "enum": ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Tools"] },
         "rev": { "type": "string", "description": "Content hash set by the publisher." },
-        "needs": { "type": "integer", "minimum": 0, "description": "The least format level the app wants (LEVEL, 1 today)." },
+        "needs": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "array", "items": { "type": "string" } }], "description": "A format level (LEVEL, 1 today) or the feature names the app cannot run without, like component:Gauge." },
+        "wants": { "type": "array", "items": { "type": "string", "pattern": "^(component|function|op|native|key):\\S+$" }, "description": "Feature names the app would like but works without." },
+        "strings": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } }, "description": "The app's words by language, then key; read with t()." },
         "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" } },
         "actions": {
           "type": "object",
@@ -82,6 +85,7 @@
         "writes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "subscribes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "computed": { "type": "object", "propertyNames": { "pattern": "^/." }, "description": "Data path → dynamic value, recomputed after every change." },
+        "functions": { "type": "object", "additionalProperties": { "type": "object", "required": ["body"], "properties": { "params": { "type": "array", "items": { "type": "string", "pattern": "^\\w+$" } }, "body": {} } }, "description": "The app's own functions: name → {params, body}; call one like a built-in, the body reads its arguments at /$arg/<param>." },
         "widget": {
           "type": "array",
           "maxItems": 3,
@@ -90,6 +94,18 @@
             "required": ["label", "value"],
             "additionalProperties": false,
             "properties": { "label": { "type": "string" }, "value": { "type": "string", "pattern": "^/." }, "of": { "type": "string", "pattern": "^/." }, "unit": { "type": "string" } }
+          }
+        },
+        "contributes": {
+          "type": "object",
+          "description": "What this app adds to the shell once installed and allowed: a Settings screen, a home card, a richer widget, shortcuts, shared types, Discover categories.",
+          "properties": {
+            "settings": { "type": "object", "required": ["screen"], "properties": { "screen": { "type": "string" }, "title": { "type": "string" }, "icon": { "type": "string" }, "summary": { "type": "string" } } },
+            "home": { "type": "object", "required": ["lines"], "properties": { "title": { "type": "string" }, "screen": { "type": "string" }, "lines": { "$ref": "#/$defs/parts", "maxItems": 3 } } },
+            "widget": { "$ref": "#/$defs/parts", "maxItems": 6 },
+            "shortcuts": { "type": "array", "maxItems": 8, "items": { "type": "object", "required": ["label", "action"], "properties": { "label": { "type": "string" }, "action": { "type": "string" }, "phrase": { "type": "string" } } } },
+            "types": { "type": "object", "maxProperties": 8 },
+            "categories": { "type": "array", "maxItems": 4, "items": { "type": "string" } }
           }
         },
         "lists": {
@@ -134,7 +150,7 @@
         { "if": { "required": ["connectors"], "properties": { "connectors": { "minItems": 1 } } }, "then": { "required": ["permissions"], "properties": { "permissions": { "contains": { "const": "web" } } } } }
       ]
     },
-    "permission": { "enum": ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health"] },
+    "permission": { "enum": ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health", "bluetooth", "serial", "background"] },
     "path": { "type": "string", "pattern": "^/|\\$\\{", "description": "An absolute data path like \"/items\"; ${…} parts are filled in when it runs." },
     "ops": { "type": "array", "items": { "$ref": "#/$defs/op" } },
     "dataOps": { "type": "array", "items": { "anyOf": [
@@ -146,7 +162,8 @@
       "anyOf": [
         { "$ref": "#/$defs/op/$defs/set" }, { "$ref": "#/$defs/op/$defs/add" }, { "$ref": "#/$defs/op/$defs/remove" }, { "$ref": "#/$defs/op/$defs/patch" }, { "$ref": "#/$defs/op/$defs/toggle" },
         { "$ref": "#/$defs/op/$defs/inc" }, { "$ref": "#/$defs/op/$defs/move" }, { "$ref": "#/$defs/op/$defs/reset" }, { "$ref": "#/$defs/op/$defs/go" }, { "$ref": "#/$defs/op/$defs/back" },
-        { "$ref": "#/$defs/op/$defs/if" }, { "$ref": "#/$defs/op/$defs/each" }, { "$ref": "#/$defs/op/$defs/toast" }, { "$ref": "#/$defs/op/$defs/ask" }, { "$ref": "#/$defs/op/$defs/native" }
+        { "$ref": "#/$defs/op/$defs/if" }, { "$ref": "#/$defs/op/$defs/each" }, { "$ref": "#/$defs/op/$defs/toast" }, { "$ref": "#/$defs/op/$defs/ask" }, { "$ref": "#/$defs/op/$defs/native" },
+        { "$ref": "#/$defs/op/$defs/call" }, { "$ref": "#/$defs/op/$defs/script" }
       ],
       "$defs": {
         "set": { "type": "object", "required": ["set"], "additionalProperties": false, "properties": { "set": { "$ref": "#/$defs/path" }, "to": {} } },
@@ -163,12 +180,14 @@
         "each": { "type": "object", "required": ["each", "do"], "additionalProperties": false, "properties": { "each": {}, "do": { "$ref": "#/$defs/ops" } } },
         "toast": { "type": "object", "required": ["toast"], "additionalProperties": false, "properties": { "toast": {} } },
         "ask": { "type": "object", "required": ["ask"], "additionalProperties": false, "properties": { "ask": {}, "into": { "type": "string" }, "json": {} } },
+        "call": { "type": "object", "required": ["call"], "additionalProperties": false, "properties": { "call": { "type": "string", "minLength": 1, "description": "The name of one of the app's actions." }, "args": {} } },
+        "script": { "type": "object", "required": ["script", "into"], "additionalProperties": false, "properties": { "script": { "type": "string", "minLength": 1, "description": "JavaScript, a function body that returns a JSON value; it sees only `args`." }, "args": {}, "into": { "$ref": "#/$defs/path" } } },
         "native": {
           "type": "object",
           "required": ["native"],
           "additionalProperties": false,
           "properties": {
-            "native": { "enum": ["share", "haptic", "clipboard", "speak", "battery", "play", "loop", "dropFile", "call", "sms", "email", "pickImage", "scan", "location", "heading", "notify", "openUrl", "steps", "dictate", "record", "pickContact", "addEvent", "unlock", "pickFile", "fetch", "tool", "shareFile", "paste", "print", "pdf", "awake", "brightness", "device", "network", "locale", "navigate", "settings", "motion", "pressure", "events", "address", "badge", "savePhoto", "pickVideo", "nfc", "folder", "smsCode", "connector", "health", "thumbnail", "ocr", "mediaSearch", "publish", "invite"] },
+            "native": { "enum": ["share", "haptic", "clipboard", "speak", "battery", "play", "loop", "dropFile", "call", "sms", "email", "pickImage", "scan", "location", "heading", "notify", "openUrl", "steps", "dictate", "record", "pickContact", "addEvent", "unlock", "pickFile", "fetch", "tool", "shareFile", "paste", "print", "pdf", "awake", "brightness", "device", "network", "locale", "navigate", "settings", "motion", "pressure", "events", "address", "badge", "savePhoto", "pickVideo", "nfc", "folder", "smsCode", "connector", "health", "thumbnail", "ocr", "mediaSearch", "picture", "publish", "invite", "bleScan", "bleConnect", "bleRead", "bleWrite", "bleSubscribe", "bleDisconnect", "serialOpen", "serialWrite", "serialRead", "serialClose", "background"] },
             "args": {},
             "into": { "type": "string" }
           }

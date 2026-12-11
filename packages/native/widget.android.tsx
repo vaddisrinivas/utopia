@@ -1,11 +1,12 @@
 // The phone's home-screen widget on Android (expo-widgets + Jetpack Compose/Glance via @expo/ui).
 // It draws the SAME props as iOS (widgetSnapshot + light/dark colours, see widget.ios.tsx); the app writes
 // them to the shared store with updateSnapshot and the widget only draws them, so no app code runs there.
-import { Button, Column, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
-import { background, cornerRadius, fillMaxSize, fillMaxWidth, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
+import { Button, Column, Image, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
+import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { addUserInteractionListener, createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState, Linking } from "react-native";
 import { library } from "../../src/utopia/device";
+import { withPictures } from "./widgetPics";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../../src/utopia/home";
 import { palettes, theme } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
@@ -33,14 +34,14 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
     );
   // Each app is a Button so a tap fires a widget interaction; its parent Column carries key={id} so the
   // interaction target encodes the app id (see appUrlForTarget and expo-widgets' target decorator).
-  const card = (a: App) => (
+  const card = (a: App, rows = 2) => (
     <Column key={a.id} modifiers={[weight(1)]}>
       <Button colors={{ containerColor: c.bg, contentColor: fg }} contentPadding={{ start: 0, top: 0, end: 0, bottom: 0 }} modifiers={[fillMaxWidth(), cornerRadius(p.style.round)]}>
         <Column modifiers={[fillMaxWidth(), padding(10, 10, 10, 10)]}>
           <Text color={a.color} maxLines={1} style={{ fontSize: sz.sm, fontWeight: "600" }}>{`${a.icon} ${a.name}`.trim()}</Text>
-          {a.stats.slice(0, 2).map((s, i) => (
+          {a.stats.slice(0, rows).map((s, i) => (
             <Column key={`s${i}`}>
-              <Text color={fg} maxLines={1} style={{ fontSize: sz.xl, fontWeight: "bold" }}>{s.value}</Text>
+              {s.image ? <Image source={{ uri: s.image }} contentScale="fit" modifiers={[fillMaxWidth(), height(rows > 2 ? 90 : 60)]} /> : <Text color={fg} maxLines={1} style={{ fontSize: sz.xl, fontWeight: "bold" }}>{s.value}</Text>}
               <Text color={dim} maxLines={1} style={{ fontSize: sz.xs }}>{s.label}</Text>
               {typeof s.pct === "number" ? <LinearProgressIndicator progress={s.pct} color={a.color} modifiers={[fillMaxWidth()]} /> : null}
             </Column>
@@ -55,6 +56,7 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
       {two.length === 1 ? <Spacer modifiers={[weight(1)]} /> : null}
     </Row>
   );
+  if (apps.length === 1) return <Column modifiers={shell}>{card(apps[0], 6)}</Column>; // one app with a richer widget (contributes.widget) gets the room
   const rows: App[][] = apps.length <= 2 ? [apps] : [apps.slice(0, 2), apps.slice(2, 4)];
   return (
     <Column modifiers={shell} verticalArrangement={{ spacedBy: 10 }}>
@@ -106,7 +108,7 @@ const push = () => {
   const key = JSON.stringify(snap.apps);
   if (key === last) return;
   last = key;
-  widget.updateSnapshot({ ...snap, look, style });
+  void withPictures(snap).then((r) => widget.updateSnapshot({ ...r, look, style })); // a picture line is drawn first (widgetPics.ts)
 };
 
 /** Keeps the widget current and opens the tapped app. Same triggers as iOS, plus a tap listener (Android has no widgetURL). */

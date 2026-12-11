@@ -1,5 +1,7 @@
 // Device features: forged apps use them end to end (fake phone), and the real bridge calls the right platform APIs.
 import { readFileSync } from "node:fs";
+import { deflateRawSync } from "node:zlib";
+import { stringify } from "yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sum, type Store } from "../src/utopia/folder";
 import { check, gate, lint, parsePackage } from "../src/utopia/package";
@@ -211,6 +213,8 @@ describe("native bridge", () => {
     expect(fromLink(linkFor(pkg, data)).data).toEqual(data);
     const old = `x/open#${Buffer.from(JSON.stringify(pkg)).toString("base64url")}`;
     expect(fromLink(old).pkg.name).toBe(pkg.name);
+    const yaml = `x/open#z${Buffer.from(deflateRawSync(Buffer.from(stringify(pkg)))).toString("base64url")}`; // a double-clicked .utopia.yaml (Mac)
+    expect(fromLink(yaml).pkg.name).toBe(pkg.name);
   });
 
   it("on a phone: haptics, clipboard, speech, steps, location, camera photo kept, dated reminder", async () => {

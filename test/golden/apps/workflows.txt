@@ -1,7 +1,7 @@
 # workflows — Workflows
 
 ## data
-start #28cc3ce4c3 flows:[0] draft:object view:object
+start #ceba8211f6 flows:[0] draft:object view:object yamlIn:string yamlErr:string
 computed /view/n = 0
 computed /view/on = 0
 computed /view/apps = 0
@@ -17,7 +17,7 @@ computed /view/whenLabel = "… gets a new item"
 computed /view/noList = false
 reload same; reopen same
 without /flows: filled
-migrate 0→1: /$golden = 16; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -36,17 +36,28 @@ newer data kept: 2
     Button#b_new action=new{} variant="primary"
       Text#b_new_t text="＋ New workflow"
     Text#rec_h text="### One-tap recipes"
-    Text#rec_sub text="Each fills in a workflow you can tweak before saving.…#63f0c7d597 variant="caption"
+    Text#rec_sub text="Each puts a workflow in the YAML box below, in Home A…#037aa37639 variant="caption"
     Column#recipes
-      Button#note_alert action=recipe{"r":{"name":"Note alert","on":"notes/pages","…#687bd5eb57
+      Button#note_alert action=recipeYaml{"y":"alias: New note → notify me\nid: note-al…#d9d1309a01
         Text#note_alert_t text="📝 New note → notify me"
-      Button#spend_alert action=recipe{"r":{"name":"Spend alert","on":"money/expense…#3bd9fd805a
+      Button#spend_alert action=recipeYaml{"y":"alias: New expense → notify me\nid: spen…#b6c1893e2d
         Text#spend_alert_t text="💸 New expense → notify me"
-      Button#grocery_note action=recipe{"r":{"f1":"title","f2":"body","name":"Groceri…#600dd801c1
+      Button#grocery_note action=recipeYaml{"y":"alias: Grocery item → a note\nid: grocer…#0bba5c7dcc
         Text#grocery_note_t text="🛒 Grocery item → a note"
-      Button#card_speak action=recipe{"r":{"name":"Say who I met","on":"business-ca…#ad65ffa0b8
+      Button#card_speak action=recipeYaml{"y":"alias: New contact card → read aloud\nid…#a2c6e8c25e
         Text#card_speak_t text="🪪 New contact card → read aloud"
-    Markdown#how text="**How it works** · Templates use `{field}` from the i…#fadc5d2f01
+    Text#yaml_h text="### Workflows as YAML"
+    Text#yaml_sub variant="caption" text="Show all your workflows as YAML (Home Assistant's aut…#28ea4d3708
+    TextField#yaml_text variant="longText" label="YAML" value="" placeholder="alias: …\ntriggers:\n  - trigger: state\n    entity_i…#24c6b846c5
+    Text#yaml_err text="" variant="caption"
+    Row#yaml_row align="center"
+      Button#yaml_show action=showYaml{} variant="borderless"
+        Text#yaml_show_t text="Show mine as YAML"
+      Button#yaml_blocks action=blocks{} variant="borderless"
+        Text#yaml_blocks_t text="Build with blocks"
+      Button#yaml_apply action=applyYaml{} variant="primary"
+        Text#yaml_apply_t text="Apply"
+    Markdown#how text="**How it works** · Templates use `{field}` from the i…#88f951a58a
 
 ## screen new
   Column#root
@@ -116,7 +127,19 @@ newer data kept: 2
       Button#b_cancel action=back{} variant="borderless"
         Text#b_cancel_t text="Cancel"
 
+## screen blocks
+  Column#root
+    Text#bk_t text="## Build with blocks"
+    Text#bk_sub variant="caption" text="Snap triggers, conditions and actions together; it is…#6c35168dfb
+    Embed#bk_page asset="blocks" height=560
+    Button#bk_back action=back{} variant="borderless"
+      Text#bk_back_t text="Back"
+
 ## actions
+applyYaml button={} toast=["Workflows updated from YAML"]
+  headless ok "Workflows updated from YAML" unchanged
+blocks button={} →blocks
+  headless ok "Done" unchanged
 copyHook button={} toast=["Set up a sync relay first (Settings → Storage)"]
 new button={} →new
   headless ok "Done" unchanged
@@ -147,24 +170,18 @@ pickWatch args={} native=[["haptic",null]]
   /draft/use = ∅
   /draft/useLabel = ∅
   headless ok "Done" #ad52c15e17
-recipe button={"r":{"name":"Note alert","on":"notes/pages","onLabel":"📝 Note…#687bd5eb57 →new toast=["Recipe loaded — check it and save"]
-  /draft/name = "Note alert"
-  /draft/on = "notes/pages"
-  /draft/onLabel = "📝 Notes › pages"
-  /draft/text = "New note: {title}"
-  /draft/then = "notify"
-  /draft/thenLabel = "🔔 Notify me"
-  /view/hasStep = true
-  /view/mapping = "Says “New note: {title}”"
-  /view/summary = "When 📝 Notes › pages gets a new item → 🔔 Notify me"
-  /view/whenLabel = "📝 Notes › pages gets a new item"
-  headless refused "patch needs a `with` object"
+recipeYaml button={"y":"alias: New note → notify me\nid: note-alert\nmode: singl…#d9d1309a01 toast=["Recipe is in the YAML box: check it, then tap Apply"]
+  /draft/yaml = "alias: New note → notify me\nid: note-alert\nmode: si…#5bc2b8d403
+  headless ok "Recipe is in the YAML box: check it, then tap Apply" #a4660d0377
 remind args={} native=[["notify",{"at":"2026-03-14T15:09:31.000Z","body":"0 of 0 workflows are on","title":"Workflows"}]]
   headless ok "Done" unchanged
 remove args={} toast=["Workflow deleted"]
   headless ok "Workflow deleted" unchanged
 save button={} toast=["Pick what starts it (When…)"]
   headless ok "Pick what starts it (When…)" unchanged
+showYaml button={}
+  /draft/yaml = ∅
+  headless ok "Done" #07498c0088
 
 ## expressions ×52
 {"@call":"addSeconds","args":{"seconds":5}} → "2026-03-14T15:09:31.000Z"
@@ -173,9 +190,8 @@ save button={} toast=["Pick what starts it (When…)"]
 {"@call":"and","args":{"values":[{"@call":…#cc619c5b33 → false
 {"@call":"and","args":{"values":[{"@call":…#d8ae2d5944 → true
 {"@call":"and","args":{"values":[{"@path":…#5c1be0b768 → false
+{"@call":"concat","args":{"values":["**",{…#fb74aefa09 → "****"
 {"@call":"concat","args":{"values":["**",{…#044f3fd9ba → "**When … gets a new item → …**"
-{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
-{"@call":"concat","args":{"values":["When …#d6da8d2a99 → "When  → "
 {"@call":"concat","args":{"values":["When …#045424e27f → "When … gets a new item → …"
 {"@call":"concat","args":{"values":["▶️ Ru…#0f89597ff4 → "▶️ Run "
 {"@call":"concat","args":{"values":["▶️ Ru…#c33d904cc7 → "▶️ Run "
@@ -205,6 +221,7 @@ save button={} toast=["Pick what starts it (When…)"]
 {"@call":"if","args":{"condition":{"@call"…#2f0d71c430 → "Nothing picked"
 {"@call":"if","args":{"condition":{"@call"…#a8822979fe → "No workflows yet. Tap a recipe below or build one."
 {"@call":"if","args":{"condition":{"@call"…#2c8b7e3c7b → ""
+{"@call":"if","args":{"condition":{"@call"…#d799404137 → "When  → "
 {"@call":"if","args":{"condition":{"@path"…#35a36cdabd → {}
 {"@call":"if","args":{"condition":{"@path"…#3eb3e93198 → {}
 {"@call":"if","args":{"condition":{"@path"…#d56a2f3b16 → "Says “”"

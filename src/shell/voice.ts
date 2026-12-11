@@ -7,7 +7,7 @@ import { assistant } from "../utopia/agent";
 import { probeDevice } from "../utopia/brain";
 import { library } from "../utopia/device";
 import { glance } from "../utopia/glance";
-import { linkOf, onQuick, quick } from "../utopia/quick";
+import { linkOf, onQuick, withApps } from "../utopia/quick";
 import { voice, voiceIndex, type VoiceAsk, type VoiceDone } from "../utopia/voice";
 import { BRAND } from "../brand";
 import { toast } from "../renderer/ui";
@@ -21,7 +21,7 @@ const ai = async (text: string) => (await assistant({ messages: [{ role: "user",
 
 let last = "", lastGlance = "";
 const write = () => {
-  const json = JSON.stringify({ ...voiceIndex(), quick: quick().map((q) => ({ key: q.key, label: q.label, url: linkOf(q) })) }); // Android: quick actions as launcher shortcuts
+  const json = JSON.stringify({ ...voiceIndex(), quick: withApps().map((q) => ({ key: q.key, label: q.label, url: linkOf(q) })) }); // Android: quick actions as launcher shortcuts
   if (json !== last) mod?.setIndex((last = json), BRAND.scheme);
   if (!mod?.setGlance) return;
   const g = glance(), key = JSON.stringify({ ...g, at: 0 });

@@ -53,7 +53,7 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `QR` | A QR code of a value. |
 | `Markdown` | Rich text from Markdown. |
 | `Lottie` | An animation from a URL (host in `hosts`, permission web). Blank on the web build for now. |
-| `Embed` | A web widget in a frame (host in `hosts`, permission web). |
+| `Embed` | A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). |
 | `Media` | Shows any URL as what it is: YouTube, video, audio, image, else a link card. |
 | `Video` | A video from a URL. |
 | `Map` | A map with one pin, or one pin per list item. |
@@ -67,6 +67,10 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Ring` | A progress ring. |
 | `RichText` | A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction). |
 | `Sketch` | Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it). |
+| `Svg` | SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`. |
+| `Skia` | Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use. |
+| `Rive` | A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action. |
+| `VegaChart` | A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app's rows (replaces the spec's own data). Drawn on the device, no network; its own `url` data must be on `hosts`. |
 
 ## Functions
 
@@ -158,6 +162,7 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `statementColumns` | any |
 | `sub` | number |
 | `sum` | number |
+| `t` | string |
 | `take` | any |
 | `targets` | any |
 | `toGoogle` | any |

@@ -5,6 +5,8 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { JsonObject } from "../a2ui";
 import type { Lock } from "./applock";
+import { b64 } from "./base64";
+import { callConnector, type Connector, type Cred } from "./connector";
 import type { UtopiaPackage } from "./package";
 import { mergeSnapshots, type Box, type Conflict, type Vault } from "./sync";
 
@@ -164,3 +166,34 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
     url: async (n) => root + encodeURIComponent(n),
   };
 };
+
+/**
+ * Any HTTP storage from a connector's ops: `list` (names, or objects with a `name` via `map`; XML from S3 or WebDAV is read as it is),
+ * `get` (`{name}` → the file's bytes), `put` (`{name, data, mime}` with `body: "{data}"`), `delete` (`{name}`), and an optional `url`.
+ * So S3 (`sign: sigv4`), Backblaze, MinIO, WebDAV (`PROPFIND`) or your own server are configuration, not code. A missing file (404) reads as null.
+ */
+export const connectorStore = (c: Connector, cred: Cred, f?: typeof fetch): Store => {
+  const cc: Connector = { ...c, ops: { ...c.ops, ...(c.ops.get && { get: { ...c.ops.get, as: "bytes" as const } }) } }; // a file is bytes, never parsed
+  const call = (op: string, args: Record<string, unknown> = {}) => callConnector(cc, op, args, cred, f);
+  const missing = (e: unknown) => ((e as { status?: number }).status === 404 ? null : Promise.reject(e));
+  const bytes = (n: string) => call("get", { name: n }).then((r) => (r instanceof Uint8Array ? r : r == null ? null : utf8ToBytes(typeof r === "string" ? r : JSON.stringify(r))), missing);
+  const put = (name: string, data: Uint8Array, mime: string) => call("put", { name, data, mime }).then(() => undefined);
+  return {
+    name: c.name,
+    list: async () => {
+      const r = await call("list"), safe = (x: string) => { try { return decodeURIComponent(x); } catch { return x; } };
+      const names = typeof r === "string" ? [...r.matchAll(/<(?:\w+:)?(?:Key|href)>([^<]+)</gi)].map((m) => m[1]).filter((x) => !x.endsWith("/")).map((x) => safe(x.split("/").pop() ?? "")) : Array.isArray(r) ? r.map((x) => (typeof x === "string" ? x : String((x as { name?: unknown } | null)?.name ?? ""))) : [];
+      return names.filter(Boolean);
+    },
+    read: async (n) => ((b) => (b ? new TextDecoder().decode(b) : null))(await bytes(n)),
+    write: (n, t) => put(n, utf8ToBytes(t), "application/json"),
+    readBytes: bytes,
+    writeBytes: put,
+    remove: async (n) => void (await call("delete", { name: n }).catch(missing)),
+    url: async (n) => (c.ops.url ? String(await call("url", { name: n })) : `data:application/octet-stream;base64,${b64((await bytes(n)) ?? new Uint8Array())}`),
+  };
+};
+
+/** What the `dav` secret holds: a WebDAV address, or (with `connector`) any storage a connector describes: `user` and `pass` are the account's user and token. */
+export type DavSecret = { url: string; user?: string; pass?: string; connector?: Connector };
+export const openDav = (d: DavSecret): Store => (d.connector ? connectorStore(d.connector, { user: d.user, token: d.pass }) : davStore(d.url, d.user, d.pass));

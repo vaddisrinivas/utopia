@@ -17,7 +17,7 @@ export type ToolHost = {
   /** Every tool's id, name and inputs (the offline catalog), for the assistant. */
   info?(): { id: string; name: string; summary?: string; in: { name: string; kind?: string }[] }[];
   /** Runs JavaScript in the tools' sandboxed interpreter: no network, no device, only `globals`. For the assistant's `run` tool. */
-  js?(code: string, globals: Record<string, unknown>, busy: () => boolean): Promise<{ output: string[]; value?: string; error?: unknown }>;
+  js?(code: string, globals: Record<string, unknown>, busy: () => boolean, limit?: { maxMs?: number; maxSteps?: number }): Promise<{ output: string[]; value?: string; error?: unknown }>;
   /** Rendered once at the app root (phones: the hidden WebView tools run in). */
   view?: ComponentType;
 };
@@ -27,7 +27,7 @@ export const toolApps = () => host?.apps() ?? [];
 export const toolGroup = (id: string) => host?.group(id);
 export const runTool = (id: string, form: Record<string, unknown>, io: FileIO) => host?.run(id, form, io) ?? null;
 export const toolInfo = () => host?.info?.() ?? [];
-export const runSandboxed = (code: string, globals: Record<string, unknown>, busy: () => boolean) => host?.js?.(code, globals, busy) ?? null;
+export const runSandboxed = (code: string, globals: Record<string, unknown>, busy: () => boolean, limit?: { maxMs?: number; maxSteps?: number }) => host?.js?.(code, globals, busy, limit) ?? null;
 export const ToolsView = () => (host?.view ? createElement(host.view) : null);
 
 /** True only for an unmodified built-in tool app (same id and same package), so a look-alike can't skip consent. */

@@ -40,13 +40,17 @@ An app is one JSON file: an A2UI v1.0 screen file plus a `utopia` block. The JSO
 | `subscribes` | array | Topics whose messages it hears: another app's events (`timer.done`) or a shell command running (`command.reset_app`). Asked for at install. |
 | `computed` | object | Data path → value worked out from other data, recomputed after every change. |
 | `widget` | array | 1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`. |
+| `contributes` | object | What the app adds to the shell once installed and allowed: `settings` (one of its screens, under Settings), `home` (a card), `widget` (up to 6 lines: numbers, progress, text, lists, pictures), `shortcuts`, `types` and `categories`. See Shell contributions in the guide. |
 | `lists` | object | Each top-level list's fields and their types. |
 | `types` | object | List → shared data type it speaks. See [Shared data types](types.md). |
-| `needs` | integer | The lowest format level the app needs (this build: 1). Newer apps are refused with one clear message. |
+| `needs` | any | What the app cannot run without: an old-style format level (a whole number; this build: 1) or a list of feature names such as `component:Gauge` or `native:nfc`. A Utopia that lacks one refuses the app with one message naming it. List the names with `npx tsx scripts/format.mts --capabilities`. |
+| `wants` | array | Feature names the app would like but works without. A missing component draws a small "needs a newer Utopia" note in its place; a missing native fails with its message; the rest of the app runs. |
+| `strings` | object | The app's own words by language: `{ "en": { "hi": "Hello {name}" }, "de": { "hi": "Hallo {name}" } }`. Show one with `${t(key: 'hi', name: 'Ann')}` (or the `t` function). The device's language is used, English where it has no word, the key itself where English has none. Every key in another language must exist in `en`. |
 | `accepts` | object | List → which field takes each thing shared in or sent by a workflow (text, url, file, date). |
 | `dataVersion` | integer | Whole number that goes up when saved data must be reshaped. |
 | `migrations` | object | Version → data-only ops that turn the version before's data into it. |
 | `schedule` | array | Actions that run on their own: `run`, `every` (hour, day, week, month), `at` (HH:MM), `days`. |
+| `functions` | object | The app's own functions: name → `{params, body}`, called like a built-in with `{"@call": name, "args": {…}}`; the body reads its arguments at `/$arg/<param>`. |
 
 Required: `v`, `id`. Unknown keys are flagged by the checker but never block install, so an older Utopia still opens a newer file.
 

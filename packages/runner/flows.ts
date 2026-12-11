@@ -1,6 +1,6 @@
 // @ts-expect-error json-logic-js ships no types
 import jsonLogic from "json-logic-js";
-import { ROOT_SCOPE, evaluate, toBoolean, type JsonObject } from "../../src/a2ui";
+import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "../../src/a2ui";
 import { inbound, open, startChannel, USER, type Msg } from "../../src/utopia/channel";
 import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "../../src/utopia/connectors";
 import { library, native, net, onNet, onPower, power } from "../../src/utopia/device";
@@ -11,9 +11,15 @@ import { log } from "../../src/utopia/log";
 import { cast, changed, fill, stamp } from "../../src/utopia/rules";
 import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "../../src/utopia/package";
 import { actionName, lastDue, runDue, startSchedules } from "./schedule";
+import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
 import { drainHooks, hookAddress } from "./webhooks";
 
 /**
+ * Workflows are written in Home Assistant's automation format (automation.ts, docs/guide/workflows.md): `alias`, `id`, `mode`, `triggers`, `conditions`,
+ * `actions`. Each is turned into the rules below, one per trigger, so there is one engine; the rules below also still work as they are.
+ * A trigger can also be data: `when: "template"` polls a connector op or an https address (`poll: {use | url, every}`) and fires when `value_template`
+ * (JsonLogic over {value, now}) turns true.
+ *
  * Workflows are plain data in the Workflows app: {"flows": [{id, name, when, on: "app/list", then: "app/list" | "notify" | "speak" | "connector:<account>/<op>", run, set, item: {field: "… {field} …"}, text, enabled}]}.
  * `when` says what starts it: an item `added` to `on` (the default), `changed` (only `field`, and only to `is`, if given) or `removed`; or
  * something outside a save: `time` (`every`, `at`, `days`, as an app's schedule), `battery` (`below` or `above` a percent, `charging` true or false),
@@ -32,11 +38,16 @@ import { drainHooks, hookAddress } from "./webhooks";
  * `command` a shell command that takes nothing away, `then`/`set`/`item`/`text` as above, `delay` ("10m", "2h", "1d"), and `if` with
  * `do` and `else` (no delay inside). `device` is the one device it runs on, so synced devices never run it twice.
  */
-type Step = { then?: string; run?: string; command?: string; set?: Record<string, string>; item?: Record<string, string>; text?: string; args?: Record<string, string>; delay?: string; if?: JsonObject | boolean; do?: Step[]; else?: Step[] };
+export type Step = { then?: string; run?: string; command?: string; set?: Record<string, string>; item?: Record<string, string>; text?: string; title?: string; args?: Record<string, string>; delay?: string; if?: JsonObject | boolean; do?: Step[]; else?: Step[];
+  variables?: JsonObject; stop?: string; error?: boolean; parallel?: Step[][]; repeat?: { count?: Json; while?: JsonObject | boolean; until?: JsonObject | boolean; for_each?: Json; do?: Step[] } };
 export type Flow = {
   id: string; name?: string; when?: string; on?: string; field?: string; is?: string; every?: string; at?: string; days?: string[]; below?: number | ""; above?: number | ""; charging?: boolean | ""; lat?: number; lng?: number; radius?: number;
   then?: string; run?: string; set?: Record<string, string>; item?: Record<string, string>; text?: string; enabled?: boolean; use?: string; args?: Record<string, string>;
   topic?: string; if?: JsonObject | boolean; steps?: Step[]; device?: string;
+  mode?: "single" | "restart" | "queued" | "parallel"; max?: number; tid?: string; every_minutes?: number; value_template?: JsonObject | boolean; poll?: { use?: string; args?: Record<string, string>; url?: string; every?: string };
+  // as written in the automation format (automation.ts)
+  alias?: string; trigger?: Json; triggers?: Json; condition?: Json; conditions?: Json; action?: Json; actions?: Json; variables?: JsonObject; initial_state?: boolean;
+  ui?: Json; // where an editor put things (the visual editor's blocks): the engine never reads it
 };
 type Row = JsonObject & { id?: string };
 const SKIP = ["view", "ui", "draft", "stats"], ON = ["added", "changed", "removed"];
@@ -51,7 +62,17 @@ export const deviceId = () => {
 };
 const all = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
 /** The rules on, for this device, each with its source list as `on` ("tasks.tasks" → "tasks/tasks"). */
-const rules = () => all().filter((f) => f.enabled !== false && (!f.device || f.device === deviceId())).map(norm);
+const rules = () => all().filter((f) => f.enabled !== false && f.initial_state !== false && (!f.device || f.device === deviceId())).flatMap(expand).map(norm);
+/** A rule as the engine runs it: an automation becomes one rule per trigger (a broken one is logged and skipped). */
+const expand = (f: Flow): Flow[] => {
+  if (!isAutomation(f)) return [f];
+  try {
+    return fromAutomation(f);
+  } catch (e) {
+    log("workflows", "workflow", `${f.alias || f.name || f.id}: ${(e as Error).message}`);
+    return [];
+  }
+};
 const norm = (f: Flow): Flow => (f.on || !f.topic || kind(f) === "event" ? f : { ...f, on: f.topic.replace(".", "/") });
 jsonLogic.rm_operation("log"); // it would print a rule's data to the console
 /** An object with one key that isn't @path/@call is JsonLogic; anything else is an app expression. */
@@ -85,10 +106,13 @@ const fail = (f: Flow, item: Row, e: unknown) => {
 };
 
 const legacy = (f: Flow) => !!(f.then || f.run || (f.set && Object.keys(f.set).length) || !f.steps?.length);
+const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+/** What a condition can look at: the item, what it was before, each step's output, the trigger's id, and the time (`now.time` "08:30", `now.date`, `now.weekday` "mon"). */
+const facts = (f: Flow, item: Row, outs: unknown[] = [], before?: Row, now = Date.now()) => ({ item, before, steps: context(item, outs).steps, trigger: { id: f.tid }, now: { ...stamp(now), weekday: WEEK[new Date(now).getDay()] } });
 /** A rule fires once for one item, if its `if` holds: recorded, and a failure sent to the inbox. Its `steps` run after, in order. */
 function fire(f: Flow, item: Row, before?: Row) {
   try {
-    if (!holds(f.if, { item, before })) return;
+    if (!holds(f.if, facts(f, item, [], before))) return;
   } catch (e) {
     return fail(f, item, e);
   }
@@ -96,18 +120,32 @@ function fire(f: Flow, item: Row, before?: Row) {
   try {
     const said = legacy(f) ? act(f, item, false, (e) => fail(f, item, e)) : "";
     if (!f.steps?.length) record(f, item, true, said);
-    else void runSteps(f, f.steps, item, []).then((s) => record(f, item, true, [said, ...s].filter(Boolean).join(" · ")), (e) => fail(f, item, e));
+    else start(f, item, said);
   } catch (e) {
     fail(f, item, e);
   } finally {
     depth--;
   }
 }
+class Stop extends Error {}
+const live = new Map<string, { n: number; gen: number; tail: Promise<unknown> }>();
+/** One run of a rule's steps, as its `mode` allows: single (an automation's default) skips it while one is going, restart ends the one going, queued waits for it, parallel runs beside it (`max` at most, 10 if not said). Rules with no mode always run. */
+function start(f: Flow, item: Row, said: string) {
+  const s = live.get(f.id) ?? { n: 0, gen: 0, tail: Promise.resolve() };
+  live.set(f.id, s);
+  if (f.mode === "restart") (s.gen++, writeLater(later().filter((l) => l.flow !== f.id)));
+  const mine = s.gen, alive = () => s.gen === mine;
+  if (f.mode && (f.mode === "single" ? s.n : f.mode !== "restart" && s.n >= Math.max(1, f.max ?? 10))) return record(f, item, true, f.mode === "single" ? "Skipped: still running" : "Skipped: too many running");
+  s.n++;
+  const go = () => runSteps(f, f.steps!, item, [], 0, alive).finally(() => s.n--), p = f.mode === "queued" ? s.tail.then(go) : go();
+  s.tail = p.catch(() => undefined);
+  void p.then((r) => record(f, item, true, [said, ...r].filter(Boolean).join(" · ")), (e) => (e instanceof Stop ? record(f, item, true, `Stopped${e.message ? `: ${e.message}` : ""}`) : fail(f, item, e)));
+}
 
-/** The steps from `from` on: each one's output is {steps.N} for the ones after it. A `delay` keeps the rest for later (drained each check). */
-async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from = 0): Promise<string[]> {
+/** The steps from `from` on: each one's output is {steps.N} for the ones after it. A `delay` keeps the rest for later (drained each check). A rule that `alive` says was restarted stops. */
+async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from = 0, alive = () => true): Promise<string[]> {
   const said: string[] = [];
-  for (let i = from; i < list.length; i++) {
+  for (let i = from; i < list.length && alive(); i++) {
     const s = list[i] ?? {}, ctx = context(item, outs);
     if (s.delay) {
       const ms = span(s.delay);
@@ -115,8 +153,25 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
       said.push(`Waiting ${s.delay}`);
       return said;
     }
+    if (s.variables) { // later steps (and conditions) read them as {name}, like the item's own fields
+      item = { ...item, ...Object.fromEntries(Object.entries(s.variables).map(([k, x]) => [k, typeof x === "string" ? fill(x, ctx) : x])) } as Row;
+      outs.push(null);
+      continue;
+    }
+    if (s.stop !== undefined) throw s.error ? new Error(s.stop || "Stopped") : new Stop(s.stop);
+    if (s.parallel) {
+      const got = await Promise.all(s.parallel.map((b) => runSteps(f, noDelay(b), item, [...outs], 0, alive)));
+      outs.push(null);
+      said.push(...got.flat());
+      continue;
+    }
+    if (s.repeat) {
+      said.push(...(await loop(f, s.repeat, item, outs, alive)));
+      outs.push(null);
+      continue;
+    }
     if (s.if !== undefined) {
-      const sub = [...outs], got = await runSteps(f, branch(s, item, outs), item, sub);
+      const sub = [...outs], got = await runSteps(f, branch(f, s, item, outs), item, sub, 0, alive);
       outs.push(sub.length > outs.length ? sub[sub.length - 1] : null);
       said.push(...got);
       continue;
@@ -127,12 +182,25 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
   }
   return said;
 }
+/** `repeat`: `count` times, or `for_each` item of a list (given, or the dotted name of one: "steps.1.items"), `while` its condition holds or `until` it does; 100 at most. {repeat.index} and {repeat.item} say where it is. */
+async function loop(f: Flow, r: NonNullable<Step["repeat"]>, item: Row, outs: unknown[], alive: () => boolean) {
+  const body = noDelay(r.do ?? []), src = typeof r.for_each === "string" ? r.for_each.split(".").reduce<unknown>((o, k) => (o as Row | undefined)?.[k], context(item, outs)) : r.for_each;
+  const each = r.for_each === undefined ? undefined : Array.isArray(src) ? src : [], n = Math.min(each ? each.length : r.count === undefined ? Infinity : Number(fill(r.count, item)) || 0, 100), said: string[] = [];
+  for (let i = 0; i < n && alive(); i++) {
+    const it = { ...item, repeat: { index: i + 1, first: i === 0, last: i === n - 1, item: each?.[i] ?? null } } as Row;
+    if (r.while !== undefined && !holds(r.while, facts(f, it, outs))) break;
+    said.push(...(await runSteps(f, body, it, [...outs], 0, alive)));
+    if (r.until !== undefined && holds(r.until, facts(f, it, outs))) break;
+  }
+  return said;
+}
 const context = (item: Row, outs: unknown[]): Row => ({ ...item, steps: Object.fromEntries(outs.map((o, j) => [j + 1, o])) as JsonObject });
-const branch = (s: Step, item: Row, outs: unknown[]) => {
-  const b = (holds(s.if, { item, steps: context(item, outs).steps }) ? s.do : s.else) ?? [];
-  if (b.some((x) => x?.delay)) throw new Error("A delay can't sit inside an if: put it before the if.");
-  return b;
+const delays = (l: Step[] = []): boolean => l.some((x) => x?.delay || delays(x?.do) || delays(x?.else) || delays(x?.repeat?.do) || x?.parallel?.some(delays));
+const noDelay = (l: Step[]) => {
+  if (delays(l)) throw new Error("A delay can't sit inside an if, choose, repeat or parallel: put it before.");
+  return l;
 };
+const branch = (f: Flow, s: Step, item: Row, outs: unknown[]) => noDelay((holds(s.if, facts(f, item, outs)) ? s.do : s.else) ?? []);
 const span = (d: string) => {
   const m = /^(\d+)\s*(s|m|h|d)$/.exec(String(d).trim()), n = m ? Number(m[1]) * { s: 1e3, m: 6e4, h: 36e5, d: 864e5 }[m[2] as "s"] : NaN;
   if (!(n > 0)) throw new Error(`"${d}" isn't a delay: say 30s, 10m, 2h or 1d.`);
@@ -180,7 +248,7 @@ async function step(f: Flow, s: Step, item: Row, out: { v?: unknown }): Promise<
 }
 /** A step that adds to a list, notifies, speaks, calls a connector (`then`) or changes the item (`set`), as a rule's own fields do. */
 const plain = (f: Flow, s: Step, item: Row, dry: boolean, out: { v?: unknown } = {}) => {
-  const g: Flow = { ...f, then: s.then, set: s.set, item: s.item, text: s.text, run: undefined };
+  const g: Flow = { ...f, name: s.title ? fill(s.title, item) : f.name, then: s.then, set: s.set, item: s.item, text: s.text, run: undefined };
   return s.set && Object.keys(s.set).length ? setStep(g, item, dry, out) : thenStep(g, item, dry, undefined, out);
 };
 
@@ -328,28 +396,83 @@ addWhen("place", {
   test: (f, crossings: { id: string; type: string }[]) => ({ note: 0, fire: crossings.filter((c) => c.id === f.id && c.type === (f.on === "leave" ? "leave" : "arrive")).map(() => ({})) }),
 });
 
+// time_pattern: every N minutes (`every_minutes`, from an automation's `minutes: "/N"`), once per period passed, never a backlog
+addWhen("time_pattern", {
+  read: (now) => now,
+  test: (f, _, was: number | undefined, now) => {
+    const p = Number(f.every_minutes) * MINUTE, b = p > 0 ? Math.floor(now / p) : undefined;
+    return { note: b, fire: b !== undefined && was !== undefined && b > was ? {} : undefined };
+  },
+});
+
+// template: a trigger defined as data (Home Assistant's template trigger). `poll` reads a connector op (`use`: "<account>/<op>", `args`) or an https
+// address (`url`) every `every` (5m at least 1m), and `value_template` (JsonLogic or an app expression over {value, now}) is tested on what came
+// back (with no `poll`, over the clock alone). It fires when it turns true, never while it stays true.
+const MINUTE = 60_000, polledAt = new Map<string, number>();
+const pollOnce = async (p: NonNullable<Flow["poll"]>): Promise<unknown> => {
+  if (p.use) {
+    const [key, op] = p.use.split("/");
+    return runAs("workflows", await accountOf(key, (a) => library.get(a)?.utopia.connectors), op, p.args ?? {});
+  }
+  const u = new URL(String(p.url));
+  if (u.protocol !== "https:") throw new Error("A poll reads an https address.");
+  const r = await fetch(u);
+  if (!r.ok) throw new Error(`${u.host} said ${r.status}`);
+  const t = await r.text();
+  if (t.length > 1e6) throw new Error(`${u.host} sent more than 1 MB`);
+  try { return JSON.parse(t); } catch { return t; }
+};
+addWhen("template", {
+  each: true,
+  read: async (now, f) => {
+    if (!f.poll) return { value: null };
+    const k = JSON.stringify(f);
+    if (now - (polledAt.get(k) ?? -Infinity) < Math.max(MINUTE, f.poll.every ? span(f.poll.every) : 5 * MINUTE)) return null;
+    polledAt.set(k, now);
+    return { value: await pollOnce(f.poll).catch((e: Error) => { log("workflows", "workflow", `${f.name || f.id}: ${e.message}`); throw e; }) };
+  },
+  test: (f, v: { value: unknown }, was: boolean | undefined, now) => {
+    let on = false;
+    try { on = holds(f.value_template, { value: v.value, item: rowOf(v.value), now: facts(f, {}, [], undefined, now).now }); } catch (e) { log("workflows", "workflow", `${f.name || f.id}: ${(e as Error).message}`); }
+    return crossed(on, was, v.value == null ? {} : rowOf(v.value));
+  },
+});
+
 /** Dry run: what the rule would do for the newest item in its source list (or right now, when it isn't about a list), without doing it. */
 export function testFlow(rule: Flow): { ok: boolean; text: string } {
+  if (!isAutomation(rule)) return testOne(rule);
+  try {
+    const got = fromAutomation(rule).map(testOne);
+    return { ok: got.every((g) => g.ok), text: got.map((g) => g.text).join(" | ") };
+  } catch (e) {
+    return { ok: false, text: e instanceof Error ? e.message : String(e) };
+  }
+}
+const testOne = (rule: Flow): { ok: boolean; text: string } => {
   const f = norm(rule);
   const list = ON.includes(kind(f));
-  if (!list && !whens[kind(f)]) return { ok: false, text: `This Utopia doesn't know when "${kind(f)}".` };
+  if (!list && kind(f) !== "event" && !whens[kind(f)]) return { ok: false, text: `This Utopia doesn't know when "${kind(f)}".` };
   const [app, key] = (f.on ?? "").split("/"), pkg = library.get(app);
   const items = ((pkg && key ? (library.data(app) ?? initialData(pkg))[key] : []) ?? []) as Row[];
   const rows = items.filter((i) => i && typeof i === "object"), at = (i: Row) => (typeof i.at === "string" ? i.at : "");
   const item = !list ? stamp(Date.now()) : rows.reduce<Row | undefined>((best, i) => (!best || at(i) > at(best) ? i : best), undefined) ?? rows[rows.length - 1]; // newest by its `at`; apps add at either end
   if (!item) return { ok: false, text: `No items in ${f.on || "the source list"} to try it on.` };
   try {
-    if (!holds(f.if, { item })) return { ok: true, text: "Wouldn't run: its condition isn't met for this item" };
+    if (!holds(f.if, facts(f, item))) return { ok: true, text: "Wouldn't run: its condition isn't met for this item" };
     return { ok: true, text: [legacy(f) ? act(f, item, true) : "", ...dry(f, f.steps ?? [], item)].filter(Boolean).join(" · ") };
   } catch (e) {
     return { ok: false, text: e instanceof Error ? e.message : String(e) };
   }
-}
+};
 
 /** The steps as a test run says them; output a later step reads ({steps.N}) is blank until it really runs. */
 const dry = (f: Flow, list: Step[], item: Row): string[] => list.flatMap((s) => {
   if (s?.delay) return [`Would wait ${span(s.delay) && s.delay}`];
-  if (s?.if !== undefined) return dry(f, branch(s, item, []), item);
+  if (s?.if !== undefined) return dry(f, branch(f, s, item, []), item);
+  if (s?.variables) return [];
+  if (s?.stop !== undefined) return [`Would stop${s.stop ? `: ${s.stop}` : ""}`];
+  if (s?.repeat) return dry(f, noDelay(s.repeat.do ?? []), item);
+  if (s?.parallel) return s.parallel.flatMap((b) => dry(f, noDelay(b), item));
   if (s?.command) return [`Would run the command ${s.command}`];
   if (s?.run) return [`Would run ${runnable(s.run)}`];
   return [plain(f, s ?? {}, item, true)];
@@ -446,19 +569,20 @@ export const actionTargets = () => library.all().filter((p) => library.flows(p.u
 /** Rules worth suggesting from what's installed (opted in or not): each list that takes text into each other app's list that takes it, not already a rule. */
 export const recipes = (): Flow[] => {
   const lists = library.all().filter((p) => p.utopia.id !== "workflows").flatMap((p) => Object.keys(p.utopia.accepts ?? {}).map((k) => ({ p, k })));
-  const have = new Set(all().map((f) => `${f.on ?? f.topic?.replace(".", "/")}>${f.then}`));
-  return lists.flatMap((a) => lists.filter((b) => b.p !== a.p).map((b) => ({ id: `recipe-${a.p.utopia.id}-${a.k}-${b.p.utopia.id}-${b.k}`, name: `${a.p.name} › ${a.k} to ${b.p.name} › ${b.k}`, when: "added", topic: `${a.p.utopia.id}.${a.k}`, then: `${b.p.utopia.id}/${b.k}` })))
-    .filter((f) => !have.has(`${f.topic.replace(".", "/")}>${f.then}`)).slice(0, 12);
+  const have = new Set(rules().map((f) => `${f.on}>${f.then ?? f.steps?.[0]?.then}`));
+  return lists.flatMap((a) => lists.filter((b) => b.p !== a.p).map((b) => ({ from: `${a.p.utopia.id}/${a.k}`, to: `${b.p.utopia.id}/${b.k}`, name: `${a.p.name} › ${a.k} to ${b.p.name} › ${b.k}` })))
+    .filter((r) => !have.has(`${r.from}>${r.to}`)).slice(0, 12)
+    .map((r): Flow => ({ id: `recipe-${r.from.replace("/", "-")}-${r.to.replace("/", "-")}`, alias: r.name, triggers: [{ trigger: "state", entity_id: r.from, event: "added" }], actions: [{ action: "add_item", target: r.to }] }));
 };
 
 /** "Ask AI": a sentence → one rule, never saved here; you look at it (and its test run) before add_flow saves it. It may only name what this device has. */
 export async function draftFlow(ai: { reply: (m: { role: "user"; content: string }[], e: "low", s: string) => Promise<string> }, sentence: string): Promise<Flow> {
   const lists = targets().map((t) => t.value), acts = actionTargets().map((a) => a.value);
   const text = await ai.reply([{ role: "user", content: sentence }], "low", [
-    "Turn the person's sentence into one Utopia workflow rule. Answer with JSON only, shaped like",
-    '{"name": "…", "when": "added" | "changed" | "removed" | "event" | "time", "topic": "app.list", "every": "day", "at": "08:00", "if": {"==": [{"var": "item.done"}, true]}, "steps": [{"run": "app/action", "args": {"field": "{title}"}}, {"delay": "10m"}, {"then": "notify", "text": "{title}"}, {"then": "app/list", "item": {"text": "{steps.1.text}"}}]}',
-    "Leave out what you don't need. {field} is the item's field; {steps.N.field} is step N's output.",
-    `Lists (topic is app.list, then is app/list): ${lists.join(", ") || "none"}. Actions for run: ${acts.join(", ") || "none"}. then may also be notify or speak.`,
+    "Turn the person's sentence into one Utopia workflow in Home Assistant's automation format. Answer with JSON only, shaped like",
+    '{"alias": "…", "mode": "single", "triggers": [{"trigger": "state", "entity_id": "app/list", "event": "added" | "changed" | "removed", "attribute": "done", "to": "true"} | {"trigger": "time", "at": "08:00"} | {"trigger": "event", "event_type": "app.topic"}], "conditions": [{"condition": "template", "value_template": {"==": [{"var": "item.done"}, true]}}], "actions": [{"action": "run_action", "target": "app/action", "data": {"field": "{title}"}}, {"delay": "00:10:00"}, {"action": "notify", "data": {"message": "{title}"}}, {"action": "add_item", "target": "app/list", "data": {"text": "{steps.1.text}"}}]}',
+    "Leave out what you don't need. {field} is the item's field; {steps.N.field} is step N's output. Other actions: speak, set_field (data: the item's new fields), command, connector.",
+    `Lists (entity_id and add_item's target are app/list): ${lists.join(", ") || "none"}. Actions for run_action: ${acts.join(", ") || "none"}.`,
   ].join("\n"));
   const { extractJson } = await import("../../src/utopia/prompt"), f = extractJson(text) as Flow | null;
   if (!f || typeof f !== "object" || Array.isArray(f)) throw new Error("The AI didn't make a rule from that: try saying it another way.");
@@ -476,6 +600,17 @@ export function addFlow(f: Flow) {
 /** One run while Utopia is closed (background.ts): apps' schedules, then rules on time and the other outside triggers, listed as when open. */
 export const runInBackground = async (now = Date.now()) => (await runDue(now, logRun), await checkWhens(now));
 
+/** YAML (or JSON) the Workflows app was given: a list replaces the rules, one rule is added; what's wrong with it goes in `yamlErr`, which the app shows. */
+export function takeYaml(text: string) {
+  const d = library.data("workflows") ?? initialData(library.get("workflows")!);
+  let flows = all(), yamlErr = "";
+  try { flows = applyYaml(text, flows); } catch (e) { yamlErr = (e as Error).message; }
+  library.save("workflows", { ...d, flows: flows as never, yamlIn: "", yamlErr });
+  told("workflows"); // its open screen starts again from this
+}
+/** The rules as YAML in the automation format: what the Workflows app shows to edit (`$yaml`). */
+export const rulesYaml = () => flowsYaml(all());
+
 /** Rules with no device yet run on this one from now on (saved, so it syncs): a synced rule never runs on two devices. */
 function claim() {
   const d = library.data("workflows"), flows = (d?.flows ?? []) as Flow[];
@@ -488,7 +623,7 @@ export const startFlows = () => {
   const places = () => void syncPlaces(rules(), (title, body) => library.note({ app: "workflows", title, body })); // watch the place rules' regions (geofence.ts); background location is asked for when the first is saved
   claim();
   const ch = open(USER), unbridge = startChannel(), check = () => void checkWhens(), stop = startSchedules(logRun, check), unsync = library.onSynced(check); // a sync also drains webhooks
-  const offs = [ch.subscribe("*", onTopic), ch.subscribe("workflows.flows", () => (places(), claim()))]; // rules are subscriptions on the channel
+  const offs = [ch.subscribe("*", onTopic), ch.subscribe("workflows.flows", () => (places(), claim())), ch.subscribe("workflows.yamlIn", (m) => typeof m.data === "string" && m.data.trim() && takeYaml(m.data))]; // rules are subscriptions on the channel
   const off = () => (offs.forEach((o) => o()), unbridge());
   places(); // existing place rules watched again on each start
   const heard = Object.values(whens).flatMap((w) => {

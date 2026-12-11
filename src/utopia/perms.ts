@@ -74,7 +74,7 @@ export function checkNative(id: string, kind: string): string | null {
   return null;
 }
 
-export const NAME: Partial<Record<Permission, string>> = { ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data" };
+export const NAME: Partial<Record<Permission, string>> = { ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs" };
 const times = (n: number) => (n === 1 ? "once" : `${n} times`);
 /** "used the microphone 3 times this week", or "" when nothing was used. */
 export const usedThisWeek = (id: string, now = Date.now()) => {

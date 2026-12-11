@@ -5,7 +5,7 @@ import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], runs: [] as unknown[][], told: [] as string[], flows: new Set<string>(),
-  power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[] }));
+  gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[] }));
 vi.mock("../src/utopia/device", () => ({
   library: {
     get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
@@ -23,7 +23,7 @@ vi.mock("../src/utopia/device", () => ({
 }));
 vi.mock("../packages/runner/headless", () => ({
   allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
-  runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
+  runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("../src/utopia/runtime");
 const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../packages/runner/flows");
@@ -40,7 +40,7 @@ const H = 3_600_000, at = (d: number, h: number, m = 0) => new Date(2026, 11, d,
 beforeEach(() => {
   mem.apps.clear();
   mem.data.clear();
-  Object.assign(mem, { notes: [], runs: [], told: [], flows: new Set(["tasks", "log"]) });
+  Object.assign(mem, { gate: null, notes: [], runs: [], told: [], flows: new Set(["tasks", "log"]) });
   mem.apps.set("tasks", app("tasks", tasks(), { archive: [{ inc: "/n" }], broken: [{ inc: "/n" }], pick: [{ native: "scan", into: "/x" }] }));
   mem.apps.set("log", app("log", { lines: [{ id: "l0", text: "", n: 0 }] }));
   const ls = new Map<string, string>();
@@ -338,7 +338,7 @@ describe("rules on the data channel", () => {
     const { addFlow, draftFlow, recipes } = await import("../packages/runner/flows");
     mem.apps.set("tasks", { ...mem.apps.get("tasks")!, utopia: { ...(mem.apps.get("tasks") as UtopiaPackage).utopia, accepts: { tasks: { text: "title" } } } } as never);
     mem.apps.set("log", { ...mem.apps.get("log")!, utopia: { ...(mem.apps.get("log") as UtopiaPackage).utopia, accepts: { lines: { text: "text" } } } } as never);
-    expect(recipes().map((r) => [r.topic, r.then])).toEqual([["tasks.tasks", "log/lines"], ["log.lines", "tasks/tasks"]]);
+    expect(recipes().map((r) => [(r.triggers as Row[])[0].entity_id, (r.actions as Row[])[0].target])).toEqual([["tasks/tasks", "log/lines"], ["log/lines", "tasks/tasks"]]);
     const ai = { reply: async () => '```json\n{"name": "Log tasks", "topic": "tasks.tasks", "then": "log/lines"}\n```' };
     const f = await draftFlow(ai, "log every new task");
     expect(f).toMatchObject({ name: "Log tasks", topic: "tasks.tasks", enabled: true });
@@ -346,6 +346,110 @@ describe("rules on the data channel", () => {
     mem.apps.set("workflows", app("workflows", { flows: [] }));
     addFlow(f);
     expect((mem.data.get("workflows") as { flows: Row[] }).flows).toHaveLength(1);
-    expect(recipes().map((r) => r.topic)).toEqual(["log.lines"]);
+    expect(recipes().map((r) => (r.triggers as Row[])[0].entity_id)).toEqual(["log/lines"]);
+  });
+});
+
+describe("automations (Home Assistant's format)", () => {
+  const a = { id: "a", title: "Call", done: false }, b = { id: "b", title: "Shop", done: false };
+  const logs = () => list("log", "lines").slice(1).map((l) => l.text);
+  const go = async (data: Row = {}) => (await import("../packages/runner/flows")).onTopic({ topic: "command.go", from: "shell", data });
+  it("one rule per trigger, conditions all must hold, actions in order with {fields} and {steps.N}", async () => {
+    rules({
+      alias: "Tasks to log", id: "t2l",
+      triggers: [{ trigger: "state", entity_id: "tasks/tasks", event: "added" }, { trigger: "state", entity_id: "tasks/tasks", event: "changed", attribute: "done", to: true, id: "done" }],
+      conditions: [{ condition: "not", conditions: [{ condition: "state", attribute: "title", state: "Skip" }] }],
+      actions: [{ action: "add_item", target: "log/lines", data: { text: "{title} via {title}" } }, { action: "add_item", target: "log/lines", data: { text: "again {steps.1.text}" } }],
+    });
+    runFlows("tasks", tasks(a), tasks(a, b, { id: "s", title: "Skip" }));
+    await vi.waitFor(() => expect(logs()).toEqual(["Shop via Shop", "again Shop via Shop"]));
+    runFlows("tasks", tasks(a, b), tasks({ ...a, done: true }, b));
+    await vi.waitFor(() => expect(logs()).toHaveLength(4));
+    expect(flowRuns()[0].flow).toBe("Tasks to log");
+  });
+
+  it("choose, if/then/else, variables, repeat, parallel and stop", async () => {
+    const say = (text: string) => ({ action: "add_item", target: "log/lines", data: { text } });
+    rules({
+      alias: "Flow control", id: "fc", triggers: [{ trigger: "event", event_type: "command.go" }], mode: "parallel",
+      actions: [
+        { variables: { who: "{name}" } },
+        { choose: [{ conditions: [{ condition: "template", value_template: { "==": [{ var: "item.name" }, "x"] } }], sequence: [say("x")] }, { conditions: [{ condition: "state", attribute: "name", state: "y" }], sequence: [say("y")] }], default: [say("other {who}")] },
+        { if: [{ condition: "numeric_state", attribute: "n", above: 2 }], then: [say("big")], else: [say("small")] },
+        { repeat: { count: 2, sequence: [say("r{repeat.index}")] } },
+        { repeat: { for_each: [{ t: "p" }, { t: "q" }], sequence: [say("e{repeat.item.t}")] } },
+        { parallel: [say("par1"), { sequence: [say("par2")] }] },
+        { stop: "done here" },
+        say("never"),
+      ],
+    });
+    await go({ name: "zed", n: 5 });
+    await vi.waitFor(() => expect(flowRuns()[0]?.text).toBe("Stopped: done here"));
+    expect(logs()).toEqual(["other zed", "big", "r1", "r2", "ep", "eq", "par1", "par2"]);
+  });
+
+  it("a delay inside an if is refused; an automation without a trigger says so", async () => {
+    rules({ alias: "D", id: "d", triggers: [{ trigger: "event", event_type: "command.go" }], actions: [{ if: [true], then: [{ delay: "1m" }] }] }, { alias: "N", id: "n", actions: [{ action: "notify" }] });
+    await go();
+    await vi.waitFor(() => expect(flowRuns().some((r) => !r.ok && /delay can't sit inside/.test(r.text))).toBe(true));
+    const flows = (mem.data.get("workflows") as { flows: never[] }).flows;
+    expect(testFlow(flows[0]).ok).toBe(false);
+    expect(testFlow(flows[1])).toEqual({ ok: false, text: "N: needs a trigger." });
+  });
+
+  it("mode single skips a run while one is going; a second run goes once the first is done", async () => {
+    mem.apps.set("tasks", app("tasks", tasks(), { slow: [{ inc: "/n" }] }));
+    let open: () => void = () => undefined;
+    mem.gate = new Promise<void>((r) => (open = r));
+    rules({ alias: "S", id: "s", triggers: [{ trigger: "event", event_type: "command.go" }], actions: [{ action: "run_action", target: "tasks/slow" }] });
+    await go();
+    await go();
+    await vi.waitFor(() => expect(flowRuns()[0].text).toBe("Skipped: still running"));
+    open();
+    await vi.waitFor(() => expect(flowRuns()[0].text).toBe("Ran Tasks › Slow"));
+    await go();
+    await vi.waitFor(() => expect(flowRuns()).toHaveLength(3));
+  });
+
+  it("time_pattern fires once per period; an unknown action says so", async () => {
+    rules({ alias: "P", id: "p", triggers: [{ trigger: "time_pattern", minutes: "/15" }], actions: [{ action: "add_item", target: "log/lines", data: { text: "tick" } }] });
+    for (const m of [1, 5, 16, 17]) await checkWhens(at(1, 8, m));
+    await vi.waitFor(() => expect(logs()).toEqual(["tick"]));
+    rules({ alias: "Bad", id: "bad", triggers: [{ trigger: "time", at: "08:00" }], actions: [{ action: "teleport" }] });
+    expect(testFlow((mem.data.get("workflows") as { flows: never[] }).flows[0]).text).toBe('Action "teleport" isn\'t one this Utopia knows.');
+  });
+
+  it("a template trigger polls and fires on the false → true edge only", async () => {
+    const seen = [{ t: 10 }, { t: 40 }, { t: 41 }, { t: 5 }, { t: 50 }];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => ({ ok: true, text: async () => JSON.stringify(seen.shift()) })) as never;
+    rules({ alias: "Hot", id: "hot", triggers: [{ trigger: "template", poll: { url: "https://example.com/t", every: "1m" }, value_template: { ">": [{ var: "value.t" }, 30] } }], actions: [{ action: "add_item", target: "log/lines", data: { text: "hot {t}" } }] });
+    for (let i = 0; i < 5; i++) await checkWhens(at(1, 8, i * 2));
+    await vi.waitFor(() => expect(logs()).toEqual(["hot 40", "hot 50"]));
+    globalThis.fetch = real;
+  });
+
+  it("old rules show as automations and run the same; YAML is applied through the app's data", async () => {
+    const { toAutomation, applyYaml, flowsYaml } = await import("../packages/runner/automation");
+    const old = { id: "o", name: "Old", when: "changed", on: "tasks/tasks", field: "done", is: "true", then: "log/lines", item: { text: "Done {title}" } };
+    expect(toAutomation(old)).toMatchObject({ alias: "Old", triggers: [{ trigger: "state", entity_id: "tasks/tasks", event: "changed", attribute: "done", to: "true" }], actions: [{ action: "add_item", target: "log/lines", data: { text: "Done {title}" } }] });
+    rules(toAutomation(old) as Row);
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await vi.waitFor(() => expect(logs()).toEqual(["Done Call"]));
+    const text = flowsYaml([old as never]);
+    expect(text).toContain("trigger: state");
+    expect(applyYaml(text, []).map((f) => f.id)).toEqual(["o"]);
+    expect(applyYaml("alias: One\nid: one\ntriggers: [{trigger: time, at: '07:00'}]\nactions: [{action: notify, data: {message: hi}}]", [old as never])).toHaveLength(2);
+    expect(() => applyYaml("alias: X\nid: x\nactions: []", [])).toThrow(/needs a trigger/);
+    // the app saves the text into its own data: the engine applies it, clears it, and says what's wrong
+    mem.apps.set("workflows", app("workflows", { flows: [], yamlIn: "", yamlErr: "" }));
+    mem.data.set("workflows", { flows: [], yamlIn: "", yamlErr: "" });
+    const { takeYaml } = await import("../packages/runner/flows");
+    takeYaml("alias: Y\nid: y\ntriggers: [{trigger: time, at: '07:00'}]\nactions: [{action: notify}]");
+    expect((mem.data.get("workflows") as { flows: Row[] }).flows.map((f) => f.id)).toEqual(["y"]);
+    expect(mem.data.get("workflows")).toMatchObject({ yamlIn: "", yamlErr: "" });
+    takeYaml("alias: Z\nid: z\ntriggers: []\nactions: []");
+    expect((mem.data.get("workflows") as Row).yamlErr).toMatch(/needs a trigger/);
+    expect((mem.data.get("workflows") as { flows: Row[] }).flows).toHaveLength(1); // not applied
   });
 });

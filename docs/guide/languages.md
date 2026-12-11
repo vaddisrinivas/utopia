@@ -22,6 +22,20 @@ An app's own words (its name, tips, empty states) may still be in English. Open 
 
 Without an AI set up, the menu says so; the common words are translated anyway.
 
+## Install a language pack
+
+A language pack is one JSON file with the same keys as Utopia's English words:
+
+```json
+{ "code": "sw", "name": "Kiswahili", "strings": { "settings.title": "Mipangilio", "language.title": "Lugha" } }
+```
+
+Paste it under Settings → Language → **Add a language** and tap **Install and use**. Words it lacks stay English. A `{placeholder}` must match English, and a plural needs an `other` form; Utopia names what is wrong. A pack with a built-in code (`de`) adds to or fixes that language. Add `"rtl": true` for a right-to-left language. Remove a pack with its **Remove** button. Common words inside apps (Save, Cancel…) are only translated for built-in languages; use **Translate this app** for the rest.
+
+## Words in an app
+
+An app can carry its own words: a `strings` block in its `utopia` section, `{ "en": { "hi": "Hello {name}" }, "de": { "hi": "Hallo {name}" } }`. Show one with `${t(key: 'hi', name: 'Ann')}` anywhere an app writes a template. It uses the language Utopia is set to, English where that language has no word, and shows the key itself if English has none either. Every key of another language must also be in `en`.
+
 ## Add or fix a language
 
 For people building Utopia: a language is two files in `src/shell/strings`, `<code>.ts` (Utopia's own words) and `words/<code>.json` (common app words), and a line in `tables.ts`. A missing string falls back to English. `npx tsx scripts/check-strings.mts` lists what each language lacks and flags a broken `{placeholder}`; the tests fail on a broken one.

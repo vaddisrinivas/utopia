@@ -6,6 +6,22 @@ import english from "./words/en.json";
 const holes = (s: string) => (s.match(/\$?\{[\w/.]+\}/g) ?? []).sort().join();
 const forms = (s: Str) => (typeof s === "string" ? [s] : Object.values(s));
 
+/** What is wrong with a pack's strings (an object of English keys): a key English lacks, a value that isn't text or a plural, a plural with no `other`, different {placeholders}. */
+export function packProblems(strings: unknown): string[] {
+  if (!strings || typeof strings !== "object" || Array.isArray(strings)) return ['strings must be an object like { "settings.title": "..." }'];
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(strings as Record<string, unknown>)) {
+    const base = (en as Record<string, Str>)[k];
+    if (base === undefined) out.push(`${k}: not an English key`);
+    else if (typeof v !== "string" && !(v && typeof v === "object" && typeof (v as Record<string, unknown>).other === "string" && Object.values(v).every((x) => typeof x === "string"))) out.push(`${k}: must be text, or plural forms with an "other"`);
+    else {
+      const want = holes(typeof base === "string" ? base : base.other);
+      if (forms(v as Str).some((f) => holes(f).split(",").some((h) => h && !want.includes(h)))) out.push(`${k}: placeholders differ from English`);
+    }
+  }
+  return out;
+}
+
 /** Per language: missing keys and words, and broken ones (scripts/check-strings.mts prints them; the tests want none). */
 export function audit() {
   const out: Record<string, { missing: string[]; broken: string[] }> = {};

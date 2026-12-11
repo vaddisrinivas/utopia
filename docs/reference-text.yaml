@@ -18,10 +18,14 @@ fields:
   writes: "Other apps' actions it may run (`tasks.add`), or a setting it may change (`settings.theme`). An app never writes another app's data directly. Asked for at install; each can be switched off."
   subscribes: "Topics whose messages it hears: another app's events (`timer.done`) or a shell command running (`command.reset_app`). Asked for at install."
   computed: Data path → value worked out from other data, recomputed after every change.
+  contributes: 'What the app adds to the shell once installed and allowed: `settings` (one of its screens, under Settings), `home` (a card), `widget` (up to 6 lines: numbers, progress, text, lists, pictures), `shortcuts`, `types` and `categories`. See Shell contributions in the guide.'
+  functions: 'The app''s own functions: name → `{params, body}`, called like a built-in with `{"@call": name, "args": {…}}`; the body reads its arguments at `/$arg/<param>`.'
   widget: '1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`.'
   lists: Each top-level list's fields and their types.
   types: List → shared data type it speaks. See [Shared data types](types.md).
-  needs: 'The lowest format level the app needs (this build: ${LEVEL}). Newer apps are refused with one clear message.'
+  needs: 'What the app cannot run without: an old-style format level (a whole number; this build: ${LEVEL}) or a list of feature names such as `component:Gauge` or `native:nfc`. A Utopia that lacks one refuses the app with one message naming it. List the names with `npx tsx scripts/format.mts --capabilities`.'
+  wants: 'Feature names the app would like but works without. A missing component draws a small "needs a newer Utopia" note in its place; a missing native fails with its message; the rest of the app runs.'
+  strings: 'The app''s own words by language: `{ "en": { "hi": "Hello {name}" }, "de": { "hi": "Hallo {name}" } }`. Show one with `${t(key: ''hi'', name: ''Ann'')}` (or the `t` function). The device''s language is used, English where it has no word, the key itself where English has none. Every key in another language must exist in `en`.'
   accepts: List → which field takes each thing shared in or sent by a workflow (${ROLES}).
   dataVersion: Whole number that goes up when saved data must be reshaped.
   migrations: Version → data-only ops that turn the version before's data into it.
@@ -57,7 +61,7 @@ components:
   QR: A QR code of a value.
   Markdown: Rich text from Markdown.
   Lottie: An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.
-  Embed: A web widget in a frame (host in `hosts`, permission web).
+  Embed: 'A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor).'
   Media: 'Shows any URL as what it is: YouTube, video, audio, image, else a link card.'
   Map: A map with one pin, or one pin per list item.
   Gradient: A gradient card around a child.
@@ -69,6 +73,10 @@ components:
   Badge: A small pill with a tone and icon.
   Ring: A progress ring.
   RichText: "A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction)."
+  Svg: 'SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app''s `hosts` are removed. Size with `width`, `height`.'
+  Skia: 'Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia''s wasm on first use.'
+  Rive: 'A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action.'
+  VegaChart: 'A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app''s rows (replaces the spec''s own data). Drawn on the device, no network; its own `url` data must be on `hosts`.'
   Sketch: "Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it)."
 ops:
   set: 'Set a value: `{"set": "/path", "to": v}`.'
@@ -86,6 +94,8 @@ ops:
   toast: Show a short message.
   ask: Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai.
   native: Use the device or an outside service. See [Native ops and permissions](native.md).
+  call: Run another of the app's actions; `args` arrive there as `/$event/<name>`.
+  script: 'Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only `args`; the answer goes `into` a path. Limited to 2 s and 64 KB.'
 natives:
   share: Share text with another app.
   haptic: A short vibration.
@@ -140,7 +150,19 @@ natives:
   health: Daily health numbers or workouts. iPhone, iPad and Android only.
   thumbnail: A small image of a photo or file.
   ocr: Text read from a photo, on the device.
+  bleScan: 'Find Bluetooth LE devices: `{services?, name?, seconds?}` gives `[{id, name}]`. In a browser you pick one from its own chooser, and only the listed services can be used afterwards. Needs the screen.'
+  bleConnect: 'Connect to a device `bleScan` found: `{id}` gives `{id, name}`.'
+  bleRead: 'Read a characteristic: `{id, service, characteristic}` gives `{hex, text}`. Short ids like `180d` work.'
+  bleWrite: 'Write to a characteristic: `{id, service, characteristic, text or hex, reply?}`.'
+  bleSubscribe: 'Get a characteristic''s notifications as the app''s own event (`event`, default `ble`: `{id, service, characteristic, hex, text}`); `off: true` stops.'
+  bleDisconnect: 'Disconnect from a device: `{id}`.'
+  serialOpen: 'Open a USB serial port (you pick it): `{baud?, event?}`. Chrome and Edge only; not on phones. Needs the screen.'
+  serialWrite: 'Send to the open port: `{text or hex}`.'
+  serialRead: 'What the open port sent since the last read: `{hex, text}`.'
+  serialClose: Close the open port.
+  background: 'Ask to run one of the app''s actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission.'
   mediaSearch: Rank items by how well their text matches a query, on the device.
+  picture: 'A drawing (`svg`, `skia` commands or a Vega-Lite `chart`) as a PNG kept in the app''s files: `{"native": "picture", "args": {"svg": "…", "width": 600, "height": 400}, "into": "/path"}`. For widgets, the lock screen, a watch or a notification (`image`). Phones and the web (the Mac app too).'
 permissions:
   ai: Ask the AI model you set up.
   share: Share text, files and PDFs.
@@ -158,6 +180,9 @@ permissions:
   flows: Take part in workflows.
   sms: Read a texted code (Android).
   health: Read health data.
+  bluetooth: Find and talk to Bluetooth LE devices.
+  serial: Talk to a USB serial device (Chrome and Edge).
+  background: Run its own actions every hour, day, week or month in the background.
 triggers:
   added:
     - An item is added to a list (`on`). The default.
@@ -174,6 +199,14 @@ triggers:
   time:
     - 'A time comes due: `every` hour/day/week/month, `at` HH:MM, `days`. Never a backlog.'
     - every, at, days
+    - All
+  time_pattern:
+    - 'Every N minutes (`every_minutes`; in an automation, `minutes: "/N"` or `hours: "/N"`). Never a backlog.'
+    - every_minutes
+    - All
+  template:
+    - 'Your own trigger: `poll` (`use` a connector op, or an https `url`, every `every`) read, `value_template` turns false to true.'
+    - poll, value_template
     - All
   battery:
     - Battery goes `below` or `above` a percent, or `charging` turns true or false.

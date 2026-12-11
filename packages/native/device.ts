@@ -30,6 +30,7 @@ import { webPasskey } from "./webPasskey";
 import { isLocked } from "../../src/utopia/applock";
 import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "../../src/utopia/package";
+import { parseText } from "../../src/utopia/yaml";
 import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../../src/utopia/folder";
 import { openFolder } from "./store";
 import { remind, when } from "./reminders";
@@ -38,6 +39,7 @@ import { b64, unb64 } from "../../src/utopia/base64";
 import { runTool, type FileIO, type Shown } from "../../src/utopia/toolhost";
 import { runConnector } from "../../src/utopia/connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
+import { makePicture, type PictureArgs } from "./picture";
 import { ocrImage, search as searchMedia, thumbnail, type MediaItem } from "./media";
 import type { Solo } from "../../src/utopia/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
 import { link } from "../../src/brand";
@@ -46,6 +48,7 @@ import { mac } from "./mac";
 import { parseRule, ruleText, type Rule } from "../../src/utopia/calendar";
 import { appData } from "../../src/utopia/drive";
 import { blobKey, fetchBlob, NO_HOME } from "../../src/utopia/blobs";
+import { defineNative, natives, type Call } from "./registry";
 
 import { library, raw } from "../../src/utopia/device";
 export async function sharePackage(pkg: UtopiaPackage) {
@@ -65,7 +68,7 @@ export async function pickPackage(): Promise<UtopiaPackage | null> {
   return res.canceled ? null : readPackage(res.assets[0].uri);
 }
 /** An app file at `uri` (picked, shared in, or opened with Utopia). */
-export const readPackage = async (uri: string) => parsePackage(JSON.parse(await readText(uri)));
+export const readPackage = async (uri: string) => parsePackage(parseText(await readText(uri))); // JSON or YAML
 /** A picked or shared file's text. */
 export const readText = (uri: string) => (Platform.OS === "web" ? fetch(uri).then((r) => r.text()) : new File(uri).text());
 /** Pick a text file (JSON by default): its text, or null if cancelled. */
@@ -295,423 +298,518 @@ export function onNet(f: () => void): () => void {
 
 /** `app`: the app calling, when the host knows it (reminders are kept per app). */
 export async function native(kind: string, args: unknown, app = ""): Promise<unknown> {
+  const def = natives.get(kind);
+  if (!def?.run) throw new Error(`Unknown native ${kind}`);
+  const why = await def.available?.();
+  if (why) throw new Error(why);
   const a = (args ?? {}) as Record<string, unknown>;
-  const text = typeof args === "string" ? args : String(a.text ?? a.message ?? "");
-  const web = Platform.OS === "web";
-  switch (kind) {
-    case "tool": { // a built-in tool (packages/tools, if Utopia has them): runs right here on the device
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // two frames: "Running…" is on screen before heavy work holds the JS thread
-      const run = runTool(String(a.id), (a.input ?? {}) as Record<string, unknown>, toolFiles);
-      if (!run) throw new Error(`No tool ${String(a.id)}`);
-      return run.catch((e: Error) => ({ ok: false, text: `⚠️ ${e.message}`, files: [] }));
-    }
-    case "publish": // an event on the data channel, under the calling app's own id (channel.ts checks it)
-      return (await import("../../src/utopia/channel")).open(app).publish(String(a.event ?? ""), a.data);
-    case "connector": // an outside service the app lists, on the account you connected (connectors.ts): never the token itself
-      return runConnector(app, library.get(app)?.utopia.connectors, a);
-    case "shareFile": { // a tool's result: its file if it made one, else its text; or text an app made, as a named file ({name, text, mime})
-      if (typeof a.name === "string" && a.name && typeof a.text === "string") return sendFile(a.name.replace(/[\\/:]/g, "-"), a.text, String(a.mime ?? "text/plain"));
-      const f = (a as Partial<Shown>).files?.[0];
-      if (!f) return native("share", String(a.text ?? ""));
-      if (web) return void Object.assign(document.createElement("a"), { href: f.uri, download: f.name }).click();
-      return void (await Sharing.shareAsync(f.uri, { mimeType: f.mime || undefined, dialogTitle: f.name }));
-    }
-    case "haptic":
-      return web ? void navigator.vibrate?.(15) : void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    case "share":
-      if (web) return navigator.share ? navigator.share({ text }).catch(() => undefined) : Clipboard.setStringAsync(text).then(() => undefined);
-      return void (await Share.share({ message: text }));
-    case "clipboard":
-      return void (await Clipboard.setStringAsync(text));
-    case "speak":
-      return void Speech.speak(text);
-    case "openUrl":
-      return void Linking.openURL(String(typeof args === "string" ? args : a.url));
-    case "pickImage": {
-      // camera:true → let the person choose camera or library; camera:false → library only
-      const pick = web || !a.camera ? 1 : await choose("Add a photo", ["Take photo", "Choose from library"]);
-      if (pick < 0) return undefined;
-      if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
-      const r = pick === 0 ? await ImagePicker.launchCameraAsync({ quality: 0.6 }) : await ImagePicker.launchImageLibraryAsync({ quality: 0.6 });
-      return r.canceled ? undefined : keepPhoto(r.assets[0].uri, app);
-    }
-    case "location": {
-      if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
-      const pos = await timeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 15000, "No GPS fix").catch(() => Location.getLastKnownPositionAsync());
-      if (!pos) throw new Error("Couldn't find where you are. Try again outside or with Wi-Fi on.");
-      return { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
-    }
-    case "heading": {
-      if (web) return webHeading();
-      if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Compass isn't available here");
-      const h = await timeout(Location.getHeadingAsync(), 8000, "No compass reading (no magnetometer?)").catch((e) => { throw new Error(e?.message || "This device has no compass"); });
-      const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-      if (!(deg >= 0)) throw new Error("This device has no compass");
-      return Math.round(deg);
-    }
-    case "dictate": {
-      if (!STT.isRecognitionAvailable()) throw new Error("Speech recognition isn't available on this device");
-      await need(STT.requestPermissionsAsync(), "Speech recognition");
-      return new Promise((done, fail) => {
-        let heard = "";
-        const subs = [
-          STT.addListener("result", (e) => void (heard = e.results[0]?.transcript ?? heard)),
-          STT.addListener("error", (e) => (off(), e.error === "no-speech" ? done("") : fail(new Error(e.message)))),
-          STT.addListener("end", () => (off(), done(heard))),
-        ];
-        const off = () => subs.forEach((x) => x.remove());
-        STT.start({ lang: String(a.lang ?? "en-US"), interimResults: true, continuous: false });
-      });
-    }
-    case "record": {
-      // first call starts, second call stops and returns the saved audio
-      if (recorder) {
-        const r = recorder;
-        recorder = null;
-        await r.stop();
-        return r.uri ? keep(r.uri, web ? "" : "m4a", app, a.keep === false) : undefined; // the web's recording type gives its extension
-      }
-      await need(requestRecordingPermissionsAsync(), "Microphone");
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      recorder = new AudioModule.AudioRecorder(RecordingPresets.HIGH_QUALITY);
-      await recorder.prepareToRecordAsync();
-      recorder.record();
-      return "recording";
-    }
-    case "play":
-      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-      return void createAudioPlayer(await playable(String(typeof args === "string" ? args : a.uri))).play();
-    case "dropFile": { // frees a file pickFile/record kept, once the app no longer needs it
-      const uri = String(typeof args === "string" ? args : (a.uri ?? "")), n = fileOf(uri);
-      if (n) { // once the app has saved its change; kept while anything here still names it (the same file twice, History)
-        fresh.delete(n);
-        setTimeout(() => void sweep([n]).catch(() => undefined), 2000);
-        return true;
-      }
-      if (uri.startsWith("media:")) return caches.open(MEDIA).then((c) => c.delete(mediaKey(uri.slice(6))));
-      if (!web && uri.startsWith(Paths.document.uri)) return (new File(uri).delete(), true);
-      return false;
-    }
-    case "loop": {
-      // Plays a queue of sounds in order, each its own number of `times` (or one `uri`), round after round: `rounds` times
-      // (one uri: `times`), `for` a while or `until` a clock time; with the screen off too (background audio + lock-screen
-      // controls). With nothing to play it only waits (YouTube loops). Resolves {played, why: count|time|stopped} at the end.
-      looping?.("stopped");
-      if (a.stop) return "stopped";
-      const list = (Array.isArray(a.queue) ? a.queue : a.uri ? [{ uri: a.uri, title: a.title }] : []) as Record<string, unknown>[];
-      const queue = await Promise.all(list.filter((q) => q?.uri).map(async (q) => {
-        const uri = await playable(String(q.uri));
-        return { uri, made: uri !== String(q.uri), title: String(q.title || q.name || a.title || "Audio loop"), times: Math.max(1, Math.floor(Number(q.times) || 1)) };
-      }));
-      const rounds = Math.floor(Number(Array.isArray(a.queue) ? a.rounds : a.times) || 0), endsAt = loopEndsAt(a);
-      if (queue.length) await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix", allowsRecording: false });
-      const player = queue.length ? createAudioPlayer(queue[0].uri) : null;
-      let played = 0, at = 0, reps = 0, round = 0;
-      const show = () => player?.setActiveForLockScreen(true, { title: queue[at].title, artist: "Utopia" });
-      return new Promise((done) => {
-        const end = (why: string) => {
-          if (looping !== end) return;
-          looping = null;
-          clearTimeout(timer);
-          sub?.remove();
-          player?.pause();
-          player?.setActiveForLockScreen(false);
-          player?.remove();
-          queue.forEach((q) => q.made && URL.revokeObjectURL(q.uri));
-          done({ played, why });
-        };
-        const timer = endsAt < Infinity ? setTimeout(() => end("time"), endsAt - Date.now()) : undefined;
-        const sub = player?.addListener("playbackStatusUpdate", (st) => {
-          if (Date.now() >= endsAt) return end("time"); // timers may sleep with the screen off; playback updates keep coming
-          if (!st.didJustFinish) return;
-          played++;
-          if (++reps < queue[at].times) return void player.seekTo(0).then(() => player.play());
-          reps = 0;
-          if (++at >= queue.length && ((at = 0), rounds && ++round >= rounds)) return end("count");
-          if (queue.length === 1) return void player.seekTo(0).then(() => player.play());
-          player.replace(queue[at].uri);
-          show();
-          player.play();
-        });
-        looping = end;
-        if (!player) return;
-        player.loop = !rounds && queue.length === 1 && queue[0].times === 1; // gapless when there's nothing to count
-        show();
-        player.play();
-      });
-    }
-    case "pickContact": {
-      if (web) {
-        const nav = navigator as unknown as { contacts?: { select: (f: string[]) => Promise<{ name?: string[]; tel?: string[]; email?: string[] }[]> } };
-        if (!nav.contacts) throw new Error("Contact picking isn't available in this browser");
-        const [c] = await nav.contacts.select(["name", "tel", "email"]);
-        return c && { name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "", email: c.email?.[0] ?? "" };
-      }
-      const c = await Contacts.presentContactPickerAsync();
-      return c ? { name: c.name || [c.firstName, c.lastName].filter(Boolean).join(" "), phone: c.phoneNumbers?.[0]?.number ?? "", email: c.emails?.[0]?.email ?? "" } : undefined;
-    }
-    case "addEvent": {
-      const start = when(a.at ?? a.start ?? new Date().toISOString()), end = new Date(start.getTime() + (Number(a.minutes) || 60) * 6e4);
-      const title = String(a.title ?? "Event");
-      if (web) {
-        const t = (d: Date) => d.toISOString().replace(/[-:]|\.\d+/g, "");
-        const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:${Date.now()}@utopia\nDTSTAMP:${t(new Date())}\nDTSTART:${t(start)}\nDTEND:${t(end)}\nSUMMARY:${title}\nDESCRIPTION:${String(a.notes ?? "")}\nEND:VEVENT\nEND:VCALENDAR`;
-        Object.assign(document.createElement("a"), { href: `data:text/calendar,${encodeURIComponent(ics)}`, download: "event.ics" }).click();
-        return "added";
-      }
-      const r = await Calendar.createEventInCalendarAsync({ title, startDate: start, endDate: end, notes: a.notes ? String(a.notes) : undefined, location: a.place ? String(a.place) : undefined, allDay: a.allDay === true || undefined, timeZone: a.tz ? String(a.tz) : undefined, recurrenceRule: recurrence(a.rule) });
-      return r.action === "saved" ? "added" : undefined;
-    }
-    case "unlock": {
-      if (web) {
-        const r = await webPasskey();
-        if (r !== "none") return r === "ok";
-        throw new Error("Face ID / fingerprint isn't set up on this device");
-      }
-      if (!(await LocalAuth.hasHardwareAsync()) || !(await LocalAuth.isEnrolledAsync())) throw new Error("Face ID / fingerprint isn't set up on this device");
-      return (await LocalAuth.authenticateAsync({ promptMessage: String(a.reason ?? "Unlock") })).success;
-    }
-    case "scan": {
-      const codes: BarcodeType[] = ["qr", "ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "pdf417", "datamatrix"];
-      await need(Camera.requestCameraPermissionsAsync(), "Camera");
-      if (web) {
-        if (!webScan.open) throw new Error("Scanning needs the app's screen open");
-        return webScan.open(codes);
-      }
-      return new Promise((done) => {
-        // Android's scanner is its own screen: coming back without a code means it was closed.
-        const end = (v?: string) => (sub.remove(), back.remove(), done(v));
-        const sub = CameraView.onModernBarcodeScanned((e) => (Platform.OS === "ios" && CameraView.dismissScanner(), end(e.data)));
-        const back = AppState.addEventListener("change", (s) => s === "active" && setTimeout(end, 800));
-        CameraView.launchScanner({ barcodeTypes: codes });
-      });
-    }
-    case "battery": {
-      const level = web ? (await (navigator as unknown as { getBattery?: () => Promise<{ level: number }> }).getBattery?.())?.level : await Battery.getBatteryLevelAsync();
-      if (level == null || level < 0) throw new Error("Battery level isn't available here");
-      return Math.round(level * 100);
-    }
-    case "call":
-      return void Linking.openURL(`tel:${String(typeof args === "string" ? args : a.phone).replace(/[^\d+]/g, "")}`);
-    case "sms":
-      return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${Platform.OS === "ios" ? "&" : "?"}${q({ body: a.text })}`);
-    case "email":
-      return void Linking.openURL(`mailto:${String(a.to ?? "")}?${q({ subject: a.subject, body: a.text })}`);
-    case "fetch": {
-      const url = String(typeof args === "string" ? args : a.url);
-      const r = await timeout(fetch(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
-      if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `${new URL(url).hostname} said ${r.status}`);
-      const body = await r.text();
-      if (body.length > 1_000_000) throw new Error("That reply is too big");
-      try {
-        return JSON.parse(body);
-      } catch {
-        return body;
-      }
-    }
-    case "pickFile": {
-      if (a.text === true) { // a text file's words, not a kept copy: {name: "", text} (.ics, .csv)
-        const text = await pickText(Array.isArray(a.types) ? a.types.map(String) : ["*/*"]);
-        return text == null ? undefined : { name: "", text: text.slice(0, 1_000_000) };
-      }
-      const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
-      if (r.canceled) return undefined;
-      const f = r.assets[0];
-      if (a.text) return { name: f.name, size: f.size ?? 0, text: await (web ? fetch(f.uri).then((x) => x.text()) : new File(f.uri).text()) }; // text: true → its words, nothing kept (a bank statement to parse)
-      // keep:false: a media file (media:…), so a long track isn't copied into the app's saved data
-      return { name: f.name, size: f.size ?? 0, uri: await keep(f.uri, /\.([^.]+)$/.exec(f.name)?.[1] ?? "bin", app, a.keep === false) };
-    }
-    case "steps": {
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      if (Platform.OS === "android") { // Android keeps step history in Health Connect
-        const HC = require("react-native-health-connect") as typeof import("react-native-health-connect");
-        if (!(await HC.initialize())) throw new Error("Step counting needs Health Connect");
-        const steps = (l: { recordType: string }[]) => l.some((p) => p.recordType === "Steps");
-        if (!steps(await HC.getGrantedPermissions()) && !steps(await HC.requestPermission([{ accessType: "read", recordType: "Steps" }]))) {
-          HC.openHealthConnectSettings(); // Android won't ask twice: send the person to the switch
-          throw new Error("Turn on Steps for Utopia in Health Connect, then try again");
-        }
-        return (await HC.aggregateRecord({ recordType: "Steps", timeRangeFilter: { operator: "between", startTime: start.toISOString(), endTime: new Date().toISOString() } })).COUNT_TOTAL ?? 0;
-      }
-      if (web || !(await Pedometer.isAvailableAsync()) || !(await Pedometer.requestPermissionsAsync()).granted) throw new Error("Step counting isn't available on this device");
-      return (await Pedometer.getStepCountAsync(start, new Date())).steps;
-    }
-    case "health": { // health.ts: per-day numbers, or workouts; phones and iPads only
-      const type = String(typeof args === "string" ? args : a.type) as HealthType;
-      if (!HEALTH_TYPES.includes(type)) throw new Error(`Health data type must be one of ${HEALTH_TYPES.join(", ")}`);
-      if (Platform.OS === "android") return healthConnect(require("react-native-health-connect"), type, daysBack(a.days));
-      if (Platform.OS === "ios") return healthKit(require("@kingstinct/react-native-healthkit"), type, daysBack(a.days));
-      throw new Error("Health data isn't available here: only iPhone, iPad and Android phones have it");
-    }
-    case "paste":
-      return (await Clipboard.getStringAsync()) || "";
-    case "print":
-    case "pdf": {
-      // text or markdown (or html) → the system print sheet, or a PDF to share; the web prints, where "Save as PDF" is one tap
-      const src = String(a.html ?? a.text ?? args ?? ""), title = a.title ? `<h1>${String(a.title)}</h1>` : "";
-      const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : MarkdownIt({ linkify: true }).render(src)}</body></html>`;
-      if (kind === "print" || web) return void (await Print.printAsync({ html }));
-      const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
-      return uri;
-    }
-    case "awake": // keep the screen on (args false turns it back off); best effort: a refused wake lock never stops the app's action
-      try {
-        if (args === false || a.on === false) return await deactivateKeepAwake("utopia"), false;
-        return await activateKeepAwakeAsync("utopia"), true;
-      } catch {
-        return false;
-      }
-    case "brightness": {
-      if (web) throw new Error("Screen brightness needs the Utopia phone app");
-      if (args == null) return Math.round((await Brightness.getBrightnessAsync()) * 100);
-      const level = Math.min(100, Math.max(0, Number(a.level ?? args)));
-      await Brightness.setBrightnessAsync(level / 100);
-      return level;
-    }
-    case "device":
-      return { model: Device.modelName ?? "", brand: Device.brand ?? "", os: Platform.OS, version: Device.osVersion ?? "", kind: ["unknown", "phone", "tablet", "desktop", "tv"][Device.deviceType ?? 0] };
-    case "network": {
-      const n = await Network.getNetworkStateAsync();
-      return { online: n.isInternetReachable ?? !!n.isConnected, type: String(n.type ?? "unknown").toLowerCase() };
-    }
-    case "locale": {
-      const [l] = Localization.getLocales(), [cal] = Localization.getCalendars();
-      return { language: l?.languageTag ?? "en", region: l?.regionCode ?? "", currency: l?.currencyCode ?? "", timezone: cal?.timeZone ?? "", hour24: !!cal?.uses24hourClock };
-    }
-    case "motion": {
-      // tilt right now ({x, y, z} in g), or {"shake": seconds} → true once the phone is shaken, false if not in time
-      const shake = Number(a.shake) || 0;
-      if (web) return webMotion(shake);
-      if (!(await Accelerometer.isAvailableAsync())) throw new Error("This device has no motion sensor");
-      Accelerometer.setUpdateInterval(80);
-      return new Promise((done) => {
-        const end = (v: unknown) => (sub.remove(), clearTimeout(t), done(v));
-        const t = shake ? setTimeout(() => end(false), shake * 1000) : undefined;
-        const sub = Accelerometer.addListener(({ x, y, z }) => (!shake ? end({ x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2) }) : Math.hypot(x, y, z) > 2.2 && end(true)));
-      });
-    }
-    case "pressure": {
-      if (web || !(await Barometer.isAvailableAsync())) throw new Error("This device has no barometer");
-      return new Promise((done) => {
-        const sub = Barometer.addListener(({ pressure }) => (sub.remove(), done({ hPa: +pressure.toFixed(1), altitude: Math.round(44330 * (1 - (pressure / 1013.25) ** 0.1903)) })));
-      });
-    }
-    case "events": {
-      if (web) throw new Error("Reading your calendar needs the Utopia phone app");
-      if ((await Calendar.requestCalendarPermissionsAsync()).status !== "granted") throw new Error("Calendar is turned off for Utopia in Settings");
-      const ids = (await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT)).map((x) => x.id);
-      const list = await Calendar.getEventsAsync(ids, new Date(Date.now() - (Number(a.back) || 0) * 864e5), new Date(Date.now() + (Number(a.days) || 7) * 864e5));
-      return list
-        .map((e) => ({ id: e.id, title: e.title, start: new Date(e.startDate).toISOString(), end: new Date(e.endDate).toISOString(), place: e.location ?? "", allDay: !!e.allDay, notes: e.notes ?? "", updated: e.lastModifiedDate ? new Date(e.lastModifiedDate).toISOString() : "", rule: rrule(e.recurrenceRule) }))
-        .sort((x, y) => x.start.localeCompare(y.start)).slice(0, Math.min(500, Number(a.max) || 50));
-    }
-    case "address": {
-      if (web) throw new Error("Street addresses need the Utopia phone app");
-      if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
-      const at = a.lat != null ? { latitude: Number(a.lat), longitude: Number(a.lng) } : (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })).coords;
-      const [p] = await Location.reverseGeocodeAsync(at);
-      return p && { name: p.name ?? "", street: [p.streetNumber, p.street].filter(Boolean).join(" "), city: p.city ?? "", region: p.region ?? "", country: p.country ?? "", postal: p.postalCode ?? "", text: [p.name, p.city, p.country].filter(Boolean).join(", ") };
-    }
-    case "navigate": {
-      const to = encodeURIComponent(a.lat != null ? `${a.lat},${a.lng}` : String(a.to ?? args));
-      return void Linking.openURL(Platform.OS === "ios" ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
-    }
-    case "badge": {
-      const n = Math.max(0, Math.round(Number(a.count ?? args) || 0));
-      if (web) await (navigator as unknown as { setAppBadge?: (n: number) => Promise<void> }).setAppBadge?.(n);
-      else await Notifications.setBadgeCountAsync(n);
-      return n;
-    }
-    case "savePhoto": {
-      const uri = String(a.uri ?? args);
-      if (web) return void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
-      if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new Error("Saving to Photos is turned off for Utopia in Settings");
-      await MediaLibrary.saveToLibraryAsync(uri);
-      return "saved";
-    }
-    case "pickVideo": {
-      const pick = web || !a.camera ? 1 : await choose("Add a video", ["Record video", "Choose from library"]);
-      if (pick < 0) return undefined;
-      if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
-      const opts = { mediaTypes: ["videos" as const], videoMaxDuration: Number(a.seconds) || 60 };
-      const r = pick === 0 ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-      return r.canceled ? undefined : keep(r.assets[0].uri, "mp4", app);
-    }
-    case "thumbnail": { // media.ts: a small thumbnail for an attachment (pickImage/pickFile/folder). Web makes one with a canvas; phones keep the full-res file, which Image/Media renders downscaled.
-      const uri = String(typeof args === "string" ? args : a.uri ?? "");
-      if (!uri) throw new Error("thumbnail needs an image uri");
-      return web ? thumbnail(uri, Number(a.size) || 256) : uri;
-    }
-    case "ocr": { // text from a photo, on the device: Apple Vision / ML Kit (expo-text-extractor) on phones, Vision through the Mac app, else the browser's own detector
-      const uri = String(typeof args === "string" ? args : a.uri ?? "");
-      if (!uri) throw new Error("ocr needs an image uri");
-      if (!web) {
-        const ocr = requireOptionalNativeModule<{ isSupported: boolean; extractTextFromImage(uri: string): Promise<string[]> }>("ExpoTextExtractor"); // expo-text-extractor
-        if (!ocr?.isSupported) throw new Error("Reading text from photos isn't available in this Utopia build on this device");
-        return (await ocr.extractTextFromImage(uri)).join("\n");
-      }
-      const m = macApp() ? await mac() : null;
-      const text = m?.has("ocr") ? await m.call<string>("ocr", { data: b64(await (await fetch(uri)).arrayBuffer()) }) : await ocrImage(uri);
-      if (text === null) throw new Error("This browser can't read text from images");
-      return text;
-    }
-    case "mediaSearch": // on-device ranking over media text (OCR, captions, transcripts, file names); nothing leaves the device → [{id, score}] best first
-      return searchMedia(String(a.query ?? (typeof args === "string" ? args : "")), Array.isArray(a.items) ? (a.items as MediaItem[]) : [], Number(a.limit) || 20);
-    case "nfc": {
-      // write: "<text or url>" writes a tag; otherwise hold a tag to read → {id, text} (text records and links).
-      // A url like utopia://run/<app>/<action> written here opens Utopia and runs it through the action links (same consent).
-      const toWrite = a.write != null ? String(a.write) : undefined;
-      const isUri = (s: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || /^(mailto|tel|sms|geo):/i.test(s);
-      if (web) {
-        const R = (globalThis as unknown as { NDEFReader?: new () => { scan(): Promise<void>; write(m: unknown): Promise<void>; onreading: (e: { serialNumber: string; message: { records: { data: DataView }[] } }) => void } }).NDEFReader;
-        if (!R) throw new Error("NFC isn't available in this browser");
-        const r = new R();
-        if (toWrite !== undefined) return void (await r.write(isUri(toWrite) ? { records: [{ recordType: "url", data: toWrite }] } : toWrite));
-        await r.scan();
-        return new Promise((done) => (r.onreading = (e) => done({ id: e.serialNumber, text: e.message.records[0] ? new TextDecoder().decode(e.message.records[0].data) : "" })));
-      }
-      const N = require("react-native-nfc-manager") as typeof import("react-native-nfc-manager");
-      if (!(await N.default.isSupported())) throw new Error("This phone has no NFC");
-      await N.default.start();
-      try {
-        await N.default.requestTechnology(N.NfcTech.Ndef, { alertMessage: String(a.prompt ?? (toWrite !== undefined ? "Hold a tag to write it" : "Hold a tag near the phone")) });
-        if (toWrite !== undefined) {
-          const msg = N.Ndef.encodeMessage([isUri(toWrite) ? N.Ndef.uriRecord(toWrite) : N.Ndef.textRecord(toWrite)]);
-          if (!msg) throw new Error("Couldn't build that tag");
-          await N.default.writeNdefMessage(msg);
-          return "written";
-        }
-        const tag = await N.default.getTag(), rec = tag?.ndefMessage?.[0], bytes = rec ? Uint8Array.from(rec.payload as number[]) : null;
-        return { id: tag?.id ?? "", text: !bytes ? "" : String.fromCharCode(...(rec!.type as number[])) === "U" ? N.Ndef.uri.decodePayload(bytes) : N.Ndef.text.decodePayload(bytes) };
-      } finally {
-        void N.default.cancelTechnologyRequest().catch(() => undefined);
-      }
-    }
-    case "smsCode": { // the code in the next text the person approves: Google's SMS User Consent (modules/utopia-sms), so never READ_SMS
-      const sms = Platform.OS === "android" ? requireOptionalNativeModule<{ receive(): Promise<string | null> }>("UtopiaSms") : null;
-      if (!sms) throw new Error(Platform.OS === "android" ? "Reading codes from texts needs the newest Utopia app" : `Reading a code from a text isn't possible on this device: ${Platform.OS === "ios" ? "tap the code the keyboard offers" : "type the code"}`);
-      const msg = await sms.receive(); // null: declined; it fails after 5 minutes without a text
-      if (msg == null) return undefined;
-      const code = codeIn(msg);
-      if (!code) throw new Error("That text has no code in it");
-      return code;
-    }
-    case "settings":
-      if (web) throw new Error("There are no device settings to open here. Use your browser's site settings");
-      return void Linking.openSettings();
-    case "folder": {
-      // the person's own files in their Utopia folder → [{id, name, url}] for Media / Image
-      const s = await openFolder();
-      if (!s) throw new Error("Connect a folder in Utopia Settings first");
-      return folderFiles(s);
-    }
-    case "notify": // reminders.ts; returns the reminder's id. It reaches the inbox when it comes due, so callers don't note it.
-      return remind(isLocked(app) && a.cancel == null ? { ...a, title: library.get(app)?.name ?? "Reminder", body: "Locked: open the app to see it" } : a, app || "utopia"); // a locked app's reminders carry none of its data
-  }
-  throw new Error(`Unknown native ${kind}`);
+  return def.run({ kind, args, a, text: typeof args === "string" ? args : String(a.text ?? a.message ?? ""), web: Platform.OS === "web", app });
 }
+
+// Each native registers here (registry.ts; its permission is in catalog.ts, which package.ts reads without loading the device modules).
+defineNative("tool", { run: async ({ a }: Call) => {
+{ // a built-in tool (packages/tools, if Utopia has them): runs right here on the device
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // two frames: "Running…" is on screen before heavy work holds the JS thread
+  const run = runTool(String(a.id), (a.input ?? {}) as Record<string, unknown>, toolFiles);
+  if (!run) throw new Error(`No tool ${String(a.id)}`);
+  return run.catch((e: Error) => ({ ok: false, text: `⚠️ ${e.message}`, files: [] }));
+}
+} });
+defineNative("publish", { run: async ({ a, app }: Call) => {
+// an event on the data channel, under the calling app's own id (channel.ts checks it)
+  return (await import("../../src/utopia/channel")).open(app).publish(String(a.event ?? ""), a.data);
+} });
+defineNative("connector", { run: async ({ a, app }: Call) => {
+// an outside service the app lists, on the account you connected (connectors.ts): never the token itself
+  return runConnector(app, library.get(app)?.utopia.connectors, a);
+} });
+defineNative("shareFile", { run: async ({ a, web }: Call) => {
+{ // a tool's result: its file if it made one, else its text; or text an app made, as a named file ({name, text, mime})
+  if (typeof a.name === "string" && a.name && typeof a.text === "string") return sendFile(a.name.replace(/[\\/:]/g, "-"), a.text, String(a.mime ?? "text/plain"));
+  const f = (a as Partial<Shown>).files?.[0];
+  if (!f) return native("share", String(a.text ?? ""));
+  if (web) return void Object.assign(document.createElement("a"), { href: f.uri, download: f.name }).click();
+  return void (await Sharing.shareAsync(f.uri, { mimeType: f.mime || undefined, dialogTitle: f.name }));
+}
+} });
+defineNative("haptic", { run: async ({ web }: Call) => {
+  return web ? void navigator.vibrate?.(15) : void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+} });
+defineNative("share", { run: async ({ text, web }: Call) => {
+  if (web) return navigator.share ? navigator.share({ text }).catch(() => undefined) : Clipboard.setStringAsync(text).then(() => undefined);
+  return void (await Share.share({ message: text }));
+} });
+defineNative("clipboard", { run: async ({ text }: Call) => {
+  return void (await Clipboard.setStringAsync(text));
+} });
+defineNative("speak", { run: async ({ text }: Call) => {
+  return void Speech.speak(text);
+} });
+defineNative("openUrl", { run: async ({ args, a }: Call) => {
+  return void Linking.openURL(String(typeof args === "string" ? args : a.url));
+} });
+defineNative("pickImage", { run: async ({ a, web, app }: Call) => {
+{
+  // camera:true → let the person choose camera or library; camera:false → library only
+  const pick = web || !a.camera ? 1 : await choose("Add a photo", ["Take photo", "Choose from library"]);
+  if (pick < 0) return undefined;
+  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
+  const r = pick === 0 ? await ImagePicker.launchCameraAsync({ quality: 0.6 }) : await ImagePicker.launchImageLibraryAsync({ quality: 0.6 });
+  return r.canceled ? undefined : keepPhoto(r.assets[0].uri, app);
+}
+} });
+defineNative("location", { run: async () => {
+{
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
+  const pos = await timeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 15000, "No GPS fix").catch(() => Location.getLastKnownPositionAsync());
+  if (!pos) throw new Error("Couldn't find where you are. Try again outside or with Wi-Fi on.");
+  return { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
+}
+} });
+defineNative("heading", { run: async ({ web }: Call) => {
+{
+  if (web) return webHeading();
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Compass isn't available here");
+  const h = await timeout(Location.getHeadingAsync(), 8000, "No compass reading (no magnetometer?)").catch((e) => { throw new Error(e?.message || "This device has no compass"); });
+  const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
+  if (!(deg >= 0)) throw new Error("This device has no compass");
+  return Math.round(deg);
+}
+} });
+defineNative("dictate", { run: async ({ a }: Call) => {
+{
+  if (!STT.isRecognitionAvailable()) throw new Error("Speech recognition isn't available on this device");
+  await need(STT.requestPermissionsAsync(), "Speech recognition");
+  return new Promise((done, fail) => {
+    let heard = "";
+    const subs = [
+      STT.addListener("result", (e) => void (heard = e.results[0]?.transcript ?? heard)),
+      STT.addListener("error", (e) => (off(), e.error === "no-speech" ? done("") : fail(new Error(e.message)))),
+      STT.addListener("end", () => (off(), done(heard))),
+    ];
+    const off = () => subs.forEach((x) => x.remove());
+    STT.start({ lang: String(a.lang ?? "en-US"), interimResults: true, continuous: false });
+  });
+}
+} });
+defineNative("record", { run: async ({ a, web, app }: Call) => {
+{
+  // first call starts, second call stops and returns the saved audio
+  if (recorder) {
+    const r = recorder;
+    recorder = null;
+    await r.stop();
+    return r.uri ? keep(r.uri, web ? "" : "m4a", app, a.keep === false) : undefined; // the web's recording type gives its extension
+  }
+  await need(requestRecordingPermissionsAsync(), "Microphone");
+  await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+  recorder = new AudioModule.AudioRecorder(RecordingPresets.HIGH_QUALITY);
+  await recorder.prepareToRecordAsync();
+  recorder.record();
+  return "recording";
+}
+} });
+defineNative("play", { run: async ({ args, a }: Call) => {
+  await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+  return void createAudioPlayer(await playable(String(typeof args === "string" ? args : a.uri))).play();
+} });
+defineNative("dropFile", { run: async ({ args, a, web }: Call) => {
+{ // frees a file pickFile/record kept, once the app no longer needs it
+  const uri = String(typeof args === "string" ? args : (a.uri ?? "")), n = fileOf(uri);
+  if (n) { // once the app has saved its change; kept while anything here still names it (the same file twice, History)
+    fresh.delete(n);
+    setTimeout(() => void sweep([n]).catch(() => undefined), 2000);
+    return true;
+  }
+  if (uri.startsWith("media:")) return caches.open(MEDIA).then((c) => c.delete(mediaKey(uri.slice(6))));
+  if (!web && uri.startsWith(Paths.document.uri)) return (new File(uri).delete(), true);
+  return false;
+}
+} });
+defineNative("loop", { run: async ({ a }: Call) => {
+{
+  // Plays a queue of sounds in order, each its own number of `times` (or one `uri`), round after round: `rounds` times
+  // (one uri: `times`), `for` a while or `until` a clock time; with the screen off too (background audio + lock-screen
+  // controls). With nothing to play it only waits (YouTube loops). Resolves {played, why: count|time|stopped} at the end.
+  looping?.("stopped");
+  if (a.stop) return "stopped";
+  const list = (Array.isArray(a.queue) ? a.queue : a.uri ? [{ uri: a.uri, title: a.title }] : []) as Record<string, unknown>[];
+  const queue = await Promise.all(list.filter((q) => q?.uri).map(async (q) => {
+    const uri = await playable(String(q.uri));
+    return { uri, made: uri !== String(q.uri), title: String(q.title || q.name || a.title || "Audio loop"), times: Math.max(1, Math.floor(Number(q.times) || 1)) };
+  }));
+  const rounds = Math.floor(Number(Array.isArray(a.queue) ? a.rounds : a.times) || 0), endsAt = loopEndsAt(a);
+  if (queue.length) await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix", allowsRecording: false });
+  const player = queue.length ? createAudioPlayer(queue[0].uri) : null;
+  let played = 0, at = 0, reps = 0, round = 0;
+  const show = () => player?.setActiveForLockScreen(true, { title: queue[at].title, artist: "Utopia" });
+  return new Promise((done) => {
+    const end = (why: string) => {
+      if (looping !== end) return;
+      looping = null;
+      clearTimeout(timer);
+      sub?.remove();
+      player?.pause();
+      player?.setActiveForLockScreen(false);
+      player?.remove();
+      queue.forEach((q) => q.made && URL.revokeObjectURL(q.uri));
+      done({ played, why });
+    };
+    const timer = endsAt < Infinity ? setTimeout(() => end("time"), endsAt - Date.now()) : undefined;
+    const sub = player?.addListener("playbackStatusUpdate", (st) => {
+      if (Date.now() >= endsAt) return end("time"); // timers may sleep with the screen off; playback updates keep coming
+      if (!st.didJustFinish) return;
+      played++;
+      if (++reps < queue[at].times) return void player.seekTo(0).then(() => player.play());
+      reps = 0;
+      if (++at >= queue.length && ((at = 0), rounds && ++round >= rounds)) return end("count");
+      if (queue.length === 1) return void player.seekTo(0).then(() => player.play());
+      player.replace(queue[at].uri);
+      show();
+      player.play();
+    });
+    looping = end;
+    if (!player) return;
+    player.loop = !rounds && queue.length === 1 && queue[0].times === 1; // gapless when there's nothing to count
+    show();
+    player.play();
+  });
+}
+} });
+defineNative("pickContact", { run: async ({ web }: Call) => {
+{
+  if (web) {
+    const nav = navigator as unknown as { contacts?: { select: (f: string[]) => Promise<{ name?: string[]; tel?: string[]; email?: string[] }[]> } };
+    if (!nav.contacts) throw new Error("Contact picking isn't available in this browser");
+    const [c] = await nav.contacts.select(["name", "tel", "email"]);
+    return c && { name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "", email: c.email?.[0] ?? "" };
+  }
+  const c = await Contacts.presentContactPickerAsync();
+  return c ? { name: c.name || [c.firstName, c.lastName].filter(Boolean).join(" "), phone: c.phoneNumbers?.[0]?.number ?? "", email: c.emails?.[0]?.email ?? "" } : undefined;
+}
+} });
+defineNative("addEvent", { run: async ({ a, text, web }: Call) => {
+{
+  const start = when(a.at ?? a.start ?? new Date().toISOString()), end = new Date(start.getTime() + (Number(a.minutes) || 60) * 6e4);
+  const title = String(a.title ?? "Event");
+  if (web) {
+    const t = (d: Date) => d.toISOString().replace(/[-:]|\.\d+/g, "");
+    const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:${Date.now()}@utopia\nDTSTAMP:${t(new Date())}\nDTSTART:${t(start)}\nDTEND:${t(end)}\nSUMMARY:${title}\nDESCRIPTION:${String(a.notes ?? "")}\nEND:VEVENT\nEND:VCALENDAR`;
+    Object.assign(document.createElement("a"), { href: `data:text/calendar,${encodeURIComponent(ics)}`, download: "event.ics" }).click();
+    return "added";
+  }
+  const r = await Calendar.createEventInCalendarAsync({ title, startDate: start, endDate: end, notes: a.notes ? String(a.notes) : undefined, location: a.place ? String(a.place) : undefined, allDay: a.allDay === true || undefined, timeZone: a.tz ? String(a.tz) : undefined, recurrenceRule: recurrence(a.rule) });
+  return r.action === "saved" ? "added" : undefined;
+}
+} });
+defineNative("unlock", { run: async ({ a, web }: Call) => {
+{
+  if (web) {
+    const r = await webPasskey();
+    if (r !== "none") return r === "ok";
+    throw new Error("Face ID / fingerprint isn't set up on this device");
+  }
+  if (!(await LocalAuth.hasHardwareAsync()) || !(await LocalAuth.isEnrolledAsync())) throw new Error("Face ID / fingerprint isn't set up on this device");
+  return (await LocalAuth.authenticateAsync({ promptMessage: String(a.reason ?? "Unlock") })).success;
+}
+} });
+defineNative("scan", { run: async ({ web }: Call) => {
+{
+  const codes: BarcodeType[] = ["qr", "ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "pdf417", "datamatrix"];
+  await need(Camera.requestCameraPermissionsAsync(), "Camera");
+  if (web) {
+    if (!webScan.open) throw new Error("Scanning needs the app's screen open");
+    return webScan.open(codes);
+  }
+  return new Promise((done) => {
+    // Android's scanner is its own screen: coming back without a code means it was closed.
+    const end = (v?: string) => (sub.remove(), back.remove(), done(v));
+    const sub = CameraView.onModernBarcodeScanned((e) => (Platform.OS === "ios" && CameraView.dismissScanner(), end(e.data)));
+    const back = AppState.addEventListener("change", (s) => s === "active" && setTimeout(end, 800));
+    CameraView.launchScanner({ barcodeTypes: codes });
+  });
+}
+} });
+defineNative("battery", { run: async ({ web }: Call) => {
+{
+  const level = web ? (await (navigator as unknown as { getBattery?: () => Promise<{ level: number }> }).getBattery?.())?.level : await Battery.getBatteryLevelAsync();
+  if (level == null || level < 0) throw new Error("Battery level isn't available here");
+  return Math.round(level * 100);
+}
+} });
+defineNative("call", { run: async ({ args, a }: Call) => {
+  return void Linking.openURL(`tel:${String(typeof args === "string" ? args : a.phone).replace(/[^\d+]/g, "")}`);
+} });
+defineNative("sms", { run: async ({ a }: Call) => {
+  return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${Platform.OS === "ios" ? "&" : "?"}${q({ body: a.text })}`);
+} });
+defineNative("email", { run: async ({ a }: Call) => {
+  return void Linking.openURL(`mailto:${String(a.to ?? "")}?${q({ subject: a.subject, body: a.text })}`);
+} });
+defineNative("fetch", { run: async ({ args, a }: Call) => {
+{
+  const url = String(typeof args === "string" ? args : a.url);
+  const r = await timeout(fetch(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
+  if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `${new URL(url).hostname} said ${r.status}`);
+  const body = await r.text();
+  if (body.length > 1_000_000) throw new Error("That reply is too big");
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+}
+} });
+defineNative("pickFile", { run: async ({ a, text, web, app }: Call) => {
+{
+  if (a.text === true) { // a text file's words, not a kept copy: {name: "", text} (.ics, .csv)
+    const text = await pickText(Array.isArray(a.types) ? a.types.map(String) : ["*/*"]);
+    return text == null ? undefined : { name: "", text: text.slice(0, 1_000_000) };
+  }
+  const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
+  if (r.canceled) return undefined;
+  const f = r.assets[0];
+  if (a.text) return { name: f.name, size: f.size ?? 0, text: await (web ? fetch(f.uri).then((x) => x.text()) : new File(f.uri).text()) }; // text: true → its words, nothing kept (a bank statement to parse)
+  // keep:false: a media file (media:…), so a long track isn't copied into the app's saved data
+  return { name: f.name, size: f.size ?? 0, uri: await keep(f.uri, /\.([^.]+)$/.exec(f.name)?.[1] ?? "bin", app, a.keep === false) };
+}
+} });
+defineNative("steps", { run: async ({ web }: Call) => {
+{
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  if (Platform.OS === "android") { // Android keeps step history in Health Connect
+    const HC = require("react-native-health-connect") as typeof import("react-native-health-connect");
+    if (!(await HC.initialize())) throw new Error("Step counting needs Health Connect");
+    const steps = (l: { recordType: string }[]) => l.some((p) => p.recordType === "Steps");
+    if (!steps(await HC.getGrantedPermissions()) && !steps(await HC.requestPermission([{ accessType: "read", recordType: "Steps" }]))) {
+      HC.openHealthConnectSettings(); // Android won't ask twice: send the person to the switch
+      throw new Error("Turn on Steps for Utopia in Health Connect, then try again");
+    }
+    return (await HC.aggregateRecord({ recordType: "Steps", timeRangeFilter: { operator: "between", startTime: start.toISOString(), endTime: new Date().toISOString() } })).COUNT_TOTAL ?? 0;
+  }
+  if (web || !(await Pedometer.isAvailableAsync()) || !(await Pedometer.requestPermissionsAsync()).granted) throw new Error("Step counting isn't available on this device");
+  return (await Pedometer.getStepCountAsync(start, new Date())).steps;
+}
+} });
+defineNative("health", { run: async ({ args, a }: Call) => {
+{ // health.ts: per-day numbers, or workouts; phones and iPads only
+  const type = String(typeof args === "string" ? args : a.type) as HealthType;
+  if (!HEALTH_TYPES.includes(type)) throw new Error(`Health data type must be one of ${HEALTH_TYPES.join(", ")}`);
+  if (Platform.OS === "android") return healthConnect(require("react-native-health-connect"), type, daysBack(a.days));
+  if (Platform.OS === "ios") return healthKit(require("@kingstinct/react-native-healthkit"), type, daysBack(a.days));
+  throw new Error("Health data isn't available here: only iPhone, iPad and Android phones have it");
+}
+} });
+defineNative("paste", { run: async () => {
+  return (await Clipboard.getStringAsync()) || "";
+} });
+for (const k of ["print", "pdf"]) defineNative(k, { run: async ({ kind, args, a, web }: Call) => {
+{
+  // text or markdown (or html) → the system print sheet, or a PDF to share; the web prints, where "Save as PDF" is one tap
+  const src = String(a.html ?? a.text ?? args ?? ""), title = a.title ? `<h1>${String(a.title)}</h1>` : "";
+  const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : MarkdownIt({ linkify: true }).render(src)}</body></html>`;
+  if (kind === "print" || web) return void (await Print.printAsync({ html }));
+  const { uri } = await Print.printToFileAsync({ html });
+  await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+  return uri;
+}
+} });
+defineNative("awake", { run: async ({ args, a }: Call) => {
+// keep the screen on (args false turns it back off); best effort: a refused wake lock never stops the app's action
+  try {
+    if (args === false || a.on === false) return await deactivateKeepAwake("utopia"), false;
+    return await activateKeepAwakeAsync("utopia"), true;
+  } catch {
+    return false;
+  }
+} });
+defineNative("brightness", { run: async ({ args, a, web }: Call) => {
+{
+  if (web) throw new Error("Screen brightness needs the Utopia phone app");
+  if (args == null) return Math.round((await Brightness.getBrightnessAsync()) * 100);
+  const level = Math.min(100, Math.max(0, Number(a.level ?? args)));
+  await Brightness.setBrightnessAsync(level / 100);
+  return level;
+}
+} });
+defineNative("device", { run: async () => {
+  return { model: Device.modelName ?? "", brand: Device.brand ?? "", os: Platform.OS, version: Device.osVersion ?? "", kind: ["unknown", "phone", "tablet", "desktop", "tv"][Device.deviceType ?? 0] };
+} });
+defineNative("network", { run: async () => {
+{
+  const n = await Network.getNetworkStateAsync();
+  return { online: n.isInternetReachable ?? !!n.isConnected, type: String(n.type ?? "unknown").toLowerCase() };
+}
+} });
+defineNative("locale", { run: async () => {
+{
+  const [l] = Localization.getLocales(), [cal] = Localization.getCalendars();
+  return { language: l?.languageTag ?? "en", region: l?.regionCode ?? "", currency: l?.currencyCode ?? "", timezone: cal?.timeZone ?? "", hour24: !!cal?.uses24hourClock };
+}
+} });
+defineNative("motion", { run: async ({ a, web }: Call) => {
+{
+  // tilt right now ({x, y, z} in g), or {"shake": seconds} → true once the phone is shaken, false if not in time
+  const shake = Number(a.shake) || 0;
+  if (web) return webMotion(shake);
+  if (!(await Accelerometer.isAvailableAsync())) throw new Error("This device has no motion sensor");
+  Accelerometer.setUpdateInterval(80);
+  return new Promise((done) => {
+    const end = (v: unknown) => (sub.remove(), clearTimeout(t), done(v));
+    const t = shake ? setTimeout(() => end(false), shake * 1000) : undefined;
+    const sub = Accelerometer.addListener(({ x, y, z }) => (!shake ? end({ x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2) }) : Math.hypot(x, y, z) > 2.2 && end(true)));
+  });
+}
+} });
+defineNative("pressure", { run: async ({ web }: Call) => {
+{
+  if (web || !(await Barometer.isAvailableAsync())) throw new Error("This device has no barometer");
+  return new Promise((done) => {
+    const sub = Barometer.addListener(({ pressure }) => (sub.remove(), done({ hPa: +pressure.toFixed(1), altitude: Math.round(44330 * (1 - (pressure / 1013.25) ** 0.1903)) })));
+  });
+}
+} });
+defineNative("events", { run: async ({ a, web }: Call) => {
+{
+  if (web) throw new Error("Reading your calendar needs the Utopia phone app");
+  if ((await Calendar.requestCalendarPermissionsAsync()).status !== "granted") throw new Error("Calendar is turned off for Utopia in Settings");
+  const ids = (await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT)).map((x) => x.id);
+  const list = await Calendar.getEventsAsync(ids, new Date(Date.now() - (Number(a.back) || 0) * 864e5), new Date(Date.now() + (Number(a.days) || 7) * 864e5));
+  return list
+    .map((e) => ({ id: e.id, title: e.title, start: new Date(e.startDate).toISOString(), end: new Date(e.endDate).toISOString(), place: e.location ?? "", allDay: !!e.allDay, notes: e.notes ?? "", updated: e.lastModifiedDate ? new Date(e.lastModifiedDate).toISOString() : "", rule: rrule(e.recurrenceRule) }))
+    .sort((x, y) => x.start.localeCompare(y.start)).slice(0, Math.min(500, Number(a.max) || 50));
+}
+} });
+defineNative("address", { run: async ({ a, web }: Call) => {
+{
+  if (web) throw new Error("Street addresses need the Utopia phone app");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
+  const at = a.lat != null ? { latitude: Number(a.lat), longitude: Number(a.lng) } : (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })).coords;
+  const [p] = await Location.reverseGeocodeAsync(at);
+  return p && { name: p.name ?? "", street: [p.streetNumber, p.street].filter(Boolean).join(" "), city: p.city ?? "", region: p.region ?? "", country: p.country ?? "", postal: p.postalCode ?? "", text: [p.name, p.city, p.country].filter(Boolean).join(", ") };
+}
+} });
+defineNative("navigate", { run: async ({ args, a }: Call) => {
+{
+  const to = encodeURIComponent(a.lat != null ? `${a.lat},${a.lng}` : String(a.to ?? args));
+  return void Linking.openURL(Platform.OS === "ios" ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
+}
+} });
+defineNative("badge", { run: async ({ args, a, web }: Call) => {
+{
+  const n = Math.max(0, Math.round(Number(a.count ?? args) || 0));
+  if (web) await (navigator as unknown as { setAppBadge?: (n: number) => Promise<void> }).setAppBadge?.(n);
+  else await Notifications.setBadgeCountAsync(n);
+  return n;
+}
+} });
+defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
+{
+  const uri = String(a.uri ?? args);
+  if (web) return void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
+  if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new Error("Saving to Photos is turned off for Utopia in Settings");
+  await MediaLibrary.saveToLibraryAsync(uri);
+  return "saved";
+}
+} });
+defineNative("pickVideo", { run: async ({ a, web, app }: Call) => {
+{
+  const pick = web || !a.camera ? 1 : await choose("Add a video", ["Record video", "Choose from library"]);
+  if (pick < 0) return undefined;
+  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
+  const opts = { mediaTypes: ["videos" as const], videoMaxDuration: Number(a.seconds) || 60 };
+  const r = pick === 0 ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+  return r.canceled ? undefined : keep(r.assets[0].uri, "mp4", app);
+}
+} });
+defineNative("thumbnail", { run: async ({ args, a, web }: Call) => {
+{ // media.ts: a small thumbnail for an attachment (pickImage/pickFile/folder). Web makes one with a canvas; phones keep the full-res file, which Image/Media renders downscaled.
+  const uri = String(typeof args === "string" ? args : a.uri ?? "");
+  if (!uri) throw new Error("thumbnail needs an image uri");
+  return web ? thumbnail(uri, Number(a.size) || 256) : uri;
+}
+} });
+defineNative("ocr", { run: async ({ args, a, text, web }: Call) => {
+{ // text from a photo, on the device: Apple Vision / ML Kit (expo-text-extractor) on phones, Vision through the Mac app, else the browser's own detector
+  const uri = String(typeof args === "string" ? args : a.uri ?? "");
+  if (!uri) throw new Error("ocr needs an image uri");
+  if (!web) {
+    const ocr = requireOptionalNativeModule<{ isSupported: boolean; extractTextFromImage(uri: string): Promise<string[]> }>("ExpoTextExtractor"); // expo-text-extractor
+    if (!ocr?.isSupported) throw new Error("Reading text from photos isn't available in this Utopia build on this device");
+    return (await ocr.extractTextFromImage(uri)).join("\n");
+  }
+  const m = macApp() ? await mac() : null;
+  const text = m?.has("ocr") ? await m.call<string>("ocr", { data: b64(await (await fetch(uri)).arrayBuffer()) }) : await ocrImage(uri);
+  if (text === null) throw new Error("This browser can't read text from images");
+  return text;
+}
+} });
+defineNative("mediaSearch", { run: async ({ args, a }: Call) => {
+// on-device ranking over media text (OCR, captions, transcripts, file names); nothing leaves the device → [{id, score}] best first
+  return searchMedia(String(a.query ?? (typeof args === "string" ? args : "")), Array.isArray(a.items) ? (a.items as MediaItem[]) : [], Number(a.limit) || 20);
+} });
+// picture.tsx: an Svg / Skia / VegaChart drawing as a PNG kept in the app's files → its uri (for Image, a widget, a notification's `image`)
+defineNative("picture", { run: async ({ a, app }: Call) => keep(await makePicture(a as PictureArgs, library.get(app)?.utopia.hosts ?? []), "png", app) });
+defineNative("nfc", { run: async ({ a, web }: Call) => {
+{
+  // write: "<text or url>" writes a tag; otherwise hold a tag to read → {id, text} (text records and links).
+  // A url like utopia://run/<app>/<action> written here opens Utopia and runs it through the action links (same consent).
+  const toWrite = a.write != null ? String(a.write) : undefined;
+  const isUri = (s: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || /^(mailto|tel|sms|geo):/i.test(s);
+  if (web) {
+    const R = (globalThis as unknown as { NDEFReader?: new () => { scan(): Promise<void>; write(m: unknown): Promise<void>; onreading: (e: { serialNumber: string; message: { records: { data: DataView }[] } }) => void } }).NDEFReader;
+    if (!R) throw new Error("NFC isn't available in this browser");
+    const r = new R();
+    if (toWrite !== undefined) return void (await r.write(isUri(toWrite) ? { records: [{ recordType: "url", data: toWrite }] } : toWrite));
+    await r.scan();
+    return new Promise((done) => (r.onreading = (e) => done({ id: e.serialNumber, text: e.message.records[0] ? new TextDecoder().decode(e.message.records[0].data) : "" })));
+  }
+  const N = require("react-native-nfc-manager") as typeof import("react-native-nfc-manager");
+  if (!(await N.default.isSupported())) throw new Error("This phone has no NFC");
+  await N.default.start();
+  try {
+    await N.default.requestTechnology(N.NfcTech.Ndef, { alertMessage: String(a.prompt ?? (toWrite !== undefined ? "Hold a tag to write it" : "Hold a tag near the phone")) });
+    if (toWrite !== undefined) {
+      const msg = N.Ndef.encodeMessage([isUri(toWrite) ? N.Ndef.uriRecord(toWrite) : N.Ndef.textRecord(toWrite)]);
+      if (!msg) throw new Error("Couldn't build that tag");
+      await N.default.writeNdefMessage(msg);
+      return "written";
+    }
+    const tag = await N.default.getTag(), rec = tag?.ndefMessage?.[0], bytes = rec ? Uint8Array.from(rec.payload as number[]) : null;
+    return { id: tag?.id ?? "", text: !bytes ? "" : String.fromCharCode(...(rec!.type as number[])) === "U" ? N.Ndef.uri.decodePayload(bytes) : N.Ndef.text.decodePayload(bytes) };
+  } finally {
+    void N.default.cancelTechnologyRequest().catch(() => undefined);
+  }
+}
+} });
+defineNative("smsCode", { run: async ({ a, text }: Call) => {
+{ // the code in the next text the person approves: Google's SMS User Consent (modules/utopia-sms), so never READ_SMS
+  const sms = Platform.OS === "android" ? requireOptionalNativeModule<{ receive(): Promise<string | null> }>("UtopiaSms") : null;
+  if (!sms) throw new Error(Platform.OS === "android" ? "Reading codes from texts needs the newest Utopia app" : `Reading a code from a text isn't possible on this device: ${Platform.OS === "ios" ? "tap the code the keyboard offers" : "type the code"}`);
+  const msg = await sms.receive(); // null: declined; it fails after 5 minutes without a text
+  if (msg == null) return undefined;
+  const code = codeIn(msg);
+  if (!code) throw new Error("That text has no code in it");
+  return code;
+}
+} });
+defineNative("settings", { run: async ({ web }: Call) => {
+  if (web) throw new Error("There are no device settings to open here. Use your browser's site settings");
+  return void Linking.openSettings();
+} });
+defineNative("folder", { run: async () => {
+{
+  // the person's own files in their Utopia folder → [{id, name, url}] for Media / Image
+  const s = await openFolder();
+  if (!s) throw new Error("Connect a folder in Utopia Settings first");
+  return folderFiles(s);
+}
+} });
+defineNative("notify", { run: async ({ a, app }: Call) => {
+// reminders.ts; returns the reminder's id. It reaches the inbox when it comes due, so callers don't note it.
+  return remind(isLocked(app) && a.cancel == null ? { ...a, title: library.get(app)?.name ?? "Reminder", body: "Locked: open the app to see it" } : a, app || "utopia"); // a locked app's reminders carry none of its data
+} });
 
 // --- T12 · child apps on the device's own launcher ---
 // Each app the person chose becomes its own icon on the system launcher, opening Utopia straight into that app (solo) and sharing

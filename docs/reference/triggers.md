@@ -20,6 +20,8 @@ A rule in the Workflows app has a `when`. List triggers fire on a save; the othe
 | `connector` | A connector op with `watch` lists a new item. Asked at most every 5 minutes. | use, args | All (browser-refusing services need the relay on web and Mac) |
 | `webhook` | A JSON post arrives at this device's address on your relay; `field`/`is` filter. | field, is | All, with a sync relay |
 | `place` | You `arrive` at or `leave` a circle (`lat`, `lng`, `radius` m). | lat, lng, radius, on | Phones only |
+| `time_pattern` | Every N minutes (`every_minutes`; in an automation, `minutes: "/N"` or `hours: "/N"`). Never a backlog. | every_minutes | All |
+| `template` | Your own trigger: `poll` (`use` a connector op, or an https `url`, every `every`) read, `value_template` turns false to true. | poll, value_template | All |
 
 ## What a rule can do (`then`)
 

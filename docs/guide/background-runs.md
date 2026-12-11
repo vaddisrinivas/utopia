@@ -10,6 +10,7 @@ Some things in Utopia run on their own: an app's schedule ("reset every midnight
 ## What runs on its own
 
 - **App schedules.** An app can run an action every hour, day, week or month. The app page and Discover sheet show it as "Runs Reset day every day at 00:00".
+- **Runs an app asks for.** An app with the `background` permission can ask to run one of its own actions every hour, day, week or month while it is running (`{"native": "background", "args": {"run": "sync", "every": "day", "at": "07:00"}}`). It runs like a schedule entry: only once you have allowed the app, never with anything that needs the screen, and a failure reaches the Inbox once. At most five per app, kept on this device only.
 - **Workflows.** Rules based on time, battery, network, place, a connector, or a webhook. See [Workflows](workflows.md).
 
 Both are listed with their runs in Settings → Your data & workflows. An app that asks for permissions must be allowed first (open it once). Installing an app runs nothing.

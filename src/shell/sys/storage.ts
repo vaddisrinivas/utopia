@@ -7,7 +7,9 @@ import { secret, setSecret } from "../../../packages/native/secrets";
 import { keepStorage, storageState } from "../../../packages/native/persist";
 import { webPasskeySupported } from "../../../packages/native/webPasskey";
 import { BRAND } from "../../brand";
+import { connectorProblems, type Connector } from "../../utopia/connector";
 import { defaultRelay } from "../../utopia/bundle";
+import type { DavSecret } from "../../utopia/folder";
 import { library, pickText } from "../../utopia/device";
 import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "../../utopia/drive";
 import { connectDrime, drimeOn, forgetDrime } from "../../utopia/drime";
@@ -20,7 +22,7 @@ import { seeded, type Sys } from "./kit";
 
 const ls = () => globalThis.localStorage, web = Platform.OS === "web";
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
-const dav = () => JSON.parse(secret("dav") || "null") as { url: string; user: string; pass: string } | null;
+const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
 const folderName = () => ls().getItem("utopia:folderName") ?? (dav() ? new URL(dav()!.url).host : "");
 const when = (t: number, none: string) => (t ? `Last synced ${new Date(t).toLocaleString()}` : none);
 const synced = () => `✓ Synced ${library.ids().length} apps · ${new Date().toLocaleTimeString()}`;
@@ -35,8 +37,8 @@ const usual = () => defaultRelay() || "nostr"; // "nostr": public Nostr relays, 
 const inUse = () => {
   const at = (t: number) => (t ? `last synced ${new Date(t).toLocaleString()}` : "not synced yet"), name = ls().getItem("utopia:folderName");
   if (library.syncConfig()?.relay === "google") return { mode: "google", text: `Your Google account, ${at(library.syncedAt())}` };
-  if (library.syncConfig()) return { mode: "relay", text: `All your devices, ${at(library.syncedAt())}` };
-  if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
+  if (library.syncConfig()) return { mode: "relay", text: `All your devices, ${at(library.syncedAt())}${library.syncedVia() ? ` (by ${library.syncedVia()})` : ""}` };
+  if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? dav()!.connector?.name ?? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
   return { mode: "device", text: "This device only, nothing leaves it" };
 };
 
@@ -89,7 +91,8 @@ export const storage: Sys = {
     const relay = c && c.relay !== "google" ? c.relay : usual(); // "google": Your Google account's own panel
     return seeded(app, {
       pick: now.mode, relay, code: c?.code ?? library.vaultCode(),
-      dav: d ? d.url.replace("://", `://${d.user ? `${d.user}:${d.pass}@` : ""}`) : "",
+      routes: library.routes().join(", "), addrs: library.peers.manual().join(", "),
+      dav: d && !d.connector ? d.url.replace("://", `://${d.user ? `${d.user}:${d.pass}@` : ""}`) : "",
       more: drimeOn() || !!d, rmore: relay !== usual(), gmore: !!myGoogleClient(),
       fstate: when(library.folderAt(), "Not connected"), rstate: when(library.syncedAt(), "Not set up"),
       gstate: onGoogle() ? when(library.syncedAt(), "") : "",
@@ -137,6 +140,24 @@ export const storage: Sys = {
       forgetDrive();
       forgetDrime();
       return folderNow();
+    },
+    /** Any HTTP storage: a connector's JSON (S3, WebDAV, your own server: docs/guide/storage.md) and the account's key ("user:secret" for AWS). */
+    connector: (a) => {
+      let c: Connector;
+      try { c = JSON.parse(s(a.json)); } catch { return "✗ That isn't JSON"; }
+      const bad = connectorProblems(c)[0] ?? (c.base === "ask" ? "write the storage's address in base" : !["list", "get", "put"].every((o) => c.ops[o]) ? "it needs list, get and put ops" : "");
+      if (bad) return `✗ ${bad}`;
+      const k = s(a.key), i = k.indexOf(":"), split = c.auth.type === "basic" && i > 0;
+      setSecret("dav", JSON.stringify({ url: c.base, user: split ? k.slice(0, i) : "", pass: split ? k.slice(i + 1) : k, connector: c } satisfies DavSecret));
+      forgetDrive();
+      forgetDrime();
+      return folderNow();
+    },
+    /** The order sync tries its routes, and the addresses of your devices to try ("host:port", a Tailscale name works). Empty: the default order. */
+    routes: (a) => {
+      library.setRoutes(s(a.routes));
+      library.peers.setManual(s(a.addrs).split(/[\s,]+/).filter(Boolean));
+      return `✓ Sync tries: ${library.routes().join(" → ")}`;
     },
     folderSync: folderNow,
     forget: () => forgetFolder().then(() => "Not connected"),

@@ -56,6 +56,19 @@ class UtopiaNearbyModule : Module() {
       thread { try { adopt(conn, Socket(p.first, p.second), false) } catch (e: Exception) { emit("closed", mapOf("conn" to conn)) } }
       conn
     }
+    Function("dial") { host: String, port: Int -> // a paired device's remembered address (the page dials only those; the same handshake proves who answers)
+      if (port !in 1..65535) return@Function null
+      val conn = UUID.randomUUID().toString()
+      thread {
+        try {
+          val s = Socket()
+          s.connect(java.net.InetSocketAddress(host, port), 5000)
+          emit("addr", mapOf("conn" to conn, "addr" to addr(s.inetAddress, port)))
+          adopt(conn, s, false)
+        } catch (e: Exception) { emit("closed", mapOf("conn" to conn)) }
+      }
+      conn
+    }
     Function("send") { conn: String, line: String ->
       val s = conns[conn] ?: return@Function
       writing.execute { try { s.getOutputStream().apply { write((line + "\n").toByteArray()); flush() } } catch (e: Exception) { drop(conn) } }
@@ -99,12 +112,17 @@ class UtopiaNearbyModule : Module() {
         if (host != null) {
           peers[s.serviceName] = host to s.port
           val a = s.attributes
-          emit("peer", mapOf("id" to s.serviceName, "via" to "lan", "tag" to a["t"]?.let { String(it) }, "pair" to a["p"]?.let { String(it) }))
+          emit("peer", mapOf("id" to s.serviceName, "via" to "lan", "addr" to addr(host, s.port), "tag" to a["t"]?.let { String(it) }, "pair" to a["p"]?.let { String(it) }))
         }
         done.countDown()
       }
     })
     done.await(10, java.util.concurrent.TimeUnit.SECONDS)
+  }
+
+  private fun addr(a: InetAddress, port: Int): String {
+    val h = (a.hostAddress ?: "").substringBefore('%')
+    return if (h.contains(':')) "[$h]:$port" else "$h:$port"
   }
 
   private fun adopt(conn: String, s: Socket, incoming: Boolean) {

@@ -658,23 +658,6 @@
      "native": "haptic"
     }
    ],
-   "recipe": [
-    {
-     "reset": "/draft"
-    },
-    {
-     "patch": "/draft",
-     "with": {
-      "@path": "/$event/r"
-     }
-    },
-    {
-     "go": "new"
-    },
-    {
-     "toast": "Recipe loaded — check it and save"
-    }
-   ],
    "new": [
     {
      "reset": "/draft"
@@ -1317,6 +1300,49 @@
       }
      ]
     }
+   ],
+   "recipeYaml": [
+    {
+     "set": "/draft/yaml",
+     "to": {
+      "@path": "/$event/y"
+     }
+    },
+    {
+     "toast": "Recipe is in the YAML box: check it, then tap Apply"
+    }
+   ],
+   "showYaml": [
+    {
+     "set": "/draft/yaml",
+     "to": {
+      "@path": "/$apps/$yaml"
+     }
+    },
+    {
+     "set": "/yamlErr",
+     "to": ""
+    }
+   ],
+   "applyYaml": [
+    {
+     "set": "/yamlErr",
+     "to": ""
+    },
+    {
+     "set": "/yamlIn",
+     "to": {
+      "@path": "/draft/yaml"
+     }
+    },
+    {
+     "toast": "Workflows updated from YAML"
+    }
+   ],
+   "blocks": [
+    {
+     "go": "blocks"
+    }
    ]
   },
   "widget": [
@@ -1369,9 +1395,12 @@
       "useLabel": "",
       "a1": "",
       "v1": "",
-      "args": {}
+      "args": {},
+      "yaml": ""
      },
-     "view": {}
+     "view": {},
+     "yamlIn": "",
+     "yamlErr": ""
     },
     "components": [
      {
@@ -1387,6 +1416,11 @@
        "rec_h",
        "rec_sub",
        "recipes",
+       "yaml_h",
+       "yaml_sub",
+       "yaml_text",
+       "yaml_err",
+       "yaml_row",
        "how"
       ]
      },
@@ -1536,7 +1570,23 @@
         "values": [
          "**",
          {
-          "@path": "name"
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "name"
+             }
+            }
+           },
+           "then": {
+            "@path": "alias"
+           },
+           "else": {
+            "@path": "name"
+           }
+          }
          },
          "**"
         ]
@@ -1548,50 +1598,88 @@
       "id": "fl_when",
       "component": "Text",
       "text": {
-       "@call": "concat",
+       "@call": "if",
        "args": {
-        "values": [
-         "When ",
-         {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@call": "isEmpty",
-            "args": {
-             "value": {
-              "@path": "onLabel"
-             }
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "triggers"
             }
-           },
-           "then": {
-            "@path": "on"
-           },
-           "else": {
-            "@path": "onLabel"
-           }
-          }
-         },
-         " → ",
-         {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@call": "isEmpty",
-            "args": {
-             "value": {
-              "@path": "thenLabel"
-             }
-            }
-           },
-           "then": {
-            "@path": "then"
-           },
-           "else": {
-            "@path": "thenLabel"
            }
           }
          }
-        ]
+        },
+        "then": "Home Assistant format: edit it as YAML below",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "trigger"
+              }
+             }
+            }
+           }
+          },
+          "then": "Home Assistant format: edit it as YAML below",
+          "else": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "When ",
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "onLabel"
+                 }
+                }
+               },
+               "then": {
+                "@path": "on"
+               },
+               "else": {
+                "@path": "onLabel"
+               }
+              }
+             },
+             " → ",
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "thenLabel"
+                 }
+                }
+               },
+               "then": {
+                "@path": "then"
+               },
+               "else": {
+                "@path": "thenLabel"
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
        }
       }
      },
@@ -1707,7 +1795,7 @@
      {
       "id": "rec_sub",
       "component": "Text",
-      "text": "Each fills in a workflow you can tweak before saving. Both apps must be switched on in Settings → Your data.",
+      "text": "Each puts a workflow in the YAML box below, in Home Assistant's automation format. Look it over, then tap Apply. Both apps must be switched on in Settings → Your data.",
       "variant": "caption"
      },
      {
@@ -1726,16 +1814,9 @@
       "child": "note_alert_t",
       "action": {
        "event": {
-        "name": "recipe",
+        "name": "recipeYaml",
         "context": {
-         "r": {
-          "name": "Note alert",
-          "on": "notes/pages",
-          "onLabel": "📝 Notes › pages",
-          "then": "notify",
-          "thenLabel": "🔔 Notify me",
-          "text": "New note: {title}"
-         }
+         "y": "alias: New note → notify me\nid: note-alert\nmode: single\ntriggers:\n  - trigger: state\n    entity_id: notes/pages\n    event: added\nactions:\n  - action: notify\n    data:\n      message: \"New note: {title}\"\n"
         }
        }
       }
@@ -1751,16 +1832,9 @@
       "child": "spend_alert_t",
       "action": {
        "event": {
-        "name": "recipe",
+        "name": "recipeYaml",
         "context": {
-         "r": {
-          "name": "Spend alert",
-          "on": "money/expenses",
-          "onLabel": "💸 Money › expenses",
-          "then": "notify",
-          "thenLabel": "🔔 Notify me",
-          "text": "Spent {amount} on {cat}"
-         }
+         "y": "alias: New expense → notify me\nid: spend-alert\nmode: queued\ntriggers:\n  - trigger: state\n    entity_id: money/expenses\n    event: added\nactions:\n  - action: notify\n    data:\n      message: \"Spent {amount} on {cat}\"\n"
         }
        }
       }
@@ -1776,19 +1850,9 @@
       "child": "grocery_note_t",
       "action": {
        "event": {
-        "name": "recipe",
+        "name": "recipeYaml",
         "context": {
-         "r": {
-          "name": "Groceries to notes",
-          "on": "grocery-run/items",
-          "onLabel": "🛒 Grocery Run › items",
-          "then": "notes/pages",
-          "thenLabel": "📝 Notes › pages",
-          "f1": "title",
-          "t1": "Buy {name}",
-          "f2": "body",
-          "t2": "Aisle {aisle} · {qty}"
-         }
+         "y": "alias: Grocery item → a note\nid: groceries-to-notes\ntriggers:\n  - trigger: state\n    entity_id: grocery-run/items\n    event: added\nactions:\n  - action: add_item\n    target: notes/pages\n    data:\n      title: \"Buy {name}\"\n      body: \"Aisle {aisle} · {qty}\"\n"
         }
        }
       }
@@ -1804,16 +1868,9 @@
       "child": "card_speak_t",
       "action": {
        "event": {
-        "name": "recipe",
+        "name": "recipeYaml",
         "context": {
-         "r": {
-          "name": "Say who I met",
-          "on": "business-card/cards",
-          "onLabel": "🪪 Business Card › cards",
-          "then": "speak",
-          "thenLabel": "🗣️ Read aloud",
-          "text": "Saved {name} from {company}"
-         }
+         "y": "alias: New contact card → read aloud\nid: say-who-i-met\ntriggers:\n  - trigger: state\n    entity_id: business-card/cards\n    event: added\nactions:\n  - action: speak\n    data:\n      message: \"Saved {name} from {company}\"\n"
         }
        }
       }
@@ -1826,7 +1883,94 @@
      {
       "id": "how",
       "component": "Markdown",
-      "text": "**How it works** · Templates use `{field}` from the item: `{title}`, `{amount}`, `{name}`… (a time, battery or network rule has `{date}` and `{time}`; a battery one `{level}`; a connector or webhook one the fields it got, plus `{title}`, `{url}` and `{json}`). Workflows run on this phone, between apps you allowed, and a chain stops after a few hops. Time, battery, network, connector and webhook rules run while Utopia is open, once when you come back, never piling up."
+      "text": "**How it works** · Templates use `{field}` from the item: `{title}`, `{amount}`, `{name}`… (a time, battery or network rule has `{date}` and `{time}`; a battery one `{level}`; a connector or webhook one the fields it got, plus `{title}`, `{url}` and `{json}`). Workflows run on this phone, between apps you allowed, and a chain stops after a few hops. Time, battery, network, connector and webhook rules run while Utopia is open, once when you come back, never piling up. Workflows are written as Home Assistant automations (alias, triggers, conditions, actions) and can be edited as YAML above."
+     },
+     {
+      "id": "yaml_h",
+      "component": "Text",
+      "text": "### Workflows as YAML"
+     },
+     {
+      "id": "yaml_sub",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Show all your workflows as YAML (Home Assistant's automation format), change them, and apply. A list replaces your workflows; one workflow is added (or replaces the one with its id). JSON works too."
+     },
+     {
+      "id": "yaml_text",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "YAML",
+      "value": {
+       "@path": "/draft/yaml"
+      },
+      "placeholder": "alias: …\ntriggers:\n  - trigger: state\n    entity_id: app/list\nactions:\n  - action: notify\n    data:\n      message: \"{title}\""
+     },
+     {
+      "id": "yaml_err",
+      "component": "Text",
+      "text": {
+       "@path": "/yamlErr"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "yaml_row",
+      "component": "Row",
+      "children": [
+       "yaml_show",
+       "yaml_blocks",
+       "yaml_apply"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "yaml_show",
+      "component": "Button",
+      "child": "yaml_show_t",
+      "action": {
+       "event": {
+        "name": "showYaml"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "yaml_show_t",
+      "component": "Text",
+      "text": "Show mine as YAML"
+     },
+     {
+      "id": "yaml_blocks",
+      "component": "Button",
+      "child": "yaml_blocks_t",
+      "action": {
+       "event": {
+        "name": "blocks"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "yaml_blocks_t",
+      "component": "Text",
+      "text": "Build with blocks"
+     },
+     {
+      "id": "yaml_apply",
+      "component": "Button",
+      "child": "yaml_apply_t",
+      "action": {
+       "event": {
+        "name": "applyYaml"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "yaml_apply_t",
+      "component": "Text",
+      "text": "Apply"
      }
     ]
    }
@@ -2733,6 +2877,59 @@
       "id": "hook_copy_t",
       "component": "Text",
       "text": "📋 Copy the address"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "blocks",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "bk_t",
+       "bk_sub",
+       "bk_page",
+       "bk_back"
+      ]
+     },
+     {
+      "id": "bk_t",
+      "component": "Text",
+      "text": "## Build with blocks"
+     },
+     {
+      "id": "bk_sub",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Snap triggers, conditions and actions together; it is the same Home Assistant automation as the YAML box. Pick one of yours to change it, or start new, then tap Apply."
+     },
+     {
+      "id": "bk_page",
+      "component": "Embed",
+      "asset": "blocks",
+      "height": 560
+     },
+     {
+      "id": "bk_back",
+      "component": "Button",
+      "child": "bk_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "bk_back_t",
+      "component": "Text",
+      "text": "Back"
      }
     ]
    }

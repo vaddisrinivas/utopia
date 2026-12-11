@@ -6,6 +6,8 @@ import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
 import { keygen, moveNote, recoveryNote, rev, sign, type KeyNote } from "../src/utopia/sign";
 import type { Snapshot } from "../src/utopia/folder";
 import { mergeSnapshots } from "../src/utopia/sync";
+// @ts-expect-error tsx-only script path
+import { loadApp } from "../scripts/devkit.mts";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
@@ -157,7 +159,7 @@ describe("links have limits", () => {
 });
 
 describe("a downloaded app must match its listing", () => {
-  const served = (pkg: object) => vi.stubGlobal("fetch", async () => ({ json: async () => pkg }));
+  const served = (pkg: object) => vi.stubGlobal("fetch", async () => ({ text: async () => JSON.stringify(pkg) }));
   const published = (): UtopiaPackage => { const p = habits(); return { ...p, utopia: { ...p.utopia, rev: rev(p) } }; }; // as publish.mts writes it
   const entry = (p: UtopiaPackage, rev?: string) => ({ ...p, utopia: { ...p.utopia, rev }, url: "https://x.test/a.json" });
   const nope = "This download doesn't match its listing";
@@ -314,5 +316,45 @@ describe("synced apps pass the same gate", () => {
     expect(library.get("habits")).toBeNull();
     library.apply(snap({ habits: sign(habits(), me.secret) }, { signers: { habits: me.key } }));
     expect(library.signer("habits")).toBe(me.key);
+  });
+});
+
+describe("YAML is read wherever JSON is", () => {
+  it("parseText reads JSON first, then YAML; toYaml and back is the same app", async () => {
+    const { parseText, toYaml } = await import("../src/utopia/yaml");
+    expect(parseText('{"a": [1, 2]}')).toEqual({ a: [1, 2] });
+    expect(parseText("a:\n  - 1\n  - two\n")).toEqual({ a: [1, "two"] });
+    expect(() => parseText('{"a": ')).toThrow(/^Not JSON or YAML/);
+    const app = habits();
+    expect(parsePackage(parseText(toYaml(app)))).toEqual(app);
+  });
+
+  it("an app pasted as YAML, or at an address, opens like a link; a file name ending in .yaml or .yml is an app file", async () => {
+    const { toYaml } = await import("../src/utopia/yaml");
+    const { fromAny } = await import("../src/utopia/device");
+    const { isAppFile } = await import("../src/utopia/home");
+    const yaml = toYaml(habits());
+    expect((await fromAny(yaml)).pkg.utopia.id).toBe("habits");
+    expect((await fromAny(JSON.stringify(habits()))).pkg.utopia.id).toBe("habits");
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (u: string) => ({ ok: !u.includes("gone"), status: 404, text: async () => yaml })) as never;
+    try {
+      expect((await fromAny("https://example.com/habits.utopia.yaml")).pkg.utopia.id).toBe("habits");
+      await expect(fromAny("https://example.com/gone.utopia.yaml")).rejects.toThrow("That address said 404");
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect((await fromAny(linkFor(habits()))).pkg.utopia.id).toBe("habits");
+    expect(["a.utopia.yaml", "a.UTOPIA.yml", "a.utopia.json"].map((name) => isAppFile({ file: `file:///x/${name}`, name }))).toEqual([true, true, true]);
+    expect(isAppFile({ file: "file:///x/a.yaml", name: "a.yaml" })).toBe(false);
+  });
+
+  it("the dev tools read a .utopia.yaml", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { toYaml } = await import("../src/utopia/yaml");
+    const f = `${mkdtempSync(`${tmpdir()}/utopia-yaml-`)}/habits.utopia.yaml`;
+    writeFileSync(f, toYaml(habits()));
+    expect(loadApp(f)).toEqual(habits());
   });
 });

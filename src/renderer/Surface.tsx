@@ -105,7 +105,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
   const catalogId = (def["@catalogId"] as string | undefined) ?? surface.catalogId;
   const Renderer = catalogId ? ctx.catalogs.get(catalogId)?.components[def.component] : undefined;
   if (!Renderer) {
-    return __DEV__ ? <Text style={{ color: theme.color.danger }}>[unsupported {def.component}]</Text> : null;
+    return <Text style={{ color: theme.color.muted, fontSize: theme.size.sm }}>{`${def.component}: needs a newer Utopia`}</Text>; // an optional feature this build lacks (utopia.wants): a small note, not a failed app
   }
   const evalCtx: EvalContext = {
     data: surface.data,

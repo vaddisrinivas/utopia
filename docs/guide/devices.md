@@ -44,6 +44,8 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Face ID, fingerprint | No | No | Yes | Yes |
 | Health data | No | No | Yes (Apple Health) | Yes (Health Connect) |
 | NFC | Android Chrome only | No | Yes | Yes |
+| Bluetooth LE devices | Chrome or Edge | No | Yes | Yes |
+| USB serial devices | Chrome or Edge | No | No | No |
 | Contacts | Where the browser allows | No | Yes | Yes |
 | Read a code from a text | No | No | No (use the keyboard's suggestion) | Yes |
 | Text from a photo | Chrome with its text reader on | Yes (Apple Vision) | Yes (Apple Vision) | Yes (ML Kit) |
@@ -55,7 +57,18 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Google Drive sync | Yes | Not yet | Not yet | Not yet |
 | Drime | No | No | Yes | Yes |
 
-The Mac app has no steps, contacts, NFC or health data. It opens `utopia://` links and `.utopia.json` files, and can print.
+The Mac app has no steps, contacts, NFC or health data. It opens `utopia://` links and `.utopia.json`, `.utopia.yaml` and `.utopia.yml` files, and can print.
+
+## Bluetooth and USB serial
+
+An app with the **bluetooth** permission can find, connect to and talk to Bluetooth LE devices: a heart-rate strap, a lamp, a sensor. It can read and write a characteristic and get its notifications. An app only reaches devices it connected itself, and only while Utopia is open.
+
+- **Phones:** Android asks for "Nearby devices" the first time; iPhone asks for Bluetooth. Turn Bluetooth on first.
+- **Browsers:** Chrome and Edge show their own chooser, where you pick the device. Safari and Firefox have no Web Bluetooth, and the Mac app doesn't have it yet: the app says "Bluetooth isn't available here".
+
+An app with the **serial** permission can open a USB serial port (a microcontroller, a GPS puck, a printer's console) in Chrome or Edge, where you pick the port. iPhone, iPad and Android have no way to do this yet, and the app says so.
+
+Both ask you at the screen: finding a device and opening a port can't run from a schedule or a link. App makers: see [native ops](../reference/native.md).
 
 This table is from the code and design notes, not from testing every device. When a feature is not there, the app says so when it tries.
 

@@ -15,6 +15,7 @@ import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextS
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { appColor, readable, theme } from "./theme";
 import { TimeGrid } from "./TimeGrid";
+import { answer, ASSETS, bridgedPage, type Bridged } from "../utopia/bridge";
 
 const c = theme.color, web = Platform.OS === "web";
 /** A library component that loads the first time one shows (charts, the calendar), so they stay out of the app's first load. */
@@ -28,6 +29,8 @@ const Cal = later(() => import("react-native-calendars").then((m) => m.Calendar)
 const PALETTE = c.series;
 /** Hosts the current app declared; remote content (Embed, Lottie) loads only from these. */
 export const KitHosts = createContext<readonly string[]>([]);
+/** The running app, for the pages it carries itself (Embed with `html`). */
+export const KitBridge = createContext<Bridged | null>(null);
 const allowed = (url: string, hosts: readonly string[]) => {
   try {
     const u = new URL(url);
@@ -161,8 +164,32 @@ const Frame = ({ url, autoplay }: { url: string; autoplay?: boolean }) =>
   web ? createElement("iframe", { src: url, style: { border: 0, width: "100%", height: "100%" }, sandbox: "allow-scripts allow-same-origin allow-presentation allow-popups", allow: "autoplay; encrypted-media; fullscreen; picture-in-picture" })
     : <WebView source={{ uri: url, headers: { Referer: `${new URL(url).origin}/` } }} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction={!autoplay}
       originWhitelist={["https://*", "utopia:*"]} onShouldStartLoadWithRequest={(r) => !r.url.startsWith("utopia:")} />; // a page never opens Utopia's own links (runlink.ts); other schemes still go to their apps
+/** A page the app carries itself (`html`), offline: it talks to the app through window.utopia (utopia/bridge.ts). A web page from a host stays display-only: it never gets the app's data. */
+const PageWeb = ({ doc, rt }: { doc: string; rt: Bridged | null }) => {
+  const ref = useRef<{ contentWindow: Window | null }>(null);
+  useEffect(() => {
+    const on = (e: MessageEvent) => e.source === ref.current?.contentWindow && void answer(rt, e.data).then((r) => r && ref.current?.contentWindow?.postMessage(r, "*"));
+    globalThis.addEventListener("message", on);
+    return () => globalThis.removeEventListener("message", on);
+  }, [rt]);
+  return <iframe ref={ref as never} srcDoc={doc} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />; // no allow-same-origin: the page can't touch the app
+};
+const PageNative = ({ doc, rt }: { doc: string; rt: Bridged | null }) => {
+  const ref = useRef<{ injectJavaScript(js: string): void }>(null);
+  return <WebView ref={ref as never} source={{ html: doc }} originWhitelist={["about:*", "data:*"]} onShouldStartLoadWithRequest={(r) => /^(about|data):/.test(r.url)}
+    onMessage={(e) => void answer(rt, e.nativeEvent.data).then((r) => r && ref.current?.injectJavaScript(`window.dispatchEvent(new MessageEvent("message",{data:${JSON.stringify(r)}}));true;`))} />;
+};
 const Embed: ComponentRenderer = ({ def, node }) => {
-  const hosts = useContext(KitHosts), url = node.string(def.url);
+  const hosts = useContext(KitHosts), rt = useContext(KitBridge), url = node.string(def.url), asset = def.asset === undefined ? "" : node.string(def.asset), known = Object.hasOwn(ASSETS, asset);
+  const [shipped, setShipped] = useState<string>();
+  useEffect(() => void (known && ASSETS[asset]!().then(setShipped, () => undefined)), [asset, known]);
+  if (def.html !== undefined || asset) {
+    if (def.html === undefined && !known) return <Text style={{ color: c.muted }}>No page called {asset} in this Utopia</Text>;
+    const html = def.html !== undefined ? node.string(def.html) : shipped;
+    if (html === undefined) return <View style={[box(node.number(def.height) ?? 220), node.style]} />;
+    const P = web ? PageWeb : PageNative;
+    return <View style={[box(node.number(def.height) ?? 220), node.style]} {...node.a11y}><P doc={bridgedPage(html)} rt={rt} /></View>;
+  }
   // allow-scripts + allow-same-origin is safe only for another origin: a same-origin page could remove its own sandbox
   if (!allowed(url, hosts) || (web && new URL(url).origin === globalThis.location?.origin)) return <Text style={{ color: c.muted }}>Embed blocked: not in this app's hosts</Text>;
   return <View style={[box(node.number(def.height) ?? 220), node.style]} {...node.a11y}><Frame url={url} /></View>;

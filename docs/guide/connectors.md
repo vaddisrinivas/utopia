@@ -45,10 +45,14 @@ A webhook rule starts when something posts to your device's address on your rela
 
 Apps can bring their own connector. You can add any number of MCP servers by hand (**Add MCP server**, with presets for Composio, Pipedream, Nango and your tailnet): see [MCP](mcp.md). The full list of fields is in the [connector reference](../reference/connectors.md).
 
+## Services that need more
+
+A connector can describe the awkward parts too, all as data: `sign` (an HMAC header, or AWS Signature V4, so S3 and AWS work), `retry` (a 429 or 5xx tried again, waiting what Retry-After says), `page` on an op (follow cursor, next-link or page-number pages, up to `max`), `map` (reshape the answer with the same `@path` and `@call` values apps use), `form` and a file as the body (uploads), `as: "bytes"` (downloads), and `stream` (live Server-Sent Events or WebSocket). See the [connector reference](../reference/connectors.md). The same ops make [any HTTP storage](storage.md#any-storage-s3-your-own-server).
+
 ## Limits
 
 - Sign-in needs a server that lets apps register themselves; otherwise paste a token.
-- An answer over 1 MB, or a call over 15 seconds, fails.
+- An answer over 1 MB (a downloaded file: 25 MB), or a call over 15 seconds, fails. Files and WebSockets don't go through your relay, and a WebSocket can't send headers: put its key in the query.
 
 ## Where it works
 

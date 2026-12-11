@@ -1,0 +1,19 @@
+{
+  "id": "slim",
+  "about": "A smaller shell: no AI making or chat, and Settings without the power-user sections. Apps, Discover, Settings and Help stay.",
+  "hide": [
+    "create",
+    "chat",
+    "settings/import",
+    "settings/sources",
+    "settings/connections",
+    "settings/features",
+    "settings/quick",
+    "settings/modes",
+    "settings/solo",
+    "settings/lock",
+    "settings/shortcuts",
+    "settings/diagnostics",
+    "home/comingUp"
+  ]
+}

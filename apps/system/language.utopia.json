@@ -6,7 +6,9 @@
     "id": "sys-language",
     "icon": "🌐",
     "actions": {
-      "set": [{ "native": "sys.language.set", "args": { "v": { "@path": "/$event/v" } } }]
+      "set": [{"native": "sys.language.set", "args": {"v": {"@path": "/$event/v"}}}],
+      "install": [{"native": "sys.language.install", "args": {"json": {"@path": "/draft"}}}],
+      "remove": [{"native": "sys.language.remove", "args": {"v": {"@path": "/$event/v"}}}]
     }
   },
   "messages": [
@@ -15,18 +17,25 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {},
+        "dataModel": {"draft": ""},
         "components": [
-          { "id": "root", "component": "Column", "children": ["langs", "note"] },
-          { "id": "langs", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/language/langs" } },
-          { "id": "note", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/language.note" } },
-          { "id": "pill", "component": "Row", "children": ["pillOn", "pillOff"] },
-          { "id": "pillOn", "component": "Column", "children": { "componentId": "onBtn", "path": "on" } },
-          { "id": "pillOff", "component": "Column", "children": { "componentId": "offBtn", "path": "off" } },
-          { "id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
-          { "id": "onText", "component": "Text", "text": { "@path": "label" } },
-          { "id": "offBtn", "component": "Button", "child": "offText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
-          { "id": "offText", "component": "Text", "text": { "@path": "label" } }
+          {"id": "root", "component": "Column", "children": ["langs", "packHead", "packs", "draft", "install", "note"]},
+          {"id": "langs", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/language/langs"}},
+          {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/language.note"}},
+          {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},
+          {"id": "pillOn", "component": "Column", "children": {"componentId": "onBtn", "path": "on"}},
+          {"id": "pillOff", "component": "Column", "children": {"componentId": "offBtn", "path": "off"}},
+          {"id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {"id": "onText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "offBtn", "component": "Button", "child": "offText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {"id": "offText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "packHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/language.pack"}},
+          {"id": "packs", "component": "List", "direction": "horizontal", "children": {"componentId": "packBtn", "path": "/$sys/language/packs"}},
+          {"id": "packBtn", "component": "Button", "child": "packText", "action": {"event": {"name": "remove", "context": {"v": {"@path": "id"}}}}},
+          {"id": "packText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "draft", "component": "TextField", "placeholder": {"@path": "/$sys/t/language.paste"}, "value": {"@path": "/draft"}, "@accessibility": {"label": {"@path": "/$sys/t/language.paste"}}},
+          {"id": "install", "component": "Button", "variant": "primary", "child": "installText", "action": {"event": {"name": "install", "context": {}}}},
+          {"id": "installText", "component": "Text", "text": {"@path": "/$sys/t/language.install"}}
         ]
       }
     }

@@ -13,7 +13,7 @@ import { Fold, FolderIcon, shelve, type Shelf } from "../shell/Folders";
 import { listen } from "../shell/undo";
 import { catalog } from "../utopia/bundled";
 import { library, type Listing } from "../utopia/device";
-import { bigWidgets, comingUp, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
+import { bigWidgets, comingUp, homeCards, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
 import { Image } from "expo-image";
 import type { UtopiaPackage } from "../utopia/package";
 import { soloLive } from "../utopia/solo";
@@ -23,7 +23,7 @@ import { t as tr } from "../shell/strings";
 
 const { color: c, size: t, round: r, space: s } = theme;
 
-const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
+const go = (id: string, screen?: string) => screen ? router.push({ pathname: "/app/[id]/[screen]", params: { id, screen } }) : router.push({ pathname: "/app/[id]", params: { id } });
 const small = { color: c.muted, fontSize: t.sm } as const;
 const frame: ViewStyle = { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: s(5) };
 
@@ -49,11 +49,11 @@ function useHome() {
     const widgetOf = (a: UtopiaPackage) => (got.has(a) ? got.get(a)! : got.set(a, showsWidget(a.utopia.id) ? widget(a) : null).get(a)!);
     return { widgetOf, widgets: (n: number) => { const out: Widget[] = []; for (let i = 0; i < order.length && out.length < n; i++) { const w = widgetOf(order[i]); if (w) out.push(w); } return out; } };
   }, [apps]); // eslint-disable-line react-hooks/exhaustive-deps
-  const soon = useMemo(() => comingUp(apps), [apps]);
+  const soon = useMemo(() => comingUp(apps), [apps]), cards = homeCards(apps); // each card is kept until its app or data changes
   const recent = apps.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at);
   const news = library.inbox().filter((n) => n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length;
   const { shelves, loose } = shelve(ranked); // apps in a folder (a built-in tool in Tools) show in it
-  return { apps, ranked, favorites, widgets, widgetOf, soon, recent, news, use, shelves, loose, menu: useAppMenu() };
+  return { apps, ranked, favorites, widgets, widgetOf, soon, cards, recent, news, use, shelves, loose, menu: useAppMenu() };
 }
 type Home = ReturnType<typeof useHome>;
 
@@ -222,7 +222,12 @@ function IndexPage({ h }: { h: Home }) {
       <View style={{ marginTop: s(4) }}><Search q={q} setQ={setQ} h={h} /></View>
       {!q && (
         <>
-          {h.soon.length > 0 && (
+          {h.cards.map((x) => (
+            <Section bare key={x.app.utopia.id} title={x.title}>
+              <Row line left={<AppIcon app={x.app} size={28} />} title={x.stats.map((s) => `${s.value} ${s.label}`.trim()).join(" · ")} onPress={() => go(x.to.id, x.to.screen)} />
+            </Section>
+          ))}
+          {h.soon.length > 0 && !hidden("home/comingUp") && (
             <Section bare title={tr("launch.comingUp")}>
               {h.soon.map((x) => <Row line key={x.key} left={glyph("radio-button-unchecked", 18, c.muted)} title={x.text} right={`${when(x.date)} · ${x.app.name}`} onPress={() => go(x.app.utopia.id)} />)}
             </Section>

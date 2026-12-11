@@ -44,7 +44,8 @@ A crash `key` is public too. Make the pair with `newHook()` from `src/utopia/hoo
 | `starters` | The apps on the home screen at first run, by id from `apps/` |
 | `solo` | Ship as one app: your fork opens as that app, with its name, icon and colour |
 | `lock` | Kiosk: lock to one app at first run (set an exit code in Settings) |
-| `hide` | Leave out `create` (make apps with AI), `chat` (Ask across your apps) or `discover` (get more apps) |
+| `hide` | Leave out `create` (make apps with AI), `chat` (Ask across your apps) or `discover` (get more apps); also `settings/<section>`, `home/comingUp` or a route like `/scan` |
+| `profile` | A named shell profile that leaves out more, like `slim` (see [Apps that add to Utopia](shell-contributions.md)) |
 | `ai` | A default AI server and model, no key: your Ollama, LiteLLM or company gateway |
 | `relay` | The sync relay new installs fill in |
 

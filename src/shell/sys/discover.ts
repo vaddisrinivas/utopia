@@ -5,7 +5,7 @@ import { scheduleText, WHILE_OPEN } from "../../../packages/runner/schedule";
 import app from "../../../apps/system/discover.utopia.json";
 import { toast } from "../../renderer/ui";
 import { catalog as builtin } from "../../utopia/bundled";
-import { fromLink, library, pickPackage, type Listing } from "../../utopia/device";
+import { fromAny, library, pickPackage, type Listing } from "../../utopia/device";
 import { folderOf, folders, moveTo, newFolder } from "../../utopia/home";
 import { CATEGORIES, categoryOf, connectorAsks, initialData, schedules, type UtopiaPackage } from "../../utopia/package";
 import { parsePack, ruleApps, type Pack } from "../../utopia/pack";
@@ -261,12 +261,12 @@ export const discover: Sys = {
         fail = { at: "file", msg: line(e) };
       }
     },
-    paste: (a) => {
+    paste: async (a) => { // a share link, the address of an app file, or the app's JSON or YAML
       fail = null;
       try {
-        take(fromLink(String(a.link ?? "")));
+        take(await fromAny(String(a.link ?? "")));
       } catch (e) {
-        fail = { at: "link", msg: /^This link|signed|publisher/.test((e as Error).message) ? (e as Error).message : "That link isn't a Utopia app" };
+        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON/.test((e as Error).message) ? (e as Error).message : "That isn't a Utopia app" };
       }
     },
     scan: () => router.push("/scan"),

@@ -3,7 +3,7 @@ import { Linking, ScrollView, View, type HostInstance, type ScrollViewProps } fr
 import type { AppRuntime } from "../utopia/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
 import { A2uiSurface } from "./Surface";
-import { KitHosts } from "./kit";
+import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale } from "../shell/strings";
 
@@ -16,7 +16,9 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
   const current = useSyncExternalStore(subscribe, () => runtime.current, () => runtime.current);
   return (
     <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
-      <A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} />
+      <KitBridge.Provider value={runtime}>
+        <A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} />
+      </KitBridge.Provider>
     </KitHosts.Provider>
   );
 }

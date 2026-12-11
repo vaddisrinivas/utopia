@@ -1,29 +1,29 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×43
+## components ×47
 AudioPlayer 0
 Avatar 495
 Badge 335
 Board 2
-Button 1023
+Button 1024
 Calendar 91
 Card 1020
 Carousel 3
 Chart 659
 CheckBox 876
 ChoicePicker 657
-Column 1023
+Column 1024
 Confetti 201
 Countdown 22
 DateTimeInput 621
 Divider 5
-Embed 1
+Embed 2
 Glass 2
 Glyph 14
 Gradient 28
 Heatmap 259
 Icon 988
-Image 374
+Image 375
 List 1018
 Lottie 2
 Map 2
@@ -35,18 +35,22 @@ Progress 323
 QR 5
 RichText 2
 Ring 206
-Row 1023
+Rive 1
+Row 1024
 Sketch 2
+Skia 1
 Slider 329
 Stat 1009
+Svg 1
 Tabs 38
-Text 1023
+Text 1024
 TextField 1018
 TimeGrid 2
+VegaChart 1
 Video 1
 ShareBar 10 (not in the catalog: a block)
 
-## functions ×92
+## functions ×93
 add: number 102
 addDays: string 627
 addLink: string 1
@@ -74,7 +78,7 @@ folders: any 2
 formatCurrency: string 8
 formatDate: string 38
 formatNumber: string 5
-formatString: string 1023
+formatString: string 1024
 freeSlots: any 1
 fromDevice: any 1
 fromGoogle: any 1
@@ -97,7 +101,7 @@ mergeSync: any 1
 min: number 7
 monthly: any 2
 moveOne: any 2
-mul: number 34
+mul: number 35
 neq: boolean 11
 nextDate: string 0
 nextStart: string 1
@@ -131,6 +135,7 @@ statement: any 2
 statementColumns: any 2
 sub: number 51
 sum: number 670
+t: string 0
 take: any 26
 targets: any 2
 toGoogle: any 1

@@ -9,6 +9,20 @@ summary: How an app names a connector, and the built-in ones (none now: MCP serv
 
 An app lists the connectors it uses in `utopia.connectors`: one of your MCP servers by its key (`mcp-<name>`), or its own connector as JSON. It calls an op with `{"native": "connector", "args": {"use": "<id>.<op>", …}}`. You connect each once in Settings → Connections. See the [guide](../guide/connectors.md) and [MCP](../guide/mcp.md).
 
+## Storage ops and more op fields
+
+Beyond `path`, `method`, `query`, `body`, `type` and `pick`, an op may have:
+
+- `page`: `{"type": "cursor", "param": "after", "next": "meta.next", "max": 5}`. `cursor` sends the answer's `next` field back as `param`; `link` follows the URL in `next` (else the Link header's `rel="next"`) and never leaves the base; `page` counts up `param`. Stops at `max` (5, at most 50). The pages come back as one list.
+- `map`: the picked answer, each item of a list, reshaped with an A2UI value read against it: `{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "${name}!"}}}`.
+- `form`: a multipart form (`{"kind": "{kind}", "file": "{data}"}`); an argument of bytes becomes a file part named by the `name` and `mime` arguments. A `body` that is only `"{data}"` with bytes sends the file itself.
+- `as`: `"bytes"`: the answer comes back as bytes, up to 25 MB.
+- `stream`: `"sse"` or `"ws"`: a live stream, opened with `streamConnector`; each message is picked and mapped like an answer.
+- `method`: also `PROPFIND`, for WebDAV.
+
+On the connector: `sign` (`{"type": "hmac", "header": "X-Signature", "alg": "sha256", "over": "body" | "url", "encoding": "hex" | "base64", "prefix": "sha256="}` or `{"type": "sigv4", "region": "…", "service": "s3"}`; the account's token is the signing key, and for AWS its user is the access key id; set `auth` to `{"type": "basic"}` so Settings asks for them) and `retry` (`{"max": 3, "base": 500}`). A connector with `list`, `get`, `put` and `delete` ops is also a storage: [Storage](../guide/storage.md#any-storage-s3-your-own-server).
+
+
 ## Built in
 
 None. Add an MCP server in Settings → Connections instead.

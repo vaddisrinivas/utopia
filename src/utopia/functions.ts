@@ -1,4 +1,4 @@
-import { basicFunctions, toBoolean, type A2uiFunction } from "../a2ui";
+import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "../a2ui";
 import { linksTo } from "./richtext";
 import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "./bank";
 import { newId } from "./id";
@@ -71,6 +71,11 @@ function nextDate(date: unknown, every: unknown, from: unknown): string | null {
 const f = (returnType: A2uiFunction["returnType"], run: (a: Row, ctx?: Parameters<A2uiFunction["run"]>[1]) => unknown): A2uiFunction => ({ returnType, run: (a, ctx) => run(a, ctx) });
 
 export const utopiaFunctions: Record<string, A2uiFunction> = {
+  /** The app's own word for `key` in the device's language (utopia.strings), `{name}` filled from the other arguments; English if it has none, the key itself if it has no such word. */
+  t: f("string", ({ key, ...vars }, ctx) => {
+    const w = (ctx?.data as { $t?: Record<string, string> } | undefined)?.$t?.[String(key)];
+    return typeof w === "string" ? w.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : String(key);
+  }),
   count: f("number", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above)).length),
   sum: f("number", ({ list: l, field: k }) => list(l).reduce((s, r) => s + num(field(r, k)), 0)),
   avg: f("number", ({ list: l, field: k }) => (list(l).length ? list(l).reduce((s, r) => s + num(field(r, k)), 0) / list(l).length : 0)),
@@ -207,3 +212,26 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   pickIn: f("any", ({ list: l, field: k, values }) => (Array.isArray(values) && values.length ? list(l).filter((r) => values.includes(field(r, k))) : list(l))),
   agendaText: f("string", ({ list: l }) => Cal.agendaText(l)),
 };
+
+/** The app's own functions (`utopia.functions`): each runs its body with the call's arguments at /$arg/<param>. Built-ins can't be shadowed; one calling another nests at most 8 deep. */
+export function appFunctions(defs: unknown, base: Readonly<Record<string, A2uiFunction>>): Record<string, A2uiFunction> {
+  const out: Record<string, A2uiFunction> = {};
+  let depth = 0;
+  for (const [name, d] of Object.entries(isRow(defs) ? defs : {})) {
+    if (name in base || !isRow(d) || !("body" in d)) continue;
+    const params = Array.isArray(d.params) ? d.params.map(String) : [];
+    out[name] = {
+      returnType: "any",
+      run(args, ctx) {
+        if (depth >= 8) throw new ExpressionError(`${name} calls functions nested too deep`);
+        depth++;
+        try {
+          return evaluate(d.body, { ...ctx, scope: ROOT_SCOPE, data: { ...(isRow(ctx.data) ? ctx.data : {}), $arg: Object.fromEntries(params.map((k) => [k, args[k] ?? null])) } });
+        } finally {
+          depth--;
+        }
+      },
+    };
+  }
+  return out;
+}

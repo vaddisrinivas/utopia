@@ -81,6 +81,9 @@ export const THEME_KEY = "utopia:theme";
 export const ACCENT_KEY = "utopia:accent";
 /** "comfortable" (default) or "compact": the spacing step, so every gap/pad/row tightens at once. */
 export const DENSITY_KEY = "utopia:density";
+/** The installed theme pack to use ("" or an unknown id: none). Packs live as JSON under THEME_PACKS_KEY. */
+export const THEME_PACK_KEY = "utopia:themePack";
+export const THEME_PACKS_KEY = "utopia:themePacks";
 /** An id from FONTS: the base text family. */
 export const FONT_KEY = "utopia:font";
 /** A #rrggbb a later feature (U4 wallpaper) may sample; "wallpaper" accent uses it, else falls back to the default. */
@@ -139,11 +142,68 @@ export const boostContrast = (p: typeof dark, mode: Mode): { text: string; muted
 });
 
 /** The accent fill and the text/marks on it for a mode: "default" and an absent wallpaper colour keep the palette's own pair; a curated hue is nudged to clear 4.5:1 on the palette's surfaces and gets black or white text, whichever contrasts more. */
-export const resolveAccent = (id: string, mode: Mode, wallpaper?: string | null): { accent: string; accentText: string } => {
-  const base = id === "wallpaper" ? (okHex(wallpaper) ? wallpaper : null) : ACCENTS[id] ?? null;
+export const resolveAccent = (id: string, mode: Mode, wallpaper?: string | null): { accent: string; accentText: string } =>
+  accentOf(id === "wallpaper" ? (okHex(wallpaper) ? wallpaper : null) : ACCENTS[id] ?? null, mode);
+/** The same for a colour itself (a pack's accent), or the palette's own pair for null. */
+const accentOf = (base: string | null, mode: Mode): { accent: string; accentText: string } => {
   if (!base) return { accent: palettes[mode].accent, accentText: palettes[mode].accentText };
   const accent = readable(base, palettes[mode].raised, 4.5); // raised is the hardest of bg/surface/raised in either mode
   return { accent, accentText: contrast("#ffffff", accent) >= contrast("#000000", accent) ? "#ffffff" : "#000000" };
+};
+
+/**
+ * An installable theme pack, plain JSON: `{ "id": "ocean", "name": "Ocean", "dark": { "bg": "#001018", ... }, "light": { ... }, "accent": "#0ea5a0", "round": { "sm": 4, "md": 8, "lg": 14 }, "density": "compact", "font": { "family": "Georgia" } }`.
+ * Palette keys are the ones of `dark`/`light` (colours as #rrggbb; `scrim` any colour; `series` eight #rrggbb). `font.file` is an https URL (or a file the app carries) of a .ttf/.otf, loaded under `font.family`. The built-in accents, fonts and densities
+ * (ACCENTS, FONTS, DENSITIES) are the same kind of data: a pack can only choose among, or add to, what they already describe.
+ */
+export type ThemePack = { name: string; dark?: Partial<typeof dark>; light?: Partial<typeof dark>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string } };
+const readJson = <T,>(key: string): T | undefined => { try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "") as T; } catch { return undefined; } };
+/** The installed packs by id. */
+export const themePacks = (): Record<string, ThemePack> => readJson<Record<string, ThemePack>>(THEME_PACKS_KEY) ?? {};
+const isHex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+/** What is wrong with a pack, in words (empty: fine). Text must stay readable: 4.5:1 on bg, surface and raised; accent 3:1 on raised. */
+export const themePackProblems = (p: unknown): string[] => {
+  const o = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  if (!o(p)) return ["a theme pack is a JSON object"];
+  const out: string[] = [];
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(String(p.id ?? ""))) out.push('id must be lowercase letters, digits and "-"');
+  if (typeof p.name !== "string" || !p.name.trim()) out.push("name is required");
+  if (p.accent !== undefined && !isHex(p.accent)) out.push("accent must be #rrggbb");
+  if (p.density !== undefined && !(DENSITIES as readonly string[]).includes(String(p.density))) out.push(`density must be ${DENSITIES.join(" or ")}`);
+  if (p.round !== undefined && !(o(p.round) && Object.entries(p.round).every(([k, v]) => ["sm", "md", "lg"].includes(k) && typeof v === "number" && v >= 0 && v <= 40))) out.push("round: sm, md, lg are numbers from 0 to 40");
+  if (p.font !== undefined) {
+    if (!(o(p.font) && typeof p.font.family === "string" && p.font.family)) out.push("font needs a family name");
+    else if (p.font.file !== undefined && !/^(https:\/\/|\.?\/)[^\s]+\.(ttf|otf)(\?.*)?$/i.test(String(p.font.file))) out.push("font.file must be an https URL or app file ending .ttf or .otf");
+  }
+  for (const mode of ["dark", "light"] as const) {
+    const c = p[mode];
+    if (c === undefined) continue;
+    if (!o(c)) { out.push(`${mode} must be an object of colours`); continue; }
+    for (const [k, v] of Object.entries(c)) {
+      if (!(k in dark)) out.push(`${mode}.${k}: not a palette colour (${Object.keys(dark).join(", ")})`);
+      else if (k === "series" ? !(Array.isArray(v) && v.length === 8 && v.every(isHex)) : k === "scrim" ? typeof v !== "string" : !isHex(v)) out.push(`${mode}.${k}: ${k === "series" ? "eight #rrggbb colours" : "#rrggbb"}`);
+    }
+    const m = { ...palettes[mode], ...c } as typeof dark;
+    for (const bg of [m.bg, m.surface, m.raised]) if (contrast(m.text, bg) < 4.5) { out.push(`${mode}: text is hard to read on ${bg} (needs 4.5:1)`); break; }
+    if (contrast(m.accent, m.raised) < 3 && "accent" in c) out.push(`${mode}.accent: too faint on raised (needs 3:1)`);
+  }
+  return out;
+};
+/** Install a pack from its JSON text; returns its id, or throws what is wrong. The caller selects it and reloads. */
+export const installThemePack = (json: string): string => {
+  let p: (ThemePack & { id?: string }) | undefined;
+  try { p = JSON.parse(json); } catch { throw new Error("That isn't JSON"); }
+  const bad = themePackProblems(p);
+  if (bad.length) throw new Error(bad.slice(0, 8).join("\n"));
+  const { id, ...rest } = p as ThemePack & { id: string };
+  globalThis.localStorage.setItem(THEME_PACKS_KEY, JSON.stringify({ ...themePacks(), [id]: rest }));
+  return id;
+};
+/** Remove an installed pack (and stop using it if it was chosen). */
+export const removeThemePack = (id: string) => {
+  const { [id]: _, ...rest } = themePacks();
+  globalThis.localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(rest));
+  if (globalThis.localStorage.getItem(THEME_PACK_KEY) === id) globalThis.localStorage.removeItem(THEME_PACK_KEY);
 };
 
 const read = (key: string): string | null => {
@@ -156,20 +216,25 @@ const read = (key: string): string | null => {
 
 // A web page without matchMedia (tests, a server render) can't know the device: react-native-web would say light.
 const mode = pick(read(THEME_KEY), Platform.OS === "web" && !globalThis.matchMedia ? null : Appearance.getColorScheme());
-const density = pickDensity(read(DENSITY_KEY));
+/** The chosen theme pack, if installed: it is the base, and an explicit accent, density or font choice in Settings goes over it. */
+const pack: ThemePack | undefined = themePacks()[read(THEME_PACK_KEY) ?? ""];
+const density = read(DENSITY_KEY) ? pickDensity(read(DENSITY_KEY)) : pack?.density ?? "comfortable";
 /** The base text family (undefined = the system font); the kit spreads it onto its Text. */
-const fontFamily = FONTS[pickFont(read(FONT_KEY))];
+const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : pack?.font?.family ?? FONTS.system;
+if (pack?.font?.file) void import("expo-font").then((f) => f.loadAsync({ [pack.font!.family]: pack.font!.file! })).catch(() => undefined); // a font file: drawn in the system font until it arrives
 /** The saved text scale and whether high contrast is on (both read once, like the appearance keys). */
 const textScale = pickScale(read(TEXT_SCALE_KEY));
 const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));
 /** One object for the life of the app, the chosen palette with the chosen accent laid over it, then a high-contrast boost if on: `const c = theme.color` stays current. */
-const color = Object.assign({}, palettes[mode], resolveAccent(pickAccent(read(ACCENT_KEY)), mode, read(WALLPAPER_ACCENT_KEY)));
+const accentId = pickAccent(read(ACCENT_KEY));
+const color = Object.assign({}, palettes[mode], pack?.[mode], accentId === "default" && pack?.accent ? accentOf(pack.accent, mode) : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY)));
 if (highContrast) Object.assign(color, boostContrast(color, mode));
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
 const px = (n: number) => Math.round(n * scaleFactor(textScale));
 const size = { xs: px(11), sm: px(13), md: px(14), lg: px(16), xl: px(22) };
 const step = densityStep(density);
+const round = { sm: 8, md: 12, lg: 20, pill: 999, ...pack?.round };
 
 export const theme = {
   mode,
@@ -180,11 +245,11 @@ export const theme = {
   color,
   size,
   /** Three corner radii; `pill` rounds the ends fully (buttons, badges, toasts). */
-  round: { sm: 8, md: 12, lg: 20, pill: 999 },
+  round,
   /** Spacing in steps the density sets: comfortable space(3) is 12, compact is 9. */
   space: (n: number) => n * step,
   // The app renderer's own (basicCatalog, kit): scaled with the shell, so apps follow the text-size choice too.
-  radius: 12,
+  radius: round.md,
   font: { body: size.lg, caption: size.sm, h1: px(28), h2: size.xl, h3: px(18) },
 } as const;
 

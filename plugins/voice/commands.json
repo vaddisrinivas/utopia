@@ -806,6 +806,18 @@
   ]
  },
  {
+  "id": "set_theme_pack",
+  "title": "Theme pack",
+  "about": "An installed theme pack (colours, corners, font); none goes back to the built-in look.",
+  "params": [
+   {
+    "name": "value",
+    "type": "string",
+    "about": "an installed pack's id, or none"
+   }
+  ]
+ },
+ {
   "id": "set_font",
   "title": "Font",
   "about": "The base font.",
@@ -878,21 +890,7 @@
    {
     "name": "value",
     "type": "string",
-    "about": "the language",
-    "enum": [
-     "device",
-     "en",
-     "es",
-     "fr",
-     "de",
-     "pt",
-     "hi",
-     "zh",
-     "ja",
-     "ar",
-     "ru",
-     "id"
-    ]
+    "about": "device, or a language code (en, es, de, … or an installed pack's)"
    }
   ]
  },
@@ -1043,13 +1041,13 @@
  {
   "id": "add_flow",
   "title": "Add a workflow",
-  "about": "Save a workflow rule (JSON from draft_flow or suggest_flows) into Workflows. It runs on this device.",
+  "about": "Save a workflow (an automation, as JSON or YAML, from draft_flow or suggest_flows) into Workflows. It runs on this device.",
   "destructive": true,
   "params": [
    {
     "name": "flow",
     "type": "string",
-    "about": "the rule as JSON"
+    "about": "the workflow as JSON or YAML"
    }
   ]
  }

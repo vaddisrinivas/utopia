@@ -20,8 +20,9 @@ let tapHandler: ((e: { source: string; target: string }) => void) | undefined;
 const widgetSnapshotMock = vi.fn(() => snapshot);
 let saveCb: (() => void) | undefined;
 
-vi.mock("@expo/ui/jetpack-compose", () => ({ Button: "Button", Column: "Column", LinearProgressIndicator: "P", Row: "Row", Spacer: "Spacer", Text: "Text" }));
-vi.mock("@expo/ui/jetpack-compose/modifiers", () => ({ background: () => ({}), cornerRadius: () => ({}), fillMaxSize: () => ({}), fillMaxWidth: () => ({}), padding: () => ({}), weight: () => ({}) }));
+vi.mock("../packages/native/widgetPics", () => ({ withPictures: async (x: unknown) => x }));
+vi.mock("@expo/ui/jetpack-compose", () => ({ Button: "Button", Image: "Image", Column: "Column", LinearProgressIndicator: "P", Row: "Row", Spacer: "Spacer", Text: "Text" }));
+vi.mock("@expo/ui/jetpack-compose/modifiers", () => ({ background: () => ({}), cornerRadius: () => ({}), fillMaxSize: () => ({}), fillMaxWidth: () => ({}), height: () => ({}), padding: () => ({}), weight: () => ({}) }));
 vi.mock("expo-widgets", () => ({
   createWidget: () => ({ updateSnapshot }),
   addUserInteractionListener: (cb: (e: { source: string; target: string }) => void) => ((tapHandler = cb), { remove: vi.fn() }),
@@ -39,8 +40,9 @@ describe("Android widget: snapshot -> widget mapping", () => {
   beforeEach(() => void (updateSnapshot.mockClear(), openURL.mockClear(), widgetSnapshotMock.mockClear()));
   afterEach(() => void vi.useRealTimers());
 
-  it("writes the snapshot apps plus the light/dark shell colours, unchanged", () => {
+  it("writes the snapshot apps plus the light/dark shell colours, unchanged", async () => {
     startWidget();
+    await vi.waitFor(() => expect(updateSnapshot).toHaveBeenCalled());
     expect(updateSnapshot).toHaveBeenCalledTimes(1);
     const written = updateSnapshot.mock.calls[0][0];
     expect(written.apps).toEqual(snapshot.apps); // widgetSnapshot payload shape unchanged from P17

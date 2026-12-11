@@ -1,7 +1,7 @@
 import { del, get, set } from "idb-keyval";
 import { driveOn, forgetDrive, openDrive } from "../../src/utopia/drive";
 import { drimeOn, forgetDrime, openDrime } from "../../src/utopia/drime";
-import { davStore, type Store } from "../../src/utopia/folder";
+import { openDav, type Store } from "../../src/utopia/folder";
 import { secret, setSecret } from "./secrets";
 
 /** Web: a real folder on this computer (Chrome/Edge) — e.g. inside Google Drive, OneDrive or Dropbox for desktop — WebDAV, Google Drive itself (drive.ts) or Drime (drime.ts). */
@@ -30,7 +30,7 @@ export async function openFolder(ask = false): Promise<Store | null> {
   if (driveOn()) return openDrive(ask);
   if (drimeOn()) return openDrime();
   const dav = JSON.parse(secret("dav") || "null");
-  if (dav?.url) return davStore(dav.url, dav.user, dav.pass);
+  if (dav?.url) return openDav(dav);
   const h = await get<Handle>("utopia:folder");
   if (!h || ((await h.queryPermission(RW)) !== "granted" && !(ask && (await h.requestPermission(RW)) === "granted"))) return null;
   const file = async (n: string) => (await h.getFileHandle(n)).getFile();

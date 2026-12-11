@@ -1,5 +1,5 @@
 // Watch an app file; on every save, validate it (check + lint) and run its examples/tests, then print.
-//   npx tsx scripts/dev.mts <file.utopia.json>
+//   npx tsx scripts/dev.mts <file.utopia.json or .utopia.yaml>
 // Like test-app.mts but it stays open and re-runs on change; it never writes, builds or uploads.
 import { watch } from "node:fs";
 import { formatVersion, loadApp, runCases, validate, type WithCases } from "./devkit.mts";
@@ -7,7 +7,7 @@ import type { UtopiaPackage } from "../src/utopia/package";
 
 const file = process.argv[2];
 if (!file) {
-  console.log("usage: npx tsx scripts/dev.mts <file.utopia.json>");
+  console.log("usage: npx tsx scripts/dev.mts <file.utopia.json or .utopia.yaml>");
   process.exit(1);
 }
 

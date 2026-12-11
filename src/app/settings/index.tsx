@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { glyph } from "../../renderer/kit";
 import { theme } from "../../renderer/theme";
 import { Card, Empty, Field, page, Row } from "../../renderer/ui";
-import { SECTIONS, byCategory, search } from "../../shell/settings";
+import { sections, byCategory, search } from "../../shell/settings";
 import { t } from "../../shell/strings";
 
 const { color: c, size: ts, space: sp } = theme;
@@ -15,7 +15,7 @@ const { color: c, size: ts, space: sp } = theme;
  */
 export default function Settings() {
   const [q, setQ] = useState("");
-  const groups = byCategory(search(SECTIONS, q));
+  const groups = byCategory(search(sections(), q));
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: t("settings.title") }} />

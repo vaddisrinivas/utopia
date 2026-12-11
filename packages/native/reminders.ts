@@ -14,7 +14,7 @@ import type { VoiceAsk, VoiceDone } from "../../src/utopia/voice";
  * shown through the service worker. The Mac app (desktop/mac) holds them as a phone does, so they come with its window closed.
  * Whatever comes due lands in the inbox at its own time, on every platform.
  */
-export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; v: string } & Buttons;
+export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; v: string; image?: string } & Buttons;
 /** What its buttons do (see `act`): `run` a request (notify_me), else the app's `done` / `log` action; Log and Reply add to its list without one. */
 type Buttons = { run?: VoiceAsk; done?: string; log?: string };
 type Inbox = (n: Omit<Note, "at">, at: number) => void;
@@ -91,7 +91,7 @@ const phone: Holder = {
   ids: async () => (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
-    content: { title: s.r.title, body: s.r.body, categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log } } } }),
+    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log } } } }),
 };
 const onMac = (m: Mac): Holder => ({
   allow: () => m.call("notify", { ask: true }),
@@ -173,7 +173,7 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
   }
   const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, repeat = repeatOf(a.repeat);
   const start = (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
-  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: Math.random().toString(36).slice(2, 10), ...(repeat && { repeat }),
+  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: Math.random().toString(36).slice(2, 10), ...(repeat && { repeat }), ...(typeof a.image === "string" && { image: a.image }),
     ...(!!a.run && typeof a.run === "object" && { run: a.run as VoiceAsk }), ...(typeof a.done === "string" && { done: a.done }), ...(typeof a.log === "string" && { log: a.log }) };
   const at = after(r, now);
   if (at === undefined) {

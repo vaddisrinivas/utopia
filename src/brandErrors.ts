@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 export const HIDEABLE = ["create", "chat", "discover"] as const;
+const HIDE = /^(create|chat|discover|settings\/[a-z-]+|home\/[a-zA-Z]+|\/(?!settings|docs)[a-z][a-z/-]*)$/;
 const RESERVED = ["http", "https", "file", "mailto", "tel", "sms", "data", "javascript", "about", "content", "intent", "exp"];
 const SCHEME = "scheme: lowercase, starts with a letter, not a reserved one like https", AI = "bundle.ai: { url: an http(s) link, model: a name }";
 const G = 'google: { web, ios, android } client ids ("" for none)';
@@ -44,7 +45,9 @@ const schema = z.object({
     solo: app("bundle.solo: an app id"),
     lock: app("bundle.lock: an app id"),
     /** Leave these out of the app. */
-    hide: list(z.enum(HIDEABLE), `bundle.hide: any of ${HIDEABLE.join(", ")}`).optional(),
+    hide: list(z.string().regex(HIDE), `bundle.hide: any of ${HIDEABLE.join(", ")}, settings/<section>, home/<part> or a route like /find`).optional(),
+    /** A named shell profile (packages/profiles/*.json) that leaves more out, like "slim". */
+    profile: z.string().regex(/^[a-z][a-z-]*$/, "bundle.profile: a profile id like slim").optional(),
     /** A default AI server, no key: an OpenAI-style endpoint you run. */
     ai: z.object({ url: url(AI), model: z.string(AI).optional() }, AI).optional(),
     /** The sync relay new installs fill in. */

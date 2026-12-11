@@ -114,6 +114,8 @@ From Siri, Shortcuts and Gemini a request runs straight away, like a tap of your
 
 ## For developers
 
+Shortcuts an app adds (`contributes.shortcuts`, see [Apps that add to Utopia](shell-contributions.md)) join your quick actions while the app is installed and allowed. iOS App Shortcuts can't gain phrases at runtime, so on iPhone they run through the generic Run action intent with the app and action as its values; Android shows them as launcher shortcuts.
+
 The native side is generic: four App Intents (`plugins/voice/UtopiaIntents.swift`, copied into the app target by `plugins/voice.js`), and on Android dynamic shortcuts, `shortcuts.xml` capabilities and an AppFunctions service (`modules/utopia-voice`). They read an index of apps and actions that `src/utopia/voice.ts` writes on each change, and send requests back to it. A request runs through the same headless path as [action links](action-links.md) and the [MCP server](mcp.md).
 
 - `utopia://voice/open?app=<name>`, `voice/add?app=<name>&text=<item>`, `voice/run?app=<name>&action=<name>&text=<value>`, `voice/ask?text=<question>`: the same requests as links. `app` and `action` match ids or names as said.

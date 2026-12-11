@@ -10,7 +10,7 @@ public final class Nearby: NSObject, CBCentralManagerDelegate, CBPeripheralManag
   public static let type = "_utopia._tcp"
   static let service = CBUUID(string: "6F1B2C3D-0A5E-4E7B-9C1D-7574F0A1B2C3")
   let q = DispatchQueue(label: "dev.utopia.nearby")
-  /// Events out: peer { id, via: lan|ble, tag?, pair? }, lost { id }, conn { conn } (one came in), line { conn, line }, closed { conn }, error { message }.
+  /// Events out: peer { id, via: lan|ble, tag?, pair? }, lost { id }, conn { conn } (one came in), line { conn, line }, closed { conn }, addr { conn, addr } (the host:port a connection we opened reached), error { message }.
   public var emit: (String, [String: Any]) -> Void = { _, _ in }
   var listener: NWListener?, browser: NWBrowser?, central: CBCentralManager?, peripheral: CBPeripheralManager?
   var conns: [String: NWConnection] = [:], peers: [String: NWEndpoint] = [:]
@@ -71,6 +71,11 @@ public final class Nearby: NSObject, CBCentralManagerDelegate, CBPeripheralManag
 
   /// Opens a connection to a peer found on the network; its lines come as events. Nil if that peer is gone.
   public func connect(_ id: String) -> String? { q.sync { peers[id].map { adopt(NWConnection(to: $0, using: .tcp), incoming: false) } } }
+  /// Opens a connection to host:port (a paired device's remembered address: the page dials only those, and the same handshake proves who answers).
+  public func dial(_ host: String, _ port: Int) -> String? {
+    guard let p = UInt16(exactly: port).flatMap(NWEndpoint.Port.init(rawValue:)), port > 0 else { return nil }
+    return q.sync { adopt(NWConnection(host: NWEndpoint.Host(host), port: p, using: .tcp), incoming: false) }
+  }
   public func send(_ conn: String, _ line: String) { q.async { self.conns[conn]?.send(content: Data((line + "\n").utf8), completion: .contentProcessed { _ in }) } }
   public func close(_ conn: String) { q.async { self.drop(conn) } }
 
@@ -79,7 +84,12 @@ public final class Nearby: NSObject, CBCentralManagerDelegate, CBPeripheralManag
     conns[id] = c
     c.stateUpdateHandler = { [weak self] s in
       switch s {
-      case .ready: if incoming { self?.emit("conn", ["conn": id]) }
+      case .ready:
+        if incoming { self?.emit("conn", ["conn": id]) }
+        else if case .hostPort(let h, let p)? = c.currentPath?.remoteEndpoint {
+          let host = "\(h)".split(separator: "%").first.map(String.init) ?? "\(h)"
+          self?.emit("addr", ["conn": id, "addr": host.contains(":") ? "[\(host)]:\(p.rawValue)" : "\(host):\(p.rawValue)"])
+        }
       case .failed, .cancelled: self?.drop(id)
       default: break
       }

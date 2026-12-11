@@ -1,10 +1,11 @@
 // The phone's home-screen widget (expo-widgets): pinned apps' numbers. The app writes plain props (widgetSnapshot) to the
 // App Group; the widget only draws them, so no app code ever runs there. Android (P18) draws the same props.
-import { Button, HStack, Link, ProgressView, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { Button, HStack, Image, Link, ProgressView, Spacer, Text, VStack } from "@expo/ui/swift-ui";
+import { aspectRatio, buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, resizable, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState } from "react-native";
 import { library } from "../../src/utopia/device";
+import { withPictures } from "./widgetPics";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../../src/utopia/home";
 import { palettes } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
@@ -25,7 +26,8 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
       <Text modifiers={[font({ size: 13, weight: "semibold" }), foregroundStyle(a.color), lineLimit(1)]}>{`${a.icon} ${a.name}`.trim()}</Text>
       {a.stats.slice(0, rows).map((s, i) => (
         <VStack key={`s${i}`} alignment="leading" spacing={2}>
-          <Text modifiers={[font({ size: n === 1 && i === 0 ? 30 : 20, weight: "bold", design: "rounded" }), foregroundStyle(fg), lineLimit(1), minimumScaleFactor(0.5)]}>{s.value}</Text>
+          {[s.image].filter(Boolean).map((u) => <Image key="img" uiImage={u} modifiers={[resizable(), aspectRatio({ contentMode: "fit" }), frame({ maxWidth: 1000, maxHeight: n === 1 ? 60 : 90, alignment: "leading" })]} />)}
+          {s.image ? null : <Text modifiers={[font({ size: n === 1 && i === 0 ? 30 : 20, weight: "bold", design: "rounded" }), foregroundStyle(fg), lineLimit(1), minimumScaleFactor(0.5)]}>{s.value}</Text>}
           <Text modifiers={[font({ size: 11 }), foregroundStyle(dim), lineLimit(1)]}>{s.label}</Text>
           {[s.pct].filter((x) => typeof x === "number").map((x) => <ProgressView key="pct" value={x} modifiers={[tint(a.color)]} />)}
         </VStack>
@@ -36,6 +38,7 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
   const bg = containerBackground(c.bg, "widget");
   if (!apps.length)
     return <Text modifiers={[font({ size: 13 }), foregroundStyle(dim), bg, widgetURL(p.home)]}>Pin an app in Utopia to see its numbers here.</Text>;
+  if (apps.length === 1 && n > 1) return <VStack modifiers={[fill, bg, widgetURL(apps[0].url)]}>{card(apps[0], n === 4 ? 6 : 4)}</VStack>; // one app with a richer widget (contributes.widget) gets the room
   if (n === 1) return <VStack modifiers={[fill, bg, widgetURL(apps[0].url)]}>{card(apps[0], 3)}</VStack>; // a small widget takes one tap target
   const link = (a: WidgetSnapshot["apps"][number]) => <Link key={a.id} destination={a.url}>{card(a, 2)}</Link>;
   const row = (two: WidgetSnapshot["apps"], k: string) => <HStack key={k} spacing={12} alignment="top">{two.map(link)}</HStack>;
@@ -76,7 +79,7 @@ const push = () => {
   const s = widgetSnapshot(), key = JSON.stringify(s.apps);
   if (key === last) return;
   last = key;
-  widget.updateSnapshot({ ...s, look, home: link() });
+  void withPictures(s).then((r) => widget.updateSnapshot({ ...r, look, home: link() })); // a picture line is drawn first (widgetPics.ts)
 };
 
 /** Keeps the widget current: on start, after saves (debounced; a pinned app may read another's data), a pin or unpin, and on leaving Utopia (formulas read today()). */

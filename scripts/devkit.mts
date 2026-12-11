@@ -9,7 +9,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getAt, parsePointer } from "../src/a2ui/pointer";
 import { A2UI_VERSION, type JsonObject } from "../src/a2ui/types";
-import { check, LEVEL, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { CAPABILITIES, check, LEVEL, lacking, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { parseText } from "../src/utopia/yaml";
 import { AppRuntime } from "../src/utopia/runtime";
 
 export type RunStep = string | { action: string; event?: Record<string, unknown> };
@@ -21,12 +22,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const stable = (v: unknown): string => JSON.stringify(v, (_k, x) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
 const equal = (a: unknown, b: unknown) => stable(a) === stable(b);
 
-/** Parse an app file; throws with a readable message if it isn't JSON. */
+/** Parse an app file (JSON, or YAML for `.utopia.yaml`); throws with a readable message if it isn't either. */
 export function loadApp(file: string): unknown {
   try {
-    return JSON.parse(readFileSync(file, "utf8"));
+    return parseText(readFileSync(file, "utf8"));
   } catch (e) {
-    throw new Error(`not JSON: ${(e as Error).message}`);
+    throw new Error(`not JSON or YAML: ${(e as Error).message}`);
   }
 }
 
@@ -78,7 +79,10 @@ export function formatVersion(input: unknown) {
   return {
     format: "utopia-v1", // spec/utopia-v1.schema.json ($id https://utopia.dev/spec/utopia-v1.schema.json)
     level: LEVEL, // the format level this Utopia speaks; an app's utopia.needs must be ≤ this to install
-    needs: p ? p.utopia.needs ?? 0 : undefined, // least level the app wants
+    needs: p ? p.utopia.needs ?? 0 : undefined, // a level (number) or the feature names the app can't run without
+    wants: p?.utopia.wants, // feature names it would like but works without
+    missing: p ? lacking([...(Array.isArray(p.utopia.needs) ? p.utopia.needs : []), ...(p.utopia.wants ?? [])]) : undefined, // of those, what this Utopia lacks (needs ones refuse the app, wants ones degrade)
+    capabilities: [...CAPABILITIES].sort(), // everything this Utopia has, by name
     dataVersion: p ? p.utopia.dataVersion ?? 0 : undefined, // shape of the saved data (migrations, N12)
   };
 }

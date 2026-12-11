@@ -1,0 +1,53 @@
+# draw-gallery — Draw Gallery
+
+## data
+start #c4571c4549 n:number tap:object pic:string rows:[5]
+reload same; reopen same
+without /n: filled
+migrate 0→1: /$golden = 14; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#title text="# 🎨 Draw gallery"
+    Text#note variant="caption" text="Every picture here is data: SVG, Vega-Lite, Skia comm…#7b3c7a7be1
+    Text#moving text="✨ Level 3" from={"opacity":0,"translateY":12} animate={"opacity":1,"translateY":0} transition={"duration":400,"type":"timing"}
+    Text#h1 text="## Svg"
+    Svg#svg width=160 height=80 values={"n":3,"w":30} svg="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0…#6aeb31499b
+    Text#h2 text="## VegaChart"
+    VegaChart#vega width=300 height=160 data=[{"day":"Mon","v":3},{"day":"Tue","v":5},{"day":"Wed",…#e8667954aa spec={"encoding":{"color":{"value":"#0ea5e9"},"x":{"field":…#d9638d8ba2
+    Text#h3 text="## Skia (tap it)"
+    Skia#skia width=300 height=200 background="#111827" onTap={"event":{"name":"tap"}} onDrag={"event":{"name":"tap"}} draw=[{"fill":{"linear":{"colors":["#6366f1","#ec4899"],"fr…#0ebf4988cf
+    Text#tapped variant="caption" text="Last tap: 150, 100"
+    Row#more
+      Button#add action=add{}
+        Text#add_t text="+1 level"
+      Button#reset action=reset{}
+        Text#reset_t text="Reset"
+    Text#h4 text="## Rive"
+    Rive#rive url="https://cdn.rive.app/animations/vehicles.riv" machine="bumpy" width=300 height=160 inputs={"level":3} events={"done":{"event":{"name":"riveDone"}}}
+    Text#h5 text="## Picture export"
+    Button#make action=make{}
+      Text#make_t text="Save the SVG as a picture"
+    Image#pic variant="mediumFeature" url="" description="The saved picture"
+
+## actions
+add button={}
+  /n = 4
+  headless ok "Done" #2dae79269b
+make button={} native=[["picture",{"height":240,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 80\"><rect width=\"160\" height=\"80\" rx=\"12\" …#b4d7408581
+  headless ok "Done" unchanged
+reset button={}
+  /n = 1
+  headless ok "Done" #ddea07634a
+riveDone args={} toast=["Rive says done"]
+  headless ok "Rive says done" unchanged
+tap args={}
+  /tap/x = ∅
+  /tap/y = ∅
+  headless ok "Done" #e01049ba45
+
+## expressions ×3
+{"@call":"formatString","args":{"value":"L…#268d902007 → "Last tap: 150, 100"
+{"@call":"formatString","args":{"value":"✨ Level ${/n}"}} → "✨ Level 3"
+{"@call":"mul","args":{"a":{"@path":"/n"},"b":10}} → 30
