@@ -46,7 +46,7 @@ Dropped (under 3 on own pages): price / budget tracking (Listonic only), locatio
 
 | Feature | A1 | A2 | How (after) |
 |---|---|---|---|
-| Shared real-time lists | Needs | Needs | Shared spaces (Y13) |
+| Shared real-time lists | Needs → Has | Needs → Has | live share with roles (shared.ts): who's in and Invite on the list, "Who's getting it" on each item; S1 |
 | Auto aisle grouping | Has | Has | aisle guessed from staples and past items; list sorted by aisle, aisle chips |
 | Check off items | Has | Has | tick, a done section, clear ticked |
 | Quantities / notes | Has | Has | qty with −/+ and a note per item |
@@ -60,10 +60,10 @@ Dropped (under 3 on own pages): price / budget tracking (Listonic only), locatio
 
 ## Coverage (11 common)
 
-- grocery-run: before Has 5/11 = 45% (5 of 10 reachable, 50%); after Has 10/11 = 91%, 10 of 10 reachable = 100%. Needs: Shared spaces.
-- cart-pal: before Has 4/11 = 36% (40% of reachable); after Has 10/11 = 91%, 100% of reachable. Needs: same.
+- grocery-run: before Has 5/11 = 45% (5 of 10 reachable, 50%); after A7 Has 10/11 = 91%; after S1 (sharing) Has 11/11 = 100%.
+- cart-pal: before Has 4/11 = 36% (40% of reachable); after A7 Has 10/11 = 91%; after S1 Has 11/11 = 100%.
 - Links: both share `items` {name, qty, aisle, store, note, got, photo, code}. A recipe app's workflow can add to grocery-run's `items`; it should write `got: false`.
 
 ## Top missing blocks (feature count)
 
-- Shared spaces (sync between people)
+- None of the 11. Shared spaces landed in S1 (live share, roles, who's in, assignee); sharing needs your own relay, and changes arrive within about 20 s, not instantly.

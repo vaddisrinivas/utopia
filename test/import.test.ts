@@ -2,12 +2,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parsePackage } from "../src/utopia/package";
-import { toImport, SOURCES } from "../src/utopia/import";
-import { parseCsvRows } from "../src/utopia/import/csv";
-import { parseNotion } from "../src/utopia/import/notion";
-import { parseTodoist } from "../src/utopia/import/todoist";
-import { parseKeep } from "../src/utopia/import/keep";
-import { parseAppleNotes } from "../src/utopia/import/apple";
+import { toImport, SOURCES } from "../packages/import";
+import { parseCsvRows } from "../packages/import/csv";
+import { parseNotion } from "../packages/import/notion";
+import { parseTodoist } from "../packages/import/todoist";
+import { parseKeep } from "../packages/import/keep";
+import { parseAppleNotes } from "../packages/import/apple";
 
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const habits = app("habits"), actions = app("action-items"), notesApp = app("field-notes");

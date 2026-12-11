@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
 import { Banner, Btn, Card, H, Icon, Muted, page } from "../renderer/ui";
 import { counts, incoming, library, receive, type Choice, type Shared } from "../utopia/device";
+import { askLines } from "../utopia/channel";
 import { newId } from "../utopia/id";
 import { WHY } from "../utopia/why";
 
@@ -40,7 +41,7 @@ export function Incoming({ shared }: { shared: Shared }) {
   if (id) return <Redirect href={{ pathname: "/app/[id]", params: { id } }} />;
   if (what instanceof Error) return <Muted>{what.message}</Muted>;
   const have = what.have, more = what.more;
-  const asks = [...more.permissions.map((p) => WHY[p] ?? p), ...(more.hosts.length ? [`Load content from ${more.hosts.join(", ")}`] : []), ...more.connectors.map((c) => `Use your ${c} account`), ...more.uses.map((u) => `Read your ${library.get(u.split("/")[0])?.name ?? u.split("/")[0]} › ${u.split("/")[1]}`)];
+  const asks = [...more.permissions.map((p) => WHY[p] ?? p), ...(more.hosts.length ? [`Load content from ${more.hosts.join(", ")}`] : []), ...more.connectors.map((c) => `Use your ${c} account`), ...more.uses.map((u) => `Read your ${library.get(u.split("/")[0])?.name ?? u.split("/")[0]} › ${u.split("/")[1]}`), ...askLines(more)];
   const here = app === "both" ? undefined : library.data(pkg.utopia.id), mine = new Map(counts(here));
   const lists = counts(data), extra = Object.keys(data ?? {}).length - lists.length;
 

@@ -1,3 +1,4 @@
+import { withWebp } from "./image-webp";
 import { isBytes, type Bytes, type Out, type Tool } from "./kit";
 
 import type { FileIO, Shown } from "../../src/utopia/toolhost";
@@ -22,7 +23,7 @@ export async function runTool(t: Tool, form: Record<string, unknown>, io: FileIO
     else if (f.kind === "bool") v = v === true || v === "true";
     input[f.name] = v;
   }
-  return show(await t.run(input), io);
+  return show(await withWebp(() => t.run(input)), io);
 }
 
 export async function show(out: Out, io: FileIO): Promise<Shown> {

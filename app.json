@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -40,7 +40,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 5,
+      "versionCode": 6,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -205,6 +205,19 @@
           "enableAndroid": true,
           "widgets": [
             {
+              "name": "UtopiaActions",
+              "displayName": "Quick actions",
+              "description": "Run your quick actions without opening Utopia.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
               "name": "UtopiaPinned",
               "displayName": "Pinned apps",
               "description": "Your pinned apps' numbers. Tap one to open it.",
@@ -220,7 +233,10 @@
           ]
         }
       ],
-      "./plugins/voice.js"
+      "./plugins/voice.js",
+      "./plugins/modes.js",
+      "./plugins/nearby.js",
+      "./plugins/surfaces.js"
     ],
     "experiments": {
       "typedRoutes": true

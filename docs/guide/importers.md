@@ -1,6 +1,6 @@
 ---
 title: Importing Your Data
-summary: Bring notes, tasks and spreadsheets from Notion, Todoist, Google Keep, Apple Notes or any CSV into your apps.
+summary: Bring notes, tasks and spreadsheets from Notion, Todoist, Google Keep, Apple Notes or any CSV into your apps, and bank statements into your budget.
 ---
 
 # Importing Your Data
@@ -55,6 +55,37 @@ Each app also has this in its own menu:
 It works like the steps above, with a preview and an **Append** or **Replace** choice. If an app has only one list, it picks it for you.
 
 If no column matches, the message tells you the field names it expected.
+
+## Bank statements (Money and Envelope budget)
+
+Money and Envelope budget import statements from your bank's website: CSV, OFX, QFX (Quicken's OFX) or QIF. There is no live link to your bank; you download the file and pick it. The file is read on your device and nothing is uploaded. Account numbers in OFX files are never read.
+
+1. Open the app and tap **🏦 Import**.
+2. Tap **📄 Pick a file**.
+3. For a CSV, pick your bank's layout, or leave **Guess from the columns**. If the preview looks wrong, pick the **Date**, **Payee** and **Amount** columns (or **Money out** and **Money in** when the bank uses two columns). Tick **Spending shows as positive in this file** for banks that write charges as positive numbers. Pick how dates look if the guess is wrong.
+4. Pick the account the lines belong to.
+5. Check the preview. Each line shows its category and **New** or **Already here**.
+6. To reuse these columns next time, type a name under **Save these columns as a bank**. Saved banks are listed at the top; tap one to use it.
+7. Tap **Import**.
+
+What happens to each line:
+
+- Money out becomes spending; money in becomes income; transfers (lines that say transfer, card payment or autopay) go to the transfers list, not your budget.
+- A line already in the app is skipped: the same bank id, or the same amount within 3 days of one you typed by hand. Importing an overlapping file again is safe.
+- The category is a rule's, else the one you last used for that payee. Changing a category on an entry adds a rule for its payee, so the next import gets it right. **🏷️ Rules** lists them; a rule can also rename a payee.
+- A QIF line split across categories becomes one entry per category.
+- Imported lines are marked cleared.
+
+Other budget tools in both apps:
+
+- **✂️ Split** on an entry moves part of it to another category or envelope.
+- **↔️ Move** on Net worth moves money between accounts (paying a card lowers what you owe), or budget between categories or envelopes.
+- **Reconcile** on an account: enter the statement balance. Its lines are marked cleared and any difference is logged as an adjustment.
+- A bill with **Log it by itself on its day** is logged as spending on its due day each month, by itself.
+- Unspent budget rolls into the next month ("rolled over · available").
+- **📊 Reports**: spending by category, by month, income, income less spending, net worth over six months, and age of money.
+- A goal with a date says how much to put aside each month.
+- To budget with your household, use the app's menu → **Share data live**. See [Sharing](sharing.md).
 
 ## Undo
 

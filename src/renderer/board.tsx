@@ -1,0 +1,163 @@
+// Board: columns of cards from one list. Hold a card and drag it to another column or place; ‹ › and the screen reader's actions move it
+// too. Columns can be added, renamed, reordered, limited (WIP) and removed when `columns` is bound to data. Data rules live in utopia/board.ts.
+import { useRef, useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { addColumn, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type BoardRule, type Card, type Column, type Scope } from "../utopia/board";
+import type { ComponentRenderer } from "./Surface";
+import { glyph } from "./kit";
+import { theme } from "./theme";
+
+const c = theme.color, W = 268;
+type Rect = { x: number; y: number; w: number; h: number };
+type Measurable = { measureInWindow(cb: (x: number, y: number, w: number, h: number) => void): void };
+const word = (v: unknown, d: string) => (typeof v === "string" && v ? v : d);
+const first = (v: unknown) => String((Array.isArray(v) ? v[0] : v) ?? "");
+const bound = (v: unknown) => !!v && typeof v === "object" && typeof (v as Record<string, unknown>)["@path"] === "string";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const shortDate = (s: string) => { const d = new Date(`${s}T00:00`); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+
+function Pill({ text, color = c.accent }: { text: string; color?: string }) {
+  return <View style={{ backgroundColor: color + "22", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color, fontSize: 11, fontWeight: "600" }}>{text}</Text></View>;
+}
+function Tiny({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
+  return <Pressable role="button" aria-label={label} onPress={onPress} hitSlop={6} style={{ padding: 2 }}>{glyph(icon, 18, c.muted)}</Pressable>;
+}
+const input = { color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, fontSize: 14 } as const;
+
+/**
+ * `data` (bound card list), `columns` (bound list or names), `field` (the card's column, default stage), `board`/`boardField`/`defaultBoard`
+ * (several boards in one list; a card naming none is on the default one), `where` ({field: value} shown only; "" is any), `search`, `titleKey`, `labels` (fields shown as pills), `assignee`, `due`, `checks`+`checkKey` (a checklist list:
+ * done/total on each card), `rules` (workflow rules on a move), `open` (tap a card), `add`+`addTo` (a column's + writes its name, then runs).
+ */
+export const Board: ComponentRenderer = ({ def, node }) => {
+  const s: Scope = { field: word(def.field, "stage"), boardField: word(def.boardField, "board"), board: first(node.resolve(def.board)) || undefined, home: first(node.resolve(def.defaultBoard)) || undefined };
+  const where = Object.entries((node.resolve(def.where) ?? {}) as Record<string, unknown>).map(([f, v]) => [f, first(v)] as const).filter(([, v]) => v !== "");
+  const all = (node.resolve(def.data) ?? []) as Card[], cards = Array.isArray(all) ? all : [];
+  const allCols = columnsOf(node.resolve(def.columns)), cols = columnsFor(allCols, s.board), editable = bound(def.columns) && def.editColumns !== false;
+  const q = node.string(def.search).trim().toLowerCase(), titleKey = word(def.titleKey, "title"), who = word(def.assignee, "owner"), dueKey = word(def.due, "due");
+  const labels = (Array.isArray(def.labels) ? def.labels : []).map(String), rules = (Array.isArray(def.rules) ? def.rules : []) as BoardRule[];
+  const checks = def.checks ? ((node.resolve(def.checks) ?? []) as Record<string, unknown>[]) : [], checkKey = word(def.checkKey, "card");
+  const laid = lay(cards, cols, s), last = cols[cols.length - 1]?.name, now = today();
+
+  const [drag, setDrag] = useState<{ id: unknown; x: number; y: number } | null>(null), [origin, setOrigin] = useState({ x: 0, y: 0 }); // the board's place on screen, for the dragged card
+  const [editing, setEditing] = useState(""), [adding, setAdding] = useState("");
+  const live = useRef<{ id: unknown; moved: boolean } | null>(null);
+  const refs = useRef(new Map<string, Measurable | null>()), rects = useRef(new Map<string, Rect>());
+  const put = (list: Card[]) => node.write(def.data, list), putCols = (list: Column[]) => node.write(def.columns, list);
+  const measure = () => refs.current.forEach((r, k) => r?.measureInWindow((x, y, w, h) => (k === "root" ? setOrigin({ x, y }) : rects.current.set(k, { x, y, w, h }))));
+
+  const drop = (x: number, y: number) => {
+    const d = live.current;
+    live.current = null;
+    setDrag(null);
+    if (!d) return;
+    const colR = cols.map((col) => [col.name, rects.current.get(`col:${col.name}`)] as const).filter(([, r]) => r);
+    const hit = colR.find(([, r]) => x >= r!.x && x <= r!.x + r!.w) ?? colR.sort(([, a], [, b]) => Math.abs(a!.x + a!.w / 2 - x) - Math.abs(b!.x + b!.w / 2 - x))[0];
+    if (!hit) return;
+    const before = (laid.get(hit[0]) ?? []).filter((k) => k.id !== d.id).find((k) => { const r = rects.current.get(`card:${String(k.id)}`); return r && y < r.y + r.h / 2; });
+    put(moveCard(cards, d.id, hit[0], s, before?.id, rules));
+  };
+  type Touch = { nativeEvent: { pageX: number; pageY: number } };
+  const pan = { // a held card: the board takes the touch from it, follows it, and drops where it lets go
+    onMoveShouldSetResponderCapture: () => !!live.current,
+    onResponderGrant: () => void (live.current && (live.current.moved = true)),
+    onResponderTerminationRequest: () => false,
+    onResponderMove: (e: Touch) => setDrag((d) => (d ? { ...d, x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } : d)),
+    onResponderRelease: (e: Touch) => drop(e.nativeEvent.pageX, e.nativeEvent.pageY),
+    onResponderTerminate: () => ((live.current = null), setDrag(null)),
+  };
+  const lift = (id: unknown, x: number, y: number) => (measure(), (live.current = { id, moved: false }), setDrag({ id, x, y }));
+  const letGo = () => setTimeout(() => { if (live.current && !live.current.moved) { live.current = null; setDrag(null); } }, 60);
+
+  const step = (k: Card, by: number) => { // ‹ › to the next column
+    const i = cols.findIndex((col) => laid.get(col.name)?.includes(k)), to = cols[i + by];
+    if (to) put(moveCard(cards, k.id, to.name, s, undefined, rules));
+  };
+  const inScope = (k: Card) => where.every(([f, v]) => first(k[f]) === v), found = (k: Card) => !q || JSON.stringify(Object.values(k)).toLowerCase().includes(q);
+
+  const cardView = (k: Card, col: Column) => {
+    const id = String(k.id), mine = checks.filter((x) => String(x[checkKey]) === id), done = mine.filter((x) => x.done === true).length;
+    const due = String(k[dueKey] ?? ""), late = !!due && due < now && col.name !== last, person = first(k[who]);
+    const pills = labels.flatMap((f) => (Array.isArray(k[f]) ? (k[f] as unknown[]) : [k[f]])).map((v) => String(v ?? "")).filter(Boolean);
+    const hold = { onLongPress: (e: { nativeEvent: { pageX: number; pageY: number } }) => lift(k.id, e.nativeEvent.pageX, e.nativeEvent.pageY), onPressOut: letGo, delayLongPress: 250 }; // the title holds too
+    const i = cols.indexOf(col), open = () => def.open && node.dispatch(def.open, { path: def.data, index: cards.indexOf(k) }); // a card is a group: its title opens it, its arrows move it
+    return (
+      <Pressable key={id} ref={(r) => void refs.current.set(`card:${id}`, r as unknown as Measurable)} role="group"
+        aria-label={`${String(k[titleKey] ?? "")}, in ${col.name}`} accessibilityHint="Hold and drag to move"
+        accessibilityActions={[{ name: "left", label: "Move to the previous column" }, { name: "right", label: "Move to the next column" }, { name: "up", label: "Move up" }, { name: "down", label: "Move down" }]}
+        onAccessibilityAction={(e) => { const a = e.nativeEvent.actionName; if (a === "left" || a === "right") step(k, a === "left" ? -1 : 1); else put(nudge(cards, k.id, a === "up" ? -1 : 1, cols, s)); }}
+        onPress={open}
+        {...hold}
+        style={{ backgroundColor: c.surface, borderRadius: 10, padding: 10, gap: 6, borderWidth: 1, borderColor: c.border, opacity: drag?.id === k.id ? 0.35 : 1 }}>
+        <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold}><Text style={{ color: c.text, fontWeight: "600", fontSize: 15 }}>{String(k[titleKey] ?? "")}</Text></Pressable>
+        {pills.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>{pills.map((p, j) => <Pill key={j} text={p} />)}</View> : null}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {person ? <Text style={{ color: c.muted, fontSize: 12 }}>👤 {person}</Text> : null}
+          {due ? <Text style={{ color: late ? c.danger : c.muted, fontSize: 12 }}>📅 {shortDate(due)}</Text> : null}
+          {mine.length ? <Text style={{ color: done === mine.length ? c.good : c.muted, fontSize: 12 }}>☑ {done}/{mine.length}</Text> : null}
+          <View style={{ flex: 1 }} />
+          {i > 0 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i - 1].name}`} icon="chevron-left" onPress={() => step(k, -1)} /> : null}
+          {i < cols.length - 1 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i + 1].name}`} icon="chevron-right" onPress={() => step(k, 1)} /> : null}
+        </View>
+      </Pressable>
+    );
+  };
+
+  const header = (col: Column, n: number) => {
+    const full = over(col, n), wip = typeof col.wip === "number" && col.wip > 0 ? `/${col.wip}` : "";
+    if (editing === col.name) return (
+      <View style={{ gap: 6 }}>
+        <TextInput defaultValue={col.name} aria-label="Column name" style={input} onSubmitEditing={(e) => { const r = renameColumn(allCols, cards, col.name, e.nativeEvent.text, s); putCols(r.columns); put(r.cards); setEditing(""); }} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Text style={{ color: c.muted, fontSize: 12 }}>WIP limit</Text>
+          <TextInput defaultValue={col.wip ? String(col.wip) : ""} inputMode="numeric" aria-label="Work-in-progress limit" placeholder="none" style={[input, { width: 56 }]}
+            onSubmitEditing={(e) => putCols(setWip(allCols, col.name, e.nativeEvent.text ? Number(e.nativeEvent.text) : "", s.board))} />
+          <View style={{ flex: 1 }} />
+          <Tiny label="Move column left" icon="arrow-back" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} />
+          <Tiny label="Move column right" icon="arrow-forward" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} />
+          {n === 0 && cols.length > 1 ? <Tiny label="Remove empty column" icon="delete-outline" onPress={() => (putCols(removeColumn(allCols, cards, col.name, s)), setEditing(""))} /> : null}
+          <Tiny label="Done editing column" icon="check" onPress={() => setEditing("")} />
+        </View>
+      </View>
+    );
+    return (
+      <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? `Edit column ${col.name}` : undefined} onPress={() => setEditing(col.name)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: 15, flex: 1 }}>{col.name}</Text>
+        <Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: 13 }}>{full ? "⚠️ " : ""}{n}{wip}</Text>
+        {editable ? glyph("more-horiz", 18, c.muted) : null}
+      </Pressable>
+    );
+  };
+
+  const dragged = drag && cards.find((k) => k.id === drag.id);
+  return (
+    <View ref={(r) => void refs.current.set("root", r as unknown as Measurable)} {...pan} style={[{ position: "relative" }, node.style]} {...node.a11y}>
+      <ScrollView horizontal scrollEnabled={!drag} contentContainerStyle={{ gap: 10, paddingBottom: 4, alignItems: "flex-start" }}>
+        {cols.map((col) => {
+          const list = (laid.get(col.name) ?? []).filter(inScope), shown = list.filter(found);
+          return (
+            <View key={col.name} ref={(r) => void refs.current.set(`col:${col.name}`, r as unknown as Measurable)} style={{ width: W, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, gap: 8 }}>
+              {header(col, list.length)}
+              {shown.map((k) => cardView(k, col))}
+              {!shown.length ? <Text style={{ color: c.muted, fontSize: 13, paddingVertical: 8, textAlign: "center" }}>{q && list.length ? "No match" : "Drop cards here"}</Text> : null}
+              {def.add ? <Pressable role="button" aria-label={`Add a card to ${col.name}`} style={{ paddingVertical: 4 }}
+                onPress={() => { if (def.addTo) node.write(def.addTo, Array.isArray(node.resolve(def.addTo)) ? [col.name] : col.name); node.dispatch(def.add); }}>
+                <Text style={{ color: c.accent, fontWeight: "600" }}>+ Add a card</Text></Pressable> : null}
+            </View>
+          );
+        })}
+        {editable ? (
+          <View style={{ width: W, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, gap: 6 }}>
+            <TextInput value={adding} onChangeText={setAdding} placeholder="+ Add a column" aria-label="New column name" style={input}
+              onSubmitEditing={() => (putCols(addColumn(allCols, adding, s.board)), setAdding(""))} />
+          </View>
+        ) : null}
+      </ScrollView>
+      {dragged ? (
+        <View pointerEvents="none" style={{ position: "absolute", left: drag.x - origin.x - W / 2, top: drag.y - origin.y - 20, width: W - 20, backgroundColor: c.surface, borderRadius: 10, padding: 10, borderWidth: 2, borderColor: c.accent, transform: [{ rotate: "2deg" }] }}>
+          <Text style={{ color: c.text, fontWeight: "600" }}>{String(dragged[titleKey] ?? "")}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+};

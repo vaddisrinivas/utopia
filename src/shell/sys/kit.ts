@@ -1,0 +1,38 @@
+// What a system app module (src/shell/sys/<id>.ts) provides, and the helpers they share.
+import { Platform } from "react-native";
+import type { JsonObject } from "../../a2ui";
+import { library } from "../../utopia/device";
+import { resolveIcon } from "../../utopia/home";
+import type { UtopiaPackage } from "../../utopia/package";
+import { pref } from "../commands";
+import { strings } from "../strings";
+
+export type Args = Record<string, unknown>;
+/**
+ * `app`: its package (apps/system/<id>.utopia.json). `state`: what it sees at /$sys/<id>; a part that can be absent is a
+ * list of 0 or 1, so a template shows it or not. `ops`: what {"native": "sys.<id>.<op>"} runs; a throw's message is
+ * toasted. `warm`: async reads done once on open, before /$sys is read again. `reset`: forget a visit's screen state (a picked
+ * file, a pending confirm), on entering and on leaving, so nothing of the last visit shows.
+ */
+/** A route's params (`/history?id=…`), passed to `state`, `ops` and `warm` of a system app that is a whole screen. */
+export type Params = Record<string, string>;
+export type Sys = { app: unknown; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: () => void };
+
+/** Installed apps, as pickers list them. */
+export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon ?? "" }));
+/** What every system app sees at /$sys besides its own part: the platform, installed apps, and Utopia's words in the current language at /$sys/t/<key>. */
+export const common = (): JsonObject => ({ os: Platform.OS, apps: apps(), t: strings() });
+/** The package with its first screen's starting data over `data`: fields that open on what is saved (read each time it opens). */
+export const seeded = (app: unknown, data: JsonObject) => {
+  const p = JSON.parse(JSON.stringify(app)) as { messages: { createSurface?: { dataModel?: JsonObject } }[] }, s = p.messages[0].createSurface!;
+  return (s.dataModel = { ...s.dataModel, ...data }), p;
+};
+
+/** A row of choices where one is chosen: each is a list of 0 or 1 under `on` or `off`, so the app draws the chosen one as primary. */
+export const pills = (what: string, keys: readonly string[], now: string, label: (k: string) => string) =>
+  keys.map((id) => { const p = [{ what, id, label: label(id) }]; return id === now ? { on: p, off: [] } : { on: [], off: p }; });
+/** A choice read as the app loads (so no flash) saves and reloads (a page reload on the web); the same one again does nothing. */
+export const choose = (key: string, v: string, now: string | null, why: string) => v !== now && pref(key, v, why); // the same as the assistant's set_… commands
+
+/** An app's icon as the home screen draws it (its own look if you changed it), for an Avatar: `icon` emoji or `glyph`, `color`, `url`. */
+export const tile = (a: UtopiaPackage) => { const l = resolveIcon(a); return { icon: l.emoji ?? "", glyph: l.glyph ?? "", color: l.color ?? "", url: l.image ?? "" }; };

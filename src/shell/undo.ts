@@ -8,7 +8,8 @@ const ls = () => globalThis.localStorage;
 const changes = new Set<() => void>();
 /** Screens that list apps redraw after a remove, a reset or an undo. */
 export const listen = (f: () => void) => (changes.add(f), () => void changes.delete(f));
-const tell = () => changes.forEach((f) => f());
+/** Tell every screen that lists apps that Utopia changed under it (a restore, an import, a sync), so it reads again. */
+export const tell = () => changes.forEach((f) => f());
 
 const once = (back: () => void) => {
   let used = false;

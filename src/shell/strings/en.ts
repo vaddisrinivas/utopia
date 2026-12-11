@@ -1,4 +1,7 @@
-/** The shell's words in English: the key list every other language follows. `{name}` is filled in by t(). App files are never translated. */
+/** A string, or one per plural form (Intl.PluralRules: zero one two few many other), picked by `{n}`. */
+export type Str = string | Readonly<Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }>;
+
+/** The shell's words in English: the key list every other language follows. `{name}` is filled in by t(). */
 export const en = {
   "settings.title": "Settings",
   "settings.search": "Search settings",
@@ -14,7 +17,7 @@ export const en = {
   // Language
   "language.title": "Language",
   "language.device": "Match device",
-  "language.note": "Changing this reloads Utopia. Apps keep their own words.",
+  "language.note": "Changing this reloads Utopia. Common words in apps change too; an app's menu has Translate this app for the rest.",
   // Appearance
   "appearance.title": "Appearance",
   "appearance.system": "Match device",
@@ -70,7 +73,7 @@ export const en = {
   "data.link": "Your data & workflows",
   // Backup
   "backup.title": "Backup",
-  "backup.about": "Every app and its data in one file. Never your keys or sync code.",
+  "backup.about": "Every app and its data in one file. Your keys and logins go in sealed with your sync code; never the code itself.",
   "backup.export": "Back up now",
   "backup.exported": "Backed up to {to}",
   "backup.to": "Back up to",
@@ -105,6 +108,7 @@ export const en = {
   "backup.merged": "Backup merged in",
   "backup.replace": "Replace",
   "backup.replaced": "Library replaced from the backup",
+  "backup.shut": "{n} saved keys or logins stayed sealed: they need the sync code they were saved with. Type it under Storage → All your devices, then restore again.",
   "backup.sure": "Yes, replace everything",
   "common.cancel": "Cancel",
   // Diagnostics
@@ -119,8 +123,7 @@ export const en = {
   "sources.note": "Links to lists of app files: their apps show in Discover.",
   "sources.placeholder": "https://example.com/repo.json (one per line)",
   "sources.save": "Save & refresh",
-  "sources.got": "{apps} apps from {n} sources",
-  "sources.got1": "{apps} apps from 1 source",
+  "sources.got": { one: "{apps} apps from 1 source", other: "{apps} apps from {n} sources" },
   // Welcome and the first-run intro
   "welcome.note": "Start fresh, or bring your apps from another device",
   "welcome.show": "Show the intro",
@@ -132,7 +135,72 @@ export const en = {
   "intro.pairBody": "On your other device: Settings → Storage → All your devices → Pair. Scan that code here, or type the sync code below.",
   "intro.scan": "Scan the code",
   "intro.back": "Back",
+  "intro.lost": "I lost my devices",
+  "intro.lostTitle": "Get everything back",
+  "intro.lostBody": "Your apps, data and logins come back from what you still have. With your sync code (or a passkey on the web) your keys and logins come back too.",
+  "intro.google": "From my Google account",
+  "intro.backup": "From a backup file or folder",
+  "intro.code": "I have my sync code",
+  // Quick actions (widget, notification and shortcut buttons)
+  "quick.title": "Quick actions",
   // Keyboard shortcuts
   "shortcuts.title": "Keyboard shortcuts",
-};
+  // Side rail and errors
+  "nav.home": "Home",
+  "nav.inbox": "Inbox",
+  "nav.chat": "Ask across your apps",
+  "nav.create": "Create an app",
+  "nav.discover": "Get more apps",
+  "error.title": "Something went wrong",
+  "error.retry": "Try again",
+  // The home screen and launcher
+  "launch.ask": "Ask or tell Utopia",
+  "launch.searchApps": "Search your apps",
+  "launch.searchAsk": "Search, or ask Utopia…",
+  "launch.searchTools": "Search apps and tools",
+  "launch.askQ": "Ask Utopia: “{q}”",
+  "launch.askSub": "Do it, change it or find out, across your apps",
+  "launch.open": "Open",
+  "launch.get": "Get",
+  "launch.next": "Next",
+  "launch.getMore": "Get more",
+  "launch.search": "Search",
+  "launch.comingUp": "Coming up",
+  "launch.pinned": "Pinned",
+  "launch.getMoreTools": "Get more apps and tools",
+  "launch.what": "What do you want to do?",
+  "launch.askAI": "Ask AI",
+  "launch.scan": "Scan",
+  "launch.discover": "Discover",
+  "launch.recent": "Recent",
+  "launch.all": "All apps",
+  "launch.tools": "Tools",
+  // An app's long-press menu
+  "menu.copied": "Link copied — anyone can open it",
+  "menu.copyFailed": "Couldn't copy the link",
+  "menu.pin": "Pin",
+  "menu.unpin": "Unpin",
+  "menu.pinned": "Pinned {app}",
+  "menu.unpinned": "Unpinned {app}",
+  "menu.move": "Move to…",
+  "menu.share": "Share",
+  "menu.icon": "Change icon",
+  "menu.remove": "Remove",
+  "menu.removeQ": "Remove {app}?",
+  "menu.removeNote": "The app and its data leave this device.",
+  "menu.newFolder": "New folder",
+  "menu.create": "Create",
+  "menu.movedTo": "Moved {app} to {folder}",
+  "menu.renameFolder": "Rename folder",
+  "menu.rename": "Rename",
+  "menu.deleteFolder": "Delete folder",
+  "menu.deletedFolder": "Deleted {folder}; its apps are back on the home screen",
+  // Translate this app (the person's own AI)
+  "translate.this": "Translate this app",
+  "translate.busy": "Translating {app}…",
+  "translate.done": { one: "{app}: 1 more line translated", other: "{app}: {n} more lines translated" },
+  "translate.failed": "Couldn't translate {app}: {msg}",
+  "translate.noAI": "Set up AI in Settings to translate apps",
+  "translate.original": "Show the original words",
+} satisfies Record<string, Str>;
 export type StringKey = keyof typeof en;

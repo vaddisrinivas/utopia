@@ -63,7 +63,7 @@ describe("another app on an installed id waits for the person", () => {
 
   it("installs nothing until chosen, and shows what the new one asks for that the old didn't", () => {
     const evil = other({ permissions: ["share", "location", "web"], hosts: ["evil.example"], uses: ["money/expenses"] });
-    expect(incoming(evil).more).toEqual({ permissions: ["location", "web"], hosts: ["evil.example"], uses: ["money/expenses"], connectors: [] });
+    expect(incoming(evil).more).toEqual({ permissions: ["location", "web"], hosts: ["evil.example"], uses: ["money/expenses"], reads: [], writes: [], subscribes: [], connectors: [] });
     expect(() => receive({ pkg: evil })).toThrow(/choose Replace or Keep both/);
     expect(library.get("habits")!.name).toBe("Habits");
     expect(library.granted("habits")).toBe(true);

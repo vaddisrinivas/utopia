@@ -1,7 +1,7 @@
 # Connectors: apps reaching other apps and outside services
 
 Utopia already moves things between apps: `shares`/`uses` (read another app's list, with consent) and Workflows
-(`src/utopia/flows.ts`: when an item lands in one app's list, add to another's, notify or speak). Connectors add the
+(`packages/runner/flows.ts`: when an item lands in one app's list, add to another's, notify or speak). Connectors add the
 outside world to both, the way n8n nodes do, while apps stay JSON: no app code ever runs, and no app ever sees a token.
 
 ## A connector is data
@@ -28,7 +28,7 @@ outside world to both, the way n8n nodes do, while apps stay JSON: no app code e
   paste a personal API key). `clientId: "ask"`: you make your own OAuth app at the service and enter its id in Settings,
   which shows the redirect address to register: this site's `/oauth` on the web, `utopia://oauth` on phones.
 - An op fills `{arg}` placeholders from its arguments: in `path` (URL-encoded), `query` and `body`. A value that is only
-  `"{arg}"` keeps the argument's type (a number, an object). `pick` is a dotted path into the answer.
+  `"{arg}"` keeps the argument's type (a number, an object). `pick` is a dotted path into the answer. `type` (e.g. `"text/calendar"`) sends a body that is text as it is, with that content type, instead of as JSON: CalDAV takes .ics that way.
 - `browser: false`: the service refuses browsers (CORS). Phones call it straight; the web build and the Mac app call it
   through your relay once you turn that on (below), else they say so.
 - `watch: { "id": "<field>", "since": "<arg>" }` on an op that lists things: a Workflows rule can watch it for new items.
@@ -98,7 +98,7 @@ with CORS. Phones and services that answer browsers never use it.
 
 ## Triggers from outside
 
-A Workflows rule can start from outside Utopia as well as from a save (`src/utopia/flows.ts`, through `addWhen`):
+A Workflows rule can start from outside Utopia as well as from a save (`packages/runner/flows.ts`, through `addWhen`):
 
 - **`when: "connector"`**, `use: "<account>/<op>"` (an op with `watch`), `args: {…}` (its arguments, e.g. a Notion
   `database`). Checked with the other outside triggers (at start, back in the foreground, each minute, after a sync, and
@@ -114,7 +114,7 @@ A Workflows rule can start from outside Utopia as well as from a save (`src/utop
 
 ## Incoming webhooks (`/hook/<id>`)
 
-`src/utopia/webhooks.ts` and `src/utopia/hookbox.ts`. The Workflows editor's **A webhook arrives** shows the address,
+`packages/runner/webhooks.ts` and `packages/runner/hookbox.ts`. The Workflows editor's **A webhook arrives** shows the address,
 `<relay>/hook/<id>`, with a copy button (none without a sync relay).
 
 - The id is an X25519 public key; its private key and a random drain key stay on the device (secret `hook`). The first

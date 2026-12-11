@@ -50,7 +50,7 @@ const dav = (files = new Map<string, BodyInit>()) => async (url: string | URL, i
 const local = new Map([["utopia:folder", "file:///Utopia"]]);
 beforeAll(() => vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) }));
 afterAll(() => vi.unstubAllGlobals());
-const phone = "../src/utopia/store.ts"; // vitest prefers store.web.ts, so name the phone file outright
+const phone = "../packages/native/store.ts"; // vitest prefers store.web.ts, so name the phone file outright
 
 const memory = (files: Record<string, string> = {}, bytes: Record<string, Uint8Array> = {}): Store & { files: Record<string, string>; bytes: Record<string, Uint8Array> } => ({
   files, bytes, name: "mem",
@@ -156,8 +156,8 @@ describe("folder sync", () => {
   const stores: [string, () => Promise<Store | null>][] = [
     ["memory", async () => memory()],
     ["WebDAV", async () => (vi.stubGlobal("fetch", dav()), davStore("https://dav.test/Utopia/"))],
-    ["phone folder", async () => ((await import(phone)) as typeof import("../src/utopia/store")).openFolder()],
-    ["browser folder", async () => (await import("../src/utopia/store.web")).openFolder()],
+    ["phone folder", async () => ((await import(phone)) as typeof import("../packages/native/store")).openFolder()],
+    ["browser folder", async () => (await import("../packages/native/store.web")).openFolder()],
   ];
   it.each(stores)("the %s store keeps a media file's bytes as they are", async (_, open) => {
     const s = (await open())!, all = Uint8Array.from({ length: 512 }, (_, i) => i % 256), n = fileName("audio-loop", bytesToHex(sha256(all)), "mp3");

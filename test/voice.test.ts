@@ -6,7 +6,7 @@ const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<
 vi.mock("../src/utopia/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d) },
 }));
-vi.mock("../src/utopia/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a), { ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a), { ok: true, text: "Done" }) }));
 vi.mock("../src/utopia/lock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("../src/utopia/applock", () => ({ isShut: (id: string) => mem.shut.has(id) }));
 const { voice, voiceIndex, findApp, findAction, listOf } = await import("../src/utopia/voice");
@@ -37,7 +37,7 @@ describe("voice index", () => {
   });
   it("leaves out shut apps, and all but the one app Utopia is locked to", () => {
     mem.shut.add("water");
-    expect(voiceIndex().apps.map((a) => a.id)).toEqual(["groceries", "notes", "vault"]);
+    expect(voiceIndex().apps.map((a) => a.id)).toEqual(["groceries", "notes", "vault", "shell"]); // Utopia's own commands last
     mem.lock = "notes";
     expect(voiceIndex().apps.map((a) => a.id)).toEqual(["notes"]);
   });
@@ -88,5 +88,16 @@ describe("answering", () => {
     expect(await voice({ do: "ask", text: "how much water today?" }, true, async () => "Three glasses.")).toEqual({ ok: true, text: "Three glasses." });
     expect((await voice({ do: "ask", text: "hi there" }, true, async () => null)).open).toBe("chat?q=hi+there");
     expect((await voice({ do: "ask", text: "hi" }, false, async () => "no")).open).toBe("chat?q=hi"); // a link never spends the AI
+  });
+  it("takes what a watch or car heard: 'add X to Y' adds, the rest is asked", async () => {
+    expect(await voice({ do: "say", text: "Add oat milk to my groceries list" }, true)).toEqual({ ok: true, text: "Added oat milk to Groceries" });
+    expect(await voice({ do: "say", text: "add a cat to the moon" }, true, async () => "Can't.")).toEqual({ ok: true, text: "Can't." });
+  });
+  it("checks off one item by its glance key, from a watch or car only", async () => {
+    mem.data.set("notes", { notes: [{ id: "a", body: "Call mum" }, { id: "b", body: "x" }] });
+    expect(await voice({ do: "check", app: "notes", item: "notes/a" }, true)).toEqual({ ok: true, text: "Done: Call mum" });
+    expect(mem.data.get("notes")).toEqual({ notes: [{ id: "a", body: "Call mum", done: true }, { id: "b", body: "x" }] });
+    expect((await voice({ do: "check", app: "notes", item: "notes/zz" }, true)).ok).toBe(false);
+    expect((await voice({ do: "check", app: "notes", item: "notes/b" })).open).toBe("app/notes");
   });
 });

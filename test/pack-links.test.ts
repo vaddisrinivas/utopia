@@ -7,12 +7,17 @@ import { AppRuntime } from "../src/utopia/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+// Discover's module (src/shell/sys/discover.ts) brings the screen's own imports along: they aren't what these tests use
+vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
+vi.doMock("../src/renderer/ui", () => ({ toast: vi.fn() }));
+vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
+vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../src/utopia/device");
 const { linked, widget } = await import("../src/utopia/home");
-const { getPack } = await import("../src/shell/discover/packs");
-const { testFlow } = await import("../src/utopia/flows");
+const { getPack } = await import("../src/shell/sys/discover");
+const { testFlow } = await import("../packages/runner/flows");
 
 type Row = Record<string, unknown>;
 const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

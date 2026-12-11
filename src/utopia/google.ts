@@ -3,7 +3,7 @@
 // the passkey's PRF key sits next to it in Google, the key itself never does.
 import { appData, storeIo } from "./drive";
 import { open, seal, space } from "./sync";
-import { passkeyPrf } from "./webPasskey";
+import { passkeyPrf } from "../../packages/native/webPasskey";
 import type { Store } from "./folder";
 
 const SYNC = "utopia-sync.json", KEYS = "utopia-keys.json";

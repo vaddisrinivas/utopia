@@ -70,15 +70,14 @@ The sign-in is kept with your other secrets on this device and reaches your othe
 - Your home layout
 - Which apps you allowed
 - Locked apps' data, still locked (see below)
+- Your AI key, connected accounts, MCP servers, folder logins and AI settings, each sealed with your sync code. Only a device with that code opens them
 
 ### What it never holds
 
-- Your AI key
 - Your sync code
-- Folder logins (WebDAV and the like), and other secrets
 - History
 
-Back up secrets separately, or sign in again after a restore.
+Keep your sync code somewhere safe. Without it, a restore brings back apps and data, and says how many keys and logins stayed sealed: sign in to those again. See [Lost all your devices](storage.md#lost-all-your-devices).
 
 ## Restore a backup
 
@@ -125,6 +124,6 @@ Automatic backups run while Utopia is open everywhere, and in the background on 
 ## Limits
 
 - Automatic backups run only while Utopia is open, or when a phone wakes it in the background. They never run to a file.
-- A backup isn't encrypted unless you turn on **Encrypt with my sync code**. Keep it somewhere private.
+- A backup isn't encrypted unless you turn on **Encrypt with my sync code**: your keys and logins in it are sealed either way, your apps and data are not. Keep it somewhere private.
 - OneDrive and Dropbox need a client id (above).
 - History is per device and holds 5 versions.

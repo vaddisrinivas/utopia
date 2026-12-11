@@ -33,6 +33,12 @@ newer data kept: 2
   Column#root
     Text#title text="# My Day"
     Text#sub text="Your tasks for today, plus habits, shopping and meals…#12253841ca variant="caption"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Row#stats
       Stat#st_h label="Habits done" value="1/2"
       Stat#st_t label="Tasks today" value=0
@@ -150,6 +156,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New task"
     TextField#in_title label="Task" value="" variant="shortText" placeholder="e.g. Call the plumber" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_list displayStyle="chips" value=["Personal"] options=[{"label":"Personal","value":"Personal"},{"label":"Wor…#310202f7ff label="List"
     DateTimeInput#in_due label="Due" value="" enableDate=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
@@ -170,6 +177,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit task"
     TextField#in_title label="Task" value="" variant="shortText" placeholder="e.g. Call the plumber" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_list displayStyle="chips" value=["Personal"] options=[{"label":"Personal","value":"Personal"},{"label":"Wor…#310202f7ff label="List"
     DateTimeInput#in_due label="Due" value="" enableDate=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
@@ -225,6 +233,7 @@ edit button={"id":"t4"} →edit
   /view/s/stepsDone = 0
   /view/steps = []
   headless ok "Done" #4284c91aee
+invite button={} native=[["invite",null]]
 move_down button={} toast=["Moved down (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/due = "2026-12-07"
@@ -490,11 +499,12 @@ toggle button={"done":false,"due":"2026-12-04","id":"t4","name":"Book dentis…#
   /view/upcoming = [{"done":false,"due":"2026-12-07","id":"t1","list":"Ho…#90891735d9
   headless ok "Done" #97ad55d51b
 
-## expressions ×73
+## expressions ×74
 {"@call":"and","args":{"values":[{"@call":…#3c4cc22761 → false
 {"@call":"and","args":{"values":[{"@path":…#eeeb4afcf0 → false
 {"@call":"concat","args":{"values":["My da…#dbfbe0ac64 → "My day: 1 of 2 habits done. Still to do: Read…#cb94474a93
 {"@call":"concat","args":{"values":["t",{"…#d795410ff1 → "t2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#789282a2cf → " · due   "
 {"@call":"count","args":{"above":{"due":""…#c7e69704de → 0
 {"@call":"count","args":{"list":{"@path":"…#e3847244a4 → 2
 {"@call":"count","args":{"list":{"@path":"…#827ec48fb7 → 1

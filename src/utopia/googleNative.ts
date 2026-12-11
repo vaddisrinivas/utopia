@@ -4,7 +4,7 @@
 // this device only (never in the vault), so later rounds renew without a window.
 import { AuthRequest, exchangeCodeAsync, refreshAsync, type TokenResponse } from "expo-auth-session";
 import Constants from "expo-constants";
-import { secret, setSecret } from "./secrets";
+import { secret, setSecret } from "../../packages/native/secrets";
 
 const GOOGLE = { authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth", tokenEndpoint: "https://oauth2.googleapis.com/token" };
 type Kept = { refresh: string; scopes: string[] };

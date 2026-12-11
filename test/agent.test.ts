@@ -8,7 +8,7 @@ vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
 vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-vi.doMock("../src/utopia/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
+vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../src/utopia/device");
@@ -55,5 +55,41 @@ describe("assistant tools", () => {
   it("reads an app through the MCP tools", async () => {
     const out = await tools().read_app.execute!({ app: "habits" }, opts);
     expect(String(out)).toContain("Run");
+  });
+});
+
+describe("one-tool assistant (Settings → AI → One tool)", async () => {
+  const { registerTools } = await import("../src/utopia/toolhost");
+  const { runJs } = await import("../packages/tools/chef-g-p-jsrun");
+  const { leanTools, risky } = await import("../src/utopia/freehand");
+  registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
+  type Out = { ok: boolean; text: string; undo?: { app: string; at: number } };
+  const run = async (code: string) => (await leanTools().run.execute!({ code }, opts)) as Out;
+
+  it("discovers apps, edits a list, and Undo puts it back", async () => {
+    library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+    expect((await run("apps().map(a => a.id)")).text).toContain("habits");
+    expect((await run("help('habits')")).text).toContain("name");
+    const r = await run("const r = await edit('habits', 'habits', { add: { name: 'Read' } }); r.text");
+    expect(r.text).toContain("Added");
+    expect(r.text).toMatch(/\[meter\]/);
+    expect((library.data("habits")!.habits as unknown[]).length).toBe(2);
+    library.restore(r.undo!.app, r.undo!.at);
+    expect(library.data("habits")!.habits).toEqual([{ id: "a", name: "Run" }]);
+  });
+
+  it("asks for a tap when the code names a risky step, and refuses one it hid", async () => {
+    expect(risky("await edit('habits','habits',{remove:'a'})")).toBe(true);
+    expect(risky("await install('x')")).toBe(true);
+    expect(risky("read('habits')")).toBe(false);
+    const sneaky = await run("const k = 're' + 'move'; await edit('habits', 'habits', { [k]: 'a' })");
+    expect(sneaky.ok).toBe(false);
+    expect(sneaky.text).toMatch(/tap/);
+    expect((library.data("habits")!.habits as unknown[]).length).toBe(1);
+  });
+
+  it("has no way out of the sandbox", async () => {
+    expect((await run("typeof fetch + typeof require + typeof process")).text).toContain("undefinedundefinedundefined");
+    expect((await run("apps.constructor('return 1')()")).ok).toBe(false);
   });
 });

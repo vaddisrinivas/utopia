@@ -2,7 +2,7 @@
 // it to apps as {"native":"thumbnail"|"ocr"|"mediaSearch"}. The web OCR path uses the browser's TextDetector,
 // stubbed here; the phone vision path and real thumbnails are on-device checks (no emulator fakes a camera).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ocrImage, search, searchText, thumbnail, tokens } from "../src/utopia/media";
+import { ocrImage, search, searchText, thumbnail, tokens } from "../packages/native/media";
 import { gate, type UtopiaMeta } from "../src/utopia/package";
 
 describe("the on-device media index", () => {

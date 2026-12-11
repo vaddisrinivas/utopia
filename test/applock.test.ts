@@ -14,10 +14,10 @@ for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 type Dev = { store: Map<string, string>; keys: Map<string, string> };
 const dev = (): Dev => ({ store: new Map(), keys: new Map() });
 let A = dev(), B = dev(), C = dev(), cur = A;
-vi.doMock("../src/utopia/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur.keys.set(n, v) : cur.keys.delete(n)) }));
+vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur.keys.set(n, v) : cur.keys.delete(n)) }));
 const files = new Map<string, string>();
 const folder: Store = { name: "test", list: async () => [...files.keys()], read: async (n) => files.get(n) ?? null, write: async (n, t) => void files.set(n, t), readBytes: async () => null, writeBytes: async () => undefined, remove: async (n) => void files.delete(n), url: async (n) => n };
-vi.doMock("../src/utopia/store", () => ({ openFolder: async () => folder }));
+vi.doMock("../packages/native/store", () => ({ openFolder: async () => folder }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => void cur.store.set(k, String(v)), removeItem: (k: string) => void cur.store.delete(k), clear: () => cur.store.clear() } });
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
@@ -25,8 +25,8 @@ const { library, native } = await import("../src/utopia/device");
 const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("../src/utopia/applock");
 const { makeBackup, parseBackup, restoreBackup } = await import("../src/utopia/backup");
 const { find, linkProblems, linked } = await import("../src/utopia/home");
-const { startFlows } = await import("../src/utopia/flows");
-const { reminders } = await import("../src/utopia/reminders");
+const { startFlows } = await import("../packages/runner/flows");
+const { reminders } = await import("../packages/native/reminders");
 library.syncSoon = (() => undefined) as never; // rounds run by hand here
 
 const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));

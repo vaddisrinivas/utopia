@@ -9,7 +9,7 @@ import { callable } from "./runlink";
 /** The kind of value an argument carries, so a caller can shape and validate what it sends. Same vocabulary apps use for list fields. */
 export type ArgType = FieldType;
 /** One argument an action reads from its `$event`. `type` is best-effort: the field type it lands in, else `text` (links deliver text). */
-export type Arg = { name: string; type: ArgType };
+type Arg = { name: string; type: ArgType };
 /** One callable action, fully described for an outside caller. */
 export type Action = { app: string; appName: string; icon?: string; action: string; name: string; args: Arg[] };
 
@@ -67,3 +67,6 @@ export const validate = (app: string, action: string, input: Record<string, unkn
   for (const { name, type } of a.args) { const v = input[name]; if (v != null && v !== "") event[name] = coerce(v, type); }
   return event;
 };
+
+/** An action whose name says it takes something away (delete, remove, clear…): every caller asks a person before it runs. */
+export const risky = (action: string) => /delete|remove|clear|reset|wipe|erase/i.test(action);

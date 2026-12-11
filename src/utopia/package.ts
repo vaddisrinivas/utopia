@@ -33,6 +33,12 @@ export type UtopiaMeta = {
   shares?: string[];
   /** "<app-id>/<key>" of other apps' shared data, mounted read-only at /$apps/<app-id>/<key> */
   uses?: string[];
+  /** channel topics (channel.ts) this app reads besides its own: "food.meals", "food.*", "settings.theme"; asked for at install */
+  reads?: string[];
+  /** other apps' actions this app may call ("tasks.add"), or a setting it may change ("settings.theme"); its own topics need no ask */
+  writes?: string[];
+  /** topics whose messages this app hears: another app's events ("timer.done"), "command.<id>"; asked for at install */
+  subscribes?: string[];
   /** data path → dynamic value, recomputed after every change */
   computed?: Record<string, unknown>;
   /** home-screen widget: up to 3 numbers from the app's data (pointers), `of` makes it a progress toward that number */
@@ -62,20 +68,20 @@ export const ROLES = ["text", "url", "file", "date"] as const;
 export type Accepts = Partial<Record<(typeof ROLES)[number], string>>;
 export type UtopiaPackage = { name: string; description: string; messages: ServerMessage[]; utopia: UtopiaMeta };
 /** One `schedule` entry: run an action every hour (at the minute of `at`), day, week (Mondays unless `days` says) or month (on the 1st), at "HH:MM" (default 00:00), on `days` only. */
-export type Schedule = { run: string; every?: Every; at?: string; days?: string[] };
+type Schedule = { run: string; every?: Every; at?: string; days?: string[] };
 export const EVERY = ["hour", "day", "week", "month"] as const;
 export type Every = (typeof EVERY)[number];
 
 export const CATALOG_ID = "https://utopia.dev/catalog/v1";
-export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress"] as const;
+export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress", "Board"] as const;
 /** Library-backed elements (src/renderer/kit.tsx). */
-export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring"] as const;
+export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "TimeGrid", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring", "RichText", "Sketch"] as const;
 export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health"] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "go", "back", "if", "each", "toast", "ask", "native"] as const;
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "computed", "widget", "lists", "types", "needs", "accepts", "dataVersion", "migrations", "schedule"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "lists", "types", "needs", "accepts", "dataVersion", "migrations", "schedule"],
   schedule: ["run", "every", "at", "days"],
   set: ["to"], add: ["item", "top"], remove: ["id", "all"], patch: ["id", "with"], toggle: [], inc: ["by"], move: ["id", "by"], reset: [],
   go: [], back: [], if: ["then", "else"], each: ["do"], toast: [], ask: ["into", "json"], native: ["args", "into"],
@@ -95,17 +101,19 @@ export const NATIVE = {
   paste: null, print: null, pdf: "share", awake: null, brightness: null, device: null, network: null, locale: null, navigate: null, settings: null,
   motion: "motion", pressure: "motion", events: "calendar", address: "location", badge: "notify", savePhoto: "camera", pickVideo: "camera", nfc: "nfc", folder: "files", smsCode: "sms", connector: "web", health: "health",
   thumbnail: null, ocr: null, mediaSearch: null, // media pipeline (media.ts): process images/text the app already holds, nothing leaves the device
+  publish: null, // an event on the data channel under the app's own id (channel.ts): {"native": "publish", "args": {"event": "done", "data": …}}
+  invite: null, // the app's live-share sheet (shared.ts): invite people, see who's in
 } as const;
 /** A reminder's `repeat` (notify): day, week, month, year, or weekdays like ["mon","thu"] (→ [1, 4]). Anything else: undefined, so it fires once. */
 export type Repeat = "day" | "week" | "month" | "year" | number[];
-export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export function repeatOf(v: unknown): Repeat | undefined {
   if (typeof v === "string" && ["day", "week", "month", "year"].includes(v.toLowerCase())) return v.toLowerCase() as Repeat;
   const days = Array.isArray(v) ? v.map((d) => WEEKDAYS.indexOf(String(d).slice(0, 3).toLowerCase())) : [];
   return days.length && !days.includes(-1) ? [...new Set(days)].sort() : undefined;
 }
 /** Natives that need the person at the screen (a picker, a prompt, a sheet, another app opening): a run without the app's screen refuses them (schedules, headless.ts). */
-export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness"];
+export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite"];
 /** The first native in these ops, at any depth, that needs the screen. */
 export const needsScreen = (ops: unknown): string | undefined => {
   let hit: string | undefined;
@@ -126,7 +134,7 @@ export function scheduleOf(s: unknown): { run: string; every: Every; h: number; 
 export const schedules = (p: UtopiaPackage) => (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).flatMap((s) => scheduleOf(s) ?? []);
 
 /** The ids of the connectors an app lists (built-in ids, and its own connectors' ids). */
-export const connectorIds = (meta: Partial<UtopiaMeta>) => (Array.isArray(meta.connectors) ? meta.connectors : []).map((c) => (typeof c === "string" ? c : isObj(c) ? String(c.id) : "")).filter(Boolean);
+const connectorIds = (meta: Partial<UtopiaMeta>) => (Array.isArray(meta.connectors) ? meta.connectors : []).map((c) => (typeof c === "string" ? c : isObj(c) ? String(c.id) : "")).filter(Boolean);
 /** What install shows for them: a built-in one's id, or an app's own one's name and host. */
 export const connectorAsks = (meta: Partial<UtopiaMeta>) => (Array.isArray(meta.connectors) ? meta.connectors : []).map((c) => (typeof c === "string" ? c : isObj(c) ? `${String(c.name ?? c.id)}${typeof c.base === "string" && /^https?:\/\/[^/]+/.test(c.base) ? ` (${c.base.split("/")[2]})` : ""}` : ""));
 /** The host's gate for every native call: declared permission, and for fetch an https URL on a declared host. Null = allowed. */
@@ -219,13 +227,14 @@ export function acceptsOf(p: UtopiaPackage | null | undefined, key: string): Acc
 }
 
 /** Parse + statically check a package. Throws with every problem found, so the AI can repair in one go. */
-export function parsePackage(input: unknown): UtopiaPackage {
-  const problems = check(input);
+/** `system`: one of Utopia's own apps (apps/system), the only packages that may use `sys.*` natives and read /$sys. */
+export function parsePackage(input: unknown, system = false): UtopiaPackage {
+  const problems = check(input, system);
   if (problems.length) throw new Error(problems.slice(0, 20).join("\n"));
   return input as UtopiaPackage;
 }
 
-export function check(input: unknown): string[] {
+export function check(input: unknown, system = false): string[] {
   const out: string[] = [];
   if (!isObj(input)) return ["package must be a JSON object"];
   const p = input as UtopiaPackage;
@@ -234,6 +243,7 @@ export function check(input: unknown): string[] {
   if (isObj(p.utopia) && typeof p.utopia.needs === "number" && Number.isInteger(p.utopia.needs) && p.utopia.needs > LEVEL) return ["This app needs a newer Utopia"];
   if (!isObj(p.utopia) || p.utopia.v !== 1 || typeof p.utopia.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(p.utopia.id))
     out.push('utopia must be {"v":1,"id":"kebab-id",...}');
+  else if (p.utopia.id === "utopia") out.push('id "utopia" is Utopia\'s own (its system apps run as it); pick another'); // reserved: never installed, imported, synced or restored
   if (!Array.isArray(p.messages) || !p.messages.length) return [...out, "messages must be a non-empty A2UI message list"];
   if (out.length) return out;
   const size = kb(p);
@@ -251,6 +261,7 @@ export function check(input: unknown): string[] {
   if (data > LIMITS.dataKB) out.push(`starting data is ${data} KB; the limit is ${LIMITS.dataKB} KB`);
   (p.utopia.permissions ?? []).forEach((x) => PERMISSIONS.includes(x) || out.push(`unknown permission ${x}`));
   (p.utopia.uses ?? []).forEach((u) => /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/.test(String(u)) || out.push(`uses: "${u}" must look like "food/meals"`));
+  (["reads", "writes", "subscribes"] as const).forEach((k) => (p.utopia[k] ?? []).forEach((t) => /^[a-z0-9][a-z0-9-]*\.([A-Za-z0-9_-]+|\*)$/.test(String(t)) || out.push(`${k}: "${t}" must be a topic like "food.meals" or "food.*"`)));
   (p.utopia.hosts ?? []).forEach((h) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(String(h)) || out.push(`hosts: "${h}" must be a hostname like "openlibrary.org"`));
   if (p.utopia.hosts?.length && !(p.utopia.permissions ?? []).includes("web")) out.push('hosts need permission "web"');
   if (p.utopia.connectors !== undefined) {
@@ -277,7 +288,8 @@ export function check(input: unknown): string[] {
       if (ev !== undefined && (typeof ev !== "string" || (!actions[ev] && ev !== "go" && ev !== "back"))) out.push(`${at}: event "${String(ev)}" has no utopia.actions entry`);
     }
   }
-  for (const [name, ops] of Object.entries(actions)) { if (name === "go" || name === "back") out.push(`action ${name}: "${name}" is built in (navigation); pick another name`); checkOps(ops, `action ${name}`, ids, p.utopia.permissions ?? [], out); }
+  for (const [name, ops] of Object.entries(actions)) { if (name === "go" || name === "back") out.push(`action ${name}: "${name}" is built in (navigation); pick another name`); checkOps(ops, `action ${name}`, ids, p.utopia.permissions ?? [], out, system); }
+  if (!system) for (const [path, at] of whole ? dataPaths(p, true) : []) if (/^\/\$sys(\/|\$\{|$)/.test(path)) out.push(`${at}: ${path}: /$sys is only for Utopia's own apps`);
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown, i) => { // it runs without the screen, so never a picker or prompt nobody is there to answer
     const run = isObj(s) ? s.run : undefined, screen = typeof run === "string" && Object.hasOwn(actions, run) ? needsScreen(actions[run]) : null;
     const names = Object.keys(actions), hint = names.length ? suggest(String(run), names) : "add it to actions";
@@ -303,12 +315,12 @@ export function check(input: unknown): string[] {
 }
 
 /** Every literal path a value reads: each `@path` and each `${/abs}` in a formatString, at any depth (so nested calls count). */
-export const reads = (v: unknown, out: string[] = []): string[] => {
+const reads = (v: unknown, out: string[] = []): string[] => {
   if (Array.isArray(v)) v.forEach((x) => reads(x, out));
   else if (isObj(v) && "@path" in v) { if (typeof v["@path"] === "string") out.push(v["@path"]); }
   else if (isObj(v)) {
     if (v["@call"] === "formatString" && isObj(v.args) && typeof v.args.value === "string") // "${/stats/done} done"
-      for (const m of v.args.value.matchAll(/(?<!\\)\$\{\s*(\/[^\s${}(),]*)\s*\}/g)) out.push(m[1]);
+      for (const m of v.args.value.matchAll(/(?<!\\)\$\{\s*(\/[^\s{}(),]*)\s*\}/g)) out.push(m[1]); // "${/$sys/x}" too
     Object.values(v).forEach((x) => reads(x, out));
   }
   return out;
@@ -342,11 +354,11 @@ export function computedOrder(computed: Record<string, unknown>): { order: strin
 const TARGETS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "into"];
 /**
  * Every literal data path the app reads, writes or shares, where, and for an op that needs a list, that op.
- * Left out: paths built with `${…}`, /$apps and /$event (mounted at run time) and relative paths (a list row's own fields).
+ * With `all`, every one; else left out: paths built with `${…}`, /$apps, /$sys and /$event (mounted at run time) and relative paths (a list row's own fields).
  */
-function dataPaths(p: UtopiaPackage): [path: string, at: string, listOp?: string][] {
+function dataPaths(p: UtopiaPackage, all = false): [path: string, at: string, listOp?: string][] {
   const out: [string, string, string?][] = [];
-  const see = (path: unknown, at: string, listOp?: string) => void (typeof path === "string" && path.startsWith("/") && !path.includes("${") && !/^\/\$(apps|event)(\/|$)/.test(path) && out.push([path, at, listOp]));
+  const see = (path: unknown, at: string, listOp?: string) => void (typeof path === "string" && path.startsWith("/") && (all || (!path.includes("${") && !/^\/\$(apps|event|sys)(\/|$)/.test(path))) && out.push([path, at, listOp]));
   const refs = (v: unknown, at: string) => reads(v).forEach((path) => see(path, at));
   const ops = (list: unknown, at: string): void => void (Array.isArray(list) && list.forEach((op, i) => isObj(op) && Object.entries(op).forEach(([k, v]) => {
     if (k === "then" || k === "else" || k === "do") ops(v, `${at} op ${i} ${k}`);
@@ -425,11 +437,19 @@ export const breaksFor = (old: UtopiaPackage, next: UtopiaPackage, installed: Ut
   return apps.length ? [{ key, fields, gone, apps: apps.map((a) => a.name) }] : [];
 });
 
+/** What an app asks of the data channel (channel.ts). Older `uses: ["food/meals"]` is a read of `food.meals`, so its grant carries over. */
+export const asks = (u: Partial<UtopiaMeta>) => ({
+  reads: [...(u.reads ?? []), ...(u.uses ?? []).map((x) => x.replace("/", "."))],
+  writes: u.writes ?? [],
+  subscribes: u.subscribes ?? [],
+});
+/** True when the manifest asks for anything of the channel (so the app waits for the consent screen). */
+export const asksAny = (u: Partial<UtopiaMeta>) => Object.values(asks(u)).some((l) => l.length);
 /** What `next` may touch that `old` couldn't: permissions, web hosts, other apps' data. */
 export const extraAsks = (old: Partial<UtopiaMeta>, next: Partial<UtopiaMeta>) => {
-  const extra = (k: "permissions" | "hosts" | "uses") => ((next[k] ?? []) as string[]).filter((x) => !((old[k] ?? []) as string[]).includes(x));
+  const extra = (k: "permissions" | "hosts" | "uses" | "reads" | "writes" | "subscribes") => ((next[k] ?? []) as string[]).filter((x) => !((old[k] ?? []) as string[]).includes(x));
   const had = new Set(connectorAsks(old)), connectors = connectorAsks(next).filter((c) => !had.has(c)); // an own connector that moved host asks again
-  return { permissions: extra("permissions"), hosts: extra("hosts"), uses: extra("uses"), connectors };
+  return { permissions: extra("permissions"), hosts: extra("hosts"), uses: extra("uses"), reads: extra("reads"), writes: extra("writes"), subscribes: extra("subscribes"), connectors };
 };
 /** True when `next` asks for anything `old` didn't. Asking for less isn't more: that update can apply on its own. */
 export const asksMore = (old: Partial<UtopiaMeta>, next: Partial<UtopiaMeta>) => Object.values(extraAsks(old, next)).some((l) => l.length);
@@ -461,7 +481,7 @@ function a11y(p: UtopiaPackage): string[] {
 /** Warnings for a package that passed check(): it installs and runs, but something looks like a mistake. AI repair gets them; the gate counts them. */
 export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage | undefined): string[] {
   const out: string[] = [], events = new Set<unknown>(), data = initialData(p);
-  JSON.stringify(p.messages, (k, v) => (k === "action" && isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event, at any depth
+  JSON.stringify(expandMessages(p.messages, blockMap(p.utopia.blocks)), (_, v) => (isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event (an action, a Board's open…), blocks' too, at any depth
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
   Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}`));
   const walk = (ops: Op[], at: string, migration = false): void => ops.forEach((op, i) => {
@@ -558,7 +578,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   return out;
 }
 
-function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out: string[], depth = 1) {
+function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out: string[], system = false, depth = 1) {
   if (!Array.isArray(ops)) return void out.push(`${at}: must be a list of ops`);
   if (depth > LIMITS.depth) return void out.push(`${at}: ops nested more than ${LIMITS.depth} deep`);
   ops.forEach((op, i) => {
@@ -568,14 +588,14 @@ function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out:
     const target = (op as Op)[kind];
     if (["set", "add", "remove", "patch", "toggle", "inc", "reset"].includes(kind) && (typeof target !== "string" || (!target.includes("${") && !parsePointer(target)?.length)))
       out.push(`${where}: ${kind} needs an absolute data path like "/items"`);
-    if (["set", "add", "remove", "patch", "toggle", "inc", "reset"].includes(kind) && String(target).startsWith("/$apps")) out.push(`${where}: /$apps is read-only (another app's data)`);
+    if (["set", "add", "remove", "patch", "toggle", "inc", "reset"].includes(kind) && /^\/\$(apps|sys)(\/|$)/.test(String(target))) out.push(`${where}: ${String(target).split("/")[1]} is read-only`);
     if (kind === "go" && !ids.includes(target as string)) out.push(`${where}: go to unknown surface ${String(target)}`);
-    if (kind === "if") ["then", "else"].forEach((b) => (op as Op)[b] !== undefined && checkOps((op as Op)[b], `${where} ${b}`, ids, perms, out, depth + 1));
-    if (kind === "each") checkOps((op as Op).do, `${where} do`, ids, perms, out, depth + 1);
+    if (kind === "if") ["then", "else"].forEach((b) => (op as Op)[b] !== undefined && checkOps((op as Op)[b], `${where} ${b}`, ids, perms, out, system, depth + 1));
+    if (kind === "each") checkOps((op as Op).do, `${where} do`, ids, perms, out, system, depth + 1);
     if (kind === "ask" && !perms.includes("ai")) out.push(`${where}: ask needs permission "ai"`);
     if (kind === "native") {
       const need = NATIVE[target as keyof typeof NATIVE];
-      if (need === undefined) out.push(`${where}: unknown native ${String(target)}; use ${Object.keys(NATIVE).join(", ")}`);
+      if (need === undefined && !(system && String(target).startsWith("sys."))) out.push(`${where}: unknown native ${String(target)}; use ${Object.keys(NATIVE).join(", ")}`);
       else if (need && !perms.includes(need)) out.push(`${where}: native ${String(target)} needs permission "${need}"`);
     }
   });

@@ -264,8 +264,8 @@ Wave 5 · Lanes package + flows · Size M
 - **Do:**
   - Optional `utopia.schedule`: `[{"run": "<action>", "every": "hour"|"day"|"week"|"month", "at": "HH:MM", "days": ["mon"]}]`, with the full new-field set (type, check, allowed keys, prompt line, README, test). `check()` refuses a `run` that isn't an action or that calls a native op needing a screen (pickers, scan, dictate, unlock).
   - Install and the app page list each entry in words ("Runs Reset day every day at 00:00").
-  - `src/utopia/headless.ts`: runs one action of an installed, consented app without its screen: `AppRuntime` over saved data, saves through `library.save`, natives through `gate()`, refusing ones that need a screen. P5–P8 reuse it.
-  - `src/utopia/schedule.ts`: at start and on each return to the foreground, runs each entry due since its last run once (never a backlog); runs go to the workflow run list, failures to the inbox. Started from `startFlows()`. Same on every platform; while Utopia is closed nothing runs until P6.
+  - `packages/runner/headless.ts`: runs one action of an installed, consented app without its screen: `AppRuntime` over saved data, saves through `library.save`, natives through `gate()`, refusing ones that need a screen. P5–P8 reuse it.
+  - `packages/runner/schedule.ts`: at start and on each return to the foreground, runs each entry due since its last run once (never a backlog); runs go to the workflow run list, failures to the inbox. Started from `startFlows()`. Same on every platform; while Utopia is closed nothing runs until P6.
 - **Done when:** tests for due and not due, one catch-up after days away, daylight saving, a refused native, and a failing action that leaves data as it was.
 
 ### P5 · Notification buttons that run an app action

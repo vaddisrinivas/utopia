@@ -1,0 +1,195 @@
+{
+  "name": "Discover",
+  "description": "Every app you can get, best first: search, browse by category, new and updated, packs, and what an app asks for before you get it.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-discover",
+    "icon": "🧭",
+    "computed": {
+      "/found": { "@call": "filter", "args": { "list": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "apps" } } } }, "search": { "@path": "/q" } } },
+      "/shelf": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "shelf" } } } }, "else": [] } },
+      "/packRows": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@path": "/$sys/discover/packs" }, "else": [] } },
+      "/linkRows": { "@call": "filter", "args": { "list": [{ "on": true }], "where": { "on": { "@path": "/linkOn" } } } },
+      "/heading": {
+        "@call": "if",
+        "args": {
+          "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/found" } } },
+          "then": { "@call": "if", "args": { "condition": { "@path": "/$sys/discover/loaded" }, "then": "No apps match.", "else": "Loading…" } },
+          "else": {
+            "@call": "if",
+            "args": {
+              "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } },
+              "then": { "@call": "concat", "args": { "values": [
+                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "first", "args": { "value": { "@path": "/cat" } } }, "b": "All" } }, "then": "All apps", "else": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } },
+                " · ",
+                { "@call": "count", "args": { "list": { "@path": "/found" } } }
+              ] } },
+              "else": { "@call": "concat", "args": { "values": [
+                { "@call": "count", "args": { "list": { "@path": "/found" } } },
+                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "count", "args": { "list": { "@path": "/found" } } }, "b": 1 } }, "then": " match", "else": " matches" } },
+                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "first", "args": { "value": { "@path": "/cat" } } }, "b": "All" } }, "then": "", "else": { "@call": "concat", "args": { "values": [" in ", { "@call": "first", "args": { "value": { "@path": "/cat" } } }] } } } }
+              ] } }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "typed": [
+        { "if": { "@call": "and", "args": { "values": [{ "@call": "isEmpty", "args": { "value": { "@path": "/was" } } }, { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } } } }] } }, "then": [{ "set": "/cat", "to": "All" }] },
+        { "set": "/was", "to": { "@path": "/q" } }
+      ],
+      "pick": [
+        { "native": "sys.discover.pick", "args": { "id": { "@path": "/$event/id" } }, "into": "/sheet" },
+        { "if": { "@call": "eq", "args": { "a": { "@path": "/sheet" }, "b": "app" } }, "then": [{ "set": "/sheet", "to": "" }, { "go": "app" }, { "native": "sys.discover.load" }] }
+      ],
+      "get": [{ "back": true }, { "native": "sys.discover.get" }],
+      "close": [{ "back": true }, { "native": "sys.discover.close" }],
+      "pack": [{ "native": "sys.discover.showPack", "args": { "id": { "@path": "/$event/id" } } }, { "go": "pack" }],
+      "getPack": [{ "back": true }, { "native": "sys.discover.getPack" }],
+      "file": [{ "native": "sys.discover.file" }],
+      "link": [{ "toggle": "/linkOn" }],
+      "paste": [{ "native": "sys.discover.paste", "args": { "link": { "@path": "/link" } } }],
+      "scan": [{ "native": "sys.discover.scan" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "q": "", "was": "", "cat": "All", "link": "", "linkOn": false, "sheet": "" },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["search", "tools", "fileFail", "linkRow", "linkFail", "chips", "packs", "packsFail", "shelf", "appFail", "heading", "list"] },
+          { "id": "search", "component": "TextField", "placeholder": "Search apps", "value": { "@path": "/q" }, "action": { "event": { "name": "typed" } }, "@accessibility": { "label": "Search apps" } },
+          { "id": "tools", "component": "List", "direction": "horizontal", "children": ["fileBtn", "linkBtn", "scanBtn"] },
+          { "id": "fileBtn", "component": "Button", "child": "fileBtnRow", "action": { "event": { "name": "file" } } },
+          { "id": "fileBtnRow", "component": "Row", "align": "center", "children": ["fileBtnGlyph", "fileText"] },
+          { "id": "fileBtnGlyph", "component": "Glyph", "name": "folder-open", "size": 18, "@accessibility": { "hidden": true } },
+          { "id": "fileText", "component": "Text", "text": "Open file" },
+          { "id": "linkBtn", "component": "Button", "child": "linkBtnRow", "action": { "event": { "name": "link" } } },
+          { "id": "linkBtnRow", "component": "Row", "align": "center", "children": ["linkBtnGlyph", "linkText"] },
+          { "id": "linkBtnGlyph", "component": "Glyph", "name": "link", "size": 18, "@accessibility": { "hidden": true } },
+          { "id": "linkText", "component": "Text", "text": "Paste link" },
+          { "id": "scanBtn", "component": "Button", "child": "scanBtnRow", "action": { "event": { "name": "scan" } } },
+          { "id": "scanBtnRow", "component": "Row", "align": "center", "children": ["scanBtnGlyph", "scanText"] },
+          { "id": "scanBtnGlyph", "component": "Glyph", "name": "qr-code-scanner", "size": 18, "@accessibility": { "hidden": true } },
+          { "id": "scanText", "component": "Text", "text": "Scan" },
+          { "id": "fileFail", "component": "Column", "children": { "componentId": "banner", "path": "/$sys/discover/fail/file" } },
+          { "id": "banner", "component": "Card", "child": "bannerRow" },
+          { "id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"] },
+          { "id": "bannerIcon", "component": "Icon", "name": "error" },
+          { "id": "bannerText", "component": "Text", "weight": 1, "text": { "@path": "msg" } },
+          { "id": "linkRow", "component": "Column", "children": { "componentId": "linkForm", "path": "/linkRows" } },
+          { "id": "linkForm", "component": "Row", "children": ["linkField", "pasteBtn"] },
+          { "id": "linkField", "component": "TextField", "weight": 1, "placeholder": "https://…/open#…", "value": { "@path": "/link" }, "@accessibility": { "label": "Link to an app" } },
+          { "id": "pasteBtn", "component": "Button", "variant": "primary", "child": "pasteText", "action": { "event": { "name": "paste" } } },
+          { "id": "pasteText", "component": "Text", "text": "Open" },
+          { "id": "linkFail", "component": "Column", "children": { "componentId": "banner", "path": "/$sys/discover/fail/link" } },
+          { "id": "chips", "component": "ChoicePicker", "direction": "horizontal", "options": { "@path": "/$sys/discover/chips" }, "value": { "@path": "/cat" }, "@accessibility": { "label": "Categories" } },
+          { "id": "packs", "component": "Column", "children": { "componentId": "packSection", "path": "/packRows" } },
+          { "id": "packSection", "component": "Column", "children": ["packsTitle", "packList"] },
+          { "id": "packsTitle", "component": "Text", "text": "Packs" },
+          { "id": "packList", "component": "List", "direction": "horizontal", "children": { "componentId": "packCard", "path": "list" } },
+          { "id": "packCard", "component": "Button", "width": 156, "child": "packCardBody", "@accessibility": { "label": { "@call": "formatString", "args": { "value": "${name} pack: ${count}" } } }, "action": { "event": { "name": "pack", "context": { "id": { "@path": "id" } } } } },
+          { "id": "packCardBody", "component": "Column", "align": "start", "children": ["cardIcon", "cardName", "cardAbout", "packCount"] },
+          {"id": "cardIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},
+          { "id": "cardName", "component": "Text", "text": { "@path": "name" } },
+          { "id": "cardAbout", "component": "Text", "variant": "caption", "maxLines": 2, "text": { "@path": "description" } },
+          { "id": "packCount", "component": "Text", "text": { "@path": "count" } },
+          { "id": "packsFail", "component": "Column", "children": { "componentId": "banner", "path": "/$sys/discover/fail/packs" } },
+          { "id": "shelf", "component": "Column", "children": { "componentId": "shelfSection", "path": "/shelf" } },
+          { "id": "shelfSection", "component": "Column", "children": ["shelfTitle", "shelfList"] },
+          { "id": "shelfTitle", "component": "Text", "text": "New and updated" },
+          { "id": "shelfList", "component": "List", "direction": "horizontal", "children": { "componentId": "appCard", "path": "list" } },
+          {
+            "id": "appCard", "component": "Button", "width": 156, "child": "appCardBody", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } },
+            "@accessibility": { "label": { "@call": "concat", "args": { "values": [{ "@path": "name" }, ": ", { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }, "then": "Get", "else": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }] } } }
+          },
+          { "id": "appCardBody", "component": "Column", "align": "start", "children": ["cardIcon", "cardName", "cardAbout", "appLabel"] },
+          { "id": "appLabel", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }, "then": "Get", "else": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } } },
+          { "id": "appFail", "component": "Column", "children": { "componentId": "banner", "path": "/$sys/discover/fail/app" } },
+          { "id": "heading", "component": "Text", "text": { "@path": "/heading" } },
+          { "id": "list", "component": "List", "children": { "componentId": "appRow", "path": "/found" } },
+          { "id": "appRow", "component": "Row", "children": ["rowIcon", "rowText", "appCard2"] },
+          {"id": "rowIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},
+          { "id": "rowText", "component": "Column", "weight": 1, "children": ["rowName", "rowAbout"] },
+          { "id": "rowName", "component": "Text", "text": { "@path": "name" } },
+          { "id": "rowAbout", "component": "Text", "variant": "caption", "text": { "@path": "description" } },
+          {
+            "id": "appCard2", "component": "Button", "child": "appLabel", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } },
+            "@accessibility": { "label": { "@call": "concat", "args": { "values": [{ "@path": "name" }, ": ", { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }, "then": "Get", "else": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }] } } }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "app",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "components": [
+          { "id": "root", "component": "Column", "children": { "componentId": "aboutBody", "path": "/$sys/discover/about" } },
+          { "id": "aboutBody", "component": "Column", "children": ["head", "description", "sections", "bad", "publisher", "buttons"] },
+          { "id": "head", "component": "Row", "children": ["icon", "headText"] },
+          {"id": "icon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 56, "@accessibility": {"hidden": true}},
+          { "id": "headText", "component": "Column", "weight": 1, "children": ["name", "category"] },
+          { "id": "name", "component": "Text", "text": { "@path": "name" } },
+          { "id": "category", "component": "Text", "variant": "caption", "text": { "@path": "category" } },
+          { "id": "description", "component": "Text", "variant": "caption", "text": { "@path": "description" } },
+          { "id": "sections", "component": "Column", "children": { "componentId": "section", "path": "sections" } },
+          { "id": "section", "component": "Column", "children": ["sectionTitle", "sectionLines"] },
+          { "id": "sectionTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "sectionLines", "component": "Column", "children": { "componentId": "sectionLine", "path": "lines" } },
+          { "id": "sectionLine", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+          { "id": "bad", "component": "Column", "children": { "componentId": "banner", "path": "bad" } },
+          { "id": "banner", "component": "Card", "child": "bannerRow" },
+          { "id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"] },
+          { "id": "bannerIcon", "component": "Icon", "name": "error" },
+          { "id": "bannerText", "component": "Text", "weight": 1, "text": { "@path": "msg" } },
+          { "id": "publisher", "component": "Text", "variant": "caption", "text": { "@path": "publisher" } },
+          { "id": "buttons", "component": "Row", "justify": "end", "children": ["cancel", "get"] },
+          { "id": "cancel", "component": "Button", "variant": "borderless", "child": "cancelText", "action": { "event": { "name": "close" } } },
+          { "id": "cancelText", "component": "Text", "text": "Cancel" },
+          { "id": "get", "component": "Button", "variant": "primary", "child": "getText", "action": { "event": { "name": "get" } } },
+          { "id": "getText", "component": "Text", "text": "Get" }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "pack",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "components": [
+          { "id": "root", "component": "Column", "children": { "componentId": "packBody", "path": "/$sys/discover/pack" } },
+          { "id": "packBody", "component": "Column", "children": ["head", "description", "appsTitle", "apps", "asksNote", "folderTitle", "folder", "rules", "buttons"] },
+          { "id": "head", "component": "Row", "children": ["icon", "headText"] },
+          {"id": "icon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 56, "@accessibility": {"hidden": true}},
+          { "id": "headText", "component": "Column", "weight": 1, "children": ["name", "sub"] },
+          { "id": "name", "component": "Text", "text": { "@path": "name" } },
+          { "id": "sub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "description", "component": "Text", "variant": "caption", "text": { "@path": "description" } },
+          { "id": "appsTitle", "component": "Text", "text": "Apps" },
+          { "id": "apps", "component": "Column", "children": { "componentId": "packApp", "path": "apps" } },
+          { "id": "packApp", "component": "Row", "children": ["appIcon", "headText"] },
+          {"id": "appIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 36, "@accessibility": {"hidden": true}},
+          { "id": "asksNote", "component": "Text", "variant": "caption", "text": "Each app asks for these when you first open it, not before." },
+          { "id": "folderTitle", "component": "Text", "text": "Folder" },
+          { "id": "folder", "component": "Text", "variant": "caption", "text": { "@path": "folder" } },
+          { "id": "rules", "component": "Column", "children": { "componentId": "section", "path": "rules" } },
+          { "id": "section", "component": "Column", "children": ["sectionTitle", "sectionLines"] },
+          { "id": "sectionTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "sectionLines", "component": "Column", "children": { "componentId": "sectionLine", "path": "lines" } },
+          { "id": "sectionLine", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+          { "id": "buttons", "component": "Row", "justify": "end", "children": ["cancel", "get"] },
+          { "id": "cancel", "component": "Button", "variant": "borderless", "child": "cancelText", "action": { "event": { "name": "close" } } },
+          { "id": "cancelText", "component": "Text", "text": "Cancel" },
+          { "id": "get", "component": "Button", "variant": "primary", "child": "getText", "action": { "event": { "name": "getPack" } } },
+          { "id": "getText", "component": "Text", "text": "Get pack" }
+        ]
+      }
+    }
+  ]
+}

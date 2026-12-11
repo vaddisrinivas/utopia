@@ -31,6 +31,12 @@ newer data kept: 2
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Assignment"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Row#quick_row align="end"
       TextField#quick_in label="Quick add" placeholder="maths worksheet due Friday, high" value="" weight=1
       Button#quick_b action=quick{}
@@ -108,6 +114,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New assignment"
     TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
     DateTimeInput#in_due label="Due" value="" enableDate=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
@@ -128,6 +135,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit assignment"
     TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
     DateTimeInput#in_due label="Due" value="" enableDate=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
@@ -189,6 +197,7 @@ edit button={"id":"s4"} →edit
   /view/s/stepsDone = 0
   /view/steps = []
   headless ok "Done" #3cb10704f2
+invite button={} native=[["invite",null]]
 move_down button={} toast=["Moved down (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/done = false
@@ -530,6 +539,7 @@ toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#
 {"@call":"and","args":{"values":[{"@path":…#eeeb4afcf0 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["t",{"…#d795410ff1 → "t2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":[{"@cal…#81f8e145c7 → " · due   "
 {"@call":"concat","args":{"values":[{"@cal…#c969e36955 → "📚 Homework: 5 to do, 0 overdue.\n• Spelling p…#67eeb29dce
 {"@call":"count","args":{"above":{"due":""…#44ff86056d → 0
 {"@call":"count","args":{"list":{"@path":"…#3a0a2a5f9e → 5
@@ -549,7 +559,6 @@ toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/6"
 {"@call":"formatString","args":{"value":"$…#2cfd0d5a59 → "Maths · due  "
 {"@call":"formatString","args":{"value":"$…#e91961bafa → "****"
-{"@call":"formatString","args":{"value":"$…#32f18e9abd → " · due   "
 {"@call":"formatString","args":{"value":"D…#1557bb6325 → "Done. Next one due "
 {"@call":"formatString","args":{"value":"P…#7da6571dd2 → "Photo for "
 {"@call":"formatString","args":{"value":"T…#da2710c434 → "Today is 2026-03-14 (Saturday). Turn this int…#ae58c279a3

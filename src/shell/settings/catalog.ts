@@ -1,4 +1,4 @@
-import type { StringKey } from "../strings/en";
+import type { StringKey } from "../strings";
 
 /** The groups the Settings landing files sections under, top to bottom. */
 export type Category = "data" | "ai" | "apps" | "privacy" | "look" | "help";
@@ -37,7 +37,9 @@ export const SECTION_META: SectionMeta[] = [
   { id: "sources", category: "apps", icon: "storefront", title: "App sources", summary: "Where new apps come from", keywords: "catalog registry install feed repository publisher keys" },
   { id: "home", category: "apps", icon: "grid-view", title: "Home screen", summary: "Layout, grid, background", keywords: "layout grid labels widgets launcher dock wallpaper background start folders covers" },
   { id: "solo", category: "apps", icon: "filter-1", title: "Show as one app", summary: "An app with its own icon", keywords: "solo merge single launcher standalone child apps of their own home screen" },
+  { id: "modes", category: "apps", icon: "tune", title: "Modes", summary: "Work, Sleep, Drive: apps, quiet, triggers", keywords: "mode focus do not disturb dnd routine bixby samsung work sleep drive gym driving bedtime wifi bluetooth car headphones nfc quiet" },
   { id: "features", category: "apps", icon: "smartphone", title: "Phone features", summary: "Try camera, NFC, push, widgets", keywords: "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
+  { id: "quick", category: "apps", icon: "bolt", title: "Quick actions", summary: "Widget, notification and shortcut buttons", keywords: "widget actions buttons shortcuts routines bixby siri shortcuts launcher notify run" },
   { id: "shortcuts", category: "apps", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
 
   { id: "privacy", category: "privacy", icon: "privacy-tip", title: "Privacy", summary: "What each app may use, read and send", keywords: "permissions revoke allow call log data access tracking dashboard shared locked apps lock again relock" },
@@ -48,7 +50,7 @@ export const SECTION_META: SectionMeta[] = [
   { id: "language", category: "look", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
 
   { id: "help", category: "help", icon: "help-outline", title: "Help", summary: "The guide, the reference, the intro again", keywords: "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
-  { id: "diagnostics", category: "help", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, device checks", keywords: "logs debug version about system info" },
+  { id: "diagnostics", category: "help", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, crash reports", keywords: "logs debug version about system info crash reports errors send automatically" },
 ];
 
 /** Fold case and accents so "idioma" matches "Idioma" and a search for "cafe" finds "café". */

@@ -36,3 +36,9 @@ export function checkBudget(id: string, kind: string, exempt = false, now = Date
 
 /** Forget in-memory windows (tests). */
 export const resetBudgets = () => hits.clear();
+
+/** The assistant's tool loop (agent.ts): at most MAX_STEPS steps, and it stops early once one request has used TOKEN_CAP tokens. */
+export const MAX_STEPS = 25;
+const TOKEN_CAP = 120_000;
+export const overBudget = (steps: { usage: { totalTokens?: number } }[], cap = TOKEN_CAP) =>
+  steps.length >= MAX_STEPS || steps.reduce((n, s) => n + (s.usage.totalTokens ?? 0), 0) >= cap;

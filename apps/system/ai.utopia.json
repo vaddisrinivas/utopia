@@ -1,0 +1,76 @@
+{
+  "name": "AI",
+  "description": "Your own AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-ai",
+    "icon": "✨",
+    "computed": {
+      "/moreOn": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": [{}], "else": [] } }
+    },
+    "actions": {
+      "cloud": [{ "native": "sys.ai.cloud" }],
+      "lean": [{ "native": "sys.ai.lean" }],
+      "more": [{ "toggle": "/more" }],
+      "save": [
+        { "native": "sys.ai.save", "args": { "key": { "@path": "/key" }, "url": { "@path": "/url" }, "model": { "@path": "/model" } } },
+        { "native": "sys.ai.test" }
+      ],
+      "use": [
+        { "set": "/url", "to": { "@path": "/$event/url" } },
+        { "native": "sys.ai.save", "args": { "key": { "@path": "/key" }, "url": { "@path": "/url" }, "model": { "@path": "/model" } } },
+        { "native": "sys.ai.test" }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "key": "", "url": "", "model": "", "more": false },
+        "components": [
+          { "id": "moreBtn", "component": "Button", "variant": "borderless", "child": "moreRow", "action": { "event": { "name": "more" } }, "@accessibility": { "label": { "@path": "/$sys/t/settings.more" } } },
+          { "id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"] },
+          { "id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": "expand-less", "else": "expand-more" } } },
+          { "id": "moreText", "component": "Text", "text": { "@path": "/$sys/t/settings.more" } },
+          { "id": "morePanel", "component": "Column", "children": { "componentId": "moreBody", "path": "/moreOn" } },
+          { "id": "moreBody", "component": "Column", "children": ["url", "lean", "leanSub", "model"] },
+          { "id": "lean", "component": "CheckBox", "variant": "switch", "label": "One tool (experiment)", "value": { "@path": "/$sys/ai/lean" }, "action": { "event": { "name": "lean" } }, "@accessibility": { "label": "One tool" } },
+          { "id": "leanSub", "component": "Text", "variant": "caption", "text": "The assistant writes small scripts over your apps instead of choosing among many tools: fewer tokens with many apps" },
+          { "id": "root", "component": "Column", "children": ["intro", "own", "bar", "status", "device", "cloud"] },
+          { "id": "intro", "component": "Text", "variant": "caption", "text": "An API key picks its provider: Claude, Gemini, OpenRouter or OpenAI." },
+          { "id": "own", "component": "Column", "children": { "componentId": "fields", "path": "/$sys/ai/own" } },
+          { "id": "fields", "component": "Column", "children": ["key", "moreBtn", "morePanel"] },
+          { "id": "url", "component": "TextField", "variant": "url", "placeholder": "Server (optional), e.g. http://localhost:11434/v1", "value": { "@path": "/url" }, "@accessibility": { "label": "AI server" } },
+          { "id": "key", "component": "TextField", "variant": "obscured", "placeholder": "API key", "value": { "@path": "/key" }, "@accessibility": { "label": "API key" } },
+          {
+            "id": "model", "component": "TextField", "variant": "url", "value": { "@path": "/model" }, "@accessibility": { "label": "Model" },
+            "placeholder": { "@call": "if", "args": { "condition": { "@path": "/$sys/ai/own/0/model" }, "then": { "@call": "formatString", "args": { "value": "Model (default ${/$sys/ai/own/0/model})" } }, "else": "Model" } }
+          },
+          { "id": "bar", "component": "Row", "align": "center", "children": ["saveBtns", "keyBtns", "browserBtns"] },
+          { "id": "saveBtns", "component": "Row", "children": { "componentId": "saveBtn", "path": "/$sys/ai/own" } },
+          { "id": "saveBtn", "component": "Button", "variant": "primary", "child": "saveText", "action": { "event": { "name": "save" } } },
+          { "id": "saveText", "component": "Text", "text": "Save & test" },
+          { "id": "keyBtns", "component": "Row", "children": { "componentId": "keyBtn", "path": "/$sys/ai/device" } },
+          { "id": "keyBtn", "component": "Button", "child": "keyText", "action": { "event": { "name": "use", "context": { "url": "" } } } },
+          { "id": "keyText", "component": "Text", "text": "Use a key or server" },
+          { "id": "browserBtns", "component": "Row", "children": { "componentId": "browserBtn", "path": "/$sys/ai/builtIn" } },
+          { "id": "browserBtn", "component": "Button", "variant": "borderless", "child": "browserText", "action": { "event": { "name": "use", "context": { "url": "device" } } } },
+          { "id": "browserText", "component": "Text", "text": "Use this browser's AI" },
+          { "id": "status", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/ai/status" }, "@accessibility": { "live": "polite" } },
+          { "id": "device", "component": "Column", "children": { "componentId": "deviceNote", "path": "/$sys/ai/device" } },
+          { "id": "deviceNote", "component": "Text", "variant": "caption", "text": "The browser's own model: free, private, offline, and small. It can't change an app." },
+          { "id": "cloud", "component": "Column", "children": { "componentId": "cloudRow", "path": "/$sys/ai/cloud" } },
+          { "id": "cloudRow", "component": "Row", "align": "center", "children": ["cloudText", "cloudBtn"] },
+          { "id": "cloudText", "component": "Column", "weight": 1, "children": ["cloudTitle", "cloudSub"] },
+          { "id": "cloudTitle", "component": "Text", "text": "Cloud AI" },
+          { "id": "cloudSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "cloudBtn", "component": "Button", "variant": { "@path": "variant" }, "child": "cloudBtnText", "action": { "event": { "name": "cloud" } } },
+          { "id": "cloudBtnText", "component": "Text", "text": { "@path": "label" } }
+        ]
+      }
+    }
+  ]
+}

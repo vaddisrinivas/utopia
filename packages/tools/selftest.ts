@@ -1,5 +1,6 @@
 // Spike (docs/spikes/dom-tools.md): runs every tool's own tests in whatever engine loads this (Hermes, a WebView, Node)
 // and fingerprints each output, so two engines can be compared tool by tool.
+import { withWebp } from "./image-webp";
 import { isBytes, type Bytes, type Out, type Tool } from "./kit";
 
 /** FNV-1a over a string: tiny, identical in every engine. */
@@ -20,7 +21,7 @@ export async function selfTest(tools: Iterable<Tool>, budgetMs = 120e3): Promise
       const input = await t.tests[i][0], want = typeof t.tests[i][1] === "function" ? t.tests[i][1] : await t.tests[i][1];
       cases++;
       try {
-        const out = await t.run(structuredCloneSafe(input));
+        const out = await withWebp(() => t.run(structuredCloneSafe(input)));
         hash[`${t.id}#${i}`] = fingerprint(out);
         const ok = typeof want === "function" ? await want(out) : same(out, want as Out);
         if (ok) pass++; else fail.push(`${t.id}#${i}`);

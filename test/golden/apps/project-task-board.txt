@@ -1,7 +1,7 @@
 # project-task-board — Project Tasks
 
 ## data
-start #f46cae1dde tasks:[7] checks:[3] cycle:object draft:object ui:object view:object
+start #cf4d116b6a tasks:[7] checks:[3] cycle:object draft:object ui:object view:object columns:[3] boards:[1]
 computed /view/scopeN = 3
 computed /view/scoped = [{"blocked":false,"cycle":3,"done":"2026-12-05","due":…#d12ad417e5
 computed /view/todo = [{"blocked":false,"cycle":3,"done":"","due":"2026-12-1…#42c04e538d
@@ -29,7 +29,7 @@ computed /view/s/checksDone = 1
 computed /view/s/blocked = 1
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -40,6 +40,12 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Task"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Card#cyc
       Column#cyc_col
         Row#cyc_top align="center"
@@ -55,63 +61,12 @@ newer data kept: 2
     ChoicePicker#scope displayStyle="chips" value=["cycle"] options=[{"label":"This cycle","value":"cycle"},{"label":"Back…#e3c39bd1dc
     ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"Any project","value":""},{"label":"Website"…#a7fc68f094
     TextField#search label="Search" placeholder="Find tasks…" value=""
-    Tabs#board tabs=["Todo · 2","Doing · 2","Done · 2"]
-      tab 0:
-        Column#col_todo
-          List#list_todo
-            rows /view/todo ×2
-              Card#row_todo
-                Row#r_todo align="center"
-                  Column#r_todo_main weight=1
-                    Text#r_todo_title text="**Build orders API**"
-                    Text#r_todo_meta text="Raj · 12 hours · due Dec 15" variant="caption"
-                    Row#r_todo_tags align="center"
-                      Badge#r_todo_prio text="Medium" tone="warn"
-                      Badge#r_todo_tag text="App" tone="accent"
-                  Button#r_todo_doing action=move{"id":"s3","to":"Doing"} variant="borderless" @accessibility={"label":"Move to Doing"}
-                    Text#r_todo_doing_t text="→"
-                  Button#r_todo_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit task"}
-                    Glyph#r_todo_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #483e35ea0d
-          Text#empty_todo text="" variant="caption"
-      tab 1:
-        Column#col_doing
-          List#list_doing
-            rows /view/doing ×2
-              Card#row_doing
-                Row#r_doing align="center"
-                  Column#r_doing_main weight=1
-                    Text#r_doing_title text="**Wireframes for checkout**"
-                    Text#r_doing_meta text="Ana · 6 hours · due Dec 9" variant="caption"
-                    Row#r_doing_tags align="center"
-                      Badge#r_doing_prio text="High" tone="bad"
-                      Badge#r_doing_tag text="Website" tone="accent"
-                  Button#r_doing_todo action=move{"id":"s1","to":"Todo"} variant="borderless" @accessibility={"label":"Move to Todo"}
-                    Text#r_doing_todo_t text="←"
-                  Button#r_doing_done action=move{"id":"s1","to":"Done"} variant="borderless" @accessibility={"label":"Move to Done"}
-                    Text#r_doing_done_t text="→"
-                  Button#r_doing_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit task"}
-                    Glyph#r_doing_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #ffad70f550
-          Text#empty_doing text="" variant="caption"
-      tab 2:
-        Column#col_done
-          List#list_done
-            rows /view/done ×2
-              Card#row_done
-                Row#r_done align="center"
-                  Column#r_done_main weight=1
-                    Text#r_done_title text="~~User interviews~~"
-                    Text#r_done_meta text="Ana · 5 hours · due Dec 4" variant="caption"
-                    Row#r_done_tags align="center"
-                      Badge#r_done_prio text="High" tone="bad"
-                      Badge#r_done_tag text="App" tone="accent"
-                  Button#r_done_doing action=move{"id":"s6","to":"Doing"} variant="borderless" @accessibility={"label":"Move to Doing"}
-                    Text#r_done_doing_t text="←"
-                  Button#r_done_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit task"}
-                    Glyph#r_done_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #49c208f813
-          Text#empty_done text="" variant="caption"
+    Row#boards align="center"
+      ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
+      TextField#boards_new placeholder="New board…" value="" @accessibility={"label":"New board name"}
+      Button#boards_add variant="borderless" action=add_board{} @accessibility={"label":"Add board"}
+        Text#boards_add_t text="+ Board"
+    Board#board data=[{"blocked":false,"cycle":3,"done":"","due":"2026-12-0…#72ad2218b9 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#5bc69fbc62 field="stage" board=[] defaultBoard="Main" where={"cycle":3,"project":""} search="" titleKey="title" labels=["priority","project"] assignee="owner" due="due" checks=[{"done":true,"id":"k1","task":"s1","text":"Cart page"…#64521f72aa checkKey="card" rules=[{"field":"stage","set":{"done":""},"when":"changed"},…#1eb5685c48 open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Board: hold a card and drag it to another co…#aca33ad3d3
     Column#charts
       Plot#ch_stage variant="donut" title="By stage" data=[{"label":"Done","value":2},{"label":"Doing","value":2…#4e3aa3eb93
       Plot#ch_owner variant="bar" title="Cycle hours by owner" data=[{"label":"Ana","value":11},{"label":"Raj","value":16}…#7136191c08
@@ -126,7 +81,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New task"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Wireframes for checkout" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8982756bb0
-    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","value":"Todo"},{"label":"Doing","val…#aba2b47023
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#5bc69fbc62
     ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
     ChoicePicker#in_project label="Project" displayStyle="chips" value=["Website"] options=[{"label":"Website","value":"Website"},{"label":"App",…#582678dea0
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
@@ -147,7 +102,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit task"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Wireframes for checkout" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8982756bb0
-    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","value":"Todo"},{"label":"Doing","val…#aba2b47023
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#5bc69fbc62
     ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
     ChoicePicker#in_project label="Project" displayStyle="chips" value=["Website"] options=[{"label":"Website","value":"Website"},{"label":"App",…#582678dea0
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
@@ -203,6 +158,8 @@ newer data kept: 2
       Text#done_t text="Done"
 
 ## actions
+add_board button={} toast=["Name the board first"]
+  headless ok "Name the board first" unchanged
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📊 "}]]
   /ui/added = "added"
 cancel button={}
@@ -253,35 +210,21 @@ cycle_next button={} toast=["Cycle 4 started · 4 unfinished carried over"] nati
   /view/todo/0/cycle = 4
   /view/todo/1/cycle = 4
   headless ok "Cycle 4 started · 4 unfinished carried over" #eb9ae90b7c
-edit button={"id":"s3"} →edit
-  /draft/cycle = 3
-  /draft/due = "2026-12-15"
-  /draft/hours = 12
-  /draft/id = "s3"
-  /draft/owner = "Raj"
-  /draft/priority = "Medium"
-  /draft/priorityRank = 2
-  /draft/project = "App"
-  /draft/stage = "Todo"
-  /draft/title = "Build orders API"
-  /ui/editing = "s3"
-  /view/checks = []
-  /view/s/checks = 0
-  /view/s/checksDone = 0
+edit args={} →edit
+  /draft/blocked = ∅
+  /draft/done = ∅
+  /draft/due = ∅
+  /draft/hours = ∅
+  /draft/inCycle = false
+  /draft/owner = ∅
+  /draft/photo = ∅
+  /draft/priority = ∅
+  /draft/project = ∅
+  /draft/stage = ∅
+  /draft/title = ∅
+  /ui/editing = ∅
   headless ok "Done" #8dad06c9e9
-move button={"id":"s3","to":"Doing"} toast=["Moved to Doing"] native=[["haptic",null]]
-  /tasks/2/stage = "Doing"
-  /view/chart/1/value = 3
-  /view/chart/2/value = 1
-  /view/cycle/2/stage = "Doing"
-  /view/dayList/2/stage = "Doing"
-  /view/doing = [{"blocked":false,"cycle":3,"done":"","due":"2026-12-0…#d9ee269ff1
-  /view/s/doing = 3
-  /view/s/doingAll = 3
-  /view/s/todo = 1
-  /view/scoped/4/stage = "Doing"
-  /view/todo = [{"blocked":false,"cycle":3,"done":"","due":"2026-12-1…#12dd07c0ab
-  headless ok "Moved to A" unchanged
+invite button={} native=[["invite",null]]
 new button={} →add
   /draft/due = "2026-03-21"
   headless ok "Done" #6bf809dd6c
@@ -297,16 +240,12 @@ save button={} toast=["Give the task a title first"]
   headless ok "Give the task a title first" unchanged
 share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes for checkout\n• Payment provider sandbox\n• Kickoff meeting\n• User interviews\n• Build ord…#b8448dc785
 
-## expressions ×79
+## expressions ×69
 {"@call":"add","args":{"a":{"@path":"/cycle/n"},"b":1}} → 4
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"addDays","args":{"date":{"@path"…#50ef0f3054 → "2027-01-01"
-{"@call":"and","args":{"values":[{"@call":…#c68c525acd → false
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
 {"@call":"concat","args":{"values":["📊 Pro…#7c461d0c9e → "📊 Project Tasks · Cycle 3\n• Wireframes for c…#692013bc4a
-{"@call":"concat","args":{"values":[{"@cal…#736156696a → "Unassigned ·  hours · due "
-{"@call":"concat","args":{"values":[{"@cal…#fdfd6212bb → "****"
-{"@call":"concat","args":{"values":[{"@cal…#cf5010d55b → "~~~~"
 {"@call":"count","args":{"list":{"@path":"…#e15e5dab3b → 1
 {"@call":"count","args":{"list":{"@path":"…#63af82808d → 2
 {"@call":"count","args":{"list":{"@path":"…#0d2e1da364 → 1
@@ -325,21 +264,19 @@ share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes 
 {"@call":"first","args":{"value":{"@path":…#41752816f8 → "Medium"
 {"@call":"first","args":{"value":{"@path":…#3a84b57dfe → "Website"
 {"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Todo"
+{"@call":"first","args":{"value":{"@path":"/ui/board"}}} → null
+{"@call":"first","args":{"value":{"@path":"/ui/tag"}}} → ""
 {"@call":"formatString","args":{"value":"#…#9340501c60 → "## Cycle 3"
 {"@call":"formatString","args":{"value":"#…#453c0d93d8 → "### Checklist · 1/3"
 {"@call":"formatString","args":{"value":"#…#1b75ab182a → "### Cycle 3 · 279 days left"
 {"@call":"formatString","args":{"value":"$…#09798c0cf3 → "2/4"
 {"@call":"formatString","args":{"value":"$…#318dc54571 → "6 of 31 hours done"
 {"@call":"formatString","args":{"value":"$…#f577a126cd → "6/31"
+{"@call":"formatString","args":{"value":"B…#d4a5dd5e9d → "Board  added: tap it to open it"
 {"@call":"formatString","args":{"value":"C…#47b1c95f11 → "Cycle 3 started · 0 unfinished carried over"
 {"@call":"formatString","args":{"value":"C…#8502c72e07 → "Cycle 3 · ends Dec 18"
 {"@call":"formatString","args":{"value":"C…#d40065573d → "Cycle 3"
-{"@call":"formatString","args":{"value":"D…#356db63a82 → "Doing · 2"
-{"@call":"formatString","args":{"value":"D…#c95a64b327 → "Done · 2"
 {"@call":"formatString","args":{"value":"I…#e25caaa8de → "In cycle 3 (off: backlog)"
-{"@call":"formatString","args":{"value":"M…#5390833e13 → "Moved to "
-{"@call":"formatString","args":{"value":"O…#ce1eb49efe → "Over the limit: 2 in Doing, limit 4"
-{"@call":"formatString","args":{"value":"T…#4b58f4808d → "Todo · 2"
 {"@call":"formatString","args":{"value":"📊…#6d42c24567 → "📊 "
 {"@call":"formatString","args":{"value":"📊…#87256e004d → "📊 "
 {"@call":"groupCount","args":{"field":"sta…#87fe96d56a → [{"label":"Done","value":2},{"label":"Doing","…#4e3aa3eb93
@@ -349,13 +286,8 @@ share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes 
 {"@call":"if","args":{"condition":{"@call"…#10274cf1c6 → 2
 {"@call":"if","args":{"condition":{"@call"…#2125da2a1a → ""
 {"@call":"if","args":{"condition":{"@call"…#00018b47c0 → 3
-{"@call":"if","args":{"condition":{"@call"…#e1971badb2 → ""
-{"@call":"if","args":{"condition":{"@call"…#31d9fa0972 → "warn"
 {"@call":"if","args":{"condition":{"@call"…#7e092398d8 → "Tap a day to see what's due."
 {"@call":"if","args":{"condition":{"@call"…#7319001935 → ""
-{"@call":"if","args":{"condition":{"@call"…#918a18cbe6 → ""
-{"@call":"if","args":{"condition":{"@call"…#5f044431d8 → ""
-{"@call":"if","args":{"condition":{"@call"…#714ad69493 → ""
 {"@call":"if","args":{"condition":{"@path"…#34da3143eb → 3
 {"@call":"if","args":{"condition":{"@path"…#b992260537 → ""
 {"@call":"if","args":{"condition":{"@path"…#a04bc1ed3b → 31
@@ -365,6 +297,7 @@ share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes 
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/check"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#a31b8155c6 → true
 {"@call":"length","args":{"value":{"@path":"/view/checks"}}} → 3
 {"@call":"length","args":{"value":{"@path":"/view/cycle"}}} → 6
 {"@call":"length","args":{"value":{"@path":"/view/doing"}}} → 2

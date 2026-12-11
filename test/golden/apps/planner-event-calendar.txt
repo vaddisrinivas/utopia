@@ -1,20 +1,32 @@
 # planner-event-calendar — Event Calendar
 
 ## data
-start #3089d6b6e0 events:[6] draft:object ui:object view:object
+start #bf3c5e14e5 events:[8] draft:object ui:object view:object
 computed /view/now = "2026-03-14"
-computed /view/upcoming = [{"date":"2026-12-07","done":false,"id":"s6","kind":"W…#742d43ae04
+computed /view/upcoming = []
 computed /view/past = []
 computed /view/day = []
 computed /view/tasks = [{"date":"2026-12-10","done":false,"id":"s5","kind":"P…#e0a66ea225
-computed /view/repeating = [{"date":"2026-12-14","done":false,"id":"s3","kind":"F…#472b21b8de
+computed /view/repeating = [{"date":"2026-12-14","done":false,"id":"s3","kind":"F…#4badf13541
 computed /view/s/today = 0
 computed /view/s/week = 0
 computed /view/s/tasks = 1
 computed /view/s/hours = 0
 computed /view/s/doneDay = 0
-computed /view/chart/kinds = [{"label":"Health","value":1},{"label":"Work","value":…#5e4a4f404c
+computed /view/chart/kinds = [{"label":"Health","value":1},{"label":"Work","value":…#27dbed5e3c
 computed /view/chart/hours = []
+computed /view/d = "2026-03-14"
+computed /view/wk = "2026-03-09"
+computed /view/shown = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#338eabd2ef
+computed /view/year = [{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c
+computed /view/occ = []
+computed /view/soon = []
+computed /view/invites = []
+computed /view/rule = ""
+computed /view/ruleWords = ""
+computed /view/free = [{"mins":720,"time":"08:00","until":"20:00"}]
+computed /view/here = "UTC"
+computed /view/item = ∅
 reload same; reopen same
 without /events: filled
 migrate 0→1: /$golden = 20; /$version = 1
@@ -24,44 +36,80 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Text#title text="## 📅 Event Calendar" weight=1
-      Button#import variant="borderless" action=import{} @accessibility={"label":"Import from phone calendar"}
-        Icon#import_i name="download"
+      Button#prt action=print_agenda{} variant="borderless" @accessibility={"label":"Print the next two months' agenda"}
+        Text#prt_t text="🖨"
+      Button#sync_b action=go_sync{} variant="borderless" @accessibility={"label":"Sync, import and invites"}
+        Text#sync_b_t text="⇅"
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share the week"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Event"
+    Row#qa_row align="center"
+      TextField#qa_in label="Quick add" value="" placeholder="e.g. Dentist Tuesday 3pm for 45 min" weight=1
+      Button#qa_b action=quick_add{} variant="borderless" @accessibility={"label":"Quick add with AI"}
+        Text#qa_b_t text="✨ Add"
     Row#stats
       Stat#st_t label="Today" value=0
       Stat#st_w label="Next 7 days" value=0
       Stat#st_k label="Open tasks" value=1
-    Calendar#cal data=[{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#45ca497899 dateKey="date" value=""
-    Text#sel_h text="### Today"
-    List#sel
-      rows /view/day ×0
-    Text#sel_e text="Nothing on this day." variant="caption"
-    Tabs#tabs tabs=["Agenda","Tasks","Repeats","Past","Charts"]
+    Row#nav align="center"
+      Button#pw action=prev_week{} variant="borderless" @accessibility={"label":"Previous week"}
+        Text#pw_t text="«"
+      Button#pd action=prev_day{} variant="borderless" @accessibility={"label":"Previous day"}
+        Text#pd_t text="‹"
+      DateTimeInput#pick value="" enableDate=true weight=1
+      Button#nd action=next_day{} variant="borderless" @accessibility={"label":"Next day"}
+        Text#nd_t text="›"
+      Button#nw action=next_week{} variant="borderless" @accessibility={"label":"Next week"}
+        Text#nw_t text="»"
+      Button#tday action=to_today{} variant="borderless"
+        Text#tday_t text="Today"
+    Tabs#views tabs=["Day","3 days","Week","Month","Year"]
+      tab 0:
+        TimeGrid#g1 data=[] date="2026-03-14" value="" days=1 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Day time grid"}
+      tab 1:
+        TimeGrid#g3 data=[] date="2026-03-14" value="" days=3 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"3-day time grid"}
+      tab 2:
+        TimeGrid#g7 data=[] date="2026-03-09" value="" days=7 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"7-day time grid"}
+      tab 3:
+        Column#v_month
+          Calendar#cal data=[] dateKey="date" value=""
+          Text#sel_h text="### 2026-03-14"
+          List#sel
+            rows /view/day ×0
+          Text#sel_e text="Nothing on this day." variant="caption"
+      tab 4:
+        Column#v_year
+          Heatmap#y_heat title="Busy days this year (darker: more events)" data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c dateKey="date" weeks=53 end="2026-12-31"
+          Calendar#y_m0 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-01-16"
+          Calendar#y_m1 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-02-15"
+          Calendar#y_m2 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-03-18"
+          Calendar#y_m3 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-04-17"
+          Calendar#y_m4 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-05-18"
+          Calendar#y_m5 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-06-17"
+          Calendar#y_m6 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-07-18"
+          Calendar#y_m7 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-08-17"
+          Calendar#y_m8 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-09-17"
+          Calendar#y_m9 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-10-17"
+          Calendar#y_m10 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-11-16"
+          Calendar#y_m11 data=[{"allDay":false,"date":"2026-12-07","done":false,"id"…#d8a0720f0c value="" month="2026-12-17"
+    Tabs#tabs tabs=["Agenda","Invites","Tasks","Repeats","Past","Charts"]
       tab 0:
         Column#t_up
-          ChoicePicker#kinds displayStyle="chips" value=[] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e
+          ChoicePicker#kinds displayStyle="chips" value=[] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e variant="multipleSelection" label="Calendars shown (none ticked: all)"
           Row#frow align="end"
             TextField#search label="Search" placeholder="Find by title, place or note…" value="" weight=1
             Button#fall action=all_kinds{} variant="borderless"
               Text#fall_t text="All"
           List#up
-            rows /view/upcoming ×6
-              Card#row
-                Row#r_body align="center"
-                  Button#r_tick action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_tick_t text="•"
-                  Column#r_info weight=1
-                    Text#r_title text="**Quarterly review** 🔔"
-                    Text#r_meta text="2026-12-07 · 15:00 · 60 min · 📍 Room 4" variant="caption"
-                  Badge#r_tag text="Work" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
-                    Icon#r_edit_i name="edit"
-              … 5 more rows #7b725b0af0
-          Text#up_e text="" variant="caption"
+            rows /view/upcoming ×0
+          Text#up_e text="Nothing coming up that matches." variant="caption"
       tab 1:
+        Column#t_inv
+          List#inv
+            rows /view/invites ×0
+          Text#inv_e text="No invites. Open an invite's .ics file in ⇅ Sync & in…#a30e1f8634 variant="caption"
+      tab 2:
         Column#t_tasks
           List#tasks
             rows /view/tasks ×1
@@ -76,46 +124,68 @@ newer data kept: 2
                   Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit event"}
                     Icon#r_edit_i name="edit"
           Text#tasks_e text="" variant="caption"
-      tab 2:
+      tab 3:
         Column#t_rep
           List#rep
-            rows /view/repeating ×2
+            rows /view/repeating ×3
               Card#row
                 Row#r_body align="center"
                   Button#r_tick action=tick{"done":false,"id":"s3","task":false} variant="borderless" @accessibility={"label":"Done"}
                     Text#r_tick_t text="•"
                   Column#r_info weight=1
-                    Text#r_title text="**Dad's birthday** ↻ 🔔"
+                    Text#r_title text="**Dad's birthday** 🔔"
                     Text#r_meta text="2026-12-14 ·  · 60 min · 📍 Home" variant="caption"
                   Badge#r_tag text="Family" tone="accent"
                   Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit event"}
                     Icon#r_edit_i name="edit"
-              … 1 more rows #1e27ed43e9
+              … 2 more rows #a2a834ec0c
           Text#rep_e text="" variant="caption"
-      tab 3:
+      tab 4:
         Column#t_past
           List#past
             rows /view/past ×0
           Text#past_e text="Nothing in the past yet." variant="caption"
-      tab 4:
+      tab 5:
         Column#t_charts
-          Plot#c_kinds variant="donut" title="Events by category" data=[{"label":"Health","value":1},{"label":"Work","value":…#5e4a4f404c
-          Heatmap#heat title="Busy days" data=[{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#45ca497899 dateKey="date" weeks=17
+          Plot#c_kinds variant="donut" title="Events by category" data=[{"label":"Health","value":1},{"label":"Work","value":…#27dbed5e3c
+          Heatmap#heat title="Busy days" data=[{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#338eabd2ef dateKey="date" weeks=17
 
 ## screen add
   Column#root
     Text#title text="## New event"
-    TextField#in_title label="Title" value="" variant="shortText" placeholder="e.g. Dentist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a
+    TextField#in_title label="Title" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a placeholder="e.g. Dentist"
     DateTimeInput#in_date label="Date" value="" enableDate=true
-    DateTimeInput#in_time label="Starts at" value="" enableDate=false enableTime=true
+    DateTimeInput#in_time label="Starts at (leave empty for all day)" value="" enableDate=false enableTime=true
     TextField#in_mins label="Length (minutes)" value=60 variant="number"
-    ChoicePicker#in_kind displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e label="Category"
+    DateTimeInput#in_end label="Last day, for an all-day event over several days" value="" enableDate=true
+    Text#free_h text="Free that day (tap to use)" variant="caption"
+    List#free
+      rows /view/free ×1
+        Button#free_r action=use_slot{"time":"08:00"} variant="borderless"
+          Text#free_r_t text="08:00–20:00"
+    ChoicePicker#in_kind label="Calendar" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e
     TextField#in_place label="Place" value="" variant="shortText" placeholder="e.g. Clinic, 12 High St"
-    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9 label="Repeats"
-    ChoicePicker#in_lead displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed label="Reminder"
+    TextField#in_link label="Video call or web link" value="" variant="url" placeholder="https://…"
+    Button#vid action=video_link{} variant="borderless"
+      Text#vid_t text="🎥 Add a video call"
+    ChoicePicker#in_repeat label="Repeats" displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9
+    TextField#in_every label="Every … days / weeks / months / years" value=1 variant="number"
+    ChoicePicker#in_days label="On (weekly)" displayStyle="chips" value=[] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473 variant="multipleSelection"
+    ChoicePicker#in_nth label="Monthly on" displayStyle="chips" value=[""] options=[{"label":"Same date","value":""},{"label":"1st weekda…#e99f33ee42
+    DateTimeInput#in_until label="Ends on" value="" enableDate=true
+    TextField#in_count label="Or ends after … times" value="" variant="number"
+    TextField#in_raw label="Custom repeat rule (RRULE, advanced)" value="" variant="shortText" placeholder="FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1"
+    Text#rule_w text="Doesn't repeat" variant="caption"
+    TextField#in_tz label="Time zone (empty: wherever you are)" value="" variant="shortText" placeholder="e.g. Asia/Kolkata · here: UTC"
+    ChoicePicker#in_lead label="Reminder" displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed
+    ChoicePicker#in_lead2 label="Second reminder" displayStyle="chips" value=["none"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed
+    TextField#in_guests label="Guests (emails, comma between)" value="" variant="shortText" placeholder="Emails, commas between"
     CheckBox#in_task label="It's a task (tick it off when done)" value=false
     CheckBox#in_done label="Done" value=false
     TextField#in_notes label="Notes" value="" variant="longText"
+    Button#att action=attach{} variant="borderless"
+      Text#att_t text="📎 Attach a file"
+    Media#att_m url="" height=160
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
     Button#cancel action=cancel{} variant="borderless"
@@ -124,100 +194,499 @@ newer data kept: 2
 ## screen edit
   Column#root
     Text#title text="## Edit event"
-    TextField#in_title label="Title" value="" variant="shortText" placeholder="e.g. Dentist" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a
+    TextField#in_title label="Title" value="" variant="shortText" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a placeholder="e.g. Dentist"
     DateTimeInput#in_date label="Date" value="" enableDate=true
-    DateTimeInput#in_time label="Starts at" value="" enableDate=false enableTime=true
+    DateTimeInput#in_time label="Starts at (leave empty for all day)" value="" enableDate=false enableTime=true
     TextField#in_mins label="Length (minutes)" value=60 variant="number"
-    ChoicePicker#in_kind displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e label="Category"
+    DateTimeInput#in_end label="Last day, for an all-day event over several days" value="" enableDate=true
+    Text#free_h text="Free that day (tap to use)" variant="caption"
+    List#free
+      rows /view/free ×1
+        Button#free_r action=use_slot{"time":"08:00"} variant="borderless"
+          Text#free_r_t text="08:00–20:00"
+    ChoicePicker#in_kind label="Calendar" displayStyle="chips" value=["Work"] options=[{"label":"Work","value":"Work"},{"label":"Family","va…#bf8f6bbe8e
     TextField#in_place label="Place" value="" variant="shortText" placeholder="e.g. Clinic, 12 High St"
-    ChoicePicker#in_repeat displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9 label="Repeats"
-    ChoicePicker#in_lead displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed label="Reminder"
+    TextField#in_link label="Video call or web link" value="" variant="url" placeholder="https://…"
+    Button#vid action=video_link{} variant="borderless"
+      Text#vid_t text="🎥 Add a video call"
+    ChoicePicker#in_repeat label="Repeats" displayStyle="chips" value=[""] options=[{"label":"Never","value":""},{"label":"Daily","value"…#5b0503c3b9
+    TextField#in_every label="Every … days / weeks / months / years" value=1 variant="number"
+    ChoicePicker#in_days label="On (weekly)" displayStyle="chips" value=[] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473 variant="multipleSelection"
+    ChoicePicker#in_nth label="Monthly on" displayStyle="chips" value=[""] options=[{"label":"Same date","value":""},{"label":"1st weekda…#e99f33ee42
+    DateTimeInput#in_until label="Ends on" value="" enableDate=true
+    TextField#in_count label="Or ends after … times" value="" variant="number"
+    TextField#in_raw label="Custom repeat rule (RRULE, advanced)" value="" variant="shortText" placeholder="FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1"
+    Text#rule_w text="Doesn't repeat" variant="caption"
+    TextField#in_tz label="Time zone (empty: wherever you are)" value="" variant="shortText" placeholder="e.g. Asia/Kolkata · here: UTC"
+    ChoicePicker#in_lead label="Reminder" displayStyle="chips" value=["3600"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed
+    ChoicePicker#in_lead2 label="Second reminder" displayStyle="chips" value=["none"] options=[{"label":"No reminder","value":"none"},{"label":"At s…#ef2473a6ed
+    TextField#in_guests label="Guests (emails, comma between)" value="" variant="shortText" placeholder="Emails, commas between"
     CheckBox#in_task label="It's a task (tick it off when done)" value=false
     CheckBox#in_done label="Done" value=false
     TextField#in_notes label="Notes" value="" variant="longText"
+    Button#att action=attach{} variant="borderless"
+      Text#att_t text="📎 Attach a file"
+    Media#att_m url="" height=160
     Row#e_more
       Button#e_map action=directions{} variant="borderless"
         Text#e_map_t text="🗺 Directions"
       Button#e_cal action=to_calendar{} variant="borderless"
-        Text#e_cal_t text="📅 Add to phone calendar"
+        Text#e_cal_t text="📅 Phone calendar"
+      Button#e_link action=open_link{} variant="borderless"
+        Text#e_link_t text="🔗 Open link"
+    Row#e_inv
+      Button#e_send action=invite{} variant="borderless"
+        Text#e_send_t text="✉️ Send invite"
+      Button#e_share action=share_link{} variant="borderless"
+        Text#e_share_t text="Share add-link"
+    Row#e_rep
+      Button#e_one action=save_one{} variant="borderless"
+        Text#e_one_t text="Save this date only"
+      Button#e_skip action=skip_one{} variant="borderless"
+        Text#e_skip_t text="Skip this date"
+      Button#e_end action=end_here{} variant="borderless"
+        Text#e_end_t text="End repeats here"
     Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
+      Text#save_t text="Save (all dates)"
     Button#del action=remove{}
       Text#del_t text="Delete event"
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
+## screen sync
+  Column#root
+    Text#title text="## ⇅ Sync & invites"
+    TextField#me label="Your email (invites and replies come from it)" value="" variant="email"
+    Text#here text="Your time zone here: UTC" variant="caption"
+    TextField#tz2 label="Second time zone in the day and week views (empty: none)" value="" placeholder="e.g. Europe/London"
+    Text#g_h text="### Google Calendar"
+    Text#g_t text="Two ways with your primary calendar, through your own…#2577cbca4f variant="caption"
+    Button#g_b action=sync_google{} variant="primary"
+      Text#g_b_t text="Sync with Google Calendar"
+    Text#c_h text="### CalDAV (Nextcloud, Fastmail, Radicale, Baïkal…)"
+    Text#c_t text="Two ways with one calendar's address, connected in Se…#7d3ea75f06 variant="caption"
+    Button#c_b action=sync_caldav{} variant="borderless"
+      Text#c_b_t text="Sync with CalDAV"
+    Text#f_h text="### Subscribed calendar"
+    Text#f_t text="Holidays, a team's or a club's .ics link: read only, …#6481cfa7e6 variant="caption"
+    Button#f_b action=sync_feed{} variant="borderless"
+      Text#f_b_t text="Refresh subscribed calendar"
+    Text#p_h text="### Phone calendar"
+    Text#p_t text="Brings in the past month and the next year, and keeps…#9937a11733 variant="caption"
+    Button#p_b action=import{} variant="borderless"
+      Text#p_b_t text="Bring in phone calendar"
+    Text#i_h text="### .ics files"
+    Text#i_t text="Open an invite, a reply or a whole calendar; send all…#8c93d4bb47 variant="caption"
+    Row#i_row
+      Button#i_in action=ics_in{} variant="borderless"
+        Text#i_in_t text="Open .ics file"
+      Button#i_out action=ics_out{} variant="borderless"
+        Text#i_out_t text="Export all as .ics"
+    Button#back_b action=cancel{} variant="borderless"
+      Text#back_b_t text="Done"
+
 ## actions
 all_kinds button={}
   headless ok "Done" unchanged
+attach button={} native=[["pickFile",{}]]
+  /draft/file = "file:///docs/a.pdf"
+  /ui/picked/name = "a.pdf"
+  /ui/picked/size = 1200
+  /ui/picked/uri = "file:///docs/a.pdf"
 cancel button={}
   headless ok "Done" unchanged
 directions button={} toast=["Add a place first"]
-edit button={"id":"s6"} →edit
-  /draft/date = "2026-12-07"
-  /draft/id = "s6"
-  /draft/place = "Room 4"
-  /draft/time = "15:00"
-  /draft/title = "Quarterly review"
-  /ui/editing = "s6"
-  headless ok "Done" #c4ba9301d5
-import button={} toast=["Imported 0 events from your phone calendar"] native=[["events",{"days":30}]]
-  headless ok "Imported 0 events from your phone calendar" unchanged
+edit button={} →edit
+  /draft/date = ∅
+  /draft/done = ∅
+  /draft/end = ∅
+  /draft/file = ∅
+  /draft/guests = ∅
+  /draft/kind/0 = ∅
+  /draft/lead/0 = "none"
+  /draft/link = ∅
+  /draft/mins = ∅
+  /draft/notes = ∅
+  /draft/place = ∅
+  /draft/task = ∅
+  /draft/time = ∅
+  /draft/title = ∅
+  /draft/tz = ∅
+  /ui/editing = ∅
+  /ui/rf/count = ""
+  /ui/rf/days = []
+  /ui/rf/every = 1
+  /ui/rf/nth = [""]
+  /ui/rf/raw = ""
+  /ui/rf/repeat = [""]
+  /ui/rf/until = ""
+  headless ok "Done" #63127f71e5
+end_here button={} toast=["Open it from its date in the calendar first"]
+  headless ok "Open it from its date in the calendar first" unchanged
+go_sync button={} →sync
+  headless ok "Done" unchanged
+ics_in button={} native=[["pickFile",{"text":true,"types":["text/calendar"]}]]
+  /ui/file/name = "a.pdf"
+  /ui/file/size = 1200
+  /ui/file/uri = "file:///docs/a.pdf"
+ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"calendar.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSCA…#f10e216e2f
+import button={} toast=["Phone calendar: 0 new, 0 changed, 0 gone"] native=[["events",{"back":30,"days":365,"max":500}],["notify",{"at":"2026-12-09T09:00:00.000Z","body":"10:00 Riverside Dental Clinic","id":"ev-s1","r…#e16ebc1bf0
+  /ui/m/events = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#338eabd2ef
+  /ui/m/push = []
+  /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
+  /ui/sync/device = "2026-03-14T15:09:26.000Z"
+  headless refused "Event Calendar is doing that too often"
+invite button={} toast=["Add guests and save first"]
+moved args={} toast=["Moved to  "] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}],["haptic",null]]
+  /ui/it = ∅
+  headless ok "Moved to  " #15ae3289bf
 new button={} →add
   /draft/date = "2026-03-14"
   headless ok "Done" #2b729b8547
-remove button={} toast=["Event deleted"] native=[["notify",{"cancel":"ev-"}]]
+new_at args={} →add
+  /draft/date = ∅
+  /draft/time = ∅
+  headless ok "Done" #64c8be7849
+next_day button={}
+  /ui/day = "2026-03-15"
+  /view/d = "2026-03-15"
+  headless ok "Done" #8fff0614b5
+next_week button={}
+  /ui/day = "2026-03-21"
+  /view/d = "2026-03-21"
+  /view/wk = "2026-03-16"
+  headless ok "Done" #fc85081abd
+open_link button={} toast=["Add a link first"]
+prev_day button={}
+  /ui/day = "2026-03-13"
+  /view/d = "2026-03-13"
+  headless ok "Done" #f6dae91573
+prev_week button={}
+  /ui/day = "2026-03-07"
+  /view/d = "2026-03-07"
+  /view/wk = "2026-03-02"
+  headless ok "Done" #614186fe9f
+print_agenda button={} native=[["print",{"text":"","title":"Agenda"}]]
+quick_add button={} toast=["Type what and when first, e.g. Lunch with Sam Friday 1pm"]
+  headless ok "Type what and when first, e.g. Lunch with Sam Friday 1pm" unchanged
+refresh_reminders args={} native=[["notify",{"at":"2026-12-09T09:00:00.000Z","body":"10:00 Riverside Dental Clinic","id":"ev-s1","repeat":"","title":"📅 Dentist"}],["notify",{"…#e1087fed6a
+  headless refused "Event Calendar is doing that too often"
+remove button={} toast=["Event deleted"] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}]]
   headless ok "Event deleted" unchanged
+rsvp event={"id":"Sample","status":"Sample"} →sync toast=["Add your email in Sync & invites first"]
 save button={} toast=["Give it a title"]
   headless ok "Give it a title" unchanged
-share button={} native=[["share","📅 Event Calendar: next 7 days\n• Quarterly review\n• Yoga class\n• Dentist\n• Book flights for spring\n• Team lunch\n• Dad's birthday"]]
-tick button={"done":false,"id":"s6","task":false} toast=["Open it to make it a task"]
+save_one button={} toast=["Open it from its date in the calendar first"]
+  headless ok "Open it from its date in the calendar first" unchanged
+share button={} native=[["share","📅 Event Calendar: next 7 days\n• "]]
+share_link button={} toast=["Save it first"]
+skip_one button={} toast=["Open it from its date in the calendar first"]
+  headless ok "Open it from its date in the calendar first" unchanged
+sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 8 sent"] native=[["connector",{"use":"caldav.pull"}],["connector",{"file":"s1@utopia.ics","ics":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar/…#dbe34ef900
+  /events/0/src = "caldav"
+  /events/0/uid = "s1@utopia"
+  /events/1/src = "caldav"
+  /events/1/uid = "s2@utopia"
+  /events/2/src = "caldav"
+  /events/2/uid = "s3@utopia"
+  /events/3/src = "caldav"
+  /events/3/uid = "s4@utopia"
+  /events/4/src = "caldav"
+  /events/4/uid = "s5@utopia"
+  /events/5/src = "caldav"
+  /events/5/uid = "s6@utopia"
+  /events/6/src = "caldav"
+  /events/6/uid = "s7@utopia"
+  /events/7/src = "caldav"
+  /events/7/uid = "s8@utopia"
+  /ui/m/events = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#d05c123e5f
+  /ui/m/push = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#4a7e4c6dbf
+  /ui/m/stats = {"added":0,"removed":0,"sent":8,"updated":0}
+  /ui/sync/caldav = "2026-03-14T15:09:26.000Z"
+  /view/repeating/0/src = "caldav"
+  /view/repeating/0/uid = "s3@utopia"
+  /view/repeating/1/src = "caldav"
+  /view/repeating/1/uid = "s4@utopia"
+  /view/repeating/2/src = "caldav"
+  /view/repeating/2/uid = "s7@utopia"
+  /view/shown/0/src = "caldav"
+  /view/shown/0/uid = "s1@utopia"
+  /view/shown/1/src = "caldav"
+  /view/shown/1/uid = "s2@utopia"
+  /view/shown/2/src = "caldav"
+  /view/shown/2/uid = "s3@utopia"
+  /view/shown/3/src = "caldav"
+  /view/shown/3/uid = "s4@utopia"
+  /view/shown/4/src = "caldav"
+  /view/shown/4/uid = "s5@utopia"
+  /view/shown/5/src = "caldav"
+  /view/shown/5/uid = "s6@utopia"
+  /view/shown/6/src = "caldav"
+  /view/shown/6/uid = "s7@utopia"
+  /view/shown/7/src = "caldav"
+  /view/shown/7/uid = "s8@utopia"
+  /view/tasks/0/src = "caldav"
+  /view/tasks/0/uid = "s5@utopia"
+  /view/year/0/src = "caldav"
+  /view/year/0/uid = "s6@utopia"
+  /view/year/1/src = "caldav"
+  /view/year/1/uid = "s4@utopia"
+  /view/year/2/src = "caldav"
+  /view/year/2/uid = "s1@utopia"
+  /view/year/3/src = "caldav"
+  /view/year/3/uid = "s5@utopia"
+  /view/year/4/src = "caldav"
+  /view/year/4/uid = "s2@utopia"
+  /view/year/5/src = "caldav"
+  /view/year/5/uid = "s3@utopia"
+  /view/year/6/src = "caldav"
+  /view/year/6/uid = "s8@utopia"
+  /view/year/7/src = "caldav"
+  /view/year/7/uid = "s4@utopia"
+  /view/year/8/src = "caldav"
+  /view/year/8/uid = "s4@utopia"
+  /view/year/9/src = "caldav"
+  /view/year/9/uid = "s4@utopia"
+  /view/year/10/src = "caldav"
+  /view/year/10/uid = "s7@utopia"
+  headless refused "Event Calendar is doing that too often"
+sync_feed button={} toast=["Subscribed calendar: 0 new, 0 changed, 0 gone"] native=[["connector",{"use":"feed.pull"}],["notify",{"at":"2026-12-09T09:00:00.000Z","body":"10:00 Riverside Dental Clinic","id":"ev-s1","repeat":"",…#c4113abdf7
+  /ui/m/events = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#338eabd2ef
+  /ui/m/push = []
+  /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
+  /ui/sync/feed = "2026-03-14T15:09:26.000Z"
+  headless refused "Event Calendar is doing that too often"
+sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 8 sent"] native=[["connector",{"from":"2025-12-14T00:00:00Z","use":"gcal.list"}],["connector",{"event":{"description":"Bring the referral letter.","end":{"dat…#09dd9dac60
+  /events/0/src = "google"
+  /events/0/uid = "s1@utopia"
+  /events/1/src = "google"
+  /events/1/uid = "s2@utopia"
+  /events/2/src = "google"
+  /events/2/uid = "s3@utopia"
+  /events/3/src = "google"
+  /events/3/uid = "s4@utopia"
+  /events/4/src = "google"
+  /events/4/uid = "s5@utopia"
+  /events/5/src = "google"
+  /events/5/uid = "s6@utopia"
+  /events/6/src = "google"
+  /events/6/uid = "s7@utopia"
+  /events/7/src = "google"
+  /events/7/uid = "s8@utopia"
+  /ui/m/events = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#354421f587
+  /ui/m/push = [{"date":"2026-12-09","done":false,"id":"s1","kind":"H…#4a7e4c6dbf
+  /ui/m/stats = {"added":0,"removed":0,"sent":8,"updated":0}
+  /ui/sync/google = "2026-03-14T15:09:26.000Z"
+  /view/repeating/0/src = "google"
+  /view/repeating/0/uid = "s3@utopia"
+  /view/repeating/1/src = "google"
+  /view/repeating/1/uid = "s4@utopia"
+  /view/repeating/2/src = "google"
+  /view/repeating/2/uid = "s7@utopia"
+  /view/shown/0/src = "google"
+  /view/shown/0/uid = "s1@utopia"
+  /view/shown/1/src = "google"
+  /view/shown/1/uid = "s2@utopia"
+  /view/shown/2/src = "google"
+  /view/shown/2/uid = "s3@utopia"
+  /view/shown/3/src = "google"
+  /view/shown/3/uid = "s4@utopia"
+  /view/shown/4/src = "google"
+  /view/shown/4/uid = "s5@utopia"
+  /view/shown/5/src = "google"
+  /view/shown/5/uid = "s6@utopia"
+  /view/shown/6/src = "google"
+  /view/shown/6/uid = "s7@utopia"
+  /view/shown/7/src = "google"
+  /view/shown/7/uid = "s8@utopia"
+  /view/tasks/0/src = "google"
+  /view/tasks/0/uid = "s5@utopia"
+  /view/year/0/src = "google"
+  /view/year/0/uid = "s6@utopia"
+  /view/year/1/src = "google"
+  /view/year/1/uid = "s4@utopia"
+  /view/year/2/src = "google"
+  /view/year/2/uid = "s1@utopia"
+  /view/year/3/src = "google"
+  /view/year/3/uid = "s5@utopia"
+  /view/year/4/src = "google"
+  /view/year/4/uid = "s2@utopia"
+  /view/year/5/src = "google"
+  /view/year/5/uid = "s3@utopia"
+  /view/year/6/src = "google"
+  /view/year/6/uid = "s8@utopia"
+  /view/year/7/src = "google"
+  /view/year/7/uid = "s4@utopia"
+  /view/year/8/src = "google"
+  /view/year/8/uid = "s4@utopia"
+  /view/year/9/src = "google"
+  /view/year/9/uid = "s4@utopia"
+  /view/year/10/src = "google"
+  /view/year/10/uid = "s7@utopia"
+  headless refused "Event Calendar is doing that too often"
+tick button={"done":false,"id":"s5","task":true} native=[["haptic",null]]
+  /events/4/done = true
+  /view/s/tasks = 0
+  /view/shown/4/done = true
+  /view/tasks = []
+  /view/year/3/done = true
   headless ok "Done" unchanged
 to_calendar button={} toast=["Pick a date first"]
+to_today button={}
+  /ui/day = "2026-03-14"
+  headless ok "Done" #bf442a8853
+use_slot button={"time":"08:00"}
+  /draft/time = "08:00"
+  headless ok "Done" #a6d1973fae
+video_link button={} toast=["Video call link added: guests join from the link, no account needed"]
+  /draft/link = "https://meet.jit.si/Utopia110534277155762431"
+  headless ok "Video call link added: guests join from the link, no account needed" #4139a7a374
 
-## expressions ×45
-{"@call":"addSeconds","args":{"date":{"@ca…#3c69108e1c → ! Invalid time value
-{"@call":"and","args":{"values":[{"@call":…#1200f2f091 → false
+## expressions ×147
+{"@call":"addDays","args":{"date":{"@call"…#2f92b67f4a → "2026-04-17"
+{"@call":"addDays","args":{"date":{"@call"…#6e81edc5f3 → "2026-05-18"
+{"@call":"addDays","args":{"date":{"@call"…#09badd9115 → "2026-01-16"
+{"@call":"addDays","args":{"date":{"@call"…#be61a52582 → "2026-06-17"
+{"@call":"addDays","args":{"date":{"@call"…#860e9e8a77 → "2026-07-18"
+{"@call":"addDays","args":{"date":{"@call"…#02e149538e → "2026-08-17"
+{"@call":"addDays","args":{"date":{"@call"…#35876120e3 → "2026-09-17"
+{"@call":"addDays","args":{"date":{"@call"…#2c0ea660b2 → "2026-10-17"
+{"@call":"addDays","args":{"date":{"@call"…#dd38d3e541 → "2026-11-16"
+{"@call":"addDays","args":{"date":{"@call"…#813106df66 → "2026-12-17"
+{"@call":"addDays","args":{"date":{"@call"…#3994685b59 → "2026-12-31"
+{"@call":"addDays","args":{"date":{"@call"…#f63765b117 → "2026-02-15"
+{"@call":"addDays","args":{"date":{"@call"…#7ff1c84c71 → "2026-03-18"
+{"@call":"addDays","args":{"date":{"@path"…#f927045c2f → "2026-03-13"
+{"@call":"addDays","args":{"date":{"@path"…#66f215a794 → "2026-03-07"
+{"@call":"addDays","args":{"date":{"@path"…#c9c00faec4 → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@path"…#a43c8e93a4 → "2026-03-21"
+{"@call":"addSeconds","args":{"date":{"@ca…#afe8526d78 → "2026-03-14T15:09:26.000Z"
+{"@call":"addSeconds","args":{"date":{"@ca…#d9c062777a → "2026-03-14T15:09:26.000Z"
+{"@call":"addSeconds","args":{"date":{"@ca…#b59c121588 → "2026-03-14T15:09:26.000Z"
+{"@call":"addSeconds","args":{"date":{"@ca…#f67983cd99 → "2026-03-14T15:09:26.000Z"
+{"@call":"agendaText","args":{"list":{"@pa…#14ff387a22 → ""
+{"@call":"and","args":{"values":[{"@call":…#5fe0c158ef → false
+{"@call":"and","args":{"values":[{"@call":…#1a812637f9 → false
+{"@call":"and","args":{"values":[{"@call":…#28f6169459 → false
+{"@call":"and","args":{"values":[{"@call":…#b21656f246 → false
+{"@call":"and","args":{"values":[{"@call":…#48335f950f → false
 {"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":[{"@cal…#d35b01661e → "📅 Event Calendar: next 7 days\n• Quarterly re…#299ab7cd8a
+{"@call":"concat","args":{"values":["https…#ced2de883c → "https://meet.jit.si/Utopia569300741464969519"
+{"@call":"concat","args":{"values":["📅 ",{…#b5b8a17132 → "📅 \n"
+{"@call":"concat","args":{"values":[{"@cal…#8d9db074a0 → "2025-12-14T00:00:00Z"
+{"@call":"concat","args":{"values":[{"@cal…#d35b01661e → "📅 Event Calendar: next 7 days\n• "
+{"@call":"concat","args":{"values":[{"@pat…#be3780c441 → ".ics"
 {"@call":"concat","args":{"values":[{"@pat…#cc2d91b9b4 → "T09:00"
-{"@call":"count","args":{"above":{"date":{…#ab6a623d7d → 0
-{"@call":"count","args":{"list":{"@path":"…#52cd53ad8c → 0
 {"@call":"count","args":{"list":{"@path":"…#4fd135009c → 0
-{"@call":"filter","args":{"above":{"repeat…#9636c73614 → [{"date":"2026-12-14","done":false,"id":"s3","…#472b21b8de
+{"@call":"count","args":{"list":{"@path":"…#a97f21d3d1 → 0
+{"@call":"describeRule","args":{"item":{"d…#27f92cf9bb → ""
+{"@call":"eq","args":{"a":{"@path":"/view/…#864a8513ef → false
+{"@call":"filter","args":{"above":{"repeat…#9636c73614 → [{"date":"2026-12-14","done":false,"id":"s3","…#4badf13541
+{"@call":"filter","args":{"list":{"@path":…#868647cd50 → []
+{"@call":"filter","args":{"list":{"@path":…#c662bdbf57 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
+{"@call":"find","args":{"id":{"@path":"/ui…#6485c4f53c → null
+{"@call":"find","args":{"id":{"@path":"/ui…#fdf5654bcf → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Work"
 {"@call":"first","args":{"value":{"@path":"/draft/lead"}}} → "3600"
+{"@call":"first","args":{"value":{"@path":"/draft/lead2"}}} → "none"
 {"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
-{"@call":"formatDate","args":{"format":"yy…#ebd1c4eeb4 → ""
-{"@call":"formatString","args":{"value":"#…#27ab046ffc → "### Today"
-{"@call":"formatString","args":{"value":"$…#9d8cda1607 → " "
+{"@call":"formatString","args":{"value":"### ${/view/d}"}} → "### 2026-03-14"
+{"@call":"formatString","args":{"value":"$…#68f763bf36 → " "
+{"@call":"formatString","args":{"value":"$…#2bdc42b0cc → " "
 {"@call":"formatString","args":{"value":"$…#eec32b2ca1 → " ·  ·  min"
-{"@call":"formatString","args":{"value":"*…#efd9e4e6fc → "**** 🔔"
-{"@call":"formatString","args":{"value":"I…#9d38a7e352 → "Imported 0 events from your phone calendar"
+{"@call":"formatString","args":{"value":"${time}–${until}"}} → "–"
+{"@call":"formatString","args":{"value":"*…#ed41885173 → "**** ·  "
+{"@call":"formatString","args":{"value":"*…#84f085efca → "**** 🔔"
+{"@call":"formatString","args":{"value":"C…#335a5ccc72 → "CalDAV:  new,  changed,  gone,  sent"
+{"@call":"formatString","args":{"value":"E…#ea13c8e249 → "Ends before "
+{"@call":"formatString","args":{"value":"F…#5310ca0557 → "From "
+{"@call":"formatString","args":{"value":"F…#ea47330fd0 → "From the file:  new,  changed,  called off,  answers"
+{"@call":"formatString","args":{"value":"G…#1367b8c544 → "Google Calendar:  new,  changed,  gone,  sent"
+{"@call":"formatString","args":{"value":"M…#eff51256dd → "Moved to  "
+{"@call":"formatString","args":{"value":"P…#c720504c69 → "Phone calendar:  new,  changed,  gone"
+{"@call":"formatString","args":{"value":"S…#3a84138a52 → "Skipped "
+{"@call":"formatString","args":{"value":"S…#b447b3a76c → "Subscribed calendar:  new,  changed,  gone"
+{"@call":"formatString","args":{"value":"T…#26aa3042d4 → "Turn this into one calendar event. Today is 2…#eb23f09d92
+{"@call":"formatString","args":{"value":"T…#92e0c07241 → "Two ways with one calendar's address, connect…#7d3ea75f06
+{"@call":"formatString","args":{"value":"T…#47e260d636 → "Two ways with your primary calendar, through …#2577cbca4f
+{"@call":"formatString","args":{"value":"Y…#7cbd87a074 → "Your time zone here: UTC"
+{"@call":"formatString","args":{"value":"e…#c8b8ab6351 → "e.g. Asia/Kolkata · here: UTC"
+{"@call":"formatString","args":{"value":"e…#5b2be1e242 → "ev-"
+{"@call":"formatString","args":{"value":"e…#2f5eac2b21 → "ev--2"
 {"@call":"formatString","args":{"value":"e…#050b6ba2ef → "ev-"
-{"@call":"formatString","args":{"value":"e…#1a6addb48d → "ext-"
-{"@call":"formatString","args":{"value":"📅…#6fa50a745a → "📅 "
-{"@call":"groupCount","args":{"field":"kin…#0f87321d21 → [{"label":"Health","value":1},{"label":"Work",…#5e4a4f404c
+{"@call":"formatString","args":{"value":"e…#2f97850115 → "ev--2"
+{"@call":"formatString","args":{"value":"ev-${/ui/it/id}"}} → "ev-"
+{"@call":"formatString","args":{"value":"e…#8912f12bb4 → "ev--2"
+{"@call":"formatString","args":{"value":"📅…#22ca486efb → "📅 "
+{"@call":"formatString","args":{"value":"📅…#3eda40cc57 → "📅 "
+{"@call":"groupCount","args":{"field":"kin…#0f87321d21 → [{"label":"Health","value":1},{"label":"Work",…#27dbed5e3c
 {"@call":"groupSum","args":{"by":"kind","f…#49ca2ab97f → []
-{"@call":"if","args":{"condition":{"@call"…#aa6e44c4b6 → "Nothing on this day."
-{"@call":"if","args":{"condition":{"@call"…#99b6494605 → ""
+{"@call":"guestList","args":{"list":{"@pat…#ceed690c44 → []
+{"@call":"hereZone","args":{}} → "UTC"
+{"@call":"if","args":{"condition":{"@call"…#77b14f95ae → ""
+{"@call":"if","args":{"condition":{"@call"…#bb52ff4933 → ["3600"]
+{"@call":"if","args":{"condition":{"@call"…#acd0f5bf84 → ["none"]
+{"@call":"if","args":{"condition":{"@call"…#4da1188ee1 → ""
+{"@call":"if","args":{"condition":{"@call"…#16a5211907 → "Nothing on this day."
+{"@call":"if","args":{"condition":{"@call"…#99b6494605 → "Nothing coming up that matches."
 {"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#6d6a195f40 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#38c4235525 → 60
+{"@call":"if","args":{"condition":{"@call"…#46df8bcfba → ""
+{"@call":"if","args":{"condition":{"@call"…#065af18795 → ""
+{"@call":"if","args":{"condition":{"@call"…#3db399c143 → ""
+{"@call":"if","args":{"condition":{"@call"…#7925b3117f → "No invites. Open an invite's .ics file in ⇅ S…#a30e1f8634
 {"@call":"if","args":{"condition":{"@call"…#695c02c368 → "Nothing in the past yet."
 {"@call":"if","args":{"condition":{"@call"…#445c79aa3c → ""
+{"@call":"if","args":{"condition":{"@call"…#b97978584b → "Doesn't repeat"
 {"@call":"if","args":{"condition":{"@call"…#0af6be1a62 → ""
-{"@call":"if","args":{"condition":{"@path"…#18ed3170b1 → ""
 {"@call":"if","args":{"condition":{"@path"…#846e7dd42c → "•"
+{"@call":"importIcs","args":{"list":{"@pat…#a31fc5dea0 → {"events":[{"date":"2026-12-09","done":false,"…#f66af239c2
+{"@call":"isEmpty","args":{"value":{"@path…#52a5e71047 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/date"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/link"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#d87adbc782 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/time"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#3a4287a72b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/me"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/occ"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#523f85bcb1 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qa"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#7884133cd4 → ""
+{"@call":"length","args":{"value":{"@path":"/view/soon"}}} → 0
 {"@call":"length","args":{"value":{"@path":"/view/tasks"}}} → 1
+{"@call":"makeRule","args":{"count":{"@pat…#79f4956d4d → ""
+{"@call":"mergeSync","args":{"local":{"@pa…#f0b9c5da19 → {"events":[{"date":"2026-12-09","done":false,"…#a407cde0a3
+{"@call":"mergeSync","args":{"local":{"@pa…#d5667a7a7d → {"events":[{"date":"2026-12-09","done":false,"…#a407cde0a3
+{"@call":"mergeSync","args":{"local":{"@pa…#872f746d8f → {"events":[{"date":"2026-12-09","done":false,"…#846066d1ba
+{"@call":"mergeSync","args":{"local":{"@pa…#c41c149c32 → {"events":[{"date":"2026-12-09","done":false,"…#3fe61efb03
+{"@call":"moveOne","args":{"item":{"@path"…#febab296e6 → {"date":"","mins":60,"time":"","updated":"2026…#cd74d12725
+{"@call":"moveOne","args":{"item":{"@path"…#f7eeade48e → {}
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"notifyRepeat","args":{"item":{"@…#15a4532035 → ""
+{"@call":"notifyRepeat","args":{"item":{"@path":"/ui/it"}}} → ""
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"occurrences","args":{"from":{"@c…#b983910e5a → []
+{"@call":"occurrences","args":{"from":{"@c…#007e326578 → [{"allDay":false,"date":"2026-12-07","done":fa…#d8a0720f0c
+{"@call":"occurrences","args":{"from":{"@c…#789640c6a4 → []
+{"@call":"occurrences","args":{"from":{"@c…#a7caac077e → []
+{"@call":"or","args":{"values":[{"@call":"…#823418760c → true
+{"@call":"pickIn","args":{"field":"kind","…#7633e8c3eb → [{"date":"2026-12-09","done":false,"id":"s1","…#338eabd2ef
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#49b6aacbdd → 0
+{"@call":"ruleForm","args":{"item":{"@path":"/draft"}}} → {"count":"","days":[],"every":1,"nth":[""],"ra…#aaabf62c84
+{"@call":"skipOne","args":{"after":true,"i…#c157f469d6 → {}
+{"@call":"skipOne","args":{"item":{"@path"…#146620eedd → {}
 {"@call":"sort","args":{"by":"date","desc"…#875e074135 → []
-{"@call":"sort","args":{"by":"date","list"…#2cb22fb01d → [{"date":"2026-12-07","done":false,"id":"s6","…#742d43ae04
 {"@call":"sort","args":{"by":"date","list"…#d9fd31e867 → [{"date":"2026-12-10","done":false,"id":"s5","…#e0a66ea225
-{"@call":"sort","args":{"by":"time","list"…#93f8990219 → []
+{"@call":"startOf","args":{"date":{"@path"…#8a4d80868d → "2026-03-09"
+{"@call":"take","args":{"list":{"@call":"f…#77a34cdc07 → [{"mins":720,"time":"08:00","until":"20:00"}]
+{"@call":"toGoogle","args":{"item":{"@path…#1432415bc1 → {}
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"writeIcs","args":{"list":{"@path…#996fde8fb6 → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#9d2d521ff3
+{"@call":"writeIcs","args":{"list":{"@path":"/events"}}} → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#af685cb2fa
+{"@call":"writeIcs","args":{"list":{"@path…#477bceabb9 → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#8a956a4689
+{"@call":"writeIcs","args":{"list":{"@path…#0e2f3c4398 → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#f1f60436af

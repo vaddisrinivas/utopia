@@ -1,7 +1,7 @@
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { canon, keygen, keyOf } from "./sign";
+import { canon, fingerprint, keygen, keyOf } from "./sign";
 import { newCode, open, seal, space, syncOnce } from "./sync";
 
 /**
@@ -13,11 +13,12 @@ import { newCode, open, seal, space, syncOnce } from "./sync";
  * closes the old space with that code sealed to each member who stays (x25519 from their signing keys), so no new link is needed.
  */
 export type Role = "owner" | "editor" | "viewer";
-/** This device's membership: where, the code (it reads), which app, its role, its random member id, its signing key and the owner's public key. Kept as a secret. */
-export type Share = { relay: string; code: string; app: string; role: Role; me: string; key: string; owner: string };
-export type Members = Record<string, { role: Role; key: string }>;
-/** Devices asking the owner to add them, or saying (signed) that they left. */
-export type Asks = Record<string, { key: string; leave?: string }>;
+/** This device's membership: where, the code (it reads), which app, its role, its random member id, its signing key and the owner's public key; `name` is what the others see. Kept as a secret. */
+export type Share = { relay: string; code: string; app: string; role: Role; me: string; key: string; owner: string; name?: string };
+/** `name`: what the person called themselves when they asked (unverified, shown next to the device code); the owner signs it with the roster. */
+export type Members = Record<string, { role: Role; key: string; name?: string }>;
+/** Devices asking the owner to add them (with the name they go by), or saying (signed) that they left. */
+export type Asks = Record<string, { key: string; leave?: string; name?: string }>;
 type Lib = { order?: string[]; apps?: Record<string, unknown>; data?: Record<string, unknown>; signers?: Record<string, string>; changed?: Record<string, number>; gone?: Record<string, number>; conflicts?: { app: string }[] };
 export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks };
 type Seen = Parameters<typeof syncOnce>[5];
@@ -71,6 +72,14 @@ export function joinShare(text: string): Share {
 /** Your role as the roster says; null until the owner adds this device. */
 export const roleOf = (part: Slice, c: Share): Role | null => (c.role === "owner" ? "owner" : part.members?.[c.me]?.key === keyOf(c.key) ? part.members[c.me].role : null);
 
+/** Who an app is shared with, as its screens see it (/$apps/$share): on or not, your role, and each person (a picker's options in `options`). */
+export type People = { on: boolean; role: Role; count: number; members: { id: string; name: string; role: Role; me: boolean }[]; options: { label: string; value: string }[] };
+export function people(part: Slice, c: Share | null): People {
+  if (!c) return { on: false, role: "owner", count: 1, members: [], options: [] };
+  const members = Object.entries(part.members ?? {}).map(([id, m]) => ({ id, role: m.role, me: id === c.me, name: m.name?.trim() || (id === c.me ? "You" : `Device ${fingerprint(m.key)}`) }));
+  return { on: true, role: roleOf(part, c) ?? "viewer", count: Math.max(1, members.length), members, options: members.map((m) => ({ label: m.name, value: m.name })) };
+}
+
 const te = new TextEncoder();
 const sig = (secret: string, what: string) => bytesToHex(ed25519.sign(te.encode(what), hexToBytes(secret)));
 const holds = (key: unknown, s: unknown, what: string) => { try { return ed25519.verify(hexToBytes(s as string), te.encode(what), hexToBytes(key as string)); } catch { return false; } };
@@ -111,14 +120,14 @@ export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.
   try {
     const role = roleOf(base, c), wrap = { open: (t: unknown, rev: number) => vet(c, s, base, t, rev), seal: (v: unknown, rev: number) => envelope(c, s, v, rev) };
     if (role === "owner") {
-      const asks = ((await pull(c.relay, inbox(s))).t as Slice | undefined)?.asks ?? {}, members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner } };
+      const asks = ((await pull(c.relay, inbox(s))).t as Slice | undefined)?.asks ?? {}, members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
       for (const [k, a] of Object.entries(asks)) if (holds(members[k]?.key, a.leave, `leave:${k}`)) delete members[k];
       const out = (await syncOnce(c.relay, c.code, base, { ...mine, members, roster: sig(c.key, rosterOf(members)) }, s, seen, undefined, wrap)) as Slice;
       return { ...out, asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave) };
     }
     if (role && can(role, "write") && !leave) return (await syncOnce(c.relay, c.code, base, { ...mine, members: base.members, roster: base.roster }, s, seen, undefined, wrap)) as Slice;
     const got = await pull(c.relay, s), out = got.t === undefined ? base : vet(c, s, base, got.t, got.rev);
-    if (!roleOf(out, c) || leave) await syncOnce(c.relay, c.code, {}, { asks: { [c.me]: { key: keyOf(c.key), ...(leave && { leave: sig(c.key, `leave:${c.me}`) }) } } }, inbox(s));
+    if (!roleOf(out, c) || leave) await syncOnce(c.relay, c.code, {}, { asks: { [c.me]: { key: keyOf(c.key), ...(c.name && { name: c.name }), ...(leave && { leave: sig(c.key, `leave:${c.me}`) }) } } }, inbox(s));
     return out;
   } catch (e) {
     if (!(e instanceof Moved)) throw e;

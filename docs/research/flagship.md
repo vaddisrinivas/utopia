@@ -15,14 +15,14 @@ Caveats
 
 | App | Category | Catalog file | Coverage | Reachable | Top missing blocks |
 | --- | --- | --- | --- | --- | --- |
-| notes (starter) | Notes | apps/notes.utopia.json | 71% | 71% | Wiki links, shared spaces, canvas/draw, OCR, audio transcription, web clipper (A7a) |
-| notes-quick-pad | Notes | apps/notes-quick-pad.utopia.json | 71% | 71% | Wiki links, shared spaces, canvas/draw, OCR, audio transcription, web clipper (A7a) |
+| notes (starter) | Notes | apps/notes.utopia.json | 86% | 86% | Shared spaces, meeting transcription, web clipper; 91% against Apple Notes and Keep (flagship/notes-parity.md) |
+| notes-quick-pad | Notes | apps/notes-quick-pad.utopia.json | 86% | 86% | Shared spaces, meeting transcription, web clipper; 91% against Apple Notes and Keep (flagship/notes-parity.md) |
 | my-day (starter) | Tasks | apps/my-day.utopia.json | 87% | 87% | Sync/accounts (shared lists), Drag reorder |
 | homestretch-tasks | Tasks | apps/homestretch-tasks.utopia.json | 87% | 87% | Sync/accounts (shared lists), Drag reorder |
 | habits (starter) | Habits | apps/habits.utopia.json | 85% | 85% | Recurring reminders (blocked by tests), Health data |
 | alcohol-free-days | Habits | apps/alcohol-free-days.utopia.json | 92% | 92% | Shared spaces |
-| money (starter) | Budget | apps/money.utopia.json | 85% | 85% | Bank import, shared spaces (A7b) |
-| envelope-budget | Budget | apps/envelope-budget.utopia.json | 85% | 85% | Bank import, shared spaces (A7b) |
+| money (starter) | Budget | apps/money.utopia.json | 100% | 100% | Live bank sync (paid aggregator; file import done). 91% of YNAB: flagship/budget-parity.md |
+| envelope-budget | Budget | apps/envelope-budget.utopia.json | 100% | 100% | 94% of Goodbudget: flagship/budget-parity.md |
 | group-expenses | Expense split | apps/group-expenses.utopia.json | 85% | 85% | Shared spaces, receipt itemizing (OCR) (A7b) |
 | split-bills | Expense split | apps/split-bills.utopia.json | 85% | 85% | Shared spaces, receipt itemizing (OCR) (A7b) |
 | planner-event-calendar | Calendar | apps/planner-event-calendar.utopia.json | 85% | 85% | Shared calendars and invites, Timeline view |

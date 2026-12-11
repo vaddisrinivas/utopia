@@ -6,9 +6,13 @@ import { Empty, page, useToast } from "../../renderer/ui";
 import { HELP } from "../../shell/docs/help";
 import { docHref } from "../../shell/docs/links";
 import { SECTIONS } from "../../shell/settings";
-import { t } from "../../shell/strings";
+import { t, type StringKey } from "../../shell/strings";
+import { en } from "../../shell/strings/en";
 
 const { color: c, size: ts } = theme;
+
+/** A section's title in the chosen language where it has the same one (`diagnostics` is `diag.title`). */
+const title = (id: string, fallback: string) => { const k = `${id === "diagnostics" ? "diag" : id}.title`; return (en as Record<string, unknown>)[k] === fallback ? t(k as StringKey) : fallback; };
 
 /** One Settings section on its own page, with a link to the Help page that explains it. */
 export default function SettingsSection() {
@@ -18,7 +22,7 @@ export default function SettingsSection() {
   if (!e) return <Empty icon="search-off" title={t("settings.none", { q: String(id) })} />;
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: e.title }} />
+      <Stack.Screen options={{ title: title(e.id, e.title) }} />
       <ScrollView contentContainerStyle={[page, { paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
         <e.Component say={say} changed={changed} />
         {e.id !== "help" && HELP[e.id] ? (

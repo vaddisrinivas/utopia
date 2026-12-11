@@ -1,15 +1,16 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×39
+## components ×43
 AudioPlayer 0
 Avatar 495
-Badge 337
+Badge 335
+Board 2
 Button 1023
 Calendar 91
 Card 1020
 Carousel 3
 Chart 659
-CheckBox 874
+CheckBox 876
 ChoicePicker 657
 Column 1023
 Confetti 201
@@ -18,7 +19,7 @@ DateTimeInput 621
 Divider 5
 Embed 1
 Glass 2
-Glyph 12
+Glyph 14
 Gradient 28
 Heatmap 259
 Icon 988
@@ -26,73 +27,115 @@ Image 374
 List 1018
 Lottie 2
 Map 2
-Markdown 22
-Media 9
+Markdown 20
+Media 12
 Modal 0
 Plot 343
 Progress 323
 QR 5
+RichText 2
 Ring 206
 Row 1023
+Sketch 2
 Slider 329
 Stat 1009
-Tabs 40
+Tabs 38
 Text 1023
 TextField 1018
+TimeGrid 2
 Video 1
+ShareBar 10 (not in the catalog: a block)
 
-## functions ×54
-add: number 101
+## functions ×92
+add: number 102
 addDays: string 627
+addLink: string 1
 addSeconds: string 22
+ageOfMoney: number 2
+agendaText: string 1
 and: boolean 763
 avg: number 650
+bankPresets: any 2
+categorize: any 2
 concat: string 1006
 count: number 682
 daily: any 476
 daysBetween: number 598
+dedupe: any 2
+describeRule: string 1
 div: number 35
 email: validationResult 5
 eq: boolean 243
+exclude: any 2
 filter: any 1014
 find: any 1002
 first: any 652
+folders: any 2
 formatCurrency: string 8
-formatDate: string 39
+formatDate: string 38
 formatNumber: string 5
 formatString: string 1023
+freeSlots: any 1
+fromDevice: any 1
+fromGoogle: any 1
 groupCount: any 271
 groupSum: any 398
 gt: boolean 628
+guestList: any 1
+hereZone: string 1
 if: any 1020
+importIcs: any 1
+inFolder: any 2
 isEmpty: boolean 1021
 join: string 987
 length: number 1010
+linksTo: any 2
 lt: boolean 38
+makeRule: string 1
 max: number 16
+mergeSync: any 1
 min: number 7
-mul: number 32
-neq: boolean 10
+monthly: any 2
+moveOne: any 2
+mul: number 34
+neq: boolean 11
 nextDate: string 0
+nextStart: string 1
 not: boolean 576
+notifyRepeat: any 1
 now: string 28
 numeric: validationResult 15
+occurrences: any 2
 openUrl: void (needs a tap) 0
-or: boolean 23
+options: any 2
+or: boolean 24
+payee: string 2
 percent: number 5
 pick: any 6
+pickIn: any 1
 pluck: any 986
 pluralize: string 0
-random: number 2
+random: number 3
 range: any 1
+readIcs: any 1
 regex: validationResult 1
 required: validationResult 997
+rollover: any 2
 round: number 677
+ruleForm: any 1
 shuffle: any 4
+skipOne: any 1
 sort: any 1011
-startOf: string 0
+startOf: string 4
+statement: any 2
+statementColumns: any 2
 sub: number 51
 sum: number 670
-take: any 25
+take: any 26
+targets: any 2
+toGoogle: any 1
 today: string 637
+upsert: any 2
 weekday: string 0
+worthTrend: any 2
+writeIcs: string 1

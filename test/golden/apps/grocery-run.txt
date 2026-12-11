@@ -27,6 +27,12 @@ newer data kept: 2
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Item"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Text#tip text="Sorted by aisle, so you walk the store once." variant="caption"
     Tabs#tabs tabs=["List","Meals","Staples"]
       tab 0:
@@ -142,6 +148,7 @@ newer data kept: 2
         Text#b_mic_t text="🎤 Say it"
     Text#f_code text="" variant="caption"
     TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Bananas" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+    TextField#in_who label="Who's getting it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     Text#guess text="Type an item — its aisle fills in for you." variant="caption"
     List#sugg direction="horizontal"
       rows /view/sugg ×0
@@ -205,6 +212,7 @@ edit button={"aisle":"Bakery","id":"i3","store":"Market"} →item
   headless ok "Done" #667b83e69e
 ing_add button={} toast=["Type an ingredient first"]
   headless ok "Type an ingredient first" unchanged
+invite button={} native=[["invite",null]]
 meal_cancel button={}
   headless ok "Done" unchanged
 meal_del button={} toast=["Nothing to delete yet"]
@@ -280,9 +288,9 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"concat","args":{"values":["Stapl…#2ce4bd083a → "Staple saved: "
 {"@call":"concat","args":{"values":["🛒 Gro…#37b7ab8416 → "🛒 Grocery Run — 7 to get\n• Sourdough\n• Milk…#b1eb726bf1
 {"@call":"concat","args":{"values":["🧾 ",{…#bca96a9af7 → "🧾 "
+{"@call":"concat","args":{"values":[{"@cal…#1c4793c9aa → ""
 {"@call":"concat","args":{"values":[{"@pat…#690b65cc34 → " is already on the list"
 {"@call":"concat","args":{"values":[{"@pat…#25bbd2c41f → " is already on the list — qty bumped"
-{"@call":"concat","args":{"values":[{"@pat…#1ea9895824 → ""
 {"@call":"count","args":{"list":{"@path":"…#9219ef25ac → 7
 {"@call":"count","args":{"list":{"@path":"…#947151e3ae → 3
 {"@call":"count","args":{"list":{"@path":"…#fbf6d349bf → 0

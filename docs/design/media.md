@@ -6,7 +6,7 @@ exist rather than beside them: `pickImage`, `pickFile`, `pickVideo`, `record` an
 (`src/utopia/device.ts`) still do the capturing and keep the file; the new pieces only process what they
 return.
 
-## The pure module — `src/utopia/media.ts`
+## The pure module — `packages/native/media.ts`
 
 No React Native imports, so apps, tests and both platforms share one implementation:
 

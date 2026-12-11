@@ -1,0 +1,54 @@
+import * as Clipboard from "expo-clipboard";
+import { toast } from "../../renderer/ui";
+import { auto, crashes, destination, forget, report as crashReport, send } from "../../utopia/crash";
+import { library } from "../../utopia/device";
+import { diagnostics as report, events } from "../../utopia/log";
+import { command } from "../commands";
+import app from "../../../apps/system/diagnostics.utopia.json";
+import type { Sys } from "./kit";
+
+let open = ""; // the crash report being read
+const one = <T>(on: unknown, x: T) => (on ? [x] : []);
+const run = async (id: string, p?: Record<string, unknown>) => {
+  const r = await command(id, p);
+  if (!r.ok) throw new Error(r.text);
+};
+
+/**
+ * Settings › Diagnostics: the last failures and runs on this device (Copy shares only these lines with app ids, versions and the build:
+ * never data or secrets), and crash reports, scrubbed and grouped: open one to read exactly what would be sent; it goes only on Send,
+ * or by itself if you turned that on.
+ */
+export const diagnostics: Sys = {
+  app,
+  reset: () => void (open = ""),
+  state: () => {
+    const list = events().slice(0, 20).map((e) => ({ msg: e.msg, sub: `${e.app || "Utopia"} · ${e.kind} · ${new Date(e.at).toLocaleString()}` }));
+    const found = crashes(), to = destination();
+    return {
+      list, none: one(!list.length, {}),
+      crashNote: to ? `Kept on this device. Nothing is sent until you tap Send${to.kind === "endpoint" ? " (sealed so only the maker can read it)" : ""}. Tap a report to see every word that would go.` : "Kept on this device. This app has nowhere to send them, so nothing ever leaves.",
+      auto: one(to?.kind === "endpoint", { on: auto() }),
+      calm: one(!found.length, {}),
+      crashes: found.map((x) => ({
+        id: x.id, title: `${x.name}: ${x.msg}`, sub: `${x.count}× · ${new Date(x.last).toLocaleString()}${x.sent ? " · sent" : ""}`, label: `Crash report ${x.name}`,
+        open: one(open === x.id, { id: x.id, report: crashReport(x), send: one(to, { id: x.id, label: x.sent ? "Send again" : "Send" }) }),
+      })),
+      many: one(found.length > 1, {}),
+    };
+  },
+  ops: {
+    copy: () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev })))),
+    refresh: () => undefined,
+    read: (a) => void (open = open === a.id ? "" : String(a.id)),
+    auto: () => run("crash_auto_send", { on: !auto() }),
+    send: async (a) => {
+      const x = crashes().find((c) => c.id === a.id);
+      if (!x) return;
+      await send(x);
+      toast(destination()?.kind === "endpoint" ? "Report sent" : "Opened, ready to send");
+    },
+    forget: (a) => forget(String(a.id)),
+    forgetAll: () => run("forget_crashes"),
+  },
+};

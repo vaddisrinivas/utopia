@@ -1,0 +1,12 @@
+{
+  "entry": [
+    "src/app/**/*.{ts,tsx}",
+    "scripts/**/*.{mts,mjs,ts,js}",
+    "test/**/*.{ts,tsx}",
+    "packages/*/*.{ts,tsx}",
+    "runner/**/*.ts",
+    "desktop/**/*.js"
+  ],
+  "ignore": ["public/**"],
+  "ignoreDependencies": ["buffer", "expo-text-extractor", "tslib", "cyberchef-grunt"]
+}

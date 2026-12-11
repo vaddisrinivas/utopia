@@ -65,7 +65,7 @@ async function load(s: Store, base: unknown): Promise<Seen | null> {
     return v;
   };
   const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries(await Promise.all(ids(names, ext).map(async (id) => [id, await get(id + ext, old[id])] as const)));
-  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, changed: index?.changed, gone: index?.gone, conflicts: index?.conflicts, folders: index?.folders, apps: await all(APP, last.apps), data: await all(DATA, last.data) };
+  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, changed: index?.changed, gone: index?.gone, conflicts: index?.conflicts, folders: index?.folders, ...(index?.vault && { vault: index.vault }), apps: await all(APP, last.apps), data: await all(DATA, last.data) };
   return { snap, sums, got };
 }
 
@@ -87,7 +87,7 @@ async function save(s: Store, next: Snapshot, prev: Seen | null) {
   for (const [id, p] of Object.entries(next.apps)) sums[id + APP] = await put(id + APP, p, prev?.snap.apps[id], prev?.got[id + APP]);
   for (const [id, d] of Object.entries(next.data)) sums[id + DATA] = await put(id + DATA, d, prev?.snap.data[id], prev?.got[id + DATA]);
   for (const id of Object.keys(prev?.snap.apps ?? {})) if (!next.apps[id]) await Promise.all([s.remove(id + APP), s.remove(id + DATA)]);
-  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, changed: s.changed, gone: s.gone, conflicts: s.conflicts, sums });
+  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, changed: s.changed, gone: s.gone, conflicts: s.conflicts, vault: s.vault, sums }); // vault: your secrets, each sealed with your code (vault.ts)
   await put(INDEX, head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))), prev && head(prev.snap, prev.sums)); // sorted: same bytes on every device
 }
 
@@ -129,9 +129,9 @@ export async function putFiles(s: Store, names: Set<string>, get: (n: string) =>
   return stuck;
 }
 
-/** Your own files in the folder (photos, videos, music, docs) for apps that ask (perm files). Apps' media files are their data: not listed. */
+/** Your own files in the folder (photos, videos, music, docs) for apps that ask (perm files). Apps' media files, plain or sealed, are their data: not listed. */
 export async function folderFiles(s: Store) {
-  const names = (await s.list()).filter((n) => !n.endsWith(".json") && !n.startsWith(".") && !fileOf(`media:${n}`));
+  const names = (await s.list()).filter((n) => !n.endsWith(".json") && !n.startsWith(".") && !fileOf(`media:${n}`) && !/^u-[0-9a-f]{32}\.bin$/.test(n)); // sealed media (blobs.ts) too
   return Promise.all(names.slice(0, 300).map(async (name) => ({ id: name, name, url: await s.url(name) })));
 }
 

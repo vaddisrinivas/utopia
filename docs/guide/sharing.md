@@ -19,11 +19,40 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 1. Open the app.
 2. Open its menu → **Share data live**.
 3. Enter the **Relay URL**.
-4. Tap **Start sharing**.
+4. Optionally type **Your name**. The others see it next to your device code. It defaults to this device's name.
+5. Tap **Start sharing**.
 
 You are now the owner. The sheet shows a **QR** code and a **Copy link** button. The link starts with `utopia-share:`. Only send it to people you want to share with.
 
 The menu item changes to **Shared data** once the app is shared.
+
+## Inside the app
+
+Lists made for sharing show a bar under their title: faces of the people in the share and "Shared live · 3 people", or "Only you". Tap **👥 Invite** to open the same sheet as the menu item. These apps have it: Grocery Run, Cart Pal, Group Expenses, Split Bills, My Day, Homework Hub, Sprint Cards, Project Tasks, Trip Itinerary and Carry-on Check.
+
+Where it fits, items have a field for who's on it: **Who's getting it** (groceries), **Assigned to** (tasks), **Who's booking it** (trip stops), **Who packs it** (packing) and **Owner** (board cards). Rows show it as 👤 and the name.
+
+App makers: add `"sharing"` to `utopia.blocks`, put a `ShareBar` component on the screen, and add an `invite` action of `[{"native": "invite"}]`. Who's in is at `/$apps/$share`. See [native ops](../reference/native.md).
+
+## Apps reading each other
+
+All your apps' data flows through one channel, but each app only sees its own data and what you allowed. When an app asks to read another app's list, hear its events, or run its actions, it says so on its first screen. Nothing reaches it until you tap **Allow & open**.
+
+- An app can read another app's list only if that app shares it.
+- An app can never change or delete another app's data. It can only run that app's own actions, if you allowed it.
+- Apps can't see your settings unless allowed, and never see your keys or passwords.
+- You can switch each link off later in Settings.
+
+## Boards
+
+Sprint Cards and Project Tasks show a board: columns of cards.
+
+- **Move a card:** hold it, drag it to another column or between two cards, and let go. Or tap ‹ › on the card. With a screen reader, use its actions (move left, right, up, down).
+- **Columns:** tap a column's name to rename it, move it ← →, set a **WIP limit**, or remove it when it's empty. The last tile, **+ Add a column**, adds one. The count turns red when a column is over its limit.
+- **Several boards:** pick a board from the chips above, or type a name and tap **+ Board**. Cards made before you had boards are on the first one. A new board starts with the usual columns; once you change them, it keeps its own.
+- **Automation:** moving a card to Done sets its done date; moving it out clears it. For rules across apps, use [Workflows](workflows.md).
+
+Cards show their labels, owner, due date (red when late) and checklist progress (☑ 2/5).
 
 ## Join someone's share
 
@@ -93,3 +122,6 @@ To review or turn off a link later, open **Settings → Data → Your data & wor
 - You need a relay. There is no hosted one.
 - A share has one owner.
 - A removed person keeps the copy they already have.
+- Names in a share are what each person typed. Check the device code to know who it really is.
+- Open shared apps pull changes every 20 seconds, not instantly.
+- Boards: dragging needs a hold first; the board doesn't scroll by itself while you drag, so drop, scroll, and drag again for far columns.

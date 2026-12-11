@@ -16,7 +16,7 @@ const PAGES = (pages as () => DocPage[])(); // as the bundle has them (the bundl
 const read = (f: string) => readFileSync(f, "utf8");
 const guide = Object.fromEntries(readdirSync("docs/guide").filter((f) => f.endsWith(".md")).map((f) => [f.slice(0, -3), read(`docs/guide/${f}`)]));
 const ref = (name: string) => read(`docs/reference/${name}.md`);
-const flows = read("src/utopia/flows.ts");
+const flows = read("packages/runner/flows.ts");
 const TRIGGERS = [...JSON.parse(/\bON = (\[[^\]]+\])/.exec(flows)![1]) as string[], ...[...flows.matchAll(/addWhen\("(\w+)"/g)].map((m) => m[1])];
 
 it("the generated reference and the /docs bundle are current (run: npx tsx scripts/docs-ref.mts)", () => {
@@ -83,7 +83,7 @@ describe("links and search", () => {
     expect(resolveLink("reference/native", "connectors.md")).toEqual({ route: "/docs/reference/connectors" });
     expect(resolveLink("reference/native", "../guide/workflows.md")).toEqual({ route: "/docs/workflows" });
     expect(resolveLink("storage", "https://example.com")).toEqual({ url: "https://example.com" });
-    expect(resolveLink("storage", "runner/README")).toBeNull();
+    expect(resolveLink("storage", "packages/runner/README")).toBeNull();
   });
   it("finds pages by any words, titles first", () => {
     expect(searchDocs(PAGES, "workflow battery")[0]?.page.slug).toBeTruthy();

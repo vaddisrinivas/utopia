@@ -11,7 +11,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 // the headless path's device natives are the fake device too, gated by the app's own permissions
 vi.mock("../src/utopia/device", async (orig) => {
   const real = await orig<typeof import("../src/utopia/device")>(), { fakeDevice } = await import("./fakeDevice");
-  return { ...real, native: (kind: string, args: unknown, app = "") => { const p = real.library.get(app); return fakeDevice(p?.utopia.permissions, p?.utopia.hosts).native(kind, args); } };
+  return { ...real, native: (kind: string, args: unknown, app = "") => { const p = real.library.get(app); return fakeDevice(p?.utopia.permissions, p?.utopia.hosts, {}, p?.utopia.connectors).native(kind, args); } };
 });
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });

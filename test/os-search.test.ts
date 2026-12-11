@@ -1,8 +1,8 @@
-// The native boundary (src/shell/osSearch.ts): a no-op until a build registers an indexer, and it never throws.
+// The native boundary (packages/native/osSearch.ts): a no-op until a build registers an indexer, and it never throws.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
-const { registerOSIndexer, osSearchAvailable, publishOSIndex, clearOSIndex } = await import("../src/shell/osSearch");
+const { registerOSIndexer, osSearchAvailable, publishOSIndex, clearOSIndex } = await import("../packages/native/osSearch");
 const items = [{ id: "a/1", app: "a", appName: "A", title: "t", subtitle: "s", url: "utopia://app/a?item=1", keywords: ["A"] }];
 
 afterEach(() => registerOSIndexer(null));

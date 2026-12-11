@@ -6,7 +6,7 @@ import { CLOUDS, openCloud, type Cloud } from "./clouds";
 import { library } from "./device";
 import type { Store } from "./folder";
 import { log } from "./log";
-import { openFolder } from "./store";
+import { openFolder } from "../../packages/native/store";
 
 export type Target = "file" | "folder" | Cloud;
 export const TARGETS: Target[] = ["file", "folder", "onedrive", "dropbox"];

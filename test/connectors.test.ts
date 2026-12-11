@@ -6,12 +6,12 @@ import { CONNECTORS } from "./fixtures/connectors";
 // @ts-expect-error tsx-only script path
 import { fromOpenApi } from "../scripts/connector.mts";
 import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, authorizeUrl, builtIn, callConnector, connCalls, connectorProblems, cred, exchangeCode, forgetCalls, parseTarget, pkce, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
-import { runFlows, targets, testFlow } from "../src/utopia/flows";
+import { runFlows, targets, testFlow } from "../packages/runner/flows";
 import { parsePack, ruleApps } from "../src/utopia/pack";
 import { asksMore, check, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
-vi.mock("../src/utopia/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
+vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
 vi.mock("../src/utopia/drive", () => ({ googleAccess: async (client: string) => `google-for-${client}`, forgetGoogle: () => undefined }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { app: string; title: string; body: string }[] }));
 vi.mock("../src/utopia/device", () => ({

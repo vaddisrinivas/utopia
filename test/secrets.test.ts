@@ -31,9 +31,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const OLD = { "utopia:key": "sk-old-key-123", "utopia:sync": JSON.stringify({ relay: "http://relay.test", code: "old-sync-code" }), "utopia:dav": JSON.stringify({ url: "https://dav.test/Utopia/", user: "me", pass: "old-dav-pass" }) };
 const KC = { "utopia.key": OLD["utopia:key"], "utopia.sync": OLD["utopia:sync"], "utopia.dav": OLD["utopia:dav"] };
-const native = "../src/utopia/secrets.ts"; // vitest prefers secrets.web.ts, so name the phone file outright
+const native = "../packages/native/secrets.ts"; // vitest prefers secrets.web.ts, so name the phone file outright
 /** A new start of the app: fresh module state. */
-const launch = async () => (vi.resetModules(), (await import(native)) as typeof import("../src/utopia/secrets"));
+const launch = async () => (vi.resetModules(), (await import(native)) as typeof import("../packages/native/secrets"));
 const old = () => Object.entries(OLD).forEach(([k, v]) => local.set(k, v));
 
 beforeEach(() => {
@@ -132,7 +132,7 @@ describe("phones: the Keychain / Keystore", () => {
 
 describe("the web: localStorage, under the same keys as before", () => {
   it("reads and writes utopia:key, utopia:sync and utopia:dav", async () => {
-    const s = await import("../src/utopia/secrets.web");
+    const s = await import("../packages/native/secrets.web");
     old();
     expect(s.secret("key")).toBe("sk-old-key-123");
     expect(s.secret("dav")).toBe(OLD["utopia:dav"]);
@@ -154,11 +154,11 @@ describe("never in a snapshot or the sync folder", () => {
 
   it.each(["phone", "web"])("%s", async (where) => {
     vi.resetModules();
-    if (where === "phone") vi.doMock("../src/utopia/secrets", () => vi.importActual(native)); // device.ts would get secrets.web.ts here
-    else vi.doUnmock("../src/utopia/secrets");
+    if (where === "phone") vi.doMock("../packages/native/secrets", () => vi.importActual(native)); // device.ts would get secrets.web.ts here
+    else vi.doUnmock("../packages/native/secrets");
     old();
     local.set("utopia:data:notes", JSON.stringify({ pages: [{ id: "1", title: "Hi" }] }));
-    const { library } = await import("../src/utopia/device"), { syncFolder } = await import("../src/utopia/folder"), { secret } = await import("../src/utopia/secrets");
+    const { library } = await import("../src/utopia/device"), { syncFolder } = await import("../src/utopia/folder"), { secret } = await import("../packages/native/secrets");
     library.install(notes);
     expect(library.key()).toBe("sk-old-key-123");
     expect(library.syncConfig()).toEqual({ relay: "http://relay.test", code: "old-sync-code" });

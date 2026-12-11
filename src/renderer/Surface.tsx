@@ -42,17 +42,17 @@ export type NodeApi = {
   /** `row` runs the action in one item's scope of a bound list (`data` path + index), so its context can read that item. */
   dispatch(action: unknown, row?: { path: unknown; index: number }): void;
   failures(): ValidationResult[];
-  /** Layout style from the envelope (e.g. `weight` inside Row/Column). */
-  style?: { flex: number };
+  /** Layout style from the envelope: `weight` inside Row/Column, `width` in points. */
+  style?: { flex?: number; width?: number };
   /** Accessibility props mapped from `@accessibility`. */
   a11y: Record<string, unknown>;
 };
 
-export type NodeProps = { def: ComponentDef; node: NodeApi };
+type NodeProps = { def: ComponentDef; node: NodeApi };
 export type ComponentRenderer = (props: NodeProps) => ReactElement | null;
 export type RendererCatalog = Readonly<{ id: string; components: Readonly<Record<string, ComponentRenderer>> }>;
 
-export type ActionHandler = (message: ActionMessage, surface: SurfaceState) => void;
+type ActionHandler = (message: ActionMessage, surface: SurfaceState) => void;
 
 type SurfaceCtx = {
   surface: SurfaceState;
@@ -161,7 +161,10 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
       }
     },
     failures: () => failingChecks(def["@checks"], evalCtx),
-    style: (parentType === "Row" || parentType === "Column") && typeof def.weight === "number" ? { flex: def.weight } : undefined,
+    style: {
+      ...((parentType === "Row" || parentType === "Column") && typeof def.weight === "number" && { flex: def.weight }),
+      ...(typeof def.width === "number" && { width: def.width }), // a fixed width, e.g. cards on a sideways shelf
+    },
     a11y: accessibilityProps(def["@accessibility"], resolve),
   };
   return <Renderer def={def} node={node} />;
@@ -175,5 +178,6 @@ function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): R
   if (a.description !== undefined) out.accessibilityHint = toDisplayString(resolve(a.description));
   if (a.live === "polite" || a.live === "assertive") out["aria-live"] = a.live;
   if (a.hidden !== undefined && toBoolean(resolve(a.hidden))) out["aria-hidden"] = true;
+  if (a.checked !== undefined) Object.assign(out, { role: "radio", "aria-checked": toBoolean(resolve(a.checked)) }); // one of a set, picked or not (a swatch)
   return out;
 }

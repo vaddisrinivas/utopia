@@ -1,0 +1,294 @@
+{
+  "name": "Connections",
+  "description": "Your MCP servers and accounts, for apps, Workflows and the Assistant, kept on this device.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-connections",
+    "icon": "🔗",
+    "permissions": [
+      "web"
+    ],
+    "computed": {
+      "/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": {"@path": "/$sys/connections/web"}, "else": []}},
+      "/headerOn": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/srv/auth"}, "b": "header"}}, "then": {"@path": "/one"}, "else": []}}
+    },
+    "actions": {
+      "more": [{"toggle": "/more"}],
+      "add": [{"native": "sys.connections.add", "into": "/srv"}],
+      "edit": [{"native": "sys.connections.edit", "args": {"key": {"@path": "/$event/key"}}, "into": "/srv"}],
+      "cancel": [{"native": "sys.connections.cancel"}],
+      "preset": [{"native": "sys.connections.preset", "args": {"name": {"@path": "/$event/name"}}, "into": "/srv"}],
+      "auth": [{"set": "/srv/auth", "to": {"@path": "/$event/id"}}],
+      "save": [{"native": "sys.connections.save", "args": {"name": {"@path": "/srv/name"}, "base": {"@path": "/srv/base"}, "auth": {"@path": "/srv/auth"}, "header": {"@path": "/srv/header"}, "headers": {"@path": "/srv/headers"}}, "into": "/said"}, {"toast": {"@path": "/said"}}],
+      "reload": [{"native": "sys.connections.reload", "args": {"key": {"@path": "/$event/key"}}, "into": "/said"}, {"toast": {"@path": "/said"}}],
+      "remove": [{"native": "sys.connections.remove", "args": {"key": {"@path": "/$event/key"}}, "into": "/said"}, {"toast": {"@path": "/said"}}],
+      "open": [
+        {
+          "native": "sys.connections.open",
+          "args": {
+            "key": {
+              "@path": "/$event/key"
+            }
+          }
+        },
+        {
+          "set": "/token",
+          "to": ""
+        },
+        {
+          "set": "/user",
+          "to": ""
+        },
+        {
+          "set": "/base",
+          "to": ""
+        },
+        {
+          "set": "/appId",
+          "to": ""
+        }
+      ],
+      "allow": [
+        {
+          "native": "sys.connections.allow",
+          "args": {
+            "key": {
+              "@path": "/$event/key"
+            },
+            "app": {
+              "@path": "/$event/app"
+            },
+            "yes": {
+              "@path": "/$event/yes"
+            }
+          }
+        }
+      ],
+      "relay": [
+        {
+          "native": "sys.connections.relay"
+        }
+      ],
+      "off": [
+        {
+          "native": "sys.connections.off",
+          "args": {
+            "key": {
+              "@path": "/$event/key"
+            }
+          },
+          "into": "/said"
+        },
+        {
+          "toast": {
+            "@path": "/said"
+          }
+        }
+      ],
+      "connect": [
+        {
+          "native": "sys.connections.connect",
+          "args": {
+            "key": {
+              "@path": "/$event/key"
+            },
+            "oauth": {
+              "@path": "/$event/oauth"
+            },
+            "token": {
+              "@path": "/token"
+            },
+            "user": {
+              "@path": "/user"
+            },
+            "base": {
+              "@path": "/base"
+            },
+            "appId": {
+              "@path": "/appId"
+            }
+          },
+          "into": "/said"
+        },
+        {
+          "toast": {
+            "@path": "/said"
+          }
+        },
+        {
+          "if": {
+            "@call": "regex",
+            "args": {
+              "value": {
+                "@path": "/said"
+              },
+              "pattern": "^✗|wants you to sign in"
+            }
+          },
+          "then": [],
+          "else": [
+            {
+              "set": "/token",
+              "to": ""
+            },
+            {
+              "set": "/user",
+              "to": ""
+            },
+            {
+              "set": "/base",
+              "to": ""
+            }
+          ]
+        }
+      ],
+      "help": [
+        {
+          "native": "openUrl",
+          "args": {
+            "url": {
+              "@path": "/$event/url"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "token": "",
+          "user": "",
+          "base": "",
+          "appId": "",
+          "said": "",
+          "more": false,
+          "one": [{}],
+          "srv": {"name": "", "base": "", "auth": "none", "header": "", "headers": ""},
+          "auths": [{"id": "none", "label": "None or sign-in"}, {"id": "bearer", "label": "Bearer token"}, {"id": "header", "label": "Header"}]
+        },
+        "components": [
+          {"id": "root", "component": "Column", "children": ["intro", "addRow", "adding", "loading", "list", "web"]},
+          {"id": "intro", "component": "Text", "variant": "caption", "text": "Your accounts, for apps, Workflows and the Assistant. Apps never see your keys."},
+          {"id": "web", "component": "Column", "children": {"componentId": "moreBox", "path": "/$sys/connections/web"}},
+          {"id": "moreBox", "component": "Column", "children": ["moreBtn", "relayArea"]},
+          {"id": "moreBtn", "component": "Button", "child": "moreRow", "action": {"event": {"name": "more"}}, "variant": "borderless", "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}},
+          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreGlyph", "component": "Glyph", "size": 22, "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}},
+          {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
+          {"id": "relayArea", "component": "Column", "children": {"componentId": "relayRow", "path": "/moreOn"}},
+          {"id": "relayRow", "component": "Row", "align": "center", "children": ["relayText", "relayBtn"]},
+          {"id": "relayText", "component": "Column", "weight": 1, "children": ["relayTitle", "relaySub"]},
+          {"id": "relayTitle", "component": "Text", "text": "Send through my relay"},
+          {"id": "relaySub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "relayBtn", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "action": {"event": {"name": "relay"}}, "@accessibility": {"label": "Send through my relay"}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "relay"}}}}}, "message": "Set up a sync relay first (Settings → Storage)"}]},
+          {"id": "addRow", "component": "Column", "children": {"componentId": "addBtn", "path": "/$sys/connections/notAdding"}},
+          {"id": "addBtn", "component": "Button", "child": "addInner", "action": {"event": {"name": "add"}}, "variant": "borderless", "@accessibility": {"label": "Add MCP server"}},
+          {"id": "addInner", "component": "Row", "align": "center", "children": ["addGlyph", "addText"]},
+          {"id": "addGlyph", "component": "Glyph", "name": "add", "size": 22, "color": "accent"},
+          {"id": "addText", "component": "Column", "weight": 1, "children": ["addTitle", "addSub"]},
+          {"id": "addTitle", "component": "Text", "text": "Add MCP server"},
+          {"id": "addSub", "component": "Text", "text": "Composio, Pipedream, Nango, one on your tailnet, or any address", "variant": "caption"},
+          {"id": "adding", "component": "Column", "children": {"componentId": "serverForm", "path": "/$sys/connections/adding"}},
+          {"id": "serverForm", "component": "Column", "children": ["presets", "presetHelp", "sName", "sBase", "sAuths", "sHeader", "sHeaders", "sButtons"]},
+          {"id": "presets", "component": "List", "direction": "horizontal", "children": {"componentId": "presetBtn", "path": "/$sys/connections/presets"}},
+          {"id": "presetBtn", "component": "Button", "child": "presetText", "action": {"event": {"name": "preset", "context": {"name": {"@path": "name"}}}}, "variant": {"@call": "if", "args": {"condition": {"@path": "on"}, "then": "primary", "else": "default"}}},
+          {"id": "presetText", "component": "Text", "text": {"@path": "name"}},
+          {"id": "presetHelp", "component": "Column", "children": {"componentId": "presetHelpText", "path": "/$sys/connections/help"}},
+          {"id": "presetHelpText", "component": "Text", "text": {"@path": "help"}, "variant": "caption"},
+          {"id": "sName", "component": "TextField", "variant": "shortText", "value": {"@path": "/srv/name"}, "placeholder": "Name", "@accessibility": {"label": "MCP server name"}},
+          {"id": "sBase", "component": "TextField", "variant": "url", "value": {"@path": "/srv/base"}, "placeholder": "Address, e.g. https://mcp.example.com/mcp", "@accessibility": {"label": "MCP server address"}},
+          {"id": "sAuths", "component": "List", "direction": "horizontal", "children": {"componentId": "authBtn", "path": "/auths"}},
+          {"id": "authBtn", "component": "Button", "child": "authText", "action": {"event": {"name": "auth", "context": {"id": {"@path": "id"}}}}, "variant": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "id"}, "b": {"@path": "/srv/auth"}}}, "then": "primary", "else": "default"}}},
+          {"id": "authText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "sHeader", "component": "Column", "children": {"componentId": "headerField", "path": "/headerOn"}},
+          {"id": "headerField", "component": "TextField", "variant": "url", "value": {"@path": "/srv/header"}, "placeholder": "Header name, e.g. x-api-key", "@accessibility": {"label": "Header that takes your key"}},
+          {"id": "sHeaders", "component": "TextField", "variant": "longText", "value": {"@path": "/srv/headers"}, "placeholder": "More headers (optional), one per line: name: value", "@accessibility": {"label": "More headers"}},
+          {"id": "sButtons", "component": "Row", "children": ["saveBtn", "cancelBtn"]},
+          {"id": "saveBtn", "component": "Button", "child": "saveText", "action": {"event": {"name": "save"}}, "variant": "primary"},
+          {"id": "saveText", "component": "Text", "text": {"@path": "save"}},
+          {"id": "cancelBtn", "component": "Button", "child": "cancelText", "action": {"event": {"name": "cancel"}}, "variant": "borderless"},
+          {"id": "cancelText", "component": "Text", "text": {"@path": "/$sys/t/common.cancel"}},
+          {"id": "edit", "component": "Column", "children": {"componentId": "serverForm", "path": "edit"}},
+          {"id": "yours", "component": "Column", "children": {"componentId": "yoursRow", "path": "yours"}},
+          {"id": "yoursRow", "component": "Row", "children": ["reloads", "editBtn", "removeBtn"]},
+          {"id": "reloads", "component": "Row", "children": {"componentId": "reloadBtn", "path": "reload"}},
+          {"id": "reloadBtn", "component": "Button", "child": "reloadText", "action": {"event": {"name": "reload", "context": {"key": {"@path": "key"}}}}, "variant": "borderless"},
+          {"id": "reloadText", "component": "Text", "text": "Reload tools"},
+          {"id": "editBtn", "component": "Button", "child": "editText", "action": {"event": {"name": "edit", "context": {"key": {"@path": "key"}}}}, "variant": "borderless"},
+          {"id": "editText", "component": "Text", "text": "Edit"},
+          {"id": "removeBtn", "component": "Button", "child": "removeText", "action": {"event": {"name": "remove", "context": {"key": {"@path": "key"}}}}, "variant": "danger"},
+          {"id": "removeText", "component": "Text", "text": "Remove"},
+          {"id": "loading", "component": "Column", "children": {"componentId": "loadingText", "path": "/$sys/connections/loading"}},
+          {"id": "loadingText", "component": "Text", "variant": "caption", "text": "Loading…"},
+          {"id": "list", "component": "Column", "children": {"componentId": "acct", "path": "/$sys/connections/list"}},
+          {"id": "acct", "component": "Card", "child": "acctBody"},
+          {"id": "acctBody", "component": "Column", "children": ["headRow", "body"]},
+          {"id": "body", "component": "Column", "children": {"componentId": "bodyCol", "path": "body"}},
+          {"id": "bodyCol", "component": "Column", "children": ["edit", "apps", "none", "off", "form", "yours"]},
+          {"id": "headRow", "component": "Row", "align": "center", "children": ["headIcon", "headText", "head"]},
+          {"id": "headIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 22},
+          {"id": "headText", "component": "Column", "weight": 1, "children": ["headName", "headSub"]},
+          {"id": "headName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "headSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "head", "component": "Button", "variant": "borderless", "child": "headMore", "action": {"event": {"name": "open", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name} connection"}}}},
+          {"id": "headMore", "component": "Glyph", "name": {"@path": "more"}, "size": 22},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appBtn", "path": "apps"}},
+          {"id": "appBtn", "component": "Row", "align": "center", "children": ["appText", "appOn"]},
+          {"id": "appText", "component": "Column", "weight": 1, "children": ["appName", "appSub"]},
+          {"id": "appName", "component": "Text", "text": {"@path": "app"}},
+          {"id": "appSub", "component": "Text", "variant": "caption", "text": {"@call": "if", "args": {"condition": {"@path": "yes"}, "then": {"@call": "formatString", "args": {"value": "${app} can use your ${name}"}}, "else": "Off"}}},
+          {"id": "appOn", "component": "CheckBox", "value": {"@path": "yes"}, "action": {"event": {"name": "allow", "context": {"key": {"@path": "key"}, "app": {"@path": "id"}, "yes": {"@path": "yes"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${app} may use ${name}"}}}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "none"}},
+          {"id": "noneText", "component": "Text", "variant": "caption", "text": {"@call": "formatString", "args": {"value": "No app uses it yet. Install Workflows or an app that lists ${name}."}}},
+          {"id": "off", "component": "Column", "children": {"componentId": "offBtn", "path": "off"}},
+          {"id": "offBtn", "component": "Button", "child": "offRow", "action": {"event": {"name": "off", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Disconnect ${name}"}}}},
+          {"id": "offRow", "component": "Row", "align": "center", "children": ["offIcon", "offText"]},
+          {"id": "offIcon", "component": "Glyph", "name": "link-off", "size": 22},
+          {"id": "offText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Disconnect ${name}"}}},
+          {"id": "form", "component": "Column", "children": {"componentId": "fields", "path": "form"}},
+          {"id": "fields", "component": "Column", "children": ["browser", "base", "user", "ask", "oauth", "paste", "token", "google", "buttons"]},
+          {"id": "browser", "component": "Column", "children": {"componentId": "browserText", "path": "browser"}},
+          {"id": "browserText", "component": "Text", "variant": "caption", "text": {"@call": "if", "args": {"condition": {"@path": "relay"}, "then": {"@call": "formatString", "args": {"value": "${name} doesn’t answer browsers: its calls go through your relay."}}, "else": {"@call": "formatString", "args": {"value": "${name} doesn’t answer browsers: connect it in Utopia on your phone, or turn on “Send through my relay” under More."}}}}},
+          {"id": "base", "component": "Column", "children": {"componentId": "baseField", "path": "base"}},
+          {"id": "baseField", "component": "TextField", "variant": "url", "value": {"@path": "/base"}, "placeholder": {"@call": "if", "args": {"condition": {"@path": "hook"}, "then": "Webhook address, e.g. https://n8n.example.com/webhook", "else": {"@call": "formatString", "args": {"value": "Your ${name} address, e.g. https://n8n.example.com"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name} address"}}}},
+          {"id": "user", "component": "Column", "children": {"componentId": "userField", "path": "user"}},
+          {"id": "userField", "component": "TextField", "variant": "url", "value": {"@path": "/user"}, "placeholder": "User name", "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name} user name"}}}},
+          {"id": "ask", "component": "Column", "children": {"componentId": "askBox", "path": "ask"}},
+          {"id": "askBox", "component": "Column", "children": ["appIdField", "askNote"]},
+          {"id": "appIdField", "component": "TextField", "variant": "url", "value": {"@path": "/appId"}, "placeholder": {"@call": "formatString", "args": {"value": "Client id of your ${name} OAuth app"}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name} client id"}}}},
+          {"id": "askNote", "component": "Text", "variant": "caption", "text": {"@call": "formatString", "args": {"value": "Make an OAuth app in ${name} with the redirect address ${uri}, then enter its client id. No secret is needed."}}},
+          {"id": "oauth", "component": "Column", "children": {"componentId": "oauthBtn", "path": "oauth"}},
+          {"id": "oauthBtn", "component": "Button", "variant": "primary", "child": "oauthRow", "action": {"event": {"name": "connect", "context": {"key": {"@path": "key"}, "oauth": true}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Sign in with ${name}"}}}},
+          {"id": "oauthRow", "component": "Row", "align": "center", "children": ["oauthIcon", "oauthText"]},
+          {"id": "oauthIcon", "component": "Glyph", "name": "login", "size": 22},
+          {"id": "oauthText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Sign in with ${name}"}}},
+          {"id": "paste", "component": "Column", "children": {"componentId": "pasteText", "path": "paste"}},
+          {"id": "pasteText", "component": "Text", "variant": "caption", "text": {"@call": "formatString", "args": {"value": "Or paste a ${label}:"}}},
+          {"id": "token", "component": "Column", "children": {"componentId": "tokenField", "path": "token"}},
+          {"id": "tokenField", "component": "TextField", "variant": "obscured", "value": {"@path": "/token"}, "placeholder": {"@path": "hint"}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name} ${label}"}}}},
+          {"id": "google", "component": "Column", "children": {"componentId": "googleText", "path": "google"}},
+          {"id": "googleText", "component": "Text", "variant": "caption", "text": "Google accounts connect on the web for now, with your Google client (Settings › Storage › Your Google account)."},
+          {"id": "buttons", "component": "Row", "children": ["connect", "also", "help"]},
+          {"id": "connect", "component": "Row", "children": {"componentId": "connectBtn", "path": "connect"}},
+          {"id": "connectBtn", "component": "Button", "variant": "primary", "child": "connectRow", "action": {"event": {"name": "connect", "context": {"key": {"@path": "key"}, "oauth": false}}}, "@accessibility": {"label": {"@path": "text"}}, "@checks": [{"condition": {"@path": "ok"}, "message": "Google accounts connect on the web for now"}]},
+          {"id": "connectRow", "component": "Row", "align": "center", "children": ["connectIcon", "connectText"]},
+          {"id": "connectIcon", "component": "Glyph", "name": "link", "size": 22},
+          {"id": "connectText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "also", "component": "Row", "children": {"componentId": "alsoBtn", "path": "also"}},
+          {"id": "alsoBtn", "component": "Button", "child": "alsoRow", "action": {"event": {"name": "connect", "context": {"key": {"@path": "key"}, "oauth": false}}}, "@accessibility": {"label": {"@path": "text"}}, "@checks": [{"condition": {"@path": "ok"}, "message": "Google accounts connect on the web for now"}]},
+          {"id": "alsoRow", "component": "Row", "align": "center", "children": ["alsoIcon", "alsoText"]},
+          {"id": "alsoIcon", "component": "Glyph", "name": "link", "size": 22},
+          {"id": "alsoText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "help", "component": "Row", "children": {"componentId": "helpBtn", "path": "help"}},
+          {"id": "helpBtn", "component": "Button", "child": "helpIcon", "action": {"event": {"name": "help", "context": {"url": {"@path": "url"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Where to get a ${name} ${label}"}}}},
+          {"id": "helpIcon", "component": "Glyph", "name": "open-in-new", "size": 22}
+        ]
+      }
+    }
+  ]
+}

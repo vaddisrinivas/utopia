@@ -7,19 +7,19 @@ import { CONNECTORS } from "./fixtures/connectors";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const secrets = vi.hoisted(() => new Map<string, string>());
-vi.mock("../src/utopia/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
+vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
 vi.mock("../src/utopia/drive", () => ({ googleAccess: async () => "g", forgetGoogle: () => undefined }));
 const mem = vi.hoisted(() => ({ data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], logs: [] as string[] }));
 vi.mock("../src/utopia/device", () => ({
   library: { get: () => null, all: () => [], data: (id: string) => mem.data.get(id), flows: () => true, note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined, save: (id: string, d: unknown) => void mem.data.set(id, d) },
   native: async () => undefined, power: async () => null, net: async () => ({ online: true, wifi: true }), onPower: () => () => undefined, onNet: () => () => undefined,
 }));
-vi.mock("../src/utopia/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async () => ({ ok: true, text: "" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async () => ({ ok: true, text: "" }) }));
 vi.mock("../src/utopia/log", () => ({ log: (_a: string, _k: string, m: string) => void mem.logs.push(m) }));
 
 const { allowApp, callConnector, fwdRefusal, relayFor, setBuiltIns, setCred, setRelayOn } = await import("../src/utopia/connectors");
-const { checkWhens } = await import("../src/utopia/flows");
-const { drainHooks, hookAddress } = await import("../src/utopia/webhooks");
+const { checkWhens } = await import("../packages/runner/flows");
+const { drainHooks, hookAddress } = await import("../packages/runner/webhooks");
 
 const real = globalThis.fetch, dir = mkdtempSync(join(tmpdir(), "relay-conn-"));
 let url = "", server: { close(): void };

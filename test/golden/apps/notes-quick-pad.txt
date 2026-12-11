@@ -1,18 +1,22 @@
 # notes-quick-pad — Quick Pad
 
 ## data
-start #b6ab732057 notes:[5] checks:[3] draft:object ui:object view:object
-computed /view/pinned = [{"at":"2026-12-06T08:10:00","body":"Guest network: **…#7de36417f8
-computed /view/rest = [{"at":"2026-12-05T19:30:00","body":"- Wool scarf\n- A…#554c13e498
+start #76adfb5bd2 notes:[5] checks:[3] draft:object ui:object view:object images:[0] views:[1]
+computed /view/pinned = [{"archived":false,"at":"2026-12-06T08:10:00","body":"…#3629b8e07e
+computed /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#903b66c0a9
 computed /view/note = ∅
 computed /view/checks = [{"done":false,"id":"c1","note":"n4","text":"Paint"},{…#ed738b8807
 computed /view/s/count = 5
 computed /view/s/pinned = 2
 computed /view/s/soon = 1
 computed /view/s/ck_done = 1
+computed /view/backlinks = []
+computed /view/images = []
+computed /view/folders = [{"label":"All folders","value":""}]
+computed /view/note_folder = ""
 reload same; reopen same
 without /notes: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 39; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -39,7 +43,20 @@ newer data kept: 2
       Stat#st_pinned label="Pinned" value=2
       Stat#st_soon label="Reminders" value=1 caption="coming up"
     ChoicePicker#labels displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Home","value":"H…#eb2455fa6b
+    ChoicePicker#colors displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any colour","value":""},{"label":"🟥 Red","v…#62b6443fa6
     TextField#search label="Search" value="" placeholder="Find notes…"
+    List#views direction="horizontal"
+      rows /views ×1
+        Row#vw align="center"
+          Button#vw_b action=view_use{"folder":"","q":"","tag":"Home"}
+            Text#vw_t text="🏠 Home"
+          Button#vw_x variant="borderless" action=view_del{"id":"v1"} @accessibility={"label":"Remove this saved view"}
+            Icon#vw_x_i name="close"
+    Row#view_row align="center" justify="spaceBetween"
+      Button#b_view variant="borderless" action=view_save{}
+        Text#b_view_t text="＋ Save this view"
+      CheckBox#f_arch label="🗄 Archive" value=false
+    ChoicePicker#folders displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All folders","value":""}]
     Text#pinned_h text="### 📌 Pinned"
     List#pinned
       rows /view/pinned ×2
@@ -47,12 +64,13 @@ newer data kept: 2
           Column#p_col
             Row#p_head align="center"
               Text#p_title text="**Wifi code**" weight=1
+              Glyph#p_dot name="mdi:circle" size=14 color="#e7c000" @accessibility={"label":"Colour"}
               Badge#p_badge text="Home" tone="muted"
-              Button#p_open action=open{"id":"n1","locked":false} variant="borderless" @accessibility={"label":"Open note"}
+              Button#p_open action=open{"body":"Guest network: **Harbor-Guest**\nPass…#de941675b7 variant="borderless" @accessibility={"label":"Open note"}
                 Text#p_open_t text="Open"
             Text#p_body text="Guest network: **Harbor-Guest**\nPassword is on the fridge."
             Text#p_meta text="Dec 6" variant="caption"
-        … 1 more rows #d4e1ec030a
+        … 1 more rows #ebc61aed04
     Text#rest_h text="### Others"
     List#rest
       rows /view/rest ×3
@@ -60,12 +78,13 @@ newer data kept: 2
           Column#o_col
             Row#o_head align="center"
               Text#o_title text="**Gift ideas**" weight=1
+              Glyph#o_dot name="mdi:circle" size=14 color="#00000000" @accessibility={"label":"Colour"}
               Badge#o_badge text="Personal" tone="muted"
-              Button#o_open action=open{"id":"n2","locked":false} variant="borderless" @accessibility={"label":"Open note"}
+              Button#o_open action=open{"body":"- Wool scarf\n- A board game for the …#7cd62e0888 variant="borderless" @accessibility={"label":"Open note"}
                 Text#o_open_t text="Open"
             Text#o_body text="- Wool scarf\n- A board game for the family\n- Herb garden kit"
             Text#o_meta text="Dec 5" variant="caption"
-        … 2 more rows #5f531d5b8d
+        … 2 more rows #1b478c602f
     Text#empty text="" variant="caption"
 
 ## screen note
@@ -74,7 +93,25 @@ newer data kept: 2
     Text#n_meta text=" · " variant="caption"
     Image#n_photo url=∅ variant="mediumFeature" description="Photo on "
     Card#n_body
-      Markdown#n_md text="_No text yet._"
+      RichText#n_md mode="view" value="" link="" linkAction={"event":{"name":"open_link"}} changeAction={"event":{"name":"tick"}} placeholder="No text yet."
+    Sketch#v_sketch readOnly=true value=∅ @accessibility={"label":"Sketch"}
+    Card#v_files
+      Column#vf_col
+        Text#vf_h text="### 📎 Attachments · 0"
+        List#vf_list
+          rows /view/images ×0
+        Row#vf_row
+          Button#b_addimg action=add_image{}
+            Text#b_addimg_t text="📷 Add photo"
+          Button#b_scan action=scan_text{}
+            Text#b_scan_t text="🔍 Text from photo"
+          Button#b_file action=add_file{}
+            Text#b_file_t text="📎 File"
+          Button#b_rec action=record{}
+            Text#b_rec_t text="🎙 Record"
+    Text#bl_h text=""
+    List#bl_list
+      rows /view/backlinks ×0
     Row#n_actions justify="spaceBetween"
       Button#b_edit action=edit{} variant="primary"
         Text#b_edit_t text="✏️ Edit"
@@ -120,6 +157,10 @@ newer data kept: 2
         Text#b_pdf_t text="📄 PDF"
       Button#b_lock action=lock{} variant="borderless"
         Text#b_lock_t text="🔒 Lock"
+      Button#b_arch variant="borderless" action=archive{}
+        Text#b_arch_t text="🗄 Archive"
+      Button#b_dup variant="borderless" action=duplicate{}
+        Text#b_dup_t text="⧉ Copy"
     Button#n_del action=remove{}
       Text#n_del_t text="Delete note"
     Button#n_back action=back{} variant="borderless"
@@ -129,7 +170,7 @@ newer data kept: 2
   Column#root
     Text#t text="## New note"
     TextField#f_title label="Title" value="" placeholder="e.g. Wifi code" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#f_body label="Note (markdown)" value="" variant="longText" placeholder="**bold**, - lists, > quotes…"
+    RichText#f_body label="Text" value="" placeholder="Write here. [[Another note]] links to it; ☑ adds a checklist."
     Button#f_dict action=dictate{}
       Text#f_dict_t text="🎙 Dictate"
     Image#f_photo url="" variant="mediumFeature" description="The note's photo"
@@ -140,16 +181,23 @@ newer data kept: 2
         Text#b_unphoto_t text="Remove photo"
     ChoicePicker#f_label displayStyle="chips" variant="mutuallyExclusive" value=["Personal"] options=[{"label":"Home","value":"Home"},{"label":"Work","valu…#9049bfca37 label="Label"
     CheckBox#f_pin label="📌 Pin to top" value=false
-    Card#preview
-      Column#pv_col
-        Text#pv_h text="Preview" variant="caption"
-        Markdown#pv text=""
+    TextField#f_folder label="Folder" variant="shortText" value="" placeholder="e.g. Home/Recipes (a / makes a folder inside a folder)"
+    ChoicePicker#f_color label="Colour" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"None","value":""},{"label":"🟥 Red","value":…#f6ba6e3e00
+    Sketch#f_sketch label="Sketch" value=""
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
 ## actions
+add_file button={} toast=["File added"] native=[["pickFile",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#df6482374f
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#df6482374f
+add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
+archive button={} toast=["Back from the archive"] native=[["haptic",null]]
+  headless ok "Back from the archive" unchanged
 cancel button={}
   headless ok "Done" unchanged
 check_add button={} toast=["Type an item first"]
@@ -166,16 +214,31 @@ check_toggle button={"done":false,"id":"c1"} native=[["haptic",null]]
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
+duplicate button={} toast=["Made a copy of the note"]
+  /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#3dc4584cf0
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#42b0e26b2f
+  /view/s/count = 6
+  headless ok "Made a copy of the note" #5e65dcbd6f
 edit button={} →edit
   /draft = ∅
   headless ok "Done" #c5da129b34
+image_del args={}
+  headless ok "Done" unchanged
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 new button={} →edit
   headless ok "Done" unchanged
-open button={"id":"n1","locked":false} →note
+open button={"body":"Guest network: **Harbor-Guest**\nPassword is on the f…#de941675b7 →note
+  /ui/body = "Guest network: **Harbor-Guest**\nPassword is on the fridge."
   /ui/open = "n1"
   /view/checks = []
-  /view/note = {"at":"2026-12-06T08:10:00","body":"Guest network: **H…#84bff0caf9
+  /view/note = {"archived":false,"at":"2026-12-06T08:10:00","body":"G…#1a3c1a2009
+  /view/s/ck_done = 0
+open_link event={} →note
+  /ui/body = "Guest network: **Harbor-Guest**\nPassword is on the fridge."
+  /ui/hit = {"archived":false,"at":"2026-12-06T08:10:00","body":"G…#1a3c1a2009
+  /ui/open = "n1"
+  /view/checks = []
+  /view/note = {"archived":false,"at":"2026-12-06T08:10:00","body":"G…#1a3c1a2009
   /view/s/ck_done = 0
 pdf button={} native=[["pdf",{}]]
 photo button={} native=[["pickImage",{"camera":true}]]
@@ -184,77 +247,112 @@ pin button={} toast=["Unpinned"] native=[["haptic",null]]
   headless ok "Unpinned" unchanged
 quick button={} toast=["Type a note first"]
   headless ok "Type a note first" unchanged
+record button={} toast=["Voice note added"] native=[["record",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
 remind button={} toast=["Pick a day and time first"]
   headless ok "Pick a day and time first" unchanged
 remove button={} toast=["Note deleted"]
   headless ok "Note deleted" unchanged
 save button={} toast=["Give the note a title"]
   headless ok "Give the note a title" unchanged
+scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 share button={} native=[["share","\n\n"]]
 share_all button={} native=[["share","📝 Quick Pad\n• Gift ideas\n• Book rec\n• Call the dentist"]]
+tick args={} native=[["haptic",null]]
+  headless ok "Done" unchanged
 tidy button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 tpl_call button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\…#ce0ac0b082
-  /ui/open = "020ffab28567773d"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\…#e767ffce8c
+  /ui/open = "6c0516c45e6d77f2"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\n…#ebd65b3975
-  /view/rest = [{"at":"2026-12-05T19:30:00","body":"- Wool scarf\n- A…#5377249b8f
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\n…#7da6687884
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#d2b8e9d494
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #b87fd1a120
+  headless ok "Done" #0c1bf3ec1c
 tpl_idea button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#38bc5a84f9
-  /ui/open = "4b884bfa3fe03024"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#a772dc1b74
+  /ui/open = "30a1560bafeb8cd3"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n\…#2c7e947459
-  /view/rest = [{"at":"2026-12-05T19:30:00","body":"- Wool scarf\n- A…#15330ce939
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n\…#9e9ad1e904
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#fed624d6fc
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #bfe532ca5a
+  headless ok "Done" #201efef2b3
 tpl_list button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#68575cdcbe
-  /ui/open = "aef79febd30a2c5b"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#5ef5105d60
+  /ui/open = "98f6f78cd1018453"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"Add items to …#de5fb24c6f
-  /view/rest = [{"at":"2026-12-05T19:30:00","body":"- Wool scarf\n- A…#8e1c3fd0ab
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"Add items to …#9cb6e98591
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#30d46d82d5
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #1317682d03
+  headless ok "Done" #24b285a8cb
 unphoto button={}
   headless ok "Done" unchanged
 use_ai button={} toast=["Note updated"]
   headless ok "Note updated" unchanged
+view_del button={"id":"v1"}
+  /views = []
+  headless ok "Done" unchanged
+view_save button={} toast=["Pick a folder or tag, or search, then save the view"]
+  headless ok "Pick a folder or tag, or search, then save the view" unchanged
+view_use button={"folder":"","q":"","tag":"Home"}
+  /ui/label/0 = "Home"
+  /view/pinned = [{"archived":false,"at":"2026-12-06T08:10:00","body":"…#73ede27a29
+  /view/rest = []
+  headless ok "Done" #15e9406449
 
-## expressions ×46
+## expressions ×73
+{"@call":"and","args":{"values":[{"@call":…#5870ac929e → true
 {"@call":"concat","args":{"values":["📝 Qui…#276f1b4f91 → "📝 Quick Pad\n• Gift ideas\n• Book rec\n• Call the dentist"
+{"@call":"concat","args":{"values":["🔎 ",{…#937ccf4c61 → "🔎 "
 {"@call":"concat","args":{"values":[{"@pat…#63a0073acb → ""
+{"@call":"concat","args":{"values":[{"@pat…#dfcbbb3f6e → ""
+{"@call":"concat","args":{"values":[{"@pat…#f7d3b4e564 → " (copy)"
 {"@call":"count","args":{"above":{"remind"…#e511714486 → 1
 {"@call":"count","args":{"list":{"@path":"…#fa325f1fd5 → 1
 {"@call":"count","args":{"list":{"@path":"…#86e110633c → 2
 {"@call":"eq","args":{"a":{"@path":"/ui/set"},"b":"past"}} → false
 {"@call":"filter","args":{"list":{"@path":…#d10a08edba → [{"done":false,"id":"c1","note":"n4","text":"P…#ed738b8807
+{"@call":"filter","args":{"list":{"@path":…#d9830a40f2 → []
 {"@call":"find","args":{"id":{"@path":"/ui…#e93a2f51f3 → null
+{"@call":"first","args":{"value":{"@call":…#5f623fb3aa → {"archived":false,"at":"2026-12-06T08:10:00","…#1a3c1a2009
+{"@call":"first","args":{"value":{"@path":"/draft/color"}}} → ""
 {"@call":"first","args":{"value":{"@path":"/draft/label"}}} → "Personal"
+{"@call":"first","args":{"value":{"@path":"/ui/folder"}}} → ""
+{"@call":"first","args":{"value":{"@path":"/ui/label"}}} → ""
+{"@call":"folders","args":{"all":"All fold…#f0c6db9a69 → [{"label":"All folders","value":""}]
 {"@call":"formatString","args":{"value":"#…#9fa44a7eba → "# "
 {"@call":"formatString","args":{"value":"#…#b139f365a1 → "### ☑️ Checklist · 1/3"
-{"@call":"formatString","args":{"value":"$…#fda6385823 → " · "
+{"@call":"formatString","args":{"value":"#…#b8b91278b1 → "### 📎 Attachments · 0"
 {"@call":"formatString","args":{"value":"$…#21dcb5c8d5 → "\n\n"
+{"@call":"formatString","args":{"value":"$…#bb0cbb258f → " · "
 {"@call":"formatString","args":{"value":"$…#192dc498f4 → ""
+{"@call":"formatString","args":{"value":"${title}"}} → ""
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"N…#54c413474b → "New note: "
 {"@call":"formatString","args":{"value":"P…#07de12ef80 → "Photo on "
 {"@call":"formatString","args":{"value":"T…#2a330cc5b6 → "Tidy this quick note: fix typos, turn loose i…#c75a64bfde
+{"@call":"formatString","args":{"value":"🎙…#ec999205fd → "🎙 Voice note, Mar 14, 3:09 PM"
 {"@call":"formatString","args":{"value":"📝…#fc6f94165a → "📝 "
 {"@call":"if","args":{"condition":{"@call"…#27d41463de → "Personal"
 {"@call":"if","args":{"condition":{"@call"…#f59dc8e5fa → ""
 {"@call":"if","args":{"condition":{"@call"…#c2b8839f55 → "The AI fixes typos and turns loose lines into…#d367446993
 {"@call":"if","args":{"condition":{"@call"…#47a31a270e → "## New note"
+{"@call":"if","args":{"condition":{"@call"…#e05b4242ee → ""
 {"@call":"if","args":{"condition":{"@call"…#2c1d545c99 → ""
-{"@call":"if","args":{"condition":{"@call"…#d92d185bce → "_No text yet._"
+{"@call":"if","args":{"condition":{"@call"…#20f00dac91 → ""
 {"@call":"if","args":{"condition":{"@call"…#54510bee59 → ""
 {"@call":"if","args":{"condition":{"@call"…#9a819ce1cf → "### 📌 Pinned"
 {"@call":"if","args":{"condition":{"@call"…#41f53fba36 → "### Others"
+{"@call":"if","args":{"condition":{"@call"…#6005ee3139 → "#00000000"
+{"@call":"if","args":{"condition":{"@path"…#0527634cbd → "🎙 Record"
+{"@call":"if","args":{"condition":{"@path"…#fed6b537e4 → "Back from the archive"
+{"@call":"if","args":{"condition":{"@path"…#17f91f78ec → "🗄 Archive"
 {"@call":"if","args":{"condition":{"@path"…#2018b3713c → "Unlocked"
 {"@call":"if","args":{"condition":{"@path"…#2933b4467d → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#d58c84b3d1 → "Unpinned"
@@ -264,13 +362,21 @@ use_ai button={} toast=["Note updated"]
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/check"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/hit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/scanned"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
 {"@call":"length","args":{"value":{"@path":"/notes"}}} → 5
+{"@call":"linksTo","args":{"except":{"@pat…#3e8d34206c → []
 {"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
+{"@call":"not","args":{"value":{"@call":"i…#6a8596c966 → false
+{"@call":"not","args":{"value":{"@call":"i…#2d6af94fd8 → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"not","args":{"value":{"@path":"/ui/recording"}}} → true
+{"@call":"not","args":{"value":{"@path":"/…#357b9f98c6 → true
 {"@call":"not","args":{"value":{"@path":"/…#5b4ebc281b → true
 {"@call":"not","args":{"value":{"@path":"/…#f7fc1f1cc1 → true
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"at","desc":t…#a52a3842ed → [{"at":"2026-12-05T19:30:00","body":"- Wool sc…#554c13e498
-{"@call":"sort","args":{"by":"at","desc":t…#d5492f3966 → [{"at":"2026-12-06T08:10:00","body":"Guest net…#7de36417f8
+{"@call":"sort","args":{"by":"at","desc":t…#44ed00af53 → [{"archived":false,"at":"2026-12-05T19:30:00",…#903b66c0a9
+{"@call":"sort","args":{"by":"at","desc":t…#17a37bf5ab → [{"archived":false,"at":"2026-12-06T08:10:00",…#3629b8e07e

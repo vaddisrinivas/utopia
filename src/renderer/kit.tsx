@@ -3,7 +3,7 @@ import * as VI from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
-import LottiePlayer from "./LottiePlayer";
+import LottiePlayer from "../../packages/native/LottiePlayer";
 import { useReduceMotion } from "./motion";
 import ConfettiCannon from "react-native-confetti-cannon";
 import { Image } from "expo-image";
@@ -13,7 +13,8 @@ import { WebView } from "react-native-webview";
 import { createContext, createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType } from "react";
 import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextStyle } from "react-native";
 import type { ComponentRenderer, NodeApi } from "./Surface";
-import { theme } from "./theme";
+import { appColor, readable, theme } from "./theme";
+import { TimeGrid } from "./TimeGrid";
 
 const c = theme.color, web = Platform.OS === "web";
 /** A library component that loads the first time one shows (charts, the calendar), so they stay out of the app's first load. */
@@ -36,7 +37,7 @@ const allowed = (url: string, hosts: readonly string[]) => {
   }
 };
 /** Local URIs (file:, blob:, data:, media:, relative paths, bundled assets) always load; anything else must be https from the app's hosts. */
-export const loadable = (url: string, hosts: readonly string[]) => /^(file|blob|data|media):/i.test(url) || (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url) && url !== "") || allowed(url, hosts);
+const loadable = (url: string, hosts: readonly string[]) => /^(file|blob|data|media):/i.test(url) || (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url) && url !== "") || allowed(url, hosts);
 export const useLoadable = () => { const hosts = useContext(KitHosts); return (url: string) => loadable(url, hosts); };
 /** Links in text open under openUrl's rule: web, mail and phone links only. */
 const openLink = (url: string) => (/^(https?|mailto|tel):/i.test(url) && void Linking.openURL(url), false);
@@ -54,7 +55,7 @@ export const glyph = (name: string, size = 24, color: string = c.text) => {
   return Set ? <Set name={icon} size={size} color={color} /> : null;
 };
 const Glyph: ComponentRenderer = ({ def, node }) => (
-  <View style={node.style} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, def.color ? node.string(def.color) : c.accent)}</View>
+  <View style={node.style} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, def.color ? TONES[node.string(def.color)] ?? node.string(def.color) : c.accent)}</View>
 );
 
 /** 1250 → 1.3k, 2000000 → 2M: y labels stay short enough to never truncate. */
@@ -92,23 +93,23 @@ const Plot: ComponentRenderer = ({ def, node }) => {
 
 /** Month calendar (react-native-calendars) with dots on every item's `dateKey` day; tapping a day writes it to `value`. */
 const Calendar: ComponentRenderer = ({ def, node }) => {
-  const key = String(def.dateKey ?? "date"), picked = node.string(def.value);
+  const key = String(def.dateKey ?? "date"), picked = node.string(def.value), month = def.month ? node.string(def.month).slice(0, 10) : undefined; // `month`: a day in the month shown, fixed (a year's twelve, say)
   const marked: Record<string, object> = {};
   for (const r of list(node, def.data)) if (typeof r[key] === "string") marked[(r[key] as string).slice(0, 10)] = { marked: true, dotColor: c.accent };
   if (picked) marked[picked.slice(0, 10)] = { ...marked[picked.slice(0, 10)], selected: true, selectedColor: c.accent };
   return (
     <View style={[{ borderRadius: theme.radius, overflow: "hidden" }, node.style]} {...node.a11y}>
-      <Cal markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
+      <Cal key={month} current={month} hideArrows={!!month} disableMonthChange={!!month} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
         theme={{ calendarBackground: c.surface, dayTextColor: c.text, monthTextColor: c.text, textDisabledColor: c.border, todayTextColor: c.accent, arrowColor: c.accent, textSectionTitleColor: c.muted, selectedDayTextColor: c.accentText }} />
     </View>
   );
 };
 
-/** GitHub-style contribution heatmap of a dated list over `weeks` weeks. */
+/** GitHub-style contribution heatmap of a dated list over `weeks` weeks, ending today or on `end`. */
 const Heatmap: ComponentRenderer = ({ def, node }) => {
   const key = String(def.dateKey ?? "date"), weeks = node.number(def.weeks) ?? 17, counts: Record<string, number> = {};
   for (const r of list(node, def.data)) if (typeof r[key] === "string") counts[(r[key] as string).slice(0, 10)] = (counts[(r[key] as string).slice(0, 10)] ?? 0) + 1;
-  const max = Math.max(1, ...Object.values(counts)), end = new Date(), start = new Date(end);
+  const max = Math.max(1, ...Object.values(counts)), end = def.end ? new Date(`${node.string(def.end).slice(0, 10)}T12:00`) : new Date(), start = new Date(end); // `end`: the last day shown (a year ahead, say); default today
   start.setDate(end.getDate() - end.getDay() - (weeks - 1) * 7);
   const day = (w: number, d: number) => { const t = new Date(start); t.setDate(start.getDate() + w * 7 + d); return t; };
   const iso = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -135,12 +136,13 @@ const QR: ComponentRenderer = ({ def, node }) => {
 
 const mdit = MarkdownIt({ linkify: true, typographer: true }); // bare URLs become links
 /** Markdown text (react-native-markdown-display), styled from a base text style. */
-const MdView = ({ text, b }: { text: string; b: TextStyle }) => {
+const MdView = ({ text, b, onLink }: { text: string; b: TextStyle; onLink?: (url: string) => boolean }) => {
   const t = { color: c.text, ...b }, ok = useLoadable();
   const rules = { image: (n: { key: string; attributes: { src: string; alt?: string } }) => (ok(n.attributes.src) ? <Image key={n.key} source={{ uri: n.attributes.src }} contentFit="contain" accessibilityLabel={n.attributes.alt} style={{ width: "100%", height: 200 }} /> : null) };
-  return <MD markdownit={mdit} rules={rules as never} onLinkPress={openLink} style={{ body: t, heading1: { ...t, fontSize: 26, fontWeight: "700" }, heading2: { ...t, fontSize: 21, fontWeight: "700" }, heading3: { ...t, fontSize: 18, fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
+  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: 26, fontWeight: "700" }, heading2: { ...t, fontSize: 21, fontWeight: "700" }, heading3: { ...t, fontSize: 18, fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
 };
-export const md = (text: string, b: TextStyle = { color: c.text, fontSize: 16, lineHeight: 23 }) => <MdView text={text} b={b} />;
+/** `onLink` sees each tapped link first; true means it handled it (an in-app link), else web, mail and phone links open as usual. */
+export const md = (text: string, b: TextStyle = { color: c.text, fontSize: 16, lineHeight: 23 }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
 const Markdown: ComponentRenderer = ({ def, node }) => <View style={node.style} {...node.a11y}>{md(node.string(def.text))}</View>;
 
 /** Lottie animation from a declared host (lottie-react-native on phones, lottie-web light on the web). */
@@ -309,9 +311,12 @@ const Carousel: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-/** Initials avatar with a stable color per name (or an image `url`). */
+/** Initials avatar with a stable color per name (or an image `url`). With `icon` (emoji) or `glyph`: an app icon on its `color` tile. */
 const Avatar: ComponentRenderer = ({ def, node }) => {
   const name = node.string(def.name), size = node.number(def.size) ?? 40, ok = useLoadable(), url = node.string(def.url);
+  const icon = node.string(def.icon), glyphName = node.string(def.glyph), color = node.string(def.color);
+  if (!(url && ok(url)) && (icon || glyphName))
+    return <View style={[{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: color ? appColor(color) : c.raised, alignItems: "center", justifyContent: "center" }, node.style]} {...node.a11y}>{glyphName ? glyph(glyphName, size * 0.5, color ? readable(c.white, appColor(color), 3) : c.text) : <Text style={{ fontSize: size * 0.5 }}>{icon}</Text>}</View>;
   const hue = PALETTE[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
   return url && ok(url) ? <Image source={{ uri: url }} style={[{ width: size, height: size, borderRadius: size / 2 }, node.style]} {...node.a11y} />
     : <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: hue + "33", alignItems: "center", justifyContent: "center" }, node.style]} {...node.a11y}><Text style={{ color: hue, fontWeight: "700", fontSize: size * 0.38 }}>{name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?"}</Text></View>;
@@ -336,5 +341,5 @@ const Ring: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-export const KIT = { Glyph, Plot, Calendar, Heatmap, QR, Markdown, Lottie, Embed, Media, Video: Media, Map, Gradient, Glass, Confetti, Countdown, Carousel, Avatar, Badge, Ring };
+export const KIT = { Glyph, Plot, Calendar, TimeGrid, Heatmap, QR, Markdown, Lottie, Embed, Media, Video: Media, Map, Gradient, Glass, Confetti, Countdown, Carousel, Avatar, Badge, Ring };
 

@@ -60,7 +60,7 @@ An MCP connector looks like this:
 
 ## Let an agent use your apps
 
-Utopia ships a small MCP server, `runner/mcp.ts`. It offers an outside agent:
+Utopia ships a small MCP server, `packages/runner/mcp.ts`. It offers an outside agent:
 
 - **list_apps**: the apps you allowed, with their actions.
 - **read_app**: one app's data.

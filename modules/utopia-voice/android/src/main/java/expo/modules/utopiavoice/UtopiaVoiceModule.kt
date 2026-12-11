@@ -1,39 +1,99 @@
 package expo.modules.utopiavoice
 
+import android.app.UiModeManager
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.os.bundleOf
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Google Assistant and Gemini's way into Utopia's apps (src/shell/voice.ts; docs/guide/voice.md): writes the index of apps and actions to
  * the app's files (Gemini's AppFunctions read it), pushes one dynamic shortcut per app ("Hey Google, open Habits in Utopia", the launcher's
- * long-press), and hands what an AppFunction asks to JS and the answer back (VoiceBridge).
+ * long-press), and hands what an AppFunction asks to JS and the answer back (VoiceBridge). It is also the assistant's on-device brain:
+ * Gemini Nano through ML Kit's Prompt API (AICore), where the phone has it (src/utopia/ai.ts' device AI).
  */
 class UtopiaVoiceModule : Module() {
+  private var ringed = java.lang.ref.WeakReference<android.app.Activity>(null)
   override fun definition() = ModuleDefinition {
     Name("UtopiaVoice")
     Events("ask")
     OnStartObserving { VoiceBridge.listen { id, json -> sendEvent("ask", bundleOf("id" to id, "json" to json)) } }
     OnStopObserving { VoiceBridge.listen(null) }
+    // On a TV (plugins/surfaces.js; docs/guide/devices.md): app.json locks phones to portrait and a TV is landscape only, so the lock
+    // goes; and a remote moves focus, so whatever has it gets a ring (React Native's views draw no focus state of their own).
+    OnActivityEntersForeground {
+      val a = appContext.currentActivity ?: return@OnActivityEntersForeground
+      if (a.getSystemService(UiModeManager::class.java)?.currentModeType != Configuration.UI_MODE_TYPE_TELEVISION || a === ringed.get()) return@OnActivityEntersForeground
+      ringed = java.lang.ref.WeakReference(a)
+      a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+      val dp = a.resources.displayMetrics.density
+      val ring = GradientDrawable().apply { setStroke((3 * dp).toInt(), 0xFF7AA2FF.toInt()); cornerRadius = 14 * dp }
+      var on: android.view.View? = null
+      a.window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, now -> on?.foreground = null; now?.foreground = ring; on = now }
+    }
 
     Function("setIndex") { json: String, scheme: String ->
       val ctx = appContext.reactContext ?: return@Function
       VoiceBridge.file(ctx).writeText(json)
       runCatching { shortcuts(ctx, JSONObject(json), scheme) }
     }
+    Function("setGlance") { json: String -> appContext.reactContext?.let { Glance.set(it, json) } }
     Function("reply") { id: String, json: String -> VoiceBridge.reply(id, json) }
+    // The Actions widget's props as expo-widgets keeps them: its taps outlive a sleeping JS (src/shell/widget.android.tsx)
+    Function("widgetProps") { name: String ->
+      appContext.reactContext?.getSharedPreferences("expo.modules.widgets", Context.MODE_PRIVATE)?.getString("__expo_widgets_${name}_props", null)
+    }
+    // One quick action on the home screen as its own icon (the launcher asks first); Routines and Bixby can open it too
+    Function("pin") { key: String, label: String, url: String ->
+      val ctx = appContext.reactContext ?: return@Function false
+      ShortcutManagerCompat.isRequestPinShortcutSupported(ctx) && ShortcutManagerCompat.requestPinShortcut(ctx, quick(ctx, key, label, url), null)
+    }
+
+    // Gemini Nano: "available", "downloadable" (AICore fetches it on first use) or "" on a phone without it
+    AsyncFunction("aiStatus") Coroutine { ->
+      runCatching {
+        when (Generation.getClient().checkStatus()) {
+          FeatureStatus.AVAILABLE -> "available"
+          FeatureStatus.DOWNLOADABLE, FeatureStatus.DOWNLOADING -> "downloadable"
+          else -> ""
+        }
+      }.getOrDefault("")
+    }
+    // One reply: the system words, the turns so far and, when JS wants JSON, the schema it must match, as one prompt (Nano has no chat roles)
+    AsyncFunction("aiReply") Coroutine { system: String, messages: String, schema: String ->
+      val turns = JSONArray(messages)
+      val prompt = buildString {
+        if (system.isNotEmpty()) appendLine(system)
+        if (schema.isNotEmpty()) appendLine("Reply with JSON only, matching this JSON Schema: $schema")
+        for (i in 0 until turns.length()) turns.getJSONObject(i).let { appendLine("${it.getString("role")}: ${it.getString("content")}") }
+      }
+      Generation.getClient().generateContent(prompt).candidates.firstOrNull()?.text ?: ""
+    }
   }
+
+  /** A quick action (src/utopia/quick.ts) as a shortcut: its link carries this device's key, so it runs like a tap. */
+  private fun quick(ctx: Context, key: String, label: String, url: String) = ShortcutInfoCompat.Builder(ctx, "quick:$key")
+    .setShortLabel(label.take(25)).setLongLabel(label)
+    .setIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(ctx.packageName))
+    .setIcon(IconCompat.createWithAdaptiveBitmap(glyph("⚡")))
+    .build()
 
   /** One shortcut per app, pushed only when its name or icon changed; apps gone are removed. The launcher shows the first few. */
   private fun shortcuts(ctx: Context, index: JSONObject, scheme: String) {
@@ -44,6 +104,7 @@ class UtopiaVoiceModule : Module() {
     for (i in 0 until apps.length()) {
       val a = apps.getJSONObject(i)
       val id = a.getString("id"); val name = a.getString("name"); val icon = a.optString("icon")
+      if (id == "shell") continue // Utopia's own commands: Gemini runs them (AppFunctions); the launcher already has Utopia
       val key = "$id\t$name\t$icon"
       now += key
       if (key in had) continue
@@ -56,8 +117,16 @@ class UtopiaVoiceModule : Module() {
         .build()
       ShortcutManagerCompat.pushDynamicShortcut(ctx, s)
     }
+    // quick actions (src/utopia/quick.ts): the launcher's long-press, Samsung Routines and Assistant list them
+    val qs = index.optJSONArray("quick") ?: JSONArray()
+    for (i in 0 until qs.length()) {
+      val q = qs.getJSONObject(i)
+      val key = "quick:${q.getString("key")}\t${q.getString("label")}\t${q.getString("url")}"
+      now += key
+      if (key !in had) ShortcutManagerCompat.pushDynamicShortcut(ctx, quick(ctx, q.getString("key"), q.getString("label"), q.getString("url")))
+    }
     val ids = now.map { it.substringBefore('\t') }.toSet()
-    val gone = had.map { it.substringBefore('\t') }.filter { it !in ids }.map { "app:$it" }
+    val gone = had.map { it.substringBefore('\t') }.filter { it !in ids }.map { if (it.startsWith("quick:")) it else "app:$it" }
     if (gone.isNotEmpty()) ShortcutManagerCompat.removeDynamicShortcuts(ctx, gone)
     prefs.edit().putStringSet("pushed", now).apply()
   }

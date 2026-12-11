@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch as RNSwitch,
   Text as RNText,
   TextInput,
   View,
@@ -58,11 +59,15 @@ function Label({ text }: { text: string }) {
   return text ? <RNText style={s.label}>{text}</RNText> : null;
 }
 
-/** Plain text, or markdown (headings, **bold**, lists, links, bare URLs) when it looks like markdown. */
+/** Plain text, or markdown (headings, **bold**, lists, links, bare URLs) when it looks like markdown. Inside Utopia's own apps
+ * (PlainText) markdown is opt-in, `markdown: true`: they show other apps' names and imported cells, which must never become links. */
 const MDISH = /[*_#`[]|https?:\/\/|^\s*([-+]|\d+\.)\s/m;
-const Text: ComponentRenderer = ({ def, node }) => {
-  const t = node.string(def.text), base = def.variant === "caption" ? s.caption : s.body;
-  return <View style={node.style} {...node.a11y}>{MDISH.test(t) ? md(t, base) : <RNText style={base}>{t}</RNText>}</View>;
+export const PlainText = createContext(false);
+const text = ({ def, node }: Parameters<ComponentRenderer>[0], plain: boolean) => {
+  const tone = ({ bad: c.danger, good: c.good, warn: c.warn, muted: c.muted, accent: c.accent } as Record<string, string>)[node.string(def.color)]; // a tone, never a raw colour
+  const t = node.string(def.text), base = { ...(def.variant === "caption" ? s.caption : s.body), ...(def.align === "center" && { textAlign: "center" as const }), ...(tone && { color: tone }) };
+  const markdown = def.markdown === true || (!plain && def.markdown !== false && MDISH.test(t));
+  return <View style={node.style} {...node.a11y}>{markdown ? md(t, base) : <RNText numberOfLines={typeof def.maxLines === "number" ? def.maxLines : undefined} style={base}>{t}</RNText>}</View>;
 };
 
 const Image: ComponentRenderer = ({ def, node }) => {
@@ -205,7 +210,7 @@ const Modal: ComponentRenderer = ({ def, node }) => {
 const Button: ComponentRenderer = ({ def, node }) => {
   const openModal = useContext(ModalTrigger);
   const disabled = node.failures().length > 0;
-  const variant = String(def.variant ?? "default");
+  const variant = node.string(def.variant) || "default"; // may be bound, e.g. primary when chosen
   return (
     <Pressable
       role="button"
@@ -217,14 +222,14 @@ const Button: ComponentRenderer = ({ def, node }) => {
       }}
       style={({ pressed }) => [
         s.button,
-        variant === "primary" ? s.buttonPrimary : variant === "borderless" ? s.buttonBorderless : s.buttonDefault,
+        variant === "primary" ? s.buttonPrimary : variant === "borderless" ? s.buttonBorderless : variant === "danger" ? s.buttonDanger : s.buttonDefault,
         pressed && { opacity: 0.8 },
         disabled && { opacity: 0.4 },
         node.style,
       ]}
       {...node.a11y}
     >
-      <ButtonTextColor.Provider value={variant === "primary" ? c.accentText : variant === "borderless" ? c.accent : c.text}>
+      <ButtonTextColor.Provider value={variant === "primary" ? c.accentText : variant === "borderless" ? c.accent : variant === "danger" ? c.danger : c.text}>
         {node.child(def.child)}
       </ButtonTextColor.Provider>
     </Pressable>
@@ -239,6 +244,7 @@ export const FIELD_PROPS: Record<string, Record<string, unknown>> = {
   phone: hints({ keyboardType: "phone-pad", inputMode: "tel", autoComplete: "tel", textContentType: "telephoneNumber" }),
   url: hints({ keyboardType: "url", inputMode: "url", autoComplete: "off", textContentType: "URL" }),
   code: hints({ keyboardType: "number-pad", inputMode: "numeric", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", textContentType: "oneTimeCode" }),
+  pin: hints({ keyboardType: "number-pad", inputMode: "numeric", secureTextEntry: true, maxLength: 12, autoComplete: "off" }), // digits only (below), hidden
 };
 const TextField: ComponentRenderer = ({ def, node }) => {
   const variant = String(def.variant ?? "shortText");
@@ -250,12 +256,13 @@ const TextField: ComponentRenderer = ({ def, node }) => {
       <View style={[s.row, { alignItems: "stretch" }]}>
       <TextInput
         value={value}
-        onChangeText={(t) => (setTouched(true), node.write(def.value, t))}
+        onChangeText={(t) => (setTouched(true), node.write(def.value, variant === "pin" ? t.replace(/\D/g, "") : t), def.action && node.dispatch(def.action))} // action: after each change
         onBlur={() => setTouched(true)}
         placeholder={node.string(def.placeholder)}
         placeholderTextColor={c.muted}
         multiline={variant === "longText"}
         secureTextEntry={variant === "obscured"}
+        selectTextOnFocus={def.selectOnFocus === true} // a tap selects all, so typing replaces it
         keyboardType={variant === "number" ? "decimal-pad" : "default"}
         {...(Object.hasOwn(FIELD_PROPS, variant) ? FIELD_PROPS[variant] : {})}
         aria-label={node.string(def.label)}
@@ -277,11 +284,20 @@ const TextField: ComponentRenderer = ({ def, node }) => {
   );
 };
 
+/** With an `action` the box runs it instead of writing `value` (a read-only value, like a system app's); `variant: "switch"` draws a switch. */
 const CheckBox: ComponentRenderer = ({ def, node }) => {
-  const checked = node.bool(def.value);
+  const checked = node.bool(def.value), flip = () => (def.action ? node.dispatch(def.action) : node.write(def.value, !checked));
+  if (def.variant === "switch")
+    return (
+      <View style={[s.row, node.style]}>
+        {def.label ? <RNText style={[s.body, { flex: 1 }]}>{node.string(def.label)}</RNText> : null}
+        <RNSwitch value={checked} disabled={node.failures().length > 0} onValueChange={flip} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} {...node.a11y} />
+        <Errors node={node} />
+      </View>
+    );
   return (
     <View style={node.style}>
-      <Pressable role="checkbox" aria-checked={checked} onPress={() => node.write(def.value, !checked)} style={s.row} {...node.a11y}>
+      <Pressable role="checkbox" aria-checked={checked} onPress={flip} style={s.row} {...node.a11y}>
         <View style={[s.box, checked && s.boxOn]}>{checked ? <RNText style={s.check}>✓</RNText> : null}</View>
         <RNText style={s.body}>{node.string(def.label)}</RNText>
       </Pressable>
@@ -300,23 +316,28 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
   const visible = options.filter((o) => !filter || node.string(o.label).toLowerCase().includes(filter.toLowerCase()));
   const toggle = (v: string) =>
     node.write(def.value, multiple ? (selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]) : [v]);
+  const strip = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void }>(null), atFirst = selected[0] === String(options[0]?.value ?? "");
+  useEffect(() => void (atFirst && strip.current?.scrollTo({ x: 0, animated: false })), [atFirst]); // back to the first: in view again
+  const chips = visible.map((o) => {
+    const v = String(o.value);
+    const on = selected.includes(v);
+    return (
+      <Pressable key={v} role={multiple ? "checkbox" : "radio"} aria-checked={on} onPress={() => toggle(v)} style={[s.chip, on && s.chipOn]}>
+        <RNText style={[s.body, on && { color: c.accentText }]}>{node.string(o.label)}</RNText>
+      </Pressable>
+    );
+  });
   return (
     <View style={[s.field, node.style]} role={multiple ? "group" : "radiogroup"} {...node.a11y}>
       <Label text={node.string(def.label)} />
       {def.filterable === true ? (
         <TextInput value={filter} onChangeText={setFilter} placeholder="Filter…" placeholderTextColor={c.muted} style={s.input} />
       ) : null}
-      <View style={[s.row, s.wrap]}>
-        {visible.map((o) => {
-          const v = String(o.value);
-          const on = selected.includes(v);
-          return (
-            <Pressable key={v} role={multiple ? "checkbox" : "radio"} aria-checked={on} onPress={() => toggle(v)} style={[s.chip, on && s.chipOn]}>
-              <RNText style={[s.body, on && { color: c.accentText }]}>{node.string(o.label)}</RNText>
-            </Pressable>
-          );
-        })}
-      </View>
+      {def.direction === "horizontal" ? (
+        <ScrollView ref={strip as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>{chips}</ScrollView>
+      ) : (
+        <View style={[s.row, s.wrap]}>{chips}</View>
+      )}
       <Errors node={node} />
     </View>
   );
@@ -415,11 +436,11 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-/** Text inside a Button inherits the button's text color. */
+/** Text inside a Button inherits the button's text color; a caption stays a caption (a card's description). */
 const ButtonAwareText: ComponentRenderer = (props) => {
-  const color = useContext(ButtonTextColor);
-  if (!color) return Text(props);
-  return <RNText style={[s.body, s.bold, { color }, props.node.style]}>{props.node.string(props.def.text)}</RNText>;
+  const color = useContext(ButtonTextColor), plain = useContext(PlainText), lines = typeof props.def.maxLines === "number" ? props.def.maxLines : undefined;
+  if (!color || props.def.variant === "caption") return text(props, plain);
+  return <RNText numberOfLines={lines} style={[s.body, s.bold, { color }, props.node.style]}>{props.node.string(props.def.text)}</RNText>;
 };
 
 export const basicRendererCatalog: RendererCatalog = {
@@ -469,6 +490,7 @@ const s = StyleSheet.create({
   buttonDefault: { backgroundColor: c.raised, borderColor: c.border, borderWidth: 1 },
   buttonPrimary: { backgroundColor: c.accent },
   buttonBorderless: { backgroundColor: "transparent" },
+  buttonDanger: { backgroundColor: c.raised, borderColor: c.danger, borderWidth: 1 },
   buttonTextBorderless: { color: c.accent, fontWeight: "700" },
   field: { gap: theme.space(1.5) },
   step: { minWidth: 48, alignItems: "center", justifyContent: "center", borderRadius: theme.radius - 4, backgroundColor: c.raised, borderWidth: 1, borderColor: c.border },

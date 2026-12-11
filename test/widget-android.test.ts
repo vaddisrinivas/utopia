@@ -26,12 +26,14 @@ vi.mock("expo-widgets", () => ({
   createWidget: () => ({ updateSnapshot }),
   addUserInteractionListener: (cb: (e: { source: string; target: string }) => void) => ((tapHandler = cb), { remove: vi.fn() }),
 }));
+vi.mock("../src/shell/actionWidget", () => ({ NAME: "UtopiaActions", startActions: () => () => undefined }));
+vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
 vi.mock("../src/utopia/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
 vi.mock("../src/utopia/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
 vi.mock("../src/renderer/theme", () => ({ palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { md: 12 } } }));
 
-const { appUrlForTarget, startWidget } = await import("../src/shell/widget.android");
+const { appUrlForTarget, startWidget } = await import("../packages/native/widget.android");
 
 describe("Android widget: snapshot -> widget mapping", () => {
   beforeEach(() => void (updateSnapshot.mockClear(), openURL.mockClear(), widgetSnapshotMock.mockClear()));

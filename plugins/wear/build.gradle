@@ -1,0 +1,46 @@
+// The Wear OS app (plugins/surfaces.js copies this folder to android/wear): the phone app's id and signing key, so the Wear Data Layer
+// joins the two. Nothing of React Native here; it draws the glance the phone sends (modules/utopia-voice Glance.kt).
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+
+def app = new Properties()
+file("app.properties").withInputStream { app.load(it) }
+
+android {
+  namespace "dev.utopia.wear"
+  buildFeatures { resValues true }
+  compileSdk rootProject.ext.compileSdkVersion
+  defaultConfig {
+    applicationId app.applicationId
+    minSdkVersion 30
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    versionCode app.versionCode.toInteger()
+    versionName app.versionName
+    resValue "string", "app_name", app.label
+  }
+  signingConfigs {
+    debug { storeFile file("../app/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }
+  }
+  buildTypes {
+    debug { signingConfig signingConfigs.debug }
+    release { signingConfig signingConfigs.debug } // as the phone app's release; a store build signs both with the same key
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  kotlinOptions { jvmTarget = "17" }
+  // the phone app's launcher icons (made at prebuild from app.json)
+  sourceSets.main.res.srcDir("$buildDir/generated/icons")
+}
+
+tasks.register("utopiaIcons", Copy) {
+  from("../app/src/main/res") { include "mipmap-*dpi/**" }
+  into("$buildDir/generated/icons")
+}
+preBuild.dependsOn("utopiaIcons")
+
+dependencies {
+  implementation "com.google.android.gms:play-services-wearable:19.0.0"
+  implementation "androidx.wear.tiles:tiles:1.5.0"
+  implementation "androidx.wear.protolayout:protolayout:1.3.0"
+  implementation "androidx.wear.watchface:watchface-complications-data-source:1.2.1"
+  implementation "androidx.concurrent:concurrent-futures:1.2.0"
+}

@@ -158,7 +158,7 @@ const read = (key: string): string | null => {
 const mode = pick(read(THEME_KEY), Platform.OS === "web" && !globalThis.matchMedia ? null : Appearance.getColorScheme());
 const density = pickDensity(read(DENSITY_KEY));
 /** The base text family (undefined = the system font); the kit spreads it onto its Text. */
-export const fontFamily = FONTS[pickFont(read(FONT_KEY))];
+const fontFamily = FONTS[pickFont(read(FONT_KEY))];
 /** The saved text scale and whether high contrast is on (both read once, like the appearance keys). */
 const textScale = pickScale(read(TEXT_SCALE_KEY));
 const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));

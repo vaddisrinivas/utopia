@@ -11,7 +11,7 @@ vi.mock("../src/utopia/drive", async (real) => ({
 const g = globalThis as Record<string, unknown>, cred = { create: vi.fn(), get: vi.fn() };
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });
 g.location = { hostname: "apps.example.test" };
-const { prfKey, passkeyPrf } = await import("../src/utopia/webPasskey");
+const { prfKey, passkeyPrf } = await import("../packages/native/webPasskey");
 const { googleOpens, googleIo, lockWithPasskey, unlockWithPasskey } = await import("../src/utopia/google");
 const { syncOnce } = await import("../src/utopia/sync");
 

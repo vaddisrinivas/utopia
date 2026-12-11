@@ -4,11 +4,11 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import * as LocalAuth from "expo-local-authentication";
 import { AppState, Platform } from "react-native";
 import { filesIn } from "./folder";
-import { mac } from "./mac";
-import { secret, setSecret } from "./secrets";
+import { mac } from "../../packages/native/mac";
+import { secret, setSecret } from "../../packages/native/secrets";
 import { setShutCheck } from "./shut";
 import { space, type Box } from "./sync";
-import { passkeyOn, webPasskey, webPasskeySupported } from "./webPasskey";
+import { passkeyOn, webPasskey, webPasskeySupported } from "../../packages/native/webPasskey";
 
 /**
  * Per-app lock (docs/roadmap/design/app-lock.md, section 7). A locked app's data is sealed (AES-256-GCM, the app id as extra data)
@@ -23,7 +23,7 @@ export type Sealed = { $sealed: string; $k: string; $files?: string[] };
 /** A lock as snapshots carry it: K wrapped (`w`) by the sync key that `s` names; neither when the locking device had no sync code. */
 export type Lock = { s?: string; w?: string };
 /** What library.data gives for a locked app that isn't open: other apps, flows, search and the AI read this, not its data. */
-export const LOCKED = { $locked: true } as const;
+const LOCKED = { $locked: true } as const;
 
 const KEY = "utopia:locks", AFTER = "utopia:relockMin";
 const ls = () => globalThis.localStorage, web = () => Platform.OS === "web";
@@ -66,7 +66,7 @@ export const sealWith = (id: string, k: Uint8Array, v: unknown): Sealed => {
   const files = [...filesIn(v)].map((n) => `media:${n}`);
   return { $sealed: box(k, "data", id, utf8ToBytes(JSON.stringify(v))), $k: kid(k), ...(files.length && { $files: files }) };
 };
-export const openWith = (id: string, k: Uint8Array, v: Sealed): unknown => {
+const openWith = (id: string, k: Uint8Array, v: Sealed): unknown => {
   if (v.$k !== kid(k)) throw new Error("Sealed under another key");
   return JSON.parse(bytesToUtf8(unbox(k, "data", id, v.$sealed)));
 };

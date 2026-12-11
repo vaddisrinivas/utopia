@@ -4,12 +4,12 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { open, seal, type Vault } from "./sync";
-import { secret, setSecret, type Secret } from "./secrets";
+import { secret, setSecret, type Secret } from "../../packages/native/secrets";
 
 type Seen = Record<string, { m: string; at: number; blob: string }>;
 /** What travels: secrets ("s:") and settings ("l:"). Never the sync code itself, nor a locked app's key (sealed to one device on purpose). */
 const SECRETS: Secret[] = ["key", "conn", "dav", "drime", "hook", "share", "google", "clouds"];
-const SETTINGS = ["utopia:ai-url", "utopia:model", "utopia:connApps", "utopia:mcpServers"];
+const SETTINGS = ["utopia:ai-url", "utopia:model", "utopia:connApps", "utopia:mcpServers", "utopia:modes"];
 const NAMES = [...SECRETS.map((n) => `s:${n}`), ...SETTINGS.map((k) => `l:${k}`)];
 const SEEN = "utopia:vaultSeen", ls = () => globalThis.localStorage;
 const enc = new TextEncoder();
@@ -44,10 +44,11 @@ export function vaultOut(key: Uint8Array): Vault {
   return out;
 }
 
-/** Takes in what's newer than what this device has. One that doesn't open (another sync code's, damaged) is skipped. */
+/** Takes in what's newer than what this device has. One that doesn't open (another sync code's, damaged) is skipped: returns how many were. */
 export function vaultIn(v: unknown, key: Uint8Array) {
-  if (!v || typeof v !== "object") return;
+  if (!v || typeof v !== "object") return 0;
   const k = sub(key), was = seen(k);
+  let shut = 0;
   for (const [n, e] of Object.entries(v as Vault)) {
     if (!NAMES.includes(n) || !e || typeof e.at !== "number" || typeof e.blob !== "string" || e.at <= (was[n]?.at ?? 0)) continue;
     try {
@@ -56,8 +57,9 @@ export function vaultIn(v: unknown, key: Uint8Array) {
       set(n, val);
       was[n] = { m: mac(k, val), at: e.at, blob: e.blob };
     } catch {
-      /* not ours to open */
+      shut++; // not ours to open
     }
   }
   keep(k, was);
+  return shut;
 }

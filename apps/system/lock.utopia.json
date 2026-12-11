@@ -1,0 +1,77 @@
+{
+  "name": "One app only",
+  "description": "Utopia opens straight into one app and shows nothing else, until you change it here.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-lock",
+    "icon": "🔒",
+    "computed": {
+      "/moreOn": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": [{}], "else": [] } },
+      "/shown": { "@call": "take", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/apps" }, "search": { "@path": "/find" } } }, "n": 8 } },
+      "/chosen": { "@call": "find", "args": { "list": { "@path": "/$sys/apps" }, "id": { "@path": "/pick" } } },
+      "/tip": { "@call": "filter", "args": { "list": { "@path": "/tips" }, "where": { "os": { "@path": "/$sys/os" } } } }
+    },
+    "actions": {
+      "more": [{ "toggle": "/more" }],
+      "pick": [{ "set": "/pick", "to": { "@path": "/$event/id" } }],
+      "lock": [{ "native": "sys.lock.lockTo", "args": { "app": { "@path": "/pick" }, "pin": { "@path": "/pin" } } }],
+      "all": [{ "native": "sys.lock.showAll" }],
+      "hello": [{ "native": "sys.lock.passkey", "args": { "on": { "@call": "not", "args": { "value": { "@path": "/$event/on" } } } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "more": false,
+          "find": "",
+          "pick": "",
+          "pin": "",
+          "tips": [
+            { "os": "android", "text": "Android then pins the screen too, so the phone stays in Utopia. In Android Settings › Security › App pinning, turn on locking the phone before unpinning so nobody can unpin it by holding Back and Overview." },
+            { "os": "ios", "text": "For a full lock on iPhone, also turn on Guided Access (Settings › Accessibility › Guided Access) and triple-click the side button in Utopia." },
+            { "os": "web", "text": "It can't stop someone closing the window." }
+          ]
+        },
+        "components": [
+          { "id": "moreBtn", "component": "Button", "variant": "borderless", "child": "moreRow", "action": { "event": { "name": "more" } }, "@accessibility": { "label": { "@path": "/$sys/t/settings.more" } } },
+          { "id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"] },
+          { "id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": "expand-less", "else": "expand-more" } } },
+          { "id": "moreText", "component": "Text", "text": { "@path": "/$sys/t/settings.more" } },
+          { "id": "morePanel", "component": "Column", "children": { "componentId": "moreBody", "path": "/moreOn" } },
+          { "id": "moreBody", "component": "Column", "children": ["hello", "tip"] },
+          { "id": "root", "component": "Column", "children": ["intro", "current", "find", "picks", "pin", "go", "codeNote", "moreBtn", "morePanel"] },
+          { "id": "intro", "component": "Text", "variant": "caption", "text": "Opens straight into one app and hides the rest. Come back here from the gear in that app." },
+          { "id": "current", "component": "Column", "children": { "componentId": "currentRow", "path": "/$sys/lock/current" } },
+          { "id": "currentRow", "component": "Row", "align": "center", "children": ["currentText", "allBtn"] },
+          { "id": "currentText", "component": "Text", "weight": 1, "text": { "@call": "formatString", "args": { "value": "Showing only ${icon} ${name}${code}" } } },
+          { "id": "allBtn", "component": "Button", "child": "allText", "action": { "event": { "name": "all" } } },
+          { "id": "allText", "component": "Text", "text": "Show all apps" },
+          { "id": "find", "component": "TextField", "placeholder": "Find an app", "value": { "@path": "/find" }, "@accessibility": { "label": "Find an app to show alone" } },
+          { "id": "picks", "component": "Column", "children": { "componentId": "pickBtn", "path": "/shown" } },
+          { "id": "pickBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "id" }, "b": { "@path": "/pick" } } }, "then": "primary", "else": "borderless" } }, "child": "pickText", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } } },
+          { "id": "pickText", "component": "Text", "text": { "@call": "formatString", "args": { "value": "${icon} ${name}" } } },
+          { "id": "pin", "component": "TextField", "variant": "pin", "label": "Exit code", "placeholder": { "@call": "if", "args": { "condition": { "@path": "/$sys/lock/keeps" }, "then": "New exit code (empty keeps yours)", "else": "Exit code (optional, 4+ digits)" } }, "value": { "@path": "/pin" }, "@accessibility": { "label": "Exit code" } },
+          {
+            "id": "go", "component": "Button", "variant": "primary", "child": "goText", "action": { "event": { "name": "lock" } },
+            "@checks": [
+              { "condition": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/chosen" } } } } }, "message": "Choose an app first" },
+              { "condition": { "@call": "regex", "args": { "value": { "@path": "/pin" }, "pattern": "^(\\d{4,12})?$" } }, "message": "Pick an exit code of 4 to 12 digits" }
+            ]
+          },
+          { "id": "goText", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/chosen" } } } } }, "then": { "@call": "formatString", "args": { "value": "Show only ${/chosen/name}" } }, "else": "Choose an app first" } } },
+          { "id": "hello", "component": "Column", "children": { "componentId": "helloBox", "path": "/$sys/lock/hello" } },
+          { "id": "helloBox", "component": "Column", "children": ["helloBtn", "helloSub"] },
+          { "id": "helloSub", "component": "Text", "variant": "caption", "text": "Saves a passkey for this site on the first check" },
+          { "id": "helloBtn", "component": "CheckBox", "variant": "switch", "label": "Touch ID or Windows Hello instead of the code", "value": { "@path": "on" }, "action": { "event": { "name": "hello", "context": { "on": { "@path": "on" } } } }, "@accessibility": { "label": "Use Touch ID or Windows Hello for the exit code" } },
+          { "id": "codeNote", "component": "Text", "variant": "caption", "text": "With an exit code, leaving takes Face ID, fingerprint or the code." },
+          { "id": "tip", "component": "Column", "children": { "componentId": "tipText", "path": "/tip" } },
+          { "id": "tipText", "component": "Text", "variant": "caption", "text": { "@path": "text" } }
+        ]
+      }
+    }
+  ]
+}

@@ -69,7 +69,7 @@ export function toIcs(p: Published, selfUrl: string): string {
   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
-export function toHtml(p: Published, selfUrl: string): string {
+function toHtml(p: Published, selfUrl: string): string {
   const body = bodyField(p), rows = p.items.map((it) => {
     const extra = Object.keys(p.fields).filter((f) => f !== titleField(p) && f !== body && str(it[f])).map((f) => `<span class="k">${htmlEsc(f)}</span> ${htmlEsc(str(it[f]))}`).join(" · ");
     return `    <li><h2>${htmlEsc(titleOf(p, it))}</h2>${bodyOf(p, it) ? `<p>${htmlEsc(bodyOf(p, it))}</p>` : ""}${extra ? `<p class="m">${extra}</p>` : ""}</li>`;

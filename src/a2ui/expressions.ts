@@ -45,7 +45,7 @@ export function tryEvaluate(value: unknown, ctx: EvalContext): unknown {
   }
 }
 
-export function readPath(path: string, ctx: EvalContext): unknown {
+function readPath(path: string, ctx: EvalContext): unknown {
   const segments = resolvePath(path, ctx.scope.base);
   if (!segments) throw new ExpressionError(`Invalid path "${path}"`);
   return getAt(ctx.data, segments);
@@ -72,7 +72,7 @@ function evalNode(value: unknown, ctx: EvalContext, depth: number, budget: Budge
   return out;
 }
 
-export function callFunction(name: string, args: Record<string, unknown>, ctx: EvalContext, budget: Budget = { calls: 0 }): unknown {
+function callFunction(name: string, args: Record<string, unknown>, ctx: EvalContext, budget: Budget = { calls: 0 }): unknown {
   if (++budget.calls > MAX_CALLS) throw new ExpressionError("Function call budget exceeded");
   if (name === "@index") return currentIndex(ctx.scope) + (typeof args.offset === "number" ? args.offset : 0);
   const fn = Object.prototype.hasOwnProperty.call(ctx.functions, name) ? ctx.functions[name] : undefined;

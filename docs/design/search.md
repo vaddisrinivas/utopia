@@ -29,11 +29,11 @@ A route (`/find`, auto-registered by expo-router) reached from the home header's
 (`src/app/index.tsx`). A debounced query, results grouped by app with the app's icon and a per-app count; a
 tap opens the item via its deep link (`/app/[id]` with an `item` param the app may use to focus the item).
 
-## Offering to the OS — `src/utopia/search.ts` (`osItems`) + `src/shell/osSearch.ts`
+## Offering to the OS — `src/utopia/search.ts` (`osItems`) + `packages/native/osSearch.ts`
 
 - `osItems(index)` is a **pure** function → `OSItem[]` (`{ id, app, appName, title, subtitle, url, keywords }`),
   so the payload is unit-tested without any native module.
-- `src/shell/osSearch.ts` is the native boundary: `registerOSIndexer(fn)`, `osSearchAvailable()`,
+- `packages/native/osSearch.ts` is the native boundary: `registerOSIndexer(fn)`, `osSearchAvailable()`,
   `publishOSIndex(items)`, `clearOSIndex()`. It is a no-op until a native build registers an indexer, so it
   compiles and runs everywhere (web, tests, and a worktree with no `android/`/`ios/`). The screen calls
   `publishOSIndex(osItems(index))` on focus. `publishOSIndex` never throws — a native failure returns 0.

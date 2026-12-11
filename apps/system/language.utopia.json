@@ -1,0 +1,34 @@
+{
+  "name": "Language",
+  "description": "Utopia's own words: the device's language or one picked here. A change saves and reloads Utopia.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-language",
+    "icon": "🌐",
+    "actions": {
+      "set": [{ "native": "sys.language.set", "args": { "v": { "@path": "/$event/v" } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["langs", "note"] },
+          { "id": "langs", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/language/langs" } },
+          { "id": "note", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/language.note" } },
+          { "id": "pill", "component": "Row", "children": ["pillOn", "pillOff"] },
+          { "id": "pillOn", "component": "Column", "children": { "componentId": "onBtn", "path": "on" } },
+          { "id": "pillOff", "component": "Column", "children": { "componentId": "offBtn", "path": "off" } },
+          { "id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
+          { "id": "onText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "offBtn", "component": "Button", "child": "offText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
+          { "id": "offText", "component": "Text", "text": { "@path": "label" } }
+        ]
+      }
+    }
+  ]
+}

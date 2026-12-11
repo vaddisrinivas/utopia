@@ -4,7 +4,7 @@
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { check, initialData, lint, type UtopiaPackage } from "../src/utopia/package";
-import { forge, type Spec } from "../src/utopia/forge";
+import { forge, type Spec } from "../packages/forge/forge";
 
 /** --rebuild: give apps forged before a forge change what it now adds, without re-forging them (many were edited or improved since):
  * the widget and shares, each only if the app has none and the data it names is there, and only if the app stays valid and lint-clean. */

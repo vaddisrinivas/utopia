@@ -1,4 +1,4 @@
-import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "./forge";
+import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "../../packages/forge/forge";
 import { check, lint, type UtopiaPackage } from "./package";
 import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
 
@@ -14,7 +14,7 @@ const KNOWN = [
 ] as const;
 export const known = (key: string) => KNOWN.find(([p]) => key.startsWith(p))!;
 
-export type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string };
 type Effort = "low" | "medium" | "high";
 /** A model to talk to. `small` ones (on the device) build apps only the guided way. `schema` holds the reply to a JSON Schema. Scripts and tests make their own. */
 export type AI = { name: string; small?: boolean; reply: (messages: Msg[], effort: Effort, system?: string, schema?: object) => Promise<string> };
@@ -65,18 +65,28 @@ const claude = (key: string, model: string): AI => ({
 type Session = { prompt(text: string, o?: { responseConstraint?: object }): Promise<string>; destroy(): void };
 type BuiltIn = { availability(): Promise<string>; create(o: { initialPrompts: { role: string; content: string }[] }): Promise<Session> };
 const builtIn = () => (globalThis as { LanguageModel?: BuiltIn }).LanguageModel;
-/** "available", "downloadable" (the browser fetches it on first use) or "" when this browser has none. */
-export const onDevice = async () => (await builtIn()?.availability().catch(() => "")) ?? "";
+/** The OS's own model through modules/utopia-voice: Apple Foundation Models (iOS, iPadOS, macOS 26+) or Gemini Nano (Android's AICore). */
+type Native = { aiStatus?(): Promise<string>; aiReply?(system: string, messages: string, schema: string): Promise<string> };
+const native = () => (globalThis as { expo?: { modules?: { UtopiaVoice?: Native } } }).expo?.modules?.UtopiaVoice;
+/** "available", "downloadable" (fetched on first use) or "" when this device has no model of its own. */
+export const onDevice = async () => {
+  const n = native();
+  return (n?.aiStatus ? await n.aiStatus().catch(() => "") : await builtIn()?.availability().catch(() => "")) ?? "";
+};
 const device: AI = {
   name: "On this device",
   small: true,
   reply: async (messages, _effort, system, schema) => {
+    const n = native();
+    if (n?.aiReply) return n.aiReply(system ?? "", JSON.stringify(messages), schema ? JSON.stringify(schema) : "");
     const lm = builtIn();
-    if (!lm || !(await onDevice()).match(/available|download/)) throw new Error("This browser has no built-in AI");
+    if (!lm || !(await onDevice()).match(/available|download/)) throw new Error("This device has no built-in AI");
     const s = await lm.create({ initialPrompts: [...(system ? [{ role: "system", content: system }] : []), ...messages.slice(0, -1)] });
     try { return await s.prompt(messages.at(-1)!.content, schema ? { responseConstraint: schema } : undefined); } finally { s.destroy(); }
   },
 };
+/** This device's own model (whether it is ready: onDevice). */
+export const deviceAI = () => device;
 
 /**
  * Your own AI, from Settings: a server address (any OpenAI-style one; `device` for the browser's model) and/or a key.
@@ -153,6 +163,3 @@ export async function guided(ai: AI, description: string, onStatus?: (s: string)
 /** The `ask` op: a short text answer for a running app. */
 export const ask = (ai: AI, prompt: string) =>
   ai.reply([{ role: "user", content: prompt }], "low", "You are the assistant inside a small personal app. Answer concisely and practically. Plain text unless asked for JSON.");
-
-/** Shell chat: a conversation about everything in the person's apps. */
-export const chat = (ai: AI, messages: Msg[], system: string) => ai.reply(messages, "low", system);

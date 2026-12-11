@@ -1,4 +1,4 @@
-// Tapping a push (src/utopia/pushTaps.ts): parsing a push's action link, opening an app, and — the point — running an action
+// Tapping a push (packages/native/pushTaps.ts): parsing a push's action link, opening an app, and — the point — running an action
 // only when runlink's own consent (off by default) allows it. Mocks match runlink.test, plus a fake expo-notifications.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,7 +8,7 @@ const nt = vi.hoisted(() => ({ last: null as unknown, listener: null as ((r: unk
 
 vi.mock("react-native", () => ({ Platform: plat }));
 vi.mock("../src/utopia/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
-vi.mock("../src/utopia/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a), { ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a), { ok: true, text: "Done" }) }));
 vi.mock("../src/utopia/lock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("expo-notifications", () => ({
   getLastNotificationResponseAsync: vi.fn(async () => nt.last),
@@ -18,7 +18,7 @@ vi.mock("expo-notifications", () => ({
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
-const { linkToRun, startPushTaps } = await import("../src/utopia/pushTaps");
+const { linkToRun, startPushTaps } = await import("../packages/native/pushTaps");
 const { agree, setLinks } = await import("../src/utopia/runlink");
 
 const tasks = { name: "Tasks", utopia: { id: "tasks", actions: { clearDone: [{ each: { path: "/tasks" }, do: [{ remove: "/tasks", id: { path: "/$event/item/id" } }] }] } } };

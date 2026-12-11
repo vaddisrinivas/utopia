@@ -1,0 +1,46 @@
+{
+  "name": "History",
+  "description": "The last 5 versions of an app and its data, kept before something replaced them.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-history",
+    "icon": "🕘",
+    "actions": {
+      "restore": [{ "native": "sys.history.restore", "args": { "at": { "@path": "/$event/at" }, "app": { "@path": "/$event/app" } }, "into": "/error" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "error": [] },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["intro", "error", "empty", "kept"] },
+          { "id": "error", "component": "Column", "children": { "componentId": "banner", "path": "/error" } },
+          { "id": "banner", "component": "Card", "child": "bannerRow", "@accessibility": { "live": "assertive" } },
+          { "id": "bannerRow", "component": "Row", "align": "center", "children": ["bannerIcon", "bannerText"] },
+          { "id": "bannerIcon", "component": "Glyph", "name": "error-outline", "color": "bad", "size": 20, "@accessibility": { "hidden": true } },
+          { "id": "bannerText", "component": "Text", "weight": 1, "text": { "@path": "msg" } },
+          { "id": "intro", "component": "Text", "variant": "caption", "text": { "@call": "formatString", "args": { "value": "Before an update, a replace, a remix, Reset data, an import or a sync changes ${/$sys/history/name}, the app and its data are kept here: the last 5, on this device only." } } },
+          { "id": "empty", "component": "Column", "children": { "componentId": "emptyBox", "path": "/$sys/history/empty" } },
+          { "id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"] },
+          { "id": "emptyIcon", "component": "Icon", "name": "history" },
+          { "id": "emptyText", "component": "Text", "variant": "caption", "text": "Nothing kept yet." },
+          { "id": "kept", "component": "Column", "children": { "componentId": "card", "path": "/$sys/history/kept" } },
+          { "id": "card", "component": "Card", "child": "cardBody" },
+          { "id": "cardBody", "component": "Column", "children": ["why", "sub", "buttons"] },
+          { "id": "why", "component": "Text", "text": { "@path": "why" } },
+          { "id": "sub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "buttons", "component": "Row", "children": ["dataBtn", "other"] },
+          { "id": "dataBtn", "component": "Button", "variant": "primary", "child": "dataText", "action": { "event": { "name": "restore", "context": { "at": { "@path": "at" }, "app": false } } } },
+          { "id": "dataText", "component": "Text", "text": "Restore data" },
+          { "id": "other", "component": "Row", "children": { "componentId": "appBtn", "path": "other" } },
+          { "id": "appBtn", "component": "Button", "child": "appText", "action": { "event": { "name": "restore", "context": { "at": { "@path": "at" }, "app": true } } } },
+          { "id": "appText", "component": "Text", "text": "Restore app and data" }
+        ]
+      }
+    }
+  ]
+}

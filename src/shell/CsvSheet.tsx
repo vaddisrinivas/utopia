@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { Banner, Btn, H, Muted, Row, Sheet, toast } from "../renderer/ui";
 import { theme } from "../renderer/theme";
 import { csvLists, csvName, exportCsv, parseImport, withItems, type Import } from "../utopia/csv";
-import { pickText, sendFile } from "../utopia/files";
+import { pickText, sendFile } from "../../packages/native/files";
 import { library } from "../utopia/device";
 import type { UtopiaPackage } from "../utopia/package";
 

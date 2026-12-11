@@ -1,13 +1,13 @@
 // N5 · MCP both ways.
 // 1. An MCP server as a connector (transport "mcp"): an app calls MCP tools the same declarative op way (src/utopia/connector.ts).
-// 2. Utopia as an MCP server (runner/mcp.ts): it offers this device's apps, data and registered actions to an outside agent.
+// 2. Utopia as an MCP server (packages/runner/mcp.ts): it offers this device's apps, data and registered actions to an outside agent.
 // Both exercised against a fake MCP server over a fake fetch; the connector relay path is also run through the real relay.
 import { mkdtempSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
-import { makeMcpServer, mcpListener, type McpDeps } from "../runner/mcp";
+import { makeMcpServer, mcpListener, type McpDeps } from "../packages/runner/mcp";
 import type { Action } from "../src/utopia/registry";
 
 // --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw (`seen`: past the handshake; `all`: everything). ---
@@ -191,7 +191,7 @@ describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   });
 });
 
-// --- Direction 2: Utopia offered as an MCP server (runner/mcp.ts). ---
+// --- Direction 2: Utopia offered as an MCP server (packages/runner/mcp.ts). ---
 const ACTIONS: Record<string, Action[]> = {
   notes: [{ app: "notes", appName: "Notes", icon: "📝", action: "add", name: "Add note", args: [{ name: "title", type: "text" }, { name: "pinned", type: "bool" }] }],
   secret: [{ app: "secret", appName: "Secret", action: "wipe", name: "Wipe", args: [] }],
@@ -232,6 +232,14 @@ describe("direction 2 — Utopia as an MCP server", () => {
     expect(listed.map((a) => a.id)).toEqual(["notes"]); // Secret is hidden
     const read = (await s.rpc({ id: 4, method: "tools/call", params: { name: "read_app", arguments: { app: "secret" } } })) as { result: { isError?: boolean } };
     expect(read.result.isError).toBe(true); // not shared
+  });
+
+  it("publish puts an event only on an opted-in app's topic", async () => {
+    const got: unknown[] = [], s = makeMcpServer(deps({ publish: (t, d) => void got.push([t, d]) }));
+    const call = (topic: string) => s.rpc({ id: 9, method: "tools/call", params: { name: "publish", arguments: { topic, data: { n: 1 } } } }) as Promise<{ result: { isError?: boolean } }>;
+    expect((await call("notes.pinged")).result.isError).toBeUndefined();
+    expect((await call("secret.pinged")).result.isError).toBe(true);
+    expect(got).toEqual([["notes.pinged", { n: 1 }]]);
   });
 
   it("tools/call runs a registered action; refuses one on an app not opted in or an unknown action", async () => {

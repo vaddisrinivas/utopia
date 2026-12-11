@@ -1,7 +1,7 @@
 # Shared data types: apps that speak the same shapes
 
 Utopia already moves data between apps: `shares`/`uses` (one app reads another's named list, with consent) and
-Workflows (`src/utopia/flows.ts`). But both rely on a *private agreement*: the consumer names the exact producer
+Workflows (`packages/runner/flows.ts`). But both rely on a *private agreement*: the consumer names the exact producer
 (`uses: ["todo/items"]`) and must know its field names. Shared types remove that agreement. A to-do app and a
 calendar app that both speak `task` interoperate without either naming the other.
 

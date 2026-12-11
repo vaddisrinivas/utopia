@@ -20,6 +20,7 @@ Search above, or start here:
 - [Storage and sync](storage.md): this device, a folder, Google Drive, Drime, your own relay.
 - [Data and backup](data-backup.md): back up, restore, undo.
 - [Import](importers.md): Notion, Todoist, Google Keep, Apple Notes, CSV.
+- [Calendars](calendars.md): day, week and month views, repeats, time zones, invites; sync with Google Calendar, CalDAV, .ics and your phone.
 - [Search](search.md): one search across all your apps.
 - [Privacy dashboard](privacy.md): what each app read, called and shared.
 
@@ -27,7 +28,9 @@ Search above, or start here:
 
 - [Connectors](connectors.md): your MCP servers (Composio, Pipedream, Nango, your own), for apps, Workflows and the Assistant.
 - [Workflows](workflows.md): rules on items, time, battery, network, place and outside services.
+- [Modes](modes.md): Work, Sleep, Drive: apps on home, quiet, theme and commands, switched by Focus, Wi-Fi, Bluetooth, time or routines.
 - [Action links and NFC](action-links.md): run an action from a link, QR code or tag.
+- [Ask Utopia](assistant.md): the assistant does anything you can do by hand, on this device's own AI first.
 - [Siri, Assistant and Gemini](voice.md): open apps, add to lists and run actions by voice, Shortcuts and Spotlight.
 - [Share into Utopia](share-into.md): send things from other apps into a list.
 - [Sharing and roles](sharing.md): live shared data with other people.
@@ -38,10 +41,12 @@ Search above, or start here:
 
 - [Home screen and widgets](home.md)
 - [Themes and accessibility](themes-accessibility.md)
+- [Languages](languages.md): eleven languages, right to left, Translate this app.
 - [One app only](one-app.md) and [child apps](child-apps.md)
 
 ## Device features
 
+- [Writing, links and sketches](writing.md): rich text, checklists, [[note links]], folders, drawing, text from a photo.
 - [Barcodes and QR codes](barcodes.md)
 - [Health data](health.md)
 

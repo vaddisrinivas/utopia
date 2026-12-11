@@ -1,0 +1,39 @@
+{
+  "name": "Accessibility",
+  "description": "Text size, high contrast and reduce motion. A change saves and reloads Utopia.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-accessibility",
+    "icon": "♿",
+    "actions": {
+      "set": [{ "native": "sys.accessibility.set", "args": { "what": { "@path": "/$event/what" }, "v": { "@path": "/$event/v" } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["scaleHead", "scale", "contrastHead", "contrast", "motionHead", "motion", "note"] },
+          { "id": "scaleHead", "component": "Text", "text": { "@path": "/$sys/t/accessibility.textScale" } },
+          { "id": "scale", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/accessibility/scale" } },
+          { "id": "contrastHead", "component": "Text", "text": { "@path": "/$sys/t/accessibility.contrast" } },
+          { "id": "contrast", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/accessibility/contrast" } },
+          { "id": "motionHead", "component": "Text", "text": { "@path": "/$sys/t/accessibility.motion" } },
+          { "id": "motion", "component": "List", "direction": "horizontal", "children": { "componentId": "pill", "path": "/$sys/accessibility/motion" } },
+          { "id": "note", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/accessibility.note" } },
+          { "id": "pill", "component": "Row", "children": ["pillOn", "pillOff"] },
+          { "id": "pillOn", "component": "Column", "children": { "componentId": "onBtn", "path": "on" } },
+          { "id": "pillOff", "component": "Column", "children": { "componentId": "offBtn", "path": "off" } },
+          { "id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
+          { "id": "onText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "offBtn", "component": "Button", "child": "offText", "action": { "event": { "name": "set", "context": { "what": { "@path": "what" }, "v": { "@path": "id" } } } } },
+          { "id": "offText", "component": "Text", "text": { "@path": "label" } }
+        ]
+      }
+    }
+  ]
+}

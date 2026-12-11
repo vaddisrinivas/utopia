@@ -1,0 +1,28 @@
+{
+  "name": "Keyboard shortcuts",
+  "description": "The keyboard shortcuts on the web and a Mac; phones have none.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-shortcuts",
+    "icon": "⌨️",
+    "actions": {
+
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": { "componentId": "key", "path": "/$sys/shortcuts/list" } },
+          { "id": "key", "component": "Row", "children": ["keyWhat", "keyKeys"] },
+          { "id": "keyWhat", "component": "Text", "weight": 1, "text": { "@path": "what" } },
+          { "id": "keyKeys", "component": "Text", "variant": "caption", "text": { "@path": "k" } }
+        ]
+      }
+    }
+  ]
+}

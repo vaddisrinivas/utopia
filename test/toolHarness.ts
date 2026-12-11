@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { check, parsePackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 import { toolApp } from "../packages/tools/app";
+import { withWebp } from "../packages/tools/image-webp";
 import { isBytes, type Out, type Tool } from "../packages/tools/kit";
 import { runTool, show, type FileIO } from "../packages/tools/run";
 
@@ -21,7 +22,7 @@ for (const t of list)
     });
     t.tests.forEach(([input, check], n) =>
       it(`test ${n + 1}`, async () => {
-        const got = await t.run(structuredClone(await input)), want = typeof check === "function" ? check : await check;
+        const args = await input, got = await withWebp(() => t.run(structuredClone(args))), want = typeof check === "function" ? check : await check;
         if (typeof want === "function") expect(await want(got), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
         else expect(same(got, want), `got ${JSON.stringify(got)?.slice(0, 300)}`).toBe(true);
       }),

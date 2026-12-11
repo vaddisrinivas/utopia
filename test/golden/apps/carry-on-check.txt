@@ -23,6 +23,12 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Item"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Text#tip text="Liquids: 100 ml or less each, in one clear bag (2 in yours)." variant="caption"
     Row#stats align="center"
       Stat#st_count label="Items" value=9
@@ -88,6 +94,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New item"
     TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Laptop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8496b84691
+    TextField#in_who label="Who packs it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_where label="Goes in" displayStyle="chips" value=["Backpack"] options=[{"label":"Backpack","value":"Backpack"},{"label":"Poc…#68bff0e9ca
     ChoicePicker#in_group label="Group" displayStyle="chips" value=["Other"] options=[{"label":"Clothes","value":"Clothes"},{"label":"Toile…#cb4bade2d1
     Slider#in_qty label="How many" min=1 max=10 steps=9 value=1
@@ -104,6 +111,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit item"
     TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Laptop" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8496b84691
+    TextField#in_who label="Who packs it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_where label="Goes in" displayStyle="chips" value=["Backpack"] options=[{"label":"Backpack","value":"Backpack"},{"label":"Poc…#68bff0e9ca
     ChoicePicker#in_group label="Group" displayStyle="chips" value=["Other"] options=[{"label":"Clothes","value":"Clothes"},{"label":"Toile…#cb4bade2d1
     Slider#in_qty label="How many" min=1 max=10 steps=9 value=1
@@ -129,6 +137,7 @@ edit button={"id":"s8"} →edit
   /draft/where = "Checked"
   /ui/editing = "s8"
   headless ok "Done" #cb9d3988e7
+invite button={} native=[["invite",null]]
 new button={} →add
   headless ok "Done" #6cd716b7b0
 photo button={} native=[["pickImage",{"camera":true}]]
@@ -200,11 +209,12 @@ unpack button={} toast=["Everything unticked for the next trip"]
 weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"https://geocoding-api.open-meteo.com/v1/search?count=1&name=Lisbon"}]]
   headless ok "Add where you're going first" #6cd716b7b0
 
-## expressions ×44
+## expressions ×45
 {"@call":"and","args":{"values":[{"@call":…#b9d1cc2a83 → false
 {"@call":"and","args":{"values":[{"@call":…#953df4625b → false
 {"@call":"and","args":{"values":[{"@path":…#fcbf4207b3 → false
 {"@call":"concat","args":{"values":[{"@pat…#bfbbafec90 → "\n☐ ×  ()"
+{"@call":"concat","args":{"values":[{"@pat…#d42d98027c → ""
 {"@call":"count","args":{"list":{"@path":"…#6fffb9dd1d → 3
 {"@call":"count","args":{"list":{"@path":"…#89b39040ae → 2
 {"@call":"eq","args":{"a":{"@call":"count"…#7cf14cd9e4 → true

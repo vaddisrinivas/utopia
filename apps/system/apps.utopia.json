@@ -1,0 +1,57 @@
+{
+  "name": "Apps",
+  "description": "Every installed app: how much it keeps, repair, clear or remove.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-apps",
+    "icon": "🧩",
+    "actions": {
+      "repair": [{ "native": "sys.apps.repair", "args": { "id": { "@path": "/$event/id" } } }],
+      "ask": [{ "native": "sys.apps.ask", "args": { "id": { "@path": "/$event/id" }, "kind": { "@path": "/$event/kind" } } }],
+      "yes": [{ "native": "sys.apps.yes" }],
+      "cancel": [{ "native": "sys.apps.cancel" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["empty", "list"] },
+          { "id": "empty", "component": "Column", "children": { "componentId": "emptyText", "path": "/$sys/apps/empty" } },
+          { "id": "emptyText", "component": "Text", "variant": "caption", "text": "No apps installed." },
+          { "id": "list", "component": "Column", "children": { "componentId": "app", "path": "/$sys/apps/list" } },
+          { "id": "app", "component": "Card", "child": "appBody" },
+          { "id": "appBody", "component": "Column", "children": ["head", "buttons", "ask"] },
+          { "id": "head", "component": "Row", "align": "center", "children": ["tile", "headText", "failing"] },
+          {"id": "tile", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 36, "@accessibility": {"hidden": true}},
+          { "id": "headText", "component": "Column", "weight": 1, "children": ["name", "sub"] },
+          { "id": "name", "component": "Text", "text": { "@path": "name" } },
+          { "id": "sub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "failing", "component": "Row", "children": { "componentId": "failIcon", "path": "failing" } },
+          { "id": "failIcon", "component": "Icon", "name": "error" },
+          { "id": "buttons", "component": "Row", "children": ["repair", "clearBtn", "removeBtn"] },
+          { "id": "repair", "component": "Row", "children": { "componentId": "repairBtn", "path": "failing" } },
+          { "id": "repairBtn", "component": "Button", "variant": "primary", "child": "repairText", "action": { "event": { "name": "repair", "context": { "id": { "@path": "id" } } } } },
+          { "id": "repairText", "component": "Text", "text": "Repair with AI" },
+          { "id": "clearBtn", "component": "Button", "variant": "borderless", "child": "clearText", "@accessibility": { "label": { "@path": "clearA11y" } }, "action": { "event": { "name": "ask", "context": { "id": { "@path": "id" }, "kind": "clear" } } } },
+          { "id": "clearText", "component": "Text", "text": "Clear data" },
+          { "id": "removeBtn", "component": "Button", "variant": "danger", "child": "removeText", "@accessibility": { "label": { "@path": "removeA11y" } }, "action": { "event": { "name": "ask", "context": { "id": { "@path": "id" }, "kind": "remove" } } } },
+          { "id": "removeText", "component": "Text", "text": "Remove" },
+          { "id": "ask", "component": "Column", "children": { "componentId": "asking", "path": "ask" } },
+          { "id": "asking", "component": "Column", "children": ["askTitle", "askNote", "askRow"] },
+          { "id": "askTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "askNote", "component": "Text", "variant": "caption", "text": { "@path": "note" } },
+          { "id": "askRow", "component": "Row", "children": ["yesBtn", "noBtn"] },
+          { "id": "yesBtn", "component": "Button", "variant": "danger", "child": "yesText", "action": { "event": { "name": "yes" } } },
+          { "id": "yesText", "component": "Text", "text": { "@path": "yes" } },
+          { "id": "noBtn", "component": "Button", "variant": "borderless", "child": "noText", "action": { "event": { "name": "cancel" } } },
+          { "id": "noText", "component": "Text", "text": { "@path": "cancel" } }
+        ]
+      }
+    }
+  ]
+}

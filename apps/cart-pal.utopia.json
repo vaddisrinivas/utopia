@@ -1115,6 +1115,9 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         },
@@ -1275,6 +1278,9 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         },
@@ -3302,6 +3308,11 @@
       }
      ]
     }
+   ],
+   "invite": [
+    {
+     "native": "invite"
+    }
    ]
   },
   "accepts": {
@@ -3309,7 +3320,10 @@
     "text": "name",
     "file": "photo"
    }
-  }
+  },
+  "blocks": [
+   "sharing"
+  ]
  },
  "messages": [
   {
@@ -3852,6 +3866,7 @@
       "component": "Column",
       "children": [
        "head",
+       "sharebar",
        "tabs"
       ]
      },
@@ -5052,56 +5067,83 @@
        "args": {
         "values": [
          {
-          "@path": "aisle"
-         },
-         {
-          "@call": "if",
+          "@call": "concat",
           "args": {
-           "condition": {
-            "@call": "not",
-            "args": {
-             "value": {
-              "@call": "isEmpty",
-              "args": {
-               "value": {
-                "@path": "note"
+           "values": [
+            {
+             "@path": "aisle"
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "note"
+                  }
+                 }
+                }
                }
-              }
+              },
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 " · ",
+                 {
+                  "@path": "note"
+                 }
+                ]
+               }
+              },
+              "else": ""
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "code"
+                  }
+                 }
+                }
+               }
+              },
+              "then": " · 🔳",
+              "else": ""
              }
             }
-           },
-           "then": {
-            "@call": "concat",
-            "args": {
-             "values": [
-              " · ",
-              {
-               "@path": "note"
-              }
-             ]
-            }
-           },
-           "else": ""
+           ]
           }
          },
          {
           "@call": "if",
           "args": {
            "condition": {
-            "@call": "not",
+            "@call": "isEmpty",
             "args": {
              "value": {
-              "@call": "isEmpty",
-              "args": {
-               "value": {
-                "@path": "code"
-               }
-              }
+              "@path": "who"
              }
             }
            },
-           "then": " · 🔳",
-           "else": ""
+           "then": "",
+           "else": {
+            "@call": "formatString",
+            "args": {
+             "value": " · 👤 ${who}"
+            }
+           }
           }
          }
         ]
@@ -5165,6 +5207,10 @@
       "id": "r_edit_i",
       "component": "Icon",
       "name": "edit"
+     },
+     {
+      "id": "sharebar",
+      "component": "ShareBar"
      }
     ]
    }
@@ -5223,6 +5269,7 @@
       "align": "center",
       "children": [
        "in_name",
+       "in_who",
        "b_mic",
        "b_scan"
       ]
@@ -5830,6 +5877,16 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Who's getting it",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      },
+      "placeholder": "Anyone, or a name from the people you share with"
      }
     ]
    }

@@ -1,0 +1,78 @@
+{
+  "name": "Home screen",
+  "description": "Which of the three homes you see, and how the home grid looks.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-home",
+    "icon": "🏠",
+    "computed": {
+      "/style": { "@call": "filter", "args": { "list": { "@path": "/$sys/home/styles" }, "where": { "on": true } } }
+    },
+    "actions": {
+      "style": [{ "native": "sys.home.style", "args": { "v": { "@path": "/$event/v" } } }],
+      "size": [{ "native": "sys.home.set", "args": { "size": { "@path": "/$event/v" } } }],
+      "labels": [{ "native": "sys.home.set", "args": { "labels": { "@path": "/$event/v" } } }],
+      "big": [{ "native": "sys.home.set", "args": { "bigWidgets": { "@path": "/$event/v" } } }],
+      "color": [{ "native": "sys.home.set", "args": { "bg": { "color": { "@path": "/$event/v" } } } }],
+      "noBg": [{ "native": "sys.home.noBg" }],
+      "image": [{ "native": "sys.home.image" }],
+      "cover": [{ "native": "sys.home.cover", "args": { "id": { "@path": "/$event/id" } } }],
+      "noCover": [{ "native": "sys.home.noCover", "args": { "id": { "@path": "/$event/id" } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["styles", "about", "custom", "sizeHead", "sizes", "labelHead", "labels", "bigHead", "big", "bgHead", "swatches", "bgRow", "coverHead", "folders", "note"] },
+          { "id": "styles", "component": "Row", "children": { "componentId": "stylesBtn", "path": "/$sys/home/styles" } },
+          { "id": "stylesBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@path": "on" }, "then": "primary", "else": "default" } }, "child": "stylesText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "style", "context": { "v": { "@path": "v" } } } } },
+          { "id": "stylesText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "about", "component": "Column", "children": { "componentId": "aboutText", "path": "/style" } },
+          { "id": "aboutText", "component": "Text", "variant": "caption", "text": { "@path": "about" } },
+          { "id": "custom", "component": "Text", "markdown": true, "text": "**Customize**" },
+          { "id": "sizeHead", "component": "Text", "markdown": true, "text": "**Grid size**" },
+          { "id": "sizes", "component": "Row", "children": { "componentId": "sizesBtn", "path": "/$sys/home/sizes" } },
+          { "id": "sizesBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@path": "on" }, "then": "primary", "else": "default" } }, "child": "sizesText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "size", "context": { "v": { "@path": "v" } } } } },
+          { "id": "sizesText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "labelHead", "component": "Text", "markdown": true, "text": "**App names**" },
+          { "id": "labels", "component": "Row", "children": { "componentId": "labelsBtn", "path": "/$sys/home/labels" } },
+          { "id": "labelsBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@path": "on" }, "then": "primary", "else": "default" } }, "child": "labelsText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "labels", "context": { "v": { "@path": "v" } } } } },
+          { "id": "labelsText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "bigHead", "component": "Text", "markdown": true, "text": "**Larger widget tiles**" },
+          { "id": "big", "component": "Row", "children": { "componentId": "bigBtn", "path": "/$sys/home/big" } },
+          { "id": "bigBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@path": "on" }, "then": "primary", "else": "default" } }, "child": "bigText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "big", "context": { "v": { "@path": "v" } } } } },
+          { "id": "bigText", "component": "Text", "text": { "@path": "label" } },
+          { "id": "bgHead", "component": "Text", "markdown": true, "text": "**Background**" },
+          { "id": "swatches", "component": "Row", "children": ["noneBtn", "swatchList"] },
+          { "id": "noneBtn", "component": "Button", "variant": "borderless", "child": "noneGlyph", "@accessibility": { "label": "No background", "checked": { "@path": "/$sys/home/noBg" } }, "action": { "event": { "name": "noBg" } } },
+          { "id": "noneGlyph", "component": "Glyph", "name": "block", "size": 28, "color": { "@path": "/$sys/home/none" } },
+          { "id": "swatchList", "component": "Row", "children": { "componentId": "swatchBtn", "path": "/$sys/home/swatches" } },
+          { "id": "swatchBtn", "component": "Button", "variant": "borderless", "child": "swatchGlyph", "@accessibility": { "label": { "@call": "formatString", "args": { "value": "Colour ${v}" } }, "checked": { "@path": "on" } }, "action": { "event": { "name": "color", "context": { "v": { "@path": "v" } } } } },
+          { "id": "swatchGlyph", "component": "Glyph", "size": 28, "color": { "@path": "fill" }, "name": { "@call": "if", "args": { "condition": { "@path": "on" }, "then": "check-circle", "else": "circle" } } },
+          { "id": "bgRow", "component": "Row", "children": ["imageBtn", "removeList"] },
+          { "id": "imageBtn", "component": "Button", "child": "imageText", "action": { "event": { "name": "image" } } },
+          { "id": "imageText", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@path": "/$sys/home/image" }, "then": "Change image", "else": "Use an image" } } },
+          { "id": "removeList", "component": "Row", "children": { "componentId": "removeBtn", "path": "/$sys/home/bg" } },
+          { "id": "removeBtn", "component": "Button", "variant": "borderless", "child": "removeText", "action": { "event": { "name": "noBg" } } },
+          { "id": "removeText", "component": "Text", "text": "Remove" },
+          { "id": "coverHead", "component": "Column", "children": { "componentId": "coverHeadText", "path": "/$sys/home/covers" } },
+          { "id": "coverHeadText", "component": "Text", "markdown": true, "text": "**Folder covers**" },
+          { "id": "folders", "component": "Column", "children": { "componentId": "folderRow", "path": "/$sys/home/folders" } },
+          { "id": "folderRow", "component": "Row", "align": "center", "children": ["folderName", "setBtn", "clearList"] },
+          { "id": "folderName", "component": "Text", "weight": 1, "text": { "@path": "name" } },
+          { "id": "setBtn", "component": "Button", "variant": "borderless", "child": "setText", "@accessibility": { "label": { "@call": "formatString", "args": { "value": "${name}: set cover" } } }, "action": { "event": { "name": "cover", "context": { "id": { "@path": "id" } } } } },
+          { "id": "setText", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@path": "has" }, "then": "Change", "else": "Set" } } },
+          { "id": "clearList", "component": "Row", "children": { "componentId": "clearBtn", "path": "clear" } },
+          { "id": "clearBtn", "component": "Button", "variant": "borderless", "child": "clearText", "action": { "event": { "name": "noCover", "context": { "id": { "@path": "id" } } } } },
+          { "id": "clearText", "component": "Text", "text": "Clear" },
+          { "id": "note", "component": "Text", "variant": "caption", "text": "Your home look stays on this device." }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "Diagnostics",
+  "description": "The last failures and runs on this device, and crash reports. Nothing is sent until you say.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-diagnostics",
+    "icon": "🩺",
+    "actions": {
+      "copy": [{"native": "sys.diagnostics.copy"}, {"toast": {"@path": "/$sys/t/diag.copied"}}],
+      "refresh": [{"native": "sys.diagnostics.refresh"}],
+      "read": [{"native": "sys.diagnostics.read", "args": {"id": {"@path": "/$event/id"}}}],
+      "auto": [{"native": "sys.diagnostics.auto"}],
+      "send": [{"native": "sys.diagnostics.send", "args": {"id": {"@path": "/$event/id"}}}],
+      "forget": [{"native": "sys.diagnostics.forget", "args": {"id": {"@path": "/$event/id"}}}],
+      "forgetAll": [{"native": "sys.diagnostics.forgetAll"}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["note", "none", "list", "buttons", "divider", "crashHead", "crashNote", "auto", "calm", "crashes", "all"]},
+          {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/diag.note"}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/$sys/diagnostics/none"}},
+          {"id": "noneText", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/diag.none"}},
+          {"id": "list", "component": "Column", "children": {"componentId": "event", "path": "/$sys/diagnostics/list"}},
+          {"id": "event", "component": "Column", "children": ["eventMsg", "eventSub"]},
+          {"id": "eventMsg", "component": "Text", "text": {"@path": "msg"}},
+          {"id": "eventSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "buttons", "component": "Row", "align": "center", "children": ["copy", "refresh"]},
+          {"id": "copy", "component": "Button", "child": "copyText", "action": {"event": {"name": "copy"}}},
+          {"id": "copyText", "component": "Text", "text": {"@path": "/$sys/t/diag.copy"}},
+          {"id": "refresh", "component": "Button", "child": "refreshText", "action": {"event": {"name": "refresh"}}},
+          {"id": "refreshText", "component": "Text", "text": {"@path": "/$sys/t/diag.refresh"}},
+          {"id": "divider", "component": "Divider"},
+          {"id": "crashHead", "component": "Text", "markdown": true, "text": "**Crash reports**"},
+          {"id": "crashNote", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/diagnostics/crashNote"}},
+          {"id": "auto", "component": "Column", "children": {"componentId": "autoRow", "path": "/$sys/diagnostics/auto"}},
+          {"id": "autoRow", "component": "Row", "align": "center", "children": ["autoText", "autoSwitch"]},
+          {"id": "autoText", "component": "Column", "weight": 1, "children": ["autoTitle", "autoSub"]},
+          {"id": "autoTitle", "component": "Text", "text": "Send automatically"},
+          {"id": "autoSub", "component": "Text", "variant": "caption", "text": "New crash reports go as they happen"},
+          {"id": "autoSwitch", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "action": {"event": {"name": "auto"}}, "@accessibility": {"label": "Send crash reports automatically"}},
+          {"id": "calm", "component": "Column", "children": {"componentId": "calmText", "path": "/$sys/diagnostics/calm"}},
+          {"id": "calmText", "component": "Text", "variant": "caption", "text": "No crashes."},
+          {"id": "crashes", "component": "Column", "children": {"componentId": "crash", "path": "/$sys/diagnostics/crashes"}},
+          {"id": "crash", "component": "Column", "children": ["crashBtn", "crashOpen"]},
+          {"id": "crashBtn", "component": "Button", "variant": "borderless", "child": "crashLine", "action": {"event": {"name": "read", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "label"}}},
+          {"id": "crashLine", "component": "Column", "children": ["crashTitle", "crashSub"]},
+          {"id": "crashTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "crashSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "crashOpen", "component": "Column", "children": {"componentId": "opened", "path": "open"}},
+          {"id": "opened", "component": "Column", "children": ["report", "reportBtns"]},
+          {"id": "report", "component": "Text", "variant": "caption", "text": {"@path": "report"}},
+          {"id": "reportBtns", "component": "Row", "align": "center", "children": ["sends", "forgetBtn"]},
+          {"id": "sends", "component": "Column", "children": {"componentId": "sendBtn", "path": "send"}},
+          {"id": "sendBtn", "component": "Button", "variant": "primary", "child": "sendBtnText", "action": {"event": {"name": "send", "context": {"id": {"@path": "id"}}}}},
+          {"id": "sendBtnText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "forgetBtn", "component": "Button", "variant": "borderless", "child": "forgetBtnText", "action": {"event": {"name": "forget", "context": {"id": {"@path": "id"}}}}},
+          {"id": "forgetBtnText", "component": "Text", "text": "Forget"},
+          {"id": "all", "component": "Column", "children": {"componentId": "allBtn", "path": "/$sys/diagnostics/many"}},
+          {"id": "allBtn", "component": "Button", "variant": "borderless", "child": "allBtnText", "action": {"event": {"name": "forgetAll"}}},
+          {"id": "allBtnText", "component": "Text", "text": "Forget all"}
+        ]
+      }
+    }
+  ]
+}

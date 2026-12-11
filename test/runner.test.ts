@@ -1,13 +1,13 @@
-// The always-on runner (scripts/runner.mts + runner/*): config, the headless store, the push seam for N7, and the loop driven
+// The always-on runner (scripts/runner.mts + packages/runner/*): config, the headless store, the push seam for N7, and the loop driven
 // against a fake relay. No device/native code is loaded here; the loop is exercised with a fake runBackground and fake fetch.
 import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULTS, loadConfig } from "../runner/config";
-import { fileStore } from "../runner/store";
-import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "../runner/push";
-import { makeRunner } from "../runner/loop";
+import { DEFAULTS, loadConfig } from "../packages/runner/config";
+import { fileStore } from "../packages/runner/store";
+import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "../packages/runner/push";
+import { makeRunner } from "../packages/runner/loop";
 
 describe("config", () => {
   it("is empty by default", () => {

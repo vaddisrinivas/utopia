@@ -2,7 +2,9 @@ import { Text, View } from "react-native";
 import { CATALOG_ID } from "../utopia/package";
 import { basicRendererCatalog } from "./basicCatalog";
 import type { ComponentRenderer, RendererCatalog } from "./Surface";
+import { Board } from "./board";
 import { KIT } from "./kit";
+import { RichText, Sketch } from "./richtext";
 import { theme } from "./theme";
 
 const c = theme.color;
@@ -42,5 +44,5 @@ const Progress: ComponentRenderer = ({ def, node }) => {
 /** Basic catalog + Utopia components, under the Utopia catalog id. */
 export const utopiaRendererCatalog: RendererCatalog = {
   id: CATALOG_ID,
-  components: { ...basicRendererCatalog.components, Stat, Chart, Progress, ...KIT },
+  components: { ...basicRendererCatalog.components, Stat, Chart, Progress, Board, ...KIT, RichText, Sketch },
 };

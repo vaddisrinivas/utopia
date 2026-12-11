@@ -1,5 +1,29 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <!-- app-automotive asks for API 29; it only runs on Android Automotive, which is newer -->
+  <uses-sdk tools:overrideLibrary="androidx.car.app.automotive" />
   <application>
+    <!-- The watch app's requests (Glance.kt; plugins/wear) -->
+    <service android:name="expo.modules.utopiavoice.WearAsks" android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+        <data android:scheme="wear" android:host="*" android:pathPrefix="/utopia/ask" />
+      </intent-filter>
+    </service>
+    <!-- Android Auto (Car.kt): templates only. No category fits notes and lists, so the store won't list it; a phone in Android Auto's developer mode shows it -->
+    <service android:name="expo.modules.utopiavoice.UtopiaCar" android:exported="true">
+      <intent-filter>
+        <action android:name="androidx.car.app.CarAppService" />
+        <category android:name="androidx.car.app.category.IOT" />
+      </intent-filter>
+    </service>
+    <!-- The same screens in Android Automotive (a car with Google built-in). No launcher entry yet, so phones show one icon: started by
+         scripts/devices/surfaces.sh on the Automotive emulator, which stands in for Android Auto's head unit -->
+    <activity android:name="androidx.car.app.activity.CarAppActivity" android:exported="true" android:launchMode="singleTask"
+      android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+      <meta-data android:name="distractionOptimized" android:value="true" />
+    </activity>
+    <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+    <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
     <!-- Gemini's tools (UtopiaFunctions.kt); the system binds it on Android 16+, older phones ignore it -->
     <service
       android:name="expo.modules.utopiavoice.UtopiaFunctionService"

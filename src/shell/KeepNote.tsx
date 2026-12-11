@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
-import { KEEP_NOTE_KEY, isStandalone, showKeepNote, storageState } from "../utopia/persist";
+import { KEEP_NOTE_KEY, isStandalone, showKeepNote, storageState } from "../../packages/native/persist";
 import { introSeen } from "./Intro";
 
 const c = theme.color;

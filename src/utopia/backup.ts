@@ -6,23 +6,25 @@ import { HOMES } from "./home";
 import { parsePackage } from "./package";
 import { admit, type Signed } from "./sign";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { merge3, open, seal, space } from "./sync";
-import { pickText, sendFile } from "./files";
+import { merge3, open, seal, space, type Vault } from "./sync";
+import { vaultIn } from "./vault";
+import { pickText, sendFile } from "../../packages/native/files";
 
 /**
  * Everything on this device in one file: every app and its data, the order, grants, pins, home folders and the home layout.
- * Never the AI key, the sync code or a WebDAV login (secrets.ts keeps those apart), and never History.
+ * Never the sync code or History. Secrets and connector settings (AI key, logins, MCP servers) ride in `vault`, each sealed with
+ * the sync code's key as in sync (vault.ts): only a device that has your code opens them, so the file never holds one in the clear.
  * A locked app's data stays sealed, with its key wrapped by the sync key (`locks`): restoring it needs that sync code.
  * Consent is per device: as with sync, importing allows only apps that need no permissions; the rest ask on first open.
  */
-export type Backup = { utopia: "backup"; v: 1; at: number; order: string[]; apps: Snapshot["apps"]; data: Snapshot["data"]; grants: Snapshot["grants"]; pinned: string[]; folders: HomeFolder[]; home?: string; locks?: Snapshot["locks"] }; // older files have no folders or locks
+export type Backup = { utopia: "backup"; v: 1; at: number; order: string[]; apps: Snapshot["apps"]; data: Snapshot["data"]; grants: Snapshot["grants"]; pinned: string[]; folders: HomeFolder[]; home?: string; locks?: Snapshot["locks"]; vault?: Vault }; // older files have no folders, locks or vault
 
 const ls = () => globalThis.localStorage;
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
 export function makeBackup(): Backup {
-  const { order, apps, data, grants, folders = [], locks } = library.snapshot();
-  return { utopia: "backup", v: 1, at: Date.now(), order, apps, data, grants, pinned: library.pinned(), folders, home: ls().getItem("utopia:home") ?? undefined, ...(locks && { locks }) };
+  const { order, apps, data, grants, folders = [], locks, vault } = library.snapshot();
+  return { utopia: "backup", v: 1, at: Date.now(), order, apps, data, grants, pinned: library.pinned(), folders, home: ls().getItem("utopia:home") ?? undefined, ...(locks && { locks }), ...(vault && { vault }) };
 }
 
 export const backupName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}.json`;
@@ -72,6 +74,7 @@ export function parseBackup(text: string): Backup {
     pinned: strings(b.pinned).filter((id) => apps[id]), folders: homeFolders(b.folders).map((f) => ({ ...f, apps: f.apps.filter((id) => apps[id]) })),
     home: typeof b.home === "string" && b.home in HOMES ? b.home : undefined,
     locks: only(b.locks, (l) => isObj(l) && Object.values(l).every((x) => typeof x === "string")) as Backup["locks"],
+    ...(isObj(b.vault) && { vault: Object.fromEntries(Object.entries(b.vault).filter(([, e]) => isObj(e) && typeof e.at === "number" && typeof e.blob === "string")) as Vault }),
   };
 }
 
@@ -85,8 +88,10 @@ export const preview = (b: Backup) => ({
 /**
  * Merge: your apps and their clashing values win, the backup adds what you lack (merge3 with an empty base; folders you lack, each app staying in yours). Replace: the library becomes the backup.
  * Every app that is touched is kept in History first (Y5), so either can be rolled back.
+ * Secrets newer than this device's come in when this device has the sync code they were sealed with. Returns how many stayed sealed
+ * (another code: join with that code under Storage, then restore again).
  */
-export function restoreBackup(b: Backup, how: "merge" | "replace") {
+export function restoreBackup(b: Backup, how: "merge" | "replace"): number {
   const mine = library.snapshot(), ids = library.ids(), replace = how === "replace";
   if (replace) for (const id of ids) if (b.apps[id]) admit(b.apps[id] as Signed, library.signer(id)); // a backup can't move an app to another publisher; checked before anything changes
   ids.filter((id) => replace || b.apps[id]).forEach((id) => library.keep(id, "Before an import"));
@@ -110,7 +115,9 @@ export function restoreBackup(b: Backup, how: "merge" | "replace") {
   ls().setItem("utopia:pinned", JSON.stringify(pinned));
   if (b.home && (replace || !ls().getItem("utopia:home"))) ls().setItem("utopia:home", b.home);
   else if (replace) ls().removeItem("utopia:home");
+  const sealed = b.vault ? vaultIn(b.vault, space(library.vaultCode()).key) : 0;
   library.syncSoon();
+  return sealed;
 }
 
 /** The file goes out the way a shared app does: a download on the web, the Share sheet on a phone. */

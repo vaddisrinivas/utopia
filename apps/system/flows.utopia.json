@@ -1,0 +1,92 @@
+{
+  "name": "Your data",
+  "description": "Where your data flows: what each app shares, what it reads from others, and whether workflows and links may use it.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-flows",
+    "icon": "🔀",
+    "actions": {
+      "publish": [{ "native": "sys.flows.publish" }],
+      "flows": [{ "native": "sys.flows.flows", "args": { "id": { "@path": "/$event/id" }, "on": { "@call": "not", "args": { "value": { "@path": "/$event/on" } } } } }],
+      "uses": [{ "native": "sys.flows.uses", "args": { "id": { "@path": "/$event/id" }, "x": { "@path": "/$event/x" }, "on": { "@call": "not", "args": { "value": { "@path": "/$event/on" } } } } }],
+      "links": [{ "native": "sys.flows.links", "args": { "id": { "@path": "/$event/id" }, "on": { "@call": "not", "args": { "value": { "@path": "/$event/on" } } } } }],
+      "test": [{ "native": "sys.flows.test", "args": { "id": { "@path": "/$event/id" } } }],
+      "refresh": [{ "native": "sys.flows.refresh" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["intro", "publish", "apps", "rulesHead", "noRules", "rules", "timedHead", "timed", "whileOpen", "runsHead", "noRuns", "runs", "refresh"] },
+          { "id": "intro", "component": "Text", "variant": "caption", "text": "Apps keep their data to themselves. They read another app's data only if that app shares it and you allowed it when opening them. Workflows move new items between apps you switch on here; links (Shortcuts, Tasker, NFC tags) run actions only of apps you let them." },
+          { "id": "publish", "component": "Row", "align": "center", "children": ["publishIcon", "publishSub", "publishBtn"] },
+          { "id": "publishIcon", "component": "Icon", "name": "public" },
+          { "id": "publishSub", "component": "Text", "variant": "caption", "weight": 1, "text": "A read-only web page, RSS, calendar or JSON link anyone can open" },
+          { "id": "publishBtn", "component": "Button", "child": "publishTitle", "@accessibility": { "label": "Publish a list" }, "action": { "event": { "name": "publish" } } },
+          { "id": "publishTitle", "component": "Text", "text": "Publish a list…" },
+
+          { "id": "apps", "component": "Column", "children": { "componentId": "app", "path": "/$sys/flows/apps" } },
+          { "id": "app", "component": "Card", "child": "appBody" },
+          { "id": "appBody", "component": "Column", "children": ["appHead", "shares", "uses", "links"] },
+          { "id": "appHead", "component": "Row", "align": "center", "children": ["appTile", "appName", "flowsBtn"] },
+          {"id": "appTile", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "glyph": {"@path": "glyph"}, "url": {"@path": "url"}, "@accessibility": {"hidden": true}},
+          { "id": "appName", "component": "Text", "weight": 1, "text": { "@call": "formatString", "args": { "value": "${name}" } } },
+          {"id": "flowsBtn", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "@accessibility": {"label": {"@path": "label"}}, "action": {"event": {"name": "flows", "context": {"id": {"@path": "id"}, "on": {"@path": "on"}}}}},
+          { "id": "shares", "component": "Column", "children": { "componentId": "sharesText", "path": "shares" } },
+          { "id": "sharesText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+          { "id": "uses", "component": "Column", "children": { "componentId": "use", "path": "uses" } },
+          { "id": "use", "component": "Row", "align": "center", "children": ["useText", "useBtn"] },
+          { "id": "useText", "component": "Column", "weight": 1, "children": ["useTitle", "useSub"] },
+          { "id": "useTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "useSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          {"id": "useBtn", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "@accessibility": {"label": {"@path": "label"}}, "action": {"event": {"name": "uses", "context": {"id": {"@path": "id"}, "x": {"@path": "x"}, "on": {"@path": "on"}}}}},
+          { "id": "links", "component": "Column", "children": { "componentId": "link", "path": "links" } },
+          { "id": "link", "component": "Row", "align": "center", "children": ["linkText", "linkBtn"] },
+          { "id": "linkText", "component": "Column", "weight": 1, "children": ["linkTitle", "linkSub"] },
+          { "id": "linkTitle", "component": "Text", "text": "Links can run actions" },
+          { "id": "linkSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          {"id": "linkBtn", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "@accessibility": {"label": {"@path": "label"}}, "action": {"event": {"name": "links", "context": {"id": {"@path": "id"}, "on": {"@path": "on"}}}}},
+
+          { "id": "rulesHead", "component": "Text", "text": "Workflow rules" },
+          { "id": "noRules", "component": "Column", "children": { "componentId": "noRulesText", "path": "/$sys/flows/noRules" } },
+          { "id": "noRulesText", "component": "Text", "variant": "caption", "text": "No rules yet. Add them in the Workflows app." },
+          { "id": "rules", "component": "Column", "children": { "componentId": "rule", "path": "/$sys/flows/rules" } },
+          { "id": "rule", "component": "Row", "align": "center", "children": ["ruleText", "testBtn"] },
+          { "id": "ruleText", "component": "Column", "weight": 1, "children": ["ruleName", "ruleTried"] },
+          { "id": "ruleName", "component": "Text", "text": { "@path": "name" } },
+          { "id": "ruleTried", "component": "Text", "variant": "caption", "text": { "@path": "tried" }, "@accessibility": { "live": "polite" } },
+          { "id": "testBtn", "component": "Button", "child": "testText", "action": { "event": { "name": "test", "context": { "id": { "@path": "id" } } } } },
+          { "id": "testText", "component": "Text", "text": "Test" },
+
+          { "id": "timedHead", "component": "Column", "children": { "componentId": "timedTitle", "path": "/$sys/flows/whileOpen" } },
+          { "id": "timedTitle", "component": "Text", "text": "Schedules" },
+          { "id": "timed", "component": "Column", "children": { "componentId": "timedRow", "path": "/$sys/flows/timed" } },
+          { "id": "timedRow", "component": "Column", "children": ["timedName", "timedSub"] },
+          { "id": "timedName", "component": "Text", "text": { "@path": "name" } },
+          { "id": "timedSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "whileOpen", "component": "Column", "children": { "componentId": "whileOpenText", "path": "/$sys/flows/whileOpen" } },
+          { "id": "whileOpenText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+
+          { "id": "runsHead", "component": "Text", "text": "Recent runs" },
+          { "id": "noRuns", "component": "Column", "children": { "componentId": "noRunsText", "path": "/$sys/flows/noRuns" } },
+          { "id": "noRunsText", "component": "Text", "variant": "caption", "text": "Nothing has run yet." },
+          { "id": "runs", "component": "Column", "children": { "componentId": "run", "path": "/$sys/flows/runs" } },
+          { "id": "run", "component": "Row", "align": "center", "children": ["runText", "runFailed"] },
+          { "id": "runText", "component": "Column", "weight": 1, "children": ["runTitle", "runSub"] },
+          { "id": "runTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "runSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "runFailed", "component": "Row", "children": { "componentId": "runFailedIcon", "path": "failed" } },
+          { "id": "runFailedIcon", "component": "Icon", "name": "error-outline" },
+          { "id": "refresh", "component": "Row", "children": { "componentId": "refreshBtn", "path": "/$sys/flows/anyRuns" } },
+          { "id": "refreshBtn", "component": "Button", "variant": "borderless", "child": "refreshText", "action": { "event": { "name": "refresh" } } },
+          { "id": "refreshText", "component": "Text", "text": "Refresh" }
+        ]
+      }
+    }
+  ]
+}

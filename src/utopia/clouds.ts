@@ -6,7 +6,7 @@ import { BRAND } from "../brand";
 import type { Connector, Cred } from "./connector";
 import type { Store } from "./folder";
 import { signIn } from "./oauth";
-import { secret, setSecret } from "./secrets";
+import { secret, setSecret } from "../../packages/native/secrets";
 
 export type Cloud = "onedrive" | "dropbox";
 const oauth = (id: Cloud, name: string, authorize: string, token: string, scopes?: string[], params?: Record<string, string>): Connector =>

@@ -9,20 +9,25 @@ import { glyph } from "../../renderer/kit";
 import { Btn, Card, Empty, Field, H, HeadBtn, Menu, Muted, page, QRSheet, Row, Sheet, toast, type MenuItem } from "../../renderer/ui";
 import { AppIcon } from "../../shell/AppIcon";
 import { ask } from "../../utopia/ai";
+import { smallAI } from "../../utopia/brain";
 import { STARTERS, catalog } from "../../utopia/bundled";
 import { log } from "../../utopia/log";
 import { library, linkFor, native, sharePackage, STOLEN } from "../../utopia/device";
+import { people } from "../../utopia/shared";
 import { checkBudget } from "../../utopia/budget";
 import { checkNative } from "../../utopia/perms";
 import { fingerprint, rev } from "../../utopia/sign";
 import { asksMore, connectorAsks, gate, schedules } from "../../utopia/package";
-import { onRan } from "../../utopia/headless";
-import { scheduleText, WHILE_OPEN } from "../../utopia/schedule";
-import { actionTargets, hookAddress, targets, watchTargets } from "../../utopia/flows";
+import { onRan } from "../../../packages/runner/headless";
+import { scheduleText, WHILE_OPEN } from "../../../packages/runner/schedule";
+import { actionTargets, hookAddress, recipes, targets, watchTargets } from "../../../packages/runner/flows";
 import { linkProblems, linked } from "../../utopia/home";
+import { askLines, asks, asksAny, open } from "../../utopia/channel";
 import { canUseFace, hasCode, lockedApp, pass } from "../../utopia/lock";
 import { openShell, showAsOne, soloApp, stopSolo, tint, wantsSolo } from "../../utopia/solo";
 import { AppRuntime } from "../../utopia/runtime";
+import { lang, t } from "../../shell/strings";
+import { forget, localize, translateApp, translations } from "../../shell/strings/localize";
 import { isToolApp } from "../../utopia/toolhost";
 import { CsvSheet } from "../../shell/CsvSheet";
 import { ShareSheet } from "../../shell/ShareSheet";
@@ -94,20 +99,22 @@ export default function AppScreen() {
   const allowed = granted || (!!pkg && isToolApp(pkg)); // built-in tools are part of Utopia: no consent screen
   const shut = useShut(id); // a locked app (applock.ts): no runtime until it opens
 
+  const ch = useMemo(() => open(id), [id]); // every read and write of this app's screen goes through its channel handle
   const runtime = useMemo(() => {
-    if (!pkg || shut || (!allowed && (perms.length || pkg.utopia.uses?.length))) return null;
+    if (!pkg || shut || (!allowed && (perms.length || asksAny(pkg.utopia)))) return null;
     const tool = isToolApp(pkg); // built-in tools are exempt from call budgets
-    return new AppRuntime(pkg, library.data(id), {
-      save: (d) => library.save(id, d),
+    return new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
+      save: (d) => ch.save(d),
       toast,
       failed: (kind, m) => log(id, kind, m),
-      ask: library.ai() ? (p) => {
+      ask: smallAI() ? (p) => {
         const no = checkBudget(id, "ask", tool);
         if (no) throw new Error(`${pkg.name} ${no}`);
-        return ask(library.ai()!, p);
+        return ask(smallAI(p.length)!, p);
       } : undefined,
-      linked: () => ({ ...linked(pkg), ...(perms.includes("flows") ? { $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress() } : {}) }) as never,
+      linked: () => ({ ...ch.linked(), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
       native: (kind, args) => {
+        if (kind === "invite") return Promise.resolve(void setSharing(true)); // the live-share sheet, from inside the app
         const no = gate(pkg.utopia, kind, args) ?? checkNative(id, kind) ?? checkBudget(id, kind, tool);
         if (no) throw new Error(`${pkg.name} ${no}`);
         return native(kind, kind === "notify" ? { title: pkg.name, ...(args as object) } : args, id); // a reminder reaches the inbox when it comes due
@@ -121,14 +128,17 @@ export default function AppScreen() {
     if (runtime && JSON.stringify(library.data(id) ?? null) !== JSON.stringify(own)) setGen((g) => g + 1);
     else runtime?.relink();
   }), [runtime, id]);
-  useEffect(() => library.onSave((sid) => { if (sid !== id && pkg?.utopia.uses?.some((u) => u.split("/")[0] === sid)) runtime?.relink(); }), [runtime, pkg, id]); // an app it reads saved: relink now
+  useEffect(() => { // an app it reads saved: relink now
+    const offs = runtime && pkg ? asks(pkg.utopia).reads.filter((t) => ch.can("subscribe", t)).map((t) => ch.subscribe(t, () => runtime.relink())) : [];
+    return () => offs.forEach((f) => f());
+  }, [runtime, pkg, ch]);
   useEffect(() => onRan((sid) => sid === id && setGen((g) => g + 1)), [id]); // a schedule ran it without this screen: start again from what it saved
   useFocusEffect(useCallback(() => runtime?.relink(), [runtime])); // you may have changed a linked app meanwhile
   useEffect(() => void library.sync().catch(() => undefined), [id]);
   useEffect(() => { // shared with people (shared.ts): pull their changes while it's open
-    const t = setInterval(() => void (library.shareOf(id) && library.syncShared(id).catch(() => undefined)), 20_000);
+    const t = setInterval(() => void (library.shareOf(id) && library.syncShared(id).then(() => runtime?.relink()).catch(() => undefined)), 20_000); // relink: who's in may have changed
     return () => clearInterval(t);
-  }, [id]);
+  }, [id, runtime]);
   useEffect(() => void (runtime && library.opened(id)), [!!runtime]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pkg) return <Empty note={missing ? "App not found." : "Loading…"} />;
@@ -163,6 +173,7 @@ export default function AppScreen() {
           {pkg.utopia.hosts?.length ? <Muted>• Load content from {pkg.utopia.hosts.join(", ")}</Muted> : null}
           {connectorAsks(pkg.utopia).map((c) => <Muted key={c}>• Use your {c} account (you connect it in Settings → Connections)</Muted>)}
           {(pkg.utopia.uses ?? []).map((u) => <Muted key={u}>• {useLabel(u, linkProblems(pkg)[u])}</Muted>)}
+          {askLines(pkg.utopia).map((l) => <Muted key={l}>• {l}</Muted>)}
           {pkg.utopia.shares?.length ? <Muted>It lets other apps you approve read: {pkg.utopia.shares.join(", ")}.</Muted> : null}
           {schedules(pkg).map((s, i) => <Muted key={`s${i}`}>• {scheduleText(s)}</Muted>)}
           {schedules(pkg).length ? <Muted>{WHILE_OPEN}</Muted> : null}
@@ -180,7 +191,19 @@ export default function AppScreen() {
     if (Platform.OS === "web" && navigator.share) await navigator.share({ title: pkg.name, url: link }).catch(() => undefined);
     else (await Clipboard.setStringAsync(link), toast("Link copied — anyone can open it"));
   };
+  const translate = async (ai = library.ai()) => {
+    if (!ai) return toast(t("translate.noAI"));
+    toast(t("translate.busy", { app: pkg.name }));
+    try {
+      toast(t("translate.done", { app: pkg.name, n: await translateApp(ai, pkg) }));
+      setGen((g) => g + 1);
+    } catch (e) {
+      toast(t("translate.failed", { app: pkg.name, msg: (e as Error).message }));
+    }
+  };
   const actions: MenuItem[] = [
+    ...(lang() === "en" ? [] : [{ label: t("translate.this"), icon: "translate", onPress: () => void translate() }]),
+    ...(Object.keys(translations(id)).length ? [{ label: t("translate.original"), icon: "undo", onPress: () => (forget(id), setGen((g) => g + 1)) }] : []),
     { label: "QR code", icon: "qr-code", onPress: () => setQr({ title: pkg.name, text: linkFor(pkg) }) },
     { label: "QR code with my data", icon: "qr-code-2", onPress: () => setQr({ title: `${pkg.name} + your data`, text: linkFor(pkg, library.data(id)) }) },
     { label: "Share link", icon: "link", onPress: share },
@@ -200,7 +223,7 @@ export default function AppScreen() {
     <View style={{ flex: 1 }}>
       {title}
       <QRSheet {...qr} onClose={() => setQr({ title: "", text: "" })} />
-      <ShareSheet pkg={pkg} id={id} open={sharing} onClose={() => setSharing(false)} />
+      <ShareSheet pkg={pkg} id={id} open={sharing} onClose={() => (setSharing(false), runtime.relink())} />
       <CsvSheet pkg={pkg} id={id} mode={csv} onClose={() => setCsv(null)} onChanged={() => setGen((g) => g + 1)} />
       {leaving && <UnlockSheet onClose={() => setLeaving(false)} />}
       <Menu open={menu && !locked} onClose={() => setMenu(false)} items={one ? [...solos, ...actions] : actions} />

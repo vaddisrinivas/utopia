@@ -1,0 +1,126 @@
+import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "../src/utopia/nearby";
+import { space, syncOnce } from "../src/utopia/sync";
+
+/** Two Chans joined like a socket, through JSON lines as the native side carries them. */
+function pipe(): [Chan, Chan, string[]] {
+  const wire: string[] = [];
+  let a: ReturnType<typeof lines>, b: ReturnType<typeof lines>;
+  a = lines((l) => (wire.push(l), queueMicrotask(() => b.push(l))), () => b.end(), 2000);
+  b = lines((l) => (wire.push(l), queueMicrotask(() => a.push(l))), () => a.end(), 2000);
+  return [a, b, wire];
+}
+const s = space("abcd-ef01-2345"), other = space("ffff-0000-1111");
+
+describe("tags", () => {
+  const now = 1_765_000_000_000;
+  it("are recognised by your devices only, across the windows either side", () => {
+    const t = tagOf(s.key, now);
+    expect(t).toMatch(/^[0-9a-f]{32}$/);
+    expect(isMine(s.key, t, now)).toBe(true);
+    expect(isMine(s.key, t, now + WINDOW)).toBe(true);
+    expect(isMine(s.key, t, now - WINDOW)).toBe(true);
+    expect(isMine(s.key, t, now + 3 * WINDOW)).toBe(false);
+    expect(isMine(other.key, t, now)).toBe(false);
+    expect(isMine(s.key, "nope", now)).toBe(false);
+    expect(isMine(s.key, t.slice(0, 31) + (t[31] === "0" ? "1" : "0"), now)).toBe(false);
+  });
+  it("look different each time, even in one window, and rotate with it", () => {
+    const seen = new Set(Array.from({ length: 50 }, () => tagOf(s.key, now)));
+    expect(seen.size).toBe(50);
+    const n = new Uint8Array([1, 2, 3, 4]);
+    expect(tagOf(s.key, now, n)).toBe(tagOf(s.key, now + 1, n));
+    expect(tagOf(s.key, Math.floor(now / WINDOW) * WINDOW + WINDOW, n)).not.toBe(tagOf(s.key, now, n));
+  });
+  it("travel as a Bluetooth UUID and back", () => {
+    const t = tagOf(s.key);
+    expect(tagUuid(t)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(uuidTag(tagUuid(t).toUpperCase())).toBe(t);
+  });
+});
+
+describe("pairing", () => {
+  const secret = { relay: "nostr", code: "abcd-ef01-2345" };
+  it("shows both people the same number and hands over the code only after both say yes", async () => {
+    const [a, b, wire] = pipe(), shown: string[] = [];
+    const [sent, got] = await Promise.all([
+      offerPair(a, "Mac", secret, async (name, n) => (shown.push(`a:${name}:${n}`), true)),
+      acceptPair(b, "Pixel", async (name, n) => (shown.push(`b:${name}:${n}`), true)),
+    ]);
+    expect(sent).toBe(true);
+    expect(got).toEqual(secret);
+    expect(shown.map((x) => x.split(":")[1])).toEqual(expect.arrayContaining(["Pixel", "Mac"]));
+    const [n1, n2] = shown.map((x) => x.split(":")[2]);
+    expect(n1).toMatch(/^\d{6}$/);
+    expect(n1).toBe(n2);
+    expect(wire.join("\n")).not.toContain(secret.code); // sealed on the wire
+  });
+  it("sends nothing when either person says no", async () => {
+    for (const [ya, yb] of [[false, true], [true, false]]) {
+      const [a, b, wire] = pipe();
+      const [sent, got] = await Promise.all([
+        offerPair(a, "Mac", secret, async () => ya).catch(() => false),
+        acceptPair(b, "Pixel", async () => yb).catch(() => null),
+      ]);
+      expect(sent).toBe(false);
+      expect(got).toBeNull();
+      expect(wire.some((l) => l.includes('"code"'))).toBe(false);
+    }
+  });
+  it("refuses a key that wasn't the one committed to", async () => {
+    const [a, b] = pipe();
+    a.send({ t: "hello", c: "00".repeat(32), n: "Mallory" });
+    const got = acceptPair(b, "Pixel", async () => true);
+    await a.recv();
+    a.send({ t: "reveal", pk: "11".repeat(32) });
+    await expect(got).rejects.toThrow(/changed its key/);
+  });
+  it("numbers are six digits and depend on every input", () => {
+    const k = new Uint8Array(32), x = new Uint8Array(32).fill(1), y = new Uint8Array(32).fill(2);
+    expect(sas(k, x, y)).toMatch(/^\d{6}$/);
+    expect(sas(k, x, y)).not.toBe(sas(k, y, x));
+  });
+});
+
+describe("LAN sync", () => {
+  const snap = (notes: string[]) => ({ order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { items: notes.map((id) => ({ id })) } } });
+  it("runs syncOnce through the other device: both end with both sides' changes", async () => {
+    const [a, b, wire] = pipe();
+    const base = snap(["1"]);
+    let there: unknown = snap(["1", "b"]), tookFrom = "";
+    void serve(b, s, { me: "dev-b", snapshot: () => there, apply: (m, peer) => ((there = m), (tookFrom = peer)) });
+    const { io, peer } = await lanIo(a, s, "dev-a");
+    expect(peer).toBe("dev-b");
+    const merged = await syncOnce(io, "", base, snap(["1", "a"]), s);
+    const ids = (v: unknown) => (v as ReturnType<typeof snap>).data.n.items.map((x) => x.id).sort();
+    expect(ids(merged)).toEqual(["1", "a", "b"]);
+    expect(ids(there)).toEqual(["1", "a", "b"]);
+    expect(tookFrom).toBe("dev-a");
+    expect(wire.join("\n")).not.toMatch(/Notes|dev-a|dev-b/); // sealed, the device ids too
+    a.close();
+  });
+  it("keeps a change made on the serving device between its get and the put", async () => {
+    const [a, b] = pipe();
+    let there: unknown = snap(["1"]);
+    void serve(b, s, { me: "b", snapshot: () => there, apply: (m) => (there = m) });
+    const { io } = await lanIo(a, s, "a");
+    const got = await io.get();
+    there = snap(["1", "late"]);
+    const { seal } = await import("../src/utopia/sync");
+    expect(await io.put(got.rev, seal(s.key, snap(["1", "a"]), s.id, got.rev + 1))).toBe(true);
+    expect((there as ReturnType<typeof snap>).data.n.items.map((x) => x.id).sort()).toEqual(["1", "a", "late"]);
+  });
+  it("won't talk to a device with another code, and refuses a replayed put", async () => {
+    const [a, b] = pipe();
+    void serve(b, s, { me: "b", snapshot: () => snap([]), apply: () => undefined });
+    await expect(lanIo(a, other, "a")).rejects.toThrow();
+    const [c, d] = pipe();
+    let applied = 0;
+    void serve(d, s, { me: "b", snapshot: () => snap([]), apply: () => applied++ }, 100);
+    const { io } = await lanIo(c, s, "a");
+    const { seal } = await import("../src/utopia/sync");
+    await io.get();
+    expect(await io.put(50, seal(s.key, snap(["x"]), s.id, 51))).toBe(false); // another revision
+    expect(await io.put(100, seal(other.key, snap(["x"]), s.id, 101))).toBe(false); // another key
+    expect(applied).toBe(0);
+  });
+});

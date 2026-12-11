@@ -1,5 +1,6 @@
 // Folders as the homes and the sidebar show them: yours (home.ts), then Tools, worked out from the built-in tools you have.
 // Tools is never stored, so it doesn't sync as a folder: each device groups its own tools, and filing one in your own folder takes it out.
+import { t as tr } from "./strings";
 import { Fragment, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -27,7 +28,7 @@ export function shelve(apps: UtopiaPackage[]): { shelves: Shelf[]; loose: Utopia
   const shelves: Shelf[] = folders().map((f) => { const list = f.apps.flatMap((id) => byId.get(id) ?? []); return { ...f, apps: list.map((a) => a.utopia.id), list }; });
   const filed = new Set(shelves.flatMap((f) => f.apps));
   const tools = apps.filter((a) => !filed.has(a.utopia.id) && g(a)).sort((a, b) => g(a).localeCompare(g(b)) || a.name.localeCompare(b.name));
-  if (tools.length) shelves.push({ id: TOOLS_ID, name: "Tools", apps: tools.map((a) => a.utopia.id), list: tools });
+  if (tools.length) shelves.push({ id: TOOLS_ID, name: tr("launch.tools"), apps: tools.map((a) => a.utopia.id), list: tools });
   return { shelves, loose: apps.filter((a) => !filed.has(a.utopia.id) && !g(a)) };
 }
 

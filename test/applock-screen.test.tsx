@@ -14,7 +14,7 @@ Object.defineProperty(navigator, "credentials", { value: cred, configurable: tru
 (globalThis as Record<string, unknown>).PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: async () => true };
 const { library } = await import("../src/utopia/device");
 const { isShut, relock } = await import("../src/utopia/applock");
-const { setPasskeyOn } = await import("../src/utopia/webPasskey");
+const { setPasskeyOn } = await import("../packages/native/webPasskey");
 const { LockedApp } = await import("../src/shell/LockedApp");
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));

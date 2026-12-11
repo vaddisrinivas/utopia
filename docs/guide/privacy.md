@@ -52,7 +52,30 @@ This doesn't change what any app is allowed to do.
 
 - **Settings → Data → Your data & workflows** shows which apps share data, which read each other's data and which can run in workflows or action links.
 - **Settings → Diagnostics** lists the last 300 things that went wrong, kept on this device. Messages are stripped of any values. **Copy diagnostics** copies only those lines with app ids, versions and the build, never your data or secrets.
+- **Settings → Diagnostics → Crash reports** lists errors Utopia didn't catch (see below).
 - When you first install or open an app, a consent screen says in plain words what each permission lets it do.
+
+## Crash reports
+
+When something breaks that Utopia didn't expect, it keeps a crash report on this device. Nothing is sent unless you choose to.
+
+Open **Settings → Diagnostics → Crash reports**. The same error happening again counts up on one report instead of adding another. Up to 30 are kept.
+
+Each report holds only:
+
+- the kind of error and its message, with any values taken out: quoted text, links, emails, phone numbers, tokens and keys, long numbers;
+- the names of the functions and files it went through, with line numbers. Folders are dropped, so your user name never appears;
+- the build, the device kind (web, iOS, Android) and how often and when it happened.
+
+It never holds your data, your app's records, keys or accounts. Tap a report to read every word that would be sent.
+
+Where it goes is set by whoever made this build, in `brand.json` (see [Fork](fork.md)):
+
+- **A GitHub issue link or an email address.** **Send** opens a new issue or email, already filled in. You can read it and change it before you send it yourself.
+- **A web address of theirs.** **Send** posts the report sealed to their public key, so only they can read it. Here you can also turn on **Send automatically**, which sends new reports as they happen. It's off until you turn it on.
+- **Nothing set.** Reports stay on your device and there is no Send button.
+
+**Forget** removes a report; **Forget all** removes every one. Reports aren't synced or backed up.
 
 ## Where it works
 

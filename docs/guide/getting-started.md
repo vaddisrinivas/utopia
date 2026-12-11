@@ -73,7 +73,7 @@ The sparkle button on home opens **Ask Utopia**. Ask a question across all your 
 
 ## Language
 
-Settings → Language: **Match device**, English, or Español. Changing it reloads Utopia. Only Utopia's own screens change; apps keep the words they were written in.
+Settings → Language: **Match device**, or one of eleven languages. Changing it reloads Utopia. Utopia's screens and apps' common words change; see [Languages](languages.md), including Translate this app for the rest.
 
 ## Keyboard shortcuts
 

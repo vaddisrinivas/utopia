@@ -1,0 +1,44 @@
+{
+  "name": "Inbox",
+  "description": "One inbox for every app: reminders they set, and what your workflows did.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-inbox",
+    "icon": "🔔",
+    "actions": {
+      "open": [{ "native": "sys.inbox.open", "args": { "app": { "@path": "/$event/app" } } }],
+      "clear": [{ "native": "sys.inbox.clear" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["clear", "empty", "notes"] },
+          { "id": "clear", "component": "Row", "justify": "end", "children": { "componentId": "clearBtn", "path": "/$sys/inbox/any" } },
+          { "id": "clearBtn", "component": "Button", "variant": "borderless", "child": "clearText", "action": { "event": { "name": "clear" } } },
+          { "id": "clearText", "component": "Text", "text": "Clear the inbox" },
+          { "id": "empty", "component": "Column", "children": { "componentId": "emptyBox", "path": "/$sys/inbox/empty" } },
+          { "id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"] },
+          { "id": "emptyIcon", "component": "Glyph", "name": "notifications-none", "size": 44, "color": "muted", "@accessibility": { "hidden": true } },
+          { "id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing yet. Reminders your apps set and things your workflows do show up here." },
+          { "id": "notes", "component": "Column", "children": { "componentId": "note", "path": "/$sys/inbox/notes" } },
+          { "id": "note", "component": "Row", "align": "center", "children": ["noteIcon", "noteText", "noteAgo", "noteOpen"] },
+          {"id": "noteIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},
+          { "id": "noteText", "component": "Column", "weight": 1, "children": ["noteTitle", "noteBody"] },
+          { "id": "noteTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "noteBody", "component": "Column", "children": { "componentId": "noteBodyText", "path": "body" } },
+          { "id": "noteBodyText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+          { "id": "noteAgo", "component": "Text", "variant": "caption", "text": { "@path": "ago" } },
+          { "id": "noteOpen", "component": "Row", "children": { "componentId": "openBtn", "path": "open" } },
+          { "id": "openBtn", "component": "Button", "variant": "borderless", "child": "openText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "open", "context": { "app": { "@path": "app" } } } } },
+          { "id": "openText", "component": "Text", "text": "Open" }
+        ]
+      }
+    }
+  ]
+}

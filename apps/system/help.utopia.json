@@ -1,0 +1,47 @@
+{
+  "name": "Help",
+  "description": "The user guide and reference, bundled so they open offline too.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-help",
+    "icon": "❓",
+    "actions": {
+      "intro": [{ "native": "sys.help.intro" }],
+      "open": [{ "native": "sys.help.open", "args": { "to": { "@path": "/$event/to" } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["guide", "ref", "intro"] },
+          { "id": "guide", "component": "Row", "children": ["guideIcon", "guideText", "guideGo"] },
+          { "id": "guideGo", "component": "Button", "variant": "borderless", "child": "guideGoText", "@accessibility": { "label": "Open the user guide" }, "action": { "event": { "name": "open", "context": { "to": "guide" } } } },
+          { "id": "guideGoText", "component": "Text", "text": "Open" },
+          { "id": "guideIcon", "component": "Glyph", "name": "help-outline", "size": 22, "color": "muted", "@accessibility": { "hidden": true } },
+          { "id": "guideText", "component": "Column", "weight": 1, "children": ["guideTitle", "guideSub"] },
+          { "id": "guideTitle", "component": "Text", "text": "User guide" },
+          { "id": "guideSub", "component": "Text", "variant": "caption", "text": "How each feature works, and on which device" },
+          { "id": "ref", "component": "Row", "children": ["refIcon", "refText", "refGo"] },
+          { "id": "refGo", "component": "Button", "variant": "borderless", "child": "refGoText", "@accessibility": { "label": "Open the reference" }, "action": { "event": { "name": "open", "context": { "to": "reference" } } } },
+          { "id": "refGoText", "component": "Text", "text": "Open" },
+          { "id": "refIcon", "component": "Glyph", "name": "menu-book", "size": 22, "color": "muted", "@accessibility": { "hidden": true } },
+          { "id": "refText", "component": "Column", "weight": 1, "children": ["refTitle", "refSub"] },
+          { "id": "refTitle", "component": "Text", "text": "Reference" },
+          { "id": "refSub", "component": "Text", "variant": "caption", "text": "App files, components, native ops, connectors" },
+          { "id": "intro", "component": "Row", "children": ["introIcon", "introText", "introGo"] },
+          { "id": "introIcon", "component": "Glyph", "name": "waving-hand", "size": 22, "color": "muted", "@accessibility": { "hidden": true } },
+          { "id": "introText", "component": "Column", "weight": 1, "children": ["introTitle", "introSub"] },
+          { "id": "introTitle", "component": "Text", "text": { "@path": "/$sys/t/welcome.show" } },
+          { "id": "introSub", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/welcome.note" } },
+          { "id": "introGo", "component": "Button", "variant": "borderless", "child": "introGoText", "@accessibility": { "label": { "@path": "/$sys/t/welcome.show" } }, "action": { "event": { "name": "intro" } } },
+          { "id": "introGoText", "component": "Text", "text": "Open" }
+        ]
+      }
+    }
+  ]
+}

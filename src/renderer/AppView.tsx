@@ -5,6 +5,7 @@ import { VirtualPage, type Page } from "./basicCatalog";
 import { A2uiSurface } from "./Surface";
 import { KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
+import { locale } from "../shell/strings";
 
 const CATALOGS = [utopiaRendererCatalog];
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
@@ -15,7 +16,7 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
   const current = useSyncExternalStore(subscribe, () => runtime.current, () => runtime.current);
   return (
     <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
-      <A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} />
+      <A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} />
     </KitHosts.Provider>
   );
 }

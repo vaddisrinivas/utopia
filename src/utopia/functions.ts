@@ -1,7 +1,12 @@
 import { basicFunctions, toBoolean, type A2uiFunction } from "../a2ui";
+import { linksTo } from "./richtext";
+import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "./bank";
+import { newId } from "./id";
+import * as Cal from "./calendar";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
+const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const list = (v: unknown): Row[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const field = (r: unknown, f: unknown) => (typeof f === "string" && f && r && typeof r === "object" ? (r as Row)[f] : r);
@@ -63,7 +68,7 @@ function nextDate(date: unknown, every: unknown, from: unknown): string | null {
   return out(step(a, k * n), asDate);
 }
 
-const f = (returnType: A2uiFunction["returnType"], run: (a: Row) => unknown): A2uiFunction => ({ returnType, run: (a) => run(a) });
+const f = (returnType: A2uiFunction["returnType"], run: (a: Row, ctx?: Parameters<A2uiFunction["run"]>[1]) => unknown): A2uiFunction => ({ returnType, run: (a, ctx) => run(a, ctx) });
 
 export const utopiaFunctions: Record<string, A2uiFunction> = {
   count: f("number", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above)).length),
@@ -72,6 +77,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   min: f("number", ({ list: l, field: k }) => (list(l).length ? Math.min(...list(l).map((r) => num(field(r, k)))) : 0)),
   max: f("number", ({ list: l, field: k }) => (list(l).length ? Math.max(...list(l).map((r) => num(field(r, k)))) : 0)),
   filter: f("any", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above))),
+  exclude: f("any", ({ list: l, where }) => list(l).filter((r) => !matches(r, where, undefined))), // the rows filter(where) leaves out: an item with no such field stays (archived: true hides only archived ones)
   sort: f("any", ({ list: l, by, desc }) =>
     [...list(l)].sort((a, b) => {
       const x = field(a, by) as string, y = field(b, by) as string;
@@ -128,11 +134,11 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   }),
   weekday: f("string", ({ date }) => { const d = when(date); return d ? DAYS[d.getDay()] : ""; }),
   /** short / long / time in the device's language; any other format is the A2UI pattern ("MMM d"). */
-  formatDate: f("string", (a) => {
+  formatDate: f("string", (a, ctx) => {
     const o = ({ short: { weekday: "short", month: "short", day: "numeric" }, long: { weekday: "long", year: "numeric", month: "long", day: "numeric" }, time: { hour: "numeric", minute: "2-digit" } } as Record<string, Intl.DateTimeFormatOptions>)[String(a.format)];
-    if (!o) return String(basicFunctions.formatDate.run(a, undefined as never));
+    if (!o) return String(basicFunctions.formatDate.run(a, (ctx ?? {}) as never));
     const d = a.value == null || a.value === "" ? null : when(a.value);
-    return d ? d.toLocaleString(undefined, o) : "";
+    return d ? d.toLocaleString(ctx?.locale, o) : "";
   }),
   daysBetween: f("number", ({ from, to }) => Math.round((day(to).getTime() - day(from).getTime()) / 864e5)),
   /** Time from now as ISO, for timers: Countdown(to: addSeconds(seconds: 300)); Countdown(to: now) counts up like a stopwatch. */
@@ -141,5 +147,63 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   random: f("number", ({ min, max }) => Math.floor(num(min) + Math.random() * (num(max ?? 1) - num(min) + 1))),
   shuffle: f("any", ({ list: l }) => list(l).map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v)),
   pick: f("any", ({ list: l }) => (list(l).length ? list(l)[Math.floor(Math.random() * list(l).length)] : null)),
+  inFolder: f("any", ({ list: l, folder, field: k }) => { const want = String(folder ?? "").replace(/\/+$/, ""), at = typeof k === "string" && k ? k : "folder"; return want ? list(l).filter((r) => { const p = String(r[at] ?? ""); return p === want || p.startsWith(`${want}/`); }) : list(l); }), // a folder and every folder inside it ("Work" has "Work/Projects")
+  folders: f("any", ({ list: l, field: k, all }) => { // every folder path and its parents, sorted → [{label: "Work › Projects", value: "Work/Projects"}] for chips
+    const at = typeof k === "string" && k ? k : "folder", seen = new Set<string>();
+    for (const r of list(l)) String(r[at] ?? "").split("/").map((x) => x.trim()).filter(Boolean).forEach((_, i, parts) => seen.add(parts.slice(0, i + 1).join("/")));
+    return [...(all === undefined ? [] : [{ label: String(all), value: "" }]), ...[...seen].sort().map((v) => ({ label: v.split("/").join(" › "), value: v }))];
+  }),
+  linksTo: f("any", ({ list: l, title, field: k, except }) => linksTo(l, title, typeof k === "string" && k ? k : "body", except)), // backlinks: rows whose text has [[title]]
+  // budgets (bank.ts): statements in, duplicates, payee rules, month reports
+  statement: f("any", ({ text, map, preset }) => {
+    const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
+    try { return parseStatement(String(text ?? ""), { ...(map && typeof map === "object" ? (map as BankMap) : {}), preset: String(one(preset) ?? "") }); } catch { return []; }
+  }),
+  statementColumns: f("any", ({ text, header }) => statementColumns(String(text ?? ""), header !== false).map((c) => ({ label: c, value: c }))),
+  bankPresets: f("any", () => BANK_PRESETS.map((p) => ({ label: p.label, value: p.id }))),
+  dedupe: f("any", ({ list: l, against, within, date, amount }) => markDupes(list(l) as never[], list(against).flatMap((x) => (Array.isArray(x) ? x : [x])), { within: Number.isFinite(Number(within)) && within !== null && within !== "" ? Number(within) : undefined, date: date as string, amount: amount as string })),
+  categorize: f("any", ({ list: l, history, rules, name, cat, cats }) => categorize(list(l) as never[], list(history), list(rules), { name: name as string, cat: cat as string, cats: Array.isArray(cats) ? cats.map(String) : undefined })),
+  /** A list as picker options: {label, value} from two fields (value defaults to label); plain values stand for both. */
+  options: f("any", ({ list: l, label, value }) => (Array.isArray(l) ? l : []).map((r) => (r && typeof r === "object" ? { label: field(r, label ?? "name"), value: field(r, value ?? label ?? "name") } : { label: r, value: r }))),
+  payee: f("string", ({ value }) => payee(value)),
+  upsert: f("any", ({ list: l, by, item }) => upsert(list(l), String(by ?? "id"), (item && typeof item === "object" ? item : {}) as Row, newId)),
+  monthly: f("any", ({ list: l, series, date, field: k, months, to, net }) => monthly({ list: list(l), series: series && typeof series === "object" ? Object.fromEntries(Object.entries(series as Row).map(([a, b]) => [a, list(b)])) : undefined, date: date as string, field: k as string, months: num(months), to: to as string, net: toBoolean(net) })),
+  targets: f("any", ({ list: l, goal, by, saved, from, match, key }) => targets({ list: list(l), goal: goal as string, by: by as string, saved: saved as string, from: Array.isArray(from) ? list(from) : undefined, match: match as string, key: key as string })),
+  worthTrend: f("any", ({ worth, income, spent, months }) => worthTrend({ worth: num(worth), income: list(income), spent: list(spent), months: num(months) })),
+  rollover: f("any", ({ list: l, spent, key, match, limit, months }) => rollover({ list: list(l), spent: list(spent), key: key as string, match: match as string, limit: limit as string, months: num(months) || undefined })),
+  ageOfMoney: f("number", ({ income, spent, last }) => ageOfMoney({ income: list(income), spent: list(spent), last: num(last) || undefined })),
   range: f("any", ({ n, from }) => Array.from({ length: Math.min(1000, num(n)) }, (_, i) => ({ id: String(i), n: i + num(from) }))),
+  // calendars (calendar.ts, docs/guide/calendars.md)
+  /** dateKey/timeKey: a list whose date and time fields have other names (Day Blocks: day, start). */
+  occurrences: f("any", ({ list: l, from, to, dateKey, timeKey }) => {
+    const [dk, tk] = [String(dateKey || "date"), String(timeKey || "time")], plain = dk === "date" && tk === "time";
+    const o = Cal.occurrences(plain ? l : list(l).map((r) => ({ ...r, date: r[dk], time: r[tk] })), String(from ?? ""), String(to ?? from ?? ""));
+    return plain ? o : o.map(({ date, time, ...r }) => ({ ...r, [dk]: date, [tk]: time }));
+  }),
+  nextStart: f("string", ({ item, after }) => { const t = isRow(item) ? Cal.nextStart(item, after ? day(after).getTime() : Date.now()) : null; return t == null ? "" : new Date(t).toISOString(); }),
+  notifyRepeat: f("any", ({ item }) => (isRow(item) ? Cal.notifyRepeat(item) : "")),
+  describeRule: f("string", ({ item }) => (isRow(item) ? Cal.describeRule(item) : "")),
+  makeRule: f("string", (a) => Cal.makeRule(a, String(a.start ?? ""))),
+  moveOne: f("any", ({ item, occ, to, all, dateKey, timeKey }) => {
+    if (!isRow(item) || !isRow(to)) return {};
+    const [dk, tk] = [String(dateKey || "date"), String(timeKey || "time")];
+    const { date, time, ...p } = Cal.moveOne({ ...item, date: item[dk], time: item[tk] }, String(occ ?? item[dk]), to, toBoolean(all));
+    return { ...p, ...(date !== undefined ? { [dk]: date } : {}), ...(time !== undefined ? { [tk]: time } : {}) };
+  }),
+  ruleForm: f("any", ({ item }) => Cal.ruleForm(isRow(item) ? item : {})),
+  guestList: f("any", ({ text, list: l }) => Cal.guestList(text, l)),
+  importIcs: f("any", ({ list: l, text }) => Cal.importIcs(l, text)),
+  skipOne: f("any", ({ item, occ, after }) => (isRow(item) ? Cal.skipOne(item, String(occ ?? ""), toBoolean(after)) : {})),
+  freeSlots: f("any", ({ list: l, date, mins, from, to }) => Cal.freeSlots(l, String(date ?? ""), num(mins) || 30, from ? String(from) : undefined, to ? String(to) : undefined)),
+  readIcs: f("any", ({ text }) => Cal.readIcs(text)),
+  writeIcs: f("string", ({ list: l, method, organizer, me, status }) => Cal.writeIcs(Array.isArray(l) ? l : isRow(l) ? [l] : [], { method: method as string, organizer: organizer as string, me: me as string, status: status as string })),
+  fromGoogle: f("any", ({ list: l }) => Cal.fromGoogle(l)),
+  toGoogle: f("any", ({ item }) => (isRow(item) ? Cal.toGoogle(item) : {})),
+  fromDevice: f("any", ({ list: l }) => Cal.fromDevice(l)),
+  mergeSync: f("any", ({ local, remote, src, since, window, readOnly }) => Cal.mergeSync(local, remote, String(src ?? ""), String(since ?? ""), String(window ?? ""), toBoolean(readOnly))),
+  addLink: f("string", ({ item }) => (isRow(item) ? Cal.addLink(item) : "")),
+  hereZone: f("string", () => Cal.hereZone()),
+  /** Rows whose `field` is one of `values` (an empty list keeps all): several calendars shown at once. */
+  pickIn: f("any", ({ list: l, field: k, values }) => (Array.isArray(values) && values.length ? list(l).filter((r) => values.includes(field(r, k))) : list(l))),
+  agendaText: f("string", ({ list: l }) => Cal.agendaText(l)),
 };

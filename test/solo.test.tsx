@@ -9,7 +9,7 @@ import { parsePackage } from "../src/utopia/package";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => false), canDismiss: vi.fn(() => false), dismissAll: vi.fn() }));
 const head = vi.hoisted(() => ({ options: {} as Record<string, unknown> })); // the app screen's Stack.Screen options
-for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
 vi.doMock("expo-router", () => ({
@@ -26,7 +26,7 @@ const { closeShell, onSolo, openShell, shellOpen, showAsOne, soloApp, soloLive, 
 const { hasCode, lockTo, lockedApp, pass, settingsOpen, showAll } = await import("../src/utopia/lock");
 const { installKeys } = await import("../src/shell/keys");
 const { introDue } = await import("../src/shell/Intro");
-const { ShowAsOne } = await import("../src/shell/settings/solo");
+const { SysApp } = await import("../src/shell/sys");
 const { default: AppScreen } = await import("../src/app/app/[id]");
 const { default: Home } = await import("../src/app/index");
 const { Toasts } = await import("../src/renderer/ui");
@@ -196,26 +196,51 @@ describe("show as one app: what the page wears", () => {
   });
 });
 
-describe("Settings › Show as one app", () => {
+describe("Settings › Show as one app (system app apps/system/solo.utopia.json)", () => {
   it("picks an app and opens it; Stop turns it off", async () => {
-    const say = vi.fn(), changed = vi.fn();
-    render(<ShowAsOne say={say} changed={changed} />);
+    render(<><SysApp id="solo" /><Toasts /></>);
+    await settle();
     expect(screen.getByText(/Not a lock/)).toBeTruthy();
     expect(screen.getByText(/This device only/)).toBeTruthy();
     expect(screen.queryByText(/keeps its name and picture/)).toBeNull(); // under More until it's opened
     fireEvent.click(screen.getByRole("button", { name: "More" }));
+    await settle();
     expect(screen.getByText(/keeps its name and picture/)).toBeTruthy(); // where it can't change things (the web's wording; phones say the icon, name and splash stay Utopia's)
     fireEvent.change(screen.getByLabelText("Find an app to show Utopia as"), { target: { value: habits.name } });
+    await settle();
     fireEvent.click(screen.getByRole("button", { name: `${habits.utopia.icon} ${habits.name}` }));
+    await settle();
     fireEvent.click(screen.getByRole("button", { name: `Show as ${habits.name}` }));
+    await settle();
     expect(soloApp()).toBe("habits");
     expect(nav.replace).toHaveBeenCalledWith("/app/habits");
     cleanup();
-    render(<ShowAsOne say={say} changed={changed} />);
+    render(<><SysApp id="solo" /><Toasts /></>);
+    await settle();
     expect(screen.getByText(`Showing as ${habits.utopia.icon} ${habits.name}`)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await settle();
     expect(soloApp()).toBeNull();
-    expect(say).toHaveBeenCalledWith("Utopia shows all your apps again");
+    expect(screen.getByText("Utopia shows all your apps again")).toBeTruthy();
+    expect(screen.queryByText(/^Showing as/)).toBeNull();
+  });
+
+  it("marks apps of their own and adds one to the launcher, showing the steps", async () => {
+    render(<SysApp id="solo" />);
+    await settle();
+    fireEvent.change(screen.getByLabelText("Find an app to add to your launcher"), { target: { value: notes.name } });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: `+ ${notes.utopia.icon} ${notes.name}` }));
+    await settle();
+    expect(solo.isChild("notes")).toBe(true);
+    expect(screen.getByRole("button", { name: `✓ ${notes.utopia.icon} ${notes.name}` })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: `Add to this device: ${notes.name}` }));
+    await settle();
+    expect(screen.getByText(`Install ${notes.name} as its own app`)).toBeTruthy(); // the web, with no install prompt: the steps to do it
+    expect(screen.getByText(/Add to Home Screen\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: `✓ ${notes.utopia.icon} ${notes.name}` }));
+    await settle();
+    expect(solo.isChild("notes")).toBe(false);
   });
 });
 

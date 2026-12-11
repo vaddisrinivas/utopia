@@ -168,7 +168,7 @@ const Asking = ({ ask, onYes, onNo }: { ask: Ask; onYes: () => void; onNo: () =>
 );
 
 /** A name to type before the action runs (New folder, Rename): `value` to start from, the button's label, and what gets the name. */
-export type Naming = { value?: string; yes: string; onName: (name: string) => void };
+type Naming = { value?: string; yes: string; onName: (name: string) => void };
 /** One row: a Material `icon` (or `left`, e.g. an app's Icon); `ask` confirms first and `name` asks for a name, both on the same sheet; `onLongPress` for a row that has its own menu; `group` heads a run of rows (a folder's tools by kind). */
 export type MenuItem = { label: string; onPress?: () => void; icon?: string; left?: ReactNode; danger?: boolean; ask?: Ask; name?: Naming; onLongPress?: () => void; group?: string };
 const Name = ({ label, name, onDone, onNo }: { label: string; name: Naming; onDone: (n: string) => void; onNo: () => void }) => {

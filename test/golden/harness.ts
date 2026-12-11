@@ -8,7 +8,7 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { A2UI_VERSION, ROOT_SCOPE, evaluate, getAt, resolvePath, tryEvaluate, type ComponentDef, type EvalContext, type JsonObject, type Scope } from "../../src/a2ui";
 import { resetBudgets } from "../../src/utopia/budget";
 import { library } from "../../src/utopia/device";
-import { runHeadless } from "../../src/utopia/headless";
+import { runHeadless } from "../../packages/runner/headless";
 import { initialData, surfaces, utopiaCatalogSpec, type UtopiaPackage } from "../../src/utopia/package";
 import { actions as registryActions, validate } from "../../src/utopia/registry";
 import { AppRuntime } from "../../src/utopia/runtime";
@@ -154,7 +154,7 @@ export function golden(pkg: UtopiaPackage, byId: (id: string) => UtopiaPackage |
     const id = pkg.utopia.id, out: string[] = [`# ${id} — ${pkg.name}`], linked = pkg.utopia.uses?.length ? linkedFor(pkg, byId) : undefined;
     const toasts: string[] = [];
     const runtime = (saved?: JsonObject, p = pkg) => {
-      const dev = fakeDevice(p.utopia.permissions, p.utopia.hosts);
+      const dev = fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors);
       const rt = new AppRuntime(p, saved, { toast: (m) => toasts.push(m), ask: async (q) => (/JSON/.test(q) ? '["AI says hi"]' : "AI says hi"), native: dev.native, linked });
       return { rt, dev };
     };

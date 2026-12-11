@@ -7,7 +7,7 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { Store } from "./folder";
 import type { Io } from "./sync";
-import { secret, setSecret } from "./secrets";
+import { secret, setSecret } from "../../packages/native/secrets";
 
 const API = "https://www.googleapis.com/drive/v3/files", UPLOAD = "https://www.googleapis.com/upload/drive/v3/files", DIR = "application/vnd.google-apps.folder";
 export const SCOPE = "https://www.googleapis.com/auth/drive.file";

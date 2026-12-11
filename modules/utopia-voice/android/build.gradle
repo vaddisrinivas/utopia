@@ -15,4 +15,8 @@ dependencies {
   implementation "androidx.core:core-google-shortcuts:1.1.0" // dynamic shortcuts reach Google Assistant too
   implementation "androidx.appfunctions:appfunctions:1.0.0" // Gemini (UtopiaFunctions.kt)
   ksp "androidx.appfunctions:appfunctions-compiler:1.0.0"
+  implementation "com.google.mlkit:genai-prompt:1.0.0" // Gemini Nano through AICore: the assistant's on-device brain (src/utopia/brain.ts)
+  implementation "com.google.android.gms:play-services-wearable:19.0.0" // the watch app (plugins/wear) talks to this one (Glance.kt)
+  implementation "androidx.car.app:app:1.7.0" // Android Auto (Car.kt)
+  implementation "androidx.car.app:app-automotive:1.7.0" // the same screens on Android Automotive's emulator (CarAppActivity)
 }

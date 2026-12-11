@@ -50,7 +50,8 @@ function varNames(stmts: Node[], out: string[] = []): string[] {
 
 export type RunResult = { output: string[]; value?: string; error?: unknown };
 
-export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: number } = {}): Promise<RunResult> {
+/** `globals`: extra names the program sees (a host API); `busy`: true while a host call is still running, so the run waits for it. */
+export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: number; globals?: Record<string, unknown>; busy?: () => boolean } = {}): Promise<RunResult> {
   const maxSteps = opt.maxSteps ?? 20_000_000, maxMs = opt.maxMs ?? 10_000, t0 = Date.now();
   const output: string[] = [], classes = new WeakSet<any>(), templates = new WeakMap<Node, any>();
   let steps = 0, halted: Halt | null = null;
@@ -628,7 +629,7 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
     setTimeout: (fn: any, ms: any, ...a: any[]) => addTimer(fn, ms, a, false), setInterval: (fn: any, ms: any, ...a: any[]) => addTimer(fn, ms, a, true),
     clearTimeout: clear, clearInterval: clear, setImmediate: (fn: any, ...a: any[]) => addTimer(fn, 0, a, false),
     queueMicrotask: (fn: any) => { Promise.resolve().then(() => fn()); },
-  });
+  }, opt.globals);
   g.globalThis = g;
   const topCtx: Ctx = { thisValue: undefined, thisInit: true, newTarget: undefined, home: undefined, fnArgs: [] };
   const root = new Scope(null, topCtx);
@@ -648,7 +649,7 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
       await tick();
       if (halted) throw halted;
       if (failed !== undefined) throw failed;
-      if (!timers.length) { if (done || ++idle > 50) break; continue; }
+      if (!timers.length) { if (done || (!opt.busy?.() && ++idle > 50)) break; continue; }
       idle = 0;
       timers.sort((a, b) => a.at - b.at || a.seq - b.seq);
       const t = timers.shift()!;

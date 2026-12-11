@@ -21,7 +21,7 @@ Utopia runs app files that strangers can share. This page says what we protect, 
 | **A curious or malicious sync relay.** | Sync data is encrypted on the device with AES-GCM. The key comes from the sync code (PBKDF2-SHA256) and never leaves the device. The relay sees a random space id, a revision number and ciphertext. Tampered data fails to decrypt. | `src/utopia/sync.ts` |
 | **Someone holding the unlocked phone.** | "One app only" mode shows a single app. With an exit code, Settings needs the code, or Face ID, fingerprint or the phone passcode. On Android the screen is also pinned. | `src/utopia/lock.ts` |
 | **Another app on the same device.** | Each app has its own data. It reads another app's data only if that app lists the key in `shares` and you allowed the reader. Reads are read-only. | `linked()` in `src/utopia/home.ts` |
-| **Apps acting on each other.** | Workflows move items between apps only when you switch on both apps, and a loop stops after a few hops. | `src/utopia/flows.ts` |
+| **Apps acting on each other.** | Workflows move items between apps only when you switch on both apps, and a loop stops after a few hops. | `packages/runner/flows.ts` |
 | **A crafted file that hangs or crashes.** | Component count is capped, paths and values are checked, and computed errors are contained. Tests press every button of every catalog app. | `check()`, `test/apps.test.tsx` |
 
 ## Known limits

@@ -34,12 +34,12 @@ Own-page check (A7d, Dec 2026): one page per rival from the rival itself (site o
 | Calendar view | 5 | 3 | TickTick, Todoist, Any.do, ClickUp, Trello | Has (Calendar tab, tasks of the picked day) | Has | |
 | Today/upcoming smart view | 6 | 2 | Todoist, TickTick, Things, MS To Do, Any.do, Reminders | Has (Today with overdue, Upcoming) | Has (Today) | |
 | Search/filter | 10 | 4 | all | Has (search, list and priority chips, sort) | Has | |
-| Shared lists/collab | 7 | 5 | Todoist, TickTick, MS To Do, Any.do, Reminders, Trello, ClickUp | Needs | Needs | Sync/accounts (sharing with other people) |
+| Shared lists/collab | 7 | 5 | Todoist, TickTick, MS To Do, Any.do, Reminders, Trello, ClickUp | Has (S1: live share with roles, who's in, Invite, "Assigned to" per task) | Has (same) | |
 | Drag reorder | 6 | 1 | Todoist, TickTick, Things, Any.do, Trello, Notion | Needs (manual order with move up/down Has) | Needs (same) | Drag reorder |
 | Natural-language dates | 5 | 3 | Todoist, TickTick, Any.do, Things, Reminders | Has (Quick add: AI turns a sentence into a task) | Has | |
 | Notes/attachments on task | 6 | 5 | Todoist, TickTick, Things, Any.do, ClickUp, Trello | Has (notes, photo) | Has | |
 
 ## Scores (15 common)
-- my-day: before Has 2/15 = 13%, reachable 11/15 = 73%. Now Has 13/15 = 87%; every feature today's blocks can do is in (13/13).
-- homestretch-tasks: before Has 7/15 = 47%, reachable 73%. Now Has 13/15 = 87%; 13/13 doable.
-- Missing blocks: Sync/accounts (shared lists), Drag reorder.
+- my-day: before Has 2/15 = 13%, reachable 11/15 = 73%. After A7 Has 13/15 = 87%; after S1 (sharing) Has 14/15 = 93%.
+- homestretch-tasks: before Has 7/15 = 47%, reachable 73%. After A7 Has 13/15 = 87%; after S1 Has 14/15 = 93%.
+- Missing: drag reorder in a plain list (the Board block drags, but these apps are lists, not boards).

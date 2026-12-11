@@ -1,8 +1,13 @@
-// Discover's order, chips and "New and updated" row (src/shell/discover/rank.ts), over a fixture index like the published one,
-// with entries from other sources that lack a category, a score or a date.
-import { describe, expect, it } from "vitest";
-import { chips, fresh, rank, search } from "../src/shell/discover/rank";
+// @vitest-environment jsdom
+// Discover, the system app (apps/system/discover.utopia.json, src/shell/sys/discover.ts): its order, chips, search and "New and updated" row
+// over a fixture index like the published one, with entries from other sources that lack a category, a score or a date; and the app sheet's links.
+import { describe, expect, it, vi } from "vitest";
 import type { Listing } from "../src/utopia/device";
+import type { UtopiaPackage } from "../src/utopia/package";
+
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn() }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 
 const app = (id: string, name: string, extra: Record<string, unknown> = {}, description = `About ${name}`) =>
   ({ name, description, utopia: { v: 1, id, ...extra }, url: `apps/${id}.utopia.json` }) as unknown as Listing;
@@ -15,39 +20,78 @@ const INDEX = [
   app("bare", "Bare", {}), // another source: no category, score or date
   app("odd", "Oddity", { category: "Gardening", score: "high", updated: "yesterday" }), // a newer Utopia's category, junk values
 ];
+vi.doMock("../src/utopia/bundled", () => ({ catalog: async () => INDEX }));
+const { discover, fresh, links, rank } = await import("../src/shell/sys/discover");
+const { common } = await import("../src/shell/sys/kit");
+const { parsePackage, utopiaCatalogSpec } = await import("../src/utopia/package");
+const { evaluate, ROOT_SCOPE } = await import("../src/a2ui");
+const { AppRuntime } = await import("../src/utopia/runtime");
+const { WHY } = await import("../src/utopia/why");
+
+/** The app as it opens, and what typing a search or picking a chip shows. */
+const open = async () => {
+  await discover.warm?.();
+  const rt = new AppRuntime(parsePackage(discover.app, true), undefined, {
+    sys: () => ({ ...common(), discover: discover.state?.() as never }),
+    native: async (kind, args) => { try { return await discover.ops![kind.split(".")[2]]((args ?? {}) as never); } finally { queueMicrotask(() => rt.relink()); } },
+  });
+  const set = (k: string, v: unknown) => rt.processor.setData("home", `/${k}`, v);
+  const ids = () => (rt.data.found as { id: string }[]).map((r) => r.id);
+  const label = (v: unknown) => String(evaluate(v, { data: rt.data, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions }));
+  const chips = () => Object.fromEntries((rt.data.$sys as { discover: { chips: { value: string; label: unknown }[] } }).discover.chips.map((c) => [c.value, Number(label(c.label).split(" · ")[1])]));
+  return { rt, set, ids, chips };
+};
 
 describe("Discover", () => {
-  it("orders by score, then name; missing or junk scores count as 0", () => {
+  it("orders by score, then name; missing or junk scores count as 0", async () => {
     expect(rank(INDEX).map((e) => e.p.utopia.id)).toEqual(["bills", "budget", "tea", "runs", "old", "bare", "odd"]);
+    const { rt, ids } = await open();
+    expect(rt.errors).toEqual([]);
+    expect(rt.failures).toEqual([]);
+    expect(ids()).toEqual(["bills", "budget", "tea", "runs", "old", "bare", "odd"]);
+    expect(rt.data.heading).toBe("All apps · 7");
   });
 
-  it("files an unknown or missing category under Other, and shows that chip only when it has apps", () => {
-    const all = rank(INDEX), c = Object.fromEntries(chips(all));
-    expect(c).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Home: 0, Other: 2 });
-    expect(chips(all).map(([k]) => k).slice(0, 3)).toEqual(["All", "Home", "Food"]);
-    expect(chips(all)).toHaveLength(15);
-    expect(chips(all.filter((e) => e.cat !== "Other")).map(([k]) => k)).not.toContain("Other");
+  it("files an unknown or missing category under Other, and shows that chip only when it has apps", async () => {
+    const { chips, set, ids, rt } = await open();
+    expect(chips()).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Home: 0, Other: 2 });
+    expect(Object.keys(chips()).slice(0, 3)).toEqual(["All", "Home", "Food"]);
+    expect(Object.keys(chips())).toHaveLength(15);
+    set("cat", ["Other"]);
+    expect(ids()).toEqual(["bare", "odd"]);
+    expect(rt.data.heading).toBe("Other · 2");
   });
 
-  it("searches names and descriptions across every category", () => {
-    const all = rank(INDEX);
-    expect(search(all, "  BI ").map((e) => e.p.utopia.id)).toEqual(["bills"]);
-    expect(search(all, "about").map((e) => e.cat)).toEqual(["Money", "Money", "Food", "Fitness", "Work", "Other", "Other"]);
-    expect(search(all, "")).toBe(all);
+  it("searches names and descriptions; the chips count what matches", async () => {
+    const { set, ids, chips, rt } = await open();
+    set("q", "BI");
+    expect(ids()).toEqual(["bills"]);
+    expect(rt.data.heading).toBe("1 match");
+    expect(chips()).toMatchObject({ All: 1, Money: 1, Food: 0 });
+    set("q", "about");
+    expect(ids()).toHaveLength(7);
+    set("cat", ["Money"]);
+    expect(rt.data.heading).toBe("2 matches in Money");
+    set("q", "zzz");
+    expect(rt.data.heading).toBe("No apps match.");
   });
 
-  it("New and updated: newest first, ties by score then name, capped, without the undated", () => {
+  it("New and updated: newest first, ties by score then name, capped, without the undated; hidden while searching", async () => {
     expect(fresh(rank(INDEX)).map((e) => e.p.utopia.id)).toEqual(["tea", "runs", "bills", "budget", "old"]);
     expect(fresh(rank(INDEX), 2).map((e) => e.p.utopia.id)).toEqual(["tea", "runs"]);
+    const { rt, set } = await open(), shelf = () => (rt.data.shelf as { list: { id: string }[] }[]).flatMap((s) => s.list.map((r) => r.id));
+    expect(shelf()).toEqual(["tea", "runs", "bills", "budget", "old"]);
+    set("cat", ["Money"]);
+    expect(shelf()).toEqual([]); // one date for both: a bulk change
+    set("cat", ["All"]);
+    set("q", "tea");
+    expect(shelf()).toEqual([]);
   });
 
   it("New and updated leaves out a date most apps share (a bulk change), and is hidden when that's all there is", () => {
     const bulk = Array.from({ length: 5 }, (_, i) => app(`b${i}`, `Bulk ${i}`, { updated: 1_000, score: 99 }));
     expect(fresh(rank([...bulk, app("n", "New", { updated: 2_000 }), app("m", "Mid", { updated: 1_500 })])).map((e) => e.p.utopia.id)).toEqual(["n", "m"]);
     expect(fresh(rank(bulk))).toEqual([]);
-  });
-
-  it("New and updated is hidden when no app has a date, or every date is the same", () => {
     expect(fresh(rank([app("a", "A", { score: 50 }), app("b", "B")]))).toEqual([]);
     expect(fresh(rank([app("a", "A", { updated: 5 }), app("b", "B", { updated: 5 }), app("c", "C")]))).toEqual([]);
     expect(fresh([])).toEqual([]);
@@ -56,6 +100,32 @@ describe("Discover", () => {
   it("never crashes on a listing without a name or description", () => {
     const odd = { utopia: { v: 1, id: "nameless" }, url: "x" } as unknown as Listing;
     expect(rank([odd, ...INDEX]).slice(-3).map((e) => e.name)).toEqual(["Bare", "nameless", "Oddity"]); // named by its id
-    expect(search(rank([odd]), "nameless")).toHaveLength(1);
+  });
+
+  it("a row for an app you don't have opens its sheet: what it would like and who signed it", async () => {
+    const { rt } = await open();
+    await rt.onAction({ version: "1.0", action: { name: "pick", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: { id: "tea" } } } as never);
+    expect(rt.current).toBe("app");
+    const about = (discover.state?.() as { about: { name: string; sections: { title: string }[]; publisher: string }[] }).about[0];
+    expect(about.name).toBe("Tea Log");
+    expect(about.sections[0].title).toBe("It would like");
+    expect(about.publisher).toBe("Publisher not shown");
+    await rt.onAction({ version: "1.0", action: { name: "close", surfaceId: "app", sourceComponentId: "x", timestamp: "", context: {} } } as never);
+    expect(rt.current).toBe("home");
+  });
+});
+
+describe("App sheet", () => {
+  const pkg = (id: string, name: string, uses?: string[]) => ({ name, description: "", utopia: { v: 1, id, ...(uses ? { uses } : {}) }, screens: {} }) as unknown as UtopiaPackage;
+  const mine = [pkg("food", "Food Log"), pkg("pantry", "Pantry", ["recipes/saved"]), pkg("other", "Other")];
+
+  it("names installed apps it reads, once each, and skips ones you don't have", () => {
+    expect(links(pkg("recipes", "Recipes", ["food/meals", "food/days", "gone/x"]), mine)).toEqual({ reads: ["Food Log"], readBy: ["Pantry"] });
+  });
+  it("has none when nothing links", () => expect(links(pkg("solo", "Solo"), mine)).toEqual({ reads: [], readBy: [] }));
+  it("never lists the app itself as reading itself", () => expect(links(pkg("pantry", "Pantry", ["pantry/x"]), mine).readBy).toEqual([]));
+  it("has plain words for every permission", () => {
+    expect(WHY.camera).toBe("Camera & photos");
+    expect(Object.keys(WHY).length).toBeGreaterThanOrEqual(14);
   });
 });

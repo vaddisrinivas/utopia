@@ -3,15 +3,15 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-for (const m of ["expo-local-authentication"]) vi.doMock(m, () => ({}));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.doMock("expo-crypto", () => ({}));
 const push = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn() } }));
-vi.doMock("../src/shell/settings/sync", () => ({ RelayPanel: () => <p>relay panel</p> })); // the pair flow, tested with Settings
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-const { Intro, introWays } = await import("../src/shell/Intro");
-const { Help } = await import("../src/shell/settings/help");
+const { Intro, introWays, showIntro } = await import("../src/shell/Intro");
+const { SysApp } = await import("../src/shell/sys");
 const { lockTo, lockedApp, showAll } = await import("../src/utopia/lock");
 
 /** A launch on a path, once the router is ready. */
@@ -33,12 +33,30 @@ describe("first-run intro", () => {
     await launch("/");
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have another device" })));
     expect(screen.getByText("Bring your apps over")).toBeTruthy();
-    expect(screen.getByText("relay panel")).toBeTruthy();
+    expect(screen.getByLabelText("Sync code")).toBeTruthy(); // the pair flow: Storage's "All your devices" panel, tested with Settings
     act(() => void fireEvent.click(screen.getByRole("button", { name: "Back" })));
     expect(screen.getByRole("button", { name: "Start fresh" })).toBeTruthy();
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have another device" })));
     act(() => void fireEvent.click(screen.getByRole("button", { name: "Scan the code" })));
     expect(push).toHaveBeenCalledWith("/scan");
+  });
+
+  it("lost every device: restore from your Google account, a backup, or the sync code", async () => {
+    await launch("/");
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I lost my devices" })));
+    expect(screen.getByText("Get everything back")).toBeTruthy();
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "From my Google account" })));
+    expect(push).toHaveBeenCalledWith("/settings/storage");
+    showIntro();
+    await act(() => new Promise((r) => setTimeout(r, 0)));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I lost my devices" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "From a backup file or folder" })));
+    expect(push).toHaveBeenCalledWith("/settings/backup");
+    showIntro();
+    await act(() => new Promise((r) => setTimeout(r, 0)));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I lost my devices" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I have my sync code" })));
+    expect(screen.getByLabelText("Sync code")).toBeTruthy(); // the pair flow: Storage's "All your devices" panel, tested with Settings
   });
 
   it("shows other ways in that register themselves (Sign in with Google)", async () => {
@@ -79,9 +97,9 @@ describe("first-run intro", () => {
 
   it("opens again from Settings", async () => {
     disk.set("utopia:intro", "1");
-    render(<><Intro path="/" ready={false} locked={false} /><Help /></>);
+    render(<><Intro path="/" ready={false} locked={false} /><SysApp id="help" /></>);
     expect(screen.queryByText("Welcome to Utopia")).toBeNull();
-    act(() => void fireEvent.click(screen.getByRole("button", { name: "Show the intro" })));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Show the intro" })));
     expect(screen.getByText("Welcome to Utopia")).toBeTruthy();
   });
 });

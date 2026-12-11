@@ -10,9 +10,9 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../src/utopia/device");
 const { perms } = await import("../src/utopia/perms");
-const { flowRuns, startFlows } = await import("../src/utopia/flows");
-const { onRan, runHeadless } = await import("../src/utopia/headless");
-const { lastDue, runDue, scheduleText, actionName } = await import("../src/utopia/schedule");
+const { flowRuns, startFlows } = await import("../packages/runner/flows");
+const { onRan, runHeadless } = await import("../packages/runner/headless");
+const { lastDue, runDue, scheduleText, actionName } = await import("../packages/runner/schedule");
 const { SYSTEM } = await import("../src/utopia/prompt");
 
 const actions = {

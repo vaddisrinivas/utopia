@@ -12,7 +12,7 @@ const g = globalThis as Record<string, unknown>;
 const setAvail = (v: boolean | undefined) => (g.PublicKeyCredential = v === undefined ? undefined : { isUserVerifyingPlatformAuthenticatorAvailable: async () => v });
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });
 g.location = { hostname: "apps.example.test" };
-const { webPasskey, renewPasskey, setPasskeyOn } = await import("../src/utopia/webPasskey");
+const { webPasskey, renewPasskey, setPasskeyOn } = await import("../packages/native/webPasskey");
 const { lockTo, pass, relock } = await import("../src/utopia/lock");
 const made = (id: number[]) => ({ rawId: new Uint8Array(id).buffer });
 const abort = (name: string) => Object.assign(new Error(name), { name });

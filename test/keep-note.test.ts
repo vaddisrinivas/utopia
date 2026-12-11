@@ -1,6 +1,6 @@
 // When the "Safari may delete your data" note shows, and the one ask for persistent storage.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isSafari, keepStorage, resetKeep, showKeepNote, storageState, type Env } from "../src/utopia/persist";
+import { isSafari, keepStorage, resetKeep, showKeepNote, storageState, type Env } from "../packages/native/persist";
 
 const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";

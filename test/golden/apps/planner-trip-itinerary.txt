@@ -30,6 +30,12 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Stop"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Card#hero
       Column#hero_col
         Row#hero_top align="center"
@@ -98,6 +104,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New stop"
     TextField#in_title label="Stop" variant="shortText" value="" placeholder="e.g. Flight out" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dc5fa499d0
+    TextField#in_who label="Who's booking it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Sight"] options=[{"label":"Flight","value":"Flight"},{"label":"Stay","…#b0959ec0e1
     DateTimeInput#in_date label="Day" enableDate=true value=""
     TextField#in_time label="Time" variant="shortText" value="" placeholder="e.g. 08:30" @checks=[{"condition":{"valid":true},"message":"Use 24-hour time, like 08:30"}]
@@ -122,6 +129,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit stop"
     TextField#in_title label="Stop" variant="shortText" value="" placeholder="e.g. Flight out" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dc5fa499d0
+    TextField#in_who label="Who's booking it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Sight"] options=[{"label":"Flight","value":"Flight"},{"label":"Stay","…#b0959ec0e1
     DateTimeInput#in_date label="Day" enableDate=true value=""
     TextField#in_time label="Time" variant="shortText" value="" placeholder="e.g. 08:30" @checks=[{"condition":{"valid":true},"message":"Use 24-hour time, like 08:30"}]
@@ -186,6 +194,7 @@ edit button={"id":"s1"} →edit
 here button={} toast=["📍 Place saved"] native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
   headless ok "📍 Place saved" #8ace3a0901
+invite button={} native=[["invite",null]]
 map button={} toast=["Add an address or use your location first"]
 new button={} →add
   /draft/date = "2026-12-20"
@@ -221,6 +230,7 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"add","args":{"a":{"@call":"daysB…#155d4644dc → 4
 {"@call":"and","args":{"values":[{"@call":…#fd17ac41db → true
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":[{"@cal…#a8094e0342 → " ·  · $"
 {"@call":"concat","args":{"values":[{"@pat…#a83aafa23d → ""
 {"@call":"concat","args":{"values":[{"@pat…#62773c786f → "\n•   "
 {"@call":"count","args":{"list":{"@path":"…#0bce57975e → 3
@@ -236,7 +246,6 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"formatString","args":{"value":"$…#e0d464e81c → "Lisbon · Sun Dec 20 – Wed Dec 23 · 4 days"
 {"@call":"formatString","args":{"value":"$…#a9e52cff24 → "4/7"
 {"@call":"formatString","args":{"value":"$…#353d3c008c → "3 of 9 packed"
-{"@call":"formatString","args":{"value":"$…#acf960ff61 → " ·  · $"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
 {"@call":"formatString","args":{"value":"P…#db750f14ea → "Plan a day-by-day itinerary for a trip to Lis…#95200777dd
 {"@call":"formatString","args":{"value":"W…#f3bf738ea1 → "What should I pack for 4 days in Lisbon start…#7852e0f00d

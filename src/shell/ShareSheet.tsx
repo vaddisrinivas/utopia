@@ -11,7 +11,7 @@ import type { UtopiaPackage } from "../utopia/package";
 const may = (r: Role) => (can(r, "manage") ? "owner: changes it and decides who's in" : can(r, "write") ? "editor: can change it" : "viewer: can only see it");
 
 export function ShareSheet({ pkg, id, open, onClose }: { pkg: UtopiaPackage; id: string; open: boolean; onClose: () => void }) {
-  const [relay, setRelay] = useState(myRelay()), [err, setErr] = useState(""), [qr, setQr] = useState(""), [, redraw] = useState(0);
+  const [relay, setRelay] = useState(myRelay()), [name, setName] = useState(""), [err, setErr] = useState(""), [qr, setQr] = useState(""), [, redraw] = useState(0);
   const c = library.shareOf(id), base = library.sharedBase(id), members = Object.entries(base.members ?? {}), asks = Object.entries(c?.role === "owner" ? library.shareAsks(id) : {});
   const run = (f: () => Promise<unknown>, said: string) => void f().then(() => (setErr(""), redraw((n) => n + 1), toast(said))).catch((e: Error) => setErr(e.message));
   const copy = (text: string) => void Clipboard.setStringAsync(text).then(() => toast("Link copied: only send it to people you share with"));
@@ -25,7 +25,8 @@ export function ShareSheet({ pkg, id, open, onClose }: { pkg: UtopiaPackage; id:
         <>
           <Muted>{"Everyone with the link sees this app's data, live, through your relay; only people you add as editors can change it. It's encrypted with the link's code; the relay sees only ciphertext."}</Muted>
           <Field value={relay} onChangeText={setRelay} autoCapitalize="none" placeholder="Relay URL, e.g. http://your-pi:8787" accessibilityLabel="Relay URL" />
-          <Btn label="Start sharing" kind="primary" disabled={!relay.trim()} onPress={() => run(() => library.share(id, relay), `${pkg.name} is shared`)} />
+          <Field value={name} onChangeText={setName} placeholder="Your name, as the others see it (optional)" accessibilityLabel="Your name" />
+          <Btn label="Start sharing" kind="primary" disabled={!relay.trim()} onPress={() => run(() => library.share(id, relay, name), `${pkg.name} is shared`)} />
         </>
       ) : (
         <>
@@ -36,11 +37,11 @@ export function ShareSheet({ pkg, id, open, onClose }: { pkg: UtopiaPackage; id:
             <Btn icon="sync" label="Sync now" kind="ghost" onPress={() => run(() => library.syncShared(id), "Synced")} />
           </Row>
           {asks.map(([m, a]) => (
-            <Row key={m} title={`Device ${fingerprint(a.key)} asks to join`} sub="Check the code on their screen matches"
+            <Row key={m} title={`${a.name ? `${a.name} · ` : ""}Device ${fingerprint(a.key)} asks to join`} sub="Check the code on their screen matches"
               right={<Row><Btn label="Editor" small onPress={() => run(() => library.admit(id, m, "editor"), "Added as an editor")} /><Btn label="Viewer" small onPress={() => run(() => library.admit(id, m, "viewer"), "Added as a viewer")} /></Row>} />
           ))}
-          {members.map(([m, { role, key }]) => (
-            <Row key={m} title={m === c.me ? "This device" : `Device ${fingerprint(key)}`} sub={may(role)}
+          {members.map(([m, { role, key, name }]) => (
+            <Row key={m} title={m === c.me ? "This device" : `${name ? `${name} · ` : ""}Device ${fingerprint(key)}`} sub={may(role)}
               right={owner && m !== c.me ? (
                 <Row>
                   <Btn label={role === "editor" ? "Make viewer" : "Make editor"} small kind="ghost" onPress={() => run(() => library.admit(id, m, role === "editor" ? "viewer" : "editor"), "Role changed")} />

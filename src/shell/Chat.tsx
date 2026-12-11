@@ -5,21 +5,30 @@ import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
 import { Banner, Btn, Empty, Field, Muted, Sheet, page } from "../renderer/ui";
-import { assistant, type Changed } from "../utopia/agent";
+import { assistant, asking, lastBrain, type Changed } from "../utopia/agent";
+import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
+import { meter, meterText, type Meter } from "../utopia/freehand";
 import { SaveTo, createRoute } from "./saveAnswer";
 import { library, native } from "../utopia/device";
 
 const { color: c, size: t, round: r, space: s } = theme;
-/** A fresh assistant per message, so apps installed mid-chat bring their actions. */
-const transport: ChatTransport<UIMessage> = { sendMessages: (o) => new DirectChatTransport({ agent: assistant()! }).sendMessages(o as never), reconnectToStream: async () => null };
+/** A fresh assistant per message, so apps installed mid-chat bring their actions; its words pick its tools and its brain. Each answer carries its meter: tokens, cost, time. */
+let cloudNow = false; // the Cloud switch: this request goes to your cloud key
+let t0 = 0;
+const metered = { messageMetadata: ({ part }: { part: { type: string; totalUsage?: object } }) => part.type === "start" ? ((t0 = Date.now()), undefined) : part.type === "finish" ? { meter: meter(part.totalUsage ?? {}, lastBrain?.where === "cloud" ? library.model() || lastBrain.ai.name : "", Date.now() - t0) } : undefined };
+const transport: ChatTransport<UIMessage> = { sendMessages: (o) => new DirectChatTransport({ agent: assistant({ messages: o.messages, cloud: cloudNow })!, ...(metered as object) }).sendMessages(o as never), reconnectToStream: async () => null };
+const brains = new Map<string, string>(); // answer id → which brain gave it
 const said = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
 
 export default function Chat() {
   const [text, setText] = useState("");
   const scroll = useRef<{ scrollToEnd(): void } | null>(null);
   const [saving, setSaving] = useState(-1); // index of the answer being saved as a note
+  const [cloud, setCloud] = useState(cloudNow), [, probed] = useState(false);
+  useEffect(() => void probeDevice().then(() => probed(true)), []);
   const key = !!assistant();
-  const { messages: msgs, sendMessage, addToolApprovalResponse, status, error } = useChat({ transport, sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses, onFinish: () => setTimeout(() => scroll.current?.scrollToEnd(), 50) });
+  const { messages: msgs, sendMessage, addToolApprovalResponse, status, error } = useChat({ transport, sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
+    onFinish: ({ message }) => (lastBrain && brains.set(message.id, lastBrain.label), setTimeout(() => scroll.current?.scrollToEnd(), 50)) });
   const busy = status === "submitted" || status === "streaming";
   const { q } = useLocalSearchParams<{ q?: string }>(), asked = useRef(false); // typed on Home: send it straight away, once
   useEffect(() => { if (q && key && !asked.current) { asked.current = true; void sendMessage({ text: q }); } }, [q, key, sendMessage]);
@@ -61,7 +70,7 @@ export default function Chat() {
               const name = getToolName(p).replace(/_/g, " "), out = p.state === "output-available" ? (p.output as Changed | string) : null;
               if (p.state === "approval-requested") return (
                 <View key={j} style={{ backgroundColor: c.surface, borderRadius: r.lg, padding: s(3), gap: s(2) }}>
-                  <Text style={{ color: c.text, fontSize: t.md }}>Allow {name}? {JSON.stringify(p.input)}</Text>
+                  <Text style={{ color: c.text, fontSize: t.md }}>{asking(getToolName(p), p.input)}</Text>
                   <View style={{ flexDirection: "row", gap: s(2) }}>
                     <Btn small kind="primary" label="Allow" onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: true })} />
                     <Btn small kind="ghost" label="Don't" onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: false })} />
@@ -71,7 +80,7 @@ export default function Chat() {
               return (
                 <View key={j} style={{ flexDirection: "row", alignItems: "center", gap: s(2) }}>
                   <Muted>{p.state === "output-error" ? `${name} failed` : p.state === "output-denied" ? `${name} skipped` : typeof out === "object" && out ? out.text : `Used ${name}`}</Muted>
-                  {typeof out === "object" && out?.undo ? <Btn small kind="ghost" icon="undo" label="Undo" onPress={() => out.undo && library.restore(out.undo.app, out.undo.at)} /> : null}
+                  {typeof out === "object" && out?.undo ? <Btn small kind="ghost" icon="undo" label="Undo" onPress={() => [out.undo ?? []].flat().forEach((u) => library.restore(u.app, u.at))} /> : null}
                 </View>
               );
             })}
@@ -80,6 +89,8 @@ export default function Chat() {
                 <Text style={{ color: m.role === "user" ? c.accentText : c.text, fontSize: t.lg, lineHeight: 22 }}>{said(m)}</Text>
               </Pressable>
             ) : null}
+            {m.role === "assistant" && brains.get(m.id) ? <Muted>{brains.get(m.id)}</Muted> : null}
+            {(m.metadata as { meter?: Meter } | undefined)?.meter ? <Muted>{meterText((m.metadata as { meter: Meter }).meter)}</Muted> : null}
             {m.role === "assistant" && said(m) ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
                 <Btn small kind="ghost" icon="auto-awesome" label="Make this an app" onPress={() => router.push(createRoute(said(msgs[i - 1]), said(m)))} />
@@ -96,6 +107,7 @@ export default function Chat() {
       </Sheet>
       <View style={{ borderTopWidth: 1, borderColor: c.border }}><View style={{ flexDirection: "row", gap: s(2), padding: s(3), maxWidth: page.maxWidth, width: "100%", alignSelf: "center" }}>{/* lined up with the messages on a wide screen */}
         <Btn icon="mic" a11y="Dictate" onPress={() => void dictate()} disabled={!key || busy} />
+        {cloudSet() && !cloudAlways() ? <Btn icon="cloud" a11y={cloud ? "Use this device's AI" : "Use your cloud AI for this"} kind={cloud ? "primary" : "ghost"} onPress={() => setCloud((cloudNow = !cloud))} /> : null}
         <Field style={{ flex: 1 }} value={text} onChangeText={setText} placeholder="Ask or tell Utopia…" autoFocus={!q} onSubmitEditing={() => void send()} editable={!!key} accessibilityLabel="Message" />
         <Btn label="Send" kind="primary" onPress={() => void send()} disabled={!key || busy || !text.trim()} />
       </View></View>

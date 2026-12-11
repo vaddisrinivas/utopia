@@ -4,7 +4,7 @@ import { decodeImage } from "./image-formats";
 import { encodeGif } from "./image-gif";
 import { encodeJpeg } from "./image-jpeg";
 import { encodePng } from "./image-png";
-import { encodeWebp, encodeWebpAnim } from "./image-webp";
+import { encodeWebp, encodeWebpAnim, loadWebp } from "./image-webp";
 import { file, isBytes, type Bytes, type Out } from "./kit";
 
 export const paintImg = (w: number, h: number, f: (x: number, y: number) => RGBA): Img => { const im = newImg(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) im.d.set(f(x, y), (y * w + x) * 4); return im; };
@@ -23,9 +23,9 @@ export const inked = memo(() => pngOf(paintImg(20, 20, (x, y) => (x >= 5 && x < 
 /** 32×16 JPEG, left half red, right half blue (whole 16×16 MCUs, for lossless rotation). */
 export const quadJpg = memo(() => file("quad.jpg", encodeJpeg(paintImg(32, 16, (x) => (x < 16 ? RED : BLUE)), 90), "image/jpeg"));
 export const gif2 = memo(() => file("anim.gif", encodeGif([{ img: paintImg(8, 6, () => RED), delay: 10 }, { img: paintImg(8, 6, (x) => (x < 4 ? RED : BLUE)), delay: 20 }], { optimize: true }), "image/gif"));
-export const webpFx = memo(() => file("pic.webp", encodeWebp(photoImg()), "image/webp"));
+export const webpFx = memo(async () => (await loadWebp(), file("pic.webp", encodeWebp(photoImg()), "image/webp")));
 /** Animated WebP, 4×4: a blue frame then a red one. */
-export const webpAnim = memo(() => file("anim.webp", encodeWebpAnim([{ img: paintImg(4, 4, () => BLUE), delay: 10 }, { img: paintImg(4, 4, () => RED), delay: 30 }], 0), "image/webp"));
+export const webpAnim = memo(async () => (await loadWebp(), file("anim.webp", encodeWebpAnim([{ img: paintImg(4, 4, () => BLUE), delay: 10 }, { img: paintImg(4, 4, () => RED), delay: 30 }], 0), "image/webp")));
 export const svgFx = (body = '<rect x="0" y="0" width="10" height="10" fill="#ff0000"/><circle cx="15" cy="5" r="4" fill="blue"/>') => file("pic.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" width="20" height="10">${body}</svg>`, "image/svg+xml");
 
 /** A JPEG carrying EXIF: camera make/model, orientation, a capture date and GPS. */

@@ -1,0 +1,82 @@
+{
+  "name": "Show as one app",
+  "description": "Utopia opens straight into one app and wears its name, colour and icon; and apps of their own on your device's launcher.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-solo",
+    "icon": "1️⃣",
+    "computed": {
+      "/moreOn": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": [{}], "else": [] } },
+      "/shown": { "@call": "take", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/solo/apps" }, "search": { "@path": "/find" } } }, "n": 8 } },
+      "/chosen": { "@call": "find", "args": { "list": { "@path": "/$sys/apps" }, "id": { "@path": "/pick" } } },
+      "/cshown": { "@call": "take", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/solo/apps" }, "search": { "@path": "/cfind" } } }, "n": 8 } },
+      "/addLabel": { "@call": "if", "args": { "condition": { "@call": "or", "args": { "values": [{ "@call": "eq", "args": { "a": { "@path": "/$sys/os" }, "b": "ios" } }, { "@call": "eq", "args": { "a": { "@path": "/$sys/os" }, "b": "android" } }] } }, "then": "Add to Home Screen", "else": "Add to this device" } }
+    },
+    "actions": {
+      "more": [{ "toggle": "/more" }],
+      "pick": [{ "set": "/pick", "to": { "@path": "/$event/id" } }],
+      "show": [{ "native": "sys.solo.show", "args": { "app": { "@path": "/pick" } } }],
+      "stop": [{ "native": "sys.solo.stop" }, { "set": "/pick", "to": "" }, { "toast": "Utopia shows all your apps again" }],
+      "child": [{ "native": "sys.solo.child", "args": { "app": { "@path": "/$event/id" } } }],
+      "add": [{ "native": "sys.solo.add", "args": { "app": { "@path": "/$event/id" } }, "into": "/launch" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "more": false,
+          "find": "",
+          "pick": "",
+          "cfind": "",
+          "launch": []
+        },
+        "components": [
+          { "id": "moreBtn", "component": "Button", "variant": "borderless", "child": "moreRow", "action": { "event": { "name": "more" } }, "@accessibility": { "label": { "@path": "/$sys/t/settings.more" } } },
+          { "id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"] },
+          { "id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": { "@call": "if", "args": { "condition": { "@path": "/more" }, "then": "expand-less", "else": "expand-more" } } },
+          { "id": "moreText", "component": "Text", "text": { "@path": "/$sys/t/settings.more" } },
+          { "id": "morePanel", "component": "Column", "children": { "componentId": "moreBody", "path": "/moreOn" } },
+          { "id": "moreBody", "component": "Column", "children": ["limits", "childLimits"] },
+          { "id": "root", "component": "Column", "children": ["about", "current", "locked", "find", "picks", "go", "divider", "childHead", "childAbout", "cfind", "cpicks", "children", "launch", "moreBtn", "morePanel"] },
+          { "id": "about", "component": "Text", "variant": "caption", "text": "Utopia opens straight into one app and wears its name and icon. Not a lock: its ⋯ menu has Open Utopia. This device only." },
+          { "id": "current", "component": "Column", "children": { "componentId": "currentRow", "path": "/$sys/solo/current" } },
+          { "id": "currentRow", "component": "Row", "align": "center", "children": ["currentText", "stopBtn"] },
+          { "id": "currentText", "component": "Text", "weight": 1, "text": { "@call": "formatString", "args": { "value": "Showing as ${icon} ${name}" } } },
+          { "id": "stopBtn", "component": "Button", "child": "stopText", "action": { "event": { "name": "stop" } } },
+          { "id": "stopText", "component": "Text", "text": "Stop" },
+          { "id": "locked", "component": "Column", "children": { "componentId": "lockedText", "path": "/$sys/solo/locked" } },
+          { "id": "lockedText", "component": "Text", "variant": "caption", "text": "One app only (Privacy & security) is on, and it comes first until you turn it off." },
+          { "id": "find", "component": "TextField", "placeholder": "Find an app", "value": { "@path": "/find" }, "@accessibility": { "label": "Find an app to show Utopia as" } },
+          { "id": "picks", "component": "Column", "children": { "componentId": "pickBtn", "path": "/shown" } },
+          { "id": "pickBtn", "component": "Button", "variant": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "id" }, "b": { "@path": "/pick" } } }, "then": "primary", "else": "borderless" } }, "child": "pickText", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } } },
+          { "id": "pickText", "component": "Text", "text": { "@call": "formatString", "args": { "value": "${icon} ${name}" } } },
+          { "id": "go", "component": "Button", "variant": "primary", "child": "goText", "action": { "event": { "name": "show" } }, "@checks": [{ "condition": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/chosen" } } } } }, "message": "Choose an app first" }, { "condition": { "@call": "neq", "args": { "a": { "@path": "/chosen/id" }, "b": { "@path": "/$sys/solo/now" } } }, "message": "Utopia already shows as this app" }] },
+          { "id": "goText", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/chosen" } } } } }, "then": { "@call": "formatString", "args": { "value": "Show as ${/chosen/name}" } }, "else": "Choose an app first" } } },
+          { "id": "limits", "component": "Text", "variant": "caption", "text": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "/$sys/os" }, "b": "web" } }, "then": "In the browser it changes the tab, the bar colour and what Install (or Add to Home Screen) gives. A Utopia icon already on a home screen keeps its name and picture.", "else": "Your phone's home-screen icon, its name and the opening splash stay Utopia's: iOS and Android don't let an installed app rename or redraw itself. Apps with icons of their own on the home screen come later." } } },
+          { "id": "divider", "component": "Divider" },
+          { "id": "childHead", "component": "Text", "markdown": true, "text": "**Apps of their own**" },
+          { "id": "childAbout", "component": "Text", "variant": "caption", "text": "Put apps on your device's own launcher, each with its own name and icon, sharing this one library." },
+          { "id": "cfind", "component": "TextField", "placeholder": "Find an app", "value": { "@path": "/cfind" }, "@accessibility": { "label": "Find an app to add to your launcher" } },
+          { "id": "cpicks", "component": "Column", "children": { "componentId": "cpickBtn", "path": "/cshown" } },
+          { "id": "cpickBtn", "component": "Button", "variant": "borderless", "child": "cpickText", "action": { "event": { "name": "child", "context": { "id": { "@path": "id" } } } } },
+          { "id": "cpickText", "component": "Text", "text": { "@call": "formatString", "args": { "value": "${mark} ${icon} ${name}" } } },
+          { "id": "children", "component": "Column", "children": { "componentId": "childRow", "path": "/$sys/solo/children" } },
+          { "id": "childRow", "component": "Row", "align": "center", "children": ["childName", "addBtn"] },
+          { "id": "childName", "component": "Text", "weight": 1, "text": { "@call": "formatString", "args": { "value": "${icon} ${name}" } } },
+          { "id": "addBtn", "component": "Button", "child": "addText", "@accessibility": { "label": { "@call": "formatString", "args": { "value": "${/addLabel}: ${name}" } } }, "action": { "event": { "name": "add", "context": { "id": { "@path": "id" } } } } },
+          { "id": "addText", "component": "Text", "text": { "@path": "/addLabel" } },
+          { "id": "launch", "component": "Column", "children": { "componentId": "launchBox", "path": "/launch" } },
+          { "id": "launchBox", "component": "Column", "children": ["launchTitle", "steps"] },
+          { "id": "launchTitle", "component": "Text", "markdown": true, "text": { "@call": "formatString", "args": { "value": "**${title}**" } } },
+          { "id": "steps", "component": "Column", "children": { "componentId": "stepText", "path": "steps" } },
+          { "id": "stepText", "component": "Text", "variant": "caption", "text": { "@call": "formatString", "args": { "value": "• ${text}" } } },
+          { "id": "childLimits", "component": "Text", "variant": "caption", "text": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "/$sys/os" }, "b": "web" } }, "then": "On the web each app installs as its own app (a PWA): same device, same library. On iPhone and iPad, each Home Screen web app gets its own storage, so it joins your library through sync on first open.", "else": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "/$sys/os" }, "b": "android" } }, "then": "On Android each app gets a pinned shortcut with its own name and icon (some launchers add a small Utopia badge; that's Android's rule).", "else": "Apple doesn't let apps add their own Home Screen icons, so use the web route (Add to Home Screen in Safari) or a Shortcut that opens the app. The steps show when you add one." } } } } }
+        ]
+      }
+    }
+  ]
+}

@@ -10,5 +10,7 @@ registerTools({
   apps: toolApps,
   group: (id) => shelf.get(id),
   run: (id, form, io) => (list.some((t) => t.id === id) ? runInHost(id, form, io) : null),
+  info: () => list,
+  js: async (code, globals, busy) => (await import("./chef-g-p-jsrun")).runJs(code, { globals, busy, maxMs: 20_000 }), // in-process (host calls can't cross into the WebView); the interpreter sees only `globals`
   view: ToolHostView,
 });

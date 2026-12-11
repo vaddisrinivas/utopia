@@ -14,20 +14,20 @@ vi.mock("../src/utopia/device", () => ({
       const before = mem.data.get(id) as Record<string, unknown> | undefined;
       if (JSON.stringify(before) === JSON.stringify(d)) return; // as library.save: nothing changed, nothing fires
       mem.data.set(id, d);
-      void import("../src/utopia/flows").then(({ runFlows }) => runFlows(id, before as never, d as never)); // as library.save: the rules see it
+      void import("../packages/runner/flows").then(({ runFlows }) => runFlows(id, before as never, d as never)); // as library.save: the rules see it
     },
   },
   native: async () => undefined,
   power: async () => mem.power, net: async () => mem.net,
   onPower: (f: () => void) => (mem.heard.push(f), () => undefined), onNet: (f: () => void) => (mem.heard.push(f), () => undefined),
 }));
-vi.mock("../src/utopia/headless", () => ({
+vi.mock("../packages/runner/headless", () => ({
   allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
   runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("../src/utopia/runtime");
-const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../src/utopia/flows");
-const { backgroundRun } = await import("../src/utopia/background");
+const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../packages/runner/flows");
+const { backgroundRun } = await import("../packages/runner/background");
 const { library } = await import("../src/utopia/device");
 
 type Row = Record<string, unknown>;
@@ -263,5 +263,89 @@ describe("the Workflows app's editor", () => {
       await checkWhens();
     }
     expect(list("log", "lines").slice(1).map((l) => l.text)).toEqual(["Low 10"]);
+  });
+});
+
+describe("rules on the data channel", () => {
+  const a = { id: "a", title: "Call", done: false };
+  const texts = () => ((mem.data.get("log") as { lines?: Row[] } | undefined)?.lines ?? [{}]).slice(1).map((l) => l.text);
+  const tick = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+  const done = { "@call": "eq", args: { a: { "@path": "/item/done" }, b: true } };
+
+  it("a topic and an if filter; steps feed each other with {steps.N}", async () => {
+    rules({ when: "changed", topic: "tasks.tasks", if: done, steps: [{ then: "log/lines", item: { text: "Done {title}" } }, { then: "log/lines", item: { text: "After {steps.1.text}" } }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, title: "Shop" })); // not done: the filter stops it
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(texts()).toEqual(["Done Call", "After Done Call"]);
+    expect(flowRuns()[0]).toMatchObject({ ok: true, text: "Added to Log: Done Call · Added to Log: After Done Call" });
+  });
+
+  it("an if can be JsonLogic, over item, before and steps; a bad operator fails the run", async () => {
+    rules({ when: "changed", topic: "tasks.tasks", if: { and: [{ "==": [{ var: "item.done" }, true] }, { "!": { var: "before.done" } }] }, steps: [{ then: "log/lines", item: { text: "Done {title}" } }, { if: { in: ["Done", { var: "steps.1.text" }] }, do: [{ then: "log/lines", item: { text: "yes" } }] }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, title: "Shop" }));
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(texts()).toEqual(["Done Call", "yes"]);
+    mem.data.set("tasks", tasks(a));
+    expect(testFlow({ id: "t", on: "tasks/tasks", if: { nope: [1] } } as never)).toMatchObject({ ok: false, text: expect.stringMatching(/Unrecognized operation/) });
+  });
+
+  it("a run step awaits the action; if/else picks a branch; a test run says it all without doing it", async () => {
+    const f = { topic: "tasks.tasks", steps: [{ run: "tasks/archive", args: { what: "{title}" } }, { if: { "@path": "/steps/1/ok" }, do: [{ then: "log/lines", item: { text: "ok {steps.1.text}" } }], else: [{ then: "log/lines", item: { text: "no" } }] }] };
+    rules(f);
+    mem.data.set("tasks", tasks(a));
+    expect(testFlow({ id: "t", ...f } as never).text).toBe("Would run Tasks › Archive · Would add to Log: no"); // the run's output isn't there in a test run
+    runFlows("tasks", tasks(), tasks(a));
+    await tick();
+    expect(mem.runs).toEqual([["tasks", "archive", { what: "Call" }]]);
+    expect(texts()).toEqual(["ok Done"]);
+  });
+
+  it("a delay keeps the rest for later; a delay inside an if is refused", async () => {
+    rules({ topic: "tasks.tasks", steps: [{ delay: "10m" }, { then: "log/lines", item: { text: "Later {title}" } }] });
+    runFlows("tasks", tasks(), tasks(a));
+    await tick();
+    expect(texts()).toEqual([]);
+    await checkWhens(Date.now() + 11 * 60_000);
+    await tick();
+    expect(texts()).toEqual(["Later Call"]);
+    await checkWhens(Date.now() + 30 * 60_000); // once
+    expect(texts()).toEqual(["Later Call"]);
+    mem.data.set("tasks", tasks(a));
+    expect(testFlow({ id: "t", on: "tasks/tasks", steps: [{ if: true, do: [{ delay: "1m" }] }] } as never)).toMatchObject({ ok: false, text: expect.stringMatching(/delay can't sit inside an if/) });
+  });
+
+  it("an event topic (a command, an app's publish) fires its rules; a rule for another device never fires here", async () => {
+    const { onTopic, deviceId } = await import("../packages/runner/flows");
+    rules({ when: "event", topic: "command.*", steps: [{ then: "log/lines", item: { text: "ran {ok}" } }] }, { topic: "tasks.tasks", device: "elsewhere", then: "log/lines", item: { text: "no" } },
+      { topic: "tasks.tasks", device: deviceId(), then: "log/lines", item: { text: "here {title}" } });
+    onTopic({ topic: "command.reset_app", from: "shell", data: { ok: true } });
+    runFlows("tasks", tasks(), tasks(a));
+    await tick();
+    expect(texts()).toEqual(["ran true", "here Call"]);
+  });
+
+  it("start claims rules with no device for this one, so synced devices never run them twice", async () => {
+    const { deviceId } = await import("../packages/runner/flows");
+    rules({ on: "tasks/tasks", then: "log/lines" });
+    const stop = startFlows();
+    expect((mem.data.get("workflows") as { flows: Row[] }).flows[0].device).toBe(deviceId());
+    stop();
+  });
+
+  it("recipes come from what's installed; Ask AI drafts a rule that is only saved when added", async () => {
+    const { addFlow, draftFlow, recipes } = await import("../packages/runner/flows");
+    mem.apps.set("tasks", { ...mem.apps.get("tasks")!, utopia: { ...(mem.apps.get("tasks") as UtopiaPackage).utopia, accepts: { tasks: { text: "title" } } } } as never);
+    mem.apps.set("log", { ...mem.apps.get("log")!, utopia: { ...(mem.apps.get("log") as UtopiaPackage).utopia, accepts: { lines: { text: "text" } } } } as never);
+    expect(recipes().map((r) => [r.topic, r.then])).toEqual([["tasks.tasks", "log/lines"], ["log.lines", "tasks/tasks"]]);
+    const ai = { reply: async () => '```json\n{"name": "Log tasks", "topic": "tasks.tasks", "then": "log/lines"}\n```' };
+    const f = await draftFlow(ai, "log every new task");
+    expect(f).toMatchObject({ name: "Log tasks", topic: "tasks.tasks", enabled: true });
+    expect(mem.data.get("workflows")).toBeUndefined(); // nothing saved yet
+    mem.apps.set("workflows", app("workflows", { flows: [] }));
+    addFlow(f);
+    expect((mem.data.get("workflows") as { flows: Row[] }).flows).toHaveLength(1);
+    expect(recipes().map((r) => r.topic)).toEqual(["log.lines"]);
   });
 });

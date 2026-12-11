@@ -1,7 +1,7 @@
 # kanban-sprint-board — Sprint Cards
 
 ## data
-start #16fa38dbfd cards:[8] checks:[4] cycle:object draft:object ui:object view:object
+start #af6960887d cards:[8] checks:[4] cycle:object draft:object ui:object view:object columns:[3] boards:[1]
 computed /view/scopeN = 12
 computed /view/scoped = [{"cycle":12,"done":"2026-12-04","due":"2026-12-05","i…#995695508a
 computed /view/todo = [{"cycle":12,"done":"","due":"2026-12-12","id":"s3","o…#13afd5ac02
@@ -28,7 +28,7 @@ computed /view/s/checks = 4
 computed /view/s/checksDone = 2
 reload same; reopen same
 without /cards: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -39,6 +39,12 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Card"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Card#cyc
       Column#cyc_col
         Row#cyc_top align="center"
@@ -54,63 +60,12 @@ newer data kept: 2
     ChoicePicker#scope displayStyle="chips" value=["cycle"] options=[{"label":"This sprint","value":"cycle"},{"label":"Bac…#34f37489c7
     ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"Any type","value":""},{"label":"Feature","v…#592f1fdc70
     TextField#search label="Search" placeholder="Find cards…" value=""
-    Tabs#board tabs=["Todo · 2","Doing · 2","Done · 2"]
-      tab 0:
-        Column#col_todo
-          List#list_todo
-            rows /view/todo ×2
-              Card#row_todo
-                Row#r_todo align="center"
-                  Column#r_todo_main weight=1
-                    Text#r_todo_title text="**API docs for /orders**"
-                    Text#r_todo_meta text="Raj · 3 points · due Dec 12" variant="caption"
-                    Row#r_todo_tags align="center"
-                      Badge#r_todo_prio text="Medium" tone="warn"
-                      Badge#r_todo_tag text="Chore" tone="accent"
-                  Button#r_todo_doing action=move{"id":"s3","to":"Doing"} variant="borderless" @accessibility={"label":"Move to Doing"}
-                    Text#r_todo_doing_t text="→"
-                  Button#r_todo_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit card"}
-                    Glyph#r_todo_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #4abcbcb095
-          Text#empty_todo text="" variant="caption"
-      tab 1:
-        Column#col_doing
-          List#list_doing
-            rows /view/doing ×2
-              Card#row_doing
-                Row#r_doing align="center"
-                  Column#r_doing_main weight=1
-                    Text#r_doing_title text="**Login page**"
-                    Text#r_doing_meta text="Ana · 5 points · due Dec 9" variant="caption"
-                    Row#r_doing_tags align="center"
-                      Badge#r_doing_prio text="High" tone="bad"
-                      Badge#r_doing_tag text="Feature" tone="accent"
-                  Button#r_doing_todo action=move{"id":"s1","to":"Todo"} variant="borderless" @accessibility={"label":"Move to Todo"}
-                    Text#r_doing_todo_t text="←"
-                  Button#r_doing_done action=move{"id":"s1","to":"Done"} variant="borderless" @accessibility={"label":"Move to Done"}
-                    Text#r_doing_done_t text="→"
-                  Button#r_doing_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit card"}
-                    Glyph#r_doing_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #1f469413ab
-          Text#empty_doing text="" variant="caption"
-      tab 2:
-        Column#col_done
-          List#list_done
-            rows /view/done ×2
-              Card#row_done
-                Row#r_done align="center"
-                  Column#r_done_main weight=1
-                    Text#r_done_title text="~~Fix signup email typo~~"
-                    Text#r_done_meta text="Mei · 1 points · due Dec 5" variant="caption"
-                    Row#r_done_tags align="center"
-                      Badge#r_done_prio text="High" tone="bad"
-                      Badge#r_done_tag text="Bug" tone="accent"
-                  Button#r_done_doing action=move{"id":"s5","to":"Doing"} variant="borderless" @accessibility={"label":"Move to Doing"}
-                    Text#r_done_doing_t text="←"
-                  Button#r_done_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit card"}
-                    Glyph#r_done_edit_i name="mdi:pencil-outline" size=20
-              … 1 more rows #aa70a64d7b
-          Text#empty_done text="" variant="caption"
+    Row#boards align="center"
+      ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
+      TextField#boards_new placeholder="New board…" value="" @accessibility={"label":"New board name"}
+      Button#boards_add variant="borderless" action=add_board{} @accessibility={"label":"Add board"}
+        Text#boards_add_t text="+ Board"
+    Board#board data=[{"cycle":12,"done":"","due":"2026-12-09","id":"s1","o…#c37fbcc3c5 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#c0f953d0b1 field="stage" board=[] defaultBoard="Main" where={"cycle":12,"type":""} search="" titleKey="title" labels=["priority","type"] assignee="owner" due="due" checks=[{"card":"s1","done":true,"id":"k1","text":"Form layou…#d86f155e8a checkKey="card" rules=[{"field":"stage","set":{"done":""},"when":"changed"},…#1eb5685c48 open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Board: hold a card and drag it to another co…#aca33ad3d3
     Column#charts
       Plot#ch_stage variant="donut" title="By stage" data=[{"label":"Done","value":2},{"label":"Doing","value":2…#4e3aa3eb93
       Plot#ch_owner variant="bar" title="Sprint points by owner" data=[{"label":"Ana","value":10},{"label":"Raj","value":6},…#5d84b17202
@@ -125,7 +80,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New card"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Login page" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#29fe4b8dc6
-    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","value":"Todo"},{"label":"Doing","val…#aba2b47023
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#c0f953d0b1
     ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
     ChoicePicker#in_type label="Type" displayStyle="chips" value=["Feature"] options=[{"label":"Feature","value":"Feature"},{"label":"Bug",…#21c45332e9
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
@@ -145,7 +100,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit card"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Login page" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#29fe4b8dc6
-    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","value":"Todo"},{"label":"Doing","val…#aba2b47023
+    ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Todo"] options=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#c0f953d0b1
     ChoicePicker#in_priority label="Priority" displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1
     ChoicePicker#in_type label="Type" displayStyle="chips" value=["Feature"] options=[{"label":"Feature","value":"Feature"},{"label":"Bug",…#21c45332e9
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
@@ -200,6 +155,8 @@ newer data kept: 2
       Text#done_t text="Done"
 
 ## actions
+add_board button={} toast=["Name the board first"]
+  headless ok "Name the board first" unchanged
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗂️ "}]]
   /ui/added = "added"
 cancel button={}
@@ -250,34 +207,20 @@ cycle_next button={} toast=["Sprint 13 started · 4 unfinished carried over"] na
   /view/todo/0/cycle = 13
   /view/todo/1/cycle = 13
   headless ok "Sprint 13 started · 4 unfinished carried over" #ad215f75dd
-edit button={"id":"s3"} →edit
-  /draft/cycle = 12
-  /draft/due = "2026-12-12"
-  /draft/id = "s3"
-  /draft/owner = "Raj"
-  /draft/priority = "Medium"
-  /draft/priorityRank = 2
-  /draft/stage = "Todo"
-  /draft/title = "API docs for /orders"
-  /draft/type = "Chore"
-  /ui/editing = "s3"
-  /view/checks = []
-  /view/s/checks = 0
-  /view/s/checksDone = 0
+edit args={} →edit
+  /draft/done = ∅
+  /draft/due = ∅
+  /draft/inCycle = false
+  /draft/owner = ∅
+  /draft/photo = ∅
+  /draft/points = ∅
+  /draft/priority = ∅
+  /draft/stage = ∅
+  /draft/title = ∅
+  /draft/type = ∅
+  /ui/editing = ∅
   headless ok "Done" #74085352aa
-move button={"id":"s3","to":"Doing"} toast=["Moved to Doing"] native=[["haptic",null]]
-  /cards/2/stage = "Doing"
-  /view/chart/1/value = 3
-  /view/chart/2/value = 1
-  /view/cycle/2/stage = "Doing"
-  /view/dayList/2/stage = "Doing"
-  /view/doing = [{"cycle":12,"done":"","due":"2026-12-09","id":"s1","o…#49731a2fa8
-  /view/s/doing = 3
-  /view/s/doingAll = 3
-  /view/s/todo = 1
-  /view/scoped/4/stage = "Doing"
-  /view/todo = [{"cycle":12,"done":"","due":"2026-12-15","id":"s4","o…#1926e5c4e6
-  headless ok "Moved to A" unchanged
+invite button={} native=[["invite",null]]
 new button={} →add
   /draft/due = "2026-03-21"
   headless ok "Done" #6bf809dd6c
@@ -293,16 +236,12 @@ save button={} toast=["Give the card a title first"]
   headless ok "Give the card a title first" unchanged
 share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login page\n• Crash on photo upload\n• Fix signup email typo\n• Onboarding tips\n• API docs for /ord…#24a3bba90a
 
-## expressions ×78
+## expressions ×68
 {"@call":"add","args":{"a":{"@path":"/cycle/n"},"b":1}} → 13
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"addDays","args":{"date":{"@path"…#50ef0f3054 → "2027-01-02"
-{"@call":"and","args":{"values":[{"@call":…#c68c525acd → false
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
-{"@call":"concat","args":{"values":["",{"@…#b7a9ee7a77 → "****"
-{"@call":"concat","args":{"values":["",{"@…#e4c7f7a06f → "~~~~"
 {"@call":"concat","args":{"values":["🗂️ Sp…#a5292b82d9 → "🗂️ Sprint Cards · Sprint 12\n• Login page\n• …#acebb04477
-{"@call":"concat","args":{"values":[{"@cal…#d2f9f26538 → "Unassigned ·  points · due "
 {"@call":"count","args":{"list":{"@path":"…#834444f51f → 2
 {"@call":"count","args":{"list":{"@path":"…#0d2e1da364 → 2
 {"@call":"daily","args":{"date":"done","da…#4d2d5ec093 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
@@ -320,21 +259,19 @@ share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login p
 {"@call":"first","args":{"value":{"@path":…#41752816f8 → "Medium"
 {"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Todo"
 {"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Feature"
+{"@call":"first","args":{"value":{"@path":"/ui/board"}}} → null
+{"@call":"first","args":{"value":{"@path":"/ui/tag"}}} → ""
 {"@call":"formatString","args":{"value":"#…#b5516e77b5 → "## Sprint 12"
 {"@call":"formatString","args":{"value":"#…#453c0d93d8 → "### Checklist · 2/4"
 {"@call":"formatString","args":{"value":"#…#d7d82cf1b0 → "### Sprint 12 · 280 days left"
 {"@call":"formatString","args":{"value":"$…#09798c0cf3 → "2/3"
 {"@call":"formatString","args":{"value":"$…#b338b27ea0 → "6 of 20 points done"
 {"@call":"formatString","args":{"value":"$…#f577a126cd → "6/20"
-{"@call":"formatString","args":{"value":"D…#356db63a82 → "Doing · 2"
-{"@call":"formatString","args":{"value":"D…#c95a64b327 → "Done · 2"
+{"@call":"formatString","args":{"value":"B…#d4a5dd5e9d → "Board  added: tap it to open it"
 {"@call":"formatString","args":{"value":"I…#5c0af6131e → "In sprint 12 (off: backlog)"
-{"@call":"formatString","args":{"value":"M…#5390833e13 → "Moved to "
-{"@call":"formatString","args":{"value":"O…#ce1eb49efe → "Over the limit: 2 in Doing, limit 3"
 {"@call":"formatString","args":{"value":"S…#721044d493 → "Sprint 12 started · 0 unfinished carried over"
 {"@call":"formatString","args":{"value":"S…#d6eb7e561d → "Sprint 12 · ends Dec 19"
 {"@call":"formatString","args":{"value":"S…#cd8b338c44 → "Sprint 12"
-{"@call":"formatString","args":{"value":"T…#4b58f4808d → "Todo · 2"
 {"@call":"formatString","args":{"value":"🗂…#8a030d00de → "🗂️ "
 {"@call":"formatString","args":{"value":"🗂…#85cee6f825 → "🗂️ "
 {"@call":"groupCount","args":{"field":"sta…#87fe96d56a → [{"label":"Done","value":2},{"label":"Doing","…#4e3aa3eb93
@@ -344,13 +281,8 @@ share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login p
 {"@call":"if","args":{"condition":{"@call"…#10274cf1c6 → 2
 {"@call":"if","args":{"condition":{"@call"…#2125da2a1a → ""
 {"@call":"if","args":{"condition":{"@call"…#00018b47c0 → 12
-{"@call":"if","args":{"condition":{"@call"…#e1971badb2 → ""
-{"@call":"if","args":{"condition":{"@call"…#31d9fa0972 → "warn"
 {"@call":"if","args":{"condition":{"@call"…#7e092398d8 → "Tap a day to see what's due."
 {"@call":"if","args":{"condition":{"@call"…#7319001935 → ""
-{"@call":"if","args":{"condition":{"@call"…#13a68d0f72 → ""
-{"@call":"if","args":{"condition":{"@call"…#aa648ea182 → ""
-{"@call":"if","args":{"condition":{"@call"…#6ffabfc60f → ""
 {"@call":"if","args":{"condition":{"@path"…#34da3143eb → 12
 {"@call":"if","args":{"condition":{"@path"…#cdba069537 → ""
 {"@call":"if","args":{"condition":{"@path"…#a04bc1ed3b → 20
@@ -360,6 +292,7 @@ share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login p
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/check"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#a31b8155c6 → true
 {"@call":"length","args":{"value":{"@path":"/view/checks"}}} → 4
 {"@call":"length","args":{"value":{"@path":"/view/cycle"}}} → 6
 {"@call":"length","args":{"value":{"@path":"/view/doing"}}} → 2

@@ -11,6 +11,6 @@ config.resolver.resolveRequest = (ctx, name, platform) => {
   const c = Object.entries(CONDITIONS).find(([k]) => name.startsWith(k))?.[1];
   return (resolve ?? ctx.resolveRequest)(c ? { ...ctx, unstable_conditionNames: c } : ctx, name, platform);
 };
-// The barcode polyfill's wasm ships as a file of the build (src/renderer/zxing.web.ts), not from a CDN.
+// The barcode polyfill's wasm ships as a file of the build (packages/native/zxing.web.ts), not from a CDN.
 config.resolver.assetExts.push("wasm");
 module.exports = config;

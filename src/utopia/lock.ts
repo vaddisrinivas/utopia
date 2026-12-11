@@ -4,7 +4,7 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { requireOptionalNativeModule } from "expo";
 import * as LocalAuth from "expo-local-authentication";
 import { Platform } from "react-native";
-import { renewPasskey, webPasskey, webPasskeyAvailable } from "./webPasskey";
+import { renewPasskey, webPasskey, webPasskeyAvailable } from "../../packages/native/webPasskey";
 
 /**
  * One app only: Utopia opens straight into it and shows nothing else; Settings changes it.

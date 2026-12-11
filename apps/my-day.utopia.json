@@ -551,6 +551,9 @@
           },
           "done": {
            "@path": "/draft/done"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         }
@@ -609,6 +612,9 @@
           },
           "done": {
            "@path": "/draft/done"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         }
@@ -1667,6 +1673,11 @@
       }
      }
     }
+   ],
+   "invite": [
+    {
+     "native": "invite"
+    }
    ]
   },
   "widget": [
@@ -1703,7 +1714,10 @@
     "name": "text",
     "done": "bool"
    }
-  }
+  },
+  "blocks": [
+   "sharing"
+  ]
  },
  "messages": [
   {
@@ -1840,6 +1854,7 @@
       "children": [
        "title",
        "sub",
+       "sharebar",
        "stats",
        "progress",
        "quick_row",
@@ -2264,9 +2279,36 @@
       "id": "r_meta",
       "component": "Text",
       "text": {
-       "@call": "formatString",
+       "@call": "concat",
        "args": {
-        "value": "${list} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${due} ${time} ${tags}"
+        "values": [
+         {
+          "@call": "formatString",
+          "args": {
+           "value": "${list} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${due} ${time} ${tags}"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "who"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "formatString",
+            "args": {
+             "value": " · 👤 ${who}"
+            }
+           }
+          }
+         }
+        ]
        }
       },
       "variant": "caption"
@@ -2332,6 +2374,10 @@
       "id": "r_edit_i",
       "component": "Icon",
       "name": "edit"
+     },
+     {
+      "id": "sharebar",
+      "component": "ShareBar"
      }
     ]
    }
@@ -2912,6 +2958,7 @@
       "children": [
        "title",
        "in_title",
+       "in_who",
        "in_list",
        "in_due",
        "in_time",
@@ -3136,6 +3183,16 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Assigned to",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      },
+      "placeholder": "Anyone, or a name from the people you share with"
      }
     ]
    }
@@ -3152,6 +3209,7 @@
       "children": [
        "title",
        "in_title",
+       "in_who",
        "in_list",
        "in_due",
        "in_time",
@@ -3598,6 +3656,16 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Assigned to",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      },
+      "placeholder": "Anyone, or a name from the people you share with"
      }
     ]
    }

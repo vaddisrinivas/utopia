@@ -13,6 +13,8 @@ export type RuntimeHost = {
   native?(kind: string, args: unknown): Promise<unknown>;
   /** Other apps' shared data, mounted read-only at /$apps/<app>/<key> (see `utopia.uses`). */
   linked?(): JsonObject;
+  /** A system app's live view of Utopia (src/shell/sys.ts), mounted read-only at /$sys. */
+  sys?(): JsonObject;
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -50,7 +52,7 @@ export class AppRuntime {
     if (!bare) this.processor.process(expandMessages(pkg.messages, blockMap(pkg.utopia.blocks))); // custom building blocks → built-in components (renderer/blocks.ts)
     const mine = saved ? this.migrate(saved) : {}, data = fill(initialData(pkg), mine) as JsonObject;
     if (saved && !(DATA_VERSION in mine)) delete data[DATA_VERSION]; // unversioned data a migration failed on stays unversioned, so it's tried again
-    this.data = { ...data, ...(host.linked ? { $apps: host.linked() } : {}) };
+    this.data = { ...data, ...this.mounts() };
     this.stack = [surfaces(pkg)[0]];
     this.sync();
     this.processor.subscribe(() => {
@@ -94,9 +96,13 @@ export class AppRuntime {
 
   /** Another app's shared data changed: remount it and recompute. */
   relink() {
-    if (!this.host.linked) return;
-    this.data = { ...this.data, $apps: this.host.linked() };
+    if (!this.host.linked && !this.host.sys) return;
+    this.data = { ...this.data, ...this.mounts() };
     this.sync();
+  }
+
+  private mounts(): JsonObject {
+    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}) };
   }
 
   get current() {
@@ -127,6 +133,7 @@ export class AppRuntime {
 
   private persist() {
     const { $apps: _, ...own } = this.data; // linked data is never saved into this app
+    if (this.host.sys) delete own.$sys; // nor a system app's view of Utopia; any other app's own "$sys" key is its data
     this.host.save?.(own);
   }
 

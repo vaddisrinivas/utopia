@@ -34,6 +34,12 @@ newer data kept: 2
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Item"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Tabs#tabs tabs=["List","Usuals","Meals"]
       tab 0:
         Column#list_tab
@@ -143,6 +149,7 @@ newer data kept: 2
     Text#title text="## New item"
     Row#name_row align="center"
       TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Spinach" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
+      TextField#in_who label="Who's getting it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
       Button#b_mic variant="borderless" action=dictate{} @accessibility={"label":"Say an item"}
         Icon#b_mic_i name="mic"
       Button#b_scan variant="borderless" action=scan{} @accessibility={"label":"Scan a barcode"}
@@ -239,6 +246,7 @@ edit button={"aisle":"Dairy","id":"c7","store":"Corner shop"} →add
   headless ok "Done" #667b83e69e
 ing_add button={} toast=["Type an ingredient first"]
   headless ok "Type an ingredient first" unchanged
+invite button={} native=[["invite",null]]
 meal_cancel button={}
   headless ok "Done" unchanged
 meal_del button={} toast=["Nothing to delete yet"]
@@ -357,9 +365,9 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
 {"@call":"concat","args":{"values":["Plann…#fc3cb2a7aa → "Planned "
 {"@call":"concat","args":{"values":["Saved…#91ccfb711a → "Saved  ·  · "
 {"@call":"concat","args":{"values":["🛒 Car…#a76d8e7324 → "🛒 Cart Pal — 6 to get\n• Oat milk\n• Coffee\n…#d5a91b8ad8
+{"@call":"concat","args":{"values":[{"@cal…#f5cec4c423 → ""
 {"@call":"concat","args":{"values":[{"@pat…#7692d74fd3 → " is no longer a usual"
 {"@call":"concat","args":{"values":[{"@pat…#f3be91ae33 → "3 of 9 in the cart · 4 aisles to visit"
-{"@call":"concat","args":{"values":[{"@pat…#d75a726a18 → ""
 {"@call":"count","args":{"list":{"@path":"…#43b761f2df → 10
 {"@call":"count","args":{"list":{"@path":"…#8c9e4f350c → 10
 {"@call":"count","args":{"list":{"@path":"…#947151e3ae → 3

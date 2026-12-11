@@ -3,10 +3,10 @@ import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved li
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
 import { useEffect, useReducer, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { AppState, I18nManager, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
-import { ScanSheet } from "../renderer/ScanSheet";
+import { ScanSheet } from "../../packages/native/ScanSheet";
 import { Btn, H, HeadBtn, IconBtn, Muted, page, Row, toast, Toasts } from "../renderer/ui";
 import { AppIcon } from "../shell/AppIcon";
 import { StatusBar } from "expo-status-bar";
@@ -16,15 +16,15 @@ import { STARTERS } from "../utopia/bundled";
 import { hiddenRoute, starterIds } from "../utopia/bundle";
 import { firstRun } from "../utopia/firstRun";
 import { library } from "../utopia/device";
-import "../utopia/background"; // phones: the task that runs schedules and timed rules while closed, defined before the system calls it
-import { startFlows } from "../utopia/flows";
-import { startReminders } from "../utopia/reminders";
-import { startPushTaps } from "../utopia/pushTaps";
+import "../../packages/runner/background"; // phones: the task that runs schedules and timed rules while closed, defined before the system calls it
+import { startFlows } from "../../packages/runner/flows";
+import { startButtons, startReminders } from "../../packages/native/reminders";
+import { startPushTaps } from "../../packages/native/pushTaps";
 import { rev } from "../utopia/sign";
-import { ShareRoot } from "../utopia/share";
+import { ShareRoot } from "../../packages/native/share";
 import { refreshToolApps, ToolsView } from "../utopia/toolhost";
 import { lockedApp, relock, repin, settingsOpen } from "../utopia/lock";
-import { installable } from "../utopia/pwa";
+import { installable } from "../../packages/native/pwa";
 import { closeShell, onSolo, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../utopia/solo";
 import { openStorage, takeSecretsLost } from "../utopia/storage";
 import { SaveBanner } from "../shell/SaveBanner";
@@ -34,10 +34,16 @@ import { Fold, ranked, shelve } from "../shell/Folders";
 import { Intro } from "../shell/Intro";
 import { installKeys } from "../shell/keys";
 import { listen } from "../shell/undo";
-import { startWidget } from "../shell/widget";
+import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
 import { onHome } from "../utopia/home";
+import { startModes } from "../utopia/modes";
 import type { UtopiaPackage } from "../utopia/package";
+import { startNearby, stopNearby } from "../utopia/nearbyHere";
+import { lang, rtl, t } from "../shell/strings";
+import { catchCrashes, record } from "../utopia/crash";
+
+catchCrashes(); // uncaught errors are kept, scrubbed, in Settings › Diagnostics › Crash reports; sent only if you choose
 
 // Sync encryption needs secure randomness; Hermes doesn't ship crypto.getRandomValues.
 globalThis.crypto ??= { getRandomValues } as unknown as Crypto;
@@ -45,6 +51,9 @@ if (!globalThis.crypto.getRandomValues) Object.assign(globalThis.crypto, { getRa
 
 /** Start-up, once saved data is readable. */
 function start() {
+  // Arabic flips the layout, once the saved language is readable: the web page's dir now; phones from the next start (a language change reloads).
+  if (Platform.OS === "web") Object.assign(globalThis.document?.documentElement ?? {}, { dir: rtl() ? "rtl" : "ltr", lang: lang() });
+  else if (I18nManager.isRTL !== rtl()) (I18nManager.allowRTL(rtl()), I18nManager.forceRTL(rtl()));
   // First run: the starter apps land on the home screen.
   // Every launch: starters you still have get the shipped version (your data is kept; it lives apart from the app).
   const fresh = !globalThis.localStorage.getItem("utopia:apps");
@@ -55,10 +64,12 @@ function start() {
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
   refreshToolApps(library); // built-in tools update with the app
   if (takeSecretsLost()) library.note({ app: "utopia", title: "Saved keys were cleared", body: "This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings." }); // never the values
+  startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers
   startVoice(); // Siri, Shortcuts, Spotlight, Assistant and Gemini: the apps and actions they offer, and what they ask
   startReminders(library.note); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
+  startButtons((path) => router.push(`/${path}` as never), (d) => AppState.currentState === "active" && toast(d.text)); // Done, Snooze, Log, Reply, Run it: run without opening Utopia
   startPushTaps((id) => router.push(`/app/${id}` as never), (r) => r.text && toast(r.text)); // a tapped push opens the app, or runs its action link once you've allowed that app's links
 }
 // The web loads its saved data from IndexedDB first (the plain background shows until then); phones read it right away.
@@ -81,13 +92,13 @@ function Rail({ path }: { path: string }) {
   const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => menu.app(a));
   return (
     <View style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
-      {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, "Home")}
+      {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, t("nav.home"))}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: s(2) }}>
         {loose.map(app)}
         {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
       </ScrollView>
       <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
-        {([["notifications-none", "Inbox", "/inbox"], ["auto-awesome", "Ask across your apps", "/chat"], ["add", "Create an app", "/create"], ["apps", "Get more apps", "/discover"], ["settings", "Settings", "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
+        {([["notifications-none", t("nav.inbox"), "/inbox"], ["auto-awesome", t("nav.chat"), "/chat"], ["add", t("nav.create"), "/create"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
@@ -115,6 +126,7 @@ function Shell() {
   useEffect(() => listen(redraw), []); // the sidebar lists apps: a remove or an Undo changes them
   useEffect(() => onHome(redraw), []); // and puts pinned ones first
   useEffect(() => onSolo(redraw), []);
+  useEffect(() => (void startNearby(), stopNearby), []); // your devices nearby sync straight to each other (Settings › Storage switches it)
   useEffect(() => {
     if (here) relock();
     if (at && shellOpen()) {
@@ -143,7 +155,7 @@ function Shell() {
               headerShadowVisible: false,
               contentStyle: { backgroundColor: c.bg },
               // opened from a link, nothing to go back to: a way home (the sidebar has one where it shows)
-              headerLeft: navigation.canGoBack() || rail ? undefined : () => <HeadBtn icon="home" a11y="Home" onPress={() => router.replace("/")} />,
+              headerLeft: navigation.canGoBack() || rail ? undefined : () => <HeadBtn icon="home" a11y={t("nav.home")} onPress={() => router.replace("/")} />,
             })}
           />
         </View>
@@ -159,13 +171,14 @@ function Shell() {
 
 /** Any screen that throws (a broken app file, a bad update) lands here instead of a blank screen. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => void record(error), [error]);
   return (
     <View style={[page, { flex: 1, justifyContent: "center", backgroundColor: c.bg }]}>
-      <H>Something went wrong</H>
+      <H>{t("error.title")}</H>
       <Muted>{error.message}</Muted>
       <Row>
-        <Btn label="Try again" kind="primary" onPress={retry} />
-        <Btn label="Home" kind="ghost" onPress={() => router.replace("/")} />
+        <Btn label={t("error.retry")} kind="primary" onPress={retry} />
+        <Btn label={t("nav.home")} kind="ghost" onPress={() => router.replace("/")} />
       </Row>
     </View>
   );

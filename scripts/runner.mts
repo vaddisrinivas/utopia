@@ -1,11 +1,11 @@
 // Always-on runner: tsx scripts/runner.mts
-// Headless, self-hostable (the owner's Raspberry Pi — see runner/README.md). It keeps a phone's background path running with no
+// Headless, self-hostable (the owner's Raspberry Pi — see packages/runner/README.md). It keeps a phone's background path running with no
 // phone: app schedules come due, `when: connector` rules poll, `when: webhook` rules drain the relay, and firing rules push.
 // It drives the device code (background.ts → flows.ts), never a copy of it. Config comes from env / a JSON file, empty by default.
-import { loadConfig } from "../runner/config";
-import { makeRunner } from "../runner/loop";
-import { expoPush, pushNative } from "../runner/push";
-import { fileStore } from "../runner/store";
+import { loadConfig } from "../packages/runner/config";
+import { makeRunner } from "../packages/runner/loop";
+import { expoPush, pushNative } from "../packages/runner/push";
+import { fileStore } from "../packages/runner/store";
 
 const config = loadConfig();
 const log = (l: string) => console.log(l);
@@ -24,7 +24,7 @@ const push = expoPush({
   forget: (t) => { const r = reg(); delete r[t]; store.setItem("utopia:push", JSON.stringify(r)); },
 });
 const toPush = pushNative(push);
-void toPush; // wired as the headless `native` so a firing rule reaches the phone; see runner/README.md (after-landing: the headless build routes device.native here).
+void toPush; // wired as the headless `native` so a firing rule reaches the phone; see packages/runner/README.md (after-landing: the headless build routes device.native here).
 
 /**
  * Loads the device background path and returns one-pass runBackground. The app's native modules (expo-*) don't load in a bare
@@ -33,11 +33,11 @@ void toPush; // wired as the headless `native` so a firing rule reaches the phon
  */
 async function background(): Promise<(now: number) => Promise<unknown>> {
   try {
-    const { backgroundRun } = (await import("../src/utopia/background")) as { backgroundRun: (now: number) => Promise<boolean> };
+    const { backgroundRun } = (await import("../packages/runner/background")) as { backgroundRun: (now: number) => Promise<boolean> };
     return (now) => backgroundRun(now);
   } catch (e) {
     log(`[runner] device background path not loadable here (${e instanceof Error ? e.message : String(e)}).`);
-    log("[runner] run under the app's headless build so expo modules resolve (runner/README.md). Idling.");
+    log("[runner] run under the app's headless build so expo modules resolve (packages/runner/README.md). Idling.");
     return async () => undefined;
   }
 }

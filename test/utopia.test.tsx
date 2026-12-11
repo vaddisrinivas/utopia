@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import habits from "../apps/habits.utopia.json";
 // @ts-expect-error tsx-only script path
 import { categorize } from "../scripts/categorize.mts";
-import { forge } from "../src/utopia/forge";
+import { forge } from "../packages/forge/forge";
 import { AppView } from "../src/renderer/AppView";
 import { CATEGORIES, LIMITS, categoryOf, check, lint as lintAll, parsePackage } from "../src/utopia/package";
 import { SYSTEM } from "../src/utopia/prompt";

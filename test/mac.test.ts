@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const SHIM = readFileSync("desktop/mac/shim.js", "utf8");
 const g = globalThis as Record<string, unknown>;
-const load = async () => (vi.resetModules(), (await import("../src/utopia/mac")).mac);
+const load = async () => (vi.resetModules(), (await import("../packages/native/mac")).mac);
 
 /** A page in the Mac app: WebKit's handler (postMessage returns a promise) with the shim run on top. */
 function page(answer: (m: { op: string; args: object }) => unknown) {

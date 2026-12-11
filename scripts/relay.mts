@@ -8,7 +8,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { CONNECTORS } from "../packages/connectors";
 import { fwdRefusal } from "../src/utopia/connector";
 import { type Format, type Published, mime, render, served } from "../src/utopia/feed";
-import { lockOf, sealTo } from "../src/utopia/hookbox";
+import { lockOf, sealTo } from "../packages/runner/hookbox";
 
 const port = Number(process.argv[2] ?? 8787), dir = process.env.RELAY_DIR ?? process.argv[3] ?? "relay-data", MAX = 8 << 20;
 mkdirSync(dir, { recursive: true });

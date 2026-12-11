@@ -77,7 +77,8 @@ enum Check {
     expect(ask("ping").1 == "A Mac call needs an op", "a message that isn't { op, args } is refused")
     expect(ask(["op": "count", "args": [1]]).1 == "count: args must be an object" && count == 1, "args that aren't an object are refused")
     let ping = ask(["op": "ping"]).0 as? [String: Any]
-    expect(ping?["version"] as? String == "dev" && ping?["ops"] as? [String] == ["count", "notify", "ping", "print"], "ping gives the version and working ops")
+    expect(ping?["version"] as? String == "dev" && ping?["ops"] as? [String] == ["count", "nearby", "notify", "ocr", "ping", "print"], "ping gives the version and working ops")
+    expect(ask(["op": "nearby", "args": ["do": "nope"]]).1 == "nearby: unknown do" && ask(["op": "nearby", "args": ["do": "connect", "id": "gone"]]).0 == nil, "nearby: an unknown step is refused; a peer that isn't there connects to nothing")
 
     // notify: bad args are refused before the centre sees anything.
     let later = Date().timeIntervalSince1970 * 1000 + 864e5
@@ -176,7 +177,7 @@ enum Check {
 
     count = 0
     open("utopia-app://app/")
-    expect(js("return JSON.stringify(await utopiaMac.call('ping'))").contains("\"ops\":[\"count\",\"notify\",\"ping\",\"print\"]"), "the app's page: ping answers")
+    expect(js("return JSON.stringify(await utopiaMac.call('ping'))").contains("\"ops\":[\"count\",\"nearby\",\"notify\",\"ocr\",\"ping\",\"print\"]"), "the app's page: ping answers")
     expect(js("const d = Object.getOwnPropertyDescriptor(window, 'utopiaMac'); return String(Object.isFrozen(d.value) && !d.writable && !d.configurable)") == "true", "window.utopiaMac is frozen and fixed")
     expect(js("return String(Object.keys(window.utopiaMac))") == "call", "window.utopiaMac has only call")
     expect(js("const op = 'count'; " + tryShim) == "answered 1", "the app's page: an op runs")

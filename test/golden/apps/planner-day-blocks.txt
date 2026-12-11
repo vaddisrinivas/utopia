@@ -1,7 +1,7 @@
 # planner-day-blocks — Day Blocks
 
 ## data
-start #bf670b09e8 blocks:[6] draft:object ui:object view:object
+start #c6f74e188a blocks:[6] draft:object ui:object view:object
 computed /view/now = "2026-03-14"
 computed /view/upcoming = [{"day":"2026-12-07","done":true,"id":"s1","kind":"Foc…#35be2dd98f
 computed /view/past = []
@@ -17,6 +17,10 @@ computed /view/chart/kinds = [{"label":"Focus","value":3},{"label":"Meeting","va
 computed /view/chart/hours = []
 computed /view/ext = []
 computed /view/pt = []
+computed /view/d = "2026-03-14"
+computed /view/wk = "2026-03-09"
+computed /view/week = []
+computed /view/month = []
 reload same; reopen same
 without /blocks: filled
 migrate 0→1: /$golden = 20; /$version = 1
@@ -45,9 +49,10 @@ newer data kept: 2
       Stat#st_h label="Planned" value=0 caption="hours"
       Stat#st_d label="Done" value=0
     Ring#ring value=0 max=8 size=88 label="0 of 8 hours planned"
-    Tabs#tabs tabs=["Day","Coming up","Month","Charts"]
+    Tabs#tabs tabs=["Day","Week","Coming up","Month","Charts"]
       tab 0:
         Column#t_day
+          TimeGrid#grid1 data=[] date="2026-03-14" value="" days=1 startHour=6 endHour=23 workStart=9 workEnd=17 dateKey="day" timeKey="start" colorKey="kind" action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Day time grid"}
           List#day
             rows /view/day ×0
           Text#day_e text="Nothing planned this day: tap “+ Block”." variant="caption"
@@ -60,6 +65,15 @@ newer data kept: 2
             rows /view/pt ×0
           Text#pt_e text="Nothing due in Project Tasks that day." variant="caption"
       tab 1:
+        Column#t_week
+          Row#wnav align="center"
+            Button#pw variant="borderless" action=prev_week{} @accessibility={"label":"Previous week"}
+              Text#pw_t text="«"
+            Text#wk_t text="Week of 2026-03-09" weight=1
+            Button#nw variant="borderless" action=next_week{} @accessibility={"label":"Next week"}
+              Text#nw_t text="»"
+          TimeGrid#grid7 data=[] date="2026-03-09" value="" days=7 startHour=6 endHour=23 workStart=9 workEnd=17 dateKey="day" timeKey="start" colorKey="kind" action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Week time grid"}
+      tab 2:
         Column#t_up
           ChoicePicker#kinds displayStyle="chips" value=[] options=[{"label":"Focus","value":"Focus"},{"label":"Meeting",…#25ecbfbfdc
           Row#frow align="end"
@@ -110,10 +124,10 @@ newer data kept: 2
                     Icon#r_edit_i name="edit"
               … 1 more rows #6cb1d35ebb
           Text#rep_e text="" variant="caption"
-      tab 2:
-        Column#t_month
-          Calendar#cal data=[{"day":"2026-12-07","done":true,"id":"s1","kind":"Foc…#35be2dd98f dateKey="day" value=""
       tab 3:
+        Column#t_month
+          Calendar#cal data=[] dateKey="day" value=""
+      tab 4:
         Column#t_charts
           Plot#c_hours variant="donut" title="Minutes by category (this day)" data=[]
           Plot#c_kinds variant="bar" title="Blocks by category" data=[{"label":"Focus","value":3},{"label":"Meeting","value…#78ec240096
@@ -171,27 +185,51 @@ all_kinds button={}
 cancel button={}
   headless ok "Done" unchanged
 directions button={} toast=["Add a place first"]
-edit button={"id":"s1"} →edit
-  /draft/day = "2026-12-07"
-  /draft/done = true
-  /draft/id = "s1"
-  /draft/mins = 120
-  /draft/start = "09:00"
-  /draft/task = true
-  /draft/title = "Write report"
-  /ui/editing = "s1"
+edit button={} →edit
+  /draft/day = ∅
+  /draft/done = ∅
+  /draft/kind/0 = ∅
+  /draft/lead/0 = ∅
+  /draft/mins = ∅
+  /draft/notes = ∅
+  /draft/place = ∅
+  /draft/repeat/0 = ∅
+  /draft/start = ∅
+  /draft/task = ∅
+  /draft/time/0 = ∅
+  /draft/title = ∅
+  /ui/editing = ∅
   headless ok "Done" #25ebd79cc5
 import button={} toast=["Imported 0 events from your phone calendar"] native=[["events",{"days":30}]]
   headless ok "Imported 0 events from your phone calendar" unchanged
+moved args={} toast=["Moved to  "] native=[["haptic",null]]
+  /ui/it = ∅
+  headless ok "Moved to  " #15ae3289bf
 new button={} →add
   /draft/day = "2026-03-14"
   headless ok "Done" #bcc09ade4c
+new_at args={} →add
+  /draft/day = ∅
+  /draft/start = ∅
+  headless ok "Done" #492ef6a37f
 next_day button={}
   /ui/day = "2026-03-15"
-  headless ok "Done" #ede3b9af92
+  /view/d = "2026-03-15"
+  headless ok "Done" #8fff0614b5
+next_week button={}
+  /ui/day = "2026-03-21"
+  /view/d = "2026-03-21"
+  /view/wk = "2026-03-16"
+  headless ok "Done" #fc85081abd
 prev_day button={}
   /ui/day = "2026-03-13"
-  headless ok "Done" #ffaf25b4b3
+  /view/d = "2026-03-13"
+  headless ok "Done" #f6dae91573
+prev_week button={}
+  /ui/day = "2026-03-07"
+  /view/d = "2026-03-07"
+  /view/wk = "2026-03-02"
+  headless ok "Done" #614186fe9f
 remove button={} toast=["Block deleted"] native=[["notify",{"cancel":"ev-"}]]
   headless ok "Block deleted" unchanged
 save button={} toast=["Give it a title"]
@@ -208,9 +246,11 @@ to_today button={}
   /ui/day = "2026-03-14"
   headless ok "Done" #bf442a8853
 
-## expressions ×54
+## expressions ×63
 {"@call":"addDays","args":{"date":{"@call"…#5c4dc7a22a → "2026-03-13"
 {"@call":"addDays","args":{"date":{"@call"…#66cd1d47f6 → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@path"…#66f215a794 → "2026-03-07"
+{"@call":"addDays","args":{"date":{"@path"…#a43c8e93a4 → "2026-03-21"
 {"@call":"addSeconds","args":{"date":{"@ca…#7554b2e9c9 → ! Invalid time value
 {"@call":"and","args":{"values":[{"@call":…#0032e2d593 → false
 {"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
@@ -220,9 +260,9 @@ to_today button={}
 {"@call":"count","args":{"list":{"@path":"…#2e5683e766 → 0
 {"@call":"count","args":{"list":{"@path":"…#4fd135009c → 0
 {"@call":"filter","args":{"above":{"repeat…#4aa123d865 → [{"day":"2026-12-07","done":false,"id":"s2","k…#5599ab19d4
-{"@call":"filter","args":{"list":{"@path":…#136d0f2d51 → []
 {"@call":"filter","args":{"list":{"@path":…#215d04e052 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#f30b094030 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#ae456ebddd → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Focus"
 {"@call":"first","args":{"value":{"@path":"/draft/lead"}}} → "0"
 {"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
@@ -234,6 +274,8 @@ to_today button={}
 {"@call":"formatString","args":{"value":"$…#04991cd7b6 → "📌 "
 {"@call":"formatString","args":{"value":"*…#efd9e4e6fc → "**** 🔔"
 {"@call":"formatString","args":{"value":"I…#9d38a7e352 → "Imported 0 events from your phone calendar"
+{"@call":"formatString","args":{"value":"M…#3271f08d3c → "Moved to  "
+{"@call":"formatString","args":{"value":"W…#a459be601b → "Week of 2026-03-09"
 {"@call":"formatString","args":{"value":"e…#050b6ba2ef → "ev-"
 {"@call":"formatString","args":{"value":"e…#1a6addb48d → "ext-"
 {"@call":"formatString","args":{"value":"📅…#772c45f0ff → "📅  "
@@ -255,11 +297,16 @@ to_today button={}
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/view/day"}}} → 0
 {"@call":"length","args":{"value":{"@path":"/view/tasks"}}} → 3
+{"@call":"moveOne","args":{"dateKey":"day"…#1eca3ac62d → {"day":"","mins":60,"start":"","updated":"2026…#b57f640d42
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"occurrences","args":{"dateKey":"…#0334eb688c → []
+{"@call":"occurrences","args":{"dateKey":"…#4efb974ee8 → []
+{"@call":"occurrences","args":{"dateKey":"…#1c4ab3e6b3 → []
+{"@call":"occurrences","args":{"from":{"@p…#d84405e5fa → []
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#49b6aacbdd → 0
 {"@call":"sort","args":{"by":"day","desc":…#78e0044567 → []
 {"@call":"sort","args":{"by":"day","list":…#f4c73b756b → [{"day":"2026-12-07","done":true,"id":"s1","ki…#35be2dd98f
 {"@call":"sort","args":{"by":"day","list":…#149c1d4d5b → [{"day":"2026-12-07","done":false,"id":"s4","k…#bb0b7f30ab
-{"@call":"sort","args":{"by":"start","list…#539705823e → []
+{"@call":"startOf","args":{"date":{"@path"…#8a4d80868d → "2026-03-09"
 {"@call":"today","args":{}} → "2026-03-14"

@@ -2,7 +2,7 @@
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
 import { callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
 import { googleAccess } from "./drive";
-import { secret, setSecret } from "./secrets";
+import { secret, setSecret } from "../../packages/native/secrets";
 import type { Role } from "./shared";
 
 export * from "./connector";
@@ -173,7 +173,7 @@ export async function accounts(apps: Record<string, unknown>): Promise<(Use & { 
   return [...out.values()];
 }
 /** Workflows: `connector:<account>/<op>`, the account's key (an app's own: "<app>.<id>") and the op. */
-export const workflowTarget = (u: Use, op: string) => `connector:${u.key}/${op}`;
+const workflowTarget = (u: Use, op: string) => `connector:${u.key}/${op}`;
 
 /** An account by its key: a built-in connector, or an app's own ("<app>.<id>", read from that app's utopia.connectors). */
 export async function accountOf(key: string, listOf: (app: string) => unknown): Promise<Use> {

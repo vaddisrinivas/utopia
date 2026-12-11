@@ -1,10 +1,10 @@
 import * as Localization from "expo-localization";
-import { en, type StringKey } from "./en";
-import { es } from "./es";
+import { pluralCategory } from "../../a2ui/functions";
+import { en, type Str, type StringKey } from "./en";
+import { LANGUAGES, type Lang } from "./tables";
 
-/** Each language with its name in itself and its table; a new one is a file here and a line in this list. */
-export const LANGUAGES = { en: ["English", en], es: ["Español", es] } as const;
-export type Lang = keyof typeof LANGUAGES;
+export { LANGUAGES, type Lang } from "./tables";
+export type { StringKey } from "./en";
 export const LANG_KEY = "utopia:lang"; // the Settings choice; unset follows the device
 const known = (l?: string | null): l is Lang => !!l && l in LANGUAGES;
 
@@ -22,6 +22,16 @@ export const setLang = (l: Lang | null) => {
   now = undefined;
 };
 
-/** A shell string in the current language, `{name}` filled from `vars`; a missing one falls back to English. */
-export const t = (key: StringKey, vars: Record<string, string | number> = {}) =>
-  ((LANGUAGES[lang()][1] as Partial<Record<StringKey, string>>)[key] ?? en[key]).replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+/** The tag for Intl (dates, numbers, currency, plurals): the device's own region when it speaks this language ("es-MX"), else the language. */
+export const locale = () => Localization.getLocales?.().find((l) => l.languageCode === lang())?.languageTag ?? lang();
+/** Right-to-left: the shell flips at start-up (I18nManager on phones, `dir` on the web). */
+export const rtl = (l: string = lang()) => ["ar", "he", "fa", "ur"].includes(l);
+
+const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+/** A string's plural form for `n` in this language, else `other`. */
+const form = (s: Str, n: unknown) => (typeof s === "string" ? s : (s[pluralCategory(Number(n) || 0, locale())] ?? s.other));
+
+/** A shell string in the current language, `{name}` filled from `vars` (`{n}` also picks the plural form); a missing one falls back to English. */
+export const t = (key: StringKey, vars: Record<string, string | number> = {}) => fill(form(LANGUAGES[lang()][1][key] ?? en[key], vars.n), vars);
+/** The whole table in the current language (English where it has no word yet; a plural's `other`), for system apps at /$sys/t. */
+export const strings = (): Record<string, string> => Object.fromEntries(Object.entries({ ...en, ...LANGUAGES[lang()][1] }).map(([k, v]) => [k, form(v as Str, undefined)]));

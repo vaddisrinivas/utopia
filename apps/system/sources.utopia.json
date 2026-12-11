@@ -1,0 +1,29 @@
+{
+  "name": "App sources",
+  "description": "Links to lists of app files: their apps show in Discover, and updates come from them.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-sources",
+    "icon": "📡",
+    "actions": {
+      "save": [{ "native": "sys.sources.save", "args": { "text": { "@path": "/text" } }, "into": "/said" }, { "toast": { "@path": "/said" } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "text": "", "said": "" },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["note", "field", "save"] },
+          { "id": "note", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/t/sources.note" } },
+          { "id": "field", "component": "TextField", "variant": "longText", "value": { "@path": "/text" }, "placeholder": { "@path": "/$sys/t/sources.placeholder" }, "@accessibility": { "label": { "@path": "/$sys/t/sources.title" } } },
+          { "id": "save", "component": "Button", "child": "saveText", "action": { "event": { "name": "save" } } },
+          { "id": "saveText", "component": "Text", "text": { "@path": "/$sys/t/sources.save" } }
+        ]
+      }
+    }
+  ]
+}

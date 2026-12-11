@@ -138,7 +138,7 @@ ${list.map((c) => `## ${c.name}\n\n${table(["Op", "Name", "Kind", "Watchable"], 
 `);
 
 // ── Workflow triggers ──────────────────────────────────────────────────────
-const flowsSrc = readFileSync(join(root, "src/utopia/flows.ts"), "utf8");
+const flowsSrc = readFileSync(join(root, "packages/runner/flows.ts"), "utf8");
 const ON = JSON.parse((/\bON = (\[[^\]]+\])/.exec(flowsSrc)?.[1] ?? "[]").replace(/'/g, '"')) as string[];
 const TRIGGER_IDS = [...ON, ...[...flowsSrc.matchAll(/addWhen\("(\w+)"/g)].map((m) => m[1])];
 const TRIGGERS = need<string[]>("workflow triggers", TRIGGER_IDS, "triggers");
@@ -192,7 +192,7 @@ export const parse = (md: string): Meta => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(md), head = Object.fromEntries((m?.[1] ?? "").split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   return { title: head.title ?? "", summary: head.summary ?? "", body: (m ? md.slice(m[0].length) : md).replace(/<!--[\s\S]*?-->\n*/g, "").trim() };
 };
-const ORDER = ["index", "getting-started", "making-apps", "storage", "connectors", "workflows", "action-links", "home", "themes-accessibility", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "mcp", "health", "barcodes", "devices"];
+const ORDER = ["index", "getting-started", "making-apps", "storage", "connectors", "workflows", "action-links", "home", "themes-accessibility", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "mcp", "health", "barcodes", "devices"];
 /** A PNG's width and height, from its IHDR chunk. Screenshots are PNG only. */
 const size = (f: string): [number, number] => {
   const b = readFileSync(f);

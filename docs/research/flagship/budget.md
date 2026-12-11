@@ -40,7 +40,7 @@ Dropped: bill reminders (only Simplifi states it; A11 had 5).
 ## Marks (before → after A7)
 | Feature | money | envelope-budget | How (after) |
 |---|---|---|---|
-| Bank import/linking | Needs | Needs | Bank import block |
+| Bank import/linking | Needs → Has (file) | Needs → Has (file) | 🏦 Import: CSV with column map and saved banks, OFX/QFX, QIF, duplicates skipped (2026-12-10). Live bank sync needs a paid aggregator: see budget-parity.md |
 | Manual entry | Has | Can → Has | money: add, quick add, edit; envelope: a transactions list, "+" on each envelope |
 | Categories | Has | Has | six categories / envelopes by Need, Want, Saving |
 | Category limits | Has | Has | per-category budget with spent this month and a progress bar |
@@ -49,12 +49,13 @@ Dropped: bill reminders (only Simplifi states it; A11 had 5).
 | Spending charts | Has | Has | donut by category, daily bars, heatmap / spending by envelope |
 | Savings goals | Can → Has | Can → Has | goals with target, saved and "+ Add" / Saving envelopes with a goal |
 | Multi-device sync | Has | Has | shell (relay, folder, Drive) |
-| Shared household | Needs | Needs | Shared spaces (Y13) |
+| Shared household | Needs → Has | Needs → Has | Share data live (shell): roles, encrypted relay; hint on Reports |
 | Net worth / investments | Can → Has | Can → Has | accounts (asset or debt, balance) → net worth |
 | CSV import / export | Has | Has | shell, from the app menu; every list declared |
-| Auto-categorize | Can → Has | Can → Has | a name used before gets its last category / envelope |
+| Auto-categorize | Can → Has | Can → Has | a name used before gets its last category / envelope; payee rules, learned from edits |
 
 ## Coverage (13 common)
+- 2026-12-10: money and envelope-budget Has 13/13 = 100% (bank import by file; bank sync out of scope). Per-rival checklists: [budget-parity.md](budget-parity.md) (Money 91% of YNAB, Envelope budget 94% of Goodbudget).
 - money: before Has 6/13 = 46% (6 of 11 reachable, 55%); after Has 11/13 = 85%, 11 of 11 reachable = 100%. Needs: Bank import, Shared spaces.
 - envelope-budget: before Has 6/13 = 46% (55% of reachable); after Has 11/13 = 85%, 100% of reachable. Needs: same.
 - Links: money shares `expenses` and reads `split-bills/debts` and `group-expenses/splits` (a "Shared with friends" card); envelope-budget shares `envelopes`.

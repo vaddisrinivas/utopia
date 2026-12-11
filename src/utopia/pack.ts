@@ -1,7 +1,7 @@
 // Packs: several apps got at once (packs/<id>.pack.json), filed in one home folder, with Workflows rules that arrive switched off.
 // Pure, so scripts/publish.mts can check packs too.
 import { parseTarget } from "./connector";
-import type { Flow } from "./flows";
+import type { Flow } from "../../packages/runner/flows";
 
 /** A pack. `rules` are Workflows rules (flows.ts Flow). A pack grants nothing: each app still asks for itself, and each rule waits for you. */
 export type Pack = { id: string; name: string; icon: string; description: string; apps: string[]; folder: string; rules: Flow[] };

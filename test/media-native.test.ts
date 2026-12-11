@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const plat = vi.hoisted(() => ({ OS: "web" as string }));
 
 vi.mock("../src/utopia/runtime", () => ({ AppRuntime: class {} }));
-vi.mock("../src/utopia/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "Done" }) }));
 vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
 vi.mock("react-native", () => ({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: { openURL: vi.fn() }, Alert: {} }));
 vi.mock("expo-notifications", () => ({ setNotificationHandler: vi.fn() }));

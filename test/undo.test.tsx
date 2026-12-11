@@ -8,7 +8,7 @@ import { keygen, sign } from "../src/utopia/sign";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const { library } = await import("../src/utopia/device");
-const { startFlows } = await import("../src/utopia/flows");
+const { startFlows } = await import("../packages/runner/flows");
 const { checkNative, perms } = await import("../src/utopia/perms");
 const { removeApp, resetData } = await import("../src/shell/undo");
 const { Menu, Toasts, toast, UNDO_MS } = await import("../src/renderer/ui");

@@ -10,7 +10,7 @@ import { b64, unb64 } from "./base64";
 import type { Io } from "./sync";
 
 /** Free public relays that take NIP-78 app data up to tens of KB (checked 2026-12). One that's down is skipped; any one holding the newest copy is enough. */
-export const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://relay.snort.social", "wss://offchain.pub"];
+const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://relay.snort.social", "wss://offchain.pub"];
 const KIND = 30078, PART = 32_000; // base64 characters an event carries: well under the relays' message limits
 export type Pool = Pick<SimplePool, "querySync" | "publish">;
 let shared: SimplePool | undefined;

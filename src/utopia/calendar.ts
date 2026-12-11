@@ -1,0 +1,517 @@
+// Calendar math for any app with dated items (docs/guide/calendars.md): repeat rules (RFC 5545 RRULE) with skipped and
+// moved dates, time zones, .ics in and out (files, CalDAV, invites and replies), Google Calendar's event shape, a two-way
+// sync merge, free time, and the time grid's columns. Pure, JSON in → JSON out, so apps call it as functions and the
+// TimeGrid block and tests share it. No device, no network.
+//
+// An event: {id, title, date "YYYY-MM-DD", time "HH:MM" ("" = all day), mins, end? (last day of a multi-day all-day event),
+// repeat? ("day"|"week"|"month"|"year", the old field), rule? (RRULE text, wins over repeat), except? [dates skipped],
+// moved? {date: {date, time, mins, title}}, tz? (IANA zone its date/time are in; "" = wherever you are), place, notes, link,
+// uid?, updated? (ISO), src? ("google"|"caldav"|"device"|"ics"), gid? (the remote's id), organizer?, guests? [{email, name, status}]}.
+import ICAL from "ical.js";
+import { RRule, Weekday, type Options } from "rrule";
+
+type Row = Record<string, unknown>;
+const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
+const str = (v: unknown) => (v == null ? "" : String(v));
+const num = (v: unknown, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+const list = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isObj) : []);
+
+// ── Dates as day numbers (UTC arithmetic on plain dates: no daylight-saving surprises) ──
+const DAY = 864e5;
+const dn = (s: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : NaN; };
+const ds = (n: number) => { const d = new Date(n * DAY); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const wd = (n: number) => new Date(n * DAY).getUTCDay(); // 0 = Sunday
+const ymd = (n: number) => { const d = new Date(n * DAY); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()] as const; };
+const dOf = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / DAY;
+const hm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t); return m ? +m[1] * 60 + +m[2] : 0; };
+const hhmm = (mins: number) => `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
+
+// ── Time zones (Intl) ──
+/** This device's zone, e.g. "Europe/Berlin". */
+let here = { zone: "", at: 0 };
+/** This device's zone, looked up at most once a minute (the lookup is slow, and a trip can change it). */
+export const hereZone = () => {
+  if (Date.now() - here.at > 60_000) try { here = { zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", at: Date.now() }; } catch { here = { zone: "UTC", at: Date.now() }; }
+  return here.zone;
+};
+const fmts = new Map<string, Intl.DateTimeFormat>();
+/** How far `tz` is ahead of UTC at instant `ms`, in ms. A zone this device doesn't know counts as UTC. */
+function offset(tz: string, ms: number) {
+  try {
+    let f = fmts.get(tz);
+    if (!f) fmts.set(tz, (f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })));
+    const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  } catch {
+    return 0;
+  }
+}
+/** The instant (ms) of wall time date+time in `tz` ("" = this device's zone). */
+export function instant(date: string, time: string, tz = ""): number {
+  if (!tz) return new Date(`${date}T${time || "00:00"}`).getTime();
+  const [y, m, d] = ymd(dn(date)), wall = Date.UTC(y, m - 1, d, 0, hm(time));
+  let t = wall - offset(tz, wall);
+  t = wall - offset(tz, t); // once more across a change of offset
+  return t;
+}
+/** Wall date and time of an instant in `tz` ("" = this device). */
+export function wall(ms: number, tz = ""): { date: string; time: string } {
+  const d = new Date(tz ? ms + offset(tz, ms) : ms - new Date(ms).getTimezoneOffset() * 6e4);
+  return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
+}
+
+// ── Repeat rules ──
+export type Rule = { freq: "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY"; interval: number; count?: number; until?: string; byday?: { n: number; d: number }[]; bymonthday?: number[]; bymonth?: number[]; bysetpos?: number[] };
+const WD = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const OLD: Record<string, Rule["freq"]> = { day: "DAILY", week: "WEEKLY", month: "MONTHLY", year: "YEARLY" };
+/** An RRULE ("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10", with or without "RRULE:") as a Rule, or null. UNTIL keeps its date. Parsed by rrule. */
+export function parseRule(text: unknown): Rule | null {
+  const s = str(text).trim().replace(/^RRULE:/i, "").toUpperCase();
+  if (!s) return null;
+  let o: Partial<Options>;
+  try { o = RRule.parseString(s); } catch { return null; }
+  const freq = RRule.FREQUENCIES[o.freq ?? -1] as Rule["freq"] | undefined, many = <T,>(v: T | T[] | null | undefined) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  if (!freq || !["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq)) return null;
+  const r: Rule = { freq, interval: Math.max(1, o.interval ?? 1) };
+  if (o.count) r.count = o.count;
+  if (o.until) r.until = o.until.toISOString().slice(0, 10);
+  const days = many(o.byweekday as (Weekday | number)[] | null).map((w) => (typeof w === "number" ? { n: 0, d: (w + 1) % 7 } : { n: w.n ?? 0, d: (w.weekday + 1) % 7 }));
+  if (days.length) r.byday = days;
+  for (const k of ["bymonthday", "bymonth", "bysetpos"] as const) { const v = many(o[k]).filter((n) => n !== 0); if (v.length) r[k] = v; }
+  return r;
+}
+/** A Rule as RRULE text (no "RRULE:"); UNTIL as a date, as the app keeps it. */
+export function ruleText(r: Rule): string {
+  return [`FREQ=${r.freq}`, r.interval > 1 && `INTERVAL=${r.interval}`, r.byday?.length && `BYDAY=${r.byday.map((b) => `${b.n || ""}${WD[b.d]}`).join(",")}`,
+    r.bymonthday?.length && `BYMONTHDAY=${r.bymonthday.join(",")}`, r.bymonth?.length && `BYMONTH=${r.bymonth.join(",")}`, r.bysetpos?.length && `BYSETPOS=${r.bysetpos.join(",")}`,
+    r.count && `COUNT=${r.count}`, r.until && `UNTIL=${r.until.replace(/-/g, "")}`].filter(Boolean).join(";");
+}
+/** The event's rule: its `rule`, else its old `repeat` word, else null. */
+const ruleOf = (e: Row): Rule | null => parseRule(e.rule) ?? (OLD[str(e.repeat)] ? { freq: OLD[str(e.repeat)], interval: 1 } : null);
+
+/** The first day of a rule's k-th period from `start` (a week from Monday, a month, a year). */
+function first(r: Rule, start: number, k: number): number {
+  const [y, m] = ymd(start);
+  if (r.freq === "DAILY") return start + k * r.interval;
+  if (r.freq === "WEEKLY") return start - ((wd(start) + 6) % 7) + 7 * k * r.interval;
+  if (r.freq === "MONTHLY") { const t = m - 1 + k * r.interval; return dOf(y + Math.floor(t / 12), (t % 12) + 1, 1); }
+  return dOf(y + k * r.interval, 1, 1);
+}
+/** The dates (in the event's own zone) a rule makes from `start`, up to `last` (inclusive), at most `cap`; expanded by rrule. COUNT counts from `start`, skipped dates included, as RFC 5545 says. */
+export function ruleDates(r: Rule, start: string, last: string, cap = 1000, from = ""): string[] {
+  const s = dn(start), end = Math.min(dn(last), r.until ? dn(r.until) : Infinity), out: string[] = [];
+  if (Number.isNaN(s) || Number.isNaN(end)) return out;
+  // what a rule leaves out comes from its first date (RFC 5545); said outright, the expansion can start near `from` instead
+  // (a few longest-possible periods short of it) when there's no COUNT to keep
+  const [, m, d] = ymd(s), own = !r.byday?.length && !r.bymonthday?.length, len = { DAILY: 1, WEEKLY: 7, MONTHLY: 31, YEARLY: 366 }[r.freq] * r.interval;
+  const k0 = from && !r.count ? Math.max(0, Math.floor((dn(from) - s) / len) - 2) : 0;
+  const rule = new RRule({
+    freq: RRule[r.freq], interval: r.interval, count: r.count ?? null, wkst: RRule.MO, dtstart: new Date((k0 ? first(r, s, k0) : s) * DAY), until: Number.isFinite(end) ? new Date(end * DAY) : null,
+    byweekday: r.byday?.length ? r.byday.map((b) => new Weekday((b.d + 6) % 7, b.n || undefined)) : own && r.freq === "WEEKLY" ? [(wd(s) + 6) % 7] : null,
+    bymonthday: r.bymonthday?.length ? r.bymonthday : own && r.freq !== "DAILY" && r.freq !== "WEEKLY" ? [d] : null,
+    bymonth: r.bymonth?.length ? r.bymonth : own && r.freq === "YEARLY" ? [m] : null, bysetpos: r.bysetpos?.length ? r.bysetpos : null,
+  });
+  rule.all((at) => { const n = Math.round(at.getTime() / DAY); if (n > end) return false; if (n >= s) out.push(ds(n)); return out.length < cap; });
+  return out;
+}
+
+// ── Occurrences: what a calendar shows ──
+export type Occurrence = Row & { key: string; occ: string; date: string; time: string; mins: number; allDay: boolean; repeats: boolean };
+/**
+ * Every showing of `events` whose day (on this device) falls in [from, to]: repeats unrolled, skipped dates left out, moved
+ * ones moved, a multi-day all-day event once per day, an event in another zone at its time here. Sorted by date and time.
+ * Each keeps the event's fields, plus `key` (id@date), `occ` (the date it was due, for moving one), `allDay` and `repeats`.
+ */
+export function occurrences(events: unknown, from: string, to: string, tzHere = ""): Occurrence[] {
+  const out: Occurrence[] = [], f = dn(from), t = dn(to);
+  if (Number.isNaN(f) || Number.isNaN(t)) return out;
+  for (const e of list(events)) {
+    const date = str(e.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const r = ruleOf(e), skip = new Set((Array.isArray(e.except) ? e.except : []).map((x) => str(x).slice(0, 10))), moved = isObj(e.moved) ? e.moved : {};
+    const span = Math.max(0, e.end ? dn(str(e.end)) - dn(date) : 0) || 0;
+    const dates = r ? ruleDates(r, date, ds(t + 8), 1000, ds(f - span - 8)) : [date];
+    for (const occ of dates) {
+      if (skip.has(occ)) continue;
+      const m = isObj(moved[occ]) ? (moved[occ] as Row) : {};
+      const d0 = str(m.date || occ), time = str(m.time ?? e.time), mins = num(m.mins ?? e.mins, 60), tz = str(e.tz);
+      const here = time && tz && tz !== (tzHere || hereZone()) ? wall(instant(d0, time, tz), tzHere) : { date: d0, time };
+      for (let i = 0; i <= (time ? 0 : span); i++) {
+        const day = i ? ds(dn(here.date) + i) : here.date;
+        if (dn(day) < f || dn(day) > t) continue;
+        out.push({ ...e, ...(m.title ? { title: m.title } : {}), key: `${str(e.id)}@${occ}${i ? `+${i}` : ""}`, occ, date: day, time: here.time, mins, allDay: !time, repeats: !!r, ...(span && !time ? { part: `${i + 1}/${span + 1}` } : {}) });
+      }
+    }
+  }
+  return out.sort((a, b) => (a.date + (a.time || " ")).localeCompare(b.date + (b.time || " ")));
+}
+/** When the event next starts after `after` (ms; default now), as an instant (ms), or null. For reminders. */
+export function nextStart(e: Row, after = Date.now()): number | null {
+  const day = wall(after).date, occ = occurrences([e], ds(dn(day) - 1), ds(dn(day) + 800));
+  for (const o of occ) { const at = instant(o.date, o.time || "09:00"); if (at > after) return at; }
+  return null;
+}
+/** A reminder's own repeat (notify) when the rule is one it can carry: "day"/"week"/"month"/"year" or weekdays; else "". */
+export function notifyRepeat(e: Row): string | string[] {
+  const r = ruleOf(e);
+  if (!r || r.interval !== 1 || r.count || r.until || r.bymonthday || r.bymonth || r.bysetpos || (e.except as unknown[])?.length || (isObj(e.moved) && Object.keys(e.moved).length) || (e.tz && e.tz !== hereZone())) return "";
+  if (r.byday?.length) return r.freq === "WEEKLY" && r.byday.every((b) => !b.n) ? r.byday.map((b) => WD[b.d].toLowerCase().replace(/^(..)$/, (x) => ({ su: "sun", mo: "mon", tu: "tue", we: "wed", th: "thu", fr: "fri", sa: "sat" })[x]!)) : "";
+  return ({ DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" } as const)[r.freq];
+}
+/** Plain words for a rule: "Every 2 weeks on Mon, Wed, 10 times". */
+export function describeRule(e: Row): string {
+  const r = ruleOf(e);
+  if (!r) return "";
+  const unit = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" }[r.freq], names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nth = (n: number) => (n === -1 ? "last" : n > 0 ? ["", "1st", "2nd", "3rd", "4th", "5th"][n] ?? `${n}th` : `${-n}th last`);
+  return [r.interval > 1 ? `Every ${r.interval} ${unit}s` : `Every ${unit}`, r.byday?.length && `on ${r.byday.map((b) => (b.n ? `the ${nth(b.n)} ` : "") + names[b.d]).join(", ")}`,
+    r.bymonthday?.length && `on day ${r.bymonthday.join(", ")}`, r.count && `${r.count} times`, r.until && `until ${r.until}`].filter(Boolean).join(", ");
+}
+/** A rule from a form: freq (day|week|month|year or DAILY…), every (n), days (["mon",…] or ["MO",…]), nth (monthly: 1–4 or -1, with the start's weekday), until, count. */
+export function makeRule(a: Row, start = ""): string {
+  const f = OLD[str(a.freq).toLowerCase()] ?? (["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(str(a.freq).toUpperCase()) ? str(a.freq).toUpperCase() : "");
+  if (!f) return "";
+  const r: Rule = { freq: f as Rule["freq"], interval: Math.max(1, num(a.every, 1)) };
+  const days = (Array.isArray(a.days) ? a.days : []).map((d) => WD.indexOf(str(d).slice(0, 2).toUpperCase())).filter((d) => d >= 0);
+  if (days.length && f === "WEEKLY") r.byday = days.map((d) => ({ n: 0, d }));
+  if (num(a.nth) && f === "MONTHLY" && start) r.byday = [{ n: num(a.nth), d: wd(dn(start)) }];
+  if (/^\d{4}-\d{2}-\d{2}/.test(str(a.until))) r.until = str(a.until).slice(0, 10);
+  else if (num(a.count) > 0) r.count = num(a.count);
+  return ruleText(r);
+}
+/** The change that moves one showing (`occ`) to date/time/mins: the event itself when it doesn't repeat (or `all`), else one entry in its `moved`. */
+export function moveOne(e: Row, occ: string, to: Row, all = false): Row {
+  const upd = { updated: new Date().toISOString() }, tz = str(e.tz);
+  // the grid speaks this device's time; an event kept in another zone takes its own wall time back
+  const back = tz && str(to.time) ? wall(instant(str(to.date), str(to.time)), tz) : { date: str(to.date), time: str(to.time ?? e.time) };
+  const mins = num(to.mins, num(e.mins, 60));
+  if (!ruleOf(e) || all) {
+    const shift = dn(back.date) - dn(occ); // moving a repeat as a whole shifts its start by the same days
+    return { date: ruleOf(e) ? ds(dn(str(e.date)) + shift) : back.date, time: back.time, mins, ...(e.end ? { end: ds(dn(str(e.end)) + shift) } : {}), ...upd };
+  }
+  return { moved: { ...(isObj(e.moved) ? e.moved : {}), [occ]: { date: back.date, time: back.time, mins } }, ...upd };
+}
+/** The change that drops one showing of a repeating event (or the event's end for "this and later": `after`). */
+export function skipOne(e: Row, occ: string, after = false): Row {
+  const upd = { updated: new Date().toISOString() };
+  if (after) { const r = ruleOf(e); return r ? { rule: ruleText({ ...r, count: undefined, until: ds(dn(occ) - 1) }), ...upd } : upd; }
+  return { except: [...new Set([...(Array.isArray(e.except) ? e.except.map(str) : []), occ])], ...upd };
+}
+
+// ── Free time ──
+/** Free stretches of at least `mins` on `date` between `from` and `to` ("HH:MM"), around the timed showings in `items`. */
+export function freeSlots(items: unknown, date: string, mins = 30, from = "09:00", to = "17:00"): { time: string; until: string; mins: number }[] {
+  const busy = occurrences(items, date, date).filter((o) => !o.allDay).map((o) => [hm(o.time), hm(o.time) + o.mins] as const).sort((a, b) => a[0] - b[0]);
+  const out: { time: string; until: string; mins: number }[] = [];
+  let at = hm(from);
+  const end = hm(to);
+  for (const [s, e] of [...busy, [end, end] as const]) {
+    const stop = Math.min(s, end);
+    if (stop - at >= mins) out.push({ time: hhmm(at), until: hhmm(stop), mins: stop - at });
+    at = Math.max(at, e);
+    if (at >= end) break;
+  }
+  return out;
+}
+
+// ── The time grid's layout ──
+export type Placed = { item: Row; date: string; start: number; end: number; col: number; cols: number };
+/** Timed showings of one day as blocks (minutes from midnight) side by side where they overlap: each gets a column and the column count of its overlapping group. */
+export function layoutDay(items: Row[], timeKey = "time", minsKey = "mins"): Placed[] {
+  const blocks = items.filter((r) => str(r[timeKey])).map((r) => { const s = hm(str(r[timeKey])); return { item: r, date: str(r.date), start: s, end: Math.min(24 * 60, s + Math.max(15, num(r[minsKey], 60))), col: 0, cols: 1 }; })
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  let group: Placed[] = [], ends: number[] = [], until = -1;
+  const close = () => group.forEach((g) => (g.cols = ends.length));
+  for (const b of blocks) {
+    if (b.start >= until) { close(); group = []; ends = []; }
+    let c = ends.findIndex((e) => e <= b.start);
+    if (c < 0) c = ends.push(0) - 1;
+    ends[c] = b.end;
+    b.col = c;
+    group.push(b);
+    until = Math.max(until, b.end);
+  }
+  close();
+  return blocks;
+}
+
+// ── .ics (RFC 5545), parsed and written by ical.js ──
+type When = { date: string; time: string; tz: string };
+/** A DATE or DATE-TIME as {date, time, tz}: UTC ("Z") turned into this device's wall time and zone. */
+function when(t: unknown, tzid: unknown, tzHere: string): When {
+  if (!(t instanceof ICAL.Time)) return { date: "", time: "", tz: "" };
+  const date = `${t.year}-${pad(t.month)}-${pad(t.day)}`;
+  if (t.isDate) return { date, time: "", tz: "" };
+  if (t.zone?.tzid === "UTC") return { ...wall(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute), tzHere), tz: tzHere };
+  return { date, time: `${pad(t.hour)}:${pad(t.minute)}`, tz: str(tzid) };
+}
+const whenOf = (p: ICAL.Property | null, tzHere: string) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere);
+const mailto = (v: unknown) => str(v).replace(/^mailto:/i, "");
+const PART: Record<string, string> = { ACCEPTED: "yes", DECLINED: "no", TENTATIVE: "maybe", "NEEDS-ACTION": "" };
+const PART_BACK: Record<string, string> = { yes: "ACCEPTED", no: "DECLINED", maybe: "TENTATIVE", "": "NEEDS-ACTION" };
+
+/** The events in .ics text. A moved or cancelled single showing (RECURRENCE-ID) folds into its series; `method` (REQUEST, REPLY, CANCEL) rides on each. */
+export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
+  let cals: ICAL.Component[];
+  try { const j = ICAL.parse(str(text)); cals = ((Array.isArray(j[0]) ? j : [j]) as unknown[]).filter((c) => Array.isArray(c) && typeof c[0] === "string").map((c) => new ICAL.Component(c as never)); } catch { return []; }
+  const out: Row[] = [], extra: Row[] = [];
+  for (const cal of cals) {
+    const method = str(cal.getFirstPropertyValue("method")).toUpperCase();
+    for (const v of cal.name === "vevent" ? [cal] : cal.getAllSubcomponents("vevent")) { // a bare VEVENT too
+      const get = (n: string) => str(v.getFirstPropertyValue(n)), ev: Row = { title: get("summary"), place: get("location"), notes: get("description"), time: "", mins: 60, tz: "" };
+      if (get("uid")) ev.uid = get("uid");
+      if (get("url")) ev.link = get("url");
+      if (get("status").toUpperCase() === "CANCELLED") ev.cancelled = true;
+      if (get("rrule")) ev.rule = get("rrule");
+      if (v.hasProperty("sequence")) ev.seq = num(get("sequence"));
+      const stamp = v.getFirstPropertyValue("last-modified") ?? v.getFirstPropertyValue("dtstamp");
+      if (stamp instanceof ICAL.Time) ev.updated = stamp.toJSDate().toISOString();
+      Object.assign(ev, whenOf(v.getFirstProperty("dtstart"), tzHere));
+      const end = whenOf(v.getFirstProperty("dtend"), tzHere), s = str(ev.date), d = v.getFirstPropertyValue("duration");
+      if (end.date && !end.time && s && dn(end.date) - dn(s) > 1) ev.end = ds(dn(end.date) - 1); // DTEND of an all-day event is the day after
+      else if (end.time && ev.time) ev.mins = Math.max(0, Math.round((instant(end.date, end.time, end.tz) - instant(s, str(ev.time), str(ev.tz))) / 6e4));
+      else if (d instanceof ICAL.Duration) ev.mins = Math.round(d.toSeconds() / 60);
+      for (const p of v.getAllProperties("exdate")) for (const x of p.getValues()) { const w = when(x, p.getParameter("tzid"), tzHere); if (w.date) ev.except = [...((ev.except as string[]) ?? []), w.date]; }
+      const org = v.getFirstProperty("organizer");
+      if (org) { ev.organizer = mailto(org.getFirstValue()); if (org.getParameter("cn")) ev.organizerName = str(org.getParameter("cn")); }
+      for (const g of v.getAllProperties("attendee")) ev.guests = [...((ev.guests as Row[]) ?? []), { email: mailto(g.getFirstValue()), name: str(g.getParameter("cn")), status: PART[str(g.getParameter("partstat")).toUpperCase()] ?? "" }];
+      const leads = v.getAllSubcomponents("valarm").map((a) => a.getFirstPropertyValue("trigger")).filter((t): t is ICAL.Duration => t instanceof ICAL.Duration).map((t) => -t.toSeconds()).filter((x) => x >= 0);
+      if (leads.length) ev.lead = String(leads[0]);
+      if (leads.length > 1) ev.lead2 = String(leads[1]);
+      if (method) ev.method = method;
+      const rid = whenOf(v.getFirstProperty("recurrence-id"), tzHere).date;
+      if (rid) { ev.rid = rid; extra.push(ev); } else out.push(ev);
+    }
+  }
+  for (const x of extra) { // a single showing moved or cancelled: into its series
+    const m = out.find((e) => e.uid === x.uid);
+    if (!m) { if (!x.cancelled) out.push(x); continue; }
+    if (x.cancelled) m.except = [...((m.except as string[]) ?? []), str(x.rid)];
+    else m.moved = { ...(isObj(m.moved) ? m.moved : {}), [str(x.rid)]: { date: x.date, time: x.time, mins: x.mins, ...(x.title !== m.title ? { title: x.title } : {}) } };
+  }
+  return out;
+}
+
+/** A DATE, a DATE-TIME in `tz` (none: floating), or with tz "UTC" an instant. */
+const at = (date: string, time: string, tz: string): [ICAL.Time, string] => {
+  const [y, m, d] = ymd(dn(date));
+  if (!time) return [ICAL.Time.fromData({ year: y, month: m, day: d, isDate: true }), ""];
+  if (tz === "UTC") return [ICAL.Time.fromJSDate(new Date(instant(date, time, "UTC")), true), ""];
+  return [ICAL.Time.fromData({ year: y, month: m, day: d, hour: Math.floor(hm(time) / 60), minute: hm(time) % 60 }), tz];
+};
+/** EXDATE text for Google's recurrence list. */
+const exdates = (dates: string[], time: string, tz: string) => { const p = new ICAL.Property("exdate"); p.setValues(dates.map((d) => at(d, time, tz)[0])); if (time && tz) p.setParameter("tzid", tz); return p.toICALString(); };
+const endOf = (date: string, time: string, mins: number, end = "") => {
+  if (!time) return { date: ds((end ? dn(end) : dn(date)) + 1), time: "" };
+  const t = hm(time) + mins;
+  return { date: ds(dn(date) + Math.floor(t / 1440)), time: hhmm(t % 1440) };
+};
+/** Events as .ics text. `method` "REQUEST" makes an invite (needs `organizer`), "REPLY" an answer (`me`, `status` yes|no|maybe), "CANCEL" a call-off. */
+export function writeIcs(events: unknown, o: { method?: string; organizer?: string; me?: string; status?: string } = {}): string {
+  const cal = new ICAL.Component("vcalendar"), now = ICAL.Time.fromJSDate(new Date(), true), method = str(o.method).toUpperCase();
+  cal.addPropertyWithValue("version", "2.0");
+  cal.addPropertyWithValue("prodid", "-//Utopia//Calendar//EN");
+  cal.addPropertyWithValue("calscale", "GREGORIAN");
+  if (method) cal.addPropertyWithValue("method", method);
+  const one = (e: Row, rid?: string, over: Row = {}) => {
+    const date = str(over.date ?? e.date), time = str(over.time ?? e.time), tz = str(e.tz), end = endOf(date, time, num(over.mins ?? e.mins, 60), str(e.end));
+    const v = new ICAL.Component("vevent"), add = (n: string, val: unknown, params: Record<string, string> = {}) => { const p = v.addPropertyWithValue(n, val as never); for (const [k, x] of Object.entries(params)) if (x) p.setParameter(k, x); return p; };
+    const time_ = (n: string, d: string, t: string) => { const [val, zone] = at(d, t, tz); add(n, val, { tzid: zone }); };
+    add("uid", str(e.uid) || `${str(e.id)}@utopia`);
+    add("dtstamp", now);
+    if (e.updated) add("last-modified", ICAL.Time.fromJSDate(new Date(Date.parse(str(e.updated)) || Date.now()), true));
+    if (method && e.seq != null) add("sequence", num(e.seq));
+    if (rid) time_("recurrence-id", rid, str(e.time));
+    time_("dtstart", date, time);
+    time_("dtend", end.date, end.time);
+    add("summary", str(over.title ?? e.title));
+    const r = !rid && ruleOf(e);
+    if (r) add("rrule", ICAL.Recur.fromString(ruleText(r)));
+    if (!rid) for (const x of Array.isArray(e.except) ? e.except : []) time_("exdate", str(x), time);
+    if (e.place) add("location", str(e.place));
+    if (e.notes) add("description", str(e.notes));
+    if (e.link) add("url", str(e.link));
+    if (method === "CANCEL") add("status", "CANCELLED");
+    const org = str(o.organizer || e.organizer);
+    if (org) add("organizer", `mailto:${org}`);
+    if (method === "REPLY") add("attendee", `mailto:${str(o.me)}`, { partstat: PART_BACK[str(o.status)] ?? "NEEDS-ACTION" });
+    else for (const g of list(e.guests)) add("attendee", `mailto:${str(g.email)}`, { cn: str(g.name), role: "REQ-PARTICIPANT", partstat: PART_BACK[str(g.status)] ?? "NEEDS-ACTION", rsvp: "TRUE" });
+    if (method !== "REPLY") for (const lead of [e.lead, e.lead2]) if (lead != null && lead !== "" && lead !== "none") {
+      const a = new ICAL.Component("valarm");
+      a.addPropertyWithValue("action", "DISPLAY");
+      a.addPropertyWithValue("description", str(e.title));
+      a.addPropertyWithValue("trigger", ICAL.Duration.fromSeconds(-Math.round(num(lead) / 60) * 60));
+      v.addSubcomponent(a);
+    }
+    cal.addSubcomponent(v);
+  };
+  for (const e of list(events)) {
+    one(e);
+    if (isObj(e.moved) && method !== "REPLY") for (const [rid, m] of Object.entries(e.moved)) if (isObj(m)) one(e, rid, m);
+  }
+  return `${cal.toString()}\r\n`;
+}
+
+// ── Google Calendar's event shape (calendar/v3) ──
+type G = Row & { start?: Row; end?: Row; originalStartTime?: Row };
+const gWhen = (w: Row | undefined, tzHere: string) => {
+  if (!w) return { date: "", time: "", tz: "" };
+  if (w.date) return { date: str(w.date), time: "", tz: "" };
+  const ms = Date.parse(str(w.dateTime)), tz = str(w.timeZone) || tzHere;
+  return Number.isNaN(ms) ? { date: "", time: "", tz: "" } : { ...wall(ms, tz), tz };
+};
+/** Google's events (a list as `events.list` gives it, singleEvents=false) as events: moved or cancelled showings fold into their series. */
+export function fromGoogle(items: unknown, tzHere = hereZone()): Row[] {
+  const all = list(items) as G[], out: Row[] = [], by = new Map<string, Row>();
+  for (const g of all.filter((x) => !x.recurringEventId)) {
+    const s = gWhen(g.start, tzHere), e = gWhen(g.end, tzHere);
+    const rec = (Array.isArray(g.recurrence) ? g.recurrence : []).map(str), rule = rec.find((r) => r.startsWith("RRULE:"));
+    const except = rec.filter((r) => r.startsWith("EXDATE")).flatMap((r) => { const p = ICAL.Property.fromString(r); return p.getValues().map((x) => when(x, p.getParameter("tzid"), tzHere).date); });
+    const leads = (isObj(g.reminders) && Array.isArray(g.reminders.overrides) ? g.reminders.overrides : []).map((r) => String(num((r as Row).minutes) * 60));
+    const ev: Row = {
+      id: `g-${str(g.id)}`, gid: str(g.id), uid: str(g.iCalUID) || str(g.id), src: "google", title: str(g.summary), place: str(g.location), notes: str(g.description),
+      link: str(g.hangoutLink), date: s.date, time: s.time, tz: s.time ? s.tz : "", updated: str(g.updated),
+      mins: s.time && e.date ? Math.max(0, Math.round((Date.parse(str(g.end?.dateTime)) - Date.parse(str(g.start?.dateTime))) / 6e4)) : 60,
+      ...(s.time ? {} : dn(e.date) - dn(s.date) > 1 ? { end: ds(dn(e.date) - 1) } : {}),
+      ...(rule ? { rule: rule.slice(6) } : {}), ...(except.length ? { except } : {}), ...(leads[0] ? { lead: leads[0] } : {}), ...(leads[1] ? { lead2: leads[1] } : {}),
+      ...(g.status === "cancelled" ? { cancelled: true } : {}),
+      ...(isObj(g.organizer) && g.organizer.email ? { organizer: str(g.organizer.email) } : {}),
+      ...(Array.isArray(g.attendees) ? { guests: g.attendees.filter(isObj).map((a) => ({ email: str(a.email), name: str(a.displayName), status: PART[str(a.responseStatus).toUpperCase().replace("NEEDSACTION", "NEEDS-ACTION")] ?? "", ...(a.self ? { me: true } : {}) })) } : {}),
+    };
+    by.set(str(g.id), ev);
+    out.push(ev);
+  }
+  for (const g of all.filter((x) => x.recurringEventId)) {
+    const m = by.get(str(g.recurringEventId)), occ = gWhen(g.originalStartTime, tzHere).date;
+    if (!m || !occ) continue;
+    if (g.status === "cancelled") m.except = [...new Set([...((m.except as string[]) ?? []), occ])];
+    else { const s = gWhen(g.start, tzHere); m.moved = { ...(isObj(m.moved) ? m.moved : {}), [occ]: { date: s.date, time: s.time, mins: Math.max(0, Math.round((Date.parse(str(g.end?.dateTime)) - Date.parse(str(g.start?.dateTime))) / 6e4)) || num(m.mins, 60), ...(str(g.summary) !== m.title ? { title: str(g.summary) } : {}) } }; }
+  }
+  return out;
+}
+/** An event in Google's shape, for `events.import` (keyed by iCalUID, so sending it twice updates rather than duplicates). Moved single showings stay here. */
+export function toGoogle(e: Row, tzHere = hereZone()): Row {
+  const date = str(e.date), time = str(e.time), tz = str(e.tz) || tzHere, end = endOf(date, time, num(e.mins, 60), str(e.end)), r = ruleOf(e);
+  const when = (d: string, t: string) => (t ? { dateTime: `${d}T${t}:00`, timeZone: tz } : { date: d });
+  const leads = [e.lead, e.lead2].filter((l) => l != null && l !== "" && l !== "none").map((l) => ({ method: "popup", minutes: Math.round(num(l) / 60) }));
+  return {
+    iCalUID: str(e.uid) || `${str(e.id)}@utopia`, summary: str(e.title), location: str(e.place), description: str(e.notes),
+    start: when(date, time), end: when(end.date, end.time),
+    ...(r ? { recurrence: [`RRULE:${ruleText(r)}`, ...(Array.isArray(e.except) && e.except.length ? [exdates(e.except.map(str), time, tz)] : [])] } : {}),
+    ...(list(e.guests).length ? { attendees: list(e.guests).map((g) => ({ email: str(g.email), ...(g.name ? { displayName: str(g.name) } : {}) })) } : {}),
+    reminders: { useDefault: false, overrides: leads },
+  };
+}
+/** Phone-calendar events (the `events` native) as events. */
+export const fromDevice = (items: unknown, tzHere = hereZone()): Row[] =>
+  list(items).map((x) => {
+    const s = wall(Date.parse(str(x.start)), tzHere), mins = Math.max(0, Math.round((Date.parse(str(x.end)) - Date.parse(str(x.start))) / 6e4));
+    return { id: `d-${str(x.id) || str(x.start)}`, uid: `device-${str(x.id) || str(x.start)}`, src: "device", title: str(x.title), place: str(x.place), notes: str(x.notes), date: s.date, time: x.allDay ? "" : s.time, mins: x.allDay ? 60 : mins || 60, tz: "", updated: str(x.updated), ...(x.rule ? { rule: str(x.rule) } : {}) };
+  });
+
+// ── Two-way sync ──
+const uidOf = (e: Row) => str(e.uid) || `${str(e.id)}@utopia`;
+const SAME = ["title", "date", "time", "mins", "end", "tz", "rule", "except", "moved", "place", "notes"];
+const KEEP = ["id", "kind", "task", "done", "lead", "lead2"]; // what stays yours when a newer copy comes in (the remote doesn't know them)
+/**
+ * One sync round with one source (`src`: "google", "caldav", "device", "ics"). `local` is your list, `remote` what the source has
+ * now (as events), `since` when the last round ended (ISO; "" the first time), `window` the first date the source listed (older
+ * ones weren't asked for). Newer wins by `updated`; an event changed here since the last round is kept and sent.
+ * Returns the merged list, `push` (yours to send: new here, or changed since), and `gone` (remote copies of events deleted here
+ * are the app's own list of deletions, not this function's). `stats` counts what happened. `readOnly` (your phone calendar, a
+ * subscribed feed, a file): nothing goes back, and your own events stay yours.
+ */
+export function mergeSync(local: unknown, remote: unknown, src: string, since = "", window = "", readOnly = false): { events: Row[]; push: Row[]; stats: { added: number; updated: number; removed: number; sent: number } } {
+  const mine = list(local), theirs = list(remote), at = Date.parse(since) || 0, byUid = new Map(theirs.map((r) => [uidOf(r), r]));
+  const changed = (e: Row) => (Date.parse(str(e.updated)) || 0) > at;
+  const stats = { added: 0, updated: 0, removed: 0, sent: 0 }, push: Row[] = [], out: Row[] = [], seen = new Set<string>();
+  for (const e of mine) {
+    const u = uidOf(e), r = byUid.get(u);
+    seen.add(u);
+    if (!r) {
+      const ours = str(e.src) === src, inWindow = !window || str(e.date) >= window || !!ruleOf(e);
+      if (ours && at && !changed(e) && inWindow) { stats.removed++; continue; } // came from there, gone from there, untouched here
+      if (readOnly) { out.push(e); continue; }
+      out.push({ ...e, uid: u, src: str(e.src) || src }); // sent: it lives there too from now on
+      if (!ours || changed(e) || !at) push.push({ ...e, uid: u });
+      continue;
+    }
+    if (r.cancelled) { if (changed(e) && at && !readOnly) { out.push({ ...e, uid: u }); push.push({ ...e, uid: u }); } else stats.removed++; continue; }
+    const theirsNewer = (Date.parse(str(r.updated)) || 0) > (Date.parse(str(e.updated)) || 0);
+    if (theirsNewer && !(changed(e) && at && (Date.parse(str(e.updated)) || 0) > (Date.parse(str(r.updated)) || 0))) {
+      const kept = Object.fromEntries(KEEP.filter((k) => e[k] !== undefined && (k === "id" || r[k] === undefined)).map((k) => [k, e[k]]));
+      out.push({ ...r, ...kept, uid: u, src: str(e.src) || src });
+      if (!SAME.every((k) => JSON.stringify(e[k] ?? "") === JSON.stringify(r[k] ?? ""))) stats.updated++; // our own write coming back is no change
+    } else {
+      out.push({ ...e, uid: u, ...(r.gid ? { gid: r.gid } : {}) });
+      if ((changed(e) || !at) && !readOnly) push.push({ ...e, uid: u });
+    }
+  }
+  for (const r of theirs) if (!seen.has(uidOf(r)) && !r.cancelled) { out.push({ ...r, uid: uidOf(r), src }); stats.added++; }
+  stats.sent = push.length;
+  return { events: out, push, stats };
+}
+
+// ── Share links ──
+/** A link anyone can open to add the event to their own Google Calendar. */
+export function addLink(e: Row): string {
+  const date = str(e.date), time = str(e.time), end = endOf(date, time, num(e.mins, 60), str(e.end)), tz = str(e.tz);
+  const d = (x: string, t: string) => (t ? `${x.replace(/-/g, "")}T${t.replace(":", "")}00` : x.replace(/-/g, ""));
+  const q = new URLSearchParams({ action: "TEMPLATE", text: str(e.title), dates: `${d(date, time)}/${d(end.date, end.time)}`, ...(e.place ? { location: str(e.place) } : {}), ...(e.notes ? { details: str(e.notes) } : {}), ...(tz && time ? { ctz: tz } : {}) });
+  const r = ruleOf(e);
+  if (r) q.set("recur", `RRULE:${ruleText(r)}`);
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+// ── Forms and imports ──
+/** A rule as the event form's fields: {repeat: [word], every, days: [mon…], nth: [n], until, count, raw}. `raw` keeps a rule the form can't show (it wins on save). */
+export function ruleForm(e: Row): Row {
+  const r = ruleOf(e), blank = { repeat: [""], every: 1, days: [], nth: [""], until: "", count: "", raw: "" };
+  if (!r) return blank;
+  const word = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" }[r.freq], WDL = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const nth = r.freq === "MONTHLY" && r.byday?.length === 1 && r.byday[0].n && r.byday[0].d === wd(dn(str(e.date))) ? String(r.byday[0].n) : "";
+  const form = { repeat: [word], every: r.interval, days: r.freq === "WEEKLY" ? (r.byday ?? []).map((b) => WDL[b.d]) : [], nth: [nth], until: r.until ?? "", count: r.count ? String(r.count) : "", raw: "" };
+  const back = makeRule({ freq: word, every: form.every, days: form.days, nth, until: form.until, count: form.count }, str(e.date));
+  return back === ruleText(r) ? form : { ...form, raw: ruleText(r) };
+}
+/** Guests from typed text ("a@example.com, Sam <b@example.com>"), keeping what `old` knew about each (their answer). */
+export function guestList(text: unknown, old: unknown = []): Row[] {
+  const known = new Map(list(old).map((g) => [str(g.email).toLowerCase(), g]));
+  return str(text).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).map((s) => {
+    const m = /^(.*?)\s*<([^>]+)>$/.exec(s), email = (m ? m[2] : s).trim(), name = m ? m[1].replace(/^"|"$/g, "").trim() : "";
+    return { email, name, status: "", ...known.get(email.toLowerCase()), ...(name ? { name } : {}) };
+  }).filter((g) => /^[^@\s]+@[^@\s]+$/.test(str(g.email)));
+}
+/** An .ics file into your events: new and newer ones merged (an invite marked `invite`), a REPLY's answers onto your guests, a CANCEL removing its event. */
+export function importIcs(local: unknown, text: unknown, tzHere = hereZone()): { events: Row[]; stats: { added: number; updated: number; removed: number; answers: number } } {
+  const got = readIcs(text, tzHere), stats = { added: 0, updated: 0, removed: 0, answers: 0 };
+  let events = list(local);
+  for (const g of got.filter((x) => x.method === "REPLY")) {
+    events = events.map((e) => {
+      if (uidOf(e) !== g.uid) return e;
+      const said = list(g.guests);
+      stats.answers += said.length;
+      return { ...e, guests: list(e.guests).map((x) => ({ ...x, ...(said.find((s) => str(s.email).toLowerCase() === str(x.email).toLowerCase()) ? { status: said.find((s) => str(s.email).toLowerCase() === str(x.email).toLowerCase())!.status } : {}) })) };
+    });
+  }
+  const gone = new Set(got.filter((x) => x.method === "CANCEL" || x.cancelled).map((x) => str(x.uid)));
+  const before = events.length;
+  events = events.filter((e) => !gone.has(uidOf(e)));
+  stats.removed = before - events.length;
+  const rest: Row[] = got.filter((x) => x.method !== "REPLY" && x.method !== "CANCEL" && !x.cancelled).map((x) => ({ ...x, ...(x.method === "REQUEST" ? { invite: true, rsvp: "" } : {}), updated: x.updated || new Date().toISOString() }));
+  const m = mergeSync(events, rest, "ics", "", "", true);
+  stats.added = m.stats.added;
+  stats.updated = m.stats.updated;
+  return { events: m.events, stats };
+}
+/** Showings as Markdown for printing or sharing: a heading per day, a line per event. */
+export function agendaText(items: unknown): string {
+  const out: string[] = [];
+  let day = "";
+  for (const o of list(items)) {
+    const d = str(o.date);
+    if (d !== day) { day = d; out.push("", `**${new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}**`, ""); }
+    out.push(`- ${str(o.time) || "All day"}${o.time ? `–${hhmm(Math.min(1439, hm(str(o.time)) + num(o.mins, 60)))}` : ""} ${str(o.title)}${o.place ? ` · ${str(o.place)}` : ""}`);
+  }
+  return out.join("\n").trim();
+}

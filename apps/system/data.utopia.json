@@ -1,0 +1,30 @@
+{
+  "name": "Data",
+  "description": "The way to Your data: what apps share, and which may join workflows; and when schedules run on this device.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-data",
+    "icon": "🗂️",
+    "actions": {
+      "open": [{ "native": "sys.data.open" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["link", "whileOpen"] },
+          { "id": "link", "component": "Button", "child": "linkRow", "@accessibility": { "label": { "@path": "/$sys/t/data.link" } }, "action": { "event": { "name": "open" } } },
+          { "id": "linkRow", "component": "Row", "justify": "center", "children": ["linkIcon", "linkText"] },
+          { "id": "linkIcon", "component": "Glyph", "name": "account-tree", "size": 18 },
+          { "id": "linkText", "component": "Text", "text": { "@path": "/$sys/t/data.link" } },
+          { "id": "whileOpen", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/data/whileOpen" } }
+        ]
+      }
+    }
+  ]
+}

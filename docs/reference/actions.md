@@ -35,7 +35,7 @@ Migrations may use only data ops: set, add, remove, patch, toggle, inc, move, re
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `src/utopia/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `src/utopia/runlink.ts`.
 
-Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`.
+Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`.
 
 ## Callable actions in the starter apps
 
@@ -58,10 +58,17 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `check_del` | `id` |
 | Notes (`notes`) | `remind` | — |
 | Notes (`notes`) | `summarize` | — |
+| Notes (`notes`) | `tick` | — |
+| Notes (`notes`) | `image_del` | `id` |
+| Notes (`notes`) | `archive` | — |
+| Notes (`notes`) | `duplicate` | — |
+| Notes (`notes`) | `view_save` | — |
+| Notes (`notes`) | `view_use` | `q`, `tag`, `folder` |
+| Notes (`notes`) | `view_del` | `id` |
 | Money (`money`) | `new` | — |
 | Money (`money`) | `quick` | `cat`, `name` |
 | Money (`money`) | `save` | — |
-| Money (`money`) | `edit` | `id`, `cat` |
+| Money (`money`) | `edit` | `cat`, `id` |
 | Money (`money`) | `remove` | — |
 | Money (`money`) | `cancel` | — |
 | Money (`money`) | `more` | — |
@@ -88,6 +95,22 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `save_acct` | — |
 | Money (`money`) | `del_acct` | — |
 | Money (`money`) | `cancel_acct` | — |
+| Money (`money`) | `import` | — |
+| Money (`money`) | `imp_use` | `id` |
+| Money (`money`) | `del_preset` | `id` |
+| Money (`money`) | `imp_go` | — |
+| Money (`money`) | `rules` | — |
+| Money (`money`) | `add_rule` | — |
+| Money (`money`) | `del_rule` | `id` |
+| Money (`money`) | `report` | — |
+| Money (`money`) | `transfer` | — |
+| Money (`money`) | `save_transfer` | — |
+| Money (`money`) | `post_due` | — |
+| Money (`money`) | `split` | — |
+| Money (`money`) | `save_split` | — |
+| Money (`money`) | `move_budget` | — |
+| Money (`money`) | `reconcile` | `id` |
+| Money (`money`) | `save_reconcile` | — |
 | Business Card (`business-card`) | `edit_me` | — |
 | Business Card (`business-card`) | `done_me` | — |
 | Business Card (`business-card`) | `new` | — |

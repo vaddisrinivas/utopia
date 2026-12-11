@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import mappings from "./fixtures/accepts.json";
-import { forge } from "../src/utopia/forge";
+import { forge } from "../packages/forge/forge";
 import { drop, dropTargets } from "../src/utopia/home";
-import { runFlows, testFlow } from "../src/utopia/flows";
+import { runFlows, testFlow } from "../packages/runner/flows";
 import { acceptsOf, check, initialData, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>() }));

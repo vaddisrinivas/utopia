@@ -49,7 +49,7 @@ Dropped (under 3 on own pages): reminders (Settle Up, Splitser), export (Settle 
 | Debt simplification | Can → Has | Can → Has | "Settle up" plan: greedy pairing of the biggest debtor with the biggest creditor |
 | Multi-currency | Can → Has | Can → Has | expense currency and rate, converted into the group currency |
 | Settle / record payment | Has | Has | payments move balances; "Paid" on a plan transfer; mark a debt paid |
-| Group shared across phones | Needs | Needs | Shared spaces (Y13) |
+| Group shared across phones | Needs → Has | Needs → Has | live share with roles (S1): who's in and Invite on the home screen; everyone's expenses merge |
 | Receipt scan / itemize | Needs | Needs | OCR / vision |
 | Expense categories | Can → Has | Can → Has | category chips and a badge per row |
 | Offline use | Has | Has | apps run on the device |
@@ -57,6 +57,6 @@ Dropped (under 3 on own pages): reminders (Settle Up, Splitser), export (Settle 
 | Spending charts | Has | Has | by category, who paid, daily spend / open debts by person |
 
 ## Coverage (13 common)
-- group-expenses: before Has 4/13 = 31% (4 of 11 reachable, 36%); after Has 11/13 = 85%, 11 of 11 reachable = 100%. Needs: Shared spaces, OCR.
-- split-bills: before Has 5/13 = 38% (45% of reachable); after Has 11/13 = 85%, 100% of reachable. Needs: same.
+- group-expenses: before Has 4/13 = 31% (4 of 11 reachable, 36%); after A7 Has 11/13 = 85%; after S1 Has 12/13 = 92%. Needs: OCR.
+- split-bills: before Has 5/13 = 38% (45% of reachable); after A7 Has 11/13 = 85%; after S1 Has 12/13 = 92%. Needs: same.
 - Links: split-bills shares `debts`; group-expenses shares `expenses` and `splits`; Money reads both ("Shared with friends").

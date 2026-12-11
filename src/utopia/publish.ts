@@ -6,11 +6,11 @@ import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import { myRelay } from "./connectors";
 import { library } from "./device";
 import type { Format, Formats, Published } from "./feed";
-import { lockOf } from "./hookbox";
+import { lockOf } from "../../packages/runner/hookbox";
 import { shapeOf } from "./package";
 import { typeOfList } from "./types";
 
-export type { Format, Formats } from "./feed";
+export type { Format } from "./feed";
 /** Per published list, kept on this device: the public id the relay serves, the write key only we hold, and which formats are on. */
 type State = { id: string; key: string; formats: Formats };
 const ls = () => globalThis.localStorage;
@@ -30,7 +30,7 @@ export function link(app: string, key: string, fmt: Format = "page"): string {
 }
 
 /** The current rows of a list as a Published payload: its name, shared type, fields and items — plain, public data. */
-export function payloadOf(app: string, key: string, formats: Formats): Published {
+function payloadOf(app: string, key: string, formats: Formats): Published {
   const pkg = library.get(app), data = library.data(app) ?? {}, items = Array.isArray(data[key]) ? (data[key] as Record<string, unknown>[]) : [];
   const shape = pkg ? shapeOf(pkg, key) : undefined;
   const fields = shape ?? Object.fromEntries(Object.keys(items[0] ?? {}).filter((f) => f !== "id" && f !== "at").map((f) => [f, "text"])); // undeclared list: treat its fields as text

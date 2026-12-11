@@ -1,0 +1,174 @@
+import { Platform } from "react-native";
+import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../utopia/connectors";
+import { library } from "../../utopia/device";
+import { forgetGoogle, googleAccess, googleClientId } from "../../utopia/drive";
+import { redirectUri, signIn } from "../../utopia/oauth";
+import { command } from "../commands";
+import app from "../../../apps/system/connections.utopia.json";
+import { seeded, type Args, type Sys } from "./kit";
+
+type Account = Use & { by: string[] };
+let list: Account[] | null = null, open = ""; // every account there is to connect (null: loading); the one opened
+let adding = false, editing = "", preset = ""; // the MCP server form: adding one, or editing yours with this key; the preset tapped
+const web = Platform.OS === "web", s = (v: unknown) => String(v ?? "").trim(), one = (x: unknown) => (x ? [x] : []);
+const named = (id: string) => (id === "assistant" ? "Assistant" : library.get(id)?.name ?? id);
+const mine = (key: string) => myServers().some((x) => x.id === key);
+/** Who may use an account: the apps that list it, Workflows once installed, and the Assistant for a server of yours. */
+const users = (u: Account) => [...new Set([...u.by, ...(library.get("workflows") ? ["workflows"] : []), ...(mine(u.key) ? ["assistant"] : [])])];
+const find = (key: unknown) => {
+  const u = list?.find((x) => x.key === key);
+  if (!u) throw new Error(`No account ${String(key)}`);
+  return u;
+};
+const load = () => accounts(Object.fromEntries(library.all().map((p) => [p.utopia.id, p.utopia.connectors]))).then((l) => void (list = l));
+const close = () => void ((adding = false), (editing = ""), (preset = ""));
+
+// One-tap starts for "Add MCP server": an address to fill in and where to find it. No keys here: you paste yours when you connect.
+type Preset = { name: string; base: string; auth: "none" | "bearer" | "header"; headers?: string; direct?: true; help: string };
+const PRESETS: Preset[] = [
+  { name: "Composio", base: "https://backend.composio.dev/v3/mcp/<server-id>?user_id=<you>", auth: "none", help: "Composio › MCP: make a server with the apps you want, then copy its address here. The address is your key: keep it private." },
+  { name: "Pipedream", base: "https://mcp.pipedream.com/<your-server>", auth: "none", help: "mcp.pipedream.com: pick an app, connect your account there, then copy its server address here. If it asks you to sign in, Connect opens that." },
+  { name: "Nango", base: "https://api.nango.dev/mcp", auth: "bearer", headers: "connection-id: <connection id>\nprovider-config-key: <integration id>", help: "Your Nango secret key is the token. Fill in the connection and integration ids from Nango › Connections." },
+  { name: "MCP on my tailnet", base: "https://<machine>.<tailnet>.ts.net/mcp", auth: "bearer", direct: true, help: "Run “tailscale serve” on the machine with your MCP server for an https *.ts.net address. Only your devices on the tailnet reach it. On the web the server must allow this site (CORS), or turn on “Send through my relay” if your relay is on the tailnet too." },
+];
+/** The form's fields, as the app holds them at /srv. */
+const fields = (d?: Partial<Connector> & { header?: string }) => ({ name: d?.name ?? "", base: d?.base ?? "", auth: d?.auth?.type ?? "none", header: d?.auth?.name ?? "", headers: Object.entries(d?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join("\n") });
+
+/** Add or edit an MCP server of yours: name, address, how it takes your key. Saved as a setting that travels; the key is entered on Connect. */
+async function save(x: Args) {
+  const def = editing ? find(editing).def : undefined, p = PRESETS.find((q) => q.name === preset);
+  const name = s(x.name), b = s(x.base), auth = s(x.auth) as "none", header = s(x.header);
+  if (!name) return "✗ Give it a name";
+  if (/[<>]/.test(b)) return "✗ Fill in the <…> parts of the address";
+  if (!baseOk(b.split("?")[0])) return "✗ That isn't an https:// address";
+  if (s(auth) === "header" && !header) return "✗ Name the header that takes your key";
+  const h = Object.fromEntries(s(x.headers).split("\n").map((l) => l.split(/:(.*)/s).map((v) => v.trim())).filter(([k, v]) => k && v && !/[<>]/.test(v)));
+  const id = def?.id ?? serverId(name); // most servers refuse browsers: on the web, calls go through your relay once it's on
+  setServer(id, { id, name, transport: "mcp", base: b, auth: { type: auth, ...(s(auth) === "header" && { name: header }), ...(def?.base === b && def.auth.type === auth && def.auth.oauth && { oauth: def.auth.oauth }) }, ...(Object.keys(h).length && { headers: h }), ...(!(p ? p.direct : def && def.browser !== false) && { browser: false }), ops: def?.base === b ? def.ops : {} });
+  close();
+  await load();
+  return `${name} saved: connect it below`;
+}
+/** Your server's tools, read now and kept as its ops. */
+async function reload(u: Account, cr: Cred) {
+  const ops = mcpOps(await mcpTools(u.def, cr, undefined, relayFor(u.def)));
+  if (!Object.keys(ops).length) throw new Error(`${u.def.name} offers no tools`);
+  setServer(u.key, { ...u.def, ops });
+  return Object.keys(ops).length;
+}
+
+/** One account as the screen shows it; a part that shows or not is a list of 0 or 1. */
+const row = (u: Account) => {
+  const a = u.def.auth, o = a.oauth, on = !!cred(u.key), allowed = appsFor(u.key), shut = u.key !== open, g = a.type === "google", gOk = web && !!googleClientId();
+  const own = mine(u.key), edit = own && editing === u.key, tools = Object.keys(u.def.ops).length;
+  const f = { key: u.key, name: u.def.name, label: a.label ?? "token" }, go = { ...f, text: g ? "Sign in with Google" : `Connect ${u.def.name}`, ok: !g || gOk };
+  return {
+    ...f,
+    icon: on ? "link" : "link-off",
+    more: shut ? "expand-more" : "expand-less",
+    sub: (on ? `Connected${allowed.length ? ` · ${allowed.map(named).join(", ")}` : ""}` : u.by.length ? `Used by ${u.by.map(named).join(", ")}` : "Not connected") + (own && tools ? ` · ${tools} tools` : ""),
+    body: one(!shut && {
+      edit: one(edit && { save: "Save" }),
+      apps: edit || !on ? [] : users(u).map((id) => ({ ...f, id, app: named(id), yes: allowed.includes(id) })),
+      none: one(!edit && on && !users(u).length && f),
+      off: one(!edit && on && f),
+      yours: one(!edit && own && { ...f, reload: one(on && f) }),
+      form: one(!edit && !on && {
+        browser: one(u.def.browser === false && web && { ...f, relay: !!relayFor(u.def) }),
+        base: one(u.def.base === "ask" && { ...f, hook: u.def.id === "webhook" }),
+        user: one(a.type === "basic" && f),
+        ask: one(o?.clientId === "ask" && { ...f, uri: redirectUri() }),
+        oauth: one(o && f),
+        paste: one(o && a.type !== "oauth" && f),
+        token: one(!["none", "google", "oauth"].includes(a.type) && { ...f, hint: a.label ?? "Token" }),
+        google: one(g && !gOk && f),
+        connect: one(!o && a.type !== "oauth" && go),
+        also: one(o && a.type !== "oauth" && go),
+        help: one(a.help && { ...f, url: a.help }),
+      }),
+    }),
+  };
+};
+
+/** Settings › Connections: your MCP servers and the connectors apps bring (connectors.ts), kept on this device; apps and Workflows use them only once you say so. */
+export const connections: Sys = {
+  get app() { return seeded(app, { more: relayOn() && !!myRelay() }); }, // More starts open while calls go through your relay
+  reset: () => (close(), void (open = "")),
+  warm: load,
+  state: () => {
+    const relay = myRelay(), via = relayOn() && !!relay;
+    const sub = relay ? (via ? `On · ${relay}` : "For servers that refuse browsers. Only with a relay you run.") : "Set up a sync relay first (Settings → Storage)";
+    return {
+      web: one(web && { relay, sub, on: via }), loading: one(!list && {}), list: (list ?? []).map(row),
+      adding: one(adding && { save: "Add server" }), notAdding: one(!adding && {}),
+      presets: adding ? PRESETS.map(({ name }) => ({ name, on: name === preset })) : [],
+      help: PRESETS.filter((p) => adding && p.name === preset).map(({ help }) => ({ help })),
+    };
+  },
+  ops: {
+    open: (a) => (close(), void (open = open === a.key ? "" : s(a.key))),
+    add: () => (close(), (adding = true), fields()),
+    edit: (a) => (close(), (editing = s(a.key)), fields(find(a.key).def)),
+    cancel: close,
+    preset: (a) => {
+      const p = PRESETS.find((q) => q.name === a.name)!;
+      preset = p.name;
+      return fields({ name: p.name, base: p.base, auth: { type: p.auth }, headers: Object.fromEntries((p.headers ?? "").split("\n").filter(Boolean).map((l) => l.split(": "))) });
+    },
+    save,
+    reload: async (a) => {
+      const u = find(a.key);
+      try {
+        const n = await reload(u, cred(u.key)!);
+        await load();
+        return `${u.def.name}: ${n} tools`;
+      } catch (e) {
+        return `✗ ${(e as Error).message}`;
+      }
+    },
+    remove: async (a) => {
+      const u = find(a.key), r = await command("remove_mcp_server", { id: u.key });
+      await load();
+      return r.ok ? `${u.def.name} removed` : `✗ ${r.text}`;
+    },
+    allow: async (a) => void (await command("server_for_app", { server: s(a.key), app: s(a.app), on: !a.yes })),
+    relay: () => setRelayOn(!relayOn()),
+    off: (a) => {
+      const u = find(a.key);
+      setCred(u.key, null);
+      if (u.def.auth.type === "google") forgetGoogle(u.def.auth.scopes!);
+      return `${u.def.name} disconnected`;
+    },
+    /** Connect with a token, a key, a web address, Google's sign-in or the service's own OAuth sign-in (`oauth`); "✗ …" if it fails. */
+    connect: async (x) => {
+      const u = find(x.key), a = u.def.auth, o = a.oauth, ask = o?.clientId === "ask";
+      const viaOAuth = !!x.oauth, token = s(x.token), user = s(x.user), base = s(x.base), appId = s(x.appId);
+      try {
+        if (u.def.base === "ask" && !baseOk(base)) throw new Error("That isn't an https:// address");
+        const at = u.def.base === "ask" && { base: base.replace(/\/+$/, "") };
+        if (viaOAuth && ask && !appId) throw new Error(`Enter your ${u.def.name} app's client id`);
+        const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId : o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token && { token }), ...(user && { user }), ...at };
+        if (viaOAuth) {
+          // signed in: the tokens are in next
+        } else if (a.type === "google") await googleAccess(next.user!, a.scopes!, u.def.name, true);
+        else if (a.type !== "none" && !token) throw new Error(`Paste your ${a.label ?? "token"}`);
+        // a connector with a "me" op checks the account before it is kept: a wrong token is never stored
+        if (u.def.ops.me && a.type !== "google") await callConnector(u.def, "me", {}, next, undefined, relayFor(u.def));
+        // your MCP server: its tools become ops; one that answers 401 with sign-in details gets a Sign in button (a tap, so no pop-up is blocked)
+        if (mine(u.key)) try { await reload(u, next); } catch (e) {
+          const r = e as { status?: number; www?: string };
+          if (r.status !== 401 || o || viaOAuth) throw e;
+          setServer(u.key, { ...u.def, auth: { ...a, oauth: await mcpOAuth(u.def.base, r.www, redirectUri()) } });
+          await load();
+          return `${u.def.name} wants you to sign in: tap “Sign in with ${u.def.name}”`;
+        }
+        setCred(u.key, next);
+        users(u).forEach((id) => allowApp(u.key, id)); // the apps that list it asked at install; you can switch each off
+        await load();
+        return `${u.def.name} connected`;
+      } catch (e) {
+        return `✗ ${(e as Error).message}`;
+      }
+    },
+  },
+};

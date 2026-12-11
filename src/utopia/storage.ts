@@ -1,7 +1,7 @@
 import { clear, createStore, del, entries, get, set, setMany, type UseStore } from "idb-keyval";
 import { Platform } from "react-native";
 import { log } from "./log";
-import { keepStorage } from "./persist";
+import { keepStorage } from "../../packages/native/persist";
 
 /**
  * Where saved things live. Phones: expo-sqlite's localStorage (synchronous, no 5 MB cap), untouched here.
@@ -98,7 +98,7 @@ export function openStorage(): Promise<void> | null {
   if (Platform.OS !== "web" || !globalThis.indexedDB || !(globalThis.localStorage instanceof Storage) || own?.configurable === false) return null;
   return mirror(globalThis.localStorage)
     .then((value) => void Object.defineProperty(globalThis, "localStorage", { configurable: true, value }))
-    .then(() => import("./secrets.web")) // web only; decrypted before first render so secret() can stay synchronous
+    .then(() => import("../../packages/native/secrets.web")) // web only; decrypted before first render so secret() can stay synchronous
     .then((m) => m.openSecrets())
     .then((lost) => void (secretsLost = lost));
 }

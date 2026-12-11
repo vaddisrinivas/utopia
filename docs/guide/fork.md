@@ -31,8 +31,11 @@ Check nothing still names someone else's app: `npm run brand:check` (CI runs it 
 | `google` | Google OAuth client ids for web, iOS and Android: Google Drive connects in one tap |
 | `pushProjectId` | An Expo project id, to turn on push from outside |
 | `bundle` | What a new install starts with (below) |
+| `crash` | Optional. Where users can send crash reports: `{ "to": "https://github.com/<you>/<repo>/issues/new" }`, a `mailto:` address, or your own `https://` endpoint with `"key"`, the x25519 public key reports are sealed to. Left out, reports never leave the device. See [Privacy](privacy.md#crash-reports) |
 
 Client ids are public by design: sign-in uses PKCE and no secret. Never put a secret, key or password in `brand.json`; it ships inside the app.
+
+A crash `key` is public too. Make the pair with `newHook()` from `src/utopia/hookbox.ts`: put `hookIdOf(priv)` in `brand.json` and keep `priv` on your server. Your endpoint receives `{ "v": 1, "box": "…" }`; `openBox(priv, box)` gives back the report text the user saw.
 
 ### What it ships with: `bundle`
 

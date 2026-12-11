@@ -19,7 +19,7 @@ Nothing is copied anywhere else. This is the default.
 - Phones keep your data on the device until you delete the app.
 - A web browser may delete its storage when space runs low. Under **This device only**, Settings → Storage shows **Browser storage**: whether the browser promises to keep it, and how much room it uses.
 
-For a safety copy, use Settings → Backup: **Export everything** makes one file. Your AI key, sync code and folder logins are never in it.
+For a safety copy, use Settings → Backup: **Export everything** makes one file. Your keys and logins go in sealed with your sync code; the code itself never does.
 
 ## A folder
 
@@ -27,7 +27,7 @@ Choose **A folder**. Every app and its data becomes a plain file in a folder. An
 
 Tap **Choose folder**, then **Sync** to sync now. The link button forgets the folder.
 
-Files in a folder are plain, readable files. They are not encrypted. A locked app's data is the exception: it is sealed.
+Files in a folder are plain, readable files. They are not encrypted. A locked app's data and your keys and logins are the exception: they are sealed.
 
 - **Web**: **Choose folder** opens a real folder. This needs Chrome or Edge. Other browsers say they cannot open folders.
 - **Mac app**: choosing a folder is not built yet. Use WebDAV or the relay.
@@ -59,7 +59,31 @@ Tap **All your devices**, then **Sync now**. Your apps, data, connected accounts
 - Your code is made on the first start. To add a device, tap **Pair** on one and **Scan to pair** on the other, or type the same code.
 - The relay is `nostr` by default: free public Nostr relays, nothing to set up. Or give your own under **More** (`scripts/relay.mts`). **More** also has the field to join someone's shared app by its link.
 - Edits made on two devices are merged. Both survive. A device joining keeps what only it had.
-- Write your code down: it is the only way back in if you lose every device.
+- Write your code down: with it, a new device gets everything back if you lose every device (see [Lost all your devices](#lost-all-your-devices)).
+
+### Your devices nearby
+
+On phones and the Mac app, **Find my devices nearby** (on by default on phones) lets your devices with the same code sync straight to each other when they're near, with no relay and no internet.
+
+- **Same Wi-Fi:** they find each other and sync directly, sealed with your code's key exactly as through the relay. The first time, iPhone and Mac ask to find devices on your local network.
+- **Bluetooth only:** a device nearby makes yours sync through the relay right away. Android looks while Utopia is open; iPhone while it's on screen.
+- **A new device:** tap **Pair nearby** on it (same Wi-Fi). Your other device asks **Pair *name*?**. Both show a 6-digit number: say yes on both only if the numbers match. Then the code goes across, encrypted. Nothing pairs without both yeses.
+- What others nearby see: a random tag that changes every 10 minutes and looks different each time. Only your devices can tell it's yours. A device waiting to pair shows its name until it's paired or 2 minutes pass.
+- The web can't look for devices nearby: it keeps syncing through the relay.
+
+### Photos and files
+
+The relay carries your data, not your photos, recordings and other files. While **All your devices** or **Your Google account** is on, each file an app keeps goes, sealed with your sync code, to the storage you picked:
+
+1. **Your Google account**, when that is how you sync: its hidden app folder.
+2. Otherwise **OneDrive** or **Dropbox**, if connected in Settings → Backup.
+3. Otherwise your folder: **A folder**, Google Drive, Drime or WebDAV.
+
+- Another device fetches a file the first time an app opens it, then keeps it.
+- The same file added on two devices is stored once. A file nothing names any more is removed.
+- Up to 25 MB a file. Bigger ones stay on the device that added them.
+- With none of these set, a file added on one device doesn't open on another, and the app says where to set one.
+- In the storage, a file is `u-<random>.bin`: ciphertext, with nothing about which app or what's in it.
 
 What the relays see: a random ID, a revision number, and ciphertext. Your sync code makes the key on your device. No relay ever has it. Secrets also travel sealed one by one, so a folder or backup that holds your data still sees only ciphertext for them.
 
@@ -90,6 +114,29 @@ Tap **Your Google account**, then **Sign in with Google**. Do the same on each d
 | Sensitive (e.g. Calendar, Tasks) | Not asked today; a later feature would add it to the same sign-in | Sensitive: Google's free verification before a published app shows them without a warning |
 | Restricted (all of Drive, Gmail) | Not asked by Utopia | Restricted: a paid yearly security assessment. Only with your own Google client (Settings › Storage › Your Google account), where you are the developer |
 
+## Lost all your devices
+
+A new device gets everything back from what you still have. Open Utopia on it: the welcome has **I lost my devices**. (Settings → Help → Show the intro brings it back.)
+
+| What you still have | What comes back |
+| --- | --- |
+| Your Google account and your sync code | Everything: apps, data, connected accounts, MCP servers, AI key and settings |
+| Your Google account and a passkey (web) | Everything, no code to type: tap **Unlock with passkey** |
+| Your sync code, with **All your devices** on | Everything, from the relay. Public Nostr relays may drop data nobody has touched for a long time, so also keep a backup |
+| Your folder (iCloud, Dropbox, WebDAV…) | Apps and data at once. Keys and logins come in once you type your sync code |
+| A backup and your sync code | Everything. Keys and logins ride in the backup, sealed with your code |
+| A backup, no code | Apps and data. Keys and logins stay sealed: sign in to each again |
+
+Steps:
+
+- **Google account:** **From my Google account**, then **Sign in with Google**. Utopia sees your data there and asks for the code (or the passkey).
+- **Backup:** **From a backup file or folder**. If you have your code, type it first under **All your devices** (sync can stay off). Then **Import** or **Show backups there**. If keys stayed sealed, the restore says how many.
+- **Code only:** **I have my sync code**. Type it and tap **Sync now**.
+
+Your sync code is the key to everything sealed. Settings → Storage shows it under **All your devices** and **Your Google account**. Write it down. Lose the code, every device and the passkey, and nobody can open your keys and logins: not Google, not us.
+
+Not carried: which apps you pinned and the home layout come back from a backup, not from sync (each device keeps its own). Locked apps' data needs the code that was in use when you locked it. History stays on the old device.
+
 ## What is encrypted
 
 | Where | Encrypted? |
@@ -97,6 +144,7 @@ Tap **Your Google account**, then **Sign in with Google**. Do the same on each d
 | This device only | Protected by the device or browser |
 | Folder, Google Drive, Drime, WebDAV | No: plain files you can read |
 | All your devices (relay) | Yes, end to end |
+| Photos and files while syncing (any storage above) | Yes, end to end, sealed with your sync code |
 | Your Google account | Yes, end to end: Google holds ciphertext |
 | Secrets (AI key, logins, tokens, your Google client) | Kept in the Keychain or Keystore on phones; encrypted in the browser on web. They reach your other devices sealed with your sync code; the code itself never leaves the device |
 
@@ -104,4 +152,4 @@ Tap **Your Google account**, then **Sign in with Google**. Do the same on each d
 
 | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- |
-| Yes: device, folder (Chrome/Edge), Drive, WebDAV, relay, Google account, passkey | Yes: same as web, no Drime, no passkey | Yes: device, folder, Drime, WebDAV, relay; Drive and Google account from the expo-auth-session build. No passkey (the code or Pair) | Yes: same as iPhone |
+| Yes: device, folder (Chrome/Edge), Drive, WebDAV, relay, Google account, passkey | Yes: same as web, no Drime, no passkey; devices nearby (Wi-Fi and Bluetooth) | Yes: device, folder, Drime, WebDAV, relay; Drive and Google account from the expo-auth-session build. No passkey (the code or Pair); devices nearby | Yes: same as iPhone |

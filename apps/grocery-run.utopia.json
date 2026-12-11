@@ -1268,6 +1268,9 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         }
@@ -1329,6 +1332,9 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "who": {
+           "@path": "/draft/who"
           }
          }
         }
@@ -2777,8 +2783,16 @@
      "set": "/ui/day",
      "to": ""
     }
+   ],
+   "invite": [
+    {
+     "native": "invite"
+    }
    ]
-  }
+  },
+  "blocks": [
+   "sharing"
+  ]
  },
  "messages": [
   {
@@ -3266,6 +3280,7 @@
       "component": "Column",
       "children": [
        "head",
+       "sharebar",
        "tip",
        "tabs"
       ]
@@ -4536,86 +4551,113 @@
        "args": {
         "values": [
          {
-          "@path": "aisle"
-         },
-         {
-          "@call": "if",
+          "@call": "concat",
           "args": {
-           "condition": {
-            "@call": "not",
-            "args": {
-             "value": {
-              "@call": "isEmpty",
-              "args": {
-               "value": {
-                "@path": "store"
+           "values": [
+            {
+             "@path": "aisle"
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "store"
+                  }
+                 }
+                }
                }
-              }
+              },
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 " · ",
+                 {
+                  "@path": "store"
+                 }
+                ]
+               }
+              },
+              "else": ""
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "note"
+                  }
+                 }
+                }
+               }
+              },
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 " · ",
+                 {
+                  "@path": "note"
+                 }
+                ]
+               }
+              },
+              "else": ""
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "code"
+                  }
+                 }
+                }
+               }
+              },
+              "then": " · 🔳",
+              "else": ""
              }
             }
-           },
-           "then": {
-            "@call": "concat",
-            "args": {
-             "values": [
-              " · ",
-              {
-               "@path": "store"
-              }
-             ]
-            }
-           },
-           "else": ""
+           ]
           }
          },
          {
           "@call": "if",
           "args": {
            "condition": {
-            "@call": "not",
+            "@call": "isEmpty",
             "args": {
              "value": {
-              "@call": "isEmpty",
-              "args": {
-               "value": {
-                "@path": "note"
-               }
-              }
+              "@path": "who"
              }
             }
            },
-           "then": {
-            "@call": "concat",
+           "then": "",
+           "else": {
+            "@call": "formatString",
             "args": {
-             "values": [
-              " · ",
-              {
-               "@path": "note"
-              }
-             ]
+             "value": " · 👤 ${who}"
             }
-           },
-           "else": ""
-          }
-         },
-         {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@call": "not",
-            "args": {
-             "value": {
-              "@call": "isEmpty",
-              "args": {
-               "value": {
-                "@path": "code"
-               }
-              }
-             }
-            }
-           },
-           "then": " · 🔳",
-           "else": ""
+           }
           }
          }
         ]
@@ -4652,6 +4694,10 @@
       "id": "r_edit_i",
       "component": "Icon",
       "name": "edit"
+     },
+     {
+      "id": "sharebar",
+      "component": "ShareBar"
      }
     ]
    }
@@ -4671,6 +4717,7 @@
        "media",
        "f_code",
        "in_name",
+       "in_who",
        "guess",
        "sugg",
        "in_aisle",
@@ -5076,6 +5123,16 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Who's getting it",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      },
+      "placeholder": "Anyone, or a name from the people you share with"
      }
     ]
    }

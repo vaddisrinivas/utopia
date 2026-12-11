@@ -23,7 +23,7 @@ export function noteTargets(text: string) {
 }
 
 /** Keeps the answer in a list; returns the app's name for the toast. */
-export const saveNote = (app: UtopiaPackage, key: string, text: string) => (drop(app, key, { text }), app.name);
+const saveNote = (app: UtopiaPackage, key: string, text: string) => (drop(app, key, { text }), app.name);
 
 const { color: c, size: t, space: s } = theme;
 

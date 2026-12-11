@@ -1,0 +1,44 @@
+{
+  "name": "Search your apps",
+  "description": "Search inside every app: one index over the list items of apps you allowed, results grouped by app; a tap opens the item.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-find",
+    "icon": "🔎",
+    "actions": {
+      "open": [{ "native": "sys.find.open", "args": { "app": { "@path": "/$event/app" }, "id": { "@path": "/$event/id" } } }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          { "id": "root", "component": "Column", "children": ["none", "hint", "miss", "groups"] },
+          { "id": "none", "component": "Column", "children": { "componentId": "noneText", "path": "/$sys/find/none" } },
+          { "id": "noneText", "component": "Text", "variant": "caption", "text": "Open an app and allow it, then what you add there turns up here." },
+          { "id": "hint", "component": "Column", "children": { "componentId": "hintText", "path": "/$sys/find/hint" } },
+          { "id": "hintText", "component": "Text", "variant": "caption", "text": "Find anything across your apps — tasks, notes, places — in one place." },
+          { "id": "miss", "component": "Column", "children": { "componentId": "missText", "path": "/$sys/find/miss" } },
+          { "id": "missText", "component": "Text", "variant": "caption", "text": { "@call": "formatString", "args": { "value": "Nothing matches “${q}”." } } },
+          { "id": "groups", "component": "Column", "children": { "componentId": "group", "path": "/$sys/find/groups" } },
+          { "id": "group", "component": "Column", "children": ["groupHead", "items"] },
+          { "id": "groupHead", "component": "Row", "align": "center", "children": ["groupTile", "groupName", "groupN"] },
+          {"id": "groupTile", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 22, "@accessibility": {"hidden": true}},
+          { "id": "groupName", "component": "Text", "variant": "caption", "weight": 1, "text": { "@call": "formatString", "args": { "value": "${name}" } } },
+          { "id": "groupN", "component": "Text", "variant": "caption", "text": { "@path": "n" } },
+          { "id": "items", "component": "Column", "children": { "componentId": "item", "path": "items" } },
+          { "id": "item", "component": "Row", "align": "center", "children": ["itemBody", "itemOpen"] },
+          { "id": "itemBody", "component": "Column", "weight": 1, "children": ["itemTitle", "itemSub"] },
+          { "id": "itemOpen", "component": "Button", "variant": "borderless", "child": "openText", "@accessibility": { "label": { "@call": "formatString", "args": { "value": "Open ${title}" } } }, "action": { "event": { "name": "open", "context": { "app": { "@path": "app" }, "id": { "@path": "id" } } } } },
+          { "id": "openText", "component": "Text", "text": "Open" },
+          { "id": "itemTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "itemSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } }
+        ]
+      }
+    }
+  ]
+}

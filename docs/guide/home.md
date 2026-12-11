@@ -50,6 +50,12 @@ On iPhone, iPad and Android you can add a **Pinned apps** widget to the phone's 
 
 Tap an app in the widget to open it. If nothing is pinned, it says to pin an app in Utopia. The widget only draws numbers Utopia gave it. No app code runs there. It updates when you open or leave Utopia, not live.
 
+### Quick actions widget
+
+The **Quick actions** widget is a set of buttons that run things without opening Utopia: back up now, sync, dark mode, an app's own action such as "Water up". Pick its buttons in **Settings → Quick actions**: search for a command or an app's action, fix its values (for example `dark`), and tap **Add**. Small shows two buttons, medium four, large eight (Android: up to eight, as it fits).
+
+A tap runs the action and the widget shows the answer. One that takes something away (clearing data, removing an app) opens Utopia's confirm screen first; from Android's widget, a notification asks you to tap to finish. On iPhone the button needs iOS 17. If Utopia isn't running, the tap is kept and runs as soon as Utopia next starts or comes back. See [voice and shortcuts](voice.md#widgets-notifications-and-shortcuts).
+
 ## Folders
 
 1. Long-press an app and choose **Move to…**.

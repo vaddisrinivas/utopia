@@ -33,6 +33,20 @@ export const BUILTIN_PACKS: Record<string, ComponentPack> = {
       ] },
     },
   },
+  sharing: {
+    id: "sharing", name: "Sharing blocks", icon: "👥", description: "Who an app is shared with, live (shared.ts), and a way to invite more.",
+    blocks: {
+      // Faces of the people it's shared with, "Shared · N people" (or "Only you"), and Invite: the app's `invite` action, usually [{"native": "invite"}].
+      ShareBar: { root: "r", components: [
+        { id: "r", component: "Row", children: ["who", "t", "b"], align: "center" },
+        { id: "who", component: "List", direction: "horizontal", children: { componentId: "av", path: "/$apps/$share/members" } },
+        { id: "av", component: "Avatar", name: { "@path": "name" }, size: 28, "@accessibility": { label: { "@path": "name" } } },
+        { id: "t", component: "Text", variant: "caption", weight: 1, text: { "@call": "if", args: { condition: { "@path": "/$apps/$share/on" }, then: { "@call": "formatString", args: { value: "Shared live · ${/$apps/$share/count} people" } }, else: "Only you · invite people to share it live" } } },
+        { id: "b", component: "Button", variant: "borderless", child: "bt", action: { event: { name: "invite" } }, "@accessibility": { label: "Invite people or see who's in" } },
+        { id: "bt", component: "Text", text: "👥 Invite" },
+      ] },
+    },
+  },
 };
 
 /** Why a component pack can't be used, or []. `known` are the catalog's built-in component names (a block may not shadow or nest them). */

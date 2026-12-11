@@ -1,10 +1,10 @@
 // Action links: `utopia://run/<app>/<action>?k=v` and `<web host>/run/<app>/<action>?k=v` run an app's action headless (headless.ts), the
 // query as its $event. For iOS Shortcuts automations, Tasker, MacroDroid and NFC tags. Screen: src/app/run/[...run].tsx.
 import { library } from "./device";
-import { allowed, runHeadless, type Ran } from "./headless";
+import { allowed, runHeadless, type Ran } from "../../packages/runner/headless";
 import { lockedApp } from "./lock";
 import { needsScreen, type UtopiaPackage } from "./package";
-import { actionName } from "./schedule";
+import { actionName } from "../../packages/runner/schedule";
 
 /**
  * One action an outside caller can run: the one list per app for links, and later Siri / Shortcuts App Intents, Android app actions and an

@@ -28,16 +28,16 @@ Method: the rivals are the ones first picked from roundups (git 7199ea6); each w
 | Export / share | 10 | all | Has (share, PDF, CSV) | Has (share, PDF, CSV) | |
 | Rich text / Markdown | 9 | all but 7 | Has (Markdown) | Has (Markdown preview) | |
 | Images / attachments | 9 | all but 9 | Has (photo) | Has (photo) | |
-| Links between notes | 9 | all but 7 | Needs | Needs | Wiki links |
+| Links between notes | 9 | all but 7 | Has ([[links]], backlinks) | Has (same) | |
 | Voice / audio | 8 | 1,2,3,4,5,6,7,10 | Has (dictate) | Has (dictate) | |
 | Collaboration | 8 | 1,2,3,5,6,7,9,10 | Needs | Needs | Shared spaces |
-| Handwriting / drawing | 7 | 2,3,5,6,7,8,10 | Needs | Needs | Canvas/draw |
+| Handwriting / drawing | 7 | 2,3,5,6,7,8,10 | Has (Sketch) | Has (Sketch) | |
 | Pin to top | 6 | 2,4,5,7,8,9 | Has | Has | |
 | Templates | 6 | 1,2,3,4,6,10 | Has | Has | |
 | Note lock | 5 | 3,5,6,8,9 | Has (unlock; phones only) | Has (unlock; phones only) | |
 | Reminders | 4 | 1,2,7,10 | Has (notify) | Has (notify) | |
 | AI assistant | 4 | 1,2,3,6 | Has (summary) | Has (tidy) | |
-| Scan documents / OCR search | 4 | 2,3,5,8 | Needs | Needs | OCR |
+| Scan documents / OCR search | 4 | 2,3,5,8 | Has (text from photo, on device) | Has (same) | |
 | Meeting transcription | 4 | 1,2,3,6 | Needs | Needs | Audio recording + transcription |
 | Web clipper | 3 | 1,2,10 | Needs | Needs | Share target / web clipper |
 | Offline use | 3 | 2,4,7 | Has (shell) | Has (shell) | |
@@ -47,6 +47,8 @@ Not counted: plugins and integrations (1,3,4,10); in Utopia, apps extend each ot
 
 ## Coverage (21 common)
 - Before (old 15-row table): notes Has 8/15 = 53%, reachable 73%; quick-pad Has 4/15 = 27%, reachable 73%.
-- notes: Has 15/21 = 71%; doable (Has + Can) 15/15 = 100%; Needs 6.
-- notes-quick-pad: Has 15/21 = 71%; doable 15/15 = 100%; Needs 6.
-- Needs: Wiki links, Shared spaces, Canvas/draw, OCR, Audio recording + transcription, Share target / web clipper.
+- Earlier (before the RichText and Sketch blocks): both Has 15/21 = 71%.
+- notes: Has 18/21 = 86%; Needs 3.
+- notes-quick-pad: Has 18/21 = 86%; Needs 3.
+- Needs: Shared spaces, Audio recording + transcription (meetings), Share target / web clipper.
+- Against Apple Notes and Google Keep feature by feature: `flagship/notes-parity.md` (91% each).

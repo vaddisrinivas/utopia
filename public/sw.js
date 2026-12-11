@@ -58,7 +58,7 @@ self.addEventListener("fetch", (e) => {
   }));
 });
 
-// A reminder tapped (src/utopia/reminders.ts shows them here): back to an open Utopia window, else open one at the inbox.
+// A reminder tapped (packages/native/reminders.ts shows them here): back to an open Utopia window, else open one at the inbox.
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((open) =>

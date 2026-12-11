@@ -183,7 +183,8 @@ vi.mock("expo-file-system", async () => {
     copy = async (to: { uri: string }) => (m.copy(to), void disk.fs.set(to.uri, await at(this.uri)));
   } };
 });
-vi.mock("../src/utopia/store", () => ({ openFolder: async () => disk.folder }));
+vi.mock("../packages/native/store", () => ({ openFolder: async () => disk.folder }));
+vi.mock("../src/utopia/clouds", () => ({ openCloud: () => null })); // OneDrive/Dropbox: none connected here
 vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-document-picker", () => ({ getDocumentAsync: disk.pick }));
 // modules/utopia-sms: resolves the approved text, null when declined (null module: a build without it)
@@ -227,7 +228,7 @@ describe("native bridge", () => {
     expect(m.copy).toHaveBeenCalled();
     const at = tomorrow();
     expect(await native("notify", { title: "Water", at })).toMatch(/^r\w+$/); // the reminder's id (test/reminders.test.ts has the rest)
-    expect(m.schedule).toHaveBeenCalledWith({ identifier: expect.stringMatching(/^utopia:/), content: { title: "Water", body: "" }, trigger: { type: "date", date: new Date(`${at}T09:00`).getTime() } });
+    expect(m.schedule).toHaveBeenCalledWith({ identifier: expect.stringMatching(/^utopia:/), content: expect.objectContaining({ title: "Water", body: "", categoryIdentifier: "utopia.remind" }), trigger: { type: "date", date: new Date(`${at}T09:00`).getTime() } });
     expect(await native("notify", { at: "2020-01-01" })).toBe("past");
     await expect(native("teleport", undefined)).rejects.toThrow(/Unknown native/);
   });
@@ -364,7 +365,7 @@ describe("native bridge", () => {
     expect(m.schedule).not.toHaveBeenCalled();
     vi.useRealTimers();
     await expect(native("steps", undefined)).rejects.toThrow(/isn't available/);
-    // scan: the in-page camera sheet answers while it's mounted (src/renderer/ScanSheet.tsx)
+    // scan: the in-page camera sheet answers while it's mounted (packages/native/ScanSheet.tsx)
     const { webScan } = await import("../src/utopia/device");
     await expect(native("scan", undefined)).rejects.toThrow(/screen open/);
     webScan.open = async (types) => (types.includes("qr") && types.includes("ean13") ? "https://example.com/x" : undefined);
@@ -380,7 +381,7 @@ describe("workflows move new items between apps you opted in", () => {
   it("adds to the target app, notes it in the inbox, respects opt-in, and stops loops", async () => {
     os.OS = "ios";
     const { library } = await import("../src/utopia/device");
-    const { startFlows } = await import("../src/utopia/flows");
+    const { startFlows } = await import("../packages/runner/flows");
     const m = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), clear: () => m.clear() } });
     const notes = load("notes"), money = load("money");
@@ -451,7 +452,7 @@ describe("workflow runs are recorded, testable, and ignore synced items", () => 
     const mem = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear() } });
     const { library } = await import("../src/utopia/device");
-    const flows = await import("../src/utopia/flows");
+    const flows = await import("../packages/runner/flows");
     [load("notes"), load("money")].forEach((p) => library.install(p));
     library.save("workflows", { flows: [{ id: "f1", name: "Spend → note", on: "money/expenses", then: "notes/pages", item: { title: "Spent {amount}" } }] } as never);
     library.setFlows("money", true);
@@ -609,6 +610,52 @@ describe("media files travel through the folder", () => {
     vi.useRealTimers();
   });
 
+  it("with sync on, a sound goes sealed to the storage you picked and the relay carries only its name", async () => {
+    const f = (disk.folder = memory()), rain = new TextEncoder().encode("the sound of rain"), n = `f-audio-loop-${sum(rain)}.mp3`, ref = `media:${n}`, onPhone = `file:///docs/${n}`;
+    const relay: { rev: number; blob?: string } = { rev: 0 }, sent: string[] = [], real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (u: string | URL | Request, init?: RequestInit) => { // scripts/relay.mts in memory
+      if (!String(u).startsWith("https://relay.test/")) return real(u, init);
+      if (init?.method !== "PUT") return new Response(JSON.stringify(relay));
+      sent.push(String(init.body));
+      const { rev, blob } = JSON.parse(String(init.body));
+      if (rev !== relay.rev) return new Response("", { status: 409 });
+      Object.assign(relay, { rev: rev + 1, blob });
+      return new Response("{}");
+    });
+    const pkg = parsePackage(JSON.parse(readFileSync("apps/audio-loop.utopia.json", "utf8")));
+    const web = await device("web"), phone = await device("ios"), on = { relay: "https://relay.test", code: "abcd-efgh-ijkl" };
+    await web(async ({ library, native }) => {
+      library.setSync(on);
+      library.install(pkg);
+      picked("Rain.mp3", rain);
+      await native("pickFile", { keep: false }, "audio-loop");
+      library.save("audio-loop", { sounds: [{ id: "a", name: "Rain", uri: ref, times: 1, on: true }] });
+      await library.syncRelay();
+    });
+    expect(Object.keys(f.bytes)).toEqual([expect.stringMatching(/^u-[0-9a-f]{32}\.bin$/)]); // sealed, no plain copy
+    expect(Buffer.from(Object.values(f.bytes)[0]).includes(Buffer.from(rain))).toBe(false);
+    expect(sent.join("").length).toBeLessThan(200_000);
+    await phone(async ({ library, native }) => {
+      library.setSync(on);
+      await library.syncRelay();
+      expect(disk.fs.has(onPhone)).toBe(false); // nothing fetched until it's played
+      await native("play", ref);
+      expect([m.player!.uri, disk.fs.get(onPhone)]).toEqual([onPhone, rain]);
+      await library.syncRelay();
+    });
+    expect(Object.keys(f.bytes)).toHaveLength(1); // already there: not sent again
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 61_000);
+    await web(async ({ library }) => {
+      await library.syncRelay();
+      library.save("audio-loop", { sounds: [] });
+      library.remove("audio-loop");
+      await library.syncRelay();
+    });
+    expect(Object.keys(f.bytes)).toEqual([]); // named by nothing: gone from the store
+    vi.useRealTimers();
+  });
+
   it("a sound kept just now, not saved yet, outlives a round that clears its name; a later round clears it if it never was", async () => {
     const f = (disk.folder = memory()), web = await device("web"), waves = new TextEncoder().encode("waves"), n = `f-audio-loop-${sum(waves)}.mp3`;
     await web(async ({ library, native }) => {
@@ -650,9 +697,9 @@ describe("media files travel through the folder", () => {
       await vi.advanceTimersByTimeAsync(2000);
       expect(cache.size).toBe(0);
       vi.useRealTimers();
-      await expect(native("play", ref)).rejects.toThrow("connect the folder in Settings");
+      await expect(native("play", ref)).rejects.toThrow("choose where photos and files live");
       disk.folder = memory();
-      await expect(native("play", ref)).rejects.toThrow("hasn't reached your folder yet");
+      await expect(native("play", ref)).rejects.toThrow("hasn't reached mem yet");
       picked("Long.mp3", new Uint8Array(25 * 2 ** 20 + 1));
       await expect(native("pickFile", { keep: false }, "audio-loop")).rejects.toThrow("over 25 MB");
       cache.set("https://utopia.test/__media/k2x9abc", [waves, "audio/mpeg"]); // an older web sound: by id, this browser only

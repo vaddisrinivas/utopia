@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+// Whole screens as system apps: /inbox, /history?id=…, /data (flows) and /find?q=…, run headless through their actions.
+import { readFileSync } from "node:fs";
+import { beforeEach, expect, it, vi } from "vitest";
+
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false };
+vi.doMock("expo-router", () => ({ router }));
+const { SYSTEM } = await import("../src/shell/sys");
+const { common } = await import("../src/shell/sys/kit");
+const { parsePackage } = await import("../src/utopia/package");
+const { AppRuntime } = await import("../src/utopia/runtime");
+const { library } = await import("../src/utopia/device");
+
+type S = Record<string, never[] & Record<string, unknown>[]>;
+/** A system app with route params, and a way to press its buttons. */
+const open = (id: string, p: Record<string, string> = {}) => {
+  const sys = SYSTEM[id], state = () => sys.state!(p) as S;
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => ({ ...common(), [id]: state() as never }), native: async (k, a) => sys.ops![k.split(".")[2]]((a ?? {}) as never, p) });
+  return { state, rt, act: (name: string, context = {}) => rt.onAction({ action: { name, context } } as never) };
+};
+const habits = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+  library.install(habits());
+  library.grant("habits");
+});
+
+it("inbox: lists notes with their app, opens the app, clears, and marks them seen", async () => {
+  library.note({ app: "habits", title: "Stretch", body: "5 min" });
+  const s = open("inbox");
+  await SYSTEM.inbox.warm?.();
+  expect(Number(localStorage.getItem("utopia:inboxSeen"))).toBeGreaterThan(0);
+  expect(s.state().notes).toMatchObject([{ title: "Stretch", body: [{ text: "5 min" }], ago: "now", open: [{ app: "habits" }] }]);
+  expect([s.state().any.length, s.state().empty.length]).toEqual([1, 0]);
+  await s.act("open", { app: "habits" });
+  expect(router.push).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
+  await s.act("clear");
+  expect([library.inbox(), s.state().empty.length]).toEqual([[], 1]);
+});
+
+it("history: shows what was kept and restores the data, then opens a fresh app screen", async () => {
+  library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+  library.keep("habits", "Before a sync");
+  library.save("habits", { habits: [] });
+  const s = open("history", { id: "habits" }), [k] = s.state().kept as unknown as { at: number; why: string; sub: string; other: unknown[] }[];
+  expect(k).toMatchObject({ why: "Before a sync", other: [] });
+  expect(k.sub).toContain("habits: 1");
+  await s.act("restore", { at: k.at, app: false });
+  expect(library.data("habits")?.habits).toEqual([{ id: "a", name: "Run" }]);
+  expect(router.replace).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
+  expect(open("history", { id: "nothing" }).state().empty).toHaveLength(1);
+});
+
+it("data: switches workflows per app, dry-runs a rule, and says nothing has run yet", async () => {
+  const s = open("flows"), app = () => (s.state().apps as unknown as { id: string; on: boolean; label: string }[]).find((a) => a.id === "habits")!;
+  expect(app()).toMatchObject({ on: false, label: `Workflows can use ${habits().name}` });
+  await s.act("flows", { id: "habits", on: false });
+  expect([library.flows("habits"), app().on]).toEqual([true, true]);
+  expect([s.state().noRules.length, s.state().noRuns.length, s.state().anyRuns.length]).toEqual([1, 1, 0]);
+  library.save("workflows", { flows: [{ id: "r1", name: "Log runs", on: "habits/habits", then: "notify", text: "{name}" }] });
+  await s.act("test", { id: "r1" });
+  expect((s.state().rules as unknown as { name: string; tried: string }[])[0]).toMatchObject({ name: "Log runs" });
+  expect((s.state().rules as unknown as { tried: string }[])[0].tried).not.toBe("");
+});
+
+it("find: results grouped by app follow the query, and a tap opens the item", async () => {
+  library.save("habits", { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Read" }] });
+  await SYSTEM.find.warm?.();
+  expect(open("find").state().hint).toHaveLength(1);
+  const s = open("find", { q: "morn" }), [g] = s.state().groups as unknown as { name: string; n: string; items: { id: string; title: string }[] }[];
+  expect(g).toMatchObject({ name: habits().name, n: "1", items: [{ id: "a", title: "Morning run" }] });
+  expect(open("find", { q: "zzz" }).state().miss).toEqual([{ q: "zzz" }]);
+  await s.act("open", { app: "habits", id: "a" });
+  expect(router.push).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits", item: "a" } });
+});
+
+it("connections: adds an MCP server through the screen, edits it, and removes it", async () => {
+  const { act: wait, cleanup, fireEvent, render, screen } = await import("@testing-library/react");
+  const { SysApp } = await import("../src/shell/sys");
+  const { myServers } = await import("../src/utopia/connectors");
+  const settle = () => wait(() => new Promise((r) => setTimeout(r, 30)));
+  const press = async (name: string) => (fireEvent.click(screen.getByRole("button", { name })), settle());
+  const type = async (label: string, value: string) => (fireEvent.change(screen.getByLabelText(label), { target: { value } }), settle());
+  render(<SysApp id="connections" />);
+  await settle();
+  await press("Add MCP server");
+  await press("Nango");
+  expect(screen.getByText(/Your Nango secret key is the token/)).toBeTruthy();
+  expect((screen.getByLabelText("MCP server address") as HTMLInputElement).value).toBe("https://api.nango.dev/mcp");
+  await type("MCP server name", "Mine");
+  await press("Header");
+  await type("Header that takes your key", "x-api-key");
+  await type("More headers", "a: b\nc: <fill me>");
+  await press("Add server");
+  expect(myServers()).toMatchObject([{ id: "mcp-mine", name: "Mine", base: "https://api.nango.dev/mcp", auth: { type: "header", name: "x-api-key" }, headers: { a: "b" }, browser: false }]);
+  await press("Mine connection");
+  await press("Edit");
+  await type("MCP server name", "Yours");
+  await press("Save");
+  expect(myServers()).toMatchObject([{ id: "mcp-mine", name: "Yours", auth: { type: "header", name: "x-api-key" } }]);
+  await press("Remove");
+  expect(myServers()).toEqual([]);
+  cleanup();
+});
+
+it("ai: the One tool switch flips the assistant's mode and opens under More", async () => {
+  const s = open("ai");
+  expect((s.state() as unknown as { lean: boolean }).lean).toBe(false);
+  await s.act("lean");
+  expect([library.lean(), (s.state() as unknown as { lean: boolean }).lean]).toEqual([true, true]);
+  expect((SYSTEM.ai.app as { messages: { createSurface: { dataModel: { more: boolean } } }[] }).messages[0].createSurface.dataModel.more).toBe(true);
+  await s.act("lean");
+  expect(library.lean()).toBe(false);
+});

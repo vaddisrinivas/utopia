@@ -1,6 +1,7 @@
 // One index over every installed app's list items, for the shell search screen (src/app/find.tsx) and the OS
 // (iOS Core Spotlight, Android app search — src/shell/osSearch.ts). Only apps you allowed are read; string/number
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
+import { isLocked } from "./applock";
 import { library } from "./device";
 import { initialData, shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "./types";
@@ -13,7 +14,7 @@ const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 /** "dueDate" / "due_date" → "Due date". */
 const prettify = (f: string) => f.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim().replace(/^./, (c) => c.toUpperCase());
 
-export type FieldVal = { label: string; value: string };
+type FieldVal = { label: string; value: string };
 export type IndexItem = {
   appId: string; appName: string; icon?: string; color?: string;
   key: string; // the list it lives in
@@ -51,9 +52,9 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
   return out;
 }
 
-/** The whole index: every list item of every app you allowed, in library order. */
+/** The whole index: every list item of every app you allowed, in library order. A locked app is never in it, open or not (nor in the OS's search). */
 export function buildIndex(apps: UtopiaPackage[] = library.all()): IndexItem[] {
-  return apps.filter((a) => library.granted(a.utopia.id)).flatMap((a) => indexApp(a));
+  return apps.filter((a) => library.granted(a.utopia.id) && !isLocked(a.utopia.id)).flatMap((a) => indexApp(a));
 }
 
 /** Index entries matching `q`, best first: a title-prefix beats a title match beats a body match. Capped at `max`. */
@@ -89,4 +90,15 @@ export function osItems(index: IndexItem[]): OSItem[] {
     subtitle: [it.typeLabel ?? it.appName, it.fields[0]?.value].filter(Boolean).join(" · "),
     url: it.url, keywords: [it.appName, it.typeLabel, it.key].filter((x): x is string => !!x),
   }));
+}
+
+// --- ranking anything by words: the assistant's tool search (agent.ts) over the action registry ---
+const STOP = new Set(["the", "and", "for", "you", "your", "with", "from", "this", "that", "what", "please", "can", "into", "app", "apps", "utopia"]);
+/** The query's words, folded, short and common ones dropped; each cut to its first five letters so "syncing" finds "sync". */
+const words = (q: string) => fold(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.slice(0, 5));
+/** `all` ranked by how many of the query's words their text holds, best first (ties keep their order); those with none are dropped. */
+export function rank<T>(all: T[], q: string, text: (t: T) => string, max = 10): T[] {
+  const w = words(q);
+  return all.map((t, i) => { const hay = fold(text(t)); return { t, i, s: w.filter((x) => hay.includes(x)).length }; })
+    .filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).map((x) => x.t);
 }

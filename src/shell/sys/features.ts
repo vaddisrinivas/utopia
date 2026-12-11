@@ -1,0 +1,81 @@
+import { Platform } from "react-native";
+import { TASK, backgroundRun } from "../../../packages/runner/background";
+import { GEOFENCE_TASK } from "../../../packages/native/geofence";
+import { library, native, registerPush } from "../../utopia/device";
+import { link } from "../../brand";
+import app from "../../../apps/system/features.utopia.json";
+import type { Sys } from "./kit";
+
+const web = Platform.OS === "web", ios = Platform.OS === "ios";
+/** A row (the package's own table): its label is the device scripts' test id, so keep it; `kind` is tried through native(), else RUN has its check. */
+type Feature = { label: string; icon: string; kind?: string; args?: unknown; note?: string; noteIos?: string };
+const GROUPS = app.messages[0].createSurface.dataModel.groups as { title: string; rows: Feature[] }[];
+const res: Record<string, string> = {}; // by label: a feature may have two rows
+let play = ""; // the last voice note, for its Play
+
+/** Optional native modules, absent on web and in older builds. */
+const opt = <T>(name: () => T): T | null => {
+  if (web) return null;
+  try { return name(); } catch { return null; }
+};
+
+/** Things that only show their worth on a real phone, each with a check that says plainly whether it's ready and what to do next. */
+const RUN: Record<string, () => Promise<string>> = {
+  "Write a test NFC tag": async () => ((await native("nfc", { write: link("settings/features") })) === undefined ? "Written" : "Written: tap the tag to try it"),
+  "Push from outside": async () => { const r = await registerPush(); if (!r.ok) throw new Error(r.why ?? "Not available"); return "Ready: this phone can get push"; },
+  "Place triggers (arrive / leave)": async () => {
+    if (web) throw new Error("Phones only: browsers and computers can't watch places");
+    const Loc = opt(() => require("expo-location") as typeof import("expo-location"));
+    if (!Loc) throw new Error("This build has no location");
+    const bg = await Loc.getBackgroundPermissionsAsync();
+    if (!bg.granted) {
+      const asked = (await Loc.requestForegroundPermissionsAsync()).granted && (await Loc.requestBackgroundPermissionsAsync()).granted;
+      if (!asked) throw new Error(`Set Location for Utopia to "Allow all the time"${ios ? ' ("Always")' : ""} in the phone's settings`);
+    }
+    const on = await Loc.hasStartedGeofencingAsync(GEOFENCE_TASK).catch(() => false);
+    return on ? "Ready, and watching your place rules" : "Ready: add a place rule in Workflows to start watching";
+  },
+  "Home-screen widget": async () => {
+    if (web) throw new Error("Phones only: add Utopia to your home screen as an app instead");
+    const n = library.pinned().length;
+    return n ? `Shows numbers from your ${n} pinned app${n === 1 ? "" : "s"}` : "Pin an app first (long-press it on Home), then add the widget";
+  },
+  "Background runs": async () => {
+    if (web) throw new Error("Phones only: here they catch up each time you open Utopia");
+    const BT = opt(() => require("expo-background-task") as typeof import("expo-background-task"));
+    const TM = opt(() => require("expo-task-manager") as typeof import("expo-task-manager"));
+    if (!BT || !TM) throw new Error("This build has no background runs");
+    if ((await BT.getStatusAsync()) !== BT.BackgroundTaskStatus.Available) throw new Error(ios ? "Turn on Background App Refresh for Utopia in the phone's settings" : "The phone restricts Utopia in the background: set its battery use to Unrestricted");
+    if (!(await TM.isTaskRegisteredAsync(TASK))) throw new Error("Not set up yet: close and reopen Utopia");
+    return (await backgroundRun()) ? "Ready, and one run just went through" : "Set up, but a run failed: see Diagnostics";
+  },
+};
+const show = (v: unknown) => (v === undefined ? "done" : typeof v === "string" ? (v.length > 60 ? `${v.slice(0, 60)}…` : v) : JSON.stringify(v));
+const one = (text?: string) => (text ? [{ text, tone: text.startsWith("✗") ? "bad" : "" }] : []); // a failure reads red, as before
+
+/** Settings › Phone features: every phone capability apps can use, grouped, each tried for real with Test; a ✗ says what to change. */
+export const features: Sys = {
+  app,
+  warm: () => void (Object.keys(res).forEach((k) => delete res[k]), (play = "")),
+  state: () => ({
+    groups: GROUPS.map((g) => ({
+      title: g.title,
+      rows: g.rows.map((x) => ({ label: x.label, icon: x.icon, note: one((ios && x.noteIos) || x.note), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
+    })),
+  }),
+  ops: {
+    busy: (a) => void (res[String(a.label)] = "…"),
+    test: async (a) => {
+      const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === a.label);
+      if (!x) return;
+      try {
+        const v = RUN[x.label] ? await RUN[x.label]() : await native(x.kind!, x.kind === "addEvent" ? { ...(x.args as object), at: new Date(Date.now() + 36e5).toISOString() } : x.args);
+        res[x.label] = v === undefined && /^(pick|scan|addEvent|smsCode)/.test(x.kind ?? "") ? "Cancelled" : `✓ ${show(v)}`;
+        if (x.kind === "record" && typeof v === "string" && v !== "recording") play = v;
+      } catch (e) {
+        res[x.label] = `✗ ${(e as Error).message}`;
+      }
+    },
+    play: () => native("play", play),
+  },
+};

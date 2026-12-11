@@ -5,7 +5,7 @@ export type Event = { at: number; app: string; kind: Kind; msg: string };
 
 const KEY = "utopia:log", MAX = 300, DAY = 86_400_000;
 /** The web build's id (scripts/pwa.mjs writes it into the page), else the native app. */
-const build = () => (globalThis.document?.querySelector?.('meta[name="utopia-build"]') as { content?: string } | null)?.content ?? "native";
+export const build = () => (globalThis.document?.querySelector?.('meta[name="utopia-build"]') as { content?: string } | null)?.content ?? "native";
 const ls = () => globalThis.localStorage;
 
 /** A message template with no values: quoted text, URLs and anything after a colon that isn't part of a path are cut ("add needs a list at /x" stays). */
@@ -35,7 +35,7 @@ export function log(app: string, kind: Kind, msg: string) {
 
 /** Failures of one app in the last day: 3 or more marks it unhealthy in Settings. */
 export const failuresOf = (id: string, now = Date.now()) => events().filter((e) => e.app === id && (e.kind === "action" || e.kind === "computed") && now - e.at < DAY);
-export const HEALTH_AT = 3;
+const HEALTH_AT = 3;
 export const unhealthy = (id: string, now = Date.now()) => failuresOf(id, now).length >= HEALTH_AT;
 
 /** What "Copy diagnostics" puts on the clipboard: events, app ids and versions, the build. No data, keys, codes, passwords or URLs. */

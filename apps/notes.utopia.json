@@ -1,6 +1,6 @@
 {
  "name": "Notes",
- "description": "Pages with markdown, checklists, tags, templates, photos, reminders, locks and an AI summary.",
+ "description": "Pages with rich text, checklists, [[links]] between pages, nested folders, colours, sketches, attachments, text from photos, reminders, locks and an AI summary.",
  "utopia": {
   "v": 1,
   "id": "notes",
@@ -13,7 +13,8 @@
    "camera",
    "notify",
    "biometrics",
-   "ai"
+   "ai",
+   "files"
   ],
   "computed": {
    "/view/pinned": {
@@ -29,7 +30,47 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/pages"
+            "@call": "inFolder",
+            "args": {
+             "list": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@path": "/ui/arch"
+               },
+               "then": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/pages"
+                 },
+                 "where": {
+                  "archived": true
+                 }
+                }
+               },
+               "else": {
+                "@call": "exclude",
+                "args": {
+                 "list": {
+                  "@path": "/pages"
+                 },
+                 "where": {
+                  "archived": true
+                 }
+                }
+               }
+              }
+             },
+             "folder": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/folder"
+               }
+              }
+             }
+            }
            },
            "search": {
             "@path": "/ui/q"
@@ -68,7 +109,47 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/pages"
+            "@call": "inFolder",
+            "args": {
+             "list": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@path": "/ui/arch"
+               },
+               "then": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/pages"
+                 },
+                 "where": {
+                  "archived": true
+                 }
+                }
+               },
+               "else": {
+                "@call": "exclude",
+                "args": {
+                 "list": {
+                  "@path": "/pages"
+                 },
+                 "where": {
+                  "archived": true
+                 }
+                }
+               }
+              }
+             },
+             "folder": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/folder"
+               }
+              }
+             }
+            }
            },
            "search": {
             "@path": "/ui/q"
@@ -199,12 +280,85 @@
       "done": true
      }
     }
+   },
+   "/view/backlinks": {
+    "@call": "linksTo",
+    "args": {
+     "list": {
+      "@path": "/pages"
+     },
+     "title": {
+      "@path": "/view/page/title"
+     },
+     "except": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/images": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/images"
+     },
+     "where": {
+      "page": {
+       "@path": "/ui/open"
+      }
+     }
+    }
+   },
+   "/view/folders": {
+    "@call": "folders",
+    "args": {
+     "list": {
+      "@path": "/pages"
+     },
+     "all": "All folders"
+    }
+   },
+   "/view/page_folder": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/page/folder"
+       }
+      }
+     },
+     "then": "",
+     "else": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📁 ",
+        {
+         "@path": "/view/page/folder"
+        },
+        " · "
+       ]
+      }
+     }
+    }
    }
   },
   "actions": {
    "new": [
     {
      "reset": "/draft"
+    },
+    {
+     "set": "/draft/folder",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/folder"
+       }
+      }
+     }
     },
     {
      "set": "/ui/editing",
@@ -217,6 +371,17 @@
    "tpl_todo": [
     {
      "reset": "/draft"
+    },
+    {
+     "set": "/draft/folder",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/folder"
+       }
+      }
+     }
     },
     {
      "set": "/ui/editing",
@@ -254,6 +419,17 @@
      "reset": "/draft"
     },
     {
+     "set": "/draft/folder",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/folder"
+       }
+      }
+     }
+    },
+    {
      "set": "/ui/editing",
      "to": ""
     },
@@ -287,6 +463,17 @@
    "tpl_journal": [
     {
      "reset": "/draft"
+    },
+    {
+     "set": "/draft/folder",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/folder"
+       }
+      }
+     }
     },
     {
      "set": "/ui/editing",
@@ -372,7 +559,22 @@
            "args": {}
           },
           "locked": false,
-          "remind": ""
+          "remind": "",
+          "folder": {
+           "@path": "/draft/folder"
+          },
+          "color": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/color"
+            }
+           }
+          },
+          "sketch": {
+           "@path": "/draft/sketch"
+          },
+          "archived": false
          }
         }
        ],
@@ -404,6 +606,20 @@
           "updated": {
            "@call": "now",
            "args": {}
+          },
+          "folder": {
+           "@path": "/draft/folder"
+          },
+          "color": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/color"
+            }
+           }
+          },
+          "sketch": {
+           "@path": "/draft/sketch"
           }
          }
         }
@@ -411,6 +627,12 @@
       },
       {
        "native": "haptic"
+      },
+      {
+       "set": "/ui/body",
+       "to": {
+        "@path": "/draft/body"
+       }
       },
       {
        "reset": "/draft"
@@ -469,6 +691,12 @@
          }
         },
         {
+         "set": "/ui/body",
+         "to": {
+          "@path": "/$event/body"
+         }
+        },
+        {
          "set": "/ui/ai",
          "to": ""
         },
@@ -492,6 +720,12 @@
        "set": "/ui/open",
        "to": {
         "@path": "/$event/id"
+       }
+      },
+      {
+       "set": "/ui/body",
+       "to": {
+        "@path": "/$event/body"
        }
       },
       {
@@ -891,6 +1125,744 @@
       }
      }
     }
+   ],
+   "tick": [
+    {
+     "patch": "/pages",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "body": {
+       "@path": "/ui/body"
+      },
+      "updated": {
+       "@call": "now",
+       "args": {}
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "open_link": [
+    {
+     "set": "/ui/hit",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/pages"
+         },
+         "where": {
+          "title": {
+           "@path": "/ui/link"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/hit"
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "set": "/draft/title",
+       "to": {
+        "@path": "/ui/link"
+       }
+      },
+      {
+       "set": "/draft/folder",
+       "to": {
+        "@path": "/view/page/folder"
+       }
+      },
+      {
+       "go": "edit"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "New page: ${/ui/link}"
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@path": "/ui/hit/locked"
+       },
+       "then": [
+        {
+         "native": "unlock",
+         "args": {
+          "reason": "Open a locked page"
+         },
+         "into": "/ui/ok"
+        },
+        {
+         "if": {
+          "@path": "/ui/ok"
+         },
+         "then": [
+          {
+           "set": "/ui/ok",
+           "to": false
+          },
+          {
+           "set": "/ui/open",
+           "to": {
+            "@path": "/ui/hit/id"
+           }
+          },
+          {
+           "set": "/ui/body",
+           "to": {
+            "@path": "/ui/hit/body"
+           }
+          },
+          {
+           "set": "/ui/ai",
+           "to": ""
+          },
+          {
+           "set": "/ui/when",
+           "to": ""
+          },
+          {
+           "go": "page"
+          }
+         ],
+         "else": [
+          {
+           "toast": "Still locked"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/ui/hit/id"
+         }
+        },
+        {
+         "set": "/ui/body",
+         "to": {
+          "@path": "/ui/hit/body"
+         }
+        },
+        {
+         "set": "/ui/ai",
+         "to": ""
+        },
+        {
+         "set": "/ui/when",
+         "to": ""
+        },
+        {
+         "go": "page"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "add_image": [
+    {
+     "set": "/ui/shot",
+     "to": ""
+    },
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/ui/shot"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/shot"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/images",
+       "item": {
+        "page": {
+         "@path": "/ui/open"
+        },
+        "url": {
+         "@path": "/ui/shot"
+        },
+        "text": ""
+       }
+      },
+      {
+       "set": "/ui/shot",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Photo added"
+      }
+     ]
+    }
+   ],
+   "scan_text": [
+    {
+     "set": "/ui/shot",
+     "to": ""
+    },
+    {
+     "set": "/ui/scanned",
+     "to": ""
+    },
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/ui/shot"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/shot"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "native": "ocr",
+       "args": {
+        "uri": {
+         "@path": "/ui/shot"
+        }
+       },
+       "into": "/ui/scanned"
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/scanned"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "No text found in that photo"
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/body",
+         "to": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/ui/body"
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/body"
+                }
+               }
+              },
+              "then": "",
+              "else": "\n\n"
+             }
+            },
+            {
+             "@path": "/ui/scanned"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "patch": "/pages",
+         "id": {
+          "@path": "/ui/open"
+         },
+         "with": {
+          "body": {
+           "@path": "/ui/body"
+          },
+          "updated": {
+           "@call": "now",
+           "args": {}
+          }
+         }
+        },
+        {
+         "add": "/images",
+         "item": {
+          "page": {
+           "@path": "/ui/open"
+          },
+          "url": {
+           "@path": "/ui/shot"
+          },
+          "text": {
+           "@path": "/ui/scanned"
+          }
+         }
+        },
+        {
+         "toast": "Added the text from the photo"
+        }
+       ]
+      },
+      {
+       "set": "/ui/shot",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "image_del": [
+    {
+     "remove": "/images",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "archive": [
+    {
+     "patch": "/pages",
+     "id": {
+      "@path": "/ui/open"
+     },
+     "with": {
+      "archived": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/page/archived"
+        }
+       }
+      },
+      "pinned": false
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/page/archived"
+       },
+       "then": "🗄 Archived",
+       "else": "Back from the archive"
+      }
+     }
+    }
+   ],
+   "duplicate": [
+    {
+     "add": "/pages",
+     "top": true,
+     "item": {
+      "icon": {
+       "@path": "/view/page/icon"
+      },
+      "body": {
+       "@path": "/view/page/body"
+      },
+      "tags": {
+       "@path": "/view/page/tags"
+      },
+      "photo": {
+       "@path": "/view/page/photo"
+      },
+      "updated": {
+       "@call": "now",
+       "args": {}
+      },
+      "folder": {
+       "@path": "/view/page/folder"
+      },
+      "color": {
+       "@path": "/view/page/color"
+      },
+      "sketch": {
+       "@path": "/view/page/sketch"
+      },
+      "title": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/page/title"
+         },
+         " (copy)"
+        ]
+       }
+      },
+      "pinned": false,
+      "locked": false,
+      "remind": "",
+      "archived": false
+     }
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Made a copy of the page"
+    }
+   ],
+   "add_file": [
+    {
+     "set": "/ui/shot",
+     "to": ""
+    },
+    {
+     "native": "pickFile",
+     "into": "/ui/shot"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/shot"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/images",
+       "item": {
+        "page": {
+         "@path": "/ui/open"
+        },
+        "url": {
+         "@path": "/ui/shot/uri"
+        },
+        "text": {
+         "@path": "/ui/shot/name"
+        }
+       }
+      },
+      {
+       "set": "/ui/shot",
+       "to": ""
+      },
+      {
+       "toast": "File added"
+      }
+     ]
+    }
+   ],
+   "record": [
+    {
+     "native": "record",
+     "into": "/ui/rec"
+    },
+    {
+     "set": "/ui/recording",
+     "to": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/ui/recording"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/rec"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/images",
+       "item": {
+        "page": {
+         "@path": "/ui/open"
+        },
+        "url": {
+         "@path": "/ui/rec"
+        },
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "🎙 Voice note, ${formatDate(value: ${now()}, format: 'MMM d, h:mm a')}"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/rec",
+       "to": ""
+      },
+      {
+       "set": "/ui/recording",
+       "to": false
+      },
+      {
+       "toast": "Voice note added"
+      }
+     ]
+    }
+   ],
+   "view_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/q"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/tag"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/folder"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Pick a folder or tag, or search, then save the view"
+      }
+     ],
+     "else": [
+      {
+       "add": "/views",
+       "item": {
+        "name": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "🔎 ",
+           {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/folder"
+             }
+            }
+           },
+           {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/tag"
+                 }
+                }
+               }
+              }
+             },
+             "then": "",
+             "else": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                " #",
+                {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/tag"
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           },
+           {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/q"
+               }
+              }
+             },
+             "then": "",
+             "else": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                " “",
+                {
+                 "@path": "/ui/q"
+                },
+                "”"
+               ]
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "q": {
+         "@path": "/ui/q"
+        },
+        "tag": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/tag"
+          }
+         }
+        },
+        "folder": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/folder"
+          }
+         }
+        }
+       }
+      },
+      {
+       "toast": "Saved this view"
+      }
+     ]
+    }
+   ],
+   "view_use": [
+    {
+     "set": "/ui/q",
+     "to": {
+      "@path": "/$event/q"
+     }
+    },
+    {
+     "set": "/ui/tag",
+     "to": [
+      {
+       "@path": "/$event/tag"
+      }
+     ]
+    },
+    {
+     "set": "/ui/folder",
+     "to": [
+      {
+       "@path": "/$event/folder"
+      }
+     ]
+    }
+   ],
+   "view_del": [
+    {
+     "remove": "/views",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
    ]
   },
   "widget": [
@@ -920,12 +1892,27 @@
     "locked": "bool",
     "photo": "image",
     "remind": "date",
-    "updated": "date"
+    "updated": "date",
+    "folder": "text",
+    "color": "text",
+    "sketch": "longtext",
+    "archived": "bool"
    },
    "checks": {
     "page": "text",
     "text": "text",
     "done": "bool"
+   },
+   "images": {
+    "page": "text",
+    "url": "image",
+    "text": "longtext"
+   },
+   "views": {
+    "name": "text",
+    "q": "text",
+    "tag": "text",
+    "folder": "text"
    }
   },
   "accepts": {
@@ -956,13 +1943,17 @@
        "updated": "2026-12-05T10:00:00",
        "locked": false,
        "photo": "",
-       "remind": ""
+       "remind": "",
+       "folder": "Work/Projects",
+       "color": "#3b82f6",
+       "sketch": "",
+       "archived": false
       },
       {
        "id": "p2",
        "icon": "🛒",
        "title": "Groceries",
-       "body": "Weekly shop. Tick things off in the checklist below.",
+       "body": "Weekly shop. Tick things off in the checklist below.\n\nSee [[Q1 roadmap]].",
        "tags": [
         "Personal",
         "Todo"
@@ -971,7 +1962,11 @@
        "updated": "2026-12-06T08:30:00",
        "locked": false,
        "photo": "",
-       "remind": ""
+       "remind": "",
+       "folder": "Personal",
+       "color": "",
+       "sketch": "",
+       "archived": false
       },
       {
        "id": "p3",
@@ -985,7 +1980,11 @@
        "updated": "2026-12-04T21:00:00",
        "locked": false,
        "photo": "",
-       "remind": ""
+       "remind": "",
+       "folder": "",
+       "color": "",
+       "sketch": "",
+       "archived": false
       },
       {
        "id": "p4",
@@ -999,7 +1998,11 @@
        "updated": "2026-12-03T15:00:00",
        "locked": false,
        "photo": "",
-       "remind": ""
+       "remind": "",
+       "folder": "",
+       "color": "",
+       "sketch": "",
+       "archived": false
       },
       {
        "id": "p5",
@@ -1013,7 +2016,11 @@
        "updated": "2026-12-02T11:00:00",
        "locked": false,
        "photo": "",
-       "remind": ""
+       "remind": "",
+       "folder": "",
+       "color": "",
+       "sketch": "",
+       "archived": false
       }
      ],
      "draft": {
@@ -1024,7 +2031,10 @@
       "pinned": false,
       "photo": "",
       "locked": false,
-      "remind": ""
+      "remind": "",
+      "folder": "",
+      "color": "",
+      "sketch": ""
      },
      "ui": {
       "q": "",
@@ -1038,7 +2048,18 @@
       "when": "",
       "ok": false,
       "set": "",
-      "ai": ""
+      "ai": "",
+      "body": "",
+      "link": "",
+      "hit": null,
+      "shot": "",
+      "scanned": "",
+      "folder": [
+       ""
+      ],
+      "arch": false,
+      "rec": "",
+      "recording": false
      },
      "view": {},
      "checks": [
@@ -1078,6 +2099,16 @@
        "text": "Book design review",
        "done": true
       }
+     ],
+     "images": [],
+     "views": [
+      {
+       "id": "v1",
+       "name": "📌 Work",
+       "q": "",
+       "tag": "Work",
+       "folder": ""
+      }
      ]
     },
     "components": [
@@ -1091,6 +2122,9 @@
        "tpl_h",
        "tpls",
        "search",
+       "views",
+       "view_row",
+       "folders",
        "tags",
        "pinned_h",
        "pinned",
@@ -1358,6 +2392,7 @@
       "children": [
        "r_icon",
        "r_info",
+       "r_dot",
        "r_tag",
        "r_open"
       ],
@@ -1429,6 +2464,9 @@
          },
          "locked": {
           "@path": "locked"
+         },
+         "body": {
+          "@path": "body"
          }
         }
        }
@@ -1487,6 +2525,148 @@
       },
       "dateKey": "updated",
       "weeks": 12
+     },
+     {
+      "id": "folders",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/folder"
+      },
+      "options": {
+       "@path": "/view/folders"
+      }
+     },
+     {
+      "id": "r_dot",
+      "component": "Glyph",
+      "name": "mdi:circle",
+      "size": 14,
+      "color": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "color"
+          }
+         }
+        },
+        "then": "#00000000",
+        "else": {
+         "@path": "color"
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Colour"
+      }
+     },
+     {
+      "id": "views",
+      "component": "List",
+      "direction": "horizontal",
+      "children": {
+       "componentId": "vw",
+       "path": "/views"
+      }
+     },
+     {
+      "id": "vw",
+      "component": "Row",
+      "children": [
+       "vw_b",
+       "vw_x"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "vw_b",
+      "component": "Button",
+      "child": "vw_t",
+      "action": {
+       "event": {
+        "name": "view_use",
+        "context": {
+         "q": {
+          "@path": "q"
+         },
+         "tag": {
+          "@path": "tag"
+         },
+         "folder": {
+          "@path": "folder"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "vw_t",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "vw_x",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "vw_x_i",
+      "action": {
+       "event": {
+        "name": "view_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove this saved view"
+      }
+     },
+     {
+      "id": "vw_x_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "view_row",
+      "component": "Row",
+      "children": [
+       "b_view",
+       "f_arch"
+      ],
+      "align": "center",
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "b_view",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_view_t",
+      "action": {
+       "event": {
+        "name": "view_save"
+       }
+      }
+     },
+     {
+      "id": "b_view_t",
+      "component": "Text",
+      "text": "＋ Save this view"
+     },
+     {
+      "id": "f_arch",
+      "component": "CheckBox",
+      "label": "🗄 Archive",
+      "value": {
+       "@path": "/ui/arch"
+      }
      }
     ]
    }
@@ -1506,6 +2686,10 @@
        "p_meta",
        "p_photo",
        "p_body",
+       "v_sketch",
+       "v_files",
+       "bl_h",
+       "bl_list",
        "p_actions",
        "p_check",
        "p_remind",
@@ -1531,7 +2715,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "Edited ${formatDate(value: ${/view/page/updated}, format: 'EEE, MMM d · h:mm a')} · ${/view/page_tags}"
+        "value": "${/view/page_folder}Edited ${formatDate(value: ${/view/page/updated}, format: 'EEE, MMM d · h:mm a')} · ${/view/page_tags}"
        }
       },
       "variant": "caption"
@@ -1543,10 +2727,25 @@
      },
      {
       "id": "p_md",
-      "component": "Markdown",
-      "text": {
-       "@path": "/view/page/body"
-      }
+      "component": "RichText",
+      "mode": "view",
+      "value": {
+       "@path": "/ui/body"
+      },
+      "link": {
+       "@path": "/ui/link"
+      },
+      "linkAction": {
+       "event": {
+        "name": "open_link"
+       }
+      },
+      "changeAction": {
+       "event": {
+        "name": "tick"
+       }
+      },
+      "placeholder": "No text yet."
      },
      {
       "id": "p_actions",
@@ -1619,7 +2818,9 @@
       "children": [
        "b_speak",
        "b_pdf",
-       "b_lock"
+       "b_lock",
+       "b_arch",
+       "b_dup"
       ]
      },
      {
@@ -2013,6 +3214,268 @@
         "else": "🔒 Lock"
        }
       }
+     },
+     {
+      "id": "v_sketch",
+      "component": "Sketch",
+      "readOnly": true,
+      "value": {
+       "@path": "/view/page/sketch"
+      },
+      "@accessibility": {
+       "label": "Sketch"
+      }
+     },
+     {
+      "id": "v_files",
+      "component": "Card",
+      "child": "vf_col"
+     },
+     {
+      "id": "vf_col",
+      "component": "Column",
+      "children": [
+       "vf_h",
+       "vf_list",
+       "vf_row"
+      ]
+     },
+     {
+      "id": "vf_h",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "### 📎 Attachments · ${length(value: ${/view/images})}"
+       }
+      }
+     },
+     {
+      "id": "vf_list",
+      "component": "List",
+      "children": {
+       "componentId": "vf_item",
+       "path": "/view/images"
+      }
+     },
+     {
+      "id": "vf_item",
+      "component": "Column",
+      "children": [
+       "vf_img",
+       "vf_del"
+      ]
+     },
+     {
+      "id": "vf_img",
+      "component": "Media",
+      "url": {
+       "@path": "url"
+      },
+      "title": {
+       "@path": "text"
+      },
+      "height": 220
+     },
+     {
+      "id": "vf_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "vf_del_t",
+      "action": {
+       "event": {
+        "name": "image_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "vf_del_t",
+      "component": "Text",
+      "text": "Remove"
+     },
+     {
+      "id": "vf_row",
+      "component": "Row",
+      "children": [
+       "b_addimg",
+       "b_scan",
+       "b_file",
+       "b_rec"
+      ]
+     },
+     {
+      "id": "b_addimg",
+      "component": "Button",
+      "child": "b_addimg_t",
+      "action": {
+       "event": {
+        "name": "add_image"
+       }
+      }
+     },
+     {
+      "id": "b_addimg_t",
+      "component": "Text",
+      "text": "📷 Add photo"
+     },
+     {
+      "id": "b_scan",
+      "component": "Button",
+      "child": "b_scan_t",
+      "action": {
+       "event": {
+        "name": "scan_text"
+       }
+      }
+     },
+     {
+      "id": "b_scan_t",
+      "component": "Text",
+      "text": "🔍 Text from photo"
+     },
+     {
+      "id": "bl_h",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/backlinks"
+          }
+         }
+        },
+        "then": "",
+        "else": "### 🔗 Linked from"
+       }
+      }
+     },
+     {
+      "id": "bl_list",
+      "component": "List",
+      "children": {
+       "componentId": "bl_row",
+       "path": "/view/backlinks"
+      }
+     },
+     {
+      "id": "bl_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "bl_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "locked": {
+          "@path": "locked"
+         },
+         "body": {
+          "@path": "body"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "bl_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${icon} ${title}"
+       }
+      }
+     },
+     {
+      "id": "b_arch",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_arch_t",
+      "action": {
+       "event": {
+        "name": "archive"
+       }
+      }
+     },
+     {
+      "id": "b_arch_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/page/archived"
+        },
+        "then": "📤 Unarchive",
+        "else": "🗄 Archive"
+       }
+      }
+     },
+     {
+      "id": "b_dup",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_dup_t",
+      "action": {
+       "event": {
+        "name": "duplicate"
+       }
+      }
+     },
+     {
+      "id": "b_dup_t",
+      "component": "Text",
+      "text": "⧉ Copy"
+     },
+     {
+      "id": "b_file",
+      "component": "Button",
+      "child": "b_file_t",
+      "action": {
+       "event": {
+        "name": "add_file"
+       }
+      }
+     },
+     {
+      "id": "b_file_t",
+      "component": "Text",
+      "text": "📎 File"
+     },
+     {
+      "id": "b_rec",
+      "component": "Button",
+      "child": "b_rec_t",
+      "action": {
+       "event": {
+        "name": "record"
+       }
+      }
+     },
+     {
+      "id": "b_rec_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/ui/recording"
+        },
+        "then": "⏹ Stop",
+        "else": "🎙 Record"
+       }
+      }
      }
     ]
    }
@@ -2036,7 +3499,9 @@
        "photo_row",
        "f_tags",
        "f_pin",
-       "preview",
+       "f_folder",
+       "f_color",
+       "f_sketch",
        "save",
        "cancel"
       ]
@@ -2105,13 +3570,12 @@
      },
      {
       "id": "f_body",
-      "component": "TextField",
-      "label": "Text (markdown)",
-      "variant": "longText",
+      "component": "RichText",
+      "label": "Text",
       "value": {
        "@path": "/draft/body"
       },
-      "placeholder": "# Heading, **bold**, - lists, > quotes…"
+      "placeholder": "Write here. [[Another page]] links to it; ☑ adds a checklist."
      },
      {
       "id": "b_dictate",
@@ -2166,32 +3630,6 @@
       "label": "📌 Pin to top",
       "value": {
        "@path": "/draft/pinned"
-      }
-     },
-     {
-      "id": "preview",
-      "component": "Card",
-      "child": "pv_col"
-     },
-     {
-      "id": "pv_col",
-      "component": "Column",
-      "children": [
-       "pv_h",
-       "pv"
-      ]
-     },
-     {
-      "id": "pv_h",
-      "component": "Text",
-      "text": "Preview",
-      "variant": "caption"
-     },
-     {
-      "id": "pv",
-      "component": "Markdown",
-      "text": {
-       "@path": "/draft/body"
       }
      },
      {
@@ -2273,6 +3711,68 @@
       "id": "b_unphoto_t",
       "component": "Text",
       "text": "Remove photo"
+     },
+     {
+      "id": "f_folder",
+      "component": "TextField",
+      "label": "Folder",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/folder"
+      },
+      "placeholder": "e.g. Work/Projects (a / makes a folder inside a folder)"
+     },
+     {
+      "id": "f_color",
+      "component": "ChoicePicker",
+      "label": "Colour",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/color"
+      },
+      "options": [
+       {
+        "label": "None",
+        "value": ""
+       },
+       {
+        "label": "🟥 Red",
+        "value": "#e5484d"
+       },
+       {
+        "label": "🟧 Orange",
+        "value": "#f5a524"
+       },
+       {
+        "label": "🟨 Yellow",
+        "value": "#e7c000"
+       },
+       {
+        "label": "🟩 Green",
+        "value": "#22a35a"
+       },
+       {
+        "label": "🟦 Blue",
+        "value": "#3b82f6"
+       },
+       {
+        "label": "🟪 Purple",
+        "value": "#8b5cf6"
+       },
+       {
+        "label": "⬜ Grey",
+        "value": "#8a8f98"
+       }
+      ]
+     },
+     {
+      "id": "f_sketch",
+      "component": "Sketch",
+      "label": "Sketch",
+      "value": {
+       "@path": "/draft/sketch"
+      }
      }
     ]
    }

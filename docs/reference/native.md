@@ -34,12 +34,12 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `dictate` | microphone | screen | Spoken words as text. |
 | `record` | microphone | screen | Record a voice note; call again to stop. |
 | `pickContact` | contacts | screen | Pick a contact: `{name, phone, email}`. |
-| `addEvent` | calendar | screen | Add an event to the device calendar. |
+| `addEvent` | calendar | screen | Add an event to the device calendar (`title, at, minutes, place, notes, allDay, tz, rule`). |
 | `unlock` | biometrics | screen | Face ID, Touch ID or fingerprint check. |
-| `pickFile` | files | screen | Pick a file: `{name, size, uri}`. |
+| `pickFile` | files | screen | Pick a file: `{name, size, uri}`; with `text: true`, a text file's words: `{text}` (.ics, .csv). |
 | `fetch` | web |  | GET JSON from a host listed in `hosts`. |
 | `tool` | — |  | Run one of Utopia's built-in offline tools. |
-| `shareFile` | share | screen | Share a file. |
+| `shareFile` | share | screen | Share a file: a tool's, or text the app made as `{name, text, mime}` (an .ics invite). |
 | `paste` | — | screen | Clipboard text. |
 | `print` | — | screen | Print Markdown text. |
 | `pdf` | share | screen | Make and share a PDF. |
@@ -52,7 +52,7 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `settings` | — | screen | Open the system settings. |
 | `motion` | motion |  | Tilt, or wait for a shake. |
 | `pressure` | motion |  | Air pressure and altitude. |
-| `events` | calendar |  | Upcoming calendar events. |
+| `events` | calendar |  | The phone calendar's events, `days` ahead and `back` days before: `{id, title, start, end, place, allDay, notes, updated, rule}`. |
 | `address` | location |  | Street address from GPS. |
 | `badge` | notify |  | Number on the app icon. |
 | `savePhoto` | camera |  | Save a photo to the library. |
@@ -65,6 +65,8 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `thumbnail` | — |  | A small image of a photo or file. |
 | `ocr` | — |  | Text read from a photo, on the device. |
 | `mediaSearch` | — |  | Rank items by how well their text matches a query, on the device. |
+| `publish` | — |  | Puts an event on the data channel under the app's own id: `{"native": "publish", "args": {"event": "done", "data": …}}` becomes topic `<app>.done`. Apps and workflows that were granted it hear it. |
+| `invite` | — | screen | Opens the app's live-share sheet: start sharing, invite people (QR or link), see who's in and their roles. Who it's shared with is at `/$apps/$share` (`on`, `role`, `count`, `members`, `options` for a person picker). |
 
 ## Permissions
 

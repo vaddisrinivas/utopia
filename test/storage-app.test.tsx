@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+// Settings › Storage as a system app: the choices show their panels, and the relay panel's code, pairing and sync work.
+import { expect, it, vi } from "vitest";
+
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+const push = vi.fn();
+vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn(), canDismiss: () => false } }));
+const { storage } = await import("../src/shell/sys/storage");
+const { common } = await import("../src/shell/sys/kit");
+const { parsePackage } = await import("../src/utopia/package");
+const { AppRuntime } = await import("../src/utopia/runtime");
+const { library } = await import("../src/utopia/device");
+
+it("shows each place's panel and runs the relay's ops", async () => {
+  const rt = new AppRuntime(parsePackage(storage.app, true), undefined, {
+    sys: () => ({ ...common(), storage: storage.state!() as never }),
+    native: async (k, a) => storage.ops![k.split(".")[2]]((a ?? {}) as never),
+  });
+  const d = () => rt.data as Record<string, unknown[]>, act = (name: string, context = {}) => rt.onAction({ action: { name, context } } as never);
+  expect([d().pick, d().deviceOn.length, d().relayOn, d().googleOn, d().folderOn]).toEqual(["device", 1, [], [], []]);
+  expect((storage.state!() as { inUse: string }).inUse).toBe("This device only, nothing leaves it");
+  await act("choose", { id: "folder" });
+  expect([d().deviceOn, d().folderOn.length, d().moreOn]).toEqual([[], 1, []]);
+  await act("more");
+  expect(d().moreOn).toHaveLength(1);
+  await act("choose", { id: "google" });
+  expect(d().googleOn).toHaveLength(1);
+  expect(storage.state!()).toMatchObject({ noClient: [{}], hasClient: false, signedOut: [{}], locked: [], signedIn: [] });
+  await rt.run([{ set: "/gclient", to: '{"web":{"client_id":"123456789012345.apps.googleusercontent.com"}}' }], {});
+  await act("client");
+  expect([d().gclient, (storage.state!() as { mine: unknown[] }).mine.length]).toEqual(["", 1]);
+  await act("clientDrop");
+  expect(storage.state!()).toMatchObject({ mine: [] });
+  await act("choose", { id: "relay" });
+  expect([d().folderOn, d().relayOn.length, d().cantPair, d().canPair.length, d().rmoreOn]).toEqual([[], 1, [], 1, []]); // nostr and your code, ready to pair
+  expect(d().relay).toBe("nostr");
+  await act("rmore");
+  expect(d().rmoreOn).toHaveLength(1);
+  await act("scan");
+  expect(push).toHaveBeenCalledWith("/scan");
+  await rt.run([{ set: "/relay", to: "" }], {});
+  await act("relaySync");
+  expect(d().rstate).toBe("Sync off");
+  await rt.run([{ set: "/relay", to: " http://pi:8787 " }], {});
+  await act("newCode");
+  expect(d().code).toMatch(/^\w{4}(-\w{4})+$/);
+  expect(d().canPair).toHaveLength(1);
+  await act("pair");
+  expect(d().pairText).toBe(`utopia-sync:${JSON.stringify({ relay: "http://pi:8787", code: d().code })}`);
+  await act("dav");
+  expect(d().fstate).toBe("Not connected");
+  await rt.run([{ set: "/dav", to: "not a url" }], {});
+  await act("dav");
+  expect(d().fstate).toBe("✗ That isn't a web address");
+  expect(library.syncConfig()).toBeNull();
+  expect(storage.state!({ only: "relay" })).toMatchObject({ whole: [], only: [{}] }); // the welcome's pair step
+});

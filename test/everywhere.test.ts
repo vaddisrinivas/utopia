@@ -6,7 +6,7 @@ import { mergeSnapshots, newCode, seal, space, syncOnce, type Vault } from "../s
 import { vaultIn, vaultOut } from "../src/utopia/vault";
 import { nostrIo, type Pool } from "../src/utopia/nostr";
 import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../src/utopia/drive";
-import { secret, setSecret } from "../src/utopia/secrets";
+import { secret, setSecret } from "../packages/native/secrets";
 
 /** One device's storage: swap `device(n)` to act as another device. */
 const stores = new Map<string, Map<string, string>>();

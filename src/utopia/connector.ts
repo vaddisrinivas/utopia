@@ -2,15 +2,16 @@
 // so scripts (scripts/connector.mts) and the package lint use it too. Accounts and consent: connectors.ts.
 import { b64 } from "./base64";
 
-export type Auth = { type: "none" | "bearer" | "header" | "basic" | "query" | "google" | "oauth"; name?: string; label?: string; help?: string; scopes?: string[]; oauth?: OAuth };
+type Auth = { type: "none" | "bearer" | "header" | "basic" | "query" | "google" | "oauth"; name?: string; label?: string; help?: string; scopes?: string[]; oauth?: OAuth };
 /** Sign-in with OAuth 2 and PKCE, no client secret (a public client). `clientId: "ask"`: you enter your own app's id in Settings. `separator`: how scopes join (" ", or "," for Linear). */
 export type OAuth = { authorize: string; token: string; clientId: string; scopes?: string[]; separator?: string; params?: Record<string, string> };
 /**
+ * `type`: a body that is text goes as it is with this content type (`text/calendar` for CalDAV), not as JSON.
  * `watch`: what a Workflows rule `when: "connector"` watches for new items: the field that names each, and the argument that takes the last check's time.
  * `tool` (MCP transport only): the MCP tool this op calls (defaults to the op's `name`, then its key); an MCP op has no `path`, and `body` is the tool's arguments.
  * `about`, `input`, `ro`: an op made from a server's tool list (mcpOps): its description, input JSON Schema, and whether it only reads.
  */
-export type Op = { name?: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; path?: string; tool?: string; query?: Record<string, unknown>; body?: unknown; pick?: string; watch?: { id: string; since?: string }; about?: string; input?: unknown; ro?: true };
+export type Op = { name?: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; path?: string; tool?: string; query?: Record<string, unknown>; body?: unknown; type?: string; pick?: string; watch?: { id: string; since?: string }; about?: string; input?: unknown; ro?: true };
 /** `transport`: how a call is made. `"http"` (default): REST, one op → one request under `base`. `"mcp"`: `base` is an MCP server's Streamable-HTTP endpoint and each op → one `tools/call`. */
 export type Connector = { id: string; name: string; icon?: string; base: string; transport?: "http" | "mcp"; auth: Auth; headers?: Record<string, string>; browser?: boolean; ops: Record<string, Op> };
 /**
@@ -64,6 +65,7 @@ export function connectorProblems(c: unknown, where = "connector"): string[] {
     } else if (typeof o.path !== "string" || !o.path.startsWith("/")) out.push(`${w}.${k}: path must start with /`);
     else if (o.method !== undefined && !METHODS.includes(String(o.method))) out.push(`${w}.${k}: method must be one of ${METHODS.join(", ")}`);
     else if (badWatch(o)) out.push(`${w}.${k}: watch needs an id field`);
+    else if (o.type !== undefined && (typeof o.type !== "string" || !/^[\w.+-]+\/[\w.+-]+$/.test(o.type))) out.push(`${w}.${k}: type must be a content type like text/calendar`);
   }
   return out;
 }
@@ -156,8 +158,9 @@ export async function callConnector(c: Connector, op: string, args: Record<strin
   const headers: Record<string, string> = { accept: "application/json", ...c.headers };
   authorize(c, cred, headers, url);
   const method = o.method ?? (o.body === undefined ? "GET" : "POST"), body = method === "GET" || o.body === undefined ? undefined : fill(o.body, args);
-  if (body !== undefined) headers["content-type"] = "application/json";
-  const { r, text } = await send(c, url.href, base, method, headers, body === undefined ? undefined : JSON.stringify(body), f, via);
+  const raw = typeof o.type === "string" && typeof body === "string"; // text as it is (an .ics to CalDAV), else JSON
+  if (body !== undefined) headers["content-type"] = raw ? o.type! : "application/json";
+  const { r, text } = await send(c, url.href, base, method, headers, body === undefined ? undefined : raw ? (body as string) : JSON.stringify(body), f, via);
   let v: unknown = text;
   try {
     v = text ? JSON.parse(text) : null;

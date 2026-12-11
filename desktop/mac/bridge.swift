@@ -3,6 +3,7 @@
 // Tested by check.swift (scripts/mac.sh check).
 import Foundation
 import UserNotifications
+@preconcurrency import Vision
 import WebKit
 
 typealias Reply = @MainActor (Any?, String?) -> Void
@@ -34,6 +35,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
   /// Ops named for P26 (signIn, the folder Store); until they land they answer "not yet".
   var later = ["signIn", "pickFolder", "folderList", "folderRead", "folderWrite", "folderRemove"]
   lazy var center: Center = UNUserNotificationCenter.current()
+  let nearby = Nearby()
   /// The app's web view, for print.
   weak var web: WKWebView?
 
@@ -41,10 +43,40 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     super.init()
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
     ops["ping"] = { [unowned self] _, reply in reply(["version": version, "ops": self.ops.keys.sorted()], nil) }
-    // Reminders (src/utopia/reminders.ts) held by the system, so they come with the window closed.
+    // Reminders (packages/native/reminders.ts) held by the system, so they come with the window closed.
     ops["notify"] = { [unowned self] args, reply in
       Task { @MainActor in
         do { reply(try await self.notify(args), nil) } catch { reply(nil, (error as? Refused)?.why ?? error.localizedDescription) }
+      }
+    }
+    // Your devices nearby (modules/utopia-nearby/ios/Nearby.swift; src/utopia/nearbyHere.ts): { do: start|stop|connect|send|close, … };
+    // its events come to the page as a "utopia-nearby" event.
+    nearby.emit = { [weak self] kind, body in
+      guard let data = try? JSONSerialization.data(withJSONObject: body.merging(["kind": kind]) { a, _ in a }), let json = String(data: data, encoding: .utf8) else { return }
+      Task { @MainActor in _ = try? await self?.web?.evaluateJavaScript("dispatchEvent(new CustomEvent('utopia-nearby', { detail: \(json) }))") }
+    }
+    ops["nearby"] = { [unowned self] a, reply in
+      let n = nearby, s = { (k: String) in a[k] as? String }
+      switch s("do") {
+      case "start": do { try n.start(tag: s("tag"), pair: s("pair"), ble: a["ble"] as? Bool ?? false); reply(true, nil) } catch { reply(nil, error.localizedDescription) }
+      case "stop": n.stop(); reply(true, nil)
+      case "connect": reply(s("id").flatMap(n.connect), nil)
+      case "send": n.send(s("conn") ?? "", s("line") ?? ""); reply(true, nil)
+      case "close": n.close(s("conn") ?? ""); reply(true, nil)
+      default: reply(nil, "nearby: unknown do")
+      }
+    }
+    // { data: base64 image } → the text in it, read by Apple Vision on this Mac ({"native": "ocr"}; src/utopia/media.ts). Lines top to bottom.
+    ops["ocr"] = { args, reply in
+      guard let b64 = args["data"] as? String, let data = Data(base64Encoded: b64) else { return reply(nil, "ocr needs an image") }
+      let request = VNRecognizeTextRequest { req, err in
+        let lines = (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { $0.topCandidates(1).first?.string }
+        Task { @MainActor in err == nil ? reply(lines.joined(separator: "\n"), nil) : reply(nil, err!.localizedDescription) }
+      }
+      request.recognitionLevel = .accurate
+      request.usesLanguageCorrection = true
+      DispatchQueue.global(qos: .userInitiated).async {
+        do { try VNImageRequestHandler(data: data).perform([request]) } catch { Task { @MainActor in reply(nil, error.localizedDescription) } }
       }
     }
     // window.print() (shim.js): WKWebView has no print of its own.

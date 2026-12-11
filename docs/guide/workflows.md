@@ -56,6 +56,16 @@ Fires when you arrive at or leave a spot: a point on the map plus a radius of at
 - iPhone watches at most 20 places. Extra rules are left off, and the inbox tells you.
 - Web, Mac app and Windows can't watch places, so a place rule does nothing there. On iPhone, a Shortcuts *Arrive* or *Leave* automation can open an [action link](action-links.md) instead.
 
+### Wi-Fi name, Bluetooth device, Do Not Disturb (phones only)
+
+Rules made from [Modes](modes.md) (or saved as rule data) can fire on the phone's own state. Each fires once when it starts, or with `on: "leave"` once when it ends:
+
+- `when: "wifi"`, `is`: the network's name. Utopia needs location allowed to read the name; it asks when you add the rule.
+- `when: "bluetooth"`, `is`: part of a connected device's name, like "car" or "Buds". On Android Utopia asks for Nearby devices. On iPhone only audio devices count (headphones, the car, CarPlay).
+- `when: "focus"`, `is`: `on` for any, or on Android `dnd`, `priority`, `alarms` or `none` (the Do Not Disturb filter). On iPhone a Focus counts only once you add Utopia's filter to it (see [Modes](modes.md#iphone-focus)).
+
+While Utopia runs they fire at once. Closed, they're checked in the next background run, so up to about 15 minutes late on Android and whenever iOS allows on iPhone.
+
 ### Connector
 
 **New in a connected service.** Pick what to watch from an account you connected (see [Connectors](connectors.md)). It checks every few minutes while Utopia is open, and fires once for each new item, never for what was already there (at most 20 at a time). Templates can use `{title}`, `{url}` and the item's other fields.
@@ -76,6 +86,22 @@ Pick one or more:
 - **✏️ Change the item.** Sets fields on the item that started the rule. Not available for "removed".
 
 Results land in your inbox. A failure is recorded and also sent to the inbox.
+
+## Several steps, conditions and delays
+
+A rule can also have a list of `steps`, run in order. Each step can use what an earlier one made: `{steps.1.id}` is the id of the item step 1 added, `{steps.1.text}` what a run said. Steps can run an app's action, run a Utopia command that takes nothing away, add to a list, notify, wait (`delay`: `30s`, `10m`, `2h`, `1d`), or branch with `if`, `do` and `else`.
+
+A rule's `if` is a condition on the item, in the same expressions apps use, such as only when `done` became true.
+
+Rules can also start on an event: another app's (for example a timer finishing), a Utopia command running, or a webhook post that names a `topic`.
+
+**Ask AI.** Tell the assistant what you want ("when I finish a task, add it to my journal"). It drafts the rule, shows it with a test run, and adds it only when you allow it.
+
+**Suggestions.** The assistant can suggest rules from the apps you have, such as sending new notes to your tasks.
+
+**One device.** Each rule runs on one device, so your synced phone and laptop never both run it. A rule you made runs on the device you made it on.
+
+The format is described in `docs/design/channel.md` in the source.
 
 ## Dry run
 

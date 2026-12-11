@@ -5,7 +5,7 @@ import { drimeStore, drimeUser } from "../packages/drime/store";
 import { syncFolder, type Snapshot } from "../src/utopia/folder";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
-vi.mock("../src/utopia/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
+vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
 
 /** Drime's API in memory, as `fetch`: the calls drimeStore makes (packages/drime/openapi.yaml), tiny pages so paging is exercised. */
 type E = { id: number; name: string; type: string; parent_id: number | null; hash: string; body: Uint8Array; trashed: boolean };

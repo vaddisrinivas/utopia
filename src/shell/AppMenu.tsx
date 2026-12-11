@@ -10,6 +10,7 @@ import { AppIcon, useIconPicker } from "./AppIcon";
 import type { HomeFolder } from "../utopia/folder";
 import { deleteFolder, folderOf, folders, moveTo, newFolder, renameFolder, togglePin } from "../utopia/home";
 import type { UtopiaPackage } from "../utopia/package";
+import { t } from "./strings";
 import { TOOLS_ID, toolGroup } from "./Folders";
 import { lockItems } from "./LockedApp";
 import { removeApp } from "./undo";
@@ -21,9 +22,9 @@ async function share(a: UtopiaPackage) {
   try {
     if (Platform.OS === "web" && navigator.share) return void (await navigator.share({ title: a.name, url: link }).catch(() => undefined));
     await Clipboard.setStringAsync(link);
-    toast("Link copied — anyone can open it");
+    toast(t("menu.copied"));
   } catch {
-    toast("Couldn't copy the link");
+    toast(t("menu.copyFailed"));
   }
 }
 
@@ -33,12 +34,12 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
   const appItems = (a: UtopiaPackage): MenuItem[] => {
     const id = a.utopia.id;
     return [
-      { label: library.pinned().includes(id) ? "Unpin" : "Pin", icon: "push-pin", onPress: () => toast(`${togglePin(id) ? "Pinned" : "Unpinned"} ${a.name}`) },
-      { label: "Move to…", icon: "drive-file-move", onPress: () => setOn({ app: a, move: true }) }, // pressing a row closes the Menu; this opens it again in the same render
-      { label: "Share", icon: "ios-share", onPress: () => void share(a) },
-      { label: "Change icon", icon: "palette", onPress: () => picker.open(a) },
+      { label: t(library.pinned().includes(id) ? "menu.unpin" : "menu.pin"), icon: "push-pin", onPress: () => toast(t(togglePin(id) ? "menu.pinned" : "menu.unpinned", { app: a.name })) },
+      { label: t("menu.move"), icon: "drive-file-move", onPress: () => setOn({ app: a, move: true }) }, // pressing a row closes the Menu; this opens it again in the same render
+      { label: t("menu.share"), icon: "ios-share", onPress: () => void share(a) },
+      { label: t("menu.icon"), icon: "palette", onPress: () => picker.open(a) },
       ...lockItems(a),
-      { label: "Remove", icon: "delete-outline", danger: true, ask: { title: `Remove ${a.name}?`, note: "The app and its data leave this device.", yes: "Remove" },
+      { label: t("menu.remove"), icon: "delete-outline", danger: true, ask: { title: t("menu.removeQ", { app: a.name }), note: t("menu.removeNote"), yes: t("menu.remove") },
         onPress: () => (toast(`Removed ${a.name}`, removeApp(id)), path === `/app/${id}` && router.replace("/")) },
     ];
   };
@@ -47,7 +48,7 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
     return [
       ...folders().filter((f) => f.id !== here?.id).map((f) => ({ label: f.name, icon: "folder", onPress: () => (moveTo(id, f.id), toast(`Moved ${a.name} to ${f.name}`)) })),
       ...(here ? [{ label: `Out of ${here.name}`, icon: "drive-file-move-rtl", onPress: () => (moveTo(id), toast(`Moved ${a.name} out of ${here.name}`)) }] : []),
-      { label: "New folder", icon: "create-new-folder", name: { yes: "Create", onName: (n) => { const made = newFolder(n, id); toast(`Moved ${a.name} to ${folders().find((f) => f.id === made)?.name}`); } } },
+      { label: t("menu.newFolder"), icon: "create-new-folder", name: { yes: t("menu.create"), onName: (n) => { const made = newFolder(n, id); toast(t("menu.movedTo", { app: a.name, folder: folders().find((f) => f.id === made)?.name ?? n })); } } },
     ];
   };
   const folderItems = (f: HomeFolder): MenuItem[] => [
@@ -56,8 +57,8 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
       onPress: () => router.push({ pathname: "/app/[id]", params: { id: a.utopia.id } }),
     })),
     ...(f.id === TOOLS_ID ? [] : [
-      { label: "Rename folder", icon: "drive-file-rename-outline", name: { value: f.name, yes: "Rename", onName: (n: string) => renameFolder(f.id, n) } },
-      { label: "Delete folder", icon: "folder-delete", danger: true, onPress: () => toast(`Deleted ${f.name}; its apps are back on the home screen`, deleteFolder(f.id)) }, // nothing is lost: no question, just Undo
+      { label: t("menu.renameFolder"), icon: "drive-file-rename-outline", name: { value: f.name, yes: t("menu.rename"), onName: (n: string) => renameFolder(f.id, n) } },
+      { label: t("menu.deleteFolder"), icon: "folder-delete", danger: true, onPress: () => toast(t("menu.deletedFolder", { folder: f.name }), deleteFolder(f.id)) }, // nothing is lost: no question, just Undo
     ]),
   ];
   const items = !on ? [] : "folder" in on ? folderItems(on.folder) : on.move ? moveItems(on.app) : appItems(on.app);

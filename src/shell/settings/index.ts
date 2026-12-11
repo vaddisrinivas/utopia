@@ -1,27 +1,10 @@
 import type { ComponentType } from "react";
-import { Accessibility } from "./accessibility";
-import { Ai } from "./ai";
-import { Appearance } from "./appearance";
-import { Apps } from "./apps";
-import { BackupSection } from "./backup";
-import { Connections } from "./connections";
-import { DataLink } from "./data";
-import { Features } from "./features";
-import { Diagnostics } from "./diagnostics";
-import { Help } from "./help";
-import { HomeScreen } from "./home";
-import { ImportData } from "./import";
-import { Language } from "./language";
-import { OneApp } from "./lock";
-import { Privacy } from "./privacy";
-import { ShowAsOne } from "./solo";
-import { Shortcuts } from "./shortcuts";
-import { Sources } from "./sources";
-import { Storage } from "./storage";
 import { SECTION_META, type SectionMeta } from "./catalog";
+import { system } from "../sys";
+import { Modes } from "./modes";
+import { QuickActions } from "./quick";
 
-export { CATEGORIES, SECTION_META, byCategory, matches, norm, search } from "./catalog";
-export type { Category, SectionMeta } from "./catalog";
+export { byCategory, search } from "./catalog";
 
 /** What each section gets: `say` shows a toast; `changed` redraws every section after one changes what others show (a sync brings apps). */
 export type SectionProps = { say: (m: string) => void; changed: () => void };
@@ -31,25 +14,27 @@ export type SectionEntry = SectionMeta & { Component: ComponentType<SectionProps
 
 /** Section id -> its component. The keys must cover every id in SECTION_META (checked where SECTIONS is built). */
 const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
-  home: HomeScreen,
-  appearance: Appearance,
-  accessibility: Accessibility,
-  language: Language,
-  ai: Ai,
-  shortcuts: Shortcuts,
-  apps: Apps,
-  features: Features,
-  lock: OneApp,
-  solo: ShowAsOne,
-  storage: Storage,
-  data: DataLink,
-  import: ImportData,
-  backup: BackupSection,
-  sources: Sources,
-  connections: Connections,
-  privacy: Privacy,
-  help: Help,
-  diagnostics: Diagnostics,
+  home: system("home"),
+  appearance: system("appearance"),
+  accessibility: system("accessibility"),
+  language: system("language"),
+  ai: system("ai"),
+  shortcuts: system("shortcuts"),
+  apps: system("apps"),
+  features: system("features"),
+  lock: system("lock"),
+  solo: system("solo"),
+  modes: Modes,
+  quick: QuickActions,
+  storage: system("storage"),
+  data: system("data"),
+  import: system("import"),
+  backup: system("backup"),
+  sources: system("sources"),
+  connections: system("connections"),
+  privacy: system("privacy"),
+  help: system("help"),
+  diagnostics: system("diagnostics"),
 };
 
 /**

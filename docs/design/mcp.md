@@ -55,7 +55,7 @@ names a `tool` instead of a `path`:
 
 ## In: Utopia as an MCP server
 
-`runner/mcp.ts` is a small MCP server that offers this device to an outside agent. It maps the registry to MCP:
+`packages/runner/mcp.ts` is a small MCP server that offers this device to an outside agent. It maps the registry to MCP:
 
 - **`list_apps`** — the apps this Utopia offers, each with its actions and their argument names/types (read of app lists).
 - **`read_app` `{ app }`** — one app's data (its lists).
@@ -64,7 +64,7 @@ names a `tool` instead of a `path`:
   run's result.
 
 It is **data-only and keyless**: the app list, an app's data, and the run path come in as injected deps, so the server never
-touches the device store or any secret. The runner (`runner/README.md`) wires those deps to the live registry and hosts it.
+touches the device store or any secret. The runner (`packages/runner/README.md`) wires those deps to the live registry and hosts it.
 
 ### Consent, like a connector
 
@@ -107,5 +107,5 @@ tool/RPC errors, tools/list, validation, and a call forwarded through the real r
 
 - Servers that stream multiple messages per call, or need the GET stream (server→client requests).
 - MCP `resources` and `prompts` (only `tools` so far), and server→client notifications.
-- Wiring `runner/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
+- Wiring `packages/runner/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
   it needs the app's headless build so `src/utopia/device.ts`/`registry.ts` resolve under Node.

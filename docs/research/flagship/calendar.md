@@ -29,18 +29,18 @@ Own-page check (A7d, Dec 2026): one page per rival from the rival itself; eight 
 | Create/edit/delete event (title, date, place) | 10 | 4 | all | Has | Has | |
 | Categories / colours | 8 | 5–6 | 1,2,3,4,5,6,7,10 | Has (type chips and badges) | Has | |
 | Reminder before event | 10 | 7 | all | Has (lead time, one per event; edit replaces, delete cancels) | Has | |
-| Recurring events | 10 | 1 | all | Has (daily to yearly, repeating reminder, Repeating tab; the calendar marks the first date only) | Has (same) | |
+| Recurring events | 10 | 1 | all | Has (RRULE: every N, weekdays, nth weekday, until, count; skip or move one date; every date shown) | Has (same) | |
 | Sync across devices / accounts | 10 | 6 | all | Has (Utopia's encrypted device sync; not Google or Outlook accounts) | Has | |
-| Shared calendars / invites | 6 | 5–7 | 1,2,3,4,5,10 | Needs | Needs | Sync/accounts |
+| Shared calendars / invites | 6 | 5–7 | 1,2,3,4,5,10 | Has (guests, .ics invites and replies, Invites tab; shared calendars through Google or CalDAV) | Needs | |
 | Search events | 7 | 1 | 1,2,3,4,6,7,9 | Has | Has | |
 | Tasks beside events | 5 | 5 | 3,4,8,9,10 | Has (task flag, tick, Tasks tab) | Has | |
-| Day/week time grid | 8 | 2–4 | 1,2,3,4,6,7,9,10 | Needs | Needs (a day list by start time, not a grid) | Timeline view |
+| Day/week time grid | 8 | 2–4 | 1,2,3,4,6,7,9,10 | Has (TimeGrid: day, 3 days, week; drag to move and resize) | Has (TimeGrid: day and week) | |
 | Home-screen widget | 7 | 3 | 1,2,3,4,5,6,8 | Has | Has | |
-| Import / subscribe to external calendars | 7 | 4–5 | 1,2,3,4,6,7,10 | Has (imports the phone calendar's next 30 days; phone only, no ICS feeds) | Has (reads A's events) | |
+| Import / subscribe to external calendars | 7 | 4–5 | 1,2,3,4,6,7,10 | Has (phone calendar, .ics files and links, two-way Google Calendar and CalDAV) | Has (reads A's events) | |
 | Place on a map | 4 | 3 | 1,2,3,4 | Has (place and directions) | Has | |
 
 ## Coverage
 
-- A: before Has 5/13 = 38%, reachable 8/13 = 62%. Now Has 11/13 = 85%; 11/11 doable.
-- B: before Has 4/13 = 31%, reachable 62%. Now Has 11/13 = 85%; 11/11 doable.
-- Missing blocks: Sync/accounts (shared calendars, invites), Timeline view (day/week time grid).
+- A: before Has 5/13 = 38%, reachable 8/13 = 62%. Then 11/13 = 85%. Now Has 13/13 = 100%.
+- B: before Has 4/13 = 31%, reachable 62%. Then 11/13 = 85%. Now Has 12/13 = 92% (invites stay in A).
+- Against Google Calendar alone, row by row: [calendar-google.md](calendar-google.md), 28% → 91%.

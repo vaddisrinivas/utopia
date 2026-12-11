@@ -1,0 +1,1 @@
+{ "name": "utopia-nearby", "version": "1.0.0", "private": true, "description": "Your devices nearby: Bonjour/mDNS and Bluetooth LE discovery by rotating tag, and a local socket for sync and pairing (src/utopia/nearbyHere.ts)" }

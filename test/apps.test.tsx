@@ -22,7 +22,7 @@ afterAll(() => {
 
 export async function smoke(pkg: ReturnType<typeof parsePackage>) {
   const toasts: string[] = [];
-  const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async (p) => (/JSON/.test(p) ? '["AI says hi"]' : "AI says hi"), native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts).native });
+  const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async (p) => (/JSON/.test(p) ? '["AI says hi"]' : "AI says hi"), native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts, {}, pkg.utopia.connectors).native });
   const view = render(<AppView runtime={rt} />);
   let pressed = 0;
   for (const id of surfaces(pkg)) {

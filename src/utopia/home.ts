@@ -1,6 +1,7 @@
 // What the home screen shows across apps: widgets, what's coming up, and where a shared thing can go.
 import { isShut } from "./shut";
 import { getAt, parsePointer, type JsonObject } from "../a2ui";
+import { open } from "./channel";
 import { library } from "./device";
 import { homeFolders, type HomeFolder } from "./folder";
 import { newId } from "./id";
@@ -43,19 +44,12 @@ const per = <T,>(cache: Map<string, { at: unknown[]; v: T }>, app: UtopiaPackage
 };
 
 const SKIP = ["view", "ui", "draft", "stats", "$apps"];
-const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? initialData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
+/** An app's lists as stored (the ones search and Coming up read). */
+export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? initialData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
 
 /** The shared data an app asked for (`uses`), from apps that agreed to share it (`shares`); nothing unless you allowed the reading app, and not links you switched off. */
-export const linked = (pkg: UtopiaPackage) => {
-  const out: Record<string, Row> = {};
-  if (!library.granted(pkg.utopia.id)) return out as JsonObject;
-  for (const use of pkg.utopia.uses ?? []) {
-    if (links.isOff(pkg.utopia.id, use)) continue;
-    const [app, key] = use.split("/"), src = library.get(app);
-    if (src?.utopia.shares?.includes(key)) (out[app] ??= {})[key] = (library.data(app) ?? initialData(src))[key] ?? null;
-  }
-  return out as JsonObject;
-};
+/** Other apps' granted data for this app, read through its channel handle (channel.ts), mounted at /$apps. */
+export const linked = (pkg: UtopiaPackage) => open(pkg.utopia.id).linked();
 
 /** Each `uses` entry that would read nothing, with why: the app isn't installed, or doesn't share that key. */
 export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
@@ -103,7 +97,7 @@ export const widgetSnapshot = (apps: UtopiaPackage[] = installed(), pinned: stri
     .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: app.utopia.icon ?? "", color: app.utopia.color ?? "#4f7cff", url: link(`app/${encodeURIComponent(app.utopia.id)}`), stats: stats.map((s) => (s.pct === undefined ? { label: s.label, value: s.value } : s)) })),
 });
 
-const day = (offset: number) => new Date(Date.now() + offset * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+export const day = (offset: number) => new Date(Date.now() + offset * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 export const when = (d: string) => (d === day(0) ? "Today" : d === day(1) ? "Tomorrow" : new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
 export const isToday = (d: string) => d === day(0);
 
@@ -137,7 +131,7 @@ export function dropTargets(apps: UtopiaPackage[], s: Shared = {}, recent: (app:
     .sort((a, b) => b.fit - a.fit || recent(b.app.utopia.id) - recent(a.app.utopia.id));
 }
 
-export type Hit = { app: UtopiaPackage; key: string; text: string; id?: string };
+type Hit = { app: UtopiaPackage; key: string; text: string; id?: string };
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** Folded text with, for each folded char, where it sits in the original (so a snippet keeps its accents). */
 const folded = (s: string) => {

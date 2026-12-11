@@ -1,20 +1,24 @@
 # notes — Notes
 
 ## data
-start #de58ebce68 pages:[5] draft:object ui:object view:object checks:[6]
-computed /view/pinned = [{"body":"## Goals\n- Ship **encrypted sync**\n- 1,000…#34bd1b45ee
-computed /view/rest = [{"body":"Weekly shop. Tick things off in the checklis…#607d33345a
+start #6af8b407eb pages:[5] draft:object ui:object view:object checks:[6] images:[0] views:[1]
+computed /view/pinned = [{"archived":false,"body":"## Goals\n- Ship **encrypte…#e5e20068df
+computed /view/rest = [{"archived":false,"body":"Weekly shop. Tick things of…#0e4f18933b
 computed /view/page = ∅
 computed /view/page_tags = ""
 computed /view/s/count = 5
 computed /view/s/pinned = 2
 computed /view/s/week = 5
-computed /view/s/words = 588
+computed /view/s/words = 609
 computed /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#8c30529cf3
 computed /view/s/ck_done = 2
+computed /view/backlinks = []
+computed /view/images = []
+computed /view/folders = [{"label":"All folders","value":""},{"label":"Personal…#09c278eb31
+computed /view/page_folder = ""
 reload same; reopen same
 without /pages: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 39; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -37,6 +41,18 @@ newer data kept: 2
       Button#b_journal action=tpl_journal{"day":"2026-03-14"}
         Text#b_journal_t text="📓 Journal"
     TextField#search label="Search" variant="shortText" value="" placeholder="Search titles and text…"
+    List#views direction="horizontal"
+      rows /views ×1
+        Row#vw align="center"
+          Button#vw_b action=view_use{"folder":"","q":"","tag":"Work"}
+            Text#vw_t text="📌 Work"
+          Button#vw_x variant="borderless" action=view_del{"id":"v1"} @accessibility={"label":"Remove this saved view"}
+            Icon#vw_x_i name="close"
+    Row#view_row align="center" justify="spaceBetween"
+      Button#b_view variant="borderless" action=view_save{}
+        Text#b_view_t text="＋ Save this view"
+      CheckBox#f_arch label="🗄 Archive" value=false
+    ChoicePicker#folders displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All folders","value":""},{"label":"Personal…#09c278eb31
     ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#787636b951
     Text#pinned_h text="### 📌 Pinned"
     List#pinned
@@ -47,10 +63,11 @@ newer data kept: 2
             Column#r_info weight=1
               Text#r_title text="**Q1 roadmap**"
               Text#r_meta text="Edited Dec 5, 10:00 AM" variant="caption"
+            Glyph#r_dot name="mdi:circle" size=14 color="#3b82f6" @accessibility={"label":"Colour"}
             Badge#r_tag text="Work" tone="muted"
-            Button#r_open action=open{"id":"p1","locked":false} variant="borderless" @accessibility={"label":"Open page"}
+            Button#r_open action=open{"body":"## Goals\n- Ship **encrypted sync**\n…#62384e180d variant="borderless" @accessibility={"label":"Open page"}
               Text#r_open_t text="Open"
-        … 1 more rows #5066fad341
+        … 1 more rows #7d51262a6c
     Text#rest_h text="### All pages"
     List#rest
       rows /view/rest ×3
@@ -60,12 +77,13 @@ newer data kept: 2
             Column#r_info weight=1
               Text#r_title text="**Groceries**"
               Text#r_meta text="Edited Dec 6, 8:30 AM" variant="caption"
+            Glyph#r_dot name="mdi:circle" size=14 color="#00000000" @accessibility={"label":"Colour"}
             Badge#r_tag text="Personal" tone="muted"
-            Button#r_open action=open{"id":"p2","locked":false} variant="borderless" @accessibility={"label":"Open page"}
+            Button#r_open action=open{"body":"Weekly shop. Tick things off in the c…#42fd81bc20 variant="borderless" @accessibility={"label":"Open page"}
               Text#r_open_t text="Open"
-        … 2 more rows #b63877f306
+        … 2 more rows #dd9e067bb8
     Text#empty text="" variant="caption"
-    Heatmap#heat title="Writing days" data=[{"body":"## Goals\n- Ship **encrypted sync**\n- 1,000…#9c2afdd996 dateKey="updated" weeks=12
+    Heatmap#heat title="Writing days" data=[{"archived":false,"body":"## Goals\n- Ship **encrypte…#3627ec9731 dateKey="updated" weeks=12
 
 ## screen page
   Column#root
@@ -73,7 +91,25 @@ newer data kept: 2
     Text#p_meta text="Edited  · " variant="caption"
     Image#p_photo url=∅ variant="mediumFeature" description="Photo on "
     Card#p_body
-      Markdown#p_md text=∅
+      RichText#p_md mode="view" value="" link="" linkAction={"event":{"name":"open_link"}} changeAction={"event":{"name":"tick"}} placeholder="No text yet."
+    Sketch#v_sketch readOnly=true value=∅ @accessibility={"label":"Sketch"}
+    Card#v_files
+      Column#vf_col
+        Text#vf_h text="### 📎 Attachments · 0"
+        List#vf_list
+          rows /view/images ×0
+        Row#vf_row
+          Button#b_addimg action=add_image{}
+            Text#b_addimg_t text="📷 Add photo"
+          Button#b_scan action=scan_text{}
+            Text#b_scan_t text="🔍 Text from photo"
+          Button#b_file action=add_file{}
+            Text#b_file_t text="📎 File"
+          Button#b_rec action=record{}
+            Text#b_rec_t text="🎙 Record"
+    Text#bl_h text=""
+    List#bl_list
+      rows /view/backlinks ×0
     Row#p_actions justify="spaceBetween"
       Button#b_edit action=edit{} variant="primary"
         Text#b_edit_t text="✏️ Edit"
@@ -118,6 +154,10 @@ newer data kept: 2
         Text#b_pdf_t text="📄 PDF"
       Button#b_lock action=lock{} variant="borderless"
         Text#b_lock_t text="🔒 Lock"
+      Button#b_arch variant="borderless" action=archive{}
+        Text#b_arch_t text="🗄 Archive"
+      Button#b_dup variant="borderless" action=duplicate{}
+        Text#b_dup_t text="⧉ Copy"
     Button#p_del action=remove{}
       Text#p_del_t text="Delete page"
     Button#p_back action=back{} variant="borderless"
@@ -129,7 +169,7 @@ newer data kept: 2
     Row#head
       TextField#f_icon label="Icon" variant="shortText" value="📄" placeholder="📄" weight=1
       TextField#f_title label="Title" variant="shortText" value="" placeholder="Untitled" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854 weight=4
-    TextField#f_body label="Text (markdown)" variant="longText" value="" placeholder="# Heading, **bold**, - lists, > quotes…"
+    RichText#f_body label="Text" value="" placeholder="Write here. [[Another page]] links to it; ☑ adds a checklist."
     Button#b_dictate action=dictate{}
       Text#b_dictate_t text="🎙️ Dictate"
     Image#f_photo url="" variant="mediumFeature" description="The page's photo"
@@ -140,16 +180,23 @@ newer data kept: 2
         Text#b_unphoto_t text="Remove photo"
     ChoicePicker#f_tags label="Tags" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Work","value":"Work"},{"label":"Personal","…#8493437abe
     CheckBox#f_pin label="📌 Pin to top" value=false
-    Card#preview
-      Column#pv_col
-        Text#pv_h text="Preview" variant="caption"
-        Markdown#pv text=""
+    TextField#f_folder label="Folder" variant="shortText" value="" placeholder="e.g. Work/Projects (a / makes a folder inside a folder)"
+    ChoicePicker#f_color label="Colour" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"None","value":""},{"label":"🟥 Red","value":…#f6ba6e3e00
+    Sketch#f_sketch label="Sketch" value=""
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
 ## actions
+add_file button={} toast=["File added"] native=[["pickFile",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#acd315c7f1
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#acd315c7f1
+add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#82df59d050
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#82df59d050
+archive button={} toast=["Back from the archive"] native=[["haptic",null]]
+  headless ok "Back from the archive" unchanged
 cancel button={}
   headless ok "Done" unchanged
 check_add button={} toast=["Type an item first"]
@@ -166,16 +213,38 @@ check_toggle button={"done":false,"id":"c1"} native=[["haptic",null]]
 dictate button={} toast=["Added what you said"] native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
+duplicate button={} toast=["Made a copy of the page"]
+  /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#4fdc821d7e
+  /view/rest = [{"archived":false,"body":"Weekly shop. Tick things of…#c0e3fd2a7b
+  /view/s/count = 6
+  /view/s/week = 6
+  /view/s/words = 610
+  headless ok "Made a copy of the page" #c71fe20ca9
 edit button={} →edit
   /draft = ∅
   headless ok "Done" #c5da129b34
+image_del args={}
+  headless ok "Done" unchanged
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this page"}]]
 new button={} →edit
   headless ok "Done" unchanged
-open button={"id":"p1","locked":false} →page
+open button={"body":"## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#62384e180d →page
+  /ui/body = "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#74d037e03a
   /ui/open = "p1"
+  /view/backlinks = [{"archived":false,"body":"Weekly shop. Tick things of…#5d48d90afe
   /view/checks = []
-  /view/page = {"body":"## Goals\n- Ship **encrypted sync**\n- 1,000 …#ac044dff23
+  /view/page = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
+  /view/page_folder = "📁 Work/Projects · "
+  /view/page_tags = "Work"
+  /view/s/ck_done = 0
+open_link event={} →page
+  /ui/body = "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#74d037e03a
+  /ui/hit = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
+  /ui/open = "p1"
+  /view/backlinks = [{"archived":false,"body":"Weekly shop. Tick things of…#5d48d90afe
+  /view/checks = []
+  /view/page = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
+  /view/page_folder = "📁 Work/Projects · "
   /view/page_tags = "Work"
   /view/s/ck_done = 0
 pdf button={} native=[["pdf",{"title":" "}]]
@@ -183,18 +252,24 @@ photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
   headless ok "Unpinned" unchanged
+record button={} toast=["Voice note added"] native=[["record",null]]
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#196065c4dc
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#196065c4dc
 remind button={} toast=["Pick a day and time first"]
   headless ok "Pick a day and time first" unchanged
 remove button={} toast=["Page deleted"]
   headless ok "Page deleted" unchanged
 save button={} toast=["Give the page a title"]
   headless ok "Give the page a title" unchanged
+scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 share button={} native=[["share"," \n\n"]]
 speak button={} native=[["speak",". "]]
   headless ok "Done" unchanged
 summarize button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
+tick args={} native=[["haptic",null]]
+  headless ok "Done" unchanged
 tpl_journal button={"day":"2026-03-14"} →edit
   /draft/body = "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
   /draft/icon = "📓"
@@ -215,38 +290,68 @@ tpl_todo button={"day":"2026-03-14"} →edit
   headless refused "formatDate: Invalid time value"
 unphoto button={}
   headless ok "Done" unchanged
+view_del button={"id":"v1"}
+  /views = []
+  headless ok "Done" unchanged
+view_save button={} toast=["Pick a folder or tag, or search, then save the view"]
+  headless ok "Pick a folder or tag, or search, then save the view" unchanged
+view_use button={"folder":"","q":"","tag":"Work"}
+  /ui/tag/0 = "Work"
+  /view/pinned = [{"archived":false,"body":"## Goals\n- Ship **encrypte…#e538bf6730
+  /view/rest = [{"archived":false,"body":"## Agenda\n- Wins this week…#ef87130a4b
+  headless ok "Done" #6885638714
 
-## expressions ×51
+## expressions ×78
+{"@call":"and","args":{"values":[{"@call":…#32ba5ed8f9 → true
+{"@call":"concat","args":{"values":["🔎 ",{…#3de06e0a0a → "🔎 "
 {"@call":"concat","args":{"values":[{"@pat…#63a0073acb → ""
+{"@call":"concat","args":{"values":[{"@pat…#dfcbbb3f6e → ""
+{"@call":"concat","args":{"values":[{"@pat…#31862160c1 → " (copy)"
 {"@call":"count","args":{"above":{"updated…#95bd62b35d → 5
 {"@call":"count","args":{"list":{"@path":"…#c1ecda1ee2 → 2
 {"@call":"count","args":{"list":{"@path":"…#d9ca1c2ec4 → 2
 {"@call":"eq","args":{"a":{"@path":"/ui/set"},"b":"past"}} → false
 {"@call":"filter","args":{"list":{"@path":…#aae5f0b1b6 → [{"done":false,"id":"c1","page":"p2","text":"O…#8c30529cf3
+{"@call":"filter","args":{"list":{"@path":…#25f0ca6dd7 → []
 {"@call":"find","args":{"id":{"@path":"/ui…#0de3fe96ae → null
+{"@call":"first","args":{"value":{"@call":…#bd14075079 → {"archived":false,"body":"## Goals\n- Ship **e…#63173d0693
+{"@call":"first","args":{"value":{"@path":"/draft/color"}}} → ""
+{"@call":"first","args":{"value":{"@path":"/ui/folder"}}} → ""
+{"@call":"first","args":{"value":{"@path":"/ui/tag"}}} → ""
 {"@call":"first","args":{"value":{"@path":"tags"}}} → null
+{"@call":"folders","args":{"all":"All fold…#a6b49de233 → [{"label":"All folders","value":""},{"label":"…#09c278eb31
 {"@call":"formatString","args":{"value":"#…#065af223be → "#  "
 {"@call":"formatString","args":{"value":"## ${icon}"}} → "## "
 {"@call":"formatString","args":{"value":"#…#b139f365a1 → "### ☑️ Checklist · 2/6"
+{"@call":"formatString","args":{"value":"#…#b8b91278b1 → "### 📎 Attachments · 0"
 {"@call":"formatString","args":{"value":"$…#3f629f1c63 → " "
 {"@call":"formatString","args":{"value":"$…#bf81f8384e → " \n\n"
 {"@call":"formatString","args":{"value":"$…#1288817359 → ". "
+{"@call":"formatString","args":{"value":"$…#7f36be379c → "Edited  · "
+{"@call":"formatString","args":{"value":"${icon} ${title}"}} → " "
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
-{"@call":"formatString","args":{"value":"E…#005d37e5cf → "Edited  · "
 {"@call":"formatString","args":{"value":"E…#6d8f8bc703 → "Edited "
 {"@call":"formatString","args":{"value":"J…#8e74e265ab → "Journal — "
 {"@call":"formatString","args":{"value":"M…#ffcbfe8cc6 → "Meeting — "
+{"@call":"formatString","args":{"value":"N…#7dadad1143 → "New page: "
 {"@call":"formatString","args":{"value":"P…#d097f690f0 → "Photo on "
 {"@call":"formatString","args":{"value":"S…#4becaefaf9 → "Summarize this page in three short bullet poi…#f188b58d50
 {"@call":"formatString","args":{"value":"T…#69340e54cb → "To-do — "
+{"@call":"formatString","args":{"value":"🎙…#ec999205fd → "🎙 Voice note, Mar 14, 3:09 PM"
 {"@call":"formatString","args":{"value":"🔔…#086efea469 → "🔔 Reminder set for "
 {"@call":"if","args":{"condition":{"@call"…#73861b0c4e → ""
 {"@call":"if","args":{"condition":{"@call"…#880c3e228a → "Ask the AI for a three-line summary and a next step."
 {"@call":"if","args":{"condition":{"@call"…#9b19891c1f → "## New page"
+{"@call":"if","args":{"condition":{"@call"…#e05b4242ee → ""
 {"@call":"if","args":{"condition":{"@call"…#2c1d545c99 → ""
+{"@call":"if","args":{"condition":{"@call"…#f7d05b586d → ""
 {"@call":"if","args":{"condition":{"@call"…#226b8578a6 → ""
 {"@call":"if","args":{"condition":{"@call"…#9a819ce1cf → "### 📌 Pinned"
 {"@call":"if","args":{"condition":{"@call"…#d347bcf7d2 → "### All pages"
+{"@call":"if","args":{"condition":{"@call"…#6005ee3139 → "#00000000"
+{"@call":"if","args":{"condition":{"@path"…#0527634cbd → "🎙 Record"
+{"@call":"if","args":{"condition":{"@path"…#2347dbf6bc → "Back from the archive"
+{"@call":"if","args":{"condition":{"@path"…#34249029ae → "🗄 Archive"
 {"@call":"if","args":{"condition":{"@path"…#5cba43b264 → "Unlocked"
 {"@call":"if","args":{"condition":{"@path"…#c447ada884 → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#4efce6fff5 → "Unpinned"
@@ -255,16 +360,23 @@ unphoto button={}
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/check"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/hit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/scanned"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
 {"@call":"join","args":{"list":{"@path":"/…#836c07a8db → ""
-{"@call":"length","args":{"value":{"@call"…#fab213086f → 588
+{"@call":"length","args":{"value":{"@call"…#fab213086f → 609
 {"@call":"length","args":{"value":{"@path":"/pages"}}} → 5
+{"@call":"linksTo","args":{"except":{"@pat…#31a06d9695 → []
 {"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
+{"@call":"not","args":{"value":{"@call":"i…#6a8596c966 → false
+{"@call":"not","args":{"value":{"@call":"i…#2d6af94fd8 → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"not","args":{"value":{"@path":"/ui/recording"}}} → true
+{"@call":"not","args":{"value":{"@path":"/…#c0aa9649bb → true
 {"@call":"not","args":{"value":{"@path":"/…#0e52bd750f → true
 {"@call":"not","args":{"value":{"@path":"/…#bc3622ae5e → true
 {"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"updated","de…#11925a0656 → [{"body":"Weekly shop. Tick things off in the …#607d33345a
-{"@call":"sort","args":{"by":"updated","de…#442206c065 → [{"body":"## Goals\n- Ship **encrypted sync**\…#34bd1b45ee
+{"@call":"sort","args":{"by":"updated","de…#b78132ef67 → [{"archived":false,"body":"Weekly shop. Tick t…#0e4f18933b
+{"@call":"sort","args":{"by":"updated","de…#3a00caa4d9 → [{"archived":false,"body":"## Goals\n- Ship **…#e5e20068df
 {"@call":"today","args":{}} → "2026-03-14"

@@ -5,7 +5,7 @@ summary: A small always-on program that keeps schedules and workflows going when
 
 # Runner
 
-The runner is a small program for a computer that stays on, such as a Raspberry Pi. Phones and browsers cannot run your schedules all the time. The runner can. It is for people who run their own relay and are comfortable with a terminal. Full steps: `runner/README.md`.
+The runner is a small program for a computer that stays on, such as a Raspberry Pi. Phones and browsers cannot run your schedules all the time. The runner can. It is for people who run their own relay and are comfortable with a terminal. Full steps: `packages/runner/README.md`.
 
 ## What it does
 
@@ -30,7 +30,7 @@ UTOPIA_ONCE=1 UTOPIA_RELAY=https://relay.example npx tsx scripts/runner.mts
 UTOPIA_RELAY=https://relay.example npx tsx scripts/runner.mts
 ```
 
-To keep it running after a reboot, set it up as a service. `runner/README.md` has a ready systemd file.
+To keep it running after a reboot, set it up as a service. `packages/runner/README.md` has a ready systemd file.
 
 ## Settings
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, ScrollView } from "react-native";
 import { Btn, Card, H, Muted, page, Row, toast } from "../../renderer/ui";
 import { library } from "../../utopia/device";
-import { actionName } from "../../utopia/schedule";
+import { actionName } from "../../../packages/runner/schedule";
 import { agree, refuse, runFromLink, runLink } from "../../utopia/runlink";
 
 // the web app framed by another page (an Embed, any site) or opened by one: a link from there never runs anything

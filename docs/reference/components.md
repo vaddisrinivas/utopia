@@ -13,22 +13,22 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 
 | Component | What it does |
 | --- | --- |
-| `Text` | Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text. |
+| `Text` | Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: "center"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`). |
 | `Image` | A picture from a URL; `description` for screen readers; variants icon, avatar, feature sizes, header. |
 | `Icon` | One of the A2UI icon names (add, check, delete, star…). |
 | `Video` | A video from a URL. |
 | `AudioPlayer` | Plays audio from a URL. |
-| `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. |
+| `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points. |
 | `Column` | Children stacked. |
 | `List` | Repeats a template for each item of a list. |
 | `Card` | A raised box around one child. |
 | `Tabs` | Tabs, each with a title and a child. |
 | `Modal` | A trigger that opens content over the screen. |
 | `Divider` | A line. |
-| `Button` | Runs an action when tapped. |
+| `Button` | Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen. |
 | `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. |
-| `CheckBox` | Yes/no input. |
-| `ChoicePicker` | Pick one or several options, as chips or checkboxes. |
+| `CheckBox` | Yes/no input. `variant: "switch"` draws a switch; with an `action` it runs that instead of writing `value`. |
+| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `direction: "horizontal"` puts the chips on one line that scrolls sideways. |
 | `Slider` | A number between min and max. |
 | `DateTimeInput` | Date and/or time. |
 
@@ -39,14 +39,16 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Stat` | A big number tile with label and caption. |
 | `Chart` | Bar chart of a list. |
 | `Progress` | A progress bar: value of max. |
+| `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
 
 ## Kit
 
 | Component | What it does |
 | --- | --- |
-| `Glyph` | Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…). |
+| `Glyph` | Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted). |
 | `Plot` | Line, area, bar, stacked, pie, donut, radar or pyramid chart. |
-| `Calendar` | Month view with dots on dated items; pick a day. |
+| `Calendar` | Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them). |
+| `TimeGrid` | Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. |
 | `Heatmap` | Contribution grid of dated items. |
 | `QR` | A QR code of a value. |
 | `Markdown` | Rich text from Markdown. |
@@ -60,9 +62,11 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Confetti` | Bursts each time `when` turns true. |
 | `Countdown` | Live days/hours/minutes/seconds to a time; runs an action at zero. |
 | `Carousel` | Swipeable cards from a list. |
-| `Avatar` | Initials or a picture. |
+| `Avatar` | Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile. |
 | `Badge` | A small pill with a tone and icon. |
 | `Ring` | A progress ring. |
+| `RichText` | A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction). |
+| `Sketch` | Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it). |
 
 ## Functions
 
@@ -72,55 +76,93 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | --- | --- |
 | `add` | number |
 | `addDays` | string |
+| `addLink` | string |
 | `addSeconds` | string |
+| `ageOfMoney` | number |
+| `agendaText` | string |
 | `and` | boolean |
 | `avg` | number |
+| `bankPresets` | any |
+| `categorize` | any |
 | `concat` | string |
 | `count` | number |
 | `daily` | any |
 | `daysBetween` | number |
+| `dedupe` | any |
+| `describeRule` | string |
 | `div` | number |
 | `email` | validationResult |
 | `eq` | boolean |
+| `exclude` | any |
 | `filter` | any |
 | `find` | any |
 | `first` | any |
+| `folders` | any |
 | `formatCurrency` | string |
 | `formatDate` | string |
 | `formatNumber` | string |
 | `formatString` | string |
+| `freeSlots` | any |
+| `fromDevice` | any |
+| `fromGoogle` | any |
 | `groupCount` | any |
 | `groupSum` | any |
 | `gt` | boolean |
+| `guestList` | any |
+| `hereZone` | string |
 | `if` | any |
+| `importIcs` | any |
+| `inFolder` | any |
 | `isEmpty` | boolean |
 | `join` | string |
 | `length` | number |
+| `linksTo` | any |
 | `lt` | boolean |
+| `makeRule` | string |
 | `max` | number |
+| `mergeSync` | any |
 | `min` | number |
+| `monthly` | any |
+| `moveOne` | any |
 | `mul` | number |
 | `neq` | boolean |
 | `nextDate` | string |
+| `nextStart` | string |
 | `not` | boolean |
+| `notifyRepeat` | any |
 | `now` | string |
 | `numeric` | validationResult |
+| `occurrences` | any |
 | `openUrl` | void |
+| `options` | any |
 | `or` | boolean |
+| `payee` | string |
 | `percent` | number |
 | `pick` | any |
+| `pickIn` | any |
 | `pluck` | any |
 | `pluralize` | string |
 | `random` | number |
 | `range` | any |
+| `readIcs` | any |
 | `regex` | validationResult |
 | `required` | validationResult |
+| `rollover` | any |
 | `round` | number |
+| `ruleForm` | any |
 | `shuffle` | any |
+| `skipOne` | any |
 | `sort` | any |
 | `startOf` | string |
+| `statement` | any |
+| `statementColumns` | any |
 | `sub` | number |
 | `sum` | number |
 | `take` | any |
+| `targets` | any |
+| `toGoogle` | any |
 | `today` | string |
+| `upsert` | any |
 | `weekday` | string |
+| `worthTrend` | any |
+| `writeIcs` | string |

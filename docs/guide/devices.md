@@ -46,6 +46,7 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | NFC | Android Chrome only | No | Yes | Yes |
 | Contacts | Where the browser allows | No | Yes | Yes |
 | Read a code from a text | No | No | No (use the keyboard's suggestion) | Yes |
+| Text from a photo | Chrome with its text reader on | Yes (Apple Vision) | Yes (Apple Vision) | Yes (ML Kit) |
 | Print, PDF | Yes | Yes | Yes | Yes |
 | Share | Yes | Yes | Yes | Yes |
 | Background runs | While open | While open | System-timed | About every 15 min |
@@ -59,6 +60,46 @@ The Mac app has no steps, contacts, NFC or health data. It opens `utopia://` lin
 This table is from the code and design notes, not from testing every device. When a feature is not there, the app says so when it tries.
 
 See also [Background Runs](background-runs.md) and [Storage](storage.md).
+
+## Watch, TV and car (Android)
+
+The Android build also runs on a Wear OS watch, an Android TV or Google TV, and in Android Auto. Apple Watch, Apple TV and CarPlay come later.
+
+### Wear OS watch
+
+A small watch app that shows your day. It needs Utopia on the paired phone: the phone sends what to show and does every change.
+
+- **Tile**: how many items are left today and the first three. Tap to open the list, or **Speak**.
+- **Complication**: the count left today, on any watch face slot that takes short text.
+- **List**: today's items (tap one to check it off), then each pinned app's numbers and its quick actions, like **Water up** or **Start timer**.
+- **Speak**: say "add milk to groceries" to add to a list. Anything else goes to the assistant, and the answer shows on the watch.
+
+Today's items are open items dated today or earlier, plus unchecked to-dos, from every app (not one that is locked and closed). The numbers and quick actions are your pinned apps', or, with none pinned, those of the apps with something today. Checking off or running an action needs the app opened and allowed once, as with Siri. The watch keeps the last list it got, so the tile still shows it when the phone is away. Utopia must have run on the phone since it started; if not, the watch says "Open Utopia on your phone once".
+
+The watch app is a separate install with the same app id and signing key as the phone app. A store listing ships both.
+
+### Android TV and Google TV
+
+The same app, in the TV launcher with its own banner. Move with the remote's arrows and press the centre button to tap. The screen uses the wide layout, like a tablet. A TV has no camera, GPS, NFC or touch screen, so the install doesn't require them. Features that need them say so when an app tries.
+
+### Android Auto
+
+A driver-safe screen made only of the car's own list and message templates:
+
+- **Today**: your items; tap one to check it off. Below them, your pinned apps' quick actions.
+- **Speaker button**: reads today's items through the car's speakers.
+- **Say**: type or dictate with the car's keyboard while parked. "Add milk to groceries" adds; anything else asks the assistant and reads the answer out.
+- While driving, use "Hey Google, add milk to Groceries in Utopia" (see [Voice](voice.md)).
+
+No Android Auto category fits notes and lists, so the Play Store won't list Utopia for cars. It shows up when Android Auto's developer mode allows unknown sources.
+
+### What's checked on emulators
+
+| | Works | Not checked |
+| --- | --- | --- |
+| Wear OS 5 emulator | Tile, complication and list draw the glance; Speak opens the system speech input | Phone and watch talking: the emulators can't be paired without the companion app and a Google account |
+| Android TV 14 emulator | Banner in the launcher, the app opens wide, arrows move focus, centre button taps | A real remote, Google TV's home row |
+| Android Automotive 14 emulator | The car screens (the same Car App Library templates Android Auto draws) | Android Auto's head unit: the emulator's Android Auto is a stub until signed in to Google Play; dictation in a real car |
 
 ## Where it works
 

@@ -78,6 +78,9 @@
         },
         "shares": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" } },
         "uses": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9_]+$" } },
+        "reads": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
+        "writes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
+        "subscribes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "computed": { "type": "object", "propertyNames": { "pattern": "^/." }, "description": "Data path → dynamic value, recomputed after every change." },
         "widget": {
           "type": "array",
@@ -165,7 +168,7 @@
           "required": ["native"],
           "additionalProperties": false,
           "properties": {
-            "native": { "enum": ["share", "haptic", "clipboard", "speak", "battery", "play", "loop", "dropFile", "call", "sms", "email", "pickImage", "scan", "location", "heading", "notify", "openUrl", "steps", "dictate", "record", "pickContact", "addEvent", "unlock", "pickFile", "fetch", "tool", "shareFile", "paste", "print", "pdf", "awake", "brightness", "device", "network", "locale", "navigate", "settings", "motion", "pressure", "events", "address", "badge", "savePhoto", "pickVideo", "nfc", "folder", "smsCode", "connector", "health", "thumbnail", "ocr", "mediaSearch"] },
+            "native": { "enum": ["share", "haptic", "clipboard", "speak", "battery", "play", "loop", "dropFile", "call", "sms", "email", "pickImage", "scan", "location", "heading", "notify", "openUrl", "steps", "dictate", "record", "pickContact", "addEvent", "unlock", "pickFile", "fetch", "tool", "shareFile", "paste", "print", "pdf", "awake", "brightness", "device", "network", "locale", "navigate", "settings", "motion", "pressure", "events", "address", "badge", "savePhoto", "pickVideo", "nfc", "folder", "smsCode", "connector", "health", "thumbnail", "ocr", "mediaSearch", "publish", "invite"] },
             "args": {},
             "into": { "type": "string" }
           }

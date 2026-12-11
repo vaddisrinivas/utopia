@@ -3,7 +3,7 @@
 // Phones only: Drime's API sends CORS headers for its own origins alone (checked 2026-12-07), so browsers and the Mac app
 // (a web view) can't reach it; Settings offers it on phones.
 import type { Store } from "./folder";
-import { secret, setSecret } from "./secrets";
+import { secret, setSecret } from "../../packages/native/secrets";
 
 const memo: { folder?: number } = {};
 const load = () => import("../../packages/drime/store");

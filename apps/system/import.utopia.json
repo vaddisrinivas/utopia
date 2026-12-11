@@ -1,0 +1,100 @@
+{
+  "name": "Import",
+  "description": "Bring data in from another app's export into one of your lists.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-import",
+    "icon": "📥",
+    "computed": {
+      "/shown": { "@call": "take", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/apps" }, "search": { "@path": "/find" } } }, "n": 8 } }
+    },
+    "actions": {
+      "pick": [{ "native": "sys.import.pick", "args": { "id": { "@path": "/$event/id" } } }],
+      "reset": [{ "native": "sys.import.reset" }, { "set": "/find", "to": "" }],
+      "app": [{ "native": "sys.import.app", "args": { "id": { "@path": "/$event/id" } } }],
+      "list": [{ "native": "sys.import.list", "args": { "name": { "@path": "/$event/name" } } }],
+      "another": [{ "native": "sys.import.back" }],
+      "sure": [{ "native": "sys.import.sure", "args": { "on": true } }],
+      "unsure": [{ "native": "sys.import.sure", "args": { "on": false } }],
+      "append": [{ "native": "sys.import.run", "args": { "how": "append" } }, { "set": "/find", "to": "" }],
+      "replace": [{ "native": "sys.import.run", "args": { "how": "replace" } }, { "set": "/find", "to": "" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "find": "" },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["intro", "err", "sources", "from", "choose", "preview"] },
+          { "id": "intro", "component": "Text", "variant": "caption", "text": "Bring data in from another app's export. Pick where it came from, then the file, then the list it joins." },
+          { "id": "err", "component": "Column", "children": { "componentId": "errCard", "path": "/$sys/import/err" } },
+          { "id": "errCard", "component": "Card", "child": "errText", "@accessibility": { "live": "polite" } },
+          { "id": "errText", "component": "Text", "text": { "@path": "text" } },
+
+          { "id": "sources", "component": "Column", "children": { "componentId": "sourceBtn", "path": "/$sys/import/sources" } },
+          { "id": "sourceBtn", "component": "Button", "variant": "borderless", "child": "sourceBody", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } } },
+          { "id": "sourceBody", "component": "Column", "align": "start", "children": ["sourceLabel", "sourceHint"] },
+          { "id": "sourceLabel", "component": "Text", "text": { "@path": "label" } },
+          { "id": "sourceHint", "component": "Text", "variant": "caption", "text": { "@path": "hint" } },
+
+          { "id": "from", "component": "Column", "children": { "componentId": "fromRow", "path": "/$sys/import/from" } },
+          { "id": "fromRow", "component": "Row", "align": "center", "children": ["fromBody", "resetBtn"] },
+          { "id": "fromBody", "component": "Column", "weight": 1, "children": ["fromTitle", "fromSub"] },
+          { "id": "fromTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "fromSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
+          { "id": "resetBtn", "component": "Button", "variant": "borderless", "child": "resetText", "action": { "event": { "name": "reset" } } },
+          { "id": "resetText", "component": "Text", "text": "Start over" },
+
+          { "id": "choose", "component": "Column", "children": { "componentId": "chooser", "path": "/$sys/import/choose" } },
+          { "id": "chooser", "component": "Column", "children": ["whichApp", "find", "apps", "listsWrap", "none"] },
+          { "id": "whichApp", "component": "Text", "variant": "caption", "text": "Which app receives it?" },
+          { "id": "find", "component": "TextField", "placeholder": "Find an app", "value": { "@path": "/find" }, "@accessibility": { "label": "Find an app to import into" } },
+          { "id": "apps", "component": "Column", "children": { "componentId": "appBtn", "path": "/shown" } },
+          { "id": "appBtn", "component": "Button", "variant": "borderless", "child": "appText", "action": { "event": { "name": "app", "context": { "id": { "@path": "id" } } } } },
+          { "id": "appText", "component": "Text", "text": { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@path": "id" }, "b": { "@path": "/$sys/import/app" } } }, "then": { "@call": "formatString", "args": { "value": "✓ ${icon} ${name}" } }, "else": { "@call": "formatString", "args": { "value": "${icon} ${name}" } } } } },
+          { "id": "listsWrap", "component": "Column", "children": { "componentId": "pickList", "path": "/$sys/import/pickList" } },
+          { "id": "pickList", "component": "Column", "children": ["whichList", "lists"] },
+          { "id": "whichList", "component": "Text", "variant": "caption", "text": "Which list?" },
+          { "id": "lists", "component": "Column", "children": { "componentId": "listBtn", "path": "lists" } },
+          { "id": "listBtn", "component": "Button", "variant": "borderless", "child": "listRow", "action": { "event": { "name": "list", "context": { "name": { "@path": "name" } } } } },
+          { "id": "listRow", "component": "Row", "children": ["listName", "listN"] },
+          { "id": "listName", "component": "Text", "weight": 1, "text": { "@path": "name" } },
+          { "id": "listN", "component": "Text", "variant": "caption", "text": { "@path": "n" } },
+          { "id": "none", "component": "Column", "children": { "componentId": "noneText", "path": "/$sys/import/none" } },
+          { "id": "noneText", "component": "Text", "variant": "caption", "text": "That app has no lists to import into." },
+
+          { "id": "preview", "component": "Column", "children": { "componentId": "review", "path": "/$sys/import/preview" } },
+          { "id": "review", "component": "Column", "children": ["summary", "skipped", "table", "sure", "unsure"] },
+          { "id": "summary", "component": "Text", "variant": "caption", "text": { "@path": "summary" } },
+          { "id": "skipped", "component": "Column", "children": { "componentId": "caption", "path": "skipped" } },
+          { "id": "caption", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
+          { "id": "table", "component": "Column", "children": ["head", "body", "more"], "@accessibility": { "label": "Preview" } },
+          { "id": "head", "component": "Row", "children": { "componentId": "cell", "path": "head" } },
+          { "id": "body", "component": "Column", "children": { "componentId": "bodyRow", "path": "rows" } },
+          { "id": "bodyRow", "component": "Row", "children": { "componentId": "cell", "path": "cells" } },
+          { "id": "cell", "component": "Text", "weight": 1, "text": { "@path": "v" } },
+          { "id": "more", "component": "Column", "children": { "componentId": "caption", "path": "more" } },
+          { "id": "sure", "component": "Column", "children": { "componentId": "sureBox", "path": "sure" } },
+          { "id": "sureBox", "component": "Column", "children": ["sureText", "sureNote", "sureBtns"] },
+          { "id": "sureText", "component": "Text", "text": { "@path": "text" } },
+          { "id": "sureNote", "component": "Text", "variant": "caption", "text": "History keeps a copy, and Undo brings it back." },
+          { "id": "sureBtns", "component": "Row", "justify": "end", "children": ["cancelBtn", "replaceNow"] },
+          { "id": "cancelBtn", "component": "Button", "variant": "borderless", "child": "cancelText", "action": { "event": { "name": "unsure" } } },
+          { "id": "cancelText", "component": "Text", "text": "Cancel" },
+          { "id": "replaceNow", "component": "Button", "variant": "danger", "child": "replaceText", "action": { "event": { "name": "replace" } } },
+          { "id": "replaceText", "component": "Text", "text": "Replace" },
+          { "id": "unsure", "component": "Column", "children": { "componentId": "choices", "path": "unsure" } },
+          { "id": "choices", "component": "Row", "justify": "end", "children": ["backBtn", "replaceBtn", "appendBtn"] },
+          { "id": "backBtn", "component": "Button", "variant": "borderless", "child": "backText", "action": { "event": { "name": "another" } } },
+          { "id": "backText", "component": "Text", "text": "Pick another list" },
+          { "id": "replaceBtn", "component": "Button", "child": "replaceText", "action": { "event": { "name": "sure" } } },
+          { "id": "appendBtn", "component": "Button", "variant": "primary", "child": "appendText", "action": { "event": { "name": "append" } } },
+          { "id": "appendText", "component": "Text", "text": "Append" }
+        ]
+      }
+    }
+  ]
+}

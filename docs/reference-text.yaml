@@ -13,7 +13,10 @@ fields:
   connectors: 'Outside services it calls with the `connector` native: one of your MCP servers by key (`mcp-<name>`) or its own connector. See [Connectors](connectors.md).'
   blocks: 'Component packs it uses: a built-in pack id (`layout`) or its own pack inline.'
   shares: Top-level lists other apps may read, with your consent.
-  uses: Other apps' shared lists it reads (`app/list`), mounted read-only at `/$apps/app/list`.
+  uses: Other apps' shared lists it reads (`app/list`), mounted read-only at `/$apps/app/list`. The older form of `reads`.
+  reads: 'Data-channel topics it reads besides its own (`food.meals`, `food.*`, `settings.theme`). The other app must share the list. Asked for at install; mounted read-only at `/$apps/app/list`.'
+  writes: "Other apps' actions it may run (`tasks.add`), or a setting it may change (`settings.theme`). An app never writes another app's data directly. Asked for at install; each can be switched off."
+  subscribes: "Topics whose messages it hears: another app's events (`timer.done`) or a shell command running (`command.reset_app`). Asked for at install."
   computed: Data path → value worked out from other data, recomputed after every change.
   widget: '1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`.'
   lists: Each top-level list's fields and their types.
@@ -24,30 +27,32 @@ fields:
   migrations: Version → data-only ops that turn the version before's data into it.
   schedule: 'Actions that run on their own: `run`, `every` (${EVERY}), `at` (HH:MM), `days`.'
 components:
-  Text: Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text.
+  Text: "Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: \"center\"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`)."
   Image: A picture from a URL; `description` for screen readers; variants icon, avatar, feature sizes, header.
   Icon: One of the A2UI icon names (add, check, delete, star…).
   Video: A video from a URL.
   AudioPlayer: Plays audio from a URL.
-  Row: Children side by side; `justify`, `align`; a child's `weight` flexes it.
+  Row: "Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points."
   Column: Children stacked.
   List: Repeats a template for each item of a list.
   Card: A raised box around one child.
   Tabs: Tabs, each with a title and a child.
   Modal: A trigger that opens content over the screen.
   Divider: A line.
-  Button: Runs an action when tapped.
+  Button: "Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen."
   TextField: Text input; variants shortText, longText, number, obscured, email, phone, url, code.
-  CheckBox: Yes/no input.
-  ChoicePicker: Pick one or several options, as chips or checkboxes.
+  CheckBox: "Yes/no input. `variant: \"switch\"` draws a switch; with an `action` it runs that instead of writing `value`."
+  ChoicePicker: "Pick one or several options, as chips or checkboxes; `direction: \"horizontal\"` puts the chips on one line that scrolls sideways."
   Slider: A number between min and max.
   DateTimeInput: Date and/or time.
   Stat: A big number tile with label and caption.
   Chart: Bar chart of a list.
   Progress: 'A progress bar: value of max.'
-  Glyph: Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…).
+  Board: 'Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.'
+  Glyph: "Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted)."
   Plot: Line, area, bar, stacked, pie, donut, radar or pyramid chart.
-  Calendar: Month view with dots on dated items; pick a day.
+  Calendar: Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them).
+  TimeGrid: Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize.
   Heatmap: Contribution grid of dated items.
   QR: A QR code of a value.
   Markdown: Rich text from Markdown.
@@ -60,9 +65,11 @@ components:
   Confetti: Bursts each time `when` turns true.
   Countdown: Live days/hours/minutes/seconds to a time; runs an action at zero.
   Carousel: Swipeable cards from a list.
-  Avatar: Initials or a picture.
+  Avatar: "Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile."
   Badge: A small pill with a tone and icon.
   Ring: A progress ring.
+  RichText: "A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction)."
+  Sketch: "Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it)."
 ops:
   set: 'Set a value: `{"set": "/path", "to": v}`.'
   add: Add an item to a list (gets `id` and `at`); `top` puts it first.
@@ -101,12 +108,14 @@ natives:
   dictate: Spoken words as text.
   record: Record a voice note; call again to stop.
   pickContact: 'Pick a contact: `{name, phone, email}`.'
-  addEvent: Add an event to the device calendar.
+  addEvent: 'Add an event to the device calendar (`title, at, minutes, place, notes, allDay, tz, rule`).'
   unlock: Face ID, Touch ID or fingerprint check.
-  pickFile: 'Pick a file: `{name, size, uri}`.'
+  pickFile: 'Pick a file: `{name, size, uri}`; with `text: true`, a text file''s words: `{text}` (.ics, .csv).'
   fetch: GET JSON from a host listed in `hosts`.
   tool: Run one of Utopia's built-in offline tools.
-  shareFile: Share a file.
+  shareFile: 'Share a file: a tool''s, or text the app made as `{name, text, mime}` (an .ics invite).'
+  publish: "Puts an event on the data channel under the app's own id: `{\"native\": \"publish\", \"args\": {\"event\": \"done\", \"data\": …}}` becomes topic `<app>.done`. Apps and workflows that were granted it hear it."
+  invite: "Opens the app's live-share sheet: start sharing, invite people (QR or link), see who's in and their roles. Who it's shared with is at `/$apps/$share` (`on`, `role`, `count`, `members`, `options` for a person picker)."
   paste: Clipboard text.
   print: Print Markdown text.
   pdf: Make and share a PDF.
@@ -119,7 +128,7 @@ natives:
   settings: Open the system settings.
   motion: Tilt, or wait for a shake.
   pressure: Air pressure and altitude.
-  events: Upcoming calendar events.
+  events: 'The phone calendar''s events, `days` ahead and `back` days before: `{id, title, start, end, place, allDay, notes, updated, rule}`.'
   address: Street address from GPS.
   badge: Number on the app icon.
   savePhoto: Save a photo to the library.

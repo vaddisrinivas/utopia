@@ -202,7 +202,7 @@ export type Wrap = { open(theirs: Json, rev: number): Json; seal(merged: Json, r
  */
 export type Io = { get(): Promise<{ rev: number; blob?: string; fork?: boolean }>; put(rev: number, blob: string): Promise<boolean> };
 /** A relay over HTTP (scripts/relay.mts): GET and PUT /s/<id>, 409 when the revision moved on. */
-export const httpIo = (relay: string, id: string): Io => {
+const httpIo = (relay: string, id: string): Io => {
   const url = `${relay.replace(/\/$/, "")}/s/${id}`;
   return {
     get: () => fetch(url).then((r) => (r.ok ? r.json() : { rev: 0 })),
@@ -233,7 +233,7 @@ export async function syncOnce(relay: string | Io, code: string, base: Json, min
 /** Merging two vaults: per entry the newer `at`, ties by blob, so both devices pick the same. */
 /** Secrets and settings as vault.ts seals them: entry name → when it last changed and its sealed value. */
 export type Vault = Record<string, { at: number; blob: string }>;
-export function vaultMerge(a: unknown, b: unknown): Vault | undefined {
+function vaultMerge(a: unknown, b: unknown): Vault | undefined {
   const A = (a ?? {}) as Vault, B = (b ?? {}) as Vault, out: Vault = {};
   for (const n of [...new Set([...Object.keys(A), ...Object.keys(B)])].sort()) {
     const x = A[n], y = B[n];

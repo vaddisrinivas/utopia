@@ -1,7 +1,7 @@
 # money — Money
 
 ## data
-start #de02d8be45 expenses:[18] budgets:[6] income:number bills:[5] goals:[3] accounts:[4] draft:object bdraft:object gdraft:object adraft:object ui:object view:object
+start #35642ac302 expenses:[18] budgets:[6] income:number bills:[5] goals:[3] accounts:[4] draft:object bdraft:object gdraft:object adraft:object ui:object view:object deposits:[2] transfers:[0] rules:[0] presets:[0] imp:object tdraft:object rdraft:object sdraft:object mdraft:object
 computed /view/month = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#0a997ec00b
 computed /view/s/month = 935.7
 computed /view/s/today = 0
@@ -14,7 +14,7 @@ computed /view/bycat = [{"label":"Bills","value":327},{"label":"Food","value"…
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/list = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#0a997ec00b
 computed /view/recent = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#81881de986
-computed /view/bills = [{"amount":220,"cat":"Bills","day":1,"id":"bl1","name"…#cfccee6f82
+computed /view/bills = [{"amount":220,"auto":false,"cat":"Bills","day":1,"id"…#25069d22ca
 computed /view/s/bills_total = 382.99
 computed /view/s/bills_paid = 0
 computed /view/s/bills_due = 382.99
@@ -31,9 +31,35 @@ computed /view/s/owe = 60
 computed /view/s/owed = 155.86
 computed /view/s/group = -214.33
 computed /view/shared_on = true
+computed /view/imp/cols = []
+computed /view/imp/map = {"amount":null,"credit":null,"date":null,"dates":"auto…#7cd3cd3940
+computed /view/imp/rows = []
+computed /view/imp/new = []
+computed /view/imp/show = []
+computed /view/imp/s/new = 0
+computed /view/imp/s/dup = 0
+computed /view/imp/s/all = 0
+computed /view/acct_opts = [{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
+computed /view/rep/after = "2026-02-28"
+computed /view/rep/before = "9999"
+computed /view/rep/out = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#0a997ec00b
+computed /view/rep/in = [{"account":"Checking","amount":1800,"date":"2026-12-0…#acb407afd3
+computed /view/rep/bycat = [{"label":"Bills","value":327},{"label":"Food","value"…#c644259ccd
+computed /view/rep/s/out = 935.7
+computed /view/rep/s/in = 3600
+computed /view/rep/s/net = 2664.3
+computed /view/rep/spent = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+computed /view/rep/income = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+computed /view/rep/net = [{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
+computed /view/rep/worth = [{"label":"Oct","month":"2025-10","value":3328.2},{"la…#5b56e54d6e
+computed /view/transfers = []
+computed /view/goals_plan = [{"by":"","id":"g1","left":1750,"monthly":0,"name":"Em…#f57136fa24
+computed /view/budgets_roll = [{"available":450,"carry":0,"cat":"Food","icon":"🍜","i…#2ff5596e03
+computed /view/s/aom = 33
+computed /view/rec/open = 0
 reload same; reopen same
 without /expenses: filled
-migrate 0→1: /$golden = 79; /$version = 1
+migrate 0→1: /$golden = 144; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,6 +103,13 @@ newer data kept: 2
           Text#b_goals_t text="🎯 Goals"
         Button#b_worth action=worth{}
           Text#b_worth_t text="🏦 Accounts"
+      Row#nav2 justify="spaceBetween"
+        Button#b_import action=import{}
+          Text#b_import_t text="🏦 Import"
+        Button#b_report action=report{}
+          Text#b_report_t text="📊 Reports"
+        Button#b_rules action=rules{}
+          Text#b_rules_t text="🏷️ Rules"
     Card#cat_card
       Plot#cat variant="donut" title="This month by category" data=[{"label":"Bills","value":327},{"label":"Food","value"…#c644259ccd
     Card#trend_card
@@ -86,13 +119,14 @@ newer data kept: 2
       Button#b_budgets action=budgets{} variant="borderless" @accessibility={"label":"Plan income and budgets"}
         Text#b_budgets_t text="Plan"
     List#budget_list
-      rows /budgets ×6
+      rows /view/budgets_roll ×6
         Column#bg
           Row#bg_top align="center"
             Text#bg_name text="🍜 **Food**" weight=1
             Text#bg_amt text="273 / 450" variant="caption"
+          Text#x_roll variant="caption" text=""
           Progress#bg_bar value=272.5 max=450
-        … 5 more rows #14ebc444e2
+        … 5 more rows #b16aa7a7f0
     Text#budget_empty text="" variant="caption"
     Column#sh_card
       Text#sh_t text="### 🤝 Shared with friends"
@@ -112,11 +146,12 @@ newer data kept: 2
             Column#r_info weight=1
               Text#r_name text="**Groceries**"
               Text#r_meta text="Sun, Dec 6" variant="caption"
+            Text#r_flag text=∅
             Badge#r_tag text="Food" tone="accent"
             Text#r_amt text="**64.20**"
             Button#r_edit action=edit{"cat":"Food","id":"e1"} variant="borderless" @accessibility={"label":"Edit expense"}
               Text#r_edit_t text="Edit"
-        … 7 more rows #a13df395e0
+        … 7 more rows #6508d35ed9
     Button#b_more action=more{} variant="borderless"
       Text#b_more_t text="Show more"
     Text#empty text="" variant="caption"
@@ -133,10 +168,15 @@ newer data kept: 2
     Image#f_photo variant="mediumFeature" url="" description="Receipt"
     Button#b_photo action=photo{}
       Text#b_photo_t text="🧾 Receipt photo"
+    ChoicePicker#f_account label="Account" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
+    CheckBox#f_cleared label="Cleared: it's on a bank statement" value=false
+    ChoicePicker#f_flag label="Flag" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🔴","value":"🔴"},{"label":"🟠","value":"🟠"},{…#0a47a9e5c4
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
     Button#del action=remove{} variant="borderless"
       Text#del_t text=""
+    Button#b_split action=split{} variant="borderless"
+      Text#b_split_t text="✂️ Split into another category"
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
@@ -165,6 +205,8 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Text#t text="## 🧾 Bills" weight=1
+      Button#b_post action=post_due{} variant="borderless" @accessibility={"label":"Log bills set to pay themselves that are due"}
+        Text#b_post_t text="Log due"
       Button#b_new action=new_bill{} variant="primary"
         Text#b_new_t text="+ Bill"
     Row#stats
@@ -196,6 +238,7 @@ newer data kept: 2
     TextField#f_amount label="Amount" variant="number" value=0 placeholder="0.00" @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     TextField#f_day label="Due day of the month (1–31)" variant="number" value=1 @checks=[{"condition":{"valid":true},"message":"A day from 1 to 31"}]
     ChoicePicker#f_cat label="Category" displayStyle="chips" variant="mutuallyExclusive" value=["Bills"] options=[{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#861cfccbde
+    CheckBox#f_auto label="Log it by itself on its day" value=false
     Button#save action=save_bill{} variant="primary"
       Text#save_t text="Save"
     Button#del action=del_bill{} variant="borderless"
@@ -215,19 +258,20 @@ newer data kept: 2
     Progress#all value=2030 max=5700 label="All goals"
     TextField#f_topup label="Amount to add" variant="number" value=50 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     List#list
-      rows /goals ×3
+      rows /view/goals_plan ×3
         Card#r
           Column#r_col
             Row#r_top align="center"
               Column#r_info weight=1
                 Text#r_name text="**Emergency fund**"
                 Text#r_meta text="1,250 of 3,000 · 42%" variant="caption"
+                Text#r_need variant="caption" text=""
               Button#r_add action=add_money{"id":"g1"} variant="borderless" @accessibility={"label":"Add money to this goal"}
                 Text#r_add_t text="+ Add"
               Button#r_edit variant="borderless" action=edit_goal{"id":"g1"} @accessibility={"label":"Edit goal"}
                 Icon#r_edit_i name="edit"
             Progress#r_bar value=1250 max=3000
-        … 2 more rows #05ec4b53f7
+        … 2 more rows #89e21b5b9b
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
       Text#close_t text="Done"
@@ -238,6 +282,7 @@ newer data kept: 2
     TextField#f_name label="Goal" variant="shortText" value="" placeholder="e.g. Holiday" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cb925f6364
     TextField#f_target label="Target" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     TextField#f_saved label="Saved so far" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
+    DateTimeInput#f_by label="Reach it by (optional)" enableDate=true value=""
     Button#save action=save_goal{} variant="primary"
       Text#save_t text="Save"
     Button#del action=del_goal{} variant="borderless"
@@ -249,6 +294,8 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Text#t text="## 🏦 Net worth" weight=1
+      Button#b_move action=transfer{} variant="borderless"
+        Text#b_move_t text="↔️ Move"
       Button#b_new action=new_acct{} variant="primary"
         Text#b_new_t text="+ Account"
     Row#stats
@@ -266,9 +313,11 @@ newer data kept: 2
               Text#r_name text="**Checking**"
               Badge#r_kind text="Asset" tone="good"
             TextField#r_bal label="Balance" variant="number" value=2340.5 weight=1
+            Button#r_rec action=reconcile{"id":"a1"} variant="borderless" @accessibility={"label":"Reconcile this account"}
+              Text#r_rec_t text="Reconcile"
             Button#r_edit variant="borderless" action=edit_acct{"id":"a1","kind":"Asset"} @accessibility={"label":"Edit account"}
               Icon#r_edit_i name="edit"
-        … 3 more rows #78c99fb17c
+        … 3 more rows #de6e80c555
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
       Text#close_t text="Done"
@@ -286,15 +335,137 @@ newer data kept: 2
     Button#cancel action=cancel_acct{} variant="borderless"
       Text#cancel_t text="Cancel"
 
+## screen import
+  Column#root
+    Text#t text="## 🏦 Import a statement"
+    Text#sub text="CSV, OFX, QFX or QIF from your bank's website. It is …#7f7e9861e3 variant="caption"
+    Button#b_pick action=imp_pick{} variant="primary"
+      Text#b_pick_t text="📄 Pick a file"
+    Text#file text="No file yet" variant="caption"
+    Text#saved_h text=""
+    List#saved
+      rows /presets ×0
+    ChoicePicker#f_preset label="Bank layout (CSV)" displayStyle="chips" variant="mutuallyExclusive" value=["auto"] options=[{"label":"Guess from the columns","value":"auto"},{"l…#25bdda3c02
+    Text#map_h text="Columns, for a CSV. Leave any blank to guess it." variant="caption"
+    ChoicePicker#f_date label="Date" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_payee label="Payee" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_amount label="Amount (one column)" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_debit label="Or money out" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_credit label="And money in" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_memo label="Memo" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[]
+    ChoicePicker#f_dates label="Dates look like" displayStyle="chips" variant="mutuallyExclusive" value=["auto"] options=[{"label":"Guess","value":"auto"},{"label":"12/31/2026…#9ffa7d9870
+    CheckBox#f_flip label="Spending shows as positive in this file" value=false
+    ChoicePicker#f_acct label="Into account" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
+    Row#stats
+      Stat#st_new label="New" value=0
+      Stat#st_dup label="Already here" value=0
+    List#list
+      rows /view/imp/show ×0
+    TextField#f_save label="Save these columns as a bank" variant="shortText" value="" placeholder="e.g. My bank"
+    Button#go action=imp_go{} variant="primary"
+      Text#go_t text="Import"
+    Button#cancel action=done{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen rules
+  Column#root
+    Text#t text="## 🏷️ Payee rules"
+    Text#sub text="When a payee has these words, imported lines get this…#929e4d1edc variant="caption"
+    TextField#f_match label="When the payee has" variant="shortText" value="" placeholder="e.g. blue cup"
+    ChoicePicker#f_cat label="Category" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#861cfccbde
+    TextField#f_rename label="Rename the payee to (optional)" variant="shortText" value="" placeholder="e.g. Blue Cup Coffee"
+    Button#add action=add_rule{} variant="primary"
+      Text#add_t text="Add rule"
+    List#list
+      rows /rules ×0
+    Text#empty text="No rules yet." variant="caption"
+    Button#close action=done{} variant="borderless"
+      Text#close_t text="Done"
+
+## screen report
+  Column#root
+    Text#t text="## 📊 Reports"
+    ChoicePicker#f_rng label="Period" displayStyle="chips" variant="mutuallyExclusive" value=["this"] options=[{"label":"This month","value":"this"},{"label":"Last …#7c48c90841
+    Row#stats
+      Stat#st_out label="Spent" value=935.7
+      Stat#st_in label="Income" value=3600
+      Stat#st_net label="Net" value=2664.3
+      Stat#st_aom label="Age of money" value=33 caption="days"
+    Card#c1
+      Plot#p1 variant="donut" title="Spending by category" data=[{"label":"Bills","value":327},{"label":"Food","value"…#c644259ccd
+    Card#c2
+      Plot#p2 variant="bar" title="Spending by month" data=[{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+    Card#c3
+      Plot#p3 variant="bar" title="Income by month" data=[{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+    Card#c4
+      Plot#p4 variant="bar" title="Income less spending, by month" data=[{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
+    Card#c5
+      Plot#p5 variant="line" title="Net worth" data=[{"label":"Oct","month":"2025-10","value":3328.2},{"la…#5b56e54d6e
+    Text#note text="Income is what you import or log as money in. Net wor…#d06a1e0dd4 variant="caption"
+    Text#house text="👪 Budget together: open the menu → Share data live, a…#8d6d9ce34d variant="caption"
+    Button#close action=done{} variant="borderless"
+      Text#close_t text="Done"
+
+## screen transfer
+  Column#root
+    Text#t text="## ↔️ Move money"
+    Text#sub text="Between your accounts: paying a card or loan lowers w…#4ffa6658df variant="caption"
+    ChoicePicker#f_from label="From" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
+    ChoicePicker#f_to label="To" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
+    TextField#f_amt label="Amount" variant="number" value=0 placeholder="0.00"
+    Button#save action=save_transfer{} variant="primary"
+      Text#save_t text="Move"
+    Text#mv_h text="**Or move budget between categories**"
+    ChoicePicker#mv_from label="From category" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Food","value":"Food"},{"label":"Transport",…#ef0a33c0af
+    ChoicePicker#mv_to label="To category" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Food","value":"Food"},{"label":"Transport",…#ef0a33c0af
+    TextField#mv_amt label="Amount a month" variant="number" value=0 placeholder="0.00"
+    Button#mv_save action=move_budget{} variant="primary"
+      Text#mv_save_t text="Move budget"
+    Text#h text="**Recent moves**"
+    List#list
+      rows /view/transfers ×0
+    Button#close action=done{} variant="borderless"
+      Text#close_t text="Done"
+
+## screen split
+  Column#root
+    Text#t text="## ✂️ Split"
+    Text#sub text="Part of 0 for  goes to another category; the rest stays." variant="caption"
+    TextField#f_amt label="Amount to split off" variant="number" value=0 placeholder="0.00"
+    ChoicePicker#f_cat label="Category" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#861cfccbde
+    Button#save action=save_split{} variant="primary"
+      Text#save_t text="Split"
+    Button#cancel action=done{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
+## screen reconcile
+  Column#root
+    Text#t text="## ✅ Reconcile "
+    Text#sub text="Enter the balance on your bank's statement. Every lin…#3c7e3d454d variant="caption"
+    Row#stats
+      Stat#st_bal label="Balance here" value=∅
+      Stat#st_open label="Not cleared" value=0
+    TextField#f_bal label="Balance on the statement" variant="number" value=0
+    Button#save action=save_reconcile{} variant="primary"
+      Text#save_t text="Reconcile"
+    Button#cancel action=done{} variant="borderless"
+      Text#cancel_t text="Cancel"
+
 ## actions
 add_money button={"id":"g1"} toast=["Added 50 to Emergency fund · 1300 of 3000"] native=[["haptic",null]]
   /goals/0/saved = 1300
+  /ui/goal/by = ""
   /ui/goal/id = "g1"
   /ui/goal/name = "Emergency fund"
   /ui/goal/saved = 1300
   /ui/goal/target = 3000
+  /view/goals_plan/0/left = 1700
+  /view/goals_plan/0/pct = 43
+  /view/goals_plan/0/saved = 1300
   /view/s/saved = 2080
   headless ok "That goal is gone" #915171f76a
+add_rule button={} toast=["Enter payee words and pick a category"]
+  headless ok "Enter payee words and pick a category" #eb63b453be
 bills button={} →bills
   headless ok "Done" #eb63b453be
 budgets button={} →budgets
@@ -315,16 +486,24 @@ del_bill button={}
   headless ok "Done" #eb63b453be
 del_goal button={}
   headless ok "Done" #eb63b453be
+del_preset args={} toast=["Bank removed"]
+  headless ok "Bank removed" #eb63b453be
+del_rule args={} toast=["Rule removed"]
+  headless ok "Rule removed" #eb63b453be
 done button={}
   headless ok "Done" #eb63b453be
 edit button={"cat":"Food","id":"e1"} →add
+  /draft/account = [null]
   /draft/amount = 64.2
   /draft/cat = ["Food"]
+  /draft/cleared = ∅
   /draft/date = "2026-12-06"
+  /draft/flag = [null]
   /draft/id = "e1"
   /draft/name = "Groceries"
   /ui/editing = "e1"
-  headless ok "Done" #fb5166171e
+  /ui/was_cat = "Food"
+  headless ok "Done" #be7429b038
 edit_acct button={"id":"a1","kind":"Asset"} →account
   /adraft/balance = 2340.5
   /adraft/id = "a1"
@@ -347,10 +526,23 @@ edit_goal button={"id":"g1"} →goal
   headless ok "That goal is gone" #eb63b453be
 goals button={} →goals
   headless ok "Done" #eb63b453be
+imp_go button={} toast=["Pick a file first"]
+  headless ok "Pick a file first" #eb63b453be
+imp_pick button={} toast=["That file is empty"] native=[["pickFile",{"text":true}]]
+  /imp/file/name = "a.pdf"
+  /imp/file/size = 1200
+  /imp/file/uri = "file:///docs/a.pdf"
+imp_use args={} toast=["That bank is gone"]
+  /ui/row = ∅
+  headless ok "That bank is gone" #d4935ababa
+import button={} →import
+  headless ok "Done" #eb63b453be
 more button={}
   /ui/shown = 18
   /view/recent = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#0a997ec00b
   headless ok "Done" #23d6a81535
+move_budget button={} toast=["Enter an amount"]
+  headless ok "Enter an amount" #eb63b453be
 new button={} →add
   /draft/date = "2026-03-14"
   headless ok "Done" #30137d46fb
@@ -364,15 +556,30 @@ pay button={"id":"bl1"} toast=["Paid Rent share · logged 220 today"] native=[["
   /bills/0/paid = "2026-03"
   /expenses = [{"amount":220,"at":"2026-03-14T15:09:26.000Z","cat":"…#10694b8dac
   /ui/bill/amount = 220
+  /ui/bill/auto = false
   /ui/bill/cat = "Bills"
   /ui/bill/day = 1
   /ui/bill/id = "bl1"
   /ui/bill/name = "Rent share"
   /ui/bill/paid = "2026-12"
   /view/bills/0/paid = "2026-03"
+  /view/budgets_roll/3/available = 130
+  /view/budgets_roll/3/spent = 220
   /view/bycat/0/value = 547
   /view/list = [{"amount":64.2,"cat":"Food","date":"2026-12-06","id":…#b5123a7d21
   /view/month = [{"amount":220,"at":"2026-03-14T15:09:26.000Z","cat":"…#10694b8dac
+  /view/rep/bycat/0/value = 547
+  /view/rep/net/5/out = 220
+  /view/rep/net/5/value = -220
+  /view/rep/out = [{"amount":220,"at":"2026-03-14T15:09:26.000Z","cat":"…#10694b8dac
+  /view/rep/s/net = 2444.3
+  /view/rep/s/out = 1155.7
+  /view/rep/spent/5/value = 220
+  /view/rep/worth/0/value = 3548.2
+  /view/rep/worth/1/value = 3548.2
+  /view/rep/worth/2/value = 3548.2
+  /view/rep/worth/3/value = 3548.2
+  /view/rep/worth/4/value = 3548.2
   /view/s/bills_due = 162.99
   /view/s/bills_open = 4
   /view/s/bills_paid = 220
@@ -384,13 +591,26 @@ pay button={"id":"bl1"} toast=["Paid Rent share · logged 220 today"] native=[["
   headless ok "That bill is gone" #46b91f46fe
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+post_due button={}
+  headless ok "Done" #eb63b453be
 quick button={"cat":"Food","name":"Coffee"} →add
   /draft/cat = ["Food"]
   /draft/date = "2026-03-14"
   /draft/name = "Coffee"
   headless ok "Done" #418bc866d8
+reconcile button={"id":"a1"} →reconcile
+  /ui/ra/balance = 2340.5
+  /ui/ra/id = "a1"
+  /ui/ra/kind = "Asset"
+  /ui/ra/name = "Checking"
+  /ui/rbal = 2340.5
+  headless ok "Done" #6843d18f4b
 remove button={} toast=["Expense deleted"]
   headless ok "Expense deleted" #eb63b453be
+report button={} →report
+  headless ok "Done" #eb63b453be
+rules button={} →rules
+  headless ok "Done" #eb63b453be
 save button={} toast=["Enter an amount"]
   headless ok "Enter an amount" #eb63b453be
 save_acct button={} toast=["Name the account"]
@@ -399,42 +619,104 @@ save_bill button={} toast=["Name the bill"]
   headless ok "Name the bill" #eb63b453be
 save_goal button={} toast=["Name the goal"]
   headless ok "Name the goal" #eb63b453be
+save_reconcile button={} toast=["Pick an account to reconcile"]
+  headless ok "Pick an account to reconcile" #eb63b453be
+save_split button={} toast=["Split off less than the whole amount"]
+  headless ok "Split off less than the whole amount" #eb63b453be
+save_transfer button={} toast=["Enter an amount"]
+  headless ok "Enter an amount" #eb63b453be
 share button={} native=[["share","💸 This month: spent 935.7 of 1350 (414.3 left)\n• Bills\n• Food\n• Shopping\n• Fun\n• Transport\n• Health"]]
+split button={} toast=["Save it first, then split it"]
+  headless ok "Save it first, then split it" #eb63b453be
+transfer button={} →transfer
+  headless ok "Done" #eb63b453be
 worth button={} →worth
   headless ok "Done" #eb63b453be
 
-## expressions ×114
+## expressions ×224
 {"@call":"add","args":{"a":{"@call":"daysB…#d0cfcd7237 → 18
+{"@call":"ageOfMoney","args":{"income":{"@…#54d4be22c5 → 33
 {"@call":"and","args":{"values":[{"@call":…#868ebb2c50 → false
+{"@call":"and","args":{"values":[{"@call":…#72cd97f1a0 → false
+{"@call":"bankPresets","args":{}} → [{"label":"Guess from the columns","value":"au…#25bdda3c02
+{"@call":"categorize","args":{"cat":"cat",…#493e691fa7 → []
+{"@call":"concat","args":{"values":[{"@cal…#d6892b71b1 → " → "
 {"@call":"concat","args":{"values":[{"@cal…#7810e60bc4 → "March: 5 still to pay. Pay marks a bill paid …#2a643d077d
 {"@call":"concat","args":{"values":[{"@cal…#118825116f → "💸 This month: spent 935.7 of 1350 (414.3 left…#7df10a22d7
 {"@call":"concat","args":{"values":[{"@cal…#d55736e0ef → "936 / "
+{"@call":"concat","args":{"values":[{"@pat…#c905367fb9 → ""
+{"@call":"concat","args":{"values":[{"@pat…#f067ddc57a → "-"
+{"@call":"count","args":{"list":{"@path":"…#fbd71110ab → 0
+{"@call":"count","args":{"list":{"@path":"…#b0a9f2b914 → 0
 {"@call":"daily","args":{"date":"date","da…#8a2aec86bb → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@path":"/$even…#c158209859 → false
 {"@call":"eq","args":{"a":{"@path":"/ui/bi…#ca36fb87b2 → false
 {"@call":"filter","args":{"above":{"date":…#2f6e7f432b → [{"amount":64.2,"cat":"Food","date":"2026-12-0…#0a997ec00b
+{"@call":"filter","args":{"above":{"date":…#c64ba5476d → [{"account":"Checking","amount":1800,"date":"2…#acb407afd3
+{"@call":"filter","args":{"above":{"date":…#3780adf2ca → [{"amount":64.2,"cat":"Food","date":"2026-12-0…#0a997ec00b
+{"@call":"filter","args":{"below":{"day":{…#7e370d7ca3 → []
+{"@call":"filter","args":{"list":{"@path":…#6683dd681e → [{"amount":64.2,"cat":"Food","date":"2026-12-0…#0a997ec00b
+{"@call":"filter","args":{"list":{"@path":…#aa89cfcd84 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#5f81c17958 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
 {"@call":"find","args":{"id":{"@path":"/$e…#db47f77606 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#a9c7f479d2 → null
+{"@call":"first","args":{"value":{"@call":…#8acc1cb73e → null
+{"@call":"first","args":{"value":{"@call":…#a973213137 → null
+{"@call":"first","args":{"value":{"@call":…#0a10731b9f → null
+{"@call":"first","args":{"value":{"@call":…#7c152ebc8d → null
 {"@call":"first","args":{"value":{"@call":…#b8d69e6810 → "Food"
+{"@call":"first","args":{"value":{"@path":…#a0efde3f81 → null
 {"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → null
+{"@call":"first","args":{"value":{"@path":"/draft/flag"}}} → null
+{"@call":"first","args":{"value":{"@path":"/imp/account"}}} → null
+{"@call":"first","args":{"value":{"@path":…#e57578e13c → null
+{"@call":"first","args":{"value":{"@path":…#95c9d337bb → null
+{"@call":"first","args":{"value":{"@path":"/imp/map/date"}}} → null
+{"@call":"first","args":{"value":{"@path":…#6fdfa2005e → "auto"
+{"@call":"first","args":{"value":{"@path":…#3c630716fd → null
+{"@call":"first","args":{"value":{"@path":"/imp/map/memo"}}} → null
+{"@call":"first","args":{"value":{"@path":…#4576e5ad70 → null
+{"@call":"first","args":{"value":{"@path":"/sdraft/cat"}}} → null
+{"@call":"first","args":{"value":{"@path":"/tdraft/from"}}} → null
 {"@call":"formatDate","args":{"format":"yy…#4f8666f21f → "2026-03"
 {"@call":"formatString","args":{"value":"#…#0b048faf36 → "# 935.70"
+{"@call":"formatString","args":{"value":"#…#ad2743b6a1 → "## ✅ Reconcile "
 {"@call":"formatString","args":{"value":"$…#83a4e57c22 → " is already paid this month"
+{"@call":"formatString","args":{"value":"$…#41a9a7f770 → " only has  a month"
+{"@call":"formatString","args":{"value":"$…#55dadcc27e → " ·  · "
+{"@call":"formatString","args":{"value":"$…#d281b155cb → " ·  · NaN"
 {"@call":"formatString","args":{"value":"$…#543e8e0e90 → ""
 {"@call":"formatString","args":{"value":"$…#20a758fb51 → "NaN · day  · "
+{"@call":"formatString","args":{"value":"$…#2e5e948260 → "NaN"
 {"@call":"formatString","args":{"value":"$…#fafeded0b6 → "NaN of NaN · 0%"
 {"@call":"formatString","args":{"value":"$…#ab52c6c935 → " ****"
+{"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"*…#a5686d241e → "**NaN**"
+{"@call":"formatString","args":{"value":"*…#b096780789 → "**** →  "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"I…#61e5d9320a → "Imported 0 · skipped 0 already here"
+{"@call":"formatString","args":{"value":"L…#a412c4ca69 → "Logged 0 due bills"
 {"@call":"formatString","args":{"value":"M…#9ce8b37362 → "Monthly budget: 1350"
 {"@call":"formatString","args":{"value":"P…#d0b83da87c → "Paid  · logged  today"
+{"@call":"formatString","args":{"value":"P…#e0ba417068 → "Part of 0 for  goes to another category; the rest stays."
+{"@call":"formatString","args":{"value":"S…#31d929ffc5 → "Split off 0 · 0 stays"
+{"@call":"formatString","args":{"value":"U…#2f64e6697f → "Using "
 {"@call":"formatString","args":{"value":"o…#baa087c861 → "of 1,350 budget · **23/day** to stay on track"
+{"@call":"gt","args":{"a":{"@path":"/$even…#4ba4ce270b → false
+{"@call":"gt","args":{"a":{"@path":"/mdraf…#d0cb57e9bf → false
+{"@call":"gt","args":{"a":{"@path":"/ui/n"},"b":0}} → false
 {"@call":"gt","args":{"a":{"@path":"/view/s/left"},"b":0}} → true
+{"@call":"if","args":{"condition":{"@call"…#4c9bba1834 → "9999"
+{"@call":"if","args":{"condition":{"@call"…#d75e472971 → "2026-02-28"
+{"@call":"if","args":{"condition":{"@call"…#8022207c6d → "Reconciled: it matches"
 {"@call":"if","args":{"condition":{"@call"…#452c8b6b22 → "good"
 {"@call":"if","args":{"condition":{"@call"…#50abb060d4 → "Late"
 {"@call":"if","args":{"condition":{"@call"…#41743682cf → "bad"
 {"@call":"if","args":{"condition":{"@call"…#3b9b089580 → "**450** left to assign: raise a limit or put it toward a goal."
+{"@call":"if","args":{"condition":{"@call"…#26dbe2a253 → ""
+{"@call":"if","args":{"condition":{"@call"…#63edb34d67 → ""
 {"@call":"if","args":{"condition":{"@call"…#baf1698256 → "Asset"
 {"@call":"if","args":{"condition":{"@call"…#9471cf4774 → "Bills"
 {"@call":"if","args":{"condition":{"@call"…#f15429824c → ""
@@ -442,6 +724,10 @@ worth button={} →worth
 {"@call":"if","args":{"condition":{"@call"…#f11cf8ac6b → ""
 {"@call":"if","args":{"condition":{"@call"…#6030120ce8 → ""
 {"@call":"if","args":{"condition":{"@call"…#c68ae20ed8 → ""
+{"@call":"if","args":{"condition":{"@call"…#95fb4ec0e1 → "No file yet"
+{"@call":"if","args":{"condition":{"@call"…#b3620ecb8d → "Pick a file first"
+{"@call":"if","args":{"condition":{"@call"…#c3868c3d24 → ""
+{"@call":"if","args":{"condition":{"@call"…#fbb59d3359 → "No rules yet."
 {"@call":"if","args":{"condition":{"@call"…#3dc3252c54 → "## New account"
 {"@call":"if","args":{"condition":{"@call"…#71c55429bf → ""
 {"@call":"if","args":{"condition":{"@call"…#16b2c2d221 → "## New bill"
@@ -450,34 +736,62 @@ worth button={} →worth
 {"@call":"if","args":{"condition":{"@call"…#2e2c751ff5 → ""
 {"@call":"if","args":{"condition":{"@call"…#27a09dc334 → "## New goal"
 {"@call":"if","args":{"condition":{"@call"…#7273145d99 → ""
+{"@call":"if","args":{"condition":{"@call"…#2dd64a1cea → []
+{"@call":"if","args":{"condition":{"@call"…#dc24b69fb6 → []
+{"@call":"if","args":{"condition":{"@call"…#c04bbe44d4 → []
+{"@call":"if","args":{"condition":{"@call"…#2c5d874bfd → []
+{"@call":"if","args":{"condition":{"@call"…#b22ab132bb → []
+{"@call":"if","args":{"condition":{"@call"…#8248af06b2 → []
+{"@call":"if","args":{"condition":{"@call"…#8b766e55e1 → []
 {"@call":"if","args":{"condition":{"@call"…#e1d5ce4cfd → ""
 {"@call":"if","args":{"condition":{"@call"…#7cc1f7b01c → "Show more"
 {"@call":"if","args":{"condition":{"@call"…#791640f211 → "🎉  reached its target"
 {"@call":"if","args":{"condition":{"@call"…#8500353bfb → "No category picked: type what it was for and …#3f048b31ed
+{"@call":"if","args":{"condition":{"@path"…#88b0b4fbdc → null
 {"@call":"if","args":{"condition":{"@path"…#ad3101ec74 → "On track this month"
 {"@call":"if","args":{"condition":{"@path"…#7ef3db6a56 → "Saved · 414.3 left this month"
 {"@call":"if","args":{"condition":{"@path"…#b015d362d3 → "good"
 {"@call":"if","args":{"condition":{"@path"…#cbf7223187 → "mdi:check-circle"
 {"@call":"if","args":{"condition":{"@path"…#e75b234ce0 → "Unsettled debts from Split Bills and your net…#e6898540a9
+{"@call":"if","args":{"condition":{"@path"…#dd1b22ebf8 → "New"
+{"@call":"if","args":{"condition":{"@path"…#c00d5ed1ed → "good"
 {"@call":"isEmpty","args":{"value":{"@call…#261b6367c6 → true
 {"@call":"isEmpty","args":{"value":{"@call…#ec5ecacd4f → true
 {"@call":"isEmpty","args":{"value":{"@call…#11a2cb0a9e → true
 {"@call":"isEmpty","args":{"value":{"@call…#0567bf76ce → true
+{"@call":"isEmpty","args":{"value":{"@call…#89e49b3863 → true
+{"@call":"isEmpty","args":{"value":{"@path…#e52d7b57e6 → true
 {"@call":"isEmpty","args":{"value":{"@path…#1eb0fce314 → true
 {"@call":"isEmpty","args":{"value":{"@path…#ddf5dd7ee0 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#5e1b1e5490 → true
+{"@call":"isEmpty","args":{"value":{"@path…#469227a85d → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/bill"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/ea"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/eb"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/eg"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/goal"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/ra/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/row/id"}}} → true
+{"@call":"length","args":{"value":{"@path"…#741eab8678 → 0
+{"@call":"length","args":{"value":{"@path"…#8ac2104c3c → 0
+{"@call":"lt","args":{"a":{"@path":"/view/…#c3cb8ddef8 → true
+{"@call":"lt","args":{"a":{"@path":"/view/…#9ca3bdd4fc → true
+{"@call":"monthly","args":{"list":{"@path"…#332adcb189 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
+{"@call":"monthly","args":{"list":{"@path"…#7b1c2cac62 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
+{"@call":"monthly","args":{"months":6,"net…#e82806c90e → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
+{"@call":"mul","args":{"a":{"@path":"/$eve…#240d63176b → 0
+{"@call":"neq","args":{"a":{"@path":"/$eve…#251179974f → true
+{"@call":"neq","args":{"a":{"@path":"/ui/diff"},"b":0}} → false
 {"@call":"not","args":{"value":{"@call":"a…#b8283db931 → false
 {"@call":"not","args":{"value":{"@call":"g…#cca250a749 → true
 {"@call":"not","args":{"value":{"@call":"g…#64dacbe1b2 → true
 {"@call":"not","args":{"value":{"@call":"g…#3ab08782d5 → true
+{"@call":"not","args":{"value":{"@call":"g…#7d332cc09c → true
+{"@call":"not","args":{"value":{"@call":"g…#558e97a818 → true
 {"@call":"not","args":{"value":{"@call":"g…#5418e23a17 → false
+{"@call":"not","args":{"value":{"@call":"i…#3efec55113 → false
 {"@call":"not","args":{"value":{"@call":"i…#e7ce1e4bc6 → false
 {"@call":"numeric","args":{"max":31,"min":…#49fc13ee8c → {"valid":true}
 {"@call":"numeric","args":{"min":0,"value"…#056ff20a14 → {"valid":true}
@@ -487,14 +801,28 @@ worth button={} →worth
 {"@call":"numeric","args":{"min":0,"value"…#4ebf44ef5a → {"valid":true}
 {"@call":"numeric","args":{"min":0,"value"…#5769a94148 → {"valid":true}
 {"@call":"numeric","args":{"min":0,"value"…#42e1430429 → {"valid":true}
+{"@call":"options","args":{"label":"cat","…#5b3599a84d → [{"label":"Food","value":"Food"},{"label":"Tra…#ef0a33c0af
+{"@call":"options","args":{"list":{"@path":"/accounts"}}} → [{"label":"Checking","value":"Checking"},{"lab…#0182327551
+{"@call":"or","args":{"values":[{"@call":"…#0d2930c3f4 → true
+{"@call":"or","args":{"values":[{"@call":"…#88265f3d93 → true
+{"@call":"or","args":{"values":[{"@call":"…#2ebe38302c → true
+{"@call":"or","args":{"values":[{"@call":"…#f8e794678b → true
 {"@call":"or","args":{"values":[{"@call":"…#eb50d80504 → true
 {"@call":"required","args":{"value":{"@pat…#298bae168e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#311d7cee13 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#d1c1859389 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"rollover","args":{"key":"cat","l…#e9a36548c0 → [{"available":450,"carry":0,"cat":"Food","icon…#2ff5596e03
 {"@call":"round","args":{"digits":0,"value…#f3e64b96e9 → 23
 {"@call":"round","args":{"digits":0,"value…#4a75644e36 → 1
 {"@call":"round","args":{"digits":2,"value…#38d7507e22 → 50
+{"@call":"round","args":{"digits":2,"value…#a99a6e3eec → 0
+{"@call":"round","args":{"digits":2,"value…#f1fb314083 → 0
+{"@call":"round","args":{"digits":2,"value…#00ee0b165a → 0
+{"@call":"round","args":{"digits":2,"value…#9f75927541 → 0
 {"@call":"round","args":{"digits":2,"value…#eae9e1079d → 450
+{"@call":"round","args":{"digits":2,"value…#72b00ad45b → 0
+{"@call":"round","args":{"digits":2,"value…#a8f6802478 → 0
+{"@call":"round","args":{"digits":2,"value…#b74591ac7e → 2664.3
 {"@call":"round","args":{"digits":2,"value…#2e9afc4ff9 → 3328.2
 {"@call":"round","args":{"digits":2,"value…#a5ce2a588e → 382.99
 {"@call":"round","args":{"digits":2,"value…#8710786041 → 414.3
@@ -504,17 +832,29 @@ worth button={} →worth
 {"@call":"round","args":{"digits":2,"value…#27b5b4101c → 0
 {"@call":"round","args":{"digits":2,"value…#b0a4637e52 → 382.99
 {"@call":"round","args":{"digits":2,"value…#b3d8428d46 → 935.7
+{"@call":"round","args":{"digits":2,"value…#85bc975f11 → 3600
+{"@call":"round","args":{"digits":2,"value…#6e1ca1905a → 935.7
 {"@call":"round","args":{"digits":2,"value…#7dcc3d6981 → 10540.5
 {"@call":"round","args":{"digits":2,"value…#d999f15bec → 7212.3
 {"@call":"round","args":{"digits":2,"value…#34ac041814 → -214.33
 {"@call":"round","args":{"digits":2,"value…#1c1a5b5cf5 → 2030
 {"@call":"round","args":{"digits":2,"value…#5d1c1200f8 → 5700
+{"@call":"round","args":{"digits":2,"value…#23f773e813 → 0
 {"@call":"sort","args":{"by":"date","desc"…#890ed441f8 → [{"amount":64.2,"cat":"Food","date":"2026-12-0…#0a997ec00b
-{"@call":"sort","args":{"by":"day","list":…#f0962806f5 → [{"amount":220,"cat":"Bills","day":1,"id":"bl1…#cfccee6f82
+{"@call":"sort","args":{"by":"day","list":…#f0962806f5 → [{"amount":220,"auto":false,"cat":"Bills","day…#25069d22ca
 {"@call":"sort","args":{"by":"kind","list"…#c0f600297a → [{"balance":2340.5,"id":"a1","kind":"Asset","n…#a997f1cb57
 {"@call":"sort","args":{"by":"value","desc…#1b034d6f15 → [{"label":"Bills","value":327},{"label":"Food"…#c644259ccd
+{"@call":"sort","args":{"by":"value","desc…#e980c851e8 → [{"label":"Bills","value":327},{"label":"Food"…#c644259ccd
+{"@call":"statementColumns","args":{"text"…#3e052da53d → []
 {"@call":"sub","args":{"a":{"@call":"lengt…#6a0d38f102 → 5
 {"@call":"sum","args":{"field":"amount","l…#12235bc69e → 935.6999999999999
 {"@call":"sum","args":{"field":"limit","li…#6854731421 → 1350
+{"@call":"take","args":{"list":{"@path":"/…#f8499f4be4 → []
+{"@call":"take","args":{"list":{"@path":"/…#623f10e1c1 → []
 {"@call":"take","args":{"list":{"@path":"/…#efec4427e9 → [{"amount":64.2,"cat":"Food","date":"2026-12-0…#81881de986
+{"@call":"targets","args":{"goal":"target"…#a357682917 → [{"by":"","id":"g1","left":1750,"monthly":0,"n…#f57136fa24
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"upsert","args":{"by":"match","it…#de9c3eb061 → [{"cat":null,"id":"8dba4227c384325e","match":""}]
+{"@call":"upsert","args":{"by":"match","it…#80b5d55106 → [{"cat":null,"id":"4b884bfa3fe03024","match":"","rename":""}]
+{"@call":"upsert","args":{"by":"name","ite…#89f0930c51 → [{"amount":null,"credit":null,"date":null,"dat…#b016648cd8
+{"@call":"worthTrend","args":{"income":{"@…#ffa8ebd258 → [{"label":"Oct","month":"2025-10","value":3328…#5b56e54d6e

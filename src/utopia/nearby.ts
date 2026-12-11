@@ -1,0 +1,160 @@
+// Your devices nearby (docs/design/everywhere.md, phase 2): found by a rotating tag only they recognize, synced over the local
+// network with the same syncOnce and the same sealed blobs as the relay, and a new device paired with a 6-digit number both show.
+// Pure: the radios are the native module's (nearbyNative.ts); here are the tag, the pairing and the LAN Io, all testable.
+import { x25519 } from "@noble/curves/ed25519.js";
+import { hmac } from "@noble/hashes/hmac.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { equalBytes } from "@noble/ciphers/utils.js";
+import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
+import { mergeSnapshots, open, seal, type Box, type Io } from "./sync";
+
+type Json = unknown;
+/** One message each way on a connection (JSON lines on the socket). `recv` rejects when the other side goes. */
+export type Msg = Record<string, Json> & { t?: string };
+export type Chan = { send(m: Msg): void; recv(): Promise<Msg>; close(): void };
+
+// --- the tag ---------------------------------------------------------------------------------------------------------------
+/** Tags change every 10 minutes, and a fresh random nonce each time: strangers see unrelated random bytes, even within a window. */
+export const WINDOW = 600_000;
+const tagKey = (key: Uint8Array) => sha256(new Uint8Array([...key, 3])); // its own key, never the one that seals data
+const u32 = (n: number) => new Uint8Array([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+const mac = (key: Uint8Array, w: number, nonce: Uint8Array) => hmac(sha256, tagKey(key), new Uint8Array([...u32(w), ...nonce])).slice(0, 12);
+/** 16 bytes as 32 hex (a Bluetooth service UUID's worth): 4 random + HMAC(key from the code, 10-minute window) truncated. */
+export function tagOf(key: Uint8Array, now = Date.now(), nonce = randomBytes(4)) {
+  return bytesToHex(nonce) + bytesToHex(mac(key, Math.floor(now / WINDOW), nonce));
+}
+/** Is this tag one of your devices'? The windows either side count too, for clocks a little apart. */
+export function isMine(key: Uint8Array, tag: unknown, now = Date.now()) {
+  if (typeof tag !== "string" || !/^[0-9a-f]{32}$/.test(tag)) return false;
+  const nonce = hexToBytes(tag.slice(0, 8)), m = hexToBytes(tag.slice(8)), w = Math.floor(now / WINDOW);
+  return [w - 1, w, w + 1].some((x) => equalBytes(mac(key, x, nonce), m));
+}
+/** A UUID string (Bluetooth) ↔ the tag's hex. */
+export const tagUuid = (t: string) => `${t.slice(0, 8)}-${t.slice(8, 12)}-${t.slice(12, 16)}-${t.slice(16, 20)}-${t.slice(20)}`;
+export const uuidTag = (u: string) => u.replace(/-/g, "").toLowerCase();
+
+// --- pairing a new device ---------------------------------------------------------------------------------------------------
+/** The number both screens show: from the shared ECDH secret and both public keys, as in Bluetooth's numeric comparison. */
+export function sas(shared: Uint8Array, a: Uint8Array, b: Uint8Array) {
+  const h = sha256(new Uint8Array([...shared, ...a, ...b]));
+  return String((((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0) % 1_000_000).padStart(6, "0");
+}
+const boxKey = (shared: Uint8Array) => sha256(new Uint8Array([...shared, ...new TextEncoder().encode("utopia-pair-v1")]));
+const want = async (ch: Chan, t: string) => {
+  const m = await ch.recv();
+  if (m.t !== t) throw new Error(m.t === "no" ? "The other device said no" : "The other device didn't follow the pairing");
+  return m;
+};
+/** What a person is asked: "Pair <name>? Only if it shows <number>". Both sides must say yes; nothing is ever sent before. */
+export type Ask = (name: string, number: string) => Promise<boolean>;
+/**
+ * The device that has the code. It commits to its key before seeing the other's, so a device in the middle can't try keys
+ * until the numbers match. The code goes only after both people said yes, sealed under the ECDH secret.
+ */
+export async function offerPair(ch: Chan, name: string, secret: { relay: string; code: string }, ask: Ask): Promise<boolean> {
+  const sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
+  ch.send({ t: "hello", c: bytesToHex(sha256(pk)), n: name });
+  const r = await want(ch, "pk"), theirs = hexToBytes(String(r.pk));
+  ch.send({ t: "reveal", pk: bytesToHex(pk) });
+  const shared = x25519.getSharedSecret(sk, theirs), ok = want(ch, "ok");
+  ok.catch(() => undefined);
+  if (!(await ask(String(r.n ?? "A new device"), sas(shared, pk, theirs)))) return ch.send({ t: "no" }), false;
+  await ok;
+  ch.send({ t: "code", box: seal(boxKey(shared), secret) });
+  return true;
+}
+/** The new device: the code it was sent, or null when either person said no. */
+export async function acceptPair(ch: Chan, name: string, ask: Ask): Promise<{ relay: string; code: string } | null> {
+  const h = await want(ch, "hello"), sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
+  ch.send({ t: "pk", pk: bytesToHex(pk), n: name });
+  const theirs = hexToBytes(String((await want(ch, "reveal")).pk));
+  if (bytesToHex(sha256(theirs)) !== h.c) throw new Error("The other device changed its key mid-pairing: not paired");
+  const shared = x25519.getSharedSecret(sk, theirs);
+  if (!(await ask(String(h.n ?? "Your device"), sas(shared, theirs, pk)))) return ch.send({ t: "no" }), null;
+  ch.send({ t: "ok" });
+  const c = open(boxKey(shared), String((await want(ch, "code")).box)) as { relay: string; code: string };
+  return typeof c?.code === "string" ? c : null;
+}
+
+// --- syncing over the local network -----------------------------------------------------------------------------------------
+type Space = { id: string; key: Uint8Array };
+const who = (s: Space, m: Msg) => { try { const w = open(s.key, String(m.who)); return typeof w === "string" ? w : null; } catch { return null; } };
+/**
+ * The connecting side: first both prove the key (each sends its device id sealed), then an Io for syncOnce, the shape of
+ * nostrIo: the other device's library sealed as the blob, its answer to a put whether it took it.
+ */
+export async function lanIo(ch: Chan, s: Space, me: string): Promise<{ io: Io; peer: string }> {
+  ch.send({ t: "who", who: seal(s.key, me) });
+  const peer = who(s, await want(ch, "who"));
+  if (!peer) throw new Error("That device has another sync code");
+  const io: Io = {
+    async get() {
+      ch.send({ t: "get" });
+      const r = await want(ch, "blob");
+      return { rev: Number(r.rev), ...(typeof r.blob === "string" && { blob: r.blob }) };
+    },
+    async put(rev, blob) {
+      ch.send({ t: "put", rev, blob });
+      return (await want(ch, "put")).ok === true;
+    },
+  };
+  return { io, peer };
+}
+/** This device's side of the library, for `serve`. `apply` keeps the merged result and remembers it as the base for that peer. */
+export type Side = { me: string; snapshot(): Json; apply(merged: Json, peer: string): void; box?: Box };
+/**
+ * The listening side. Each connection starts at a random revision, which the blob's sealed data names, so a put can't be
+ * replayed into another connection. A put merges against what was served, so changes made here meanwhile survive.
+ */
+export async function serve(ch: Chan, s: Space, side: Side, start = (randomBytes(4).reduce((a, b) => a * 256 + b, 0) >>> 1)) {
+  const peer = who(s, await want(ch, "who"));
+  if (!peer) return ch.close();
+  ch.send({ t: "who", who: seal(s.key, side.me) });
+  let rev = start, served: Json;
+  for (;;) {
+    const m = await ch.recv().catch(() => null);
+    if (!m) return;
+    if (m.t === "get") {
+      served = side.snapshot();
+      ch.send({ t: "blob", rev, blob: seal(s.key, served, s.id, rev) });
+    } else if (m.t === "put") {
+      let theirs: Json;
+      try {
+        if (m.rev !== rev || served === undefined) throw new Error("moved on");
+        theirs = open(s.key, String(m.blob), s.id, rev + 1);
+      } catch {
+        ch.send({ t: "put", ok: false });
+        continue;
+      }
+      side.apply(mergeSnapshots(served, side.snapshot(), theirs, Date.now(), side.box), peer);
+      rev++;
+      served = undefined;
+      ch.send({ t: "put", ok: true });
+    } else return ch.close();
+  }
+}
+
+/** A Chan over line callbacks: `push` each line that arrives, `end` when the socket closes. Lines that aren't JSON end it. */
+export function lines(write: (line: string) => void, close: () => void, wait = 120_000) {
+  const q: Msg[] = [], waiting: { ok(m: Msg): void; no(e: Error): void }[] = [];
+  let ended: Error | null = null;
+  const end = (e = new Error("The other device went away")) => { if (!ended) { ended = e; waiting.splice(0).forEach((w) => w.no(e)); } };
+  const chan: Chan & { push(line: string): void; end(): void } = {
+    send: (m) => { if (!ended) write(JSON.stringify(m)); },
+    recv: () => q.length ? Promise.resolve(q.shift()!) : ended ? Promise.reject(ended) : new Promise<Msg>((ok, no) => {
+      const w = { ok: (m: Msg) => (clearTimeout(t), ok(m)), no: (e: Error) => (clearTimeout(t), no(e)) };
+      const t = setTimeout(() => { waiting.splice(waiting.indexOf(w), 1); no(new Error("The other device stopped answering")); }, wait);
+      waiting.push(w);
+    }),
+    close: () => { end(); close(); },
+    push(line) {
+      let m: Msg;
+      try { m = JSON.parse(line); } catch { return chan.close(); }
+      const w = waiting.shift();
+      if (w) w.ok(m);
+      else q.push(m);
+    },
+    end: () => end(),
+  };
+  return chan;
+}

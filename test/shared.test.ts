@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { can, Closed, joinShare, newShare, rotate, shareText, slice, syncShare, within, type Members, type Share, type Slice } from "../src/utopia/shared";
+import { can, Closed, joinShare, newShare, people, rotate, shareText, slice, syncShare, within, type Members, type Share, type Slice } from "../src/utopia/shared";
+import { moveCard } from "../src/utopia/board";
 import { seal, space } from "../src/utopia/sync";
 
 const pkg = { name: "Groceries", utopia: { id: "groceries" } };
@@ -103,6 +104,33 @@ describe("through the relay", () => {
     expect(Object.values(owner.base.members!).map((m) => m.role).sort()).toEqual(["editor", "owner"]);
     const stored = readdirSync(dir).map((f) => readFileSync(join(dir, f), "utf8")).join("");
     expect(stored).not.toMatch(/Milk|Eggs|Rice|groceries|private/);
+  });
+
+  it("names travel with the ask and the signed roster; a board move and a reassignment from two people both land", async () => {
+    const owner = person({ ...newShare(relay, "groceries"), name: "Ana" }, []);
+    owner.mine.data!.groceries = { items: [{ id: "1", t: "Milk", stage: "Todo", owner: "", done: "" }, { id: "2", t: "Eggs", stage: "Todo", owner: "" }] };
+    await round(owner);
+    expect(people(owner.base, owner.c)).toMatchObject({ on: true, role: "owner", count: 1, options: [{ label: "Ana", value: "Ana" }] });
+    const guest = person({ ...joinShare(shareText(owner.c)), name: "Ben" }, []);
+    await round(guest);
+    await round(owner);
+    const ask = owner.base.asks![guest.c.me];
+    expect(ask.name).toBe("Ben");
+    await round(owner, false, { ...owner.base.members, [guest.c.me]: { role: "editor", key: ask.key, name: ask.name } });
+    await round(guest);
+    expect(people(guest.base, guest.c).members.map((m) => [m.name, m.role, m.me]).sort()).toEqual([["Ana", "owner", false], ["Ben", "editor", true]]);
+    expect(people({}, null)).toMatchObject({ on: false, count: 1, members: [] });
+    type It = { id: string; t: string; stage: string; owner: string; done?: string };
+    const list = (p: P) => (p.mine.data!.groceries as { items: It[] }).items;
+    // at once: Ana drags Milk to Done (its rule stamps done), Ben takes Eggs
+    owner.mine.data!.groceries = { items: moveCard(list(owner), "1", "Done", { field: "stage" }, undefined, [{ field: "stage", is: "Done", set: { done: "{date}" } }], Date.UTC(2026, 11, 10, 12)) };
+    owner.mine.changed = { groceries: 3 };
+    guest.mine.data!.groceries = { items: list(guest).map((i) => (i.id === "2" ? { ...i, owner: "Ben" } : i)) };
+    guest.mine.changed = { groceries: 3 };
+    await round(owner);
+    await round(guest);
+    await round(owner);
+    for (const p of [owner, guest]) expect(list(p).map((i) => [i.id, i.stage, i.owner, i.done ?? ""])).toEqual([["1", "Done", "", "2026-12-10"], ["2", "Todo", "Ben", ""]]);
   });
 
   it("a viewer's edit is refused, and so is anything the code alone or a forged roster writes", async () => {

@@ -33,6 +33,12 @@ newer data kept: 2
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Expense"
+    Row#sharebar align="center"
+      List#sharebar__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar__bt text="👥 Invite"
     Row#stats align="center"
       Stat#st_me label="My balance" value="-$214"
       Stat#st_total label="Group spend" value="$841"
@@ -259,6 +265,7 @@ edit button={"id":"x6"} →add
   /view/draftShare = 15
   /view/draftSharesTotal = 45
   headless ok "That expense is gone." #d61e24cdb5
+invite button={} native=[["invite",null]]
 members button={} →members
   headless ok "Done" unchanged
 new button={} →add

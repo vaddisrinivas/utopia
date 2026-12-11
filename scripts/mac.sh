@@ -53,7 +53,7 @@ TARGET="$(uname -m)-apple-macos12"
 
 # First the page ↔ app bridge: the app's page gets answers; iframes and other origins get an error and run nothing.
 CHECK=$(mktemp -d)
-swiftc -parse-as-library "$BRAND_SWIFT" desktop/mac/bridge.swift desktop/mac/site.swift desktop/mac/check.swift -o "$CHECK/check" -framework Cocoa -framework WebKit -target "$TARGET"
+swiftc -parse-as-library "$BRAND_SWIFT" desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift desktop/mac/check.swift -o "$CHECK/check" -framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -target "$TARGET"
 "$CHECK/check" desktop/mac/shim.js
 rm -rf "$CHECK"
 [ "${1:-}" = check ] && exit 0
@@ -65,7 +65,7 @@ cp desktop/mac/shim.js "$APP/Contents/Resources/"
 # the web build's own id (pwa.mjs), shown in the app menu beside the version
 BUILD=$(sed -n 's/.*name="utopia-build" content="\([^"]*\)".*/\1/p' "$APP/Contents/Resources/web/index.html" | head -1)
 
-swiftc -O "$BRAND_SWIFT" desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift -o "$APP/Contents/MacOS/Utopia" -framework Cocoa -framework WebKit -target "$TARGET"
+swiftc -O "$BRAND_SWIFT" desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift -o "$APP/Contents/MacOS/Utopia" -framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -target "$TARGET"
 
 ICONSET="$OUT/Utopia.iconset" && mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
@@ -95,6 +95,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>NSSpeechRecognitionUsageDescription</key><string>Apps you allow can turn what you say into text.</string>
   <key>NSLocationUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
   <key>NSLocationWhenInUseUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Finds your other devices on this network so they sync with each other directly.</string>
+  <key>NSBonjourServices</key><array><string>_utopia._tcp</string></array>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>Finds your other devices nearby by Bluetooth so they sync without the internet.</string>
   <key>CFBundleURLTypes</key><array><dict>
     <key>CFBundleURLName</key><string>$NAME app link</string>
     <key>CFBundleURLSchemes</key><array><string>$SCHEME</string></array>

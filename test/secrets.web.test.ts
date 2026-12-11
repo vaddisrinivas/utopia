@@ -16,7 +16,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: {} });
 Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
 
-const launch = async () => (vi.resetModules(), await import("../src/utopia/secrets.web"));
+const launch = async () => (vi.resetModules(), await import("../packages/native/secrets.web"));
 const settle = () => new Promise((r) => setTimeout(r, 10));
 const KEY = "sk-plain-key-123";
 const plainAnywhere = () => [...local.values()].some((v) => v.includes(KEY)) || [...idb.m.values()].some((v) => typeof v === "string" && v.includes(KEY));
