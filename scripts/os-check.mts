@@ -21,8 +21,8 @@ const body = (p: Page) => p.textContent("body").then((t) => t ?? "");
 const code = `test-${Date.now().toString(36)}`;
 const sync = async (p: Page) => {
   await p.goto(`${url}/settings/storage`, { waitUntil: "networkidle" });
-  await p.getByLabel("Advanced", { exact: true }).click();
-  await p.getByLabel("Encrypted relay", { exact: true }).click();
+  await p.getByText("All your devices", { exact: true }).click();
+  await p.getByLabel("More", { exact: true }).click();
   await p.getByLabel("Relay URL").fill(relay);
   await p.getByLabel("Sync code").fill(code);
   await p.getByRole("button", { name: "Sync now" }).click();

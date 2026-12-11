@@ -47,7 +47,9 @@ jobs:
       - name: The upload key, when set
         env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
         run: if [ -n "$KS" ]; then printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; fi
-      - run: npx expo prebuild -p android --no-install && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties && scripts/release-android.sh # R8 runs out of the default 2 GB heap
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL # the drawing libraries' native builds need the disk
+      # Heap comes from plugins/gradle.js. Phones are ARM: skip the x86 emulator builds, and two workers keep the C++ builds inside the runner's memory.
+      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a,armeabi-v7a\norg.gradle.workers.max=2\n' >> android/gradle.properties && scripts/release-android.sh
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
