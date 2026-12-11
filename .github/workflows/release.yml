@@ -47,9 +47,13 @@ jobs:
       - name: The upload key, when set
         env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
         run: if [ -n "$KS" ]; then printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; fi
-      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL # the drawing libraries' native builds need the disk
-      # Heap comes from plugins/gradle.js. Phones are ARM: skip the x86 emulator builds, and two workers keep the C++ builds inside the runner's memory.
-      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a,armeabi-v7a\norg.gradle.workers.max=2\n' >> android/gradle.properties && scripts/release-android.sh
+      # The drawing libraries' C++ builds (Skia above all) outgrow the runner: free disk, add swap, log memory and disk each minute.
+      - run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a; sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
+          (while sleep 60; do echo "::notice::$(free -m | awk '/Mem/{print "mem used " $3 " of " $2 " MB"} /Swap/{print "swap " $3 " MB"}' | paste -sd' ') · $(df -h / | awk 'NR==2{print "disk free " $4}')"; done) &
+      # Heap comes from plugins/gradle.js; the Kotlin daemon would copy it, so it gets 2 GB. Phones are 64-bit ARM: one architecture, two workers.
+      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a\norg.gradle.workers.max=2\nkotlin.daemon.jvmargs=-Xmx2g\n' >> android/gradle.properties && scripts/release-android.sh
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
