@@ -1,7 +1,7 @@
 # Utopia tools
 
 The source of the 1,115 built-in tool apps, kept off `master` the way the apps live on the `apps` branch. `master` has only the host contract
-(`src/utopia/toolhost.ts`), the loader (`src/utopia/toolload.ts`), the tool list (`packages/tools/list.json`) and the family map + publisher key (`packages/tools/catalog.json`).
+(`src/utopia/toolhost.ts`), the assistant's JS sandbox (`packages/tools/chef-g-p-jsrun.ts`, it runs in-process), the loader (`src/utopia/toolload.ts`), the tool list (`packages/tools/list.json`) and the family map + publisher key (`packages/tools/catalog.json`).
 
 - `packages/tools/`: every tool (`families.ts` groups them into 9 families).
 - `test/tools*.test.ts`, `test/toolHarness.ts`: each tool's own tests.
@@ -12,7 +12,7 @@ The source of the 1,115 built-in tool apps, kept off `master` the way the apps l
 Work on it from a `master` checkout:
 
 ```
-npm run tools:dev        # lays this branch's files over the checkout (git checkout tools -- .)
+npm run tools:dev        # lays this branch's files over the checkout (git restore --source=origin/tools --worktree -- packages scripts test)
 npx vitest run test/tools   # the tools' tests
 npx tsx scripts/tools-list.mts   # after adding or changing a tool
 npm run build:tools -- dist      # needs .utopia-key (or UTOPIA_KEY=<file>); signs and writes dist/

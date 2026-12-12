@@ -23,9 +23,9 @@ const plugin = {
 };
 const entry = (fam: string, files: string[], ids: string[]) => `import ${JSON.stringify(join(T, "buffer-global"))};
 import { runTool } from ${JSON.stringify(join(T, "run"))};
-${fam === "chef-g-p" ? `import { runJs } from ${JSON.stringify(join(T, "chef-g-p-jsrun"))};\n` : ""}${files.map((f, i) => `import { tools as g${i} } from ${JSON.stringify(join(T, f))};`).join("\n")}
+${files.map((f, i) => `import { tools as g${i} } from ${JSON.stringify(join(T, f))};`).join("\n")}
 const keep = new Set(${JSON.stringify(ids)}), by = new Map([${files.map((_, i) => `...g${i}`).join(",")}].filter((t) => keep.has(t.id)).map((t) => [t.id, t]));
-((globalThis as any).__utopiaTools ??= {})[${JSON.stringify(fam)}] = { ids: [...by.keys()], run: (id: string, form: any, io: any) => runTool(by.get(id)!, form, io)${fam === "chef-g-p" ? ", js: runJs" : ""} };`;
+((globalThis as any).__utopiaTools ??= {})[${JSON.stringify(fam)}] = { ids: [...by.keys()], run: (id: string, form: any, io: any) => runTool(by.get(id)!, form, io) };`;
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
