@@ -114,7 +114,7 @@ const taps = (list: unknown, out: Record<string, unknown> = {}) => {
 /** A scene on screen: drag to look around, a tap says which node (or, for a plot, which copy) was hit. Plot3D and Scene3D both draw through it; `fallback` shows where 3D can't run, and `onProblem` hears why. */
 export function SceneView({ scene, node, live, tap, fallback, onProblem }: { scene: Scene; node: NodeApi; live: boolean; tap: (id: string) => void; fallback?: ReactNode; onProblem?: (message: string) => void }) {
   const hosts = useContext(KitHosts), still = useReduceMotion(), [problem, setProblem] = useState(""), engine = useRef<Engine | null>(null), drag = useRef<[number, number] | null>(null), moved = useRef(false), tapRef = useRef(tap); // XR selects reach the node's action through here
-  tapRef.current = tap;
+  useEffect(() => { tapRef.current = tap; }); // the newest tap handler, kept out of render
   const move = (e: Point) => {
     const p = at(e), last = drag.current;
     if (p && last && (e.nativeEvent.buttons ?? 1) > 0) { if (p[0] !== last[0] || p[1] !== last[1]) moved.current = true; engine.current?.look(p[0] - last[0], p[1] - last[1]); drag.current = p; }

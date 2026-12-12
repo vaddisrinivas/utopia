@@ -171,7 +171,7 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
 /** An older snapshot (an older device wrote it, or a backup): fills in what the store lacks, never overwrites or removes. */
 function fill(s: MergeableStore, was: Json) {
   const by = new Map<number, Cell[]>();
-  for (const [r, cells] of flatten(was)) for (const [c, v] of Object.entries(cells)) by.set(vaultAt(r, v) ?? OLD, [...(by.get(vaultAt(r, v) ?? OLD) ?? []), [r, c, v]]);
+  for (const [r, cells] of flatten(was)) for (const [c, v] of Object.entries(cells)) { const at = vaultAt(r, v) ?? OLD, list = by.get(at); if (list) list.push([r, c, v]); else by.set(at, [[r, c, v]]); } // push, not copy: a copy per cell made a first sync of a big library quadratic
   for (const [at, cells] of by) stamp(s, at, cells);
 }
 /** What a backup (or link) holds at cells where yours hold something else: yours stay, and theirs are kept as open conflicts so the person can choose (names "backup" and "here" are not devices). */

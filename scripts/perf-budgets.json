@@ -1,1 +1,1 @@
-{"install all":2500,"library.all()":400,"one save":5,"build the search index":150,"search (typo-tolerant)":15,"backup of everything":700,"sync: first CRDT store from the library":30000,"sync: one app changed (edit)":800}
+{"install all":2500,"library.all()":400,"one save":5,"build the search index":150,"search (typo-tolerant)":15,"backup of everything":700,"sync: first CRDT store from the library":15000,"sync: one app changed (edit)":800}
