@@ -1,6 +1,9 @@
 import { driveStore, storeIo } from "../src/utopia/drive";
-import { open, space, syncOnce } from "../src/utopia/sync";
-import { syncFolder, type Snapshot } from "../src/utopia/folder";
+import * as crdt from "../src/utopia/crdt";
+import { open, space } from "../src/utopia/sync";
+import { syncOnce } from "./folderRound";
+import { type Snapshot } from "../src/utopia/folder";
+import { syncFolder } from "./folderRound";
 
 /** Google Drive v3 in memory, as `fetch`: the calls driveStore makes, with drive.file's view (this app's files only). */
 type F = { id: string; name: string; mimeType: string; parents: string[]; trashed: boolean; body: string; bin?: boolean };
@@ -127,7 +130,7 @@ describe("Google Drive folder", () => {
     const a2 = await syncFolder(driveStore("tok"), a, a);
     expect(a2.data.money).toEqual({ spent: [{ id: "x" }] });
     const names = g.files.filter((f) => f.mimeType !== DIR).map((f) => f.name).sort();
-    expect(names).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json", "utopia.json"]); // no duplicates
+    expect(names).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json", "utopia.crdt.json", "utopia.json"]); // no duplicates
     expect(JSON.parse(g.files.find((f) => f.name === "notes.data.json")!.body)).toEqual({ pages: [{ id: "1" }] });
     expect(g.files.some((f) => f.body.includes("tok"))).toBe(false); // the token never lands in the folder
   });
@@ -187,7 +190,7 @@ describe("Your Google account: the sealed snapshot as one file in Drive's app fo
     return { io, round: async (mine: unknown = base) => (base = await syncOnce(io(), code, base, mine, s)) };
   };
   const inDrive = () => g.files.filter((f) => f.name === "utopia-sync.json");
-  const apps = (f = inDrive()[0]) => { const j = JSON.parse(f.body); return Object.keys((open(s.key, j.blob, s.id, j.rev) as Snapshot).apps).sort(); };
+  const apps = (f = inDrive()[0]) => { const j = JSON.parse(f.body), st = crdt.load(); crdt.take(st, open(s.key, j.blob, s.id, j.rev)); return Object.keys((crdt.snapshot(st) as Snapshot).apps).sort(); };
 
   it("round trip: one hidden file in appDataFolder, ciphertext only, read back on another device", async () => {
     const a = device();

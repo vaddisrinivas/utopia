@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
 import { keygen, moveNote, recoveryNote, rev, sign, type KeyNote } from "../src/utopia/sign";
 import type { Snapshot } from "../src/utopia/folder";
-import { mergeSnapshots } from "../src/utopia/sync";
+import { mergeSnapshots } from "./folderRound";
 // @ts-expect-error tsx-only script path
 import { loadApp } from "../scripts/devkit.mts";
 
@@ -272,7 +272,7 @@ describe("synced apps pass the same gate", () => {
     ]);
     library.apply(s);
     expect(skipped()).toHaveLength(3); // not again on every sync
-    expect(Object.keys((mergeSnapshots(base, library.snapshot(), s) as Snapshot).apps)).toEqual(Object.keys(s.apps)); // declined here, still on the other devices
+    expect(Object.keys((mergeSnapshots(base, library.snapshot(), s) as Snapshot).apps).sort()).toEqual(Object.keys(s.apps).sort()); // declined here, still on the other devices
   });
 
   it("an installed app keeps its file and data when the synced one is refused", () => {

@@ -33,6 +33,24 @@ summary: The ops an app's actions run, and which actions outside callers can run
 
 Migrations may use only data ops: set, add, remove, patch, toggle, inc, move, reset, if, each.
 
+From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
+
+```json
+{
+  "preset": [
+    {
+      "set": "/tip",
+      "to": {
+        "@path": "/$event/t"
+      }
+    },
+    {
+      "native": "haptic"
+    }
+  ]
+}
+```
+
 ## The action registry
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `src/utopia/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `src/utopia/runlink.ts`.

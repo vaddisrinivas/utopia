@@ -4,9 +4,11 @@
     "scripts/**/*.{mts,mjs,ts,js}",
     "test/**/*.{ts,tsx}",
     "packages/*/*.{ts,tsx}",
-    "runner/**/*.ts",
-    "desktop/**/*.js"
+    "desktop/**/*.js",
+    "src/shell/blocks/editor.ts"
   ],
   "ignore": ["public/**"],
-  "ignoreDependencies": ["buffer", "expo-text-extractor", "tslib", "cyberchef-grunt"]
+  "ignoreDependencies": ["buffer", "expo-text-extractor", "tslib", "cyberchef-grunt", "expo-updates", "babel-preset-expo", "expo-modules-core", "esbuild", "js-yaml", "@ai-sdk/provider", "zxing-wasm"],
+  "ignoreBinaries": ["ffmpeg"],
+  "rules": { "exports": "warn", "types": "warn", "files": "warn" }
 }

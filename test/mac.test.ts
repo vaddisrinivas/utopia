@@ -32,12 +32,12 @@ describe("mac()", () => {
     expect(Object.isFrozen(win.utopiaMac)).toBe(true);
     expect(() => ((win.utopiaMac as { call: unknown }).call = null)).toThrow(TypeError);
     expect(await (win.utopiaMac as { call(op: string, a?: object): Promise<unknown> }).call("print")).toBe("did print");
-    expect(postMessage).toHaveBeenCalledWith({ op: "print", args: {} });
+    expect(postMessage).toHaveBeenCalledWith({ op: "print", args: {}, id: expect.any(Number) });
   });
   it("window.print() asks the app to print (expo-print's web path); a refusal is quiet", async () => {
     const { win, postMessage } = page(() => Promise.reject(new Error("Nothing to print")));
     expect((win.print as () => unknown)()).toBeUndefined();
-    expect(postMessage).toHaveBeenCalledWith({ op: "print", args: {} });
+    expect(postMessage).toHaveBeenCalledWith({ op: "print", args: {}, id: expect.any(Number) });
     await new Promise((r) => setTimeout(r, 0)); // an unhandled rejection would fail the run
   });
   it("the Mac app: pings once, says which ops work, and routes calls", async () => {
@@ -48,7 +48,16 @@ describe("mac()", () => {
     expect([m.has("notify"), m.has("print")]).toEqual([true, false]);
     expect(await mac()).toBe(m);
     expect(await m.call("notify", { id: "r1", at: 0 })).toBe("did notify");
-    expect(postMessage.mock.calls.map(([c]) => c)).toEqual([{ op: "ping", args: {} }, { op: "notify", args: { id: "r1", at: 0 } }]);
+    expect(postMessage.mock.calls.map(([c]) => c)).toEqual([{ op: "ping", args: {}, id: 1 }, { op: "notify", args: { id: "r1", at: 0 }, id: 2 }]);
+  });
+  it("an older shell (no bridge version, no native list) still works; a newer one says what it takes", async () => {
+    page(app);
+    const old = await (await load())();
+    expect(old).toMatchObject({ bridge: 0, native: [] });
+    page((m) => (m.op === "ping" ? { version: "2", bridge: 2, ops: ["ping", "battery"], native: ["battery"] } : 42));
+    const m = await (await load())();
+    expect(m).toMatchObject({ bridge: 2, native: ["battery"] });
+    expect(m!.has("battery")).toBe(true);
   });
   it("a page the app refuses (another origin, an iframe): none", async () => {
     page(() => Promise.reject(new Error("Only Utopia's own pages can use the Mac app")));

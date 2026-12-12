@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { BASE, drime } from "../packages/drime/client";
 import { drimeStore, drimeUser } from "../packages/drime/store";
-import { syncFolder, type Snapshot } from "../src/utopia/folder";
+import { type Snapshot } from "../src/utopia/folder";
+import { syncFolder } from "./folderRound";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
 vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
@@ -134,7 +135,7 @@ describe("Drime folder", () => {
     const a2 = await syncFolder(store(), a, a);
     expect(a2.data.money).toEqual({ spent: [{ id: "x" }] });
     const names = d.entries.filter((e) => e.type === "file" && !e.trashed).map((e) => e.name).sort();
-    expect(names).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json", "utopia.json"]);
+    expect(names).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json", "utopia.crdt.json", "utopia.json"]);
     expect(JSON.parse(text(live("notes.data.json")[0])!)).toEqual({ pages: [{ id: "1" }] });
     expect(d.entries.some((e) => text(e)?.includes("tok"))).toBe(false); // the token never lands in the folder...
     expect(d.urls.some((u) => u.includes("tok"))).toBe(false); // ...or in a URL

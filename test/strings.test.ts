@@ -125,14 +125,9 @@ describe("app words", () => {
     expect(localize(app).name).toBe("Chores");
   });
 
-  it("works where Intl.PluralRules is missing (Hermes on Android: strings() built every system app and threw)", () => {
-    const real = Intl.PluralRules;
-    Object.defineProperty(Intl, "PluralRules", { configurable: true, value: undefined });
-    try {
-      expect(t("sources.got", { apps: 3, n: 1 })).toBe("3 apps from 1 source");
-      expect(t("sources.got", { apps: 3, n: 2 })).toBe("3 apps from 2 sources");
-    } finally {
-      Object.defineProperty(Intl, "PluralRules", { configurable: true, value: real });
-    }
+  it("picks plural forms from the polyfilled rules (Hermes has no Intl.PluralRules)", async () => {
+    const { pluralCategory } = await import("../src/a2ui/functions");
+    expect([1, 2, 5].map((n) => pluralCategory(n, "ru"))).toEqual(["one", "few", "many"]);
+    expect(pluralCategory(1, "en")).toBe("one");
   });
 });

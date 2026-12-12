@@ -3,7 +3,7 @@
 // and text compare (diff). Office/e-book conversions keep text, headings, lists, tables and images, not exact layout.
 import { diffArrays } from "diff";
 import { strFromU8, unzipSync, zipSync, type Unzipped } from "fflate";
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts } from "@cantoo/pdf-lib";
 import type { PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { file, isBytes, stem, unb64, type Bytes, type Field, type Inputs, type Tool } from "./kit";
 import { bin, box, bytesIn, isPdf, lines, pageList, PAGES_IN, PAPER_IN, paper, PDF_IN, reader, resEntries, same, save, T, type Line } from "./pdf-kit";
@@ -357,7 +357,7 @@ export const tools: Tool[] = [
     () => [[I({ a: three(), b: three() }), { pagesA: 3, pagesB: 3, identical: true, differences: [] }], [I({ a: three(), b: sample("three-b", ["Page 1\nAlpha line one\nAlpha line 2", "Page 2\nBravo text here"]) }), { pagesA: 3, pagesB: 2, identical: false, differences: [{ page: 1, removed: ["Alpha line two"], added: ["Alpha line 2"] }, { page: 3, removed: ["Page 3", "Charlie closing words"], added: [] }] }]]),
   T("pdf.page-to-svg", "PDF Page to SVG", "Vector SVG of one page (paths, images, text in system fonts).", [PDF_IN, { name: "page", kind: "number", value: 1 }],
     async (i) => { const f = bytesIn(i), js = await reader(f.data, String(i.password ?? "")), k = pageList(String(i.page ?? 1), js.numPages)[0]; return file(`${stem(f.name || "page")}-${k + 1}.svg`, await pageSVG(await js.getPage(k + 1)), "image/svg+xml"); },
-    () => [[I({ pdf: sample("colorful", ["Color"], { color: true, image: "jpeg" }), page: 1 }), (o) => { const s = html(o); return s.startsWith("<svg") && s.includes('viewBox="0 0 612 792"') && /<path d="M0 0L0 50L100 50L100 0Z" fill="#[0-9a-f]{6}"\/>/.test(s) && s.includes("data:image/png;base64,") && />Color<\/text>/.test(s); }],
+    () => [[I({ pdf: sample("colorful", ["Color"], { color: true, image: "jpeg" }), page: 1 }), (o) => { const s = html(o); return s.startsWith("<svg") && s.includes('viewBox="0 0 612 792"') && /<path d="M0 0L100 0L100 50L0 50Z" fill="#[0-9a-f]{6}"\/>/.test(s) && s.includes("data:image/png;base64,") && />Color<\/text>/.test(s); }],
       [I({ pdf: three(), page: 2 }), (o) => (o as Bytes).name.endsWith("-2.svg") && html(o).includes(">Bravo text here</text>")],
       [I({ pdf: sample("clip", ["Clipped"], { clip: true }), page: 1 }), (o) => { const s = html(o), id = /<clipPath id="(c\d+)"><path d="M72 72L172 72L172 172L72 172Z" clip-rule="nonzero"\/><\/clipPath><g clip-path="url\(#(c\d+)\)">\s*<path d="M0 0L612 0L612 792L0 792Z" fill="#ff0000"\/>/.exec(s); return !!id && id[1] === id[2] && ["Inside", "Cut"].every((w) => new RegExp(`<g clip-path="url\\(#${id[1]}p\\)"><text [^>]*>${w}</text></g>`).test(s)) && /\n<text [^>]*>Clipped<\/text>/.test(s) && s.includes(`<clipPath id="${id[1]}p"><path transform="matrix(1 0 0 1 0 0)" d="M72 72L172 72L172 172L72 172Z"`); }]]),
   T("pdf-viewer", "PDF Viewer", "Turn a PDF into a single HTML page you can read, zoom and search anywhere (pages as vector SVG).", [PDF_IN, { name: "password", kind: "secret", hint: "only if it's locked" }],

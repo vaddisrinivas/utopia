@@ -1,11 +1,10 @@
 // Connectors (docs/design/connectors.md): outside services as data, called on your account, only where you allowed it.
-import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { CONNECTORS as BUILT_IN } from "../packages/connectors";
 import { CONNECTORS } from "./fixtures/connectors";
 // @ts-expect-error tsx-only script path
 import { fromOpenApi } from "../scripts/connector.mts";
-import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, authorizeUrl, builtIn, callConnector, connCalls, connectorProblems, cred, exchangeCode, forgetCalls, parseTarget, pkce, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
+import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, builtIn, callConnector, connCalls, connectorProblems, cred, forgetCalls, parseTarget, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
 import { runFlows, targets, testFlow } from "../packages/runner/flows";
 import { parsePack, ruleApps } from "../src/utopia/pack";
 import { asksMore, check, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
@@ -225,34 +224,6 @@ describe("OAuth sign-in (PKCE, no secret)", () => {
     return answer(c);
   };
 
-  it("a verifier from 32 random bytes and its S256 challenge: base64url, no padding", async () => {
-    const verifier = "dBjftJeZ4CVP-mJ92K1RW9ER0eMEzd39C9pMh5xxmDw", bytes = Uint8Array.from(Buffer.from(verifier, "base64url"));
-    const spy = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((a) => (new Uint8Array(a.buffer).set(bytes), a));
-    expect(await pkce()).toEqual({ verifier, challenge: createHash("sha256").update(verifier).digest("base64url") });
-    spy.mockRestore();
-    const two = [await pkce(), await pkce()];
-    for (const p of two) expect([p.verifier, p.challenge]).toEqual([expect.stringMatching(/^[A-Za-z0-9_-]{43}$/), createHash("sha256").update(p.verifier).digest("base64url")]);
-    expect(two[0].verifier).not.toBe(two[1].verifier);
-    expect((await pkce(async () => new Uint8Array([251, 255]).buffer)).challenge).toBe("-_8"); // a phone's own SHA-256 (expo-crypto) plugs in
-  });
-
-  it("starts on the service's page with the client id, redirect, state, challenge and its scopes", () => {
-    const u = new URL(authorizeUrl(lin, "app-1", "utopia://oauth", "s1", "ch1"));
-    expect(u.origin + u.pathname).toBe("https://linear.app/oauth/authorize");
-    expect(Object.fromEntries(u.searchParams)).toEqual({ response_type: "code", client_id: "app-1", redirect_uri: "utopia://oauth", state: "s1", code_challenge: "ch1", code_challenge_method: "S256", scope: "read,issues:create" });
-  });
-
-  it("trades the code for tokens with the verifier and no secret; a refused code says why", async () => {
-    answer = () => Response.json({ access_token: "at1", refresh_token: "rt1", expires_in: 3600, token_type: "Bearer" });
-    const c = await exchangeCode(lin, "app-1", "code1", "ver1", "utopia://oauth", capture);
-    expect(form(tokenCalls()[0])).toEqual({ grant_type: "authorization_code", code: "code1", code_verifier: "ver1", redirect_uri: "utopia://oauth", client_id: "app-1" });
-    expect(tokenCalls()[0].headers["content-type"]).toBe("application/x-www-form-urlencoded");
-    expect(c).toMatchObject({ oauth: true, user: "app-1", token: "at1", refresh: "rt1" });
-    expect(c.until! - Date.now()).toBeGreaterThan(3_590_000);
-    answer = () => Response.json({ error: "invalid_grant", error_description: "Bad code" }, { status: 400 });
-    await expect(exchangeCode(lin, "app-1", "x", "v", "utopia://oauth", capture)).rejects.toThrow("Linear sign-in failed: Bad code");
-  });
-
   it("refreshes an expired token before the call and keeps the new one; a live one goes straight through", async () => {
     setCred("linear", { oauth: true, user: "app-1", token: "old", refresh: "rt1", until: Date.now() - 1000 });
     allowApp("linear", "todo");
@@ -374,7 +345,7 @@ describe("MCP servers you add by hand", () => {
     expect((await usesOf("notes", ["mcp-x"]))[0]).toMatchObject({ key: "mcp-x", own: false });
     expect((await accountOf("mcp-x", () => undefined)).def.name).toBe("My MCP");
     setCred("mcp-x", { token: "T" });
-    answer = () => Response.json({ jsonrpc: "2.0", id: 1, result: { structuredContent: { hits: 1 } } });
+    answer = (c) => { const m = c.body as { id?: number; method: string }; return Response.json({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { protocolVersion: "2025-06-18", capabilities: {}, serverInfo: { name: "x", version: "1" } } : { structuredContent: { hits: 1 } } }); };
     await expect(runAs("assistant", { key: "mcp-x", def: srv("mcp-x"), own: false }, "search", {})).rejects.toThrow("Allow this app");
     allowApp("mcp-x", "assistant");
     expect(await runAs("assistant", { key: "mcp-x", def: srv("mcp-x"), own: false }, "search", {})).toEqual({ hits: 1 });

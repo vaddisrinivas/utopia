@@ -6,7 +6,7 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { equalBytes } from "@noble/ciphers/utils.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
-import { mergeSnapshots, open, seal, type Box, type Io } from "./sync";
+import { open, seal, type Io } from "./sync";
 
 type Json = unknown;
 /** One message each way on a connection (JSON lines on the socket). `recv` rejects when the other side goes. */
@@ -100,35 +100,35 @@ export async function lanIo(ch: Chan, s: Space, me: string): Promise<{ io: Io; p
   };
   return { io, peer };
 }
-/** This device's side of the library, for `serve`. `apply` keeps the merged result and remembers it as the base for that peer. */
-export type Side = { me: string; snapshot(): Json; apply(merged: Json, peer: string): void; box?: Box };
+/** This device's side of the library, for `serve`: its content to give, and what to do with another device's (merges are idempotent, so nothing is remembered per peer). */
+export type Side = { me: string; wire(): Json; take(theirs: Json, peer: string): void };
 /**
  * The listening side. Each connection starts at a random revision, which the blob's sealed data names, so a put can't be
- * replayed into another connection. A put merges against what was served, so changes made here meanwhile survive.
+ * replayed into another connection. A put merges into this device's store, so changes made here meanwhile survive.
  */
 export async function serve(ch: Chan, s: Space, side: Side, start = (randomBytes(4).reduce((a, b) => a * 256 + b, 0) >>> 1)) {
   const peer = who(s, await want(ch, "who"));
   if (!peer) return ch.close();
   ch.send({ t: "who", who: seal(s.key, side.me) });
-  let rev = start, served: Json;
+  let rev = start, served = false;
   for (;;) {
     const m = await ch.recv().catch(() => null);
     if (!m) return;
     if (m.t === "get") {
-      served = side.snapshot();
-      ch.send({ t: "blob", rev, blob: seal(s.key, served, s.id, rev) });
+      served = true;
+      ch.send({ t: "blob", rev, blob: seal(s.key, side.wire(), s.id, rev, true) });
     } else if (m.t === "put") {
       let theirs: Json;
       try {
-        if (m.rev !== rev || served === undefined) throw new Error("moved on");
+        if (m.rev !== rev || !served) throw new Error("moved on");
         theirs = open(s.key, String(m.blob), s.id, rev + 1);
       } catch {
         ch.send({ t: "put", ok: false });
         continue;
       }
-      side.apply(mergeSnapshots(served, side.snapshot(), theirs, Date.now(), side.box), peer);
+      side.take(theirs, peer);
       rev++;
-      served = undefined;
+      served = false;
       ch.send({ t: "put", ok: true });
     } else return ch.close();
   }

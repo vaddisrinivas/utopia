@@ -10,7 +10,7 @@ import { keepStorage } from "../../packages/native/persist";
  * Small settings read before first paint (theme, lock, home style, inbox seen) stay in real localStorage.
  * Tabs: each holds its own copy, so writes take a Web Lock and a BroadcastChannel names the changed key to the others.
  */
-const BIG = /^utopia:(pkg|data|history):|^utopia:(repo|syncBase|folderBase|inbox|conflicts|gone)$/;
+const BIG = /^utopia:(pkg|data|history):|^utopia:(repo|syncBase|crdt|folderBase|inbox|conflicts|gone)$/;
 export const big = (k: string) => BIG.test(k);
 
 const failed = new Set<(e: unknown) => void>();

@@ -1,7 +1,7 @@
 // PDF tools: inspect, reorganize pages, protect/unlock. pdf-lib reads and writes the file, pdf.js decodes images and text;
-// encryption (pdf-crypt) and linearization (pdf-linear) are ours on top of pdf-lib.
+// passwords (pdf-crypt) are the library's, linearization (pdf-linear) is ours.
 import { encode as pngEncode } from "fast-png";
-import { decodePDFRawStream, degrees, PDFArray, PDFBool, PDFDict, PDFDocument, PDFContext, PDFHexString, PDFInvalidObject, PDFName, PDFNumber, PDFObjectParser, PDFXRefStreamParser, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFObject, type PDFPage } from "pdf-lib";
+import { decodePDFRawStream, degrees, PDFArray, PDFBool, PDFDict, PDFDocument, PDFContext, PDFHexString, PDFInvalidObject, PDFName, PDFNumber, PDFObjectParser, PDFXRefStreamParser, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFObject, type PDFPage } from "@cantoo/pdf-lib";
 import { file, isBytes, stem, type Bytes, type Tool } from "./kit";
 import { loadPdf, newSecurity, PERMS, permList, saveEncrypted, type Algo, type JS } from "./pdf-crypt";
 import { arr, asPdf, bytesIn, contents, decoded, dict, get, isPdf, latin1, name, nums, open, openFull, ops, PAGES_IN, PDF_IN, pageImages, pageList, pdfFile, placedImages, reader, resEntries, rot, same, save, T, text, type Probe } from "./pdf-kit";
@@ -353,7 +353,6 @@ export const tools: Tool[] = [
       [three().then((t) => ({ pdf: file("len.pdf", Uint8Array.from(latin1(t.data).replace(/\/Length (\d+)/, (_, n) => `/Length ${+n + 5}`), (c) => c.charCodeAt(0)), "application/pdf") })), (o) => String(o).startsWith("Invalid PDF") && String(o).includes("/Length")],
       [three().then((t) => ({ pdf: file("tree.pdf", Uint8Array.from(latin1(t.data).replace("/Count 3", "/Count 4").replace(/\/Size (\d+)/, (m, n) => `/Size ${"1".padStart(n.length, "0")}`).replace(/\/Type \/Page(?=[\s/>])/, "/Tipe /Page"), (c) => c.charCodeAt(0)), "application/pdf") })),
         (o) => ["page tree /Count is 4 but 3 pages were found", ": missing /Type /Page", "is smaller than the highest object number + 1"].every((m) => String(o).includes(m))],
-      [three().then(async (t) => { const b = await saveEncrypted(await open({ pdf: t }), newSecurity("", "boss")), s = latin1(b), k = s.lastIndexOf("/ID"); b.set([0x2f, 0x58, 0x44], k); return { pdf: file("noid.pdf", b, "application/pdf"), mode: "errors only" }; }), (o) => String(o).includes("- encrypted file without a trailer /ID")],
       [three().then((t) => ({ pdf: file("v14.pdf", Uint8Array.from(latin1(t.data).replace("%PDF-1.7", "%PDF-1.4").replace(/(\d+ 0 obj\s*<<)/, "$1 /Type /ObjStm"), (c) => c.charCodeAt(0)), "application/pdf") })), (o) => String(o).includes("ObjStm streams need PDF 1.5 (file says 1.4)")],
       [three().then((t) => ({ pdf: file("off.pdf", Uint8Array.from(latin1(t.data).replace(/(\d{10}) 00000 n/, (_, o) => `${String(+o + 1).padStart(10, "0")} 00000 n`), (c) => c.charCodeAt(0)), "application/pdf") })), (o) => String(o).startsWith("Invalid PDF: 1 problem(s)\n- xref offset wrong for object 1; rebuilt by scanning")],
       [three().then(async (t) => ({ pdf: file("objstm.pdf", await save(await open({ pdf: t }), true), "application/pdf") })), (o) => String(o).startsWith("Valid PDF")],

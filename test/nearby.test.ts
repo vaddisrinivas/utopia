@@ -1,5 +1,6 @@
 import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, splitAddr, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "../src/utopia/nearby";
-import { space, syncOnce } from "../src/utopia/sync";
+import * as crdt from "../src/utopia/crdt";
+import { space, syncCrdt } from "../src/utopia/sync";
 
 /** Two Chans joined like a socket, through JSON lines as the native side carries them. */
 function pipe(): [Chan, Chan, string[]] {
@@ -83,39 +84,50 @@ describe("pairing", () => {
 
 describe("LAN sync", () => {
   const snap = (notes: string[]) => ({ order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { items: notes.map((id) => ({ id })) } } });
-  it("runs syncOnce through the other device: both end with both sides' changes", async () => {
+  const ids = (v: unknown) => (v as ReturnType<typeof snap>).data.n.items.map((x) => x.id).sort();
+  /** A device's side: its store started from `base`, this device's `now` edits in. */
+  const device = (base: unknown, now: unknown) => {
+    const store = crdt.seed(base);
+    crdt.edit(store, base, now);
+    let tookFrom = "";
+    return { store, side: { me: "dev", wire: () => crdt.wire(store), take: (t: unknown, p: string) => (crdt.take(store, t), (tookFrom = p)) }, tookFrom: () => tookFrom };
+  };
+  it("runs syncCrdt through the other device: both end with both sides' changes", async () => {
     const [a, b, wire] = pipe();
-    const base = snap(["1"]);
-    let there: unknown = snap(["1", "b"]), tookFrom = "";
-    void serve(b, s, { me: "dev-b", snapshot: () => there, apply: (m, peer) => ((there = m), (tookFrom = peer)) });
+    const base = snap(["1"]), there = device(base, snap(["1", "b"]));
+    void serve(b, s, there.side);
     const { io, peer } = await lanIo(a, s, "dev-a");
-    expect(peer).toBe("dev-b");
-    const merged = await syncOnce(io, "", base, snap(["1", "a"]), s);
-    const ids = (v: unknown) => (v as ReturnType<typeof snap>).data.n.items.map((x) => x.id).sort();
+    expect(peer).toBe("dev");
+    const mine = crdt.seed(base);
+    crdt.edit(mine, base, snap(["1", "a"]));
+    await syncCrdt(io, s, mine);
+    const merged = crdt.snapshot(mine);
     expect(ids(merged)).toEqual(["1", "a", "b"]);
-    expect(ids(there)).toEqual(["1", "a", "b"]);
-    expect(tookFrom).toBe("dev-a");
-    expect(wire.join("\n")).not.toMatch(/Notes|dev-a|dev-b/); // sealed, the device ids too
+    expect(ids(crdt.snapshot(there.store))).toEqual(["1", "a", "b"]);
+    expect(there.tookFrom()).toBe("dev-a");
+    expect(wire.join("\n")).not.toMatch(/Notes|dev-a/); // sealed, the device ids too
     a.close();
   });
   it("keeps a change made on the serving device between its get and the put", async () => {
     const [a, b] = pipe();
-    let there: unknown = snap(["1"]);
-    void serve(b, s, { me: "b", snapshot: () => there, apply: (m) => (there = m) });
+    const base = snap(["1"]), there = device(base, base);
+    void serve(b, s, there.side);
     const { io } = await lanIo(a, s, "a");
     const got = await io.get();
-    there = snap(["1", "late"]);
+    crdt.edit(there.store, base, snap(["1", "late"]));
+    const mine = crdt.seed(base);
+    crdt.edit(mine, base, snap(["1", "a"]));
     const { seal } = await import("../src/utopia/sync");
-    expect(await io.put(got.rev, seal(s.key, snap(["1", "a"]), s.id, got.rev + 1))).toBe(true);
-    expect((there as ReturnType<typeof snap>).data.n.items.map((x) => x.id).sort()).toEqual(["1", "a", "late"]);
+    expect(await io.put(got.rev, seal(s.key, crdt.wire(mine), s.id, got.rev + 1))).toBe(true);
+    expect(ids(crdt.snapshot(there.store))).toEqual(["1", "a", "late"]);
   });
   it("won't talk to a device with another code, and refuses a replayed put", async () => {
     const [a, b] = pipe();
-    void serve(b, s, { me: "b", snapshot: () => snap([]), apply: () => undefined });
+    void serve(b, s, { me: "b", wire: () => snap([]), take: () => undefined });
     await expect(lanIo(a, other, "a")).rejects.toThrow();
     const [c, d] = pipe();
     let applied = 0;
-    void serve(d, s, { me: "b", snapshot: () => snap([]), apply: () => applied++ }, 100);
+    void serve(d, s, { me: "b", wire: () => snap([]), take: () => applied++ }, 100);
     const { io } = await lanIo(c, s, "a");
     const { seal } = await import("../src/utopia/sync");
     await io.get();

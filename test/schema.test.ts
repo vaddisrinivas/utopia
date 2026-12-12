@@ -1,53 +1,16 @@
-// spec/utopia-v1.schema.json stays in step with check() and lint(): every app passes both, the schema's lists are the code's,
+// packages/spec/utopia-v1.schema.json stays in step with check() and lint(): every app passes both, the schema's lists are the code's,
 // and files check() refuses for their shape the schema refuses too.
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { CONNECTORS } from "./fixtures/connectors";
 import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../src/utopia/package";
 
 type S = Record<string, any>;
-const schema: S = JSON.parse(readFileSync("spec/utopia-v1.schema.json", "utf8"));
+const schema: S = JSON.parse(readFileSync("packages/spec/utopia-v1.schema.json", "utf8"));
 
-/** A small JSON Schema (2020-12) validator for the keywords the schema uses; an unknown keyword fails, so the schema can't drift past it. */
-const NOTES = ["$schema", "$id", "$defs", "title", "description"];
-const isObj = (v: unknown): v is S => !!v && typeof v === "object" && !Array.isArray(v);
-const typeOk = (t: string, v: unknown) => (t === "integer" ? Number.isInteger(v) : t === "array" ? Array.isArray(v) : t === "object" ? isObj(v) : typeof v === t);
-function errors(s: S, v: unknown, at = ""): string[] {
-  const out: string[] = [], has = (k: string) => k in s;
-  for (const k of Object.keys(s)) {
-    if (NOTES.includes(k)) continue;
-    const x = s[k];
-    const bad = ((): boolean | string[] => {
-      switch (k) {
-        case "$ref": return errors(x.slice(2).split("/").reduce((o: S, p: string) => o[p], schema), v, at);
-        case "type": return !typeOk(x, v);
-        case "const": return JSON.stringify(v) !== JSON.stringify(x);
-        case "enum": return !x.some((e: unknown) => JSON.stringify(e) === JSON.stringify(v));
-        case "pattern": return typeof v === "string" && !new RegExp(x).test(v);
-        case "minLength": return typeof v === "string" && v.length < x;
-        case "minimum": return typeof v === "number" && v < x;
-        case "minItems": return Array.isArray(v) && v.length < x;
-        case "maxItems": return Array.isArray(v) && v.length > x;
-        case "items": return Array.isArray(v) && v.flatMap((y, i) => errors(x, y, `${at}/${i}`));
-        case "contains": return Array.isArray(v) && !v.some((y) => !errors(x, y).length);
-        case "required": return isObj(v) && x.filter((r: string) => !(r in v)).map((r: string) => `${at}: needs ${r}`);
-        case "minProperties": return isObj(v) && Object.keys(v).length < x;
-        case "properties": return isObj(v) && Object.entries(x).flatMap(([p, ps]) => (p in v ? errors(ps as S, v[p], `${at}/${p}`) : []));
-        case "propertyNames": return isObj(v) && Object.keys(v).flatMap((p) => errors(x, p, `${at}/${p} (name)`));
-        case "additionalProperties": return isObj(v) && Object.keys(v).filter((p) => !(s.properties && p in s.properties)).flatMap((p) => (x === false ? [`${at}: unknown key ${p}`] : errors(x, v[p], `${at}/${p}`)));
-        case "anyOf": return !x.some((y: S) => !errors(y, v).length);
-        case "allOf": return x.flatMap((y: S) => errors(y, v, at));
-        case "not": return !errors(x, v).length;
-        case "if": return !errors(x, v).length && has("then") && errors(s.then, v, at);
-        case "then": return false;
-        default: throw new Error(`the schema uses ${k}, which this test's validator doesn't know`);
-      }
-    })();
-    if (Array.isArray(bad)) out.push(...bad);
-    else if (bad) out.push(`${at}: ${k} ${JSON.stringify(x).slice(0, 60)}`);
-  }
-  return out;
-}
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+const errors = (s: S, v: unknown): string[] => { const f = ajv.compile(s === schema ? s : { ...s, $defs: schema.$defs }); return f(v) ? [] : (f.errors ?? []).map((e: { instancePath: string; message?: string }) => `${e.instancePath}: ${e.message}`); };
 const valid = (v: unknown) => errors(schema, v);
 const defs = schema.$defs, u = defs.utopia.properties;
 
@@ -59,7 +22,7 @@ const water = () => ({
   ] } }],
 });
 
-describe("spec/utopia-v1.schema.json", () => {
+describe("packages/spec/utopia-v1.schema.json", () => {
   it("every app in apps/ passes the schema and check()", () => {
     const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json"));
     expect(files.length).toBeGreaterThan(100);
@@ -121,8 +84,8 @@ describe("spec/utopia-v1.schema.json", () => {
     expect([...valid(water()), ...check(water())]).toEqual([]);
   });
 
-  it("validate.mts prints check() and lint() and fails on errors", () => {
-    const run = (f: string) => { try { return { out: execFileSync("npx", ["tsx", "scripts/validate.mts", f], { encoding: "utf8" }), code: 0 }; } catch (e) { return { out: String((e as S).stdout), code: (e as S).status }; } };
+  it("utopia-check prints check() and lint() and fails on errors", () => {
+    const run = (f: string) => { try { return { out: execFileSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", f], { encoding: "utf8" }), code: 0 }; } catch (e) { return { out: String((e as S).stdout), code: (e as S).status }; } };
     const ok = run(`apps/${readdirSync("apps").find((f) => f.endsWith(".utopia.json"))}`);
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/: ok/);
@@ -130,4 +93,9 @@ describe("spec/utopia-v1.schema.json", () => {
     expect(bad.code).toBe(1);
     expect(bad.out).toMatch(/error: name is required|error: utopia must be/);
   }, 30_000);
+
+  it("the first-app guide's app passes check() and the schema", () => {
+    const app = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(readFileSync("docs/guide/first-app.md", "utf8"))![1]);
+    expect([...valid(app), ...check(app)]).toEqual([]);
+  });
 });

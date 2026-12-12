@@ -300,9 +300,12 @@ export function onNet(f: () => void): () => void {
 export async function native(kind: string, args: unknown, app = ""): Promise<unknown> {
   const def = natives.get(kind);
   if (!def?.run) throw new Error(`Unknown native ${kind}`);
+  const a = (args ?? {}) as Record<string, unknown>;
+  // the Mac app: the ops its shell lists as native answer here with the phones' shape (desktop/mac/ops); the rest run in the page as on the web
+  const m = macApp() ? await mac() : null;
+  if (m?.native.includes(kind)) return m.call(kind, typeof args === "string" ? { text: args } : typeof args === "number" ? { count: args } : typeof args === "boolean" ? { on: args } : a);
   const why = await def.available?.();
   if (why) throw new Error(why);
-  const a = (args ?? {}) as Record<string, unknown>;
   return def.run({ kind, args, a, text: typeof args === "string" ? args : String(a.text ?? a.message ?? ""), web: Platform.OS === "web", app });
 }
 

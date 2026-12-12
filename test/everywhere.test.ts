@@ -2,7 +2,8 @@
 // your own Google client JSON (drive.ts). docs/design/everywhere.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event, Filter } from "nostr-tools";
-import { mergeSnapshots, newCode, seal, space, syncOnce, type Vault } from "../src/utopia/sync";
+import { newCode, seal, space, type Vault } from "../src/utopia/sync";
+import { mergeSnapshots, syncOnce } from "./folderRound";
 import { vaultIn, vaultOut } from "../src/utopia/vault";
 import { nostrIo, type Pool } from "../src/utopia/nostr";
 import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../src/utopia/drive";

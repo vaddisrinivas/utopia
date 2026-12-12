@@ -3,6 +3,7 @@ const expo = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expo,
+  { settings: { react: { version: '19.3' } } },
   globalIgnores(['dist/*', 'dist-mac/*', 'android/*', 'ios/*', 'public/catalog/*', 'graphify-out/*', 'review/*', '.expo/*', '.claude/*']),
   {
     // Rules that fired on existing code when lint was added (E1). Downgraded to
@@ -15,6 +16,7 @@ module.exports = defineConfig([
       'react-hooks/set-state-in-effect': 'warn', // 1 hit
       'react/display-name': 'warn', // 1 hit
       'import/namespace': 'warn', // 3 hits
+      'import/no-unresolved': ['error', { ignore: ['^@modelcontextprotocol/sdk/'] }], // the SDK maps subpaths with an exports wildcard the resolver can't read; tsc checks them
     },
   },
 ]);

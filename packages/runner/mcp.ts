@@ -1,14 +1,13 @@
 // Utopia as an MCP server (docs/design/mcp.md): it offers this device's apps, their data, and their registered actions
-// (src/utopia/registry.ts `actions()`) to an outside agent — e.g. Claude — over MCP's Streamable HTTP (JSON-RPC 2.0 on one
-// endpoint). Thin and data-only: it maps the registry to MCP tools and runs an action only through the same path a link uses.
+// (src/utopia/registry.ts `actions()`) to an outside agent — e.g. Claude. Thin and data-only: it maps the registry to MCP tools and
+// runs an action only through the same path a link uses. This file is the tool list and the calls (the assistant in the app uses
+// them directly, on phones too); the wire protocol is the official SDK, mounted over node:http in ./mcpHttp.ts.
 // The always-on runner (packages/runner/README.md) hosts it on the Pi, reachable through your relay or over Tailscale. No keys live
 // here: the app list, an app's data, and the run path all come in as injected deps, so this file never touches the device.
 //
 // Consent, like a connector: nothing is offered until the owner opts an app in (`allowed`), and every request must carry the
 // bearer token the owner set (`token`). With no token the server answers nothing — off by default, same as a fresh connector.
 import type { Action, ArgType } from "../../src/utopia/registry"; // types only; registry.ts is read-only
-
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** What the MCP server needs. The runner wires these to the live registry, headless library, and run path; tests pass fakes. */
 export type McpDeps = {
@@ -33,19 +32,14 @@ export type McpDeps = {
 };
 
 export type McpTool = { name: string; description: string; inputSchema: Record<string, unknown> };
-type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
-type Rpc = { jsonrpc?: string; id?: unknown; method?: unknown; params?: unknown };
+export type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
 
-const PROTOCOL = "2025-06-18";
 /** A registry arg type → a JSON Schema type (best effort; most land as strings). */
 const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string" };
 const text = (s: string): McpContent => ({ content: [{ type: "text", text: s }] });
 const toolError = (s: string): McpContent => ({ content: [{ type: "text", text: s }], isError: true });
 
-/**
- * The JSON-RPC core, transport-free so it is easy to test. `rpc(message)` handles one message and returns the reply object,
- * or `undefined` for a notification (which gets no reply). `tools()` is the live tool list. Auth is the HTTP layer's job.
- */
+/** The tools and what calling one does, transport-free. `tools()` is the live tool list. Auth is the HTTP layer's job. */
 export function makeMcpServer(deps: McpDeps) {
   const info = deps.info ?? { name: "utopia", version: "1" };
   const okApps = () => deps.apps().filter((a) => deps.allowed(a.id));
@@ -87,60 +81,5 @@ export function makeMcpServer(deps: McpDeps) {
     return ran.ok ? text(ran.text || "Done.") : toolError(ran.text || "That action failed.");
   };
 
-  async function rpc(msg: Rpc): Promise<object | undefined> {
-    const id = msg.id ?? null;
-    const reply = (result: object) => ({ jsonrpc: "2.0", id, result });
-    const fail = (code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
-    const method = typeof msg.method === "string" ? msg.method : "";
-    if (method.startsWith("notifications/")) return undefined; // a notification (e.g. initialized): no reply
-    switch (method) {
-      case "initialize": return reply({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false } }, serverInfo: info });
-      case "ping": return reply({});
-      case "tools/list": return reply({ tools: tools() });
-      case "tools/call": {
-        const p = isObj(msg.params) ? msg.params : {};
-        return reply(await call(String(p.name ?? ""), isObj(p.arguments) ? p.arguments : {}));
-      }
-      default: return fail(-32601, `Method not found: ${method || "(none)"}`);
-    }
-  }
-
-  return { rpc, tools };
-}
-
-// --- HTTP layer: Streamable HTTP on one endpoint. Minimal, so the runner can mount it with node:http. ---
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "content-type,authorization,mcp-session-id" };
-const MAX = 1 << 20;
-const bearer = (h: string | string[] | undefined) => (/^Bearer (.+)$/i.exec(Array.isArray(h) ? h[0] ?? "" : h ?? "")?.[1] ?? "").trim();
-const bodyOf = (req: { on: (e: string, f: (c?: unknown) => void) => void }, max: number) => new Promise<string | null>((done) => {
-  const parts: Buffer[] = [];
-  let n = 0;
-  req.on("data", (c) => { const b = c as Buffer; (n += b.length) <= max && parts.push(b); });
-  req.on("end", () => done(n > max ? null : Buffer.concat(parts).toString("utf8")));
-  req.on("error", () => done(null));
-});
-type ReqLike = { method?: string; headers: Record<string, string | string[] | undefined>; on: (e: string, f: (c?: unknown) => void) => void };
-type ResLike = { writeHead: (code: number, headers: Record<string, string>) => void; end: (body?: string) => void };
-const errBody = (code: number, message: string) => JSON.stringify({ jsonrpc: "2.0", id: null, error: { code, message } });
-
-/**
- * A `node:http` request listener for the MCP endpoint: POST a JSON-RPC message, get one back (or 202 for a notification).
- * Every request must carry the owner's bearer token; without it, or without a configured token, the server answers 401.
- */
-export function mcpListener(deps: McpDeps) {
-  const server = makeMcpServer(deps);
-  return async (req: ReqLike, res: ResLike): Promise<void> => {
-    const send = (code: number, body?: string) => (res.writeHead(code, { "content-type": "application/json", ...CORS }), res.end(body));
-    if (req.method === "OPTIONS") return void res.writeHead(204, CORS), void res.end();
-    if (req.method !== "POST") return void send(405, errBody(-32600, "POST a JSON-RPC message"));
-    if (!deps.token || bearer(req.headers.authorization) !== deps.token) return void send(401, errBody(-32001, "Unauthorized: present the owner's MCP token."));
-    const raw = await bodyOf(req, MAX);
-    if (raw === null) return void send(413, errBody(-32600, "Too big"));
-    let msg: Rpc;
-    try { msg = JSON.parse(raw || ""); } catch { return void send(400, errBody(-32700, "Parse error")); }
-    if (!isObj(msg)) return void send(400, errBody(-32600, "Invalid request"));
-    const out = await server.rpc(msg);
-    if (out === undefined) return void send(202); // a notification
-    send(200, JSON.stringify(out));
-  };
+  return { tools, call, info };
 }

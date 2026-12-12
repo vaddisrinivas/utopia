@@ -8,12 +8,14 @@ import type { Lock } from "./applock";
 import { b64 } from "./base64";
 import { callConnector, type Connector, type Cred } from "./connector";
 import type { UtopiaPackage } from "./package";
-import { mergeSnapshots, type Box, type Conflict, type Vault } from "./sync";
+import type { MergeableStore } from "tinybase";
+import * as crdt from "./crdt";
+import type { Vault } from "./sync";
 
-/** changed, gone and conflicts drive clash and deletion handling in `mergeSnapshots`; signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
+/** signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
 export type Snapshot = {
   order: string[]; apps: Record<string, UtopiaPackage>; data: Record<string, JsonObject>; grants: Record<string, boolean>;
-  signers?: Record<string, string>; changed?: Record<string, number>; gone?: Record<string, number>; conflicts?: Conflict[]; folders?: HomeFolder[]; locks?: Record<string, Lock>;
+  signers?: Record<string, string>; folders?: HomeFolder[]; locks?: Record<string, Lock>;
   /** Push from outside (N7): each device's Expo push token → its platform and when it last registered, so the always-on runner can reach a closed phone. Merges like any field; stale ones are pruned on read. */
   push?: Record<string, { platform: string; at: number }>;
   /** Your secrets and connector settings, each sealed with your sync code's key (vault.ts). */
@@ -67,7 +69,7 @@ async function load(s: Store, base: unknown): Promise<Seen | null> {
     return v;
   };
   const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries(await Promise.all(ids(names, ext).map(async (id) => [id, await get(id + ext, old[id])] as const)));
-  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, changed: index?.changed, gone: index?.gone, conflicts: index?.conflicts, folders: index?.folders, ...(index?.vault && { vault: index.vault }), apps: await all(APP, last.apps), data: await all(DATA, last.data) };
+  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, folders: index?.folders, ...(index?.vault && { vault: index.vault }), apps: await all(APP, last.apps), data: await all(DATA, last.data) };
   return { snap, sums, got };
 }
 
@@ -76,7 +78,7 @@ async function load(s: Store, base: unknown): Promise<Seen | null> {
  * with a hash per file, goes last, so it never vouches for a file that didn't land. No temp file and rename: on phones
  * (expo-file-system) and WebDAV, moving over a file deletes it first, and a missing file looks like a deletion.
  */
-async function save(s: Store, next: Snapshot, prev: Seen | null) {
+async function save(s: Store, next: Snapshot, prev: Seen | null, wire: unknown, was: unknown) {
   const put = async (n: string, v: unknown, old: unknown, had?: string) => {
     const json = JSON.stringify(v);
     if (json === JSON.stringify(old)) return had ?? hash(json);
@@ -89,17 +91,29 @@ async function save(s: Store, next: Snapshot, prev: Seen | null) {
   for (const [id, p] of Object.entries(next.apps)) sums[id + APP] = await put(id + APP, p, prev?.snap.apps[id], prev?.got[id + APP]);
   for (const [id, d] of Object.entries(next.data)) sums[id + DATA] = await put(id + DATA, d, prev?.snap.data[id], prev?.got[id + DATA]);
   for (const id of Object.keys(prev?.snap.apps ?? {})) if (!next.apps[id]) await Promise.all([s.remove(id + APP), s.remove(id + DATA)]);
-  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, changed: s.changed, gone: s.gone, conflicts: s.conflicts, vault: s.vault, sums }); // vault: your secrets, each sealed with your code (vault.ts)
+  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, vault: s.vault, sums }); // vault: your secrets, each sealed with your code (vault.ts)
+  sums[CRDT] = await put(CRDT, wire, was, prev?.got[CRDT]);
   await put(INDEX, head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))), prev && head(prev.snap, prev.sums)); // sorted: same bytes on every device
 }
 
-/** One round: three-way merge of this device, the folder, and what both looked like last time. A locked app's file holds only its sealed data. */
-export async function syncFolder(s: Store, mine: Snapshot, base: unknown, box?: Box): Promise<Snapshot> {
-  const theirs = await load(s, base);
-  const merged = (theirs ? mergeSnapshots(base, mine, theirs.snap, Date.now(), box) : mine) as Snapshot;
-  await save(s, merged, theirs);
-  return merged;
+const CRDT = "utopia.crdt.json"; // the merge's truth: the CRDT content (crdt.ts). The files above are its readable copy, and how an older Utopia's folder is first read.
+/**
+ * One round on `store` (this device's edits are in): the folder's content is merged in (a folder an older Utopia wrote is filled in from its files, never
+ * overwriting), then the folder gets the result: the readable files, only those that changed, and the content. A locked app's file holds only its sealed data.
+ */
+export async function syncFolder(s: Store, store: MergeableStore, base: unknown) {
+  const theirs = await load(s, base), had = await s.read(CRDT);
+  let content: unknown;
+  try { content = had && JSON.parse(had); } catch { throw new Error(`${CRDT} is still uploading. Try again in a minute.`); }
+  crdt.take(store, content || theirs?.snap || {});
+  if (content && theirs && [undefined, hash(JSON.stringify(content))].includes(theirs.sums?.[CRDT])) { // the index doesn't know this content (an older Utopia wrote the files after it) or vouches for exactly it: what the files differ by (that Utopia, a hand edit) is taken in, as an edit now
+    const was = crdt.load();
+    crdt.take(was, content);
+    crdt.edit(store, filed(crdt.snapshot(was) as Snapshot), filed(theirs.snap));
+  }
+  await save(s, crdt.snapshot(store) as Snapshot, theirs, crdt.wire(store), content);
 }
+const filed = ({ order, grants, signers, locks, folders, vault, apps, data }: Snapshot) => ({ order, grants, signers, locks, folders, vault, apps, data }); // what the files carry
 
 // Media an app keeps (a sound, a recording, a phone's photo) is a plain file in the folder, f-<app>-<hash>.<ext>: named by
 // its bytes (sha256), so two devices adding the same file agree on one name. The app id is safe; no user text is ever in a name.

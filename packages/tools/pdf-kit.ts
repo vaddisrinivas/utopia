@@ -1,6 +1,6 @@
 // Shared bits for the PDF tools: pdf-lib (load, edit, save; decryption in pdf-crypt) and pdf.js (text, images), inputs, page
 // ranges, a small content-stream tokenizer, and the async checks the tests use.
-import { decodePDFRawStream, PDFArray, PDFContentStream, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFDocument, type PDFObject, type PDFPage } from "pdf-lib";
+import { decodePDFRawStream, PDFArray, PDFContentStream, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFDocument, type PDFObject, type PDFPage } from "@cantoo/pdf-lib";
 // @ts-expect-error the worker module ships no types; loading it in-process gives pdf.js a worker without a worker URL
 import * as worker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
 import { getDocument, OPS, type PDFDocumentProxy, type PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";

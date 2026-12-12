@@ -12,13 +12,13 @@ import { seal, space } from "../src/utopia/sync";
 const pkg = { name: "Groceries", utopia: { id: "groceries" } };
 const lib = (items: { id: string; t: string }[], extra = {}) => ({
   order: ["groceries", "notes"], apps: { groceries: pkg, notes: { name: "Notes" } },
-  data: { groceries: { items }, notes: { pages: [{ id: "p", t: "private" }] } }, signers: {}, changed: { groceries: 1, notes: 1 }, gone: { "notes/pages/x": 1 }, conflicts: [], ...extra,
+  data: { groceries: { items }, notes: { pages: [{ id: "p", t: "private" }] } }, signers: {}, gone: { "notes/pages/x": 1 }, conflicts: [], ...extra,
 });
 
 describe("slices", () => {
   it("takes one app out of a library and puts a merged one back, leaving the rest", () => {
     const s = slice(lib([{ id: "1", t: "Milk" }]), "groceries");
-    expect(s).toMatchObject({ order: ["groceries"], apps: { groceries: pkg }, data: { groceries: { items: [{ id: "1", t: "Milk" }] } }, changed: { groceries: 1 }, gone: {} });
+    expect(s).toMatchObject({ order: ["groceries"], apps: { groceries: pkg }, data: { groceries: { items: [{ id: "1", t: "Milk" }] } } });
     expect(JSON.stringify(s)).not.toContain("private");
     const back = within(lib([]), "groceries", { ...s, data: { groceries: { items: [{ id: "2", t: "Eggs" }] } } });
     expect(back.data).toEqual({ groceries: { items: [{ id: "2", t: "Eggs" }] }, notes: { pages: [{ id: "p", t: "private" }] } });
@@ -85,7 +85,7 @@ describe("through the relay", () => {
     const put = await fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev, blob: seal(s.key, { signed, by, sig }, s.id, rev + 1) }) });
     expect(put.ok).toBe(true);
   };
-  const tamper = (p: P, t: string): Slice => ({ ...p.base, data: { groceries: { items: [{ id: "x", t }] } }, changed: { groceries: 99 } });
+  const tamper = (p: P, t: string): Slice => ({ ...p.base, data: { groceries: { items: [{ id: "x", t }] } } });
 
   it("an editor the owner added changes the data; the relay holds only ciphertext", async () => {
     const owner = person(newShare(relay, "groceries"), [{ id: "1", t: "Milk" }]);
@@ -97,7 +97,6 @@ describe("through the relay", () => {
     expect(guest.base.members?.[guest.c.me]?.role).toBe("editor");
     owner.mine.data!.groceries = { items: [{ id: "2", t: "Eggs" }, { id: "1", t: "Milk" }] };
     guest.mine.data!.groceries = { items: [{ id: "3", t: "Rice" }] }; // guest added Rice and ticked Milk off
-    guest.mine.changed = { groceries: 2 };
     await round(owner);
     expect(items(await round(guest))).toEqual(["Eggs", "Rice"]);
     expect(items(await round(owner))).toEqual(["Eggs", "Rice"]);
@@ -124,9 +123,7 @@ describe("through the relay", () => {
     const list = (p: P) => (p.mine.data!.groceries as { items: It[] }).items;
     // at once: Ana drags Milk to Done (its rule stamps done), Ben takes Eggs
     owner.mine.data!.groceries = { items: moveCard(list(owner), "1", "Done", { field: "stage" }, undefined, [{ field: "stage", is: "Done", set: { done: "{date}" } }], Date.UTC(2026, 11, 10, 12)) };
-    owner.mine.changed = { groceries: 3 };
     guest.mine.data!.groceries = { items: list(guest).map((i) => (i.id === "2" ? { ...i, owner: "Ben" } : i)) };
-    guest.mine.changed = { groceries: 3 };
     await round(owner);
     await round(guest);
     await round(owner);
@@ -136,7 +133,6 @@ describe("through the relay", () => {
   it("a viewer's edit is refused, and so is anything the code alone or a forged roster writes", async () => {
     const [owner, v] = await shared("viewer");
     v.mine.data!.groceries = { items: [{ id: "9", t: "Viewer" }] };
-    v.mine.changed = { groceries: 50 };
     await round(v); // a viewer's device only pulls
     expect(items(await round(owner))).toEqual(["Milk"]);
     await forge(v.c, tamper(owner, "Signed by a viewer"));
@@ -170,7 +166,6 @@ describe("through the relay", () => {
     await expect(round(a)).rejects.toBeInstanceOf(Closed);
     expect(items(a.base)).toEqual(["Milk"]);
     b.mine.data!.groceries = { items: [{ id: "5", t: "Jam" }, { id: "4", t: "Tea" }, { id: "1", t: "Milk" }] };
-    b.mine.changed = { groceries: 3 };
     await round(b);
     expect(items(await round(owner))).toEqual(["Jam", "Tea", "Milk"]); // b still edits on the new code
   });

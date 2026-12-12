@@ -103,7 +103,7 @@ describe("a locked app's data", () => {
     expect(library.data("habits")).toEqual(LOCKED);
   });
 
-  it("merges both devices' edits field by field through the folder, lists the clash, and the folder holds only ciphertext", async () => {
+  it("through the folder the later save of a locked app wins whole, and the folder holds only ciphertext", async () => {
     await library.setLock("habits", true);
     await library.syncFolder();
     on(B);
@@ -116,18 +116,13 @@ describe("a locked app's data", () => {
     library.save("habits", { habits: [{ id: "d", name: "Swim" }, { id: "a", name: "Run at six" }, mine.habits[1]] });
     await library.syncFolder();
     const got = library.data("habits")!.habits as { id: string; name: string }[];
-    expect(got.map((h) => h.id).sort()).toEqual(["a", "b", "c", "d"]); // both adds
-    const clash = library.conflicts().find((c) => c.app === "habits")!;
-    expect(clash.path).toBe("habits/habits/a/name");
-    expect(isSealed(clash.other)).toBe(true);
-    expect([got.find((h) => h.id === "a")!.name, unseal("habits", clash.other)].sort()).toEqual(["Run at dawn", "Run at six"]); // one kept, the other listed
-    expect(library.inbox()[0].body).toMatch(/locked, so the other version stays sealed\. Both changed: habits\/habits\/a\/name/);
+    expect(got.map((h) => h.id).sort()).toEqual(["a", "b", "d"]); // sealed data is one piece: the later save (here) wins whole, never mixed
     expect([...files.values()].join("\n")).not.toMatch(/Morning run|Stretch|Swim|Run at/);
     expect(JSON.parse(files.get("utopia.json")!).locks.habits.w).toBeTruthy();
     on(B);
     await library.syncFolder();
     await unlock("habits", "Habits");
-    expect((library.data("habits")!.habits as unknown[]).length).toBe(4);
+    expect((library.data("habits")!.habits as { id: string }[]).map((h) => h.id).sort()).toEqual(["a", "b", "d"]);
   });
 
   it("comes back from a backup: sealed in the file, its key from the wrap and the sync code", async () => {

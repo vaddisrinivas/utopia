@@ -80,6 +80,29 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `serialClose` | serial |  | Close the open port. |
 | `background` | background |  | Ask to run one of the app's actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission. |
 
+From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs:
+
+```json
+{
+  "permissions": [
+    "share"
+  ],
+  "actions": {
+    "share": [
+      {
+        "native": "share",
+        "args": {
+          "@call": "formatString",
+          "args": {
+            "value": "We each owe ${formatCurrency(value: ${/each}, currency: 'USD')} (total ${formatCurrency(value: ${/total}, currency: 'USD')}, ${/tip}% tip)"
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ## Permissions
 
 | Permission | Lets an app | Native ops |

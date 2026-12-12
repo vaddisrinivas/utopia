@@ -2,7 +2,7 @@
 // a primary hint stream (page offset + shared object tables), then the other pages, shared objects, the rest, main xref.
 // pdf-lib parses and serializes the objects; the layout, renumbering and hint tables are ours (no library writes them).
 import { randomBytes } from "@noble/ciphers/utils.js";
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, type PDFContext, type PDFObject } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, type PDFContext, type PDFObject } from "@cantoo/pdf-lib";
 import { bin, latin1 } from "./pdf-kit";
 
 class BitWriter {

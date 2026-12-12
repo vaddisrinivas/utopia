@@ -410,26 +410,6 @@ describe("workflows move new items between apps you opted in", () => {
   });
 });
 
-describe("sync into the library", () => {
-  it("stamps real data changes, keeps markers, and notes once what a clash kept", async () => {
-    const { library } = await import("../src/utopia/device");
-    const m = new Map<string, string>(), before = globalThis.localStorage;
-    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), clear: () => m.clear() } });
-    onTestFinished(() => void Object.defineProperty(globalThis, "localStorage", { configurable: true, value: before }));
-    library.install(parsePackage(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"))));
-    library.save("notes", { pages: [] }); // the app's starting data is not a change
-    library.save("notes", { pages: [] });
-    expect(library.snapshot().changed).toEqual({});
-    library.save("notes", { pages: [{ id: "1", title: "Mine" }] });
-    expect(library.snapshot().changed?.notes).toBeGreaterThan(0);
-    const clash = { app: "notes", path: "notes/pages/1/title", other: "Theirs", at: 2 };
-    library.apply({ ...library.snapshot(), gone: { "notes/pages/2": 1 }, conflicts: [clash] });
-    expect(library.inbox()[0]).toMatchObject({ app: "notes", title: "Sync kept the newer Notes entry", body: "See the other version: Theirs" });
-    expect(library.snapshot()).toMatchObject({ gone: { "notes/pages/2": 1 }, conflicts: [clash] });
-    library.apply(library.snapshot());
-    expect(library.inbox()).toHaveLength(1);
-  });
-});
 
 describe("home: widgets and things shared from other apps", () => {
   it("computes an app's widget without opening it, and drops a shared link into a list shaped like its items", async () => {

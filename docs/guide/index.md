@@ -12,6 +12,7 @@ Search above, or start here:
 ## Start
 
 - [Getting started](getting-started.md): find your way around, get apps, install the web app.
+- [Your first app](first-app.md): a hand-written counter, checked, opened and grown.
 - [Make an app](making-apps.md): describe it; use your own AI key, OpenRouter, LiteLLM or the on-device model.
 - [What works where](devices.md): phone features, permissions and diagnostics.
 

@@ -1,5 +1,6 @@
 // A connector: an outside service as data (docs/design/connectors.md), and one call to it. Pure: no device, no storage,
 // so scripts (scripts/connector.mts) and the package lint use it too. Accounts and consent: connectors.ts.
+import ipaddr from "ipaddr.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
@@ -119,7 +120,7 @@ const reason = (j: unknown): string => {
   return typeof e === "string" ? e : isObj(e) && typeof e.message === "string" ? e.message : Array.isArray(e) && isObj(e[0]) && typeof e[0].message === "string" ? e[0].message : "";
 };
 
-const LOCAL = /^([^.]+|.*\.(local|localhost|internal|lan|home\.arpa)|[\d.]+|\[.*\])$/i;
+const LOCAL = /^([^.]+|.*\.(local|localhost|internal|lan|home\.arpa))$/i;
 /**
  * The relay's `/fwd` check (scripts/relay.mts): https only, under the connector's base, and either a built-in connector's origin or a
  * public host name (no IP, no localhost or .local: the relay is no way into its own network). "" when it may go, else why not.
@@ -135,7 +136,7 @@ export function fwdRefusal(url: string, base: string, builtins: string[]): strin
   if (u.protocol !== "https:" || b.protocol !== "https:" || u.username || u.password) return "https only";
   const raw = b.pathname.replace(/\/$/, ""); // the base's own path: an MCP call's url is exactly the base, a REST call's is under it
   if (u.origin !== b.origin || !(u.pathname === raw || u.pathname.startsWith(`${raw}/`))) return "that leaves the connector's base";
-  if (!builtins.includes(u.origin) && LOCAL.test(u.hostname)) return "not a public host";
+  if (!builtins.includes(u.origin) && (ipaddr.isValid(u.hostname.replace(/^\[|\]$/g, "")) || LOCAL.test(u.hostname))) return "not a public host";
   return "";
 }
 
@@ -351,9 +352,9 @@ export async function streamConnector(c: Connector, op: string, args: Record<str
   }
 }
 
-// --- MCP transport (docs/design/mcp.md): an MCP server as a connector. JSON-RPC 2.0 on the single Streamable-HTTP endpoint
-// (`base`): one `initialize` per server and account, its Mcp-Session-Id reused until the server forgets it (404, then once more
-// from `initialize`). A server that sends no session id, or refuses `initialize`, is called statelessly. Rides the relay `/fwd` like REST. ---
+// --- MCP transport (docs/design/mcp.md): an MCP server as a connector, on the official SDK's client. The SDK does the protocol
+// (initialize, session id, protocol version, JSON-RPC); its transport is handed our fetch below, so every message still goes through
+// `send` (caps, SSRF base check, the relay `/fwd` on phones) and carries the account's token. Each message is one request/answer. ---
 /** An MCP message out of an SSE or JSON answer: the last `data:` line that parses as an object, else the plain JSON. */
 const mcpParse = (text: string): unknown => {
   const t = text.trim();
@@ -376,40 +377,59 @@ const mcpValue = (result: unknown): unknown => {
   if (text) { try { return JSON.parse(text); } catch { return text; } }
   return result.content ?? result;
 };
-// Open sessions, in memory only: endpoint + token → the headers each later message carries (Mcp-Session-Id, MCP-Protocol-Version).
-const sessions = new Map<string, Promise<Record<string, string>>>();
+type Conn = { client: import("@modelcontextprotocol/sdk/client/index.js").Client; sid?: string; st: { f: typeof fetch; via?: string; stateless?: boolean; down?: boolean } };
+// Open sessions, in memory only: endpoint + token → the connected SDK client (it keeps Mcp-Session-Id and MCP-Protocol-Version).
+const sessions = new Map<string, Promise<Conn>>();
 /** Forget every MCP session (tests; a server forgetting one is handled on its own). */
 export const mcpForget = () => sessions.clear();
-/** One JSON-RPC request to the MCP endpoint, the result unwrapped (a JSON-RPC error, or a non-200 with no message, throws the server's own reason; a 401 carries `www`, its WWW-Authenticate). */
-async function mcpRpc(c: Connector, endpoint: string, method: string, params: unknown, cred: Cred, f: typeof fetch, via?: string): Promise<unknown> {
-  const post = async (method: string, params: unknown, extra: Record<string, string>, note = false) => {
-    const headers: Record<string, string> = { accept: "application/json, text/event-stream", "content-type": "application/json", ...c.headers, ...extra };
-    authorize(c, cred, headers);
-    const { r, text } = await send(c, endpoint, endpoint, "POST", headers, JSON.stringify({ jsonrpc: "2.0", ...(!note && { id: 1 }), method, params }), f, via);
-    return { r, msg: mcpParse(text) };
+/** The SDK's `fetch`: each POST goes through `send` with the account's auth; the answer (JSON or SSE-framed) becomes one JSON reply. */
+const mcpWire = (c: Connector, cred: Cred, st: Conn["st"]): typeof fetch => async (url, init) => {
+  if (init?.method !== "POST") return new Response(null, { status: 405 }); // no standalone stream, no DELETE: a message is one request
+  const headers: Record<string, string> = { ...Object.fromEntries(new Headers(init.headers)), ...c.headers };
+  if (st.stateless) delete headers["mcp-session-id"];
+  authorize(c, cred, headers);
+  const body = String(init.body), call = "id" in JSON.parse(body);
+  let got: Awaited<ReturnType<typeof send>>;
+  try { got = await send(c, String(url), String(url), "POST", headers, body, st.f, st.via); } catch (e) { if (!call) return new Response(null, { status: 202 }); st.down = true; throw e; } // a refused notification (initialized) is no matter
+  const { r, text } = got, msg = mcpParse(text);
+  if (call && !r.ok || (call && !isObj(msg))) throw Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
+  const sid = r.headers.get("mcp-session-id");
+  return call ? new Response(JSON.stringify(msg), { headers: { "content-type": "application/json", ...(sid && { "mcp-session-id": sid }) } }) : new Response(null, { status: 202 });
+};
+/** Connect the SDK client (initialize). A server that refuses it is called statelessly, as before; a 401 or an unreachable server is the error. */
+async function mcpConnect(c: Connector, endpoint: string, cred: Cred, f: typeof fetch, via?: string): Promise<Conn> {
+  globalThis.TransformStream ??= (await import("web-streams-polyfill")).TransformStream as unknown as typeof TransformStream; // Hermes has no web streams; the SDK's SSE parser extends one
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js"), { StreamableHTTPClientTransport } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
+  const make = async (stateless: boolean): Promise<Conn> => {
+    const st: Conn["st"] = { f, via, stateless }, client = new Client({ name: "Utopia", version: "1" }, { capabilities: {} });
+    const t = new StreamableHTTPClientTransport(new URL(endpoint), { fetch: mcpWire(c, cred, st), ...(stateless && { sessionId: "stateless" }) }); // a preset id: the SDK skips initialize
+    try { await client.connect(t); } catch (e) { if (stateless || st.down || (e as { status?: number }).status === 401) throw e; return make(true); }
+    return { client, sid: stateless ? undefined : t.sessionId, st };
   };
-  const fail = (r: Response, msg: unknown) =>
-    Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
+  return make(false);
+}
+/** One request to the MCP endpoint, the result unwrapped (a JSON-RPC error, or a non-200 with no message, throws the server's own reason; a 401 carries `www`, its WWW-Authenticate). */
+async function mcpRpc(c: Connector, endpoint: string, method: string, params: unknown, cred: Cred, f: typeof fetch, via?: string): Promise<unknown> {
+  const { ResultSchema, McpError } = await import("@modelcontextprotocol/sdk/types.js");
   const key = `${endpoint} ${cred.token ?? ""}`;
   const open = () => {
     let p = sessions.get(key);
-    if (!p) sessions.set(key, (p = (async () => {
-      const { r, msg } = await post("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Utopia", version: "1" } }, {});
-      if (r.status === 401) throw fail(r, msg);
-      const sid = r.headers.get("mcp-session-id"), v = isObj(msg) && isObj(msg.result) ? msg.result.protocolVersion : undefined;
-      const extra: Record<string, string> = { ...(sid && { "mcp-session-id": sid }), ...(typeof v === "string" && { "mcp-protocol-version": v }) };
-      if (r.ok && isObj(msg) && msg.result) await post("notifications/initialized", undefined, extra, true).catch(() => {});
-      return extra;
-    })().catch((e) => (sessions.delete(key), Promise.reject(e)))));
+    if (!p) sessions.set(key, (p = mcpConnect(c, endpoint, cred, f, via).catch((e) => (sessions.delete(key), Promise.reject(e)))));
     return p;
   };
-  let extra = await open(), { r, msg } = await post(method, params, extra);
-  if (r.status === 404 && extra["mcp-session-id"]) { // the session expired: start a new one, once
-    sessions.delete(key);
-    ({ r, msg } = await post(method, params, (extra = await open())));
+  const go = async (conn: Conn) => {
+    conn.st.f = f;
+    conn.st.via = via;
+    try { return await conn.client.request({ method, params } as never, ResultSchema); } catch (e) {
+      throw e instanceof McpError ? new Error(`${c.name} said ${e.message.replace(/^MCP error -?\d+: /, "")}`) : e;
+    }
+  };
+  const conn = await open();
+  try { return await go(conn); } catch (e) {
+    if ((e as { status?: number }).status !== 404 || !conn.sid) throw e;
+    sessions.delete(key); // the session expired: start a new one, once
+    return go(await open());
   }
-  if (!r.ok || !isObj(msg) || isObj(msg.error)) throw fail(r, msg);
-  return msg.result;
 }
 /** The endpoint: a query string is kept (some hosted servers put the user in it), but only the rest has to be a base a token may go to. */
 const mcpBase = (c: Connector, cred: Cred) => {
@@ -463,20 +483,7 @@ export async function mcpOAuth(base: string, www: string | undefined, redirect: 
   return { authorize: as.authorization_endpoint, token: as.token_endpoint, clientId: reg.client_id, ...(scopes.length && { scopes }), params: { resource: base.split("?")[0] } };
 }
 
-// OAuth 2 sign-in with PKCE (RFC 7636): no client secret anywhere, so only services that take a public client work.
-const subtleSha = (d: Uint8Array) => globalThis.crypto.subtle.digest("SHA-256", d as Uint8Array<ArrayBuffer>);
-/** A fresh verifier (43 url-safe characters from 32 random bytes) and its S256 challenge. `hash`: SHA-256 where crypto.subtle is missing (phones). */
-export async function pkce(hash: (d: Uint8Array) => Promise<ArrayBuffer> = subtleSha) {
-  const verifier = b64(globalThis.crypto.getRandomValues(new Uint8Array(32)), true);
-  return { verifier, challenge: b64(await hash(new TextEncoder().encode(verifier)), true) };
-}
-/** Where sign-in starts: the service's own page, which comes back to `redirect` with ?code and ?state. */
-export function authorizeUrl(c: Connector, clientId: string, redirect: string, state: string, challenge: string) {
-  const o = c.auth.oauth!, u = new URL(o.authorize);
-  const q = { ...o.params, response_type: "code", client_id: clientId, redirect_uri: redirect, state, code_challenge: challenge, code_challenge_method: "S256", ...(o.scopes?.length && { scope: o.scopes.join(o.separator ?? " ") }) };
-  for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v);
-  return u.href;
-}
+// OAuth 2 refresh (sign-in itself: oauth.ts, expo-auth-session). No client secret anywhere, so only services that take a public client work.
 const tokens = async (c: Connector, clientId: string, form: Record<string, string>, f: typeof fetch, old?: Cred): Promise<Cred> => {
   let r: Response, j: Record<string, unknown>;
   try {
@@ -489,10 +496,6 @@ const tokens = async (c: Connector, clientId: string, form: Record<string, strin
   const life = Number(j.expires_in), refresh = typeof j.refresh_token === "string" ? j.refresh_token : old?.refresh; // a service that doesn't rotate keeps the old one
   return { oauth: true, user: clientId, token: j.access_token, ...(refresh && { refresh }), ...(life > 0 && { until: Date.now() + life * 1000 }) };
 };
-/** The code the service sent back → tokens (kept as the account's Cred). */
-export const exchangeCode = (c: Connector, clientId: string, code: string, verifier: string, redirect: string, f: typeof fetch = (...a) => fetch(...a)) =>
-  tokens(c, clientId, { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: redirect }, f);
-
 // One refresh per refresh token at a time: services that rotate them refuse a second use.
 const renewing = new Map<string, Promise<Cred>>();
 const again = (c: Connector) => new Error(`Reconnect ${c.name} in Settings → Connections`);

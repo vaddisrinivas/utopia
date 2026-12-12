@@ -6,7 +6,7 @@ import { newImg, parseColor as rgbaOf, rng, type Img, type RGBA } from "./image-
 import { decodeImage, encodeImage, sniff } from "./image-formats";
 import { crop as cropImg, over, place, resize, rotate } from "./image-ops";
 import { drawText, measureText } from "./image-draw";
-import { degrees, PDFDocument, PDFName, type PDFPage } from "pdf-lib";
+import { degrees, PDFDocument, PDFName, type PDFPage } from "@cantoo/pdf-lib";
 import { arr, box, contents, dict, get, latin1, name, nums, open, PAPER, placedImages, reader, resEntries, rot } from "./pdf-kit";
 import { I, makeDoc } from "./pdf-fixtures";
 

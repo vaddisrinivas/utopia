@@ -1,0 +1,9 @@
+{
+  "name": "@utopia/spec",
+  "version": "1.6.1",
+  "private": true,
+  "description": "The Utopia app file: JSON Schema, format constants and types, and the utopia-check CLI.",
+  "type": "module",
+  "bin": { "utopia-check": "bin/utopia-check.mts" },
+  "dependencies": { "ajv": "^8.20.0" }
+}

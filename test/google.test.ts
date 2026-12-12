@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, c
 g.location = { hostname: "apps.example.test" };
 const { prfKey, passkeyPrf } = await import("../packages/native/webPasskey");
 const { googleOpens, googleIo, lockWithPasskey, unlockWithPasskey } = await import("../src/utopia/google");
-const { syncOnce } = await import("../src/utopia/sync");
+const { syncOnce } = await import("./folderRound");
 
 const OUT = new Uint8Array(32).fill(7); // what the passkey's PRF gives for Utopia's salt: the same on every device it syncs to
 const pk = (id: number, prf: object) => ({ rawId: new Uint8Array([id]).buffer, getClientExtensionResults: () => ({ prf }) });

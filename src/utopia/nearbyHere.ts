@@ -87,7 +87,7 @@ export async function startNearby(): Promise<boolean> {
     } finally { ch.close(); }
   };
   const { chan, connect, dial, addrOf, off } = wire(r, (e) => {
-    if (e.kind === "conn") return void serve(chan(e.conn!), s, { me, snapshot: () => library.snapshot(), apply: (m, p) => (e.addr && library.peers.remember(p, e.addr), library.nearApply(m, p)) });
+    if (e.kind === "conn") return void serve(chan(e.conn!), s, { me, wire: () => library.nearWire(), take: (t, p) => (e.addr && library.peers.remember(p, e.addr), library.nearTake(t)) });
     if (e.kind !== "peer" || !e.id) return;
     if (e.pair && e.via === "lan" && !asked.has(e.id)) { // a new device waiting: ask here, once
       asked.add(e.id);

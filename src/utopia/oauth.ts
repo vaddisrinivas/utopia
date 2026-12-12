@@ -1,47 +1,35 @@
-// Signing in to a connector with OAuth 2 + PKCE (auth.oauth, docs/design/connectors.md). Web: a popup on the service's
-// page that comes back to /oauth (src/app/oauth.tsx), which hands the code over a BroadcastChannel (a provider's COOP
-// header can cut window.opener). Phones: the browser, back through utopia://oauth to the same route. No secret anywhere.
-import { CryptoDigestAlgorithm, digest } from "expo-crypto";
-import { Linking, Platform } from "react-native";
-import { authorizeUrl, exchangeCode, pkce, type Connector, type Cred } from "./connector";
+// Signing in to a connector with OAuth 2 + PKCE (auth.oauth, docs/design/connectors.md): expo-auth-session on every platform
+// (a popup on the web that comes back to /oauth, src/app/oauth.tsx; the system's auth session on phones). No secret anywhere.
+import type { TokenResponse } from "expo-auth-session";
+import { Platform } from "react-native";
+import type { Connector, Cred } from "./connector";
 import { link } from "../brand";
 
-type Back = { code?: string; state?: string; error?: string; error_description?: string };
-const web = Platform.OS === "web", CHANNEL = "utopia-oauth";
-let waiting: { state: string; done: (b: Back) => void } | undefined; // memory only: the verifier never touches storage
-
 /** The redirect URI to register with the service: this site's /oauth, or utopia://oauth on phones. */
-export const redirectUri = () => (web ? `${globalThis.location.origin}${process.env.EXPO_BASE_URL ?? ""}/oauth` : link("oauth"));
+export const redirectUri = () => (Platform.OS === "web" ? `${globalThis.location.origin}${process.env.EXPO_BASE_URL ?? ""}/oauth` : link("oauth"));
 
-/** /oauth: the service sent the person back. Hand the answer to the sign-in waiting for it (here, or in the window that opened this one). */
-export function oauthBack(b: Back) {
-  if (waiting) return waiting.done(b);
-  if (web && typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CHANNEL);
-    ch.postMessage(b);
-    ch.close();
-  }
-}
+/** The tokens as the account's Cred (a service that doesn't send a refresh token keeps `old`'s). */
+const credOf = (t: TokenResponse, clientId: string, old?: Cred): Cred => {
+  const refresh = t.refreshToken ?? old?.refresh;
+  return { oauth: true, user: clientId, token: t.accessToken, ...(refresh && { refresh }), ...(t.expiresIn && t.expiresIn > 0 && { until: Date.now() + t.expiresIn * 1000 }) };
+};
 
 /** Sign in on the service's own page, then trade the code for tokens: the Cred to keep. Fails if you close it or say no. */
-export async function signIn(c: Connector, clientId: string, f?: typeof fetch): Promise<Cred> {
-  const { verifier, challenge } = await pkce(web ? undefined : (d) => digest(CryptoDigestAlgorithm.SHA256, d as Uint8Array<ArrayBuffer>));
-  const state = [...globalThis.crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join(""), to = redirectUri();
-  const ch = web && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL) : undefined;
-  const back = new Promise<Back>((done) => {
-    waiting = { state, done };
-    if (ch) ch.onmessage = (e: MessageEvent<Back>) => done(e.data);
-  });
-  try {
-    const url = authorizeUrl(c, clientId, to, state, challenge);
-    if (web) {
-      if (!globalThis.open(url, CHANNEL, "popup,width=520,height=720")) throw new Error("Allow pop-ups for this site, then sign in again");
-    } else await Linking.openURL(url);
-    const b = await Promise.race([back, new Promise<Back>((done) => setTimeout(() => done({ error: "timed out" }), 5 * 60_000))]);
-    if (b.state !== state || !b.code) throw new Error(b.error === "access_denied" ? `${c.name} sign-in was cancelled` : `${c.name} sign-in failed${b.error ? `: ${b.error_description ?? b.error}` : ""}`);
-    return await exchangeCode(c, clientId, b.code, verifier, to, f);
-  } finally {
-    waiting = undefined;
-    ch?.close();
+export async function signIn(c: Connector, clientId: string): Promise<Cred> {
+  const { AuthRequest, exchangeCodeAsync } = await import("expo-auth-session"); // on demand: not loaded until someone signs in
+  const o = c.auth.oauth!, discovery = { authorizationEndpoint: o.authorize, tokenEndpoint: o.token }, to = redirectUri();
+  const scope: Record<string, string> = o.scopes?.length ? { scope: o.scopes.join(o.separator ?? " ") } : {}; // `separator`: Linear wants commas
+  const req = new AuthRequest({ clientId, redirectUri: to, extraParams: { ...o.params, ...scope } });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error(`${c.name} sign-in failed: timed out`)), 5 * 60_000); }); // nobody finished in 5 minutes
+  const r = await Promise.race([req.promptAsync(discovery), wait]).finally(() => clearTimeout(timer));
+  if (r.type === "success") {
+    try {
+      return credOf(await exchangeCodeAsync({ clientId, code: r.params.code, redirectUri: to, extraParams: { code_verifier: req.codeVerifier! } }, discovery), clientId);
+    } catch (e) {
+      throw new Error(`${c.name} sign-in failed: ${(e as Error).message}`);
+    }
   }
+  const why = r.type === "error" ? r.error?.description ?? r.params.error_description ?? r.params.error : "";
+  throw new Error(r.type === "error" && why ? `${c.name} sign-in failed: ${why}` : r.type === "error" || r.type === "dismiss" || r.type === "cancel" ? `${c.name} sign-in was cancelled` : `${c.name} sign-in failed`);
 }

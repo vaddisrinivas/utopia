@@ -50,10 +50,15 @@ enum Brand {
 }
 EOF
 TARGET="$(uname -m)-apple-macos12"
+# Every `enum X: MacOp` in desktop/mac/ops is an op (desktop/mac/ops/Op.swift): listed here, so adding a feature never touches main.swift or bridge.swift.
+REGISTRY=$(dirname "$BRAND_SWIFT")/Registry.swift
+{ echo "let macOps: [MacOp.Type] = ["; sed -n 's/^enum \([A-Za-z]*\): MacOp.*/  \1.self,/p' desktop/mac/ops/*.swift; echo "]"; } > "$REGISTRY"
+OPS="$REGISTRY desktop/mac/ops/*.swift"
+FRAMEWORKS="-framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -framework CoreLocation -framework Contacts -framework ContactsUI -framework EventKit -framework CoreSpotlight -framework LocalAuthentication -framework ServiceManagement -framework AVFoundation -framework IOKit -framework Security -framework UserNotifications -framework Vision"
 
 # First the page ↔ app bridge: the app's page gets answers; iframes and other origins get an error and run nothing.
 CHECK=$(mktemp -d)
-swiftc -parse-as-library "$BRAND_SWIFT" desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift desktop/mac/check.swift -o "$CHECK/check" -framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -target "$TARGET"
+swiftc -parse-as-library "$BRAND_SWIFT" $OPS desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift desktop/mac/check.swift -o "$CHECK/check" $FRAMEWORKS -target "$TARGET"
 "$CHECK/check" desktop/mac/shim.js
 rm -rf "$CHECK"
 [ "${1:-}" = check ] && exit 0
@@ -65,7 +70,7 @@ cp desktop/mac/shim.js "$APP/Contents/Resources/"
 # the web build's own id (pwa.mjs), shown in the app menu beside the version
 BUILD=$(sed -n 's/.*name="utopia-build" content="\([^"]*\)".*/\1/p' "$APP/Contents/Resources/web/index.html" | head -1)
 
-swiftc -O "$BRAND_SWIFT" desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift -o "$APP/Contents/MacOS/Utopia" -framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -target "$TARGET"
+swiftc -O "$BRAND_SWIFT" $OPS desktop/mac/main.swift desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift -o "$APP/Contents/MacOS/Utopia" $FRAMEWORKS -target "$TARGET"
 
 ICONSET="$OUT/Utopia.iconset" && mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
@@ -95,6 +100,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>NSSpeechRecognitionUsageDescription</key><string>Apps you allow can turn what you say into text.</string>
   <key>NSLocationUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
   <key>NSLocationWhenInUseUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
+  <key>NSCalendarsUsageDescription</key><string>Apps you allow can read your calendar and add events to it.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Apps you allow can read your calendar and add events to it.</string>
+  <key>NSContactsUsageDescription</key><string>Apps you allow can read the contact you pick.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Finds your other devices on this network so they sync with each other directly.</string>
   <key>NSBonjourServices</key><array><string>_utopia._tcp</string></array>
   <key>NSBluetoothAlwaysUsageDescription</key><string>Finds your other devices nearby by Bluetooth so they sync without the internet.</string>

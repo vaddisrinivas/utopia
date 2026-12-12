@@ -48,6 +48,7 @@ Start from the example in the [README](README.md#an-app-end-to-end) or from `app
 ### Check it
 
 ```bash
+npm run check-app -- apps/your-id.utopia.json   # errors, warnings, schema (new here? start at docs/guide/first-app.md)
 npm test                          # validates and renders every app
 APPS=your-id npx vitest run test/apps.test.tsx   # just yours
 ```

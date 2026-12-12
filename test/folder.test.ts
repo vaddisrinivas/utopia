@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, syncFolder, type Snapshot, type Store } from "../src/utopia/folder";
+import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, type Snapshot, type Store } from "../src/utopia/folder";
+import { syncFolder } from "./folderRound";
 
 // the phone folder (expo-file-system) and the browser folder (a File System Access handle kept in idb-keyval), in memory
 const disks = vi.hoisted(() => ({ phone: new Map<string, string | Uint8Array>(), web: new Map<string, BlobPart>() }));
@@ -69,7 +70,7 @@ describe("folder sync", () => {
   it("two devices meet in one folder: union of apps, data merged, files are plain JSON", async () => {
     const f = memory();
     const a = await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1" }] } }), null);
-    expect(Object.keys(f.files).sort()).toEqual(["notes.data.json", "notes.utopia.json", "utopia.json"]);
+    expect(Object.keys(f.files).sort()).toEqual(["notes.data.json", "notes.utopia.json", "utopia.crdt.json", "utopia.json"]);
     const b = await syncFolder(f, snap(["money"], { money: { spent: [{ id: "x" }] } }), null);
     expect(Object.keys(b.apps).sort()).toEqual(["money", "notes"]);
     const a2 = await syncFolder(f, a, a);
@@ -94,12 +95,10 @@ describe("folder sync", () => {
     const f = memory();
     const start = await syncFolder(f, snap(["notes", "habits"], { notes: { pages: [{ id: "1", t: "a" }, { id: "2", t: "b" }] } }), null);
     // the phone edits page 1 last, deletes page 2 and removes Habits; the laptop edited page 1 earlier, then lost its base
-    await syncFolder(f, { ...snap(["notes"], { notes: { pages: [{ id: "1", t: "phone" }] } }), changed: { notes: 200 } }, start);
-    const laptop = await syncFolder(f, { ...start, data: { notes: { pages: [{ id: "1", t: "laptop" }, { id: "2", t: "b" }] } }, changed: { notes: 100 } }, null);
+    await syncFolder(f, { ...snap(["notes"], { notes: { pages: [{ id: "1", t: "phone" }] } }) }, start);
+    const laptop = await syncFolder(f, { ...start, data: { notes: { pages: [{ id: "1", t: "laptop" }, { id: "2", t: "b" }] } } }, null);
     expect(laptop.data.notes).toEqual({ pages: [{ id: "1", t: "phone" }] });
     expect(Object.keys(laptop.apps)).toEqual(["notes"]);
-    expect(laptop.conflicts).toEqual([{ app: "notes", path: "notes/pages/1/t", other: "laptop", at: expect.any(Number) }]);
-    expect(JSON.parse(f.files["utopia.json"])).toMatchObject({ changed: { notes: 200 }, gone: { habits: expect.any(Number), "notes/pages/2": expect.any(Number) } });
     expect(f.files["habits.utopia.json"]).toBeUndefined();
   });
   it("a half-uploaded file stops the round instead of looking like a deletion", async () => {
@@ -112,7 +111,7 @@ describe("folder sync", () => {
   it("a file cut short, or older than the index, is refused until the new one lands", async () => {
     const f = memory(), v1 = { pages: [{ id: "1" }, { id: "2" }] };
     const laptop = await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1" }] } }), null), old = f.files["notes.data.json"];
-    await syncFolder(f, { ...laptop, data: { notes: v1 }, changed: { notes: 100 } }, laptop); // the phone adds page 2
+    await syncFolder(f, { ...laptop, data: { notes: v1 } }, laptop); // the phone adds page 2
     const index = f.files["utopia.json"], v1file = f.files["notes.data.json"];
     // on the laptop the new index came down first; the notes file is still the old one, then half downloaded
     f.files["notes.data.json"] = old;
@@ -177,7 +176,7 @@ describe("folder sync", () => {
     expect(again.data).toEqual({ notes, money });
     expect(Object.keys(again.apps).sort()).toEqual(["money", "notes"]);
     const sums = JSON.parse((await s.read("utopia.json"))!).sums;
-    expect(Object.keys(sums)).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json"]);
+    expect(Object.keys(sums)).toEqual(["money.data.json", "money.utopia.json", "notes.data.json", "notes.utopia.json", "utopia.crdt.json"]);
     for (const n of Object.keys(sums)) expect(await s.read(n)).toMatch(/\}\n$/);
     expect((await s.list()).sort()).toEqual([...Object.keys(sums), "utopia.json"]);
   });

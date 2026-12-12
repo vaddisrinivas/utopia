@@ -36,7 +36,7 @@ outside world to both, the way n8n nodes do, while apps stay JSON: no app code e
   (ISO). Built in: Notion `search` and `rows`, GitHub `issues` (`since`), Linear `issues`, Google Tasks `tasks` and Google
   Calendar `events` (`since` → `updatedMin`), n8n `runs`.
 - `transport: "mcp"`: the connector is an **MCP server** (see `docs/design/mcp.md`), not a REST API. `base` is the server's
-  single Streamable-HTTP endpoint; each op names an MCP `tool` instead of a `path` and calls it the same declarative way.
+  single Streamable-HTTP endpoint, spoken by the official MCP SDK client over our own `send`; each op names an MCP `tool` instead of a `path` and calls it the same declarative way.
 
 ## Where connectors come from
 
@@ -63,11 +63,10 @@ n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webho
   Google's sign-in); the credential stays on the device in `secrets.ts` (Keychain / Keystore / encrypted IndexedDB) under
   one secret, `conn`, and is never in a snapshot, a backup, the log, a URL (except `query` keys the service requires)
   or app data.
-- **Sign in with X** (`auth.oauth`, `src/utopia/oauth.ts`): a fresh PKCE verifier and state, kept in memory only. Web: a
-  popup on the service's page, which comes back to the `/oauth` route (`src/app/oauth.tsx`); that hands the code to the
-  window that opened it over a `BroadcastChannel` (a provider's COOP header can cut `window.opener`) and closes. Phones:
-  the system browser, back through `utopia://oauth` to the same route (no expo-web-browser: no new native module). The
-  code is traded for tokens; the access token, refresh token and expiry go into `conn`. Before a call, an expired token
+- **Sign in with X** (`auth.oauth`, `src/utopia/oauth.ts`): `expo-auth-session` on every platform does the PKCE (S256) request,
+  the state check and the code trade. Web: a popup on the service's page, back to the `/oauth` route (`src/app/oauth.tsx`),
+  which calls `maybeCompleteAuthSession` and closes. Phones: the system's auth session, back through `utopia://oauth`. A sign-in nobody finishes fails after 5 minutes (`<name> sign-in failed: timed out`). The
+  access token, refresh token and expiry go into `conn`. Before a call, an expired token
   (or one within a minute of it) is refreshed; a 401 refreshes once and retries; a 401 after that, a refused refresh or
   no refresh token says "Reconnect X in Settings → Connections". One refresh per refresh token at a time (Linear rotates them).
 - Which services allow it without a secret (checked in their docs, 2026-12): **Linear** yes (PKCE makes `client_secret`
@@ -89,7 +88,7 @@ with CORS. Phones and services that answer browsers never use it.
 - **What the relay sees**: unlike sync, this is not end-to-end encrypted. The relay sees each call in transit: the token,
   what is sent and what comes back. It never logs or stores headers or bodies. Settings says so; use a relay you run.
 - **Where it may go**: https only, under the `base` sent with the call (no `..`, no other origin), and either a built-in
-  connector's origin or a public host name (no IP literal, no `localhost`, `.local`, `.internal`, `.lan`, no dotless
+  connector's origin or a public host name (no IP literal in any form, checked with `ipaddr.js`; no `localhost`, `.local`, `.internal`, `.lan`, no dotless
   name), so the relay is no way into its own network. DNS that points a public name at a private address isn't checked.
   No redirects are followed. `RELAY_FWD=builtin` keeps it to the built-in connectors' services; `RELAY_FWD=off` turns it off.
   Anyone who knows the relay's address can use `/fwd` as an https forwarder: keep the relay private (e.g. on Tailscale).
@@ -134,4 +133,3 @@ A Workflows rule can start from outside Utopia as well as from a save (`packages
 - Acknowledged drains: a webhook drained just before the app is killed is lost.
 - Importing n8n's own node descriptions. (MCP servers as connectors: done — `transport: "mcp"`, `docs/design/mcp.md`.)
 - OAuth for services that need a client secret (GitHub, Notion), and GitHub's device flow.
-- An in-app sign-in sheet on phones (expo-web-browser's auth session) instead of the system browser.

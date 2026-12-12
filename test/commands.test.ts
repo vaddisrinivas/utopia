@@ -84,7 +84,7 @@ describe("every manual action is a command", () => {
 describe("every command reaches every surface", async () => {
   const { NOT_QUICK, addQuick, askOf, linkOf, quick, removeQuick, runTapped } = await import("../src/utopia/quick");
   const { askFor, category } = await import("../packages/native/reminders");
-  const { commandsSwift } = (await import("../plugins/voice.js")).default as { commandsSwift: (c: unknown) => string };
+  const { commandsSwift } = (await import("../plugins/voice.js")).default as unknown as { commandsSwift: (c: unknown) => string };
   const manifest = COMMANDS.map((c) => ({ id: c.id, title: c.title, about: c.about, ...(c.destructive && { destructive: true }),
     params: Object.entries(c.params ?? {}).map(([name, d]) => ({ name, type: d.type, about: d.about, ...(d.enum && { enum: [...d.enum] }), ...(d.optional && { optional: true }) })) }));
   it("gives Shortcuts one typed action per command (plugins/voice/commands.json; update with -u)", async () => {

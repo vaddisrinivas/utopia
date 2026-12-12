@@ -79,9 +79,9 @@ export function tools(): ToolSet {
       needsApproval: dot > 0 && risky(t.name.slice(dot + 1)),
       execute: async (args): Promise<Changed | string> => {
         const undo = dot > 0 ? before(app) : undefined;
-        const r = (await mcp.rpc({ method: "tools/call", params: { name: t.name, arguments: args } })) as { result: { content: { text: string }[]; isError?: boolean } };
-        const text = r.result.content.map((c) => c.text).join("");
-        return dot > 0 ? { ok: !r.result.isError, text, ...(!r.result.isError && { undo }) } : text; // nothing to undo when it didn't run
+        const r = await mcp.call(t.name, args as Record<string, unknown>);
+        const text = r.content.map((c) => c.text).join("");
+        return dot > 0 ? { ok: !r.isError, text, ...(!r.isError && { undo }) } : text; // nothing to undo when it didn't run
       },
     });
   }

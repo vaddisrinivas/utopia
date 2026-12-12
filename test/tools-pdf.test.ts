@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { testTools } from "./toolHarness";
 import { tools } from "../packages/tools/pdf";
 import { encode as pngEncode } from "fast-png";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { decodeJpeg, encodeJpeg } from "../packages/tools/image-jpeg";
 import { newSecurity, saveEncrypted } from "../packages/tools/pdf-crypt";
 import { asPdf, pageImages, reader, readLines } from "../packages/tools/pdf-kit";

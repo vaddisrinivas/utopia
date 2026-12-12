@@ -67,7 +67,7 @@ Blocks are resolved and expanded **before anything renders or is checked**, so t
 - every template component needs a word `id` (unique in its block) and a `component` that is a **built-in** component — blocks can't nest blocks;
 - `root` must name one of the block's components.
 
-The JSON Schema (`spec/utopia-v1.schema.json`) mirrors this with `$defs/componentPack` and `$defs/block`.
+The JSON Schema (`packages/spec/utopia-v1.schema.json`) mirrors this with `$defs/componentPack` and `$defs/block`.
 
 ## Why this stays safe and thin
 

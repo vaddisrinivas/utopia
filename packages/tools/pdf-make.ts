@@ -4,7 +4,7 @@ import { isCDATA, isTag, isText, type ParentNode, type Text } from "domhandler";
 import { encode as pngEncode } from "fast-png";
 import { parseDocument } from "htmlparser2";
 import { GifReader } from "omggif";
-import { PDFDocument, PDFString, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { PDFDocument, PDFString, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "@cantoo/pdf-lib";
 import { decodeBmp } from "./image-formats";
 import { f2, PAPER } from "./pdf-kit";
 import { readMarkdown, type Span } from "./text-business-doc";

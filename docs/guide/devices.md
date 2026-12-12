@@ -38,15 +38,15 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Feature | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- | --- |
 | Camera, photo, QR scan | Yes | Yes (macOS asks) | Yes | Yes |
-| Location | Yes | Yes, but may not work yet | Yes | Yes |
+| Location | Yes | Yes (CoreLocation) | Yes | Yes |
 | Compass, steps | No | No | Compass yes, steps yes | Yes |
 | Reminders | While a tab is open | Yes, even closed | Yes, even closed | Yes, even closed |
-| Face ID, fingerprint | No | No | Yes | Yes |
+| Face ID, fingerprint | No | Touch ID or login password | Yes | Yes |
 | Health data | No | No | Yes (Apple Health) | Yes (Health Connect) |
 | NFC | Android Chrome only | No | Yes | Yes |
-| Bluetooth LE devices | Chrome or Edge | No | Yes | Yes |
+| Bluetooth LE devices | Chrome or Edge | Yes (CoreBluetooth) | Yes | Yes |
 | USB serial devices | Chrome or Edge | No | No | No |
-| Contacts | Where the browser allows | No | Yes | Yes |
+| Contacts | Where the browser allows | Yes (pick one) | Yes | Yes |
 | Read a code from a text | No | No | No (use the keyboard's suggestion) | Yes |
 | Text from a photo | Chrome with its text reader on | Yes (Apple Vision) | Yes (Apple Vision) | Yes (ML Kit) |
 | Print, PDF | Yes | Yes | Yes | Yes |
@@ -57,7 +57,42 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Google Drive sync | Yes | Not yet | Not yet | Not yet |
 | Drime | No | No | Yes | Yes |
 
-The Mac app has no steps, contacts, NFC or health data. It opens `utopia://` links and `.utopia.json`, `.utopia.yaml` and `.utopia.yml` files, and can print.
+The Mac app has no steps, NFC or health data. It opens `utopia://` links and `.utopia.json`, `.utopia.yaml` and `.utopia.yml` files, and can print.
+
+### Every device op on the Mac
+
+The Mac app answers these natively (one small handler each in `desktop/mac/ops`); the page asks the app first, so an older app that lacks one falls back to what the web view does. "Web view" means the page's own browser features, with macOS asking once.
+
+| Op | Mac | How / why not |
+| --- | --- | --- |
+| `notify`, `badge` | Yes | System notifications held while the app is closed; the Dock icon badge |
+| `location`, `address` | Yes | CoreLocation, and the geocoder for the street address |
+| `heading`, `steps`, `motion`, `pressure`, `health`, `nfc`, `smsCode`, `call`, `sms` | No | A Mac has no compass, motion sensors, barometer, health data, NFC or phone. The app says so |
+| `pickImage`, `scan`, `pickVideo`, `record` | Yes | The web view's camera and microphone, behind Utopia's check and macOS's prompt |
+| `dictate` | Web view | The browser's speech recognition, where macOS dictation is on |
+| `speak` | Yes | The system voice |
+| `clipboard`, `paste` | Yes | The system pasteboard |
+| `battery` | Yes | Laptops (IOKit); a desktop Mac says there is none |
+| `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` | Yes | CoreBluetooth; no chooser, the app lists devices itself |
+| `pickContact` | Yes | The system contact popover |
+| `events`, `addEvent` | Yes | EventKit, after macOS asks (repeat rules are not read or written yet) |
+| `unlock`, the app lock | Yes | Touch ID, or the login password |
+| `share` | Yes | The system share menu. `shareFile` and `pdf` use the web view's downloads |
+| `print` | Yes | The print panel as a sheet |
+| `pickFile`, saving files | Yes | The web view's open panel, and downloads to a save panel |
+| `haptic` | Yes | A trackpad tap; nothing on other mice |
+| `awake` | Yes | Keeps the display on |
+| `ocr` | Yes | Apple Vision |
+| `settings`, `device` | Yes | System Settings; the Mac model and macOS version |
+| `openUrl`, `navigate` | Web view | Opens in the default browser |
+| `brightness` | No | The system controls it |
+| `network`, `locale` | Web view | The page already knows |
+| Search index | Yes | Spotlight (the `spotlight` op); the page hands it the same index phones get |
+| Secrets | Ready | The `secretGet`, `secretSet`, `secretDel` ops keep values in the Keychain; the page does not use them yet |
+| Open at login | Ready | The `loginItem` op; no Settings switch yet |
+| `utopia://` links, `.utopia.json` | Yes | Registered with macOS |
+
+Not here yet: Reminders-list access, folder sync, Google sign-in in the app.
 
 ## Bluetooth and USB serial
 

@@ -10,10 +10,11 @@ import { ja } from "date-fns/locale/ja";
 import { ptBR } from "date-fns/locale/pt-BR";
 import { ru } from "date-fns/locale/ru";
 import { zhCN } from "date-fns/locale/zh-CN";
+import "./pluralrules";
 import { ExpressionError, formatString, toBoolean, type A2uiFunction } from "./expressions";
 
-/** The plural category of `n`; Hermes on Android has no Intl.PluralRules, so there it's English's one/other. */
-export const pluralCategory = (n: number, locale?: string): Intl.LDMLPluralRule => (typeof Intl.PluralRules === "function" ? new Intl.PluralRules(locale).select(n) : n === 1 ? "one" : "other");
+/** The plural category of `n` (Intl.PluralRules, polyfilled on Hermes by ./pluralrules). */
+export const pluralCategory = (n: number, locale?: string): Intl.LDMLPluralRule => new Intl.PluralRules(locale).select(n);
 
 export type ValidationResult = { valid: boolean; code?: string; message?: string; severity?: "error" | "warning" | "info" };
 

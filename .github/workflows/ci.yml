@@ -23,9 +23,8 @@ jobs:
       - run: npm run brand:check
       - run: npm run lint
       - run: npm test
-      # Two high findings (markdown-it via linkify-it) have no fix yet: report them without failing the job until they do. Then drop continue-on-error.
       - run: npm audit --audit-level=high
-        continue-on-error: true
+      - run: npm run knip
       # The web build, as Pages makes it. The catalog is signed with a throwaway key made here (.utopia-key is not in the repo).
       - run: npm run -s build:web && cp dist/index.html dist/404.html
       # The parity recordings and replayer exist only in debug builds (src/app/debug.tsx): the Pages build must not carry them.

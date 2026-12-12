@@ -2,7 +2,8 @@ import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { canon, fingerprint, keygen, keyOf } from "./sign";
-import { newCode, open, seal, space, syncOnce } from "./sync";
+import * as crdt from "./crdt";
+import { newCode, open, seal, space, syncCrdt, type Wrap } from "./sync";
 
 /**
  * Live shared data (docs/roadmap/design/shared-data.md): one app's data shared between people through its own share code on the
@@ -19,9 +20,9 @@ export type Share = { relay: string; code: string; app: string; role: Role; me: 
 export type Members = Record<string, { role: Role; key: string; name?: string }>;
 /** Devices asking the owner to add them (with the name they go by), or saying (signed) that they left. */
 export type Asks = Record<string, { key: string; leave?: string; name?: string }>;
-type Lib = { order?: string[]; apps?: Record<string, unknown>; data?: Record<string, unknown>; signers?: Record<string, string>; changed?: Record<string, number>; gone?: Record<string, number>; conflicts?: { app: string }[] };
+type Lib = { order?: string[]; apps?: Record<string, unknown>; data?: Record<string, unknown>; signers?: Record<string, string> };
 export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks };
-type Seen = Parameters<typeof syncOnce>[5];
+type Seen = Parameters<typeof syncCrdt>[3];
 
 /** The one place that says who may do what; the signatures below enforce it. */
 const ACTS = { read: ["owner", "editor", "viewer"], write: ["owner", "editor"], manage: ["owner"] } as const;
@@ -38,17 +39,15 @@ const ofApp = (id: string) => (k: string) => k === id || k.startsWith(`${id}/`);
 /** One app's part of a library snapshot. */
 export function slice(s: Lib, id: string): Slice {
   const f = ofApp(id);
-  return { order: [id], apps: pick(s.apps, f), data: pick(s.data, f), signers: pick(s.signers, f), changed: pick(s.changed, f), gone: pick(s.gone, f), conflicts: (s.conflicts ?? []).filter((c) => c.app === id) };
+  return { order: [id], apps: pick(s.apps, f), data: pick(s.data, f), signers: pick(s.signers, f) };
 }
 /** The whole library with that app's part replaced by a merged slice. An empty slice (a fresh space) changes nothing. */
 export function within<T extends Lib>(s: T, id: string, part: Slice): T {
   if (!part.apps?.[id]) return s;
-  const f = ofApp(id), d = part.data?.[id];
+  const d = part.data?.[id];
   return {
     ...s, order: s.order?.includes(id) ? s.order : [id, ...(s.order ?? [])], apps: { ...s.apps, [id]: part.apps[id] },
     data: d === undefined ? pick(s.data, (k) => k !== id) : { ...s.data, [id]: d }, signers: { ...pick(s.signers, (k) => k !== id), ...part.signers },
-    changed: { ...s.changed, ...part.changed }, gone: { ...pick(s.gone, (k) => !f(k)), ...part.gone },
-    conflicts: [...(s.conflicts ?? []).filter((c) => c.app !== id), ...(part.conflicts ?? [])],
   };
 }
 
@@ -88,17 +87,17 @@ const rosterOf = (m: Members) => `roster:${canon(m)}`;
 const dh = (secret: string, key: string) => sha256(x25519.getSharedSecret(ed25519.utils.toMontgomerySecret(hexToBytes(secret)), ed25519.utils.toMontgomery(hexToBytes(key))));
 /** A push, signed for the revision it's written at, so an old signed push can't be replayed later. */
 const envelope = (c: Share, s: { id: string }, v: unknown, rev: number) => { const signed = JSON.stringify(v); return { signed, by: c.me, sig: sig(c.key, `${s.id}:${rev}:${signed}`) }; };
-/** What was pulled if an owner or editor on the owner-signed roster signed it; else `base`, so the push is ignored. A signed close ends or moves the share. */
-function vet(c: Share, s: { id: string }, base: Slice, t: unknown, rev: number): Slice {
+/** What was pulled if an owner or editor on the owner-signed roster signed it (its members, roster and content); else nothing, so the push is ignored. A signed close ends or moves the share. */
+function vet(c: Share, s: { id: string }, t: unknown, rev: number): Slice & { crdt?: unknown } | undefined {
   const e = (t ?? {}) as { signed?: string; by?: string; sig?: string };
-  let b: Slice;
-  try { b = JSON.parse(e.signed!) ?? {}; } catch { return base; }
+  let b: Slice & { crdt?: unknown };
+  try { b = JSON.parse(e.signed!) ?? {}; } catch { return undefined; }
   const said = `${s.id}:${rev}:${e.signed}`, m = b.members ?? {}, w = Object.hasOwn(m, e.by ?? "") ? m[e.by!] : undefined;
   if (b.closed && holds(c.owner, e.sig, said)) {
     if (b.next?.[c.me]) throw new Moved(open(dh(c.key, c.owner), b.next[c.me]) as string);
     throw new Closed("This share was closed, or you were removed from it");
   }
-  return w && can(w.role, "write") && holds(c.owner, b.roster, rosterOf(m)) && holds(w.key, e.sig, said) ? b : base;
+  return w && can(w.role, "write") && holds(c.owner, b.roster, rosterOf(m)) && holds(w.key, e.sig, said) ? b : undefined;
 }
 
 const url = (relay: string, id: string) => `${relay.replace(/\/$/, "")}/s/${id}`;
@@ -109,6 +108,8 @@ const pull = async (relay: string, s: Space) => {
   const got = (await fetch(url(relay, s.id)).then((r) => r.json())) as { rev: number; blob?: string };
   return { rev: got.rev, t: got.blob ? open(s.key, got.blob, s.id, got.rev) : undefined };
 };
+/** What a store holds, with the vetted roster: the slice. */
+const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice) => ({ ...(crdt.snapshot(store) as Slice), ...(b?.members && { members: b.members }), ...(b?.roster && { roster: b.roster }) }) as Slice;
 
 /**
  * One round for a shared app: pull, merge with this device's slice, push. Owners and editors push; anyone else only pulls and, until
@@ -118,22 +119,50 @@ const pull = async (relay: string, s: Space) => {
  */
 export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.code), seen?: Seen, leave = false): Promise<Slice> {
   try {
-    const role = roleOf(base, c), wrap = { open: (t: unknown, rev: number) => vet(c, s, base, t, rev), seal: (v: unknown, rev: number) => envelope(c, s, v, rev) };
+    const role = roleOf(base, c), store = crdt.seed(lib(base));
+    let got: ReturnType<typeof vet>, out = { members: base.members, roster: base.roster } as Slice; // what the roster says now: the vetted push's, or the one we had
+    const round = async (members: Members | undefined, roster: string | undefined) => {
+      out = { members, roster };
+      const wrap: Wrap = {
+        open: (t, rev) => ((got = vet(c, s, t, rev)), got?.members && (out = { members: got.members, roster: got.roster }), got ? content(got) : {}),
+        seal: (w, rev) => envelope(c, s, { ...(w as object), members, roster }, rev),
+        stale: () => JSON.stringify([got?.members, got?.roster]) !== JSON.stringify([members, roster]), // a new roster is published though the content is the same
+      };
+      crdt.edit(store, lib(base), lib(mine));
+      await syncCrdt(c.relay, s, store, seen, wrap);
+    };
     if (role === "owner") {
-      const asks = ((await pull(c.relay, inbox(s))).t as Slice | undefined)?.asks ?? {}, members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
+      const asks = await asked(c, s), members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
       for (const [k, a] of Object.entries(asks)) if (holds(members[k]?.key, a.leave, `leave:${k}`)) delete members[k];
-      const out = (await syncOnce(c.relay, c.code, base, { ...mine, members, roster: sig(c.key, rosterOf(members)) }, s, seen, undefined, wrap)) as Slice;
-      return { ...out, asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave) };
+      await round(members, sig(c.key, rosterOf(members)));
+      return { ...slicing(store, out), members, roster: sig(c.key, rosterOf(members)), asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave) };
     }
-    if (role && can(role, "write") && !leave) return (await syncOnce(c.relay, c.code, base, { ...mine, members: base.members, roster: base.roster }, s, seen, undefined, wrap)) as Slice;
-    const got = await pull(c.relay, s), out = got.t === undefined ? base : vet(c, s, base, got.t, got.rev);
-    if (!roleOf(out, c) || leave) await syncOnce(c.relay, c.code, {}, { asks: { [c.me]: { key: keyOf(c.key), ...(c.name && { name: c.name }), ...(leave && { leave: sig(c.key, `leave:${c.me}`) }) } } }, inbox(s));
-    return out;
+    if (role && can(role, "write") && !leave) return await round(base.members, base.roster), slicing(store, out);
+    const pulled = await pull(c.relay, s), v = pulled.t === undefined ? undefined : vet(c, s, pulled.t, pulled.rev);
+    if (v) crdt.take(store, content(v));
+    const result = v ? slicing(store, v) : base;
+    if (!roleOf(result, c) || leave) await postAsk(c, s, { key: keyOf(c.key), ...(c.name && { name: c.name }), ...(leave && { leave: sig(c.key, `leave:${c.me}`) }) });
+    return result;
   } catch (e) {
     if (!(e instanceof Moved)) throw e;
     c.code = e.code;
     return syncShare(c, base, mine, space(c.code), undefined, leave);
   }
+}
+/** What a vetted push brings: its content, or (an older Utopia's push) its snapshot fields. */
+const content = (b: Slice & { crdt?: unknown }) => (b.crdt ? { crdt: b.crdt } : lib(b));
+const lib = (s: Slice): Lib => ({ order: s.order, apps: s.apps, data: s.data, signers: s.signers });
+/** The asks in the owner's inbox. */
+async function asked(c: Share, s: Space) {
+  const store = crdt.load(), { t } = await pull(c.relay, inbox(s));
+  if (t) crdt.take(store, t);
+  return ((crdt.snapshot(store) as Slice).asks ?? {}) as Asks;
+}
+/** Puts this device's ask in the owner's inbox: the other devices' asks there are kept (cells merge). */
+async function postAsk(c: Share, s: Space, ask: Asks[string]) {
+  const store = crdt.load();
+  crdt.edit(store, { asks: {} }, { asks: { [c.me]: ask } }); // (an empty base would only fill gaps)
+  await syncCrdt(c.relay, inbox(s), store);
 }
 
 /** Overwrites a space with a signed {closed: true}: nothing more reaches it, and every device still on it is told. `next` moves the members who stay to a new code. */

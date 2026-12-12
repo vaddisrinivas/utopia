@@ -6,7 +6,8 @@ import { HOMES } from "./home";
 import { parsePackage } from "./package";
 import { admit, type Signed } from "./sign";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { merge3, open, seal, space, type Vault } from "./sync";
+import { union } from "./crdt";
+import { open, seal, space, type Vault } from "./sync";
 import { vaultIn } from "./vault";
 import { pickText, sendFile } from "../../packages/native/files";
 
@@ -107,9 +108,9 @@ export function restoreBackup(b: Backup, how: "merge" | "replace"): number {
     const signer = admit(apps[id] as Signed, "");
     if (signer) ls().setItem(`utopia:signer:${id}`, signer);
   }
-  const data = (replace ? b.data : merge3({}, mine.data, b.data)) as Record<string, JsonObject>;
+  const data = (replace ? b.data : union(mine.data, b.data)) as Record<string, JsonObject>;
   if (!replace) for (const id of Object.keys(data)) if (isSealed(mine.data[id]) || isSealed(b.data[id])) data[id] = mine.data[id] ?? b.data[id]; // sealed: whole, yours first, never a mix
-  library.apply({ order, apps, data, grants: replace ? b.grants : { ...b.grants, ...mine.grants }, changed: mine.changed, gone: mine.gone, conflicts: mine.conflicts, folders, locks: replace ? b.locks : { ...b.locks, ...mine.locks } });
+  library.apply({ order, apps, data, grants: replace ? b.grants : { ...b.grants, ...mine.grants }, folders, locks: replace ? b.locks : { ...b.locks, ...mine.locks } });
   for (const [id, h] of stash) if (h.length) ls().setItem(`utopia:history:${id}`, JSON.stringify(h));
   const pins = library.pinned(), pinned = (replace ? b.pinned : [...pins, ...b.pinned.filter((id) => !pins.includes(id))]).filter((id) => apps[id]);
   ls().setItem("utopia:pinned", JSON.stringify(pinned));

@@ -41,9 +41,9 @@ function mdSpans(ts: Tok[] = [], soft = "\n"): Span[] {
   for (const t of ts) {
     const f = flag[t.type.replace(/_(open|close)$/, "") as keyof typeof flag];
     if (f) { if (t.nesting > 0) st[f] = true; else delete st[f]; }
-    else if (t.type === "link_open") { hrefs.push(t.attrGet("href") ?? ""); st.href = hrefs[hrefs.length - 1]; }
+    else if (t.type === "link_open") { hrefs.push(String(t.attrGet("href") ?? "")); st.href = hrefs[hrefs.length - 1]; }
     else if (t.type === "link_close") { hrefs.pop(); if (hrefs.length) st.href = hrefs[hrefs.length - 1]; else delete st.href; }
-    else if (t.type === "image") out.push({ ...st, t: t.content, img: t.attrGet("src") ?? "" });
+    else if (t.type === "image") out.push({ ...st, t: t.content, img: String(t.attrGet("src") ?? "") });
     else if (t.type === "code_inline") out.push({ ...st, t: t.content, code: true });
     else if (t.type === "softbreak" || t.type === "hardbreak") out.push({ ...st, t: t.type === "softbreak" ? soft : "\n" });
     else if (t.content) out.push({ ...st, t: t.content });

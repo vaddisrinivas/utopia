@@ -77,7 +77,11 @@ enum Check {
     expect(ask("ping").1 == "A Mac call needs an op", "a message that isn't { op, args } is refused")
     expect(ask(["op": "count", "args": [1]]).1 == "count: args must be an object" && count == 1, "args that aren't an object are refused")
     let ping = ask(["op": "ping"]).0 as? [String: Any]
-    expect(ping?["version"] as? String == "dev" && ping?["ops"] as? [String] == ["count", "nearby", "notify", "ocr", "ping", "print"], "ping gives the version and working ops")
+    let listed = ping?["ops"] as? [String] ?? []
+    expect(ping?["version"] as? String == "dev" && ping?["bridge"] as? Int == Bridge.version && Set(listed).isSuperset(of: ["count", "nearby", "notify", "ocr", "ping", "print"]), "ping gives the version, the bridge version and working ops")
+    expect(Set(macOps.map { $0.name }).count == macOps.count && macOps.allSatisfy { !$0.name.isEmpty } && Set(listed).isSuperset(of: macOps.map { $0.name }), "every registered op has its own name and is listed")
+    expect(Set(ping?["native"] as? [String] ?? []) == Set(macOps.filter { $0.native }.map { $0.name }) && !(ping?["native"] as? [String] ?? []).contains("ble"), "ping's native list is the ops that take the phones' calls")
+    expect(ask(["op": "secretGet", "args": [String: Any]()]).1 == "secretGet needs name" && ask(["op": "clipboard", "args": [String: Any]()]).1 == "clipboard needs text", "a registered op refuses missing args")
     expect(ask(["op": "nearby", "args": ["do": "nope"]]).1 == "nearby: unknown do" && ask(["op": "nearby", "args": ["do": "connect", "id": "gone"]]).0 == nil, "nearby: an unknown step is refused; a peer that isn't there connects to nothing")
     expect(ask(["op": "nearby", "args": ["do": "dial", "host": "127.0.0.1", "port": 0]]).0 == nil, "nearby: dialling port 0 connects to nothing")
 
@@ -178,7 +182,7 @@ enum Check {
 
     count = 0
     open("utopia-app://app/")
-    expect(js("return JSON.stringify(await utopiaMac.call('ping'))").contains("\"ops\":[\"count\",\"nearby\",\"notify\",\"ocr\",\"ping\",\"print\"]"), "the app's page: ping answers")
+    expect(js("return JSON.stringify(await utopiaMac.call('ping'))").contains("\"bridge\":\(Bridge.version)") && js("return JSON.stringify((await utopiaMac.call('ping')).ops)").contains("\"nearby\",\"notify\",\"ocr\""), "the app's page: ping answers")
     expect(js("const d = Object.getOwnPropertyDescriptor(window, 'utopiaMac'); return String(Object.isFrozen(d.value) && !d.writable && !d.configurable)") == "true", "window.utopiaMac is frozen and fixed")
     expect(js("return String(Object.keys(window.utopiaMac))") == "call", "window.utopiaMac has only call")
     expect(js("const op = 'count'; " + tryShim) == "answered 1", "the app's page: an op runs")

@@ -36,7 +36,7 @@ Full guide: **[Help](https://apps.thetechcruise.com/docs)** in the web app (Sett
 - **Apps that work together**: shared data with consent, [workflows](docs/guide/workflows.md) on items, time, battery, network, place and outside services, [connectors](docs/guide/connectors.md) (any MCP servers: your own, Composio, Pipedream, Nango), [action links and NFC](docs/guide/action-links.md), [Siri, Assistant and Gemini](docs/guide/voice.md), [MCP](docs/guide/mcp.md).
 - **Sharing and signing**: send a file, link or QR; live shared data with roles; ed25519-signed apps pinned to their publisher. [Sharing](docs/guide/sharing.md), [publisher keys](docs/guide/publisher-keys.md).
 - **Make it yours**: three home screens, widgets, folders, themes, accessibility, one app only. [Home](docs/guide/home.md), [themes](docs/guide/themes-accessibility.md).
-- **1,115 offline tools**: PDFs, images, audio, archives, data formats, crypto, on proven open-source libraries (CyberChef, pdf-lib, pdf.js, ZXing, fflate and more, all permissively licensed), run on your device with no server. [Coverage](docs/tools/COVERAGE.md).
+- **1,115 offline tools**: PDFs, images, audio, archives, data formats, crypto, on proven open-source libraries (CyberChef, @cantoo/pdf-lib, pdf.js, ZXing, fflate and more; all permissively licensed, except OpenPGP.js, which is LGPL and ships as a separate file loaded on first use: [third-party notices](docs/tools/THIRD-PARTY.md)), run on your device with no server. [Coverage](docs/tools/COVERAGE.md).
 - **Bring-your-own AI**: Claude, Gemini, OpenAI, OpenRouter or any OpenAI-style server (LiteLLM, Ollama), or the browser's on-device model. [Making apps](docs/guide/making-apps.md).
 
 ## Quickstart
@@ -60,8 +60,8 @@ npm run check        # typecheck + tests
 | `npm run forge` | Compiles app specs (`specs/*.jsonl`) into apps |
 | `npm run make` | Makes apps from descriptions with an AI model (needs a key in your environment) |
 | `npm run publish:apps` | Signs and writes every app to an apps repo folder (index.json + README) |
-| `npx tsx scripts/validate.mts <file>` | Prints `check()` errors and `lint()` warnings for app files (schema: `spec/utopia-v1.schema.json`) |
-| `npx tsx scripts/relay.mts 8787` | The sync relay: stores encrypted snapshots, nothing else |
+| `npm run check-app -- <file or dir>` | Prints `check()` errors and `lint()`/schema warnings for app files (`@utopia/spec`, `utopia-check`; schema: `packages/spec/utopia-v1.schema.json`) |
+| `npx tsx scripts/relay.mts 8787` | The sync relay: stores sealed (encrypted) sync content, nothing else |
 | `scripts/mac.sh` | Builds the Mac app (`desktop/mac/main.swift`, a native window around the web build) → `dist-mac/Utopia.dmg` |
 | `scripts/vmac.sh` | Runs a check copy of the Mac app on a virtual display (`scripts/vdisplay.swift`) for cua-driver to drive by pid, so checks never open a window on your own screen or take focus |
 
@@ -189,8 +189,8 @@ Exactly what the owner must supply: a Google Play developer account and an uploa
 
 Any program can write Utopia apps: it only has to emit the JSON above. Two things keep it honest:
 
-- `spec/utopia-v1.schema.json` is a JSON Schema (draft 2020-12) for the file and its `utopia` block: every key, op, native, permission, category and connector shape, as strict as the catalog gate. Feed it to your language's validator, or to a model's structured output.
-- `npx tsx scripts/validate.mts <file.utopia.json>…` runs Utopia's own `check()` (errors: install refuses the file) and `lint()` (warnings: it installs, the catalog refuses it) and exits 1 on any error. The schema can't see everything `check()` does: component references, data paths that aren't in the starting data, computed loops, size limits and nesting depth, so run both.
+- `packages/spec/utopia-v1.schema.json` is a JSON Schema (draft 2020-12) for the file and its `utopia` block: every key, op, native, permission, category and connector shape, as strict as the catalog gate. Feed it to your language's validator, or to a model's structured output.
+- `npm run check-app -- <file.utopia.json|dir>…` runs Utopia's own `check()` (errors: install refuses the file) and `lint()` (warnings: it installs, the catalog refuses it) and exits 1 on any error. The schema can't see everything `check()` does: component references, data paths that aren't in the starting data, computed loops, size limits and nesting depth, so run both.
 
 `test/schema.test.ts` runs the schema and `check()` over every app in `apps/` and compares the schema's lists with the code's, so the two move together. A newer Utopia may add keys; a file that needs one says so with `needs`.
 
@@ -243,7 +243,7 @@ flowchart LR
 | --- | --- |
 | `src/a2ui/` | A2UI v1.0 protocol core with no React: types, message processor, JSON Pointer, expressions, basic functions |
 | `src/renderer/` | The A2UI surface, the basic catalog, the kit (`kit.tsx`) and theme |
-| `src/utopia/` | Package format and validation, runtime, device bridge (`device.ts`), signing, relay sync (`sync.ts`), folder sync (`folder.ts`, `store*.ts`), workflows (`flows.ts`), QR (`qr.ts`), AI client, catalog |
+| `src/utopia/` | Package format and validation, runtime, device bridge (`device.ts`), signing, CRDT sync (`crdt.ts`, `sync.ts`), folder sync (`folder.ts`, `store*.ts`), workflows (`flows.ts`), QR (`qr.ts`), AI client, catalog |
 | `packages/tools/` | The built-in tools, optional, as glue over open-source libraries (phones run them in a hidden web view, off the UI thread): `register.ts` plugs them in through `src/utopia/toolhost.ts` (one import in `src/app/_layout.tsx`); `kit.ts` (the `Tool` shape), one file per group, `app.ts` (a tool → an app), `run.ts` (files in and out) |
 | `src/utopia/agent.ts` | The chat agent: Vercel AI SDK's `ToolLoopAgent` on the same tools the MCP server offers (`packages/runner/mcp.ts`), plus search, list edits with undo, install, create and open; deletes need approval |
 | `src/app/` | Shell screens (expo-router): home (three layouts, each with the Ask bar or box), app, create, chat, settings, open, scan, share, discover, inbox, data |
@@ -251,7 +251,26 @@ flowchart LR
 | `apps/` | Every app, one `.utopia.json` each |
 | `specs/` | App specs that `npm run forge` compiles into apps |
 | `scripts/` | Forge, publish, relay, e2e checks |
-| `spec/` | `utopia-v1.schema.json` (the app file's JSON Schema) and vendored A2UI v1.0 schemas in `a2ui-v1.0/` (Apache-2.0, a2ui-project/a2ui) |
+| `spec/` | Vendored A2UI v1.0 schemas in `a2ui-v1.0/` (Apache-2.0, a2ui-project/a2ui) |
+| `packages/spec/` | `@utopia/spec`: the app file's JSON Schema, format constants and types, and the `utopia-check` CLI |
+
+## What Utopia owns vs uses
+
+| Utopia owns | Utopia uses |
+| --- | --- |
+| The shell: home, app screen, settings, consent | Expo and React Native |
+| The runtime and the app format (`package.ts`) | A2UI v1.0 protocol (vendored schemas) |
+| The app check and the permission gate (`check()`, `gate()`) | |
+| The workflow runner (`flows.ts`) | |
+| A2UI presenters: the catalog and the kit | |
+| Native glue: `device.ts`, `packages/native/`, the Mac shell and its ops | `expo-widgets`, `expo-secure-store` and other Expo modules |
+| Sync: what travels, edit-time stamps, sealing, transports, conflict notes | TinyBase (the CRDT merge); `@noble/*` (AES-GCM, hashes, curves) |
+| Sign-in: the connector format, token refresh, consent | `expo-auth-session` (PKCE, the code trade) |
+| MCP: connector ops, the tools Utopia offers, the bearer gate | `@modelcontextprotocol/sdk` (client and server) |
+| Tools: the glue that registers 1,115 tools and runs them off the UI thread | CyberChef, `@cantoo/pdf-lib`, `openpgp` (LGPL, separate file), `papaparse`, and more |
+| Number and text formatting in the renderer | `@formatjs/intl-pluralrules` (plural rules) |
+
+Libraries are checked for licences on every build (`scripts/tools-licences.mts`). Versions are in `package.json`.
 
 ## Roadmap
 

@@ -5,7 +5,7 @@ import { encode as pngEncode } from "fast-png";
 import {
   concatTransformationMatrix, degrees, drawObject, PDFArray, PDFBool, PDFCheckBox, PDFDict, PDFDocument, PDFDropdown, PDFHexString, PDFName, PDFNumber, PDFOptionList, PDFRadioGroup, PDFRawStream, PDFRef, PDFStream, PDFString,
   PDFTextField, fill as fillOp, popGraphicsState, pushGraphicsState, rectangle, setFillingGrayscaleColor, setGraphicsState, rgb as pdfRgb, StandardFontEmbedder, StandardFonts, type PDFField, type PDFFont, type PDFObject, type PDFPage,
-} from "pdf-lib";
+} from "@cantoo/pdf-lib";
 import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { encodeJpeg } from "./image-jpeg";
 import { file, isBytes, type Bytes, type Inputs, type Tool } from "./kit";

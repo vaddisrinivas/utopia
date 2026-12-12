@@ -17,7 +17,7 @@ Every tool below is our own TypeScript, runs on the device (phone, web, iOS) wit
 | Files, audio, video | 129 | 92 | 37 |
 | **Total** | **1221** | **1132** | **89** |
 
-Libraries used, all already in the app: `fflate` (zip/deflate), `@noble/hashes`, `@noble/ciphers`, `@noble/curves` (standard crypto primitives), `date-fns`. Everything else (codecs, parsers, ciphers, engines) is written here.
+Libraries used: `@cantoo/pdf-lib` (PDF edit and passwords), `sm-crypto` (SM3), `fflate` (zip/deflate), `@noble/hashes`, `@noble/ciphers`, `@noble/curves` (standard crypto primitives), `date-fns`. Everything else (codecs, parsers, ciphers, engines) is written here.
 
 ## Skipped, and why
 

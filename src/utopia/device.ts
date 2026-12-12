@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { forgetLock, isLocked, isSealed, merging, newLock, sealWith, snapLocks, takeLocks, toStore, unlock, unseal, view } from "./applock";
+import { forgetLock, isLocked, isSealed, newLock, sealWith, snapLocks, takeLocks, toStore, unlock, unseal, view } from "./applock";
 import type { JsonObject } from "../a2ui";
 import { asksAny, asksMore, breaksFor, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "./package";
 import { forget } from "./perms";
@@ -10,7 +10,10 @@ import { log } from "./log";
 import { onChanged, saveFailed } from "./storage";
 import { secret, setSecret } from "../../packages/native/secrets";
 import { client } from "./ai";
-import { merge3, newCode, space, syncOnce, type Conflict, type Io } from "./sync";
+import { newCode, space, syncCrdt, type Io } from "./sync";
+import * as crdt from "./crdt";
+import type { Conflict } from "./crdt";
+import type { MergeableStore } from "tinybase";
 import { climb, routeList, type Route } from "./routes";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { isNostr, nostrIo } from "./nostr";
@@ -39,6 +42,8 @@ export const read = <T,>(k: string, fallback: T): T => {
 export const write = (k: string, v: unknown) => {
   try {
     ls().setItem(k, JSON.stringify(v));
+    const d = /^utopia:data:(.+)/.exec(k)?.[1];
+    if (d) ls().setItem("utopia:wat", JSON.stringify({ ...read("utopia:wat", {}), [d]: Date.now() })); // when the user edited it: sync stamps the change with that, not with the time of the sync
   } catch (e) {
     saveFailed(e); // a full disk: the banner says so, rather than an error nobody catches
   }
@@ -64,6 +69,35 @@ let soon: ReturnType<typeof setTimeout> | undefined;
 
 /** The name the people you share an app with see by default: this device's name. */
 const whoAmI = () => Device.deviceName || Device.modelName || (Platform.OS === "web" ? "Web" : "A device");
+
+/**
+ * Sync state (crdt.ts): `utopia:crdt` is this device's CRDT store, `utopia:syncBase` what the library looked like after the last round.
+ * The store is created from the base on the first round (the old snapshot is read, never changed or removed). This device's edits since the base go in,
+ * each stamped with when it was made (`utopia:wat`, written by `write`). A round commits by merging its result into whatever is stored now,
+ * so a nearby round that landed meanwhile isn't lost; rounds run one at a time. The one place the store is kept.
+ */
+const stored = () => read<crdt.Content | undefined>("utopia:crdt", undefined);
+const crdtStore = () => {
+  const base = read<unknown>("utopia:syncBase", {}), state = stored(), s = state ? crdt.load(state) : crdt.seed(base), wat = read<Record<string, number>>("utopia:wat", {});
+  crdt.edit(s, base, library.snapshot(), (p) => (p[0] === "data" ? wat[p[1] as string] : undefined));
+  return s;
+};
+const crdtCommit = (s: MergeableStore) => {
+  const m = crdt.load(stored());
+  crdt.take(m, crdt.wire(s));
+  const merged = crdt.snapshot(m) as Snapshot, lost = crdt.lost(read("utopia:syncBase", {}), library.snapshot(), merged);
+  write("utopia:crdt", m.getMergeableContent()); // the store first: if applying stops half way, the next round finds the library behind the store, not the store behind the library
+  write("utopia:syncBase", library.apply(merged));
+  library.lose(lost);
+};
+let lane: Promise<unknown> = Promise.resolve();
+const crdtRound = (f: (s: MergeableStore) => Promise<unknown>) =>
+  (lane = lane.catch(() => undefined).then(async () => {
+    const t0 = Date.now(), s = crdtStore();
+    await f(s);
+    crdtCommit(s);
+    ls().setItem("utopia:wat", JSON.stringify(Object.fromEntries(Object.entries(read<Record<string, number>>("utopia:wat", {})).filter(([, at]) => at > t0)))); // what this round took in
+  }));
 
 export const library = {
   ids: () => read<string[]>("utopia:apps", []),
@@ -99,7 +133,6 @@ export const library = {
     const stored = toStore(id, data, library.get(id)?.name);
     if (before && before.$version !== data.$version) library.keep(id, "Before a data update"); // its migrations (runtime.ts) reshaped it
     write(`utopia:data:${id}`, stored);
-    if (before) write("utopia:changed", { ...read("utopia:changed", {}), [id]: Date.now() }); // the newer change wins a sync clash; a first save is just the app's starting data
     saved.forEach((f) => f(id, before, data));
     library.syncSoon();
   },
@@ -180,7 +213,6 @@ export const library = {
     data: Object.fromEntries(library.ids().flatMap((id) => { const d = raw(id); return d ? [[id, d] as const] : []; })), // a locked app's sealed, as stored
     grants: Object.fromEntries(library.ids().filter(library.granted).map((id) => [id, true])),
     signers: Object.fromEntries(library.ids().flatMap((id) => (library.signer(id) ? [[id, library.signer(id)]] : []))),
-    changed: read("utopia:changed", {}), gone: read("utopia:gone", {}), conflicts: library.conflicts(),
     folders: homeFolders(read("utopia:folders", [])), // home folders (home.ts), always present: [] says they were all deleted
     ...(() => { const locks = snapLocks(library.ids()); return locks && { locks }; })(),
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
@@ -217,15 +249,6 @@ export const library = {
     write("utopia:apps", took);
     takeLocks(s.locks, (id) => s.data?.[id] ?? raw(id), took);
     if (Array.isArray(s.folders)) write("utopia:folders", homeFolders(s.folders)); // a snapshot from an older Utopia has none: keep yours
-    const had = new Set(library.conflicts().map((c) => `${c.app}\n${c.path}\n${c.at}`)), fresh = (s.conflicts ?? []).filter((c) => !had.has(`${c.app}\n${c.path}\n${c.at}`));
-    for (const app of new Set(fresh.map((c) => c.app))) {
-      const these = fresh.filter((c) => c.app === app), shut = these.some((c) => isSealed(c.other)); // a locked app's: where, never what
-      const other = these.map((c) => (isSealed(c.other) ? c.path : typeof c.other === "string" ? c.other : JSON.stringify(c.other))).join(" · ");
-      library.note({ app, title: `Sync kept the newer ${s.apps?.[app]?.name ?? app} entry`, body: (shut ? `It's locked, so the other version stays sealed. Both changed: ${other}` : `See the other version: ${other}`).slice(0, 300) });
-    }
-    write("utopia:conflicts", s.conflicts ?? []);
-    write("utopia:gone", s.gone ?? {});
-    write("utopia:changed", { ...read("utopia:changed", {}), ...s.changed });
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
     vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
     return library.snapshot();
@@ -262,7 +285,6 @@ export const library = {
     },
   },
   /** Values that lost a sync clash (newest first), kept 90 days. */
-  conflicts: () => read<Conflict[]>("utopia:conflicts", []),
   /** Sync on: where to (a relay URL, "nostr" for the public Nostr relays, "google" for your Google account) and your code. Null while off; the code stays (vaultCode). */
   syncConfig: (): { relay: string; code: string } | null => { const c = syncSecret(); return c?.relay && c.code ? c : null; },
   /** Off (null) keeps your code: it is who you are on every device (docs/design/everywhere.md). A new code starts a fresh merge. */
@@ -321,8 +343,7 @@ export const library = {
     // media files first, then the data naming them; never a download here (playable fetches on first use)
     const stuck = await putFiles(s, named(false), kept.get);
     if (stuck.length) log("", "sync", `${stuck.length} media file(s) didn't reach the folder. Trying again next sync`);
-    const merged = await syncFolder(s, library.snapshot(), read("utopia:folderBase", null), merging);
-    write("utopia:folderBase", library.apply(merged));
+    await crdtRound((store) => syncFolder(s, store, read("utopia:syncBase", null)));
     // a media file named at the last round and by no data now (its item or app removed, here or on another device) leaves the folder
     write("utopia:files", await sweep(read<string[]>("utopia:files", []), (n) => s.remove(n)));
     write("utopia:folderAt", Date.now());
@@ -342,11 +363,10 @@ export const library = {
     }
     const seen = `utopia:syncRev:${keys[c.code].id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
     const v2 = `utopia:syncV2:${keys[c.code].id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
-    const merged = (await syncOnce(io, c.code, read("utopia:syncBase", {}), library.snapshot(), keys[c.code], {
+    await crdtRound((store) => syncCrdt(io, keys[c.code], store, {
       get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))), // highest revision seen: never accept lower
       tagged: () => read<boolean>(v2, false), tag: () => write(v2, true),
-    }, merging)) as Snapshot;
-    write("utopia:syncBase", library.apply(merged));
+    }));
     if (home) write("utopia:blobs", await sweep(read<string[]>("utopia:blobs", []), (n) => home.remove(blobName(bk, n))));
     write("utopia:syncAt", Date.now());
     return true;
@@ -359,15 +379,32 @@ export const library = {
   nearId: () => read<string>("utopia:nearId", "") || (write("utopia:nearId", bytesToHex(randomBytes(8))), read<string>("utopia:nearId", "")),
   nearSpace: () => { const c = library.syncConfig(); return c ? (keys[c.code] ??= space(c.code)) : null; },
   /** One round with another of your devices over the local network. Its own base per device, so the relay's base stays as it was. */
-  async syncNear(io: Io, peer: string): Promise<void> {
-    const c = library.syncConfig(), s = library.nearSpace();
-    if (!c || !s) return;
-    library.nearApply(await syncOnce(io, c.code, read(`utopia:nearBase:${peer}`, null) ?? read("utopia:syncBase", {}), library.snapshot(), s, undefined, merging), peer);
-  },
-  nearApply(merged: unknown, peer: string) {
-    write(`utopia:nearBase:${peer}`, library.apply(merged as Snapshot));
+  async syncNear(io: Io, _peer: string): Promise<void> {
+    const s = library.nearSpace();
+    if (!library.syncConfig() || !s) return;
+    await crdtRound((store) => syncCrdt(io, s, store));
     write("utopia:nearAt", Date.now());
     synced.forEach((f) => f());
+  },
+  /** This device's content for a device that connected to it, and what that device sent back (merged in, applied, kept). */
+  nearWire: () => crdt.wire(crdtStore()),
+  nearTake(theirs: unknown) {
+    const s = crdtStore();
+    crdt.take(s, theirs);
+    crdtCommit(s);
+    write("utopia:nearAt", Date.now());
+    synced.forEach((f) => f());
+  },
+  /** Changes of this device that a sync overwrote (the newer change wins, the other stays listed 90 days; a locked app's value stays sealed). */
+  conflicts: () => read<Conflict[]>("utopia:conflicts", []),
+  lose(found: Conflict[]) {
+    const had = new Set(library.conflicts().map((c) => `${c.app}\n${c.path}\n${c.at}`)), fresh = found.filter((c) => !had.has(`${c.app}\n${c.path}\n${c.at}`));
+    for (const app of new Set(fresh.map((c) => c.app))) {
+      const these = fresh.filter((c) => c.app === app), shut = these.some((c) => isSealed(c.other)); // a locked app's: where, never what
+      const other = these.map((c) => (isSealed(c.other) ? c.path : typeof c.other === "string" ? c.other : JSON.stringify(c.other))).join(" · ");
+      library.note({ app, title: `Sync kept the newer ${library.get(app)?.name ?? app} entry`, body: (shut ? `It's locked, so the other version stays sealed. Both changed: ${other}` : `See the other version: ${other}`).slice(0, 300) });
+    }
+    if (fresh.length) write("utopia:conflicts", [...fresh, ...library.conflicts()].filter((c) => Date.now() - c.at <= 90 * 864e5).slice(0, 20));
   },
   nearAt: () => read<number>("utopia:nearAt", 0),
   // --- shared apps (shared.ts): one app's data on its own share code, merged with the people you share it with ---
@@ -576,7 +613,7 @@ export const receive = ({ pkg, data, why }: Shared, how: Choice = {}) => {
     if (app === "replace") library.revoke(id); // your data stays; the new app asks again
   }
   if (what.kind === "same" && data && (how.data === "add" || how.data === "replace")) library.keep(id, "Before an import"); // a new file was kept above (or there was nothing)
-  if (data && how.data === "add") library.save(id, merge3({}, library.data(id) ?? {}, data) as JsonObject);
+  if (data && how.data === "add") library.save(id, crdt.union(library.data(id) ?? {}, data) as JsonObject);
   if (data && how.data === "replace") library.save(id, data);
   return id;
 };

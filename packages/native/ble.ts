@@ -3,6 +3,7 @@
 // Imports nothing heavy (no react-native): package.ts loads this through catalog.ts only to learn the permission, in node scripts too; the rest loads when a native runs.
 import { bytesOf, heard } from "./bytes";
 import { b64, unb64 } from "../../src/utopia/base64";
+import { macBle, mac } from "./mac";
 import { defineNative, type Call } from "./registry";
 
 type Found = { id: string; name: string | null; rssi?: number | null };
@@ -30,14 +31,18 @@ const links = new Map<string, Link>(), watching = new Map<string, () => void>(),
 const key = (app: string, id: string) => `${app}\n${id}`;
 
 const os = async () => (await import("react-native")).Platform.OS;
-const unavailable = async () => ((await os()) === "web" ? (webBle() ? null : "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app") : null);
+/** The Mac app's bridge, when it has Bluetooth: the page then scans and connects like a phone, not through the browser's chooser. */
+const viaMac = async () => { const m = await mac(); return m?.has("ble") ? m : null; };
+const browser = async () => (await os()) === "web" && !(await viaMac());
+const unavailable = async () => ((await browser()) ? (webBle() ? null : "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app") : null);
 /** "180d" → the full 128-bit id the phone library wants; longer ids pass through. */
 export const uuid = (s: unknown) => (/^[\da-f]{4}$/i.test(String(s)) ? `0000${String(s).toLowerCase()}-0000-1000-8000-00805f9b34fb` : String(s ?? "").toLowerCase());
 const where = (a: Record<string, unknown>) => ({ id: String(a.id ?? ""), s: uuid(a.service), c: uuid(a.characteristic) });
 
 let manager: Manager | undefined;
 async function phone() {
-  manager ??= new (driver.plx().BleManager)();
+  const m = await viaMac();
+  manager ??= m ? (macBle(m) as unknown as Manager) : new (driver.plx().BleManager)();
   const { PermissionsAndroid: P, Platform } = await import("react-native");
   if (Platform.OS === "android") { // 12+ asks to find and connect; older versions call it a location permission
     const want = Number(Platform.Version) >= 31 ? [P.PERMISSIONS.BLUETOOTH_SCAN, P.PERMISSIONS.BLUETOOTH_CONNECT] : [P.PERMISSIONS.ACCESS_FINE_LOCATION];
@@ -77,7 +82,7 @@ const linkOf = (app: string, id: string) => links.get(key(app, id)) ?? (() => { 
 
 defineNative("bleScan", { permission: "bluetooth", available: unavailable, run: async ({ a, app }: Call) => {
   const services = (Array.isArray(a.services) ? a.services : []).map(uuid);
-  if ((await os()) === "web") { // the browser's own chooser: one device the person picks, and only the services listed here can be used afterwards
+  if (await browser()) { // the browser's own chooser: one device the person picks, and only the services listed here can be used afterwards
     const d = await webBle()!.requestDevice({ ...(services.length || a.name ? { filters: [{ ...(services.length ? { services } : {}), ...(a.name ? { name: String(a.name) } : {}) }] } : { acceptAllDevices: true }), optionalServices: services });
     seen.set(key(app, d.id), d);
     return [{ id: d.id, name: d.name ?? null }];
@@ -93,7 +98,7 @@ defineNative("bleScan", { permission: "bluetooth", available: unavailable, run: 
 defineNative("bleConnect", { permission: "bluetooth", available: unavailable, run: async ({ a, app }: Call) => {
   const { id } = where(a), k = key(app, id);
   await links.get(k)?.close().catch(() => undefined);
-  if ((await os()) === "web") {
+  if (await browser()) {
     const d = seen.get(k);
     if (!d) throw new Error("Scan first: bleScan finds the device");
     links.set(k, await webLink(d));

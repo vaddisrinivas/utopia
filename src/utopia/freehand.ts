@@ -81,8 +81,8 @@ export function leanTools(): ToolSet {
           act: host(async (app: string, action: string, args: Record<string, unknown> = {}) => {
             if (destructive(action)) tap(`${app}.${action}`);
             keep(open(app));
-            const r = (await mcp.rpc({ method: "tools/call", params: { name: `${app}.${action}`, arguments: args } })) as { result: { content: { text: string }[]; isError?: boolean } };
-            return { ok: !r.result.isError, text: r.result.content.map((c) => c.text).join("") };
+            const r = await mcp.call(`${app}.${action}`, args);
+            return { ok: !r.isError, text: r.content.map((c) => c.text).join("") };
           }),
           edit: (app: string, list: string, change: { add?: JsonObject; update?: JsonObject; remove?: string }) => {
             if (change?.remove) tap(`Removing from ${app}`);

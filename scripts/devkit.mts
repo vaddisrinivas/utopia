@@ -77,7 +77,7 @@ export async function runCases(pkg: UtopiaPackage & WithCases): Promise<{ result
 export function formatVersion(input: unknown) {
   const p = isObj(input) && isObj((input as UtopiaPackage).utopia) ? (input as UtopiaPackage) : undefined;
   return {
-    format: "utopia-v1", // spec/utopia-v1.schema.json ($id https://utopia.dev/spec/utopia-v1.schema.json)
+    format: "utopia-v1", // packages/spec/utopia-v1.schema.json ($id https://utopia.dev/spec/utopia-v1.schema.json)
     level: LEVEL, // the format level this Utopia speaks; an app's utopia.needs must be ≤ this to install
     needs: p ? p.utopia.needs ?? 0 : undefined, // a level (number) or the feature names the app can't run without
     wants: p?.utopia.wants, // feature names it would like but works without

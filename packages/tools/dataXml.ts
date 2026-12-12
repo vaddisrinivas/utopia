@@ -250,12 +250,10 @@ export function jsonToXml(v: Json, rootName = "", prefix = "@", ind = "  "): str
 
 // ---- CSS selectors (css-select over this file's tree) ----
 const isEl = (n: XNode): n is XEl => n.type === "el";
-const findAll = (test: (e: XEl) => boolean, ns: XNode[]): XEl[] => ns.filter(isEl).flatMap((e) => [...(test(e) ? [e] : []), ...findAll(test, e.kids)]);
 const adapter: NonNullable<Options<XNode, XEl>["adapter"]> = {
   isTag: isEl, getName: (e) => e.name.toLowerCase(), getChildren: (n) => (isEl(n) ? n.kids : []), getParent: (e) => (e.parent?.name === "#document" ? null : e.parent ?? null),
   getSiblings: (n) => n.parent?.kids ?? [n], getText: textOf, getAttributeValue: (e, a) => e.attrs[a], hasAttrib: (e, a) => a in e.attrs,
   removeSubsets: (ns) => ns.filter((n) => !ns.some((m) => m !== n && isEl(m) && elements(m).includes(n as XEl))),
-  findAll, findOne: (test, ns) => findAll(test, ns)[0] ?? null, existsOne: (test, ns) => findAll(test, ns).length > 0,
 };
 const pseudos = { checked: (e: XEl) => "checked" in e.attrs || "selected" in e.attrs, root: (e: XEl) => e.parent?.name === "#document" };
 

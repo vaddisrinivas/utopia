@@ -158,7 +158,7 @@ describe("never in a snapshot or the sync folder", () => {
     else vi.doUnmock("../packages/native/secrets");
     old();
     local.set("utopia:data:notes", JSON.stringify({ pages: [{ id: "1", title: "Hi" }] }));
-    const { library } = await import("../src/utopia/device"), { syncFolder } = await import("../src/utopia/folder"), { secret } = await import("../packages/native/secrets");
+    const { library } = await import("../src/utopia/device"), { syncFolder } = await import("./folderRound"), { secret } = await import("../packages/native/secrets");
     library.install(notes);
     expect(library.key()).toBe("sk-old-key-123");
     expect(library.syncConfig()).toEqual({ relay: "http://relay.test", code: "old-sync-code" });

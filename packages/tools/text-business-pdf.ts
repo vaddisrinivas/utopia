@@ -1,4 +1,4 @@
-import { StandardFontEmbedder } from "pdf-lib";
+import { StandardFontEmbedder } from "@cantoo/pdf-lib";
 import { cp1252 } from "./text-business-charset";
 import { num, pagesPdf, type RawObj } from "./image-pdf";
 

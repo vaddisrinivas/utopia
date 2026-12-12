@@ -1,12 +1,15 @@
 // Every npm package the tools bundle pulls in (packages/tools/index.ts, browser build), with its licence and bundled size.
-// Fails on anything not MIT/BSD/Apache/ISC-style: LGPL, GPL, AGPL, MPL or unknown must not ship in the tools.
+// Fails on anything not permissive (MIT/BSD/Apache/ISC-style) or MPL-2.0. GPL, AGPL and unknown must not ship in the tools.
+// LGPL is allowed only for the packages in LGPL_AS_ASSET, which must stay out of the bundle: they ship as their own file in public/tools/
+// (loaded on demand, docs/tools/THIRD-PARTY.md), so finding one in the bundle below is a failure.
 // Run: npx tsx scripts/tools-licences.mts [--sizes]
 import { build } from "esbuild";
 import { builtinModules } from "node:module";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const OK = /^(MIT|ISC|0BSD|BSD-2-Clause|BSD-3-Clause|Apache-2\.0|CC0-1\.0|Unlicense|Zlib|BlueOak-1\.0\.0|Python-2\.0|\(MIT AND Zlib\)|\(MPL-2\.0 OR Apache-2\.0\)|\(BSD-3-Clause OR GPL-2\.0\)|MIT OR Apache-2\.0|\(MIT OR Apache-2\.0\))$/;
+const LGPL_AS_ASSET = new Set(["openpgp"]);
+const OK = /^(MPL-2\.0|MIT|ISC|0BSD|BSD-2-Clause|BSD-3-Clause|Apache-2\.0|CC0-1\.0|Unlicense|Zlib|BlueOak-1\.0\.0|Python-2\.0|\(MIT AND Zlib\)|\(MPL-2\.0 OR Apache-2\.0\)|\(BSD-3-Clause OR GPL-2\.0\)|MIT OR Apache-2\.0|\(MIT OR Apache-2\.0\))$/;
 const r = await build({
   entryPoints: ["packages/tools/index.ts"], bundle: true, write: false, metafile: true, platform: "browser", format: "esm", logLevel: "silent",
   // CyberChef's vendored GOST code assigns to an imported binding (Metro's CommonJS output allows it; esbuild refuses).
@@ -27,7 +30,7 @@ function fromFile(dir: string) {
 let bad = 0;
 for (const [dir, bytes] of [...pkgs].sort((a, b) => b[1] - a[1])) {
   const p = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")), lic = String(p.license ?? p.licenses?.[0]?.type ?? fromFile(dir));
-  const ok = OK.test(lic);
+  const ok = OK.test(lic) && !LGPL_AS_ASSET.has(p.name);
   if (!ok) bad++;
   if (!ok || process.argv.includes("--sizes")) console.log(`${ok ? "  " : "!!"} ${p.name}@${p.version}\t${lic}\t${(bytes / 1024).toFixed(0)} KB`);
 }

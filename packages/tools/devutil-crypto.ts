@@ -9,32 +9,13 @@ import { sha3_256, sha3_512 } from "@noble/hashes/sha3.js";
 import { b64, file, hex, str, unb64, unhex, utf8, type Bytes, type Tool } from "./kit";
 import { b64u, bool, cat, ch, fil, fils, long, N, nf, pick, rand, randInt, S, sec, shuffle, T, txt, unb64u } from "./devutil-lib";
 import { unbase32 } from "./devutil-encode";
+import sm3hex from "sm-crypto/src/sm3/index.js";
 import { xxhash128, xxhash3, xxhash32, xxhash64 } from "hash-wasm";
 
 type H = (m: Uint8Array) => Uint8Array;
 
-// ---- SM3 (GB/T 32905-2016): not in @noble/hashes, so written here ----
-export const sm3: H = (m) => {
-  const rl = (x: number, n: number) => ((x << (n & 31)) | (x >>> (32 - (n & 31)))) >>> 0;
-  const P0 = (x: number) => (x ^ rl(x, 9) ^ rl(x, 17)) >>> 0, P1 = (x: number) => (x ^ rl(x, 15) ^ rl(x, 23)) >>> 0;
-  const len = m.length, padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
-  padded.set(m); padded[len] = 0x80;
-  const dv = new DataView(padded.buffer); dv.setUint32(padded.length - 8, Math.floor((len * 8) / 2 ** 32)); dv.setUint32(padded.length - 4, (len * 8) >>> 0);
-  const V = [0x7380166f, 0x4914b2b9, 0x172442d7, 0xda8a0600, 0xa96f30bc, 0x163138aa, 0xe38dee4d, 0xb0fb0e4e], W = new Array<number>(68);
-  for (let o = 0; o < padded.length; o += 64) {
-    for (let j = 0; j < 16; j++) W[j] = dv.getUint32(o + j * 4);
-    for (let j = 16; j < 68; j++) W[j] = (P1(W[j - 16] ^ W[j - 9] ^ rl(W[j - 3], 15)) ^ rl(W[j - 13], 7) ^ W[j - 6]) >>> 0;
-    let [A, B, C, D, E, F, G, Hh] = V;
-    for (let j = 0; j < 64; j++) {
-      const SS1 = rl((rl(A, 12) + E + rl(j < 16 ? 0x79cc4519 : 0x7a879d8a, j)) >>> 0, 7), SS2 = (SS1 ^ rl(A, 12)) >>> 0;
-      const ff = j < 16 ? A ^ B ^ C : (A & B) | (A & C) | (B & C), gg = j < 16 ? E ^ F ^ G : (E & F) | (~E & G);
-      const TT1 = (ff + D + SS2 + (W[j] ^ W[j + 4])) >>> 0, TT2 = (gg + Hh + SS1 + W[j]) >>> 0;
-      [D, C, B, A, Hh, G, F, E] = [C, rl(B, 9), A, TT1, G, rl(F, 19), E, P0(TT2)];
-    }
-    [A, B, C, D, E, F, G, Hh].forEach((x, k) => (V[k] = (V[k] ^ x) >>> 0));
-  }
-  const out = new Uint8Array(32), ov = new DataView(out.buffer); V.forEach((x, k) => ov.setUint32(k * 4, x)); return out;
-};
+// ---- SM3 (GB/T 32905-2016): sm-crypto ----
+export const sm3: H = (m) => unhex(sm3hex(Array.from(m)));
 
 export const HASHES: Record<string, H> = {
   md5, sha1, sha256, sha384, sha512, "sha3-256": sha3_256, "sha3-512": sha3_512, blake2b512: (m) => blake2b(m), blake2s256: (m) => blake2s(m), ripemd160, sm3, blake3: (m) => blake3(m),

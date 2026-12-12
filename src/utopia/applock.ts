@@ -7,7 +7,7 @@ import { filesIn } from "./folder";
 import { mac } from "../../packages/native/mac";
 import { secret, setSecret } from "../../packages/native/secrets";
 import { setShutCheck } from "./shut";
-import { space, type Box } from "./sync";
+import { space } from "./sync";
 import { passkeyOn, webPasskey, webPasskeySupported } from "../../packages/native/webPasskey";
 
 /**
@@ -119,15 +119,6 @@ export const unseal = (id: string, v: unknown, name = id) => {
   const k = open.get(id);
   if (!k) throw new Error(`${name} is locked`);
   return openWith(id, k, v);
-};
-
-/** For mergeSnapshots: opens a locked app's data with the key this device holds (phones: the Keychain, else a wrap the snapshots carry; web: only while open). */
-export const merging: Box = {
-  sealed: isSealed,
-  key(id, wraps) {
-    const k = open.get(id) ?? held(id) ?? (web() ? null : (wraps.map((w) => unwrap(id, w)).find(Boolean) ?? null));
-    return k && { open: (v) => openWith(id, k, v as Sealed), seal: (v) => sealWith(id, k, v) };
-  },
 };
 
 /** The locks a snapshot carries, installed apps only. A wrap made under an older sync code is made again when the key is here. */

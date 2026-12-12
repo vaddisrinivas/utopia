@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "lockFileMaintenance": { "enabled": true, "automerge": true },
+  "packageRules": [
+    { "groupName": "expo sdk", "matchPackageNames": ["expo", "expo-*", "@expo/*", "react-native", "react-native-*", "react", "react-dom", "@types/react", "babel-preset-expo"] },
+    { "matchUpdateTypes": ["patch", "minor"], "automerge": true, "automergeType": "pr", "platformAutomerge": true },
+    { "matchUpdateTypes": ["major"], "automerge": false }
+  ]
+}

@@ -34,15 +34,27 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
   var ops: [String: (_ args: [String: Any], _ reply: @escaping Reply) -> Void] = [:]
   /// Ops named for P26 (signIn, the folder Store); until they land they answer "not yet".
   var later = ["signIn", "pickFolder", "folderList", "folderRead", "folderWrite", "folderRemove"]
+  /// Bumped when the bridge itself changes shape. The page reads it from ping and feature-detects, so an old shell keeps working with a new web build.
+  nonisolated static let version = 2
+  let ctx = Ctx()
   lazy var center: Center = UNUserNotificationCenter.current()
   let nearby = Nearby()
   /// The app's web view, for print.
-  weak var web: WKWebView?
+  weak var web: WKWebView? { didSet { ctx.web = web } }
 
   override init() {
     super.init()
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
-    ops["ping"] = { [unowned self] _, reply in reply(["version": version, "ops": self.ops.keys.sorted()], nil) }
+    // `native` lists the ops that answer the phones' {"native": …} calls (MacOp.native); the page routes those here.
+    ops["ping"] = { [unowned self] _, reply in reply(["version": version, "bridge": Bridge.version, "ops": self.ops.keys.sorted(), "native": macOps.filter { $0.native }.map { $0.name }.sorted()], nil) }
+    // Every handler in desktop/mac/ops (Registry.swift lists them): the one place a Mac feature is added.
+    for op in macOps {
+      ops[op.name] = { [unowned self] args, reply in
+        Task { @MainActor in
+          do { reply(try await op.run(args, self.ctx), nil) } catch { reply(nil, (error as? Refused)?.why ?? error.localizedDescription) }
+        }
+      }
+    }
     // Reminders (packages/native/reminders.ts) held by the system, so they come with the window closed.
     ops["notify"] = { [unowned self] args, reply in
       Task { @MainActor in

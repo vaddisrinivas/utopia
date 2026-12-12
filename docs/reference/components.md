@@ -32,6 +32,20 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Slider` | A number between min and max. |
 | `DateTimeInput` | Date and/or time. |
 
+From `apps/tip-and-split.utopia.json`, a text field bound to data:
+
+```json
+{
+  "id": "bill",
+  "component": "TextField",
+  "label": "Bill",
+  "variant": "number",
+  "value": {
+    "@path": "/bill"
+  }
+}
+```
+
 ## Utopia
 
 | Component | What it does |
@@ -40,6 +54,25 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Chart` | Bar chart of a list. |
 | `Progress` | A progress bar: value of max. |
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
+
+From `apps/tip-and-split.utopia.json`, a Stat:
+
+```json
+{
+  "id": "s2",
+  "component": "Stat",
+  "label": "Total",
+  "value": {
+    "@call": "formatCurrency",
+    "args": {
+      "value": {
+        "@path": "/total"
+      },
+      "currency": "USD"
+    }
+  }
+}
+```
 
 ## Kit
 
@@ -171,3 +204,17 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `weekday` | string |
 | `worthTrend` | any |
 | `writeIcs` | string |
+
+From `apps/tip-and-split.utopia.json`, a function call inside a value:
+
+```json
+{
+  "@call": "formatCurrency",
+  "args": {
+    "value": {
+      "@path": "/each"
+    },
+    "currency": "USD"
+  }
+}
+```

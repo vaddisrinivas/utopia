@@ -7,23 +7,29 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
-import { makeMcpServer, mcpListener, type McpDeps } from "../packages/runner/mcp";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { makeMcpServer, type McpContent, type McpDeps } from "../packages/runner/mcp";
+import { mcpListener } from "../packages/runner/mcpHttp";
 import type { Action } from "../src/utopia/registry";
 
 // --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw (`seen`: past the handshake; `all`: everything). ---
 type Seen = { method: string; params: Record<string, unknown>; headers: Record<string, string>; url: string };
 let seen: Seen[] = [], all: Seen[] = [];
+let rid: unknown = 1; // the id of the request being answered: a real server echoes it
 let reply: (m: string, p: Record<string, unknown>, h: Record<string, string>) => unknown;
 const sse = (obj: unknown) => new Response(`event: message\ndata: ${JSON.stringify(obj)}\n\n`, { headers: { "content-type": "text/event-stream" } });
 const fakeMcp: typeof fetch = async (u, init = {}) => {
   const body = JSON.parse(String(init.body ?? "{}")) as { method: string; params?: Record<string, unknown>; id?: unknown };
   const one = { method: body.method, params: body.params ?? {}, headers: (init.headers as Record<string, string>) ?? {}, url: String(u) };
+  rid = body.id ?? 1;
   all.push(one);
   if (body.method !== "initialize" && !body.method.startsWith("notifications/")) seen.push(one);
   const result = reply(body.method, body.params ?? {}, one.headers);
   if (result instanceof Response) return result;
   return Response.json({ jsonrpc: "2.0", id: body.id ?? 1, ...(isErr(result) ? { error: result.error } : { result }) });
 };
+const INIT = { protocolVersion: "2025-06-18", capabilities: {}, serverInfo: { name: "fake", version: "1" } };
 const isErr = (r: unknown): r is { error: unknown } => !!r && typeof r === "object" && "error" in r;
 
 const MCP: Connector = { id: "demo", name: "Demo MCP", transport: "mcp", base: "https://mcp.example.com/mcp", auth: { type: "bearer" }, ops: { search: { tool: "search_docs", body: { q: "{q}" }, pick: "structuredContent.hits" }, ping: {} } };
@@ -52,7 +58,7 @@ describe("direction 1 — an MCP server as a connector", () => {
   });
 
   it("reads a Streamable-HTTP SSE answer", async () => {
-    reply = () => sse({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: "from sse" }] } });
+    reply = () => sse({ jsonrpc: "2.0", id: rid, result: { content: [{ type: "text", text: "from sse" }] } });
     expect(await callMcp(MCP, "ping", {}, { token: "T" }, fakeMcp)).toBe("from sse");
   });
 
@@ -94,7 +100,7 @@ describe("MCP sessions, tool lists and sign-in", () => {
   const withSid = (sid: string, body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "mcp-session-id": sid } });
 
   it("initializes once, then every call carries the session id and protocol version", async () => {
-    reply = (m) => (m === "initialize" ? withSid("s1", { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-06-18" } }) : { content: [{ type: "text", text: "ok" }] });
+    reply = (m) => (m === "initialize" ? withSid("s1", { jsonrpc: "2.0", id: rid, result: { ...INIT, protocolVersion: "2025-06-18" } }) : { content: [{ type: "text", text: "ok" }] });
     await callMcp(MCP, "ping", {}, T, fakeMcp);
     await callMcp(MCP, "ping", {}, T, fakeMcp);
     expect(all.map((x) => x.method)).toEqual(["initialize", "notifications/initialized", "tools/call", "tools/call"]);
@@ -105,7 +111,7 @@ describe("MCP sessions, tool lists and sign-in", () => {
   it("a forgotten session (404) starts a new one and sends the call again", async () => {
     let n = 0;
     reply = (m, _p, h) =>
-      m === "initialize" ? withSid(`s${++n}`, { jsonrpc: "2.0", id: 1, result: {} }) : h["mcp-session-id"] === "s1" ? new Response("gone", { status: 404 }) : { content: [{ type: "text", text: `on ${h["mcp-session-id"]}` }] };
+      m === "initialize" ? withSid(`s${++n}`, { jsonrpc: "2.0", id: rid, result: INIT }) : h["mcp-session-id"] === "s1" ? new Response("gone", { status: 404 }) : { content: [{ type: "text", text: `on ${h["mcp-session-id"]}` }] };
     expect(await callMcp(MCP, "ping", {}, T, fakeMcp)).toBe("on s2");
     expect(all.filter((x) => x.method === "initialize")).toHaveLength(2);
     expect(await callMcp(MCP, "ping", {}, T, fakeMcp)).toBe("on s2"); // and keeps the new one
@@ -120,8 +126,8 @@ describe("MCP sessions, tool lists and sign-in", () => {
   it("reads the session id and the answer out of an SSE-framed initialize and call", async () => {
     reply = (m) =>
       m === "initialize"
-        ? new Response(`event: message\nid: 1\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-03-26" } })}\n\n`, { headers: { "content-type": "text/event-stream", "mcp-session-id": "sse" } })
-        : sse({ jsonrpc: "2.0", id: 1, result: { tools: [{ name: "a" }] } });
+        ? new Response(`event: message\nid: 1\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: rid, result: { ...INIT, protocolVersion: "2025-03-26" } })}\n\n`, { headers: { "content-type": "text/event-stream", "mcp-session-id": "sse" } })
+        : sse({ jsonrpc: "2.0", id: rid, result: { tools: [{ name: "a" }] } });
     expect(await mcpTools(MCP, T, fakeMcp)).toEqual([{ name: "a" }]);
     expect(seen[0].headers).toMatchObject({ "mcp-session-id": "sse", "mcp-protocol-version": "2025-03-26" });
   });
@@ -182,7 +188,7 @@ describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   afterAll(() => (server.close(), vi.unstubAllGlobals()));
 
   it("forwards the tools/call to the MCP endpoint and streams the result back", async () => {
-    reply = (m, p) => (m === "initialize" ? new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { headers: { "content-type": "application/json", "mcp-session-id": "via-relay" } }) : { structuredContent: { hits: (p as { name?: string }).name } });
+    reply = (m, p) => (m === "initialize" ? new Response(JSON.stringify({ jsonrpc: "2.0", id: rid, result: INIT }), { headers: { "content-type": "application/json", "mcp-session-id": "via-relay" } }) : { structuredContent: { hits: (p as { name?: string }).name } });
     const got = await callMcp(MCP, "search", { q: "x" }, { token: "T" }, route, url);
     expect(got).toBe("search_docs"); // pick (structuredContent.hits) applied to the forwarded answer
     expect(seen[0].url).toBe("https://mcp.example.com/mcp"); // the relay reached the real endpoint, not /fwd
@@ -207,71 +213,61 @@ const deps = (over: Partial<McpDeps> = {}): McpDeps => ({
   ...over,
 });
 
-describe("direction 2 — Utopia as an MCP server", () => {
-  it("initialize reports the protocol and server info", async () => {
-    const r = (await makeMcpServer(deps()).rpc({ id: 1, method: "initialize", params: {} })) as { result: { protocolVersion: string; serverInfo: unknown } };
-    expect(r.result.protocolVersion).toBe("2025-06-18");
-    expect(r.result.serverInfo).toEqual({ name: "utopia", version: "1" });
-  });
+const text = (r: McpContent) => r.content[0].text;
 
-  it("tools/list offers list_apps, read_app and a tool per action of opted-in apps only", async () => {
-    const r = (await makeMcpServer(deps()).rpc({ id: 2, method: "tools/list" })) as { result: { tools: { name: string }[] } };
-    const names = r.result.tools.map((t) => t.name);
+describe("direction 2 — Utopia as an MCP server", () => {
+  it("tools: list_apps, read_app and a tool per action of opted-in apps only", () => {
+    const tools = makeMcpServer(deps()).tools(), names = tools.map((t) => t.name);
     expect(names).toContain("list_apps");
     expect(names).toContain("read_app");
     expect(names).toContain("notes.add");
     expect(names).not.toContain("secret.wipe"); // not opted in
-    const add = r.result.tools.find((t) => t.name === "notes.add") as unknown as { inputSchema: { properties: Record<string, unknown> } };
-    expect(add.inputSchema.properties).toEqual({ title: { type: "string" }, pinned: { type: "boolean" } });
+    expect(tools.find((t) => t.name === "notes.add")!.inputSchema.properties).toEqual({ title: { type: "string" }, pinned: { type: "boolean" } });
   });
 
   it("list_apps and read_app read, gated by consent", async () => {
     const s = makeMcpServer(deps());
-    const apps = (await s.rpc({ id: 3, method: "tools/call", params: { name: "list_apps" } })) as { result: { content: { text: string }[] } };
-    const listed = JSON.parse(apps.result.content[0].text) as { id: string }[];
+    const listed = JSON.parse(text(await s.call("list_apps", {}))) as { id: string }[];
     expect(listed.map((a) => a.id)).toEqual(["notes"]); // Secret is hidden
-    const read = (await s.rpc({ id: 4, method: "tools/call", params: { name: "read_app", arguments: { app: "secret" } } })) as { result: { isError?: boolean } };
-    expect(read.result.isError).toBe(true); // not shared
+    expect((await s.call("read_app", { app: "secret" })).isError).toBe(true); // not shared
   });
 
   it("publish puts an event only on an opted-in app's topic", async () => {
     const got: unknown[] = [], s = makeMcpServer(deps({ publish: (t, d) => void got.push([t, d]) }));
-    const call = (topic: string) => s.rpc({ id: 9, method: "tools/call", params: { name: "publish", arguments: { topic, data: { n: 1 } } } }) as Promise<{ result: { isError?: boolean } }>;
-    expect((await call("notes.pinged")).result.isError).toBeUndefined();
-    expect((await call("secret.pinged")).result.isError).toBe(true);
+    const call = (topic: string) => s.call("publish", { topic, data: { n: 1 } });
+    expect((await call("notes.pinged")).isError).toBeUndefined();
+    expect((await call("secret.pinged")).isError).toBe(true);
     expect(got).toEqual([["notes.pinged", { n: 1 }]]);
   });
 
-  it("tools/call runs a registered action; refuses one on an app not opted in or an unknown action", async () => {
+  it("a call runs a registered action; refuses one on an app not opted in or an unknown action", async () => {
     const ran: string[] = [];
     const s = makeMcpServer(deps({ run: async (app, action, event) => (ran.push(`${app}.${action}:${JSON.stringify(event)}`), { ok: true, text: "done" }) }));
-    const ok = (await s.rpc({ id: 5, method: "tools/call", params: { name: "notes.add", arguments: { title: "Hi", junk: 1 } } })) as { result: { content: { text: string }[]; isError?: boolean } };
-    expect(ok.result.isError).toBeUndefined();
+    expect((await s.call("notes.add", { title: "Hi", junk: 1 })).isError).toBeUndefined();
     expect(ran).toEqual(['notes.add:{"title":"Hi","junk":1}']);
-    const no = (await s.rpc({ id: 6, method: "tools/call", params: { name: "secret.wipe" } })) as { result: { isError?: boolean } };
-    expect(no.result.isError).toBe(true);
-    const gone = (await s.rpc({ id: 7, method: "tools/call", params: { name: "notes.nope" } })) as { result: { isError?: boolean } };
-    expect(gone.result.isError).toBe(true);
+    expect((await s.call("secret.wipe", {})).isError).toBe(true);
+    expect((await s.call("notes.nope", {})).isError).toBe(true);
   });
 
-  it("an unknown method errors; a notification gets no reply", async () => {
-    const s = makeMcpServer(deps());
-    expect((await s.rpc({ id: 8, method: "frobnicate" })) as { error: { code: number } }).toMatchObject({ error: { code: -32601 } });
-    expect(await s.rpc({ method: "notifications/initialized" })).toBeUndefined();
-  });
-
-  it("over HTTP: 401 without the token, a reply with it, 202 for a notification", async () => {
+  it("over HTTP: 401 without the token; with it the SDK client initializes, lists and calls; other methods are refused", async () => {
     const http = createServer((req, res) => void mcpListener(deps())(req, res));
     await new Promise<void>((r) => http.listen(0, r));
     const at = `http://127.0.0.1:${(http.address() as { port: number }).port}`;
-    const post = (body: unknown, auth?: string) => fetch(at, { method: "POST", headers: { "content-type": "application/json", ...(auth && { authorization: auth }) }, body: JSON.stringify(body) });
+    const post = (body: unknown, auth?: string) => fetch(at, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(auth && { authorization: auth }) }, body: JSON.stringify(body) });
     try {
-      expect((await post({ id: 1, method: "tools/list" })).status).toBe(401);
-      expect((await post({ id: 1, method: "tools/list" }, "Bearer wrong")).status).toBe(401);
-      const ok = await post({ id: 1, method: "initialize" }, "Bearer sekret");
-      expect(ok.status).toBe(200);
-      expect((await ok.json()).result.protocolVersion).toBe("2025-06-18");
-      expect((await post({ method: "notifications/initialized" }, "Bearer sekret")).status).toBe(202);
+      expect((await post({ jsonrpc: "2.0", id: 1, method: "tools/list" })).status).toBe(401);
+      expect((await post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, "Bearer wrong")).status).toBe(401);
+      expect((await fetch(at)).status).toBe(405);
+      expect((await fetch(at, { method: "POST", headers: { authorization: "Bearer sekret" }, body: "{" })).status).toBe(400);
+      const client = new Client({ name: "t", version: "1" });
+      await client.connect(new StreamableHTTPClientTransport(new URL(at), { requestInit: { headers: { authorization: "Bearer sekret" } } }));
+      expect(client.getServerVersion()).toEqual({ name: "utopia", version: "1" });
+      expect((await client.listTools()).tools.map((t) => t.name)).toContain("notes.add");
+      expect(text((await client.callTool({ name: "notes.add", arguments: { title: "x" } })) as McpContent)).toBe("ran notes.add");
+      expect((await client.callTool({ name: "secret.wipe", arguments: {} })).isError).toBe(true);
+      await expect(client.request({ method: "frobnicate" } as never, {} as never)).rejects.toThrow();
+      expect((await post({ jsonrpc: "2.0", method: "notifications/initialized" }, "Bearer sekret")).status).toBe(202);
+      await client.close();
     } finally {
       http.close();
     }
