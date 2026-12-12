@@ -1,0 +1,114 @@
+// Shared image basics: the RGBA image type, a growable byte writer, colours, and colour quantization (gifenc).
+import { applyPalette, quantize as pnnQuantize } from "gifenc";
+
+/** An RGBA image: 4 bytes per pixel, rows top to bottom. */
+export type Img = { w: number; h: number; d: Uint8ClampedArray };
+export type RGBA = [number, number, number, number];
+
+export const newImg = (w: number, h: number, fill?: RGBA): Img => {
+  if (!(w > 0 && h > 0) || w * h > 120e6) throw new Error(`Bad image size ${w}x${h}`);
+  const d = new Uint8ClampedArray(w * h * 4);
+  if (fill && fill.some((v) => v)) new Uint32Array(d.buffer).fill(pack(fill));
+  return { w, h, d };
+};
+/** RGBA as one little-endian 32-bit word (the layout of a Uint32Array view on the pixels). */
+export const pack = ([r, g, b, a]: RGBA) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+export const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+export const clamp = (v: number, lo = 0, hi = 255) => (v < lo ? lo : v > hi ? hi : v);
+export const opaque = (im: Img) => { for (let i = 3; i < im.d.length; i += 4) if (im.d[i] !== 255) return false; return true; };
+
+/** Deterministic PRNG (mulberry32) so effects with noise are reproducible. */
+export const rng = (seed = 1) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+const NAMED: Record<string, string> = {
+  white: "fff", black: "000", red: "f00", green: "0f0", lime: "0f0", blue: "00f", yellow: "ff0", cyan: "0ff", magenta: "f0f", gray: "808080", grey: "808080",
+  silver: "c0c0c0", orange: "ffa500", purple: "800080", pink: "ffc0cb", brown: "a52a2a", navy: "000080", teal: "008080", maroon: "800000", olive: "808000", gold: "ffd700",
+};
+/** "#rgb", "#rrggbb", "#rrggbbaa", "rgb(1,2,3)", "rgba(1,2,3,0.5)", a few names, or "transparent"/"none". */
+export function parseColor(s: unknown, dflt: RGBA = [0, 0, 0, 255]): RGBA {
+  let t = String(s ?? "").trim().toLowerCase();
+  if (!t) return dflt;
+  if (t === "transparent" || t === "none") return [0, 0, 0, 0];
+  const m = /^rgba?\(([^)]+)\)$/.exec(t);
+  if (m) { const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [clamp(p[0] | 0), clamp(p[1] | 0), clamp(p[2] | 0), p.length > 3 ? clamp(Math.round((p[3] > 1 ? p[3] / 255 : p[3]) * 255)) : 255]; }
+  t = NAMED[t] ?? t.replace(/^#/, "");
+  if (/^[0-9a-f]{3,4}$/.test(t)) t = [...t].map((c) => c + c).join("");
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/.test(t)) throw new Error(`Unknown colour "${s}"`);
+  const n = (i: number) => parseInt(t.slice(i, i + 2), 16);
+  return [n(0), n(2), n(4), t.length === 8 ? n(6) : 255];
+}
+export const toHex = (r: number, g: number, b: number) => "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+/** "800x600" → [800, 600]; either side may be missing ("800x", "x600"). */
+export const parseSize = (s: unknown): [number, number] => {
+  const m = /^\s*(\d*)\s*[x×*,\s]\s*(\d*)\s*$/i.exec(String(s ?? ""));
+  if (!m || (!m[1] && !m[2])) { const n = parseInt(String(s), 10); if (n > 0) return [n, n]; throw new Error(`Size should look like 800x600, not "${s}"`); }
+  return [m[1] ? +m[1] : 0, m[2] ? +m[2] : 0];
+};
+
+/** A growable byte buffer. */
+export class Buf {
+  b = new Uint8Array(1024);
+  n = 0;
+  need(k: number) { if (this.n + k > this.b.length) { const nb = new Uint8Array(Math.max(this.b.length * 2, this.n + k)); nb.set(this.b.subarray(0, this.n)); this.b = nb; } }
+  u8(v: number) { this.need(1); this.b[this.n++] = v; return this; }
+  u16(v: number, le = false) { this.need(2); const b = this.b, n = this.n; if (le) (b[n] = v, b[n + 1] = v >> 8); else (b[n] = v >> 8, b[n + 1] = v); this.n += 2; return this; }
+  u32(v: number, le = false) { this.need(4); const b = this.b, n = this.n; if (le) (b[n] = v, b[n + 1] = v >> 8, b[n + 2] = v >> 16, b[n + 3] = v >>> 24); else (b[n] = v >>> 24, b[n + 1] = v >> 16, b[n + 2] = v >> 8, b[n + 3] = v); this.n += 4; return this; }
+  bytes(a: ArrayLike<number>) { this.need(a.length); this.b.set(a, this.n); this.n += a.length; return this; }
+  str(s: string) { for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); return this; }
+  done() { return this.b.slice(0, this.n); }
+}
+export const be16 = (b: Uint8Array, o: number) => (b[o] << 8) | b[o + 1];
+export const be32 = (b: Uint8Array, o: number) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+export const le16 = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8);
+export const le32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+export const ascii = (b: Uint8Array, o: number, n: number) => String.fromCharCode(...b.subarray(o, o + n));
+export const concat = (parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) (out.set(p, o), (o += p.length)); return out; };
+
+// ---- Colour quantization (gifenc's PnnQuant) and palette mapping
+
+/** A palette of RGBA colours, 4 bytes each, plus how many pixels went to each. */
+export type Palette = { colors: Uint8Array; counts: number[] };
+const KEY = (r: number, g: number, b: number, a: number) => ((r >> 3) << 13) | ((g >> 3) << 8) | ((b >> 3) << 3) | (a >> 5);
+
+/** Up to n colours, most used first. */
+export function quantize(im: Img, n: number): Palette {
+  const pal = pnnQuantize(im.d, Math.max(2, Math.min(256, n | 0)), { format: "rgba4444" }), cnt = pal.map(() => 0);
+  for (const i of applyPalette(im.d, pal, "rgba4444")) cnt[i]++;
+  const order = pal.map((_, i) => i).filter((i) => cnt[i]).sort((a, b) => cnt[b] - cnt[a]);
+  return { colors: Uint8Array.from(order.flatMap((i) => [pal[i][0], pal[i][1], pal[i][2], pal[i][3] ?? 255])), counts: order.map((i) => cnt[i]) };
+}
+
+/** Map every pixel to its nearest palette entry, optionally with Floyd–Steinberg error diffusion. */
+export function remap(im: Img, colors: Uint8Array, dither = false): Uint8Array {
+  const n = colors.length / 4, out = new Uint8Array(im.w * im.h), cache = new Int16Array(1 << 18).fill(-1), d = im.d;
+  const near = (r: number, g: number, b: number, a: number) => {
+    const k = KEY(r, g, b, a);
+    if (cache[k] >= 0) return cache[k];
+    let bi = 0, bd = Infinity;
+    for (let i = 0; i < n; i++) { const dr = colors[i * 4] - r, dg = colors[i * 4 + 1] - g, db = colors[i * 4 + 2] - b, da = colors[i * 4 + 3] - a, dd = dr * dr * 2 + dg * dg * 4 + db * db * 3 + da * da * 3; if (dd < bd) (bd = dd), (bi = i); }
+    return (cache[k] = bi);
+  };
+  if (!dither) { for (let i = 0, p = 0; p < out.length; i += 4, p++) out[p] = near(d[i], d[i + 1], d[i + 2], d[i + 3] < 8 ? 0 : d[i + 3]); return out; }
+  const w = im.w, err = new Float32Array((w + 2) * 2 * 4); // two rows of error, padded by one pixel each side
+  for (let y = 0; y < im.h; y++) {
+    const cur = (y & 1) * (w + 2) * 4, nxt = ((y + 1) & 1) * (w + 2) * 4;
+    err.fill(0, nxt, nxt + (w + 2) * 4);
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, e = cur + (x + 1) * 4, v = [0, 0, 0, 0];
+      for (let c = 0; c < 4; c++) v[c] = clamp(Math.round(d[i + c] + err[e + c]));
+      if (v[3] < 8) v[3] = 0;
+      const p = near(v[0], v[1], v[2], v[3]); out[y * w + x] = p;
+      for (let c = 0; c < 4; c++) {
+        const q = v[c] - colors[p * 4 + c];
+        err[e + 4 + c] += (q * 7) / 16; err[nxt + x * 4 + c] += (q * 3) / 16; err[nxt + (x + 1) * 4 + c] += (q * 5) / 16; err[nxt + (x + 2) * 4 + c] += q / 16;
+      }
+    }
+  }
+  return out;
+}
+/** Indices + palette back to an RGBA image. */
+export const unmap = (w: number, h: number, idx: Uint8Array, colors: Uint8Array): Img => {
+  const im = newImg(w, h);
+  for (let p = 0; p < idx.length; p++) im.d.set(colors.subarray(idx[p] * 4, idx[p] * 4 + 4), p * 4);
+  return im;
+};
