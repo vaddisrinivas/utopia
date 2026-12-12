@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The tools' source and tests live on the `tools` branch: laid over this checkout for the checks, and its signed build (dist/) goes in the web build as /toolpack.
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
       - run: npm run typecheck
       - run: npm run brand:check
       - run: npm run lint

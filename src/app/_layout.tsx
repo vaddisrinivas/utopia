@@ -7,7 +7,7 @@ import { AppState, I18nManager, Platform, ScrollView, StyleSheet, View, useWindo
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
 import { ScanSheet } from "../../packages/native/ScanSheet";
-import { Btn, H, HeadBtn, IconBtn, Muted, page, Row, toast, Toasts } from "../renderer/ui";
+import { Btn, H, HeadBtn, IconBtn, Muted, page, Row, SideNav, toast, Toasts } from "../renderer/ui";
 import { AppIcon } from "../shell/AppIcon";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
@@ -98,7 +98,7 @@ function Rail({ path }: { path: string }) {
         {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
       </ScrollView>
       <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
-        {([["notifications-none", t("nav.inbox"), "/inbox"], ["auto-awesome", t("nav.chat"), "/chat"], ["add", t("nav.create"), "/create"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
+        {([["search", t("launch.searchApps"), "/find"], ["notifications-none", t("nav.inbox"), "/inbox"], ["auto-awesome", t("nav.chat"), "/chat"], ["add", t("nav.create"), "/create"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
@@ -145,7 +145,7 @@ function Shell() {
   return (
     <ShareRoot>
       <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: c.bg }}>
+      <SideNav.Provider value={rail}><View style={{ flex: 1, flexDirection: "row", backgroundColor: c.bg }}>
         {rail && <Rail path={path} />}
         <View style={{ flex: 1 }}>
           <Stack
@@ -159,7 +159,7 @@ function Shell() {
             })}
           />
         </View>
-      </View>
+      </View></SideNav.Provider>
       {(!ok || to) && <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />/* covered until the redirect lands, so nothing else shows */}
       <Intro path={path} ready={ready} locked={!!id} />
       <Toasts />

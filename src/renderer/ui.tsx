@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useEffect, useMemo, useState, type ReactNode } from "react";
+/** Whether the wide-screen sidebar is showing (set by app/_layout): screens then leave out what it already offers. */
+export const SideNav = createContext(false);
 import { useReduceMotion } from "./motion";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import QRCode from "react-native-qrcode-svg";

@@ -24,6 +24,7 @@ import { actions, risky, validate } from "./registry";
 import { deviceModel } from "./deviceModel";
 import { buildIndex, rank, searchIndex } from "./search";
 import { PROMPT, leanTools, prepare } from "./freehand";
+import { LAYERS, readSkill, skillIndex } from "./skills";
 
 /** The same AI from Settings as an AI SDK model (here, not in ai.ts, so the AI SDK loads with the chat only), for the assistant's tool loop. Phones stream through expo/fetch. Null for none or the browser's own model. */
 export function languageModel(key = "", model = "", url = ""): LanguageModel | null {
@@ -105,6 +106,11 @@ export function tools(): ToolSet {
     needsApproval: ({ remove }) => !!remove,
     execute: async (change): Promise<Changed> => editList(change),
   });
+  out.read_skill = tool({
+    description: "Load a skill: the full operating guide for a layer (user, developer, contributor, maintainer). The index is in your instructions.",
+    inputSchema: obj<{ layer: string }>({ layer: { type: "string", enum: LAYERS } }, ["layer"]),
+    execute: async ({ layer }) => readSkill(layer),
+  });
   for (const c of COMMANDS) out[c.id] = tool({
     description: `${c.title}. ${c.about}`,
     inputSchema: jsonSchema(schemaOf(c)),
@@ -116,6 +122,7 @@ export function tools(): ToolSet {
 
 const instructions = () =>
   `You are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
+${skillIndex()}
 Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}`;
 
 /** What a risky step asks before it runs: the action and the app it acts on, in words ("Remove an app: Habits?"). */
@@ -130,8 +137,8 @@ export function asking(name: string, input: unknown): string {
   return `Allow ${name.replace(/_/g, " ")}${rest ? ` (${rest})` : ""}?`;
 }
 
-/** Always offered: reading apps, finding items, changing a list, opening a screen, and asking for more tools. */
-export const CORE = ["list_apps", "read_app", "search", "edit_list", "open", "more_tools"];
+/** Always offered: reading apps, finding items, changing a list, opening a screen, loading a skill, and asking for more tools. */
+export const CORE = ["list_apps", "read_app", "search", "edit_list", "open", "more_tools", "read_skill"];
 /** The tools one request gets: CORE plus the `max` its words find among all of them. */
 export const pick = (all: ToolSet, q: string, max = 12) =>
   [...new Set([...CORE.filter((n) => all[n]), ...rank(Object.keys(all).filter((n) => !CORE.includes(n)), q, (n) => `${n.replace(/_/g, " ")} ${all[n].description ?? ""}`, max)])];

@@ -24,10 +24,10 @@ export default function SettingsSection() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: title(e.id, e.title) }} />
-      <ScrollView contentContainerStyle={[page, { paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[page, { alignSelf: "flex-start", paddingHorizontal: theme.space(4), paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
         <e.Component say={say} changed={changed} />
         {e.id !== "help" && HELP[e.id] ? (
-          <Pressable onPress={() => router.push(docHref(HELP[e.id]) as never)} accessibilityRole="link" accessibilityLabel={`Learn more about ${e.title}`} hitSlop={8} style={{ alignSelf: "flex-end" }}>
+          <Pressable onPress={() => router.push(docHref(HELP[e.id]) as never)} accessibilityRole="link" accessibilityLabel={`Learn more about ${e.title}`} hitSlop={8} style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center" }}>
             <Text style={{ color: c.accent, fontSize: ts.sm }}>Learn more</Text>
           </Pressable>
         ) : null}

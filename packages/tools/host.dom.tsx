@@ -4,6 +4,7 @@
 import { useDOMImperativeHandle, type DOMImperativeFactory, type DOMProps } from "expo/dom";
 import { useEffect, type Ref } from "react";
 import { b64, unb64, type Shown } from "../../src/utopia/toolhost";
+import { runRemote } from "../../src/utopia/toolload";
 
 export type Job = { id: number; tool: string; form: Record<string, unknown> };
 export type Reply = { shown?: Shown; error?: string; ms: number };
@@ -25,12 +26,9 @@ export default function ToolEngine({ ref, ready, done, read, write }: Props) {
 async function exec(j: Job, read: Props["read"], write: Props["write"]): Promise<Reply> {
   const t0 = performance.now();
   try {
-    const [{ TOOLS }, { runTool }] = await Promise.all([import("./index"), import("./run")]);
-    if (j.tool === "$selftest") { const { selfTest } = await import("./selftest"); return { shown: { ok: true, files: [], text: JSON.stringify(await selfTest(TOOLS.values(), Number(j.form.budget) || 300e3)) }, ms: performance.now() - t0 }; }
-    const t = TOOLS.get(j.tool);
-    if (!t) throw new Error(`No tool ${j.tool}`);
-    const shown = await runTool(t, j.form, { read: async (uri) => unb64(await read(j.id, uri)), write: (f) => write(j.id, f.name, f.mime, b64(f.data)) });
-    return { shown, ms: performance.now() - t0 };
+    const run = runRemote(j.tool, j.form, { read: async (uri) => unb64(await read(j.id, uri)), write: (f) => write(j.id, f.name, f.mime, b64(f.data)) }); // the family's signed script, fetched on first use (src/utopia/toolload.ts)
+    if (!run) throw new Error(`No tool ${j.tool}`);
+    return { shown: await run, ms: performance.now() - t0 };
   } catch (e) {
     return { error: (e as Error)?.message ?? String(e), ms: performance.now() - t0 };
   }

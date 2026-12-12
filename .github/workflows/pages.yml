@@ -21,6 +21,12 @@ jobs:
       - uses: actions/checkout@v7
         continue-on-error: true
         with: { ref: apps, path: public/catalog }
+      # the tools' signed build from the `tools` branch (npm run build:tools on a machine holding .utopia-key): the web app fetches each family from /toolpack the first time one of its tools runs
+      - uses: actions/checkout@v7
+        continue-on-error: true
+        with: { ref: tools, path: .tools }
+      - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
+        continue-on-error: true
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
       # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi

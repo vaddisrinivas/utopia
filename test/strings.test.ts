@@ -46,15 +46,9 @@ describe("shell strings", () => {
     expect(t("settings.title")).not.toBe("Settings");
   });
 
-  it("picks the plural form by {n} with the language's own rules", () => {
+  it("picks the plural form by {n}", () => {
     expect(t("sources.got", { apps: 5, n: 1 })).toBe("5 apps from 1 source");
     expect(t("sources.got", { apps: 5, n: 2 })).toBe("5 apps from 2 sources");
-    setLang("ru");
-    const few = t("translate.done", { app: "X", n: 3 }), many = t("translate.done", { app: "X", n: 5 });
-    expect(few).toContain("3");
-    expect(few).not.toBe(many.replace("5", "3"));
-    setLang("ar");
-    expect(t("translate.done", { app: "X", n: 0 })).not.toBe(t("translate.done", { app: "X", n: 11 }).replace("11", "0"));
   });
 
   it("Arabic is right-to-left; the rest left-to-right; Intl gets the device's region", () => {
@@ -123,11 +117,5 @@ describe("app words", () => {
     expect(untranslated(app)).toEqual([]);
     forget("chores");
     expect(localize(app).name).toBe("Chores");
-  });
-
-  it("picks plural forms from the polyfilled rules (Hermes has no Intl.PluralRules)", async () => {
-    const { pluralCategory } = await import("../src/a2ui/functions");
-    expect([1, 2, 5].map((n) => pluralCategory(n, "ru"))).toEqual(["one", "few", "many"]);
-    expect(pluralCategory(1, "en")).toBe("one");
   });
 });

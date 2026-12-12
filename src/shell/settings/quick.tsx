@@ -7,7 +7,6 @@ import { actions } from "../../utopia/registry";
 import { addQuick, linkOf, onQuick, quick, quickable, removeQuick, runQuick, type Quick } from "../../utopia/quick";
 import { SHELL, type VoiceAsk } from "../../utopia/voice";
 import { COMMANDS } from "../commands";
-import { t } from "../strings";
 import type { SectionProps } from ".";
 
 const pin = requireOptionalNativeModule<{ pin(key: string, label: string, url: string): boolean }>("UtopiaVoice")?.pin;
@@ -33,7 +32,7 @@ export function QuickActions({ say }: SectionProps) {
   };
   const words = q.trim().toLowerCase(), hits = words ? pickable().filter((p) => `${p.title} ${p.sub}`.toLowerCase().includes(words)).slice(0, 8) : [];
   return (
-    <Section title={t("quick.title")}>
+    <Section>
       <Muted>Buttons for the Quick actions widget{Platform.OS === "android" ? ", the launcher's long-press and Samsung Routines" : ""}. A change that takes something away still asks you first.</Muted>
       {list.map((x) => (
         <Row key={x.key} title={x.label} sub={Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text} onPress={() => void run(x)}

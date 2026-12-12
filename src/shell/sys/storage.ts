@@ -24,7 +24,6 @@ const ls = () => globalThis.localStorage, web = Platform.OS === "web";
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
 const folderName = () => ls().getItem("utopia:folderName") ?? (dav() ? new URL(dav()!.url).host : "");
-const when = (t: number, none: string) => (t ? `Last synced ${new Date(t).toLocaleString()}` : none);
 const synced = () => `✓ Synced ${library.ids().length} apps · ${new Date().toLocaleTimeString()}`;
 const fail = (e: unknown) => `✗ ${(e as Error).message}`;
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(0.1, n / 1e6).toFixed(1)} MB`);
@@ -94,8 +93,8 @@ export const storage: Sys = {
       routes: library.routes().join(", "), addrs: library.peers.manual().join(", "),
       dav: d && !d.connector ? d.url.replace("://", `://${d.user ? `${d.user}:${d.pass}@` : ""}`) : "",
       more: drimeOn() || !!d, rmore: relay !== usual(), gmore: !!myGoogleClient(),
-      fstate: when(library.folderAt(), "Not connected"), rstate: when(library.syncedAt(), "Not set up"),
-      gstate: onGoogle() ? when(library.syncedAt(), "") : "",
+      fstate: library.folderAt() ? "" : "Not connected", rstate: library.syncedAt() ? "" : "Not set up", // "last synced" is said once, in the In use line
+      gstate: "",
     });
   },
   reset: () => void (locked = false),

@@ -16,6 +16,7 @@ export default defineConfig({
     globals: true,
     include: ["test/**/*.test.{ts,tsx}"],
     environment: "node",
+    testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s
     server: { deps: { inline: ["cyberchef", "crypto-api"] } }, // crypto-api (a CyberChef dep) imports without file extensions
   },
 });

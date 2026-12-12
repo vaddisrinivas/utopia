@@ -93,7 +93,9 @@ const Media = (height: number): ComponentRenderer => (p) => <KIT.Media {...p} de
 
 const flex = (direction: "row" | "column"): ComponentRenderer =>
   function Flex({ def, node }) {
-    return (
+    const linky = useContext(LinkButton), kids = node.children(def.children);
+    if (!kids.length && typeof def.children === "object" && !Array.isArray(def.children)) return null; // an empty list's placeholder takes no gap
+    const box = (
       <View
         style={[
           direction === "row" ? s.row : s.column,
@@ -102,9 +104,11 @@ const flex = (direction: "row" | "column"): ComponentRenderer =>
         ]}
         {...node.a11y}
       >
-        {node.children(def.children)}
+        {kids}
       </View>
     );
+    const stack = <InColumn.Provider value={direction === "column"}>{box}</InColumn.Provider>;
+    return linky ? <ButtonTextColor.Provider value={null}><LinkButton.Provider value={false}>{stack}</LinkButton.Provider></ButtonTextColor.Provider> : stack; // a text button holding a layout (a choice row): its texts keep their own colours
   };
 
 /** The app screen's scroller (AppPage): where it's scrolled to and how tall it is, the view its content sits in, and news of either changing (`true`: a layout). */
@@ -210,6 +214,7 @@ const Modal: ComponentRenderer = ({ def, node }) => {
 const Button: ComponentRenderer = ({ def, node }) => {
   const openModal = useContext(ModalTrigger);
   const disabled = node.failures().length > 0;
+  const listed = useContext(InColumn) && node.string(def.variant) === "borderless";
   const variant = node.string(def.variant) || "default"; // may be bound, e.g. primary when chosen
   return (
     <Pressable
@@ -223,6 +228,7 @@ const Button: ComponentRenderer = ({ def, node }) => {
       style={({ pressed }) => [
         s.button,
         variant === "primary" ? s.buttonPrimary : variant === "borderless" ? s.buttonBorderless : variant === "danger" ? s.buttonDanger : s.buttonDefault,
+        listed && { alignItems: "flex-start", paddingHorizontal: 0 },
         pressed && { opacity: 0.8 },
         disabled && { opacity: 0.4 },
         node.style,
@@ -230,12 +236,15 @@ const Button: ComponentRenderer = ({ def, node }) => {
       {...node.a11y}
     >
       <ButtonTextColor.Provider value={variant === "primary" ? c.accentText : variant === "borderless" ? c.accent : variant === "danger" ? c.danger : c.text}>
-        {node.child(def.child)}
+        <LinkButton.Provider value={variant === "borderless"}>{node.child(def.child)}</LinkButton.Provider>
       </ButtonTextColor.Provider>
     </Pressable>
   );
 };
 const ButtonTextColor = createContext<string | null>(null);
+const LinkButton = createContext(false);
+/** Whether the nearest Row/Column is a column: a text button there is a list item or link, on the left edge; in a row it is one of a set. */
+const InColumn = createContext(false);
 
 // Beyond the A2UI enum (shortText|longText|number|obscured): keyboard and autofill hints. A code asks for the one-time-code autofill: iOS and web call it one-time-code, Android sms-otp. Unknown variants render as plain text (lint warns).
 const hints = (x: Record<string, unknown>) => ({ autoCapitalize: "none", autoCorrect: false, ...x });
@@ -486,7 +495,7 @@ const s = StyleSheet.create({
   tabActive: { borderBottomColor: c.accent, borderBottomWidth: 2 },
   backdrop: { flex: 1, backgroundColor: c.scrim, alignItems: "center", justifyContent: "center", padding: theme.space(6) },
   modal: { minWidth: 280, maxWidth: 560, gap: theme.space(3) },
-  button: { borderRadius: theme.radius, paddingVertical: theme.space(2.5), paddingHorizontal: theme.space(4), alignItems: "center", justifyContent: "center" },
+  button: { borderRadius: theme.radius, paddingVertical: theme.space(2.5), paddingHorizontal: theme.space(4), minHeight: 44, alignItems: "center", justifyContent: "center" },
   buttonDefault: { backgroundColor: c.raised, borderColor: c.border, borderWidth: 1 },
   buttonPrimary: { backgroundColor: c.accent },
   buttonBorderless: { backgroundColor: "transparent" },

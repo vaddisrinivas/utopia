@@ -2,6 +2,8 @@
 
 The best contribution is a good app. Fixes to the shell, renderer and kit are welcome too.
 
+Find your layer in the [docs map](docs/index.md): [developer](docs/developer/index.md) (apps), [contributor](docs/contributor/index.md) (code: [architecture](docs/contributor/architecture.md), [adding a component, op or tool](docs/contributor/adding.md), [testing](docs/contributor/testing.md)). Big changes: read the [decisions](docs/decisions/index.md) first and add one if you change one.
+
 ## Setup
 
 ```bash
@@ -34,7 +36,7 @@ Then run `npx tsx scripts/forge.mts specs/your-file.jsonl`.
 
 ### 2. Write the JSON by hand (for anything custom)
 
-Start from the example in the [README](README.md#an-app-end-to-end) or from `apps/showcase.utopia.json`, which uses every kit component. An app is A2UI v1.0 messages plus a `utopia` block:
+Start from the example in the [app file guide](docs/developer/app-file-guide.md) or from `apps/showcase.utopia.json`, which uses every kit component. An app is A2UI v1.0 messages plus a `utopia` block:
 
 - `id`, `icon`, `color`
 - `permissions`: what native features it may use

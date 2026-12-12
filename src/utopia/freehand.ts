@@ -11,13 +11,15 @@ import { catalog } from "./bundled";
 import { appsFor, myServers, runAs } from "./connectors";
 import { library } from "./device";
 import { actions, risky as destructive } from "./registry";
+import { readSkill, skillIndex } from "./skills";
 import { buildIndex, searchIndex } from "./search";
 import { runSandboxed, runTool, toolInfo } from "./toolhost";
 import { before, dataOf, editList, mcp, type Changed, type Undo } from "./agent";
 import type { JsonObject } from "../a2ui/types";
 
 export const PROMPT = `You run Utopia: the person keeps their life in small apps on this device. You have one tool, run: it executes JavaScript (top-level await works) in a sandbox with no network or device access, and returns what you console.log plus the last expression's value. Inside it:
-apps(), help(app?), read(app), act(app, action, args), edit(app, list, {add|update|remove}), search(q), find(q), install(id), make(description), open(path), mcp(server, op, args), servers(), tools(q), tool(id, input), note(text), forget().
+apps(), help(app?), read(app), act(app, action, args), edit(app, list, {add|update|remove}), search(q), find(q), install(id), make(description), open(path), mcp(server, op, args), servers(), tools(q), tool(id, input), note(text), forget(), skill(layer).
+${skillIndex()}
 Call help() for details instead of guessing. Do several steps in one run when you can. Steps that remove, clear, install, make or change an outside service wait for the person's tap; Undo is offered for changes.
 Your context is yours to manage: note() keeps a line across forget(); forget() drops this chat's earlier turns from your context from the next message on. After each run a meter line shows your context size, tokens, cost and time.
 When done, reply briefly without calling a tool.`;
@@ -33,6 +35,7 @@ open(path) → shows a screen: /app/<id>, /settings/<section>, /discover, /inbox
 servers() → the person's MCP servers and their ops (ro: read-only). mcp(server, op, args) calls one.
 tools(q) → offline tools (text, data, encode, crypto, number, time…) matching words: [{id, name, summary, in}]. tool(id, {input…}) runs one; returns its text.
 note(text) keeps a line; forget() drops earlier turns at the next message (notes stay).
+skill(layer) → the full guide for user, developer, contributor or maintainer.
 Every call may return a promise: await it.`;
 
 /** What the meter shows: per turn in Chat, and to the model after each run. */
@@ -104,6 +107,7 @@ export function leanTools(): ToolSet {
           }),
           tools: (q: string) => { const w = q.toLowerCase().split(/\s+/); return toolInfo().filter((t) => w.every((x) => `${t.id} ${t.name} ${t.summary ?? ""}`.toLowerCase().includes(x))).slice(0, 15); },
           tool: host(async (id: string, input: Record<string, unknown> = {}) => { const r = runTool(id, input, { read: () => Promise.reject(new Error("No files here")), write: () => Promise.reject(new Error("No files here")) }); if (!r) throw new Error(`No tool ${id}`); return (await r).text; }),
+          skill: (layer: string) => readSkill(layer),
           note: (text: string) => (mem.notes.push(String(text)), "Noted"),
           forget: () => ((mem.forget = true), "Earlier turns leave your context at the next message; notes stay"),
         };

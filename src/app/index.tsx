@@ -1,12 +1,12 @@
 import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
 import { Stack, router, useFocusEffect } from "expo-router";
 import { useReduceMotion } from "../renderer/motion";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
 import { appColor, theme } from "../renderer/theme";
-import { Banner, Btn, Field, held, Icon, IconBtn, Row, Section, Tile } from "../renderer/ui";
+import { Banner, Btn, Field, held, Icon, IconBtn, Row, Section, SideNav, Tile } from "../renderer/ui";
 import { useAppMenu } from "../shell/AppMenu";
 import { AppIcon } from "../shell/AppIcon";
 import { Fold, FolderIcon, shelve, type Shelf } from "../shell/Folders";
@@ -154,7 +154,7 @@ const Stat = ({ w, big = false }: { w: NonNullable<ReturnType<typeof widget>>; b
 /** B · Springboard: clock, two small widgets, pages of icons, a dock. */
 function Springboard({ h }: { h: Home }) {
   const [w, setW] = useState(0), [page, setPage] = useState(0), [q, setQ] = useState<string | null>(null), still = useReduceMotion(), pager = useRef<{ scrollTo(o: { x: number; animated?: boolean }): void }>(null);
-  const gm = gridMetrics(), labels = showLabels(), big = bigWidgets();
+  const gm = gridMetrics(), labels = showLabels(), big = bigWidgets(), side = useContext(SideNav); // the sidebar shows (app/_layout `rail`): no icon row or dock repeating it
   const fw = Math.min(w, w >= 700 ? 980 : 520), cols = Math.max(gm.cols, Math.floor((fw - 40) / gm.min)), cell = Math.floor((fw - 40) / cols), wide = [frame, { maxWidth: fw }]; // a big screen fits more across
   const next = h.soon[0], stats = h.widgets((cols > 4 ? 4 : 2) - (next ? 1 : 0));
   const grid = [...h.shelves, ...h.loose.filter((a) => !h.favorites.includes(a))], first = cols * 3, per = cols * 6;
@@ -164,7 +164,7 @@ function Springboard({ h }: { h: Home }) {
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       <View style={[wide, { flexDirection: "row", alignItems: "center", paddingTop: s(2) }]}>
         <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text></View>
-        <Head h={h} ask={!chat()} /* the Ask bar below is the way in */ />
+        {!side && <Head h={h} ask={!chat()} /* the Ask bar below is the way in */ />}
       </View>
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
@@ -193,12 +193,12 @@ function Springboard({ h }: { h: Home }) {
       <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
         <View style={{ maxWidth: 520, width: "100%" }}><AskBar /></View>
         {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(3)} accessibilityLabel={`Page ${i + 1}`} style={{ padding: s(2) }}><View style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} /></Pressable>)}</View>}
-        <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>{/* six fit inside the Ask bar's width on a phone */}
+        {!side && <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>{/* six fit inside the Ask bar's width on a phone */}
           {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
           {([["search", tr("launch.search"), () => setQ("")], ["add", tr("nav.create"), () => router.push("/create")]] as const).map(([icon, label, on]) => (
             <Pressable key={label} role="button" onPress={on} accessibilityLabel={label}><Icon size={48}>{glyph(icon, 24, c.text)}</Icon></Pressable>
           ))}
-        </View>
+        </View>}
       </View>
     </View>
   );

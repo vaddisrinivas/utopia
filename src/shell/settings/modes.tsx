@@ -20,7 +20,7 @@ export function Modes({ say }: SectionProps) {
   const names = (ids?: string[]) => (ids ?? []).map((id) => library.get(id)?.name ?? id).join(", ");
   const start = (m?: Mode) => (setOpen(m?.id ?? "new"), setForm(m ? { name: m.name, apps: names(m.apps), theme: m.theme ?? "", enter: (m.enter ?? []).map((x) => [x.do, ...Object.values(x.with ?? {})].join(" ")).join("; "), exit: (m.exit ?? []).map((x) => [x.do, ...Object.values(x.with ?? {})].join(" ")).join("; "), quiet: m.quiet ? "on" : "", is: "", when: "time" } : { name: "", when: "time" }));
   return (
-    <Section title="Modes">
+    <Section>
       <Muted>A mode changes which apps home shows, holds back other apps' notifications, sets a theme and runs commands as it starts and ends. Switch one by hand, by voice (“Run Switch a mode on in Utopia”), or by a rule.</Muted>
       {modes().map((m) => (
         <View key={m.id}>

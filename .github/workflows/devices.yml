@@ -130,6 +130,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: git fetch --depth 1 origin tools && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1 # the tools' signed build (the `tools` branch)
       - run: npm run -s build:web && cp dist/index.html dist/404.html
       - run: EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug && node scripts/pwa.mjs review/web-debug
       - uses: actions/upload-artifact@v4

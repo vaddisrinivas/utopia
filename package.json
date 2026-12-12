@@ -1,6 +1,6 @@
 {
   "name": "utopia-next",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "SEE LICENSE IN LICENSE",
   "main": "expo-router/entry",
   "workspaces": [
@@ -162,8 +162,10 @@
     "e2e": "tsx scripts/os-check.mts && tsx scripts/device-check.mts && tsx scripts/shell-check.mts && tsx scripts/tabs-check.mts && tsx scripts/parity-web.mts && tsx scripts/screens.mts",
     "fork:init": "tsx scripts/fork-init.mts",
     "brand:check": "tsx scripts/brand-check.mts",
-    "catalog": "tsx scripts/publish.mts public/catalog && tsx scripts/docs-ref.mts",
-    "docs": "tsx scripts/docs-ref.mts",
+    "tools:dev": "git archive ${TOOLS_REF:-origin/tools} packages scripts test | tar -x",
+    "build:tools": "tsx scripts/build-tools.mts",
+    "catalog": "tsx scripts/publish.mts public/catalog && tsx scripts/docs-ref.mts && tsx scripts/skills.mts",
+    "docs": "tsx scripts/docs-ref.mts && tsx scripts/skills.mts",
     "docs:shots": "tsx scripts/docs-shots.mts",
     "build:web": "npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs",
     "lint": "expo lint",

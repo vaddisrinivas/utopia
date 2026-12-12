@@ -72,6 +72,11 @@ jobs:
       - uses: actions/checkout@v7
         continue-on-error: true
         with: { ref: apps, path: public/catalog }
+      - uses: actions/checkout@v7 # the tools' signed build rides in the Mac app, so its tools work offline from the start
+        continue-on-error: true
+        with: { ref: tools, path: .tools }
+      - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
+        continue-on-error: true
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }

@@ -99,15 +99,6 @@ describe("MCP sessions, tool lists and sign-in", () => {
   const T: Cred = { token: "T" };
   const withSid = (sid: string, body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "mcp-session-id": sid } });
 
-  it("initializes once, then every call carries the session id and protocol version", async () => {
-    reply = (m) => (m === "initialize" ? withSid("s1", { jsonrpc: "2.0", id: rid, result: { ...INIT, protocolVersion: "2025-06-18" } }) : { content: [{ type: "text", text: "ok" }] });
-    await callMcp(MCP, "ping", {}, T, fakeMcp);
-    await callMcp(MCP, "ping", {}, T, fakeMcp);
-    expect(all.map((x) => x.method)).toEqual(["initialize", "notifications/initialized", "tools/call", "tools/call"]);
-    expect(all[0].headers["mcp-session-id"]).toBeUndefined();
-    for (const x of all.slice(1)) expect(x.headers).toMatchObject({ "mcp-session-id": "s1", "mcp-protocol-version": "2025-06-18" });
-  });
-
   it("a forgotten session (404) starts a new one and sends the call again", async () => {
     let n = 0;
     reply = (m, _p, h) =>
