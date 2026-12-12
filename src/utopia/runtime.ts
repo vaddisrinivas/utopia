@@ -128,7 +128,8 @@ export class AppRuntime {
     for (const [path, seg, expr] of this.computed) {
       const value = this.compute(path, expr);
       try {
-        if (JSON.stringify(getAt(this.data, seg)) !== JSON.stringify(value)) this.data = setAt(this.data, seg, value ?? null);
+        const old = getAt(this.data, seg), rows = Array.isArray(old) && Array.isArray(value) && old.length === value.length && old.every((r, i) => r === value[i]); // the same rows (a sort or filter hands back the data's own): no need to serialise a 100,000-row list twice
+        if (!rows && JSON.stringify(old) !== JSON.stringify(value)) this.data = setAt(this.data, seg, value ?? null);
       } catch (e) {
         this.fail(path, e);
       }

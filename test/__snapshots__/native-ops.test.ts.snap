@@ -1,0 +1,624 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`native op contract > every op: result or error, with no args and with a full set 1`] = `
+{
+  "addEvent": {
+    "full": {
+      "err": "document is not defined",
+    },
+    "none": {
+      "err": "document is not defined",
+    },
+  },
+  "address": {
+    "full": {
+      "err": "Street addresses need the Utopia phone app",
+    },
+    "none": {
+      "err": "Street addresses need the Utopia phone app",
+    },
+  },
+  "awake": {
+    "full": {
+      "ok": true,
+    },
+    "none": {
+      "ok": true,
+    },
+  },
+  "background": {
+    "full": {
+      "ok": [],
+    },
+    "none": {
+      "ok": [],
+    },
+  },
+  "badge": {
+    "full": {
+      "ok": 3,
+    },
+    "none": {
+      "ok": 0,
+    },
+  },
+  "battery": {
+    "full": {
+      "err": "Battery level isn't available here",
+    },
+    "none": {
+      "err": "Battery level isn't available here",
+    },
+  },
+  "bleConnect": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "bleDisconnect": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "bleRead": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "bleScan": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "bleSubscribe": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "bleWrite": {
+    "full": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+    "none": {
+      "err": "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app",
+    },
+  },
+  "brightness": {
+    "full": {
+      "err": "Screen brightness needs the Utopia phone app",
+    },
+    "none": {
+      "err": "Screen brightness needs the Utopia phone app",
+    },
+  },
+  "call": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "clipboard": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "connector": {
+    "full": {
+      "err": "No connector  in this app",
+    },
+    "none": {
+      "err": "No connector  in this app",
+    },
+  },
+  "device": {
+    "full": {
+      "ok": {
+        "brand": [MockFunction],
+        "kind": undefined,
+        "model": [MockFunction],
+        "os": "web",
+        "version": [MockFunction],
+      },
+    },
+    "none": {
+      "ok": {
+        "brand": [MockFunction],
+        "kind": undefined,
+        "model": [MockFunction],
+        "os": "web",
+        "version": [MockFunction],
+      },
+    },
+  },
+  "dictate": {
+    "full": {
+      "err": "ExpoSpeechRecognitionModule.isRecognitionAvailable is not a function",
+    },
+    "none": {
+      "err": "ExpoSpeechRecognitionModule.isRecognitionAvailable is not a function",
+    },
+  },
+  "dropFile": {
+    "full": {
+      "ok": false,
+    },
+    "none": {
+      "ok": false,
+    },
+  },
+  "email": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "events": {
+    "full": {
+      "err": "Reading your calendar needs the Utopia phone app",
+    },
+    "none": {
+      "err": "Reading your calendar needs the Utopia phone app",
+    },
+  },
+  "fetch": {
+    "full": {
+      "ok": {
+        "ok": true,
+      },
+    },
+    "none": {
+      "ok": {
+        "ok": true,
+      },
+    },
+  },
+  "folder": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'getItem')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'getItem')",
+    },
+  },
+  "haptic": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "heading": {
+    "full": {
+      "err": "w.addEventListener is not a function",
+    },
+    "none": {
+      "err": "w.addEventListener is not a function",
+    },
+  },
+  "health": {
+    "full": {
+      "err": "Health data isn't available here: only iPhone, iPad and Android phones have it",
+    },
+    "none": {
+      "err": "Health data type must be one of steps, distance, sleep, heartRate, weight, workouts, activeEnergy",
+    },
+  },
+  "invite": {
+    "full": {
+      "err": "Unknown native invite",
+    },
+    "none": {
+      "err": "Unknown native invite",
+    },
+  },
+  "locale": {
+    "full": {
+      "err": "object is not iterable (cannot read property Symbol(Symbol.iterator))",
+    },
+    "none": {
+      "err": "object is not iterable (cannot read property Symbol(Symbol.iterator))",
+    },
+  },
+  "location": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'status')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'status')",
+    },
+  },
+  "loop": {
+    "full": {
+      "err": "player?.addListener is not a function",
+    },
+    "none": {
+      "ok": "still running",
+    },
+  },
+  "mediaSearch": {
+    "full": {
+      "ok": [],
+    },
+    "none": {
+      "ok": [],
+    },
+  },
+  "motion": {
+    "full": {
+      "err": "w.addEventListener is not a function",
+    },
+    "none": {
+      "err": "w.addEventListener is not a function",
+    },
+  },
+  "navigate": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "network": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'isInternetReachable')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'isInternetReachable')",
+    },
+  },
+  "nfc": {
+    "full": {
+      "err": "NFC isn't available in this browser",
+    },
+    "none": {
+      "err": "NFC isn't available in this browser",
+    },
+  },
+  "nope": {
+    "err": "Unknown native nope",
+  },
+  "notify": {
+    "full": {
+      "ok": "d1",
+    },
+    "none": {
+      "ok": "rmywpiww0i",
+    },
+  },
+  "ocr": {
+    "full": {
+      "err": "This browser can't read text from images",
+    },
+    "none": {
+      "err": "ocr needs an image uri",
+    },
+  },
+  "openUrl": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "paste": {
+    "full": {
+      "ok": "",
+    },
+    "none": {
+      "ok": "",
+    },
+  },
+  "pdf": {
+    "full": {
+      "err": "(0 , MarkdownIt)(...).render is not a function",
+    },
+    "none": {
+      "err": "(0 , MarkdownIt)(...).render is not a function",
+    },
+  },
+  "pickContact": {
+    "full": {
+      "err": "Contact picking isn't available in this browser",
+    },
+    "none": {
+      "err": "Contact picking isn't available in this browser",
+    },
+  },
+  "pickFile": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+  },
+  "pickImage": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+  },
+  "pickVideo": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'canceled')",
+    },
+  },
+  "picture": {
+    "full": {
+      "err": "A picture needs svg, chart or skia",
+    },
+    "none": {
+      "err": "A picture needs svg, chart or skia",
+    },
+  },
+  "play": {
+    "full": {
+      "err": "(0 , createAudioPlayer)(...).play is not a function",
+    },
+    "none": {
+      "err": "(0 , createAudioPlayer)(...).play is not a function",
+    },
+  },
+  "pressure": {
+    "full": {
+      "err": "This device has no barometer",
+    },
+    "none": {
+      "err": "This device has no barometer",
+    },
+  },
+  "print": {
+    "full": {
+      "err": "(0 , MarkdownIt)(...).render is not a function",
+    },
+    "none": {
+      "err": "(0 , MarkdownIt)(...).render is not a function",
+    },
+  },
+  "publish": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "err": "contract may not publish contract.",
+    },
+  },
+  "record": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'granted')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'granted')",
+    },
+  },
+  "savePhoto": {
+    "full": {
+      "err": "document is not defined",
+    },
+    "none": {
+      "err": "document is not defined",
+    },
+  },
+  "scan": {
+    "full": {
+      "err": "Camera.requestCameraPermissionsAsync is not a function",
+    },
+    "none": {
+      "err": "Camera.requestCameraPermissionsAsync is not a function",
+    },
+  },
+  "serialClose": {
+    "full": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+    "none": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+  },
+  "serialOpen": {
+    "full": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+    "none": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+  },
+  "serialRead": {
+    "full": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+    "none": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+  },
+  "serialWrite": {
+    "full": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+    "none": {
+      "err": "USB serial isn't available here: use Chrome or Edge",
+    },
+  },
+  "settings": {
+    "full": {
+      "err": "There are no device settings to open here. Use your browser's site settings",
+    },
+    "none": {
+      "err": "There are no device settings to open here. Use your browser's site settings",
+    },
+  },
+  "share": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "shareFile": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "sms": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "smsCode": {
+    "full": {
+      "err": "Reading a code from a text isn't possible on this device: type the code",
+    },
+    "none": {
+      "err": "Reading a code from a text isn't possible on this device: type the code",
+    },
+  },
+  "speak": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "steps": {
+    "full": {
+      "err": "Step counting isn't available on this device",
+    },
+    "none": {
+      "err": "Step counting isn't available on this device",
+    },
+  },
+  "thumbnail": {
+    "full": {
+      "err": "Thumbnails need a browser canvas",
+    },
+    "none": {
+      "err": "thumbnail needs an image uri",
+    },
+  },
+  "tool": {
+    "full": {
+      "err": "requestAnimationFrame is not defined",
+    },
+    "none": {
+      "err": "requestAnimationFrame is not defined",
+    },
+  },
+  "unlock": {
+    "full": {
+      "err": "Face ID / fingerprint isn't set up on this device",
+    },
+    "none": {
+      "err": "Face ID / fingerprint isn't set up on this device",
+    },
+  },
+}
+`;
+
+exports[`native op contract > permissions: NATIVE gives each op its permission (null: none) 1`] = `
+{
+  "addEvent": "calendar",
+  "address": "location",
+  "awake": null,
+  "background": "background",
+  "badge": "notify",
+  "battery": null,
+  "bleConnect": "bluetooth",
+  "bleDisconnect": "bluetooth",
+  "bleRead": "bluetooth",
+  "bleScan": "bluetooth",
+  "bleSubscribe": "bluetooth",
+  "bleWrite": "bluetooth",
+  "brightness": null,
+  "call": null,
+  "clipboard": null,
+  "connector": "web",
+  "device": null,
+  "dictate": "microphone",
+  "dropFile": "files",
+  "email": null,
+  "events": "calendar",
+  "fetch": "web",
+  "folder": "files",
+  "haptic": null,
+  "heading": "location",
+  "health": "health",
+  "invite": null,
+  "locale": null,
+  "location": "location",
+  "loop": null,
+  "mediaSearch": null,
+  "motion": "motion",
+  "navigate": null,
+  "network": null,
+  "nfc": "nfc",
+  "notify": "notify",
+  "ocr": null,
+  "openUrl": "web",
+  "paste": null,
+  "pdf": "share",
+  "pickContact": "contacts",
+  "pickFile": "files",
+  "pickImage": "camera",
+  "pickVideo": "camera",
+  "picture": null,
+  "play": null,
+  "pressure": "motion",
+  "print": null,
+  "publish": null,
+  "record": "microphone",
+  "savePhoto": "camera",
+  "scan": "camera",
+  "serialClose": "serial",
+  "serialOpen": "serial",
+  "serialRead": "serial",
+  "serialWrite": "serial",
+  "settings": null,
+  "share": "share",
+  "shareFile": "share",
+  "sms": null,
+  "smsCode": "sms",
+  "speak": null,
+  "steps": "motion",
+  "thumbnail": null,
+  "tool": null,
+  "unlock": "biometrics",
+}
+`;

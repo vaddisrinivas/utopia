@@ -7,10 +7,11 @@ import { pickText } from "../../../packages/native/files";
 import app from "../../../apps/system/import.utopia.json";
 import type { Sys } from "./kit";
 
+import { w } from "../strings/localize";
 const SHOWN = 4;
 /** One import in progress: where from, its rows, then the app and list it lands in and the preview. Parsers are pure; only this reads a file or writes data. */
 let s: { src?: Source; rows?: ImportRow[]; file?: string; app?: string; list?: string; imp?: Import; err?: string; sure?: boolean } = {};
-const many = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+const many = (n: number) => w(n === 1 ? "1 row" : "{n} rows", { n });
 const pkg = () => library.all().find((a) => a.utopia.id === s.app);
 const lists = () => { const p = pkg(); return p ? csvLists(p, library.data(s.app!)) : []; };
 
@@ -23,18 +24,18 @@ export const imports: Sys = {
     return {
       app: s.app ?? "",
       err: s.err ? [{ text: s.err }] : [],
-      sources: src ? [] : SOURCES.map(({ id, label, hint }) => ({ id, label, hint })),
-      from: src ? [{ title: `From ${src.label}`, sub: s.file }] : [],
+      sources: src ? [] : SOURCES.map(({ id, label, hint }) => ({ id, label: w(label), hint: w(hint) })),
+      from: src ? [{ title: w("From {label}", { label: src.label }), sub: s.file }] : [],
       choose: src && !imp ? [{}] : [],
       pickList: p && ls.length > 1 && !imp ? [{ lists: ls.map((name) => ({ name, n: String((library.data(s.app!)?.[name] as unknown[] | undefined)?.length ?? 0) })) }] : [],
       none: src && p && !ls.length && !imp ? [{}] : [],
       preview: imp ? [{
-        summary: `${many(imp.items.length, "row")} for ${list}. Matched: ${imp.mapped.join(", ")}.`,
-        skipped: imp.unknown.length ? [{ text: `Skipped, no matching field: ${imp.unknown.join(", ")}.` }] : [],
+        summary: w("{rows} for {list}. Matched: {fields}.", { rows: many(imp.items.length), list, fields: imp.mapped.join(", ") }),
+        skipped: imp.unknown.length ? [{ text: w("Skipped, no matching field: {fields}.", { fields: imp.unknown.join(", ") }) }] : [],
         head: imp.mapped.map((m) => ({ v: `**${m}**` })),
         rows: imp.items.slice(0, SHOWN).map((it) => ({ cells: imp.mapped.map((m) => ({ v: it[m] === undefined ? "" : String(it[m]) })) })),
-        more: imp.items.length > SHOWN ? [{ text: `and ${imp.items.length - SHOWN} more` }] : [],
-        sure: s.sure ? [{ text: `**Replace everything in ${list}?**` }] : [],
+        more: imp.items.length > SHOWN ? [{ text: w("and {p1} more", { p1: imp.items.length - SHOWN }) }] : [],
+        sure: s.sure ? [{ text: w("**Replace everything in {list}?**", { list }) }] : [],
         unsure: s.sure ? [] : [{}],
       }] : [],
     };
@@ -47,10 +48,10 @@ export const imports: Sys = {
         const text = await pickText(source.types);
         if (text === null) return;
         const rows = source.parse(text);
-        if (!rows.length) return void (s.err = "That file had nothing to import.");
-        s = { src: source, rows, file: many(rows.length, "item") };
+        if (!rows.length) return void (s.err = w("That file had nothing to import."));
+        s = { src: source, rows, file: w(rows.length === 1 ? "1 item" : "{n} items", { n: rows.length }) };
       } catch (e) {
-        s.err = (e as Error).message || "That file couldn't be read.";
+        s.err = (e as Error).message || w("That file couldn't be read.");
       }
     },
     reset: () => void (s = {}),
@@ -70,7 +71,7 @@ export const imports: Sys = {
       if (!imp || !pkg()) return;
       library.keep(id, "Before an import");
       library.save(id, withItems(library.data(id), list, imp.items, how));
-      toast(`${how === "replace" ? "Replaced" : "Added"} ${many(imp.items.length, "row")} in ${list}`);
+      toast(w(how === "replace" ? "Replaced {rows} in {list}" : "Added {rows} in {list}", { rows: many(imp.items.length), list }));
       s = {};
       tell();
     },

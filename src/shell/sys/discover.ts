@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
 import type { Flow } from "../../../packages/runner/flows";
-import { scheduleText, WHILE_OPEN } from "../../../packages/runner/schedule";
+import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import app from "../../../apps/system/discover.utopia.json";
 import { toast } from "../../renderer/ui";
 import { catalog as builtin } from "../../utopia/bundled";
@@ -10,15 +10,16 @@ import { folderOf, folders, moveTo, newFolder } from "../../utopia/home";
 import { CATEGORIES, categoryOf, connectorAsks, initialData, schedules, type UtopiaPackage } from "../../utopia/package";
 import { parsePack, ruleApps, type Pack } from "../../utopia/pack";
 import { fingerprint, rev, type Signed } from "../../utopia/sign";
-import { WHY } from "../../utopia/why";
+import { why } from "../../utopia/why";
 import { take } from "../incoming";
 import { seeded, type Sys } from "./kit";
 
+import { w as tw, nm } from "../strings/localize";
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
 const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
 const ICON = "\u2728"; // an app or pack without its own icon, as on home
-const n = (k: number, one: string) => `${k} ${one}${k === 1 ? "" : "s"}`;
+const n = (k: number, one: "app" | "rule") => (one === "app" ? tw(k === 1 ? "1 app" : "{n} apps", { n: k }) : tw(k === 1 ? "1 rule" : "{n} rules", { n: k }));
 
 /**
  * Discover's order. The published index adds `score` (0 to 100, scripts/score.mts) and `updated` (when its file last changed,
@@ -30,7 +31,7 @@ const byName = new Intl.Collator().compare; // one collator: localeCompare per p
 /** Best first: score, then name. */
 export const rank = (ps: Listing[]): Entry[] => ps.map((p) => {
   const u = p.utopia as { score?: unknown; updated?: unknown };
-  return { p, cat: categoryOf(p), score: num(u.score), updated: num(u.updated), name: String(p.name ?? p.utopia.id) };
+  return { p, cat: categoryOf(p), score: num(u.score), updated: num(u.updated), name: nm(p, p.utopia.id) };
 }).sort((a, b) => b.score - a.score || byName(a.name, b.name));
 /**
  * New and updated: the most recently changed, newest first. A date most of them share is a bulk change (the first import,
@@ -56,9 +57,9 @@ export const details = (p: Listing) => {
 export const signedBy = (p: UtopiaPackage) => { const k = (p as Signed).signature?.key; return k ? fingerprint(k) : ""; };
 /** Installed apps it reads (`uses`, by name) and installed apps that read it, each name once. Pure: pass `mine` = what's installed. */
 export function links(p: UtopiaPackage, mine: UtopiaPackage[]) {
-  const id = p.utopia.id, name = (a: string) => mine.find((m) => m.utopia.id === a)?.name;
+  const id = p.utopia.id, name = (a: string) => nm(mine.find((m) => m.utopia.id === a));
   const reads = [...new Set((p.utopia.uses ?? []).map((u) => name(u.split("/")[0])).filter((x): x is string => !!x))];
-  const readBy = [...new Set(mine.filter((m) => m.utopia.id !== id && (m.utopia.uses ?? []).some((u) => u.split("/")[0] === id)).map((m) => m.name))];
+  const readBy = [...new Set(mine.filter((m) => m.utopia.id !== id && (m.utopia.uses ?? []).some((u) => u.split("/")[0] === id)).map((m) => nm(m)))];
   return { reads, readBy };
 }
 
@@ -86,10 +87,10 @@ export type Got = { pack: Pack; got: string[]; had: string[]; skipped: string[];
  * apps in Your data. Apps you have stay as they are. Getting it again files and adds nothing twice.
  */
 export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
-  const by = new Map(listings.map((p) => [p.utopia.id, p])), name = (id: string) => library.get(id)?.name ?? by.get(id)?.name ?? id;
+  const by = new Map(listings.map((p) => [p.utopia.id, p])), name = (id: string) => nm(library.get(id) ?? by.get(id), id);
   const want = [...k.apps, ...(k.rules.length && !k.apps.includes(WORKFLOWS) ? [WORKFLOWS] : [])], g: Got = { pack: k, got: [], had: [], skipped: [], rules: 0 };
   // downloads at once, installs one by one: a refused file skips that app, not the pack
-  const files = await Promise.allSettled(want.map((id) => (library.get(id) ? Promise.resolve(null) : by.has(id) ? details(by.get(id)!) : Promise.reject(new Error("it isn't in Discover")))));
+  const files = await Promise.allSettled(want.map((id) => (library.get(id) ? Promise.resolve(null) : by.has(id) ? details(by.get(id)!) : Promise.reject(new Error(tw("it isn't in Discover"))))));
   want.forEach((id, i) => {
     const f = files[i];
     if (library.get(id)) return void (k.apps.includes(id) && g.had.push(id));
@@ -98,7 +99,7 @@ export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
       library.install(f.value!);
       g.got.push(id);
     } catch (e) {
-      const w = by.has(id) ? `couldn't get it: ${line(e).replace(/\.$/, "")}` : "it isn't in Discover";
+      const w = by.has(id) ? tw("couldn't get it: {why}", { why: line(e).replace(/\.$/, "") }) : tw("it isn't in Discover");
       g.skipped.push(id === WORKFLOWS && !k.apps.includes(id) ? `its rules (they live in Workflows: ${w})` : `${name(id)} (${w})`);
     }
   });
@@ -121,12 +122,12 @@ export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
 /** A rule in words, for the pack's sheet. */
 export const ruleText = (r: Flow, name: (id: string) => string) => {
   const [from, to] = [r.on, r.then].map((x) => name(String(x ?? "").split("/")[0]));
-  return `${r.name ? `${r.name}: ` : ""}when ${from} gets a new item, ${r.then === "notify" ? "notify you" : r.then === "speak" ? "read it aloud" : `add one to ${to}`}`;
+  return `${r.name ? `${r.name}: ` : ""}${tw(r.then === "notify" ? "when {from} gets a new item, notify you" : r.then === "speak" ? "when {from} gets a new item, read it aloud" : "when {from} gets a new item, add one to {to}", { from, to })}`;
 };
 /** What to say after: `done` for a toast, `problem` for a banner that stays until you've read it. */
 export function told(g: Got): { done?: string; problem?: string } {
   const apps = g.got.filter((id) => g.pack.apps.includes(id)).length + g.had.length;
-  const done = apps ? `${g.got.length || g.rules ? "Got" : "You already have"} ${g.pack.name}: ${n(apps, "app")}${g.folder ? ` in ${g.folder}` : ""}${g.rules ? `, ${n(g.rules, "rule")} in Workflows, off until you turn ${g.rules === 1 ? "it" : "them"} on` : ""}` : undefined;
+  const done = apps ? `${g.got.length || g.rules ? tw("Got {name}", { name: g.pack.name }) : tw("You already have {name}", { name: g.pack.name })}: ${n(apps, "app")}${g.folder ? ` ${tw("in {folder}", { folder: g.folder })}` : ""}${g.rules ? `, ${tw(g.rules === 1 ? "{rules} in Workflows, off until you turn it on" : "{rules} in Workflows, off until you turn them on", { rules: n(g.rules, "rule") })}` : ""}` : undefined;
   const problem = g.skipped.length ? `${apps ? "Skipped" : `Couldn't get ${g.pack.name}`}: ${g.skipped.join("; ")}.` : undefined;
   return { done, problem };
 }
@@ -153,7 +154,7 @@ const open = async (p: Listing) => {
     if (label(p) !== "Open") library.install(await details(p));
     router.push({ pathname: "/app/[id]", params: { id: p.utopia.id } });
   } catch (e) {
-    fail = { at: "app", msg: `Couldn't get ${p.name}: ${line(e)}` };
+    fail = { at: "app", msg: tw("Couldn't get {name}: {p2}", { name: p.name, p2: line(e) }) };
     toast(fail.msg);
   }
 };
@@ -165,28 +166,28 @@ const lines = (title: string, texts: string[], note?: string) => (texts.length ?
 const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
   const u = (file ?? p).utopia, lk = file ? links(file, library.all()) : null, runs = schedules(file ?? p), perms = u.permissions ?? [];
   const asks = [
-    ...(perms.length ? perms.map((x) => `• ${WHY[x] ?? x}`) : ["Nothing: it only uses what you type into it."]),
-    ...(file ? (file.utopia.hosts?.length ? [`• Load content from ${file.utopia.hosts.join(", ")}`] : []) : bad ? [] : ["Checking its web hosts and links…"]),
-    ...(file ? connectorAsks(file.utopia).map((c) => `• Use your ${c} account (you connect it in Settings → Connections)`) : []),
+    ...(perms.length ? perms.map((x) => `• ${why(x)}`) : [tw("Nothing: it only uses what you type into it.")]),
+    ...(file ? (file.utopia.hosts?.length ? [tw("• Load content from {hosts}", { hosts: file.utopia.hosts.join(", ") })] : []) : bad ? [] : [tw("Checking its web hosts and links…")]),
+    ...(file ? connectorAsks(file.utopia).map((c) => tw("• Use your {c} account (you connect it in Settings → Connections)", { c })) : []),
   ];
-  const linked = lk ? [...(lk.reads.length ? [`Reads: ${lk.reads.join(", ")}`] : []), ...(lk.readBy.length ? [`Read by: ${lk.readBy.join(", ")}`] : [])] : [];
+  const linked = lk ? [...(lk.reads.length ? [tw("Reads: {keys}", { keys: lk.reads.join(", ") })] : []), ...(lk.readBy.length ? [tw("Read by: {apps}", { apps: lk.readBy.join(", ") })] : [])] : [];
   const key = (file && signedBy(file)) || signedBy(p) || pub;
   return {
-    icon: u.icon ?? ICON, color: u.color ?? "", name: p.name, category: u.category ?? "", description: p.description ?? "",
-    sections: [...lines("It would like", asks), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), WHILE_OPEN), ...(lk ? lines("Links to your apps", linked.length ? linked : ["None of your apps."]) : [])],
-    bad: bad ? [{ msg: "Couldn't load the full details. This is what the listing says; Get tries the download again." }] : [],
+    icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
+    sections: [...lines("It would like", asks), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
+    bad: bad ? [{ msg: tw("Couldn't load the full details. This is what the listing says; Get tries the download again.") }] : [],
     publisher: key ? `Publisher ${key}` : "Publisher not shown",
   };
 };
 /** A pack before you get it: each app and what it asks for, the folder they go in, and its rules, which arrive switched off. */
 const packSheet = (k: Pack) => {
-  const by = new Map(ranked().map((e) => [e.p.utopia.id, e.p])), name = (id: string) => library.get(id)?.name ?? by.get(id)?.name ?? id, mine = folderFor(k);
+  const by = new Map(ranked().map((e) => [e.p.utopia.id, e.p])), name = (id: string) => nm(library.get(id) ?? by.get(id), id), mine = folderFor(k);
   const wf = k.rules.length > 0 && !k.apps.includes(WORKFLOWS) && !library.get(WORKFLOWS); // the rules' home comes too
   return {
-    icon: k.icon ?? ICON, name: k.name, sub: `Pack · ${k.apps.length} apps`, description: k.description ?? "",
+    icon: k.icon ?? ICON, name: k.name, sub: tw("Pack · {length} apps", { length: k.apps.length }), description: k.description ?? "",
     apps: [...k.apps, ...(wf ? [WORKFLOWS] : [])].map((id) => {
-      const p = library.get(id) ?? by.get(id), asks = (p?.utopia.permissions ?? []).map((x) => WHY[x] ?? x);
-      return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: `${p?.name ?? id}${id === WORKFLOWS && wf ? ", for the rules" : ""}`, sub: library.get(id) ? "You have it" : !p ? "Not in Discover, so it's skipped" : asks.length ? asks.join(", ") : "Asks for nothing" };
+      const p = library.get(id) ?? by.get(id), asks = (p?.utopia.permissions ?? []).map((x) => why(x));
+      return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: `${p ? nm(p) : id}${id === WORKFLOWS && wf ? ", for the rules" : ""}`, sub: library.get(id) ? tw("You have it") : !p ? tw("Not in Discover, so it's skipped") : asks.length ? asks.join(", ") : tw("Asks for nothing") };
     }),
     folder: mine ? `Into your ${mine.name} folder.` : `A new folder on your home screen: ${k.folder}.`,
     rules: lines("Rules, off until you turn them on", k.rules.map((r) => `• ${ruleText(r, name)}`), "A rule runs once you turn it on in Workflows and allow its apps in Your data."),
@@ -207,14 +208,14 @@ export const discover: Sys = {
     seen = sig();
     const cats = groups.map((id) => {
       const es = id === "All" ? all : all.filter((e) => e.cat === id), f = fresh(es);
-      return { id, apps: es.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
+      return { id, head: id === "All" ? tw("All apps") : tw(id), apps: es.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
     });
     return {
       loaded, cats,
       // a chip's count follows the search: the runtime counts it, as it filters the list
-      chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [id, " · ", { "@call": "count", args: { list: { "@path": `/$sys/discover/cats/${i}/apps` }, search: { "@path": "/q" } } }] } } })),
+      chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@path": `/$sys/discover/cats/${i}/apps` }, search: { "@path": "/q" } } }] } } })),
       mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
-      packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: k.name, icon: k.icon ?? ICON, description: k.description ?? "", count: `${k.apps.length} apps` })) }] : [],
+      packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: k.icon ?? ICON, description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
       about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
       fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])),
     };
@@ -242,14 +243,14 @@ export const discover: Sys = {
       const k = pack;
       if (!k) return;
       pack = fail = null;
-      toast(`Getting ${k.name}…`);
+      toast(tw("Getting {name}…", { name: k.name }));
       try {
         const { done, problem } = told(await getPack(k, ranked().map((e) => e.p)));
         toast(done ?? "");
         if (problem) fail = { at: "packs", msg: problem };
       } catch (e) {
         toast("");
-        fail = { at: "packs", msg: `Couldn't get ${k.name}: ${line(e)}` };
+        fail = { at: "packs", msg: tw("Couldn't get {name}: {p2}", { name: k.name, p2: line(e) }) };
       }
     },
     file: async () => {
@@ -266,7 +267,7 @@ export const discover: Sys = {
       try {
         take(await fromAny(String(a.link ?? "")));
       } catch (e) {
-        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON/.test((e as Error).message) ? (e as Error).message : "That isn't a Utopia app" };
+        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
       }
     },
     scan: () => router.push("/scan"),

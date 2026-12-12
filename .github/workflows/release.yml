@@ -22,8 +22,12 @@ jobs:
       - run: npm ci
       - name: The tag matches app.json's version
         run: test "$TAG" = "v$(jq -r .expo.version app.json)" || { echo "::error::tag $TAG but app.json says v$(jq -r .expo.version app.json)"; exit 1; }
+      # the same checks as CI (ci.yml), with the tools branch laid over the checkout
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
       - run: npm run brand:check
-      - run: npm run typecheck && npm test
+      - run: npm run typecheck && npm run lint && npm test
+      - run: npm audit --audit-level=high
+      - run: npm run knip
 
   devices:
     needs: check
@@ -77,12 +81,28 @@ jobs:
         with: { ref: tools, path: .tools }
       - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
         continue-on-error: true
+      - name: This repo ships its tool pack (a fork without a tools branch may not)
+        run: |
+          test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }
 
+  # The software bill of materials (CycloneDX) of the locked production dependencies, attached to the release as sbom.json
+  sbom:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx --yes @cyclonedx/cyclonedx-npm@7 --omit dev --ignore-npm-errors --output-format JSON --output-file sbom.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom, path: sbom.json, if-no-files-found: error }
+
   publish:
-    needs: [devices, web, android, mac]
+    needs: [devices, web, android, mac, sbom]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -96,11 +116,12 @@ jobs:
           cp out/android/*.apk "rel/$FILE-$V.apk"
           cp out/android/*.aab "rel/$FILE-$V.aab"
           cp out/mac/*.dmg "rel/$FILE-$V-mac.dmg"
+          cp out/sbom/sbom.json rel/sbom.json
           (cd rel && sha256sum * > SHA256SUMS)
           DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
           SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN/" || echo "https://${OWNER,,}.github.io/$REPO/")
           printf '%s\n' "**$NAME $V**" "" \
             "- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play." \
             "- **Mac:** \`$FILE-$V-mac.dmg\`: drag it to Applications, then right-click › Open the first time." \
-            "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`." > notes.md
+            "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`. \`sbom.json\` lists every dependency (CycloneDX)." > notes.md
           gh release create "$TAG" rel/* --title "$NAME $V" --notes-file notes.md --verify-tag

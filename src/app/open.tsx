@@ -6,6 +6,7 @@ import { Muted } from "../renderer/ui";
 import { Incoming, heldFor } from "../shell/incoming";
 import { fromLink, type Shared } from "../utopia/device";
 
+import { w } from "../shell/strings/localize";
 /** `/open#z…`: a shared link carries the whole app (and maybe its data); nothing is fetched from anywhere. `?k=` is one handed over in memory (file, QR, Create). */
 export default function Open() {
   const { k } = useLocalSearchParams<{ k?: string }>();
@@ -18,10 +19,10 @@ export default function Open() {
       try {
         setGot(fromLink(url));
       } catch (e) {
-        setError(/^This link/.test((e as Error).message) ? (e as Error).message : "This link doesn't contain a valid Utopia app.");
+        setError(/^This link/.test((e as Error).message) ? (e as Error).message : w("This link doesn't contain a valid Utopia app."));
       }
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (got) return <Incoming shared={got} />;
-  return <Muted>{error || "Opening…"}</Muted>;
+  return <Muted>{error || w("Opening…")}</Muted>;
 }

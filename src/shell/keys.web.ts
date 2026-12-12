@@ -1,3 +1,4 @@
+import { w } from "./strings/localize";
 import { router } from "expo-router";
 import { lockedApp } from "../utopia/lock";
 import { soloApp } from "../utopia/solo";
@@ -29,5 +30,5 @@ export function installKeys() {
 /** For Settings. */
 export const shortcuts = (): [string, string][] => {
   const m = mac() ? "⌘" : "Ctrl+";
-  return [[`${m}K`, "Search"], [`${m},`, "Settings"], [`${m}1 to ${m}9`, "The first nine apps in the sidebar"], ["Esc", "Go back"]];
+  return [[`${m}K`, w("Search")], [`${m},`, w("Settings")], [`${m}1 to ${m}9`, w("The first nine apps in the sidebar")], ["Esc", w("Go back")]];
 };

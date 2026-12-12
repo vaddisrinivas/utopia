@@ -895,6 +895,18 @@
   ]
  },
  {
+  "id": "set_digits",
+  "title": "Digits",
+  "about": "Dates, numbers and money in hi, mr, te, kn, ta: native digits (౧౨౩) or 123.",
+  "params": [
+   {
+    "name": "on",
+    "type": "boolean",
+    "about": "true to turn on, false to turn off"
+   }
+  ]
+ },
+ {
   "id": "home_layout",
   "title": "Home screen layout",
   "about": "Icon size, labels under icons, and big widgets on home.",

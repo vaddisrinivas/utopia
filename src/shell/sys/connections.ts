@@ -7,17 +7,18 @@ import { command } from "../commands";
 import app from "../../../apps/system/connections.utopia.json";
 import { seeded, type Args, type Sys } from "./kit";
 
+import { w } from "../strings/localize";
 type Account = Use & { by: string[] };
 let list: Account[] | null = null, open = ""; // every account there is to connect (null: loading); the one opened
 let adding = false, editing = "", preset = ""; // the MCP server form: adding one, or editing yours with this key; the preset tapped
 const web = Platform.OS === "web", s = (v: unknown) => String(v ?? "").trim(), one = (x: unknown) => (x ? [x] : []);
-const named = (id: string) => (id === "assistant" ? "Assistant" : library.get(id)?.name ?? id);
+const named = (id: string) => (id === "assistant" ? w("Assistant") : library.get(id)?.name ?? id);
 const mine = (key: string) => myServers().some((x) => x.id === key);
 /** Who may use an account: the apps that list it, Workflows once installed, and the Assistant for a server of yours. */
 const users = (u: Account) => [...new Set([...u.by, ...(library.get("workflows") ? ["workflows"] : []), ...(mine(u.key) ? ["assistant"] : [])])];
 const find = (key: unknown) => {
   const u = list?.find((x) => x.key === key);
-  if (!u) throw new Error(`No account ${String(key)}`);
+  if (!u) throw new Error(w("No account {p1}", { p1: String(key) }));
   return u;
 };
 const load = () => accounts(Object.fromEntries(library.all().map((p) => [p.utopia.id, p.utopia.connectors]))).then((l) => void (list = l));
@@ -38,21 +39,21 @@ const fields = (d?: Partial<Connector> & { header?: string }) => ({ name: d?.nam
 async function save(x: Args) {
   const def = editing ? find(editing).def : undefined, p = PRESETS.find((q) => q.name === preset);
   const name = s(x.name), b = s(x.base), auth = s(x.auth) as "none", header = s(x.header);
-  if (!name) return "✗ Give it a name";
-  if (/[<>]/.test(b)) return "✗ Fill in the <…> parts of the address";
-  if (!baseOk(b.split("?")[0])) return "✗ That isn't an https:// address";
-  if (s(auth) === "header" && !header) return "✗ Name the header that takes your key";
+  if (!name) return w("✗ Give it a name");
+  if (/[<>]/.test(b)) return w("✗ Fill in the <…> parts of the address");
+  if (!baseOk(b.split("?")[0])) return w("✗ That isn't an https:// address");
+  if (s(auth) === "header" && !header) return w("✗ Name the header that takes your key");
   const h = Object.fromEntries(s(x.headers).split("\n").map((l) => l.split(/:(.*)/s).map((v) => v.trim())).filter(([k, v]) => k && v && !/[<>]/.test(v)));
   const id = def?.id ?? serverId(name); // most servers refuse browsers: on the web, calls go through your relay once it's on
   setServer(id, { id, name, transport: "mcp", base: b, auth: { type: auth, ...(s(auth) === "header" && { name: header }), ...(def?.base === b && def.auth.type === auth && def.auth.oauth && { oauth: def.auth.oauth }) }, ...(Object.keys(h).length && { headers: h }), ...(!(p ? p.direct : def && def.browser !== false) && { browser: false }), ops: def?.base === b ? def.ops : {} });
   close();
   await load();
-  return `${name} saved: connect it below`;
+  return w("{name} saved: connect it below", { name });
 }
 /** Your server's tools, read now and kept as its ops. */
 async function reload(u: Account, cr: Cred) {
   const ops = mcpOps(await mcpTools(u.def, cr, undefined, relayFor(u.def)));
-  if (!Object.keys(ops).length) throw new Error(`${u.def.name} offers no tools`);
+  if (!Object.keys(ops).length) throw new Error(w("{name} offers no tools", { name: u.def.name }));
   setServer(u.key, { ...u.def, ops });
   return Object.keys(ops).length;
 }
@@ -61,7 +62,7 @@ async function reload(u: Account, cr: Cred) {
 const row = (u: Account) => {
   const a = u.def.auth, o = a.oauth, on = !!cred(u.key), allowed = appsFor(u.key), shut = u.key !== open, g = a.type === "google", gOk = web && !!googleClientId();
   const own = mine(u.key), edit = own && editing === u.key, tools = Object.keys(u.def.ops).length;
-  const f = { key: u.key, name: u.def.name, label: a.label ?? "token" }, go = { ...f, text: g ? "Sign in with Google" : `Connect ${u.def.name}`, ok: !g || gOk };
+  const f = { key: u.key, name: u.def.name, label: a.label ?? w("token") }, go = { ...f, text: g ? w("Sign in with Google") : w("Connect {name}", { name: u.def.name }), ok: !g || gOk };
   return {
     ...f,
     icon: on ? "link" : "link-off",
@@ -80,7 +81,7 @@ const row = (u: Account) => {
         ask: one(o?.clientId === "ask" && { ...f, uri: redirectUri() }),
         oauth: one(o && f),
         paste: one(o && a.type !== "oauth" && f),
-        token: one(!["none", "google", "oauth"].includes(a.type) && { ...f, hint: a.label ?? "Token" }),
+        token: one(!["none", "google", "oauth"].includes(a.type) && { ...f, hint: a.label ?? w("Token") }),
         google: one(g && !gOk && f),
         connect: one(!o && a.type !== "oauth" && go),
         also: one(o && a.type !== "oauth" && go),
@@ -97,7 +98,7 @@ export const connections: Sys = {
   warm: load,
   state: () => {
     const relay = myRelay(), via = relayOn() && !!relay;
-    const sub = relay ? (via ? `On · ${relay}` : "For servers that refuse browsers. Only with a relay you run.") : "Set up a sync relay first (Settings → Storage)";
+    const sub = relay ? (via ? `On · ${relay}` : w("For servers that refuse browsers. Only with a relay you run.")) : w("Set up a sync relay first (Settings → Storage)");
     return {
       web: one(web && { relay, sub, on: via }), loading: one(!list && {}), list: (list ?? []).map(row),
       adding: one(adding && { save: "Add server" }), notAdding: one(!adding && {}),
@@ -121,7 +122,7 @@ export const connections: Sys = {
       try {
         const n = await reload(u, cred(u.key)!);
         await load();
-        return `${u.def.name}: ${n} tools`;
+        return w("{name}: {n} tools", { name: u.def.name, n });
       } catch (e) {
         return `✗ ${(e as Error).message}`;
       }
@@ -129,7 +130,7 @@ export const connections: Sys = {
     remove: async (a) => {
       const u = find(a.key), r = await command("remove_mcp_server", { id: u.key });
       await load();
-      return r.ok ? `${u.def.name} removed` : `✗ ${r.text}`;
+      return r.ok ? w("{name} removed", { name: u.def.name }) : `✗ ${r.text}`;
     },
     allow: async (a) => void (await command("server_for_app", { server: s(a.key), app: s(a.app), on: !a.yes })),
     relay: () => setRelayOn(!relayOn()),
@@ -137,21 +138,21 @@ export const connections: Sys = {
       const u = find(a.key);
       setCred(u.key, null);
       if (u.def.auth.type === "google") forgetGoogle(u.def.auth.scopes!);
-      return `${u.def.name} disconnected`;
+      return w("{name} disconnected", { name: u.def.name });
     },
     /** Connect with a token, a key, a web address, Google's sign-in or the service's own OAuth sign-in (`oauth`); "✗ …" if it fails. */
     connect: async (x) => {
       const u = find(x.key), a = u.def.auth, o = a.oauth, ask = o?.clientId === "ask";
       const viaOAuth = !!x.oauth, token = s(x.token), user = s(x.user), base = s(x.base), appId = s(x.appId);
       try {
-        if (u.def.base === "ask" && !baseOk(base)) throw new Error("That isn't an https:// address");
+        if (u.def.base === "ask" && !baseOk(base)) throw new Error(w("That isn't an https:// address"));
         const at = u.def.base === "ask" && { base: base.replace(/\/+$/, "") };
-        if (viaOAuth && ask && !appId) throw new Error(`Enter your ${u.def.name} app's client id`);
+        if (viaOAuth && ask && !appId) throw new Error(w("Enter your {name} app's client id", { name: u.def.name }));
         const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId : o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token && { token }), ...(user && { user }), ...at };
         if (viaOAuth) {
           // signed in: the tokens are in next
         } else if (a.type === "google") await googleAccess(next.user!, a.scopes!, u.def.name, true);
-        else if (a.type !== "none" && !token) throw new Error(`Paste your ${a.label ?? "token"}`);
+        else if (a.type !== "none" && !token) throw new Error(w("Paste your {label}", { label: a.label ?? w("token") }));
         // a connector with a "me" op checks the account before it is kept: a wrong token is never stored
         if (u.def.ops.me && a.type !== "google") await callConnector(u.def, "me", {}, next, undefined, relayFor(u.def));
         // your MCP server: its tools become ops; one that answers 401 with sign-in details gets a Sign in button (a tap, so no pop-up is blocked)
@@ -160,12 +161,12 @@ export const connections: Sys = {
           if (r.status !== 401 || o || viaOAuth) throw e;
           setServer(u.key, { ...u.def, auth: { ...a, oauth: await mcpOAuth(u.def.base, r.www, redirectUri()) } });
           await load();
-          return `${u.def.name} wants you to sign in: tap “Sign in with ${u.def.name}”`;
+          return w("{name} wants you to sign in: tap “Sign in with {name2}”", { name: u.def.name, name2: u.def.name });
         }
         setCred(u.key, next);
         users(u).forEach((id) => allowApp(u.key, id)); // the apps that list it asked at install; you can switch each off
         await load();
-        return `${u.def.name} connected`;
+        return w("{name} connected", { name: u.def.name });
       } catch (e) {
         return `✗ ${(e as Error).message}`;
       }

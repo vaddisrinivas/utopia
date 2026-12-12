@@ -2,7 +2,7 @@
 // sealed with your sync code as everywhere else. A passkey (opt-in) unlocks that code on a new device: the code sealed under
 // the passkey's PRF key sits next to it in Google, the key itself never does.
 import { appData, storeIo } from "./drive";
-import { open, seal, space } from "./sync";
+import { open, openFor, seal, space2 } from "./sync";
 import { passkeyPrf } from "../../packages/native/webPasskey";
 import type { Store } from "./folder";
 
@@ -17,8 +17,7 @@ export const googleIo = async (ask = false) => { const s = await appData(ask); r
 export async function googleOpens(code: string) {
   const f = await json<{ rev?: number; blob?: string } | null>(await need(), SYNC, null);
   if (!f?.blob) return true;
-  const s = space(code);
-  try { return open(s.key, f.blob, s.id, f.rev) !== undefined; } catch { return false; }
+  try { return openFor(space2(code), f.blob, f.rev ?? 0) !== undefined; } catch { return false; }
 }
 
 /** Passkeys that can unlock your code (their ids), from your Google account. */

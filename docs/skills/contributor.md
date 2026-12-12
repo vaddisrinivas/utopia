@@ -27,7 +27,7 @@ Utopia is an Expo / React Native app (expo-router) that runs apps defined as dat
 - `packages/spec/`: `@utopia/spec`: the format constants (`packages/spec/src/format.ts`: OPS, PERMISSIONS, LIMITS, KEYS, component lists), the JSON Schema `utopia-v1.schema.json`, and the `utopia-check` CLI (`bin/utopia-check.mts`).
 - `packages/native/`: device features. `registry.ts` holds `natives` (op to handler) and `NATIVE` (op to permission); one file per area (`device.ts`, `files.ts`, `health.ts`, `ble.ts`, ...), `.web.ts(x)` siblings for the browser.
 - `packages/runner/`: headless runner, workflows (`flows.ts`), schedule, MCP server (`mcp.ts`, `mcpHttp.ts`), webhooks, push.
-- `packages/tools/`: the 1,000+ offline tools, glue over open-source libraries (`kit.ts` is the Tool shape; `register.ts` plugs them in).
+- `packages/tools/`: the tools' list, catalog and host (`kit.ts` is the Tool shape; `register.ts` plugs them in); their source lives on the `tools` branch (`npm run tools:dev` lays it over a checkout), and each family is fetched on first use (`src/utopia/toolload.ts`).
 - `packages/connectors`, `packages/import` (Notion, Keep, Todoist, CSV, Apple), `packages/forge` (spec to app), `packages/drime`.
 - `src/shell/`: shell UI. `commands.ts` is the one registry of everything a person can do by hand; `settings/` (one file per section, `catalog.ts` has `SECTION_META`), `docs/` (the in-app Help: `help.ts`, generated `content.gen.ts`), `create/`, `blocks/`.
 - `src/app/`: expo-router screens (home, app, create, chat, settings, discover, inbox, data, ...).
@@ -59,3 +59,4 @@ Utopia is an Expo / React Native app (expo-router) that runs apps defined as dat
 - `*.gen.ts` files are generated: change the source and run the script.
 - Keep prompt text and tool descriptions short: they cost tokens on every request.
 - Before declaring done: tsc, lint and the full vitest run, all green.
+- Every word a person sees goes through `w("English {x}", { x })` (`src/shell/strings/localize.ts`; in `src/utopia` and `packages` use `./say`); app names through `nm(pkg)`. Add the English to `src/shell/strings/words/more.json` and a translation to te, hi, mr, kn, ta (`test/untranslated.test.ts` fails otherwise). Dates and times: `fmtDate`, `fmtTime`, `ago` from `src/shell/strings`, never bare `toLocaleString()`. No `w()` at module level (the language is frozen at import): use a function.

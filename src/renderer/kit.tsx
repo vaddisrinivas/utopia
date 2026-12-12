@@ -14,9 +14,11 @@ import { createContext, createElement, lazy, Suspense, useContext, useEffect, us
 import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextStyle } from "react-native";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { appColor, readable, theme } from "./theme";
+import { lh } from "../shell/strings";
 import { TimeGrid } from "./TimeGrid";
 import { answer, ASSETS, bridgedPage, type Bridged } from "../utopia/bridge";
 
+import { w as tw } from "../shell/strings/localize";
 const c = theme.color, web = Platform.OS === "web";
 /** A library component that loads the first time one shows (charts, the calendar), so they stay out of the app's first load. */
 function later<C>(load: () => Promise<C>): C {
@@ -54,11 +56,11 @@ const SETS: Record<string, keyof typeof VI> = {
 };
 export const glyph = (name: string, size = 24, color: string = c.text) => {
   const [set, icon] = name.includes(":") ? name.split(":") : ["md", name];
-  const Set = VI[SETS[set] ?? "MaterialIcons"] as unknown as React.ComponentType<{ name: string; size: number; color: string }>;
-  return Set ? <Set name={icon} size={size} color={color} /> : null;
+  const Set = VI[SETS[set] ?? "MaterialIcons"] as unknown as React.ComponentType<{ name: string; size: number; color: string; "aria-hidden"?: boolean }>;
+  return Set ? <Set name={icon} size={size} color={color} aria-hidden /> : null; // the icon font draws private-use characters: hidden from readers, so a control is named by its words
 };
 const Glyph: ComponentRenderer = ({ def, node }) => (
-  <View style={node.style} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, def.color ? TONES[node.string(def.color)] ?? node.string(def.color) : c.accent)}</View>
+  <View style={node.style} role={node.a11y["aria-label"] ? "img" : undefined} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, def.color ? TONES[node.string(def.color)] ?? node.string(def.color) : c.accent)}</View>
 );
 
 /** 1250 → 1.3k, 2000000 → 2M: y labels stay short enough to never truncate. */
@@ -78,7 +80,7 @@ const Plot: ComponentRenderer = ({ def, node }) => {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <G.PieChart data={data} donut={v === "donut"} radius={70} innerRadius={46} innerCircleColor={c.surface} isAnimated={!still} focusOnPress
           centerLabelComponent={v === "donut" ? () => <Text style={{ color: c.text, fontSize: 20, fontWeight: "700" }}>{data.reduce((a, d) => a + d.value, 0)}</Text> : undefined} />
-        <View style={{ gap: 4, flex: 1 }}>{data.map((d, i) => <Text key={i} style={{ color: c.muted, fontSize: 12 }}><Text style={{ color: d.color }}>● </Text>{d.label} · {d.value}</Text>)}</View>
+        <View style={{ gap: 4, flex: 1 }}>{data.map((d, i) => <Text key={i} style={{ color: c.muted, fontSize: 12 }}><Text style={{ color: d.color }}>● </Text>{d.label} · {+d.value.toFixed(2)}</Text>)}</View>
       </View>
     ) : v === "radar" ? (
       <G.RadarChart data={data.map((d) => d.value)} labels={data.map((d) => d.label)} labelConfig={{ stroke: c.muted, fontSize: 10 }} polygonConfig={{ fill: c.accent, stroke: c.accent, opacity: 0.4 }} gridConfig={{ stroke: c.border, fill: "transparent" }} chartSize={220} />
@@ -91,7 +93,7 @@ const Plot: ComponentRenderer = ({ def, node }) => {
     ) : (
       <G.LineChart {...axis} data={data} curved areaChart={v === "area"} color={c.accent} thickness={3} startFillColor={c.accent} endFillColor={c.bg} startOpacity={0.5} endOpacity={0} dataPointsColor={c.accent} hideRules={false} />
     );
-  return <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} /* a hidden screen measures 0: keep the last width */ style={[{ gap: 8, overflow: "hidden" }, node.style]} {...node.a11y}><Title node={node} t={def.title} />{data.length ? chart : <Text style={{ color: c.muted }}>No data yet</Text>}</View>;
+  return <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} /* a hidden screen measures 0: keep the last width */ style={[{ gap: 8, overflow: "hidden" }, node.style]} {...node.a11y}><Title node={node} t={def.title} />{data.length ? chart : <Text style={{ color: c.muted }}>{tw("No data yet")}</Text>}</View>;
 };
 
 /** Month calendar (react-native-calendars) with dots on every item's `dateKey` day; tapping a day writes it to `value`. */
@@ -123,7 +125,7 @@ const Heatmap: ComponentRenderer = ({ def, node }) => {
         {Array.from({ length: weeks }, (_, w) => (
           <View key={w} style={{ gap: 3, flex: 1 }}>
             {Array.from({ length: 7 }, (_, d) => { const t = day(w, d), n = counts[iso(t)] ?? 0;
-              return <View key={d} accessibilityLabel={`${iso(t)}: ${n}`} style={{ aspectRatio: 1, borderRadius: 3, backgroundColor: t > end ? "transparent" : n ? c.accent : c.raised, opacity: n ? 0.35 + 0.65 * (n / max) : 1 }} />; })}
+              return <View key={d} role="img" accessibilityLabel={`${iso(t)}: ${n}`} style={{ aspectRatio: 1, borderRadius: 3, backgroundColor: t > end ? "transparent" : n ? c.accent : c.raised, opacity: n ? 0.35 + 0.65 * (n / max) : 1 }} />; })}
           </View>
         ))}
       </View>
@@ -137,15 +139,16 @@ const QR: ComponentRenderer = ({ def, node }) => {
   return <View style={[{ alignSelf: "center", padding: 12, backgroundColor: c.white, borderRadius: theme.radius }, node.style]} {...node.a11y}>{value ? <QRCode value={value} size={node.number(def.size) ?? 180} /> : null}</View>;
 };
 
+const tall = (n: number) => (lh(100) > 100 ? { lineHeight: lh(n) } : {}); // Indian scripts: headings get room for stacked letters; others keep their spacing
 const mdit = MarkdownIt({ linkify: true, typographer: true }); // bare URLs become links
 /** Markdown text (react-native-markdown-display), styled from a base text style. */
 const MdView = ({ text, b, onLink }: { text: string; b: TextStyle; onLink?: (url: string) => boolean }) => {
   const t = { color: c.text, ...b }, ok = useLoadable();
   const rules = { image: (n: { key: string; attributes: { src: string; alt?: string } }) => (ok(n.attributes.src) ? <Image key={n.key} source={{ uri: n.attributes.src }} contentFit="contain" accessibilityLabel={n.attributes.alt} style={{ width: "100%", height: 200 }} /> : null) };
-  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: 26, fontWeight: "700" }, heading2: { ...t, fontSize: 21, fontWeight: "700" }, heading3: { ...t, fontSize: 18, fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
+  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: 26, ...tall(34), fontWeight: "700" }, heading2: { ...t, fontSize: 21, ...tall(28), fontWeight: "700" }, heading3: { ...t, fontSize: 18, ...tall(24), fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
 };
 /** `onLink` sees each tapped link first; true means it handled it (an in-app link), else web, mail and phone links open as usual. */
-export const md = (text: string, b: TextStyle = { color: c.text, fontSize: 16, lineHeight: 23 }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
+export const md = (text: string, b: TextStyle = { color: c.text, fontSize: 16, lineHeight: lh(23) }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
 const Markdown: ComponentRenderer = ({ def, node }) => <View style={node.style} {...node.a11y}>{md(node.string(def.text))}</View>;
 
 /** Lottie animation from a declared host (lottie-react-native on phones, lottie-web light on the web). */
@@ -154,7 +157,7 @@ const Lottie: ComponentRenderer = ({ def, node }) => {
   const ok = allowed(url, hosts), [anim, setAnim] = useState<object | null>(null), still = useReduceMotion();
   // Both players get the animation as data: remote-URL loading is unreliable natively, and the web player must not fetch an engine.
   useEffect(() => void (ok && fetch(url).then((r) => r.json()).then(setAnim).catch(() => undefined)), [url, ok]);
-  if (!ok) return <Text style={{ color: c.muted }}>Animation blocked: {url ? new URL(url).hostname : "no url"} isn't in this app's hosts</Text>;
+  if (!ok) return <Text style={{ color: c.muted }}>{tw("Animation blocked: {host} isn't in this app's hosts", { host: url ? new URL(url).hostname : tw("no url") })}</Text>;
   return <View style={[{ alignItems: "center", minHeight: size }, node.style]} {...node.a11y}>{anim ? <LottiePlayer data={anim} size={size} loop={def.loop !== false} still={still} /> : null}</View>;
 };
 
@@ -184,14 +187,14 @@ const Embed: ComponentRenderer = ({ def, node }) => {
   const [shipped, setShipped] = useState<string>();
   useEffect(() => void (known && ASSETS[asset]!().then(setShipped, () => undefined)), [asset, known]);
   if (def.html !== undefined || asset) {
-    if (def.html === undefined && !known) return <Text style={{ color: c.muted }}>No page called {asset} in this Utopia</Text>;
+    if (def.html === undefined && !known) return <Text style={{ color: c.muted }}>{tw("No page called {asset} in this Utopia", { asset })}</Text>;
     const html = def.html !== undefined ? node.string(def.html) : shipped;
     if (html === undefined) return <View style={[box(node.number(def.height) ?? 220), node.style]} />;
     const P = web ? PageWeb : PageNative;
     return <View style={[box(node.number(def.height) ?? 220), node.style]} {...node.a11y}><P doc={bridgedPage(html)} rt={rt} /></View>;
   }
   // allow-scripts + allow-same-origin is safe only for another origin: a same-origin page could remove its own sandbox
-  if (!allowed(url, hosts) || (web && new URL(url).origin === globalThis.location?.origin)) return <Text style={{ color: c.muted }}>Embed blocked: not in this app's hosts</Text>;
+  if (!allowed(url, hosts) || (web && new URL(url).origin === globalThis.location?.origin)) return <Text style={{ color: c.muted }}>{tw("Embed blocked: not in this app's hosts")}</Text>;
   return <View style={[box(node.number(def.height) ?? 220), node.style]} {...node.a11y}><Frame url={url} /></View>;
 };
 
@@ -219,7 +222,7 @@ const Media: ComponentRenderer = ({ def, node }) => {
         style={[{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: theme.radius, backgroundColor: c.raised }, node.style]}>
         {glyph(ICON[kind], 22, c.accent)}
         <View style={{ flex: 1 }}>
-          <Text numberOfLines={1} style={{ color: c.text, fontWeight: "600" }}>{node.string(def.title) || (kind === "link" ? "Open link" : `${kind[0].toUpperCase()}${kind.slice(1)} blocked: not in this app's hosts`)}</Text>
+          <Text numberOfLines={1} style={{ color: c.text, fontWeight: "600" }}>{node.string(def.title) || (kind === "link" ? tw("Open link") : tw("{kind} blocked: not in this app's hosts", { kind: kind[0].toUpperCase() + kind.slice(1) }))}</Text>
           <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12 }}>{host || url}</Text>
         </View>
       </Pressable>
@@ -263,21 +266,21 @@ const Map: ComponentRenderer = ({ def, node }) => {
   const title = (i: number) => String(rows[i]?.[k(def.titleKey, "name")] ?? "");
   return (
     <Pressable onPress={open} onLayout={(e) => many && setW(Math.round(e.nativeEvent.layout.width) || 360)}
-      style={[{ height: H, borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.raised }, node.style]} {...node.a11y} accessibilityLabel={many ? `Map with ${pins.length} pins` : `Map at ${lat}, ${lng}`}>
+      style={[{ height: H, borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.raised }, node.style]} {...node.a11y} accessibilityLabel={many ? tw("Map with {length} pins", { length: pins.length }) : tw("Map at {lat}, {lng}", { lat, lng })}>
       <View style={{ position: "absolute", left: "50%", top: H / 2, width: cols * T, height: rws * T, marginLeft: -px, marginTop: -py, flexDirection: "row", flexWrap: "wrap" }}>
         {tiles && Array.from({ length: cols * rws }, (_, i) => { const x = tx + (i % cols), y = ty + Math.floor(i / cols); return y < 0 || y >= n ? <View key={i} style={{ width: T, height: T }} /> : <Image key={i} source={{ uri: `https://tile.openstreetmap.org/${v.z}/${((x % n) + n) % n}/${y}.png`, headers: OSM }} style={{ width: T, height: T }} />; })}
       </View>
       {many ? pins.map((p) => {
         const [mx, my] = merc(p.lat, p.lng);
         return (
-          <Pressable key={p.i} accessibilityLabel={title(p.i) || `Pin ${p.i + 1}`} onPress={() => { setSel(p.i); if (def.action) node.dispatch(def.action, { path: def.data, index: p.i }); }}
+          <Pressable key={p.i} accessibilityLabel={title(p.i) || tw("Pin {p1}", { p1: p.i + 1 })} onPress={() => { setSel(p.i); if (def.action) node.dispatch(def.action, { path: def.data, index: p.i }); }}
             style={{ position: "absolute", left: (mx - v.x) * n * T + w / 2 - 14, top: (my - v.y) * n * T + H / 2 - 28, width: 28, height: 28, zIndex: sel === p.i ? 2 : 1 }}>
             {glyph("mdi:map-marker", 28, sel === p.i ? c.accent : c.danger)}
           </Pressable>
         );
       }) : <View style={{ position: "absolute", left: "50%", top: H / 2, marginLeft: -14, marginTop: -28 }}>{glyph("mdi:map-marker", 28, c.danger)}</View>}
       {many && sel >= 0 && title(sel) !== "" && <Text numberOfLines={1} style={{ position: "absolute", left: 8, top: 8, maxWidth: "70%", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden", backgroundColor: c.raised, color: c.text, fontSize: 12, fontWeight: "600" }}>{title(sel)}</Text>}
-      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: 9, color: c.muted }}>{tiles ? "© OpenStreetMap" : "Map tiles blocked: not in this app's hosts"}</Text>
+      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: 9, color: c.muted }}>{tiles ? "© OpenStreetMap" : tw("Map tiles blocked: not in this app's hosts")}</Text>
     </Pressable>
   );
 };
@@ -307,13 +310,13 @@ const Countdown: ComponentRenderer = ({ def, node }) => {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const ended = useRef(now >= to); // `action` runs once when it reaches zero: timers, game clocks
   useEffect(() => { if (now >= to && !ended.current && def.action) node.dispatch(def.action); ended.current = now >= to; }, [now, to]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ms = Math.abs(to - now), parts: [number, string][] = [[Math.floor(ms / 864e5), "days"], [Math.floor(ms / 36e5) % 24, "hrs"], [Math.floor(ms / 6e4) % 60, "min"], [Math.floor(ms / 1e3) % 60, "sec"]];
+  const ms = Math.abs(to - now), parts: [number, string][] = [[Math.floor(ms / 864e5), tw("days")], [Math.floor(ms / 36e5) % 24, tw("hrs")], [Math.floor(ms / 6e4) % 60, tw("min")], [Math.floor(ms / 1e3) % 60, tw("sec")]];
   return (
     <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
       <Title node={node} t={def.label} />
-      {isNaN(to) ? <Text style={{ color: c.muted }}>No date</Text> : (
+      {isNaN(to) ? <Text style={{ color: c.muted }}>{tw("No date")}</Text> : (
         <View style={{ flexDirection: "row", gap: 8 }}>
-          {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: 26, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: 11 }}>{u}{to < now ? " ago" : ""}</Text></View>)}
+          {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: 26, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: 11 }}>{u}{to < now ? " " + tw("ago") : ""}</Text></View>)}
         </View>
       )}
     </View>
@@ -360,7 +363,7 @@ const Badge: ComponentRenderer = ({ def, node }) => {
 const Ring: ComponentRenderer = ({ def, node }) => {
   const max = node.number(def.max) ?? 100, v = Math.max(0, Math.min(max, node.number(def.value) ?? 0)), size = node.number(def.size) ?? 120;
   return (
-    <View style={[{ alignItems: "center", gap: 6 }, node.style]} {...node.a11y} role="progressbar" aria-valuenow={v}>
+    <View style={[{ alignItems: "center", gap: 6 }, node.style]} aria-label={`${Math.round((v / max) * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={+v.toFixed(2)}>
       <G.PieChart donut radius={size / 2} innerRadius={size / 2 - 12} innerCircleColor={c.surface} data={[{ value: v, color: def.color ? node.string(def.color) : c.accent }, { value: max - v || 0.0001, color: c.raised }]}
         centerLabelComponent={() => <Text style={{ color: c.text, fontSize: size / 5, fontWeight: "700" }}>{Math.round((v / max) * 100)}%</Text>} />
       <Title node={node} t={def.label} />

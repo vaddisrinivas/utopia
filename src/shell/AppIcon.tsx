@@ -11,6 +11,7 @@ import { native } from "../utopia/device";
 import { clearIconOverride, iconOverride, onHome, resolveIcon, setIconOverride, type IconLook } from "../utopia/home";
 import type { UtopiaPackage } from "../utopia/package";
 
+import { w } from "./strings/localize";
 const { color: c, space: s, round: r, size: t } = theme;
 
 /** A readable mark on a coloured tile: white, nudged until it reads on that colour (3:1); plain text on the raised tile. */
@@ -69,7 +70,7 @@ function Picker({ app, onClose }: { app: UtopiaPackage; onClose: () => void }) {
 
   return (
     <Sheet open onClose={onClose} panel>
-      <Text style={{ color: c.text, fontSize: t.lg, fontWeight: "700" }}>{app.name} icon</Text>
+      <Text style={{ color: c.text, fontSize: t.lg, fontWeight: "700" }}>{w("{name} icon", { name: app.name })}</Text>
       <View style={{ alignItems: "center", paddingVertical: s(1) }}><LookIcon look={canSave ? look : resolveIcon(app)} size={76} /></View>
       <View style={{ flexDirection: "row", gap: s(2) }}>
         {(["glyph", "emoji", "image"] as Mode[]).map((m) => <Btn key={m} small label={m[0].toUpperCase() + m.slice(1)} kind={mode === m ? "primary" : "ghost"} onPress={() => setMode(m)} />)}
@@ -84,23 +85,23 @@ function Picker({ app, onClose }: { app: UtopiaPackage; onClose: () => void }) {
           ))}
         </ScrollView>
       ) : mode === "emoji" ? (
-        <Field autoFocus value={emoji} onChangeText={setEmoji} placeholder="Type or paste an emoji" accessibilityLabel="Emoji" maxLength={8} />
+        <Field autoFocus value={emoji} onChangeText={setEmoji} placeholder={w("Type or paste an emoji")} accessibilityLabel={w("Emoji")} maxLength={8} />
       ) : (
         <View style={{ gap: s(2) }}>
-          <Btn label={image ? "Choose a different image" : "Choose an image"} icon="photo-camera" disabled={busy} onPress={() => void pick()} />
-          <Muted>{image ? "Image chosen." : "Pick a photo to use as this app's icon."}</Muted>
+          <Btn label={image ? w("Choose a different image") : w("Choose an image")} icon="photo-camera" disabled={busy} onPress={() => void pick()} />
+          <Muted>{image ? w("Image chosen.") : w("Pick a photo to use as this app's icon.")}</Muted>
         </View>
       )}
-      <Text style={{ color: c.muted, fontSize: t.sm, marginTop: s(1) }}>Colour</Text>
+      <Text style={{ color: c.muted, fontSize: t.sm, marginTop: s(1) }}>{w("Colour")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
-        <Swatch label="App's own colour" fill={appColor(app.utopia.color ?? c.raised)} on={color === undefined} mark={glyph("refresh", 16, onTile(app.utopia.color))} onPress={() => setColor(undefined)} />
-        {SWATCHES.map((sw) => <Swatch key={sw} label={`Colour ${sw}`} fill={appColor(sw)} on={color === sw} onPress={() => setColor(sw)} />)}
+        <Swatch label={w("App's own colour")} fill={appColor(app.utopia.color ?? c.raised)} on={color === undefined} mark={glyph("refresh", 16, onTile(app.utopia.color))} onPress={() => setColor(undefined)} />
+        {SWATCHES.map((sw) => <Swatch key={sw} label={w("Colour {sw}", { sw })} fill={appColor(sw)} on={color === sw} onPress={() => setColor(sw)} />)}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: s(2), marginTop: s(1) }}>
-        <Btn label="Reset" kind="ghost" onPress={() => (clearIconOverride(app.utopia.id), onClose())} />
+        <Btn label={w("Reset")} kind="ghost" onPress={() => (clearIconOverride(app.utopia.id), onClose())} />
         <View style={{ flexDirection: "row", gap: s(2) }}>
-          <Btn label="Cancel" kind="ghost" onPress={onClose} />
-          <Btn label="Save" kind="primary" disabled={!canSave} onPress={save} />
+          <Btn label={w("Cancel")} kind="ghost" onPress={onClose} />
+          <Btn label={w("Save")} kind="primary" disabled={!canSave} onPress={save} />
         </View>
       </View>
     </Sheet>

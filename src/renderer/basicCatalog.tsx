@@ -21,7 +21,10 @@ import RNSlider from "@react-native-community/slider";
 import { Image as XImage, type ImageContentFit } from "expo-image";
 import { glyph, KIT, md, useLoadable } from "./kit";
 import { theme } from "./theme";
+import { lh, track } from "../shell/strings";
 
+import { w as tw } from "../shell/strings/localize";
+import { locale } from "../shell/strings";
 const c = theme.color;
 
 const JUSTIFY: Record<string, ViewStyle["justifyContent"]> = {
@@ -56,7 +59,7 @@ function Errors({ node, show = true }: { node: NodeApi; show?: boolean }) {
 }
 
 function Label({ text }: { text: string }) {
-  return text ? <RNText style={s.label}>{text}</RNText> : null;
+  return text ? <RNText style={lab()}>{text}</RNText> : null;
 }
 
 /** Plain text, or markdown (headings, **bold**, lists, links, bare URLs) when it looks like markdown. Inside Utopia's own apps
@@ -64,8 +67,8 @@ function Label({ text }: { text: string }) {
 const MDISH = /[*_#`[]|https?:\/\/|^\s*([-+]|\d+\.)\s/m;
 export const PlainText = createContext(false);
 const text = ({ def, node }: Parameters<ComponentRenderer>[0], plain: boolean) => {
-  const tone = ({ bad: c.danger, good: c.good, warn: c.warn, muted: c.muted, accent: c.accent } as Record<string, string>)[node.string(def.color)]; // a tone, never a raw colour
-  const t = node.string(def.text), base = { ...(def.variant === "caption" ? s.caption : s.body), ...(def.align === "center" && { textAlign: "center" as const }), ...(tone && { color: tone }) };
+  const tone = ({ bad: c.danger, good: c.good, warn: c.warn, muted: c.muted, accent: c.accent, onFill: c.black } as Record<string, string>)[node.string(def.color)]; // a tone, never a raw colour
+  const t = node.string(def.text), base = { ...(def.variant === "caption" ? s.caption : body()), ...(def.align === "center" && { textAlign: "center" as const }), ...(tone && { color: tone }) };
   const markdown = def.markdown === true || (!plain && def.markdown !== false && MDISH.test(t));
   return <View style={node.style} {...node.a11y}>{markdown ? md(t, base) : <RNText numberOfLines={typeof def.maxLines === "number" ? def.maxLines : undefined} style={base}>{t}</RNText>}</View>;
 };
@@ -180,7 +183,7 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
       <View style={s.tabBar} role="tablist">
         {tabs.map((t, i) => (
           <Pressable key={i} role="tab" aria-selected={i === active} onPress={() => setActive(i)} style={[s.tab, i === active && s.tabActive]}>
-            <RNText style={[s.body, i === active && s.bold]}>{node.string(t.title)}</RNText>
+            <RNText style={[body(), i === active && s.bold]}>{node.string(t.title)}</RNText>
           </Pressable>
         ))}
       </View>
@@ -202,7 +205,7 @@ const Modal: ComponentRenderer = ({ def, node }) => {
             {/* over the page, not scrolled by it: its lists render every row */}
             <VirtualPage.Provider value={null}>{node.child(def.content)}</VirtualPage.Provider>
             <Pressable style={[s.button, s.buttonBorderless]} onPress={() => setOpen(false)} role="button">
-              <RNText style={s.buttonTextBorderless}>Close</RNText>
+              <RNText style={s.buttonTextBorderless}>{tw("Close")}</RNText>
             </Pressable>
           </View>
         </View>
@@ -282,7 +285,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         <>
           {(["−", "+"] as const).map((sign) => (
             <Pressable key={sign} role="button" aria-label={`${sign === "+" ? "Increase" : "Decrease"} ${node.string(def.label)}`} onPress={() => (setTouched(true), node.write(def.value, String(Math.round(((Number(value) || 0) + (sign === "+" ? 1 : -1)) * 1000) / 1000)))} style={s.step}>
-              <RNText style={[s.body, { fontSize: 22 }]}>{sign}</RNText>
+              <RNText style={[body(), { fontSize: 22 }]}>{sign}</RNText>
             </Pressable>
           ))}
         </>
@@ -299,7 +302,7 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
   if (def.variant === "switch")
     return (
       <View style={[s.row, node.style]}>
-        {def.label ? <RNText style={[s.body, { flex: 1 }]}>{node.string(def.label)}</RNText> : null}
+        {def.label ? <RNText style={[body(), { flex: 1 }]}>{node.string(def.label)}</RNText> : null}
         <RNSwitch value={checked} disabled={node.failures().length > 0} onValueChange={flip} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.white} {...node.a11y} />
         <Errors node={node} />
       </View>
@@ -308,7 +311,7 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
     <View style={node.style}>
       <Pressable role="checkbox" aria-checked={checked} onPress={flip} style={s.row} {...node.a11y}>
         <View style={[s.box, checked && s.boxOn]}>{checked ? <RNText style={s.check}>✓</RNText> : null}</View>
-        <RNText style={s.body}>{node.string(def.label)}</RNText>
+        <RNText style={body()}>{node.string(def.label)}</RNText>
       </Pressable>
       <Errors node={node} />
     </View>
@@ -332,7 +335,7 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
     const on = selected.includes(v);
     return (
       <Pressable key={v} role={multiple ? "checkbox" : "radio"} aria-checked={on} onPress={() => toggle(v)} style={[s.chip, on && s.chipOn]}>
-        <RNText style={[s.body, on && { color: c.accentText }]}>{node.string(o.label)}</RNText>
+        <RNText style={[body(), on && { color: c.accentText }]}>{node.string(o.label)}</RNText>
       </Pressable>
     );
   });
@@ -340,7 +343,7 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
     <View style={[s.field, node.style]} role={multiple ? "group" : "radiogroup"} {...node.a11y}>
       <Label text={node.string(def.label)} />
       {def.filterable === true ? (
-        <TextInput value={filter} onChangeText={setFilter} placeholder="Filter…" placeholderTextColor={c.muted} style={s.input} />
+        <TextInput value={filter} onChangeText={setFilter} placeholder={tw("Filter…")} placeholderTextColor={c.muted} style={s.input} />
       ) : null}
       {def.direction === "horizontal" ? (
         <ScrollView ref={strip as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>{chips}</ScrollView>
@@ -369,7 +372,7 @@ const Slider: ComponentRenderer = ({ def, node }) => {
             const on = stars ? n <= value : n === value;
             return (
               <Pressable key={n} role="radio" aria-checked={n === value} aria-label={`${label} ${n}`} onPress={() => node.write(def.value, n)} style={stars ? { padding: 4 } : [s.chip, { minWidth: 44, alignItems: "center" }, on && s.chipOn]}>
-                <RNText style={stars ? { fontSize: 32, color: on ? c.warn : c.border } : [s.body, on && { color: c.accentText }]}>{stars ? "★" : n}</RNText>
+                <RNText style={stars ? { fontSize: 32, color: on ? c.warn : c.border } : [body(), on && { color: c.accentText }]}>{stars ? "★" : n}</RNText>
               </Pressable>
             );
           })}
@@ -404,9 +407,9 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
   const d = !v ? null : new Date(time && !date ? `2000-01-01T${v}` : date && !time ? `${v}T12:00` : v);
   const ok = d && !isNaN(+d);
   const put = (x: Date) => node.write(def.value, type === "date" ? ymd(x) : type === "time" ? hm(x) : `${ymd(x)}T${hm(x)}`);
-  const pretty = !ok ? "Pick…" : [date && d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }), time && d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ");
+  const pretty = !ok ? tw("Pick…") : [date && d.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }), time && d.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ");
   const label = node.string(def.label);
-  const quick: [string, number][] = date ? [["Today", 0], ["Tomorrow", 1], ["Next week", 7]] : [];
+  const quick: [string, number][] = date ? [[tw("Today"), 0], [tw("Tomorrow"), 1], [tw("Next week"), 7]] : [];
   return (
     <View style={[s.field, node.style]}>
       <Label text={label} />
@@ -414,7 +417,7 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
         createElement("input", { type, value: v, "aria-label": label || type, onChange: (e: { target: { value: string } }) => node.write(def.value, e.target.value), style: { color: c.text, background: c.raised, border: `1px solid ${c.border}`, borderRadius: theme.radius - 4, padding: "10px 12px", fontSize: theme.font.body, colorScheme: theme.mode, fontFamily: "inherit" } })
       ) : (
         <Pressable role="button" aria-label={label} onPress={() => setOpen(!open)} style={s.input} {...node.a11y}>
-          <RNText style={[s.body, !ok && { color: c.muted }]}>{pretty}</RNText>
+          <RNText style={[body(), !ok && { color: c.muted }]}>{pretty}</RNText>
         </Pressable>
       )}
       {open && Picker ? (
@@ -449,7 +452,7 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
 const ButtonAwareText: ComponentRenderer = (props) => {
   const color = useContext(ButtonTextColor), plain = useContext(PlainText), lines = typeof props.def.maxLines === "number" ? props.def.maxLines : undefined;
   if (!color || props.def.variant === "caption") return text(props, plain);
-  return <RNText numberOfLines={lines} style={[s.body, s.bold, { color }, props.node.style]}>{props.node.string(props.def.text)}</RNText>;
+  return <RNText numberOfLines={lines} style={[body(), s.bold, { color }, props.node.style]}>{props.node.string(props.def.text)}</RNText>;
 };
 
 export const basicRendererCatalog: RendererCatalog = {
@@ -476,11 +479,12 @@ export const basicRendererCatalog: RendererCatalog = {
   } satisfies Record<BasicComponentType, ComponentRenderer>,
 };
 
+/** Text styles read at each draw: Indian scripts need more line height and no letter-spacing (theme.ts lh, track), and a language switch has no reload. */
+const body = () => ({ color: c.text, fontSize: theme.font.body, lineHeight: lh(22) });
+const lab = () => ({ color: c.muted, fontSize: theme.font.caption, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: track(0.6) });
 const s = StyleSheet.create({
-  body: { color: c.text, fontSize: theme.font.body, lineHeight: 22 },
   caption: { color: c.muted, fontSize: theme.font.caption },
   bold: { fontWeight: "700" },
-  label: { color: c.muted, fontSize: theme.font.caption, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6 },
   error: { color: c.danger, fontSize: theme.font.caption },
   icon: { color: c.text, fontSize: 20 },
   row: { flexDirection: "row", gap: theme.space(2) },

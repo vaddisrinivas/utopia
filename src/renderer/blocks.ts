@@ -4,6 +4,8 @@
 // expanded into the plain components it stands for, so the renderer and check() only ever see built-in components. Pure: no React,
 // so package.ts (and scripts/publish.mts through it) and the renderer share one resolver.
 
+import { w as say } from "../utopia/say";
+
 /** One block: a template, `root` the id of its top component, `components` the template (existing catalog components only). */
 export type Block = { root: string; components: Record<string, unknown>[]; props?: string[]; slots?: string[] };
 /** A pack of blocks, named by the component name an app writes (e.g. "Section"). Grants nothing: blocks are pure layout. */
@@ -84,10 +86,19 @@ export function blocksProblems(list: unknown, known: ReadonlySet<string>): strin
 }
 
 /** The blocks an app's utopia.blocks resolves to (built-in packs by id, its own inline), block name → template. A bad inline pack is left out. */
+const SAY = new Set(["text", "label", "title", "placeholder", "caption", "hint", "then", "else", "value"]);
+/** A built-in block's words in the person's language (inline packs are the app's own, and `localize` does those). */
+const spoken = (v: unknown, k = ""): unknown => {
+  if (typeof v === "string") return SAY.has(k) && /\p{L}{2}/u.test(v) ? say(v) : v;
+  const keep = <T,>(a: T, b: T, same: boolean) => (same ? a : b); // untouched (English): the very same object
+  if (Array.isArray(v)) { const m = v.map((x) => spoken(x, k)); return keep(v, m, m.every((x, n) => x === v[n])); }
+  if (isObj(v)) { const e = Object.entries(v).map(([a, b]) => [a, spoken(b, a)] as const); return keep(v, Object.fromEntries(e), e.every(([a, b]) => b === (v as Record<string, unknown>)[a])); }
+  return v;
+};
 export function blockMap(list: unknown): Record<string, Block> {
   const out: Record<string, Block> = {};
   for (const x of Array.isArray(list) ? list : []) {
-    const pack = typeof x === "string" ? BUILTIN_PACKS[x] : isObj(x) && isObj(x.blocks) ? (x as unknown as ComponentPack) : undefined;
+    const pack = typeof x === "string" ? (BUILTIN_PACKS[x] && (spoken(BUILTIN_PACKS[x]) as ComponentPack)) : isObj(x) && isObj(x.blocks) ? (x as unknown as ComponentPack) : undefined;
     if (pack) for (const [name, b] of Object.entries(pack.blocks)) if (isObj(b) && Array.isArray(b.components)) out[name] = b as Block;
   }
   return out;

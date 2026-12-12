@@ -10,7 +10,7 @@ import { log } from "./log";
 import { onChanged, saveFailed } from "./storage";
 import { secret, setSecret } from "../../packages/native/secrets";
 import { client } from "./ai";
-import { newCode, space, syncCrdt, type Io } from "./sync";
+import { newCode, space, space2, syncCrdt, type Io } from "./sync";
 import * as crdt from "./crdt";
 import type { Conflict } from "./crdt";
 import type { MergeableStore } from "tinybase";
@@ -32,6 +32,8 @@ import { parseText } from "./yaml";
 import { blobHome, kept, named, sweep } from "../../packages/native/device";
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
 const ls = () => globalThis.localStorage;
+/** Settings that sync with the library: the language and its digit style (strings/index.ts LANG_KEY, DIGITS_KEY: literals here, this data layer doesn't import the shell). */
+const PREFS = ["utopia:lang", "utopia:digits"];
 export const read = <T,>(k: string, fallback: T): T => {
   try {
     return JSON.parse(ls().getItem(k) ?? "") as T;
@@ -217,6 +219,7 @@ export const library = {
     ...(() => { const locks = snapLocks(library.ids()); return locks && { locks }; })(),
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
     ...(() => { const vault = vaultOut(vaultKey()); return Object.keys(vault).length ? { vault } : {}; })(), // your secrets and connector settings, sealed
+    prefs: Object.fromEntries(PREFS.flatMap((k) => { const v = ls().getItem(k); return v ? [[k, v]] : []; })), // always present: {} says "match the device" on every device
   }),
   /**
    * Takes in a merged snapshot. A changed app passes the link gate (check, signature, the pin here, else the one that came with it);
@@ -251,6 +254,7 @@ export const library = {
     if (Array.isArray(s.folders)) write("utopia:folders", homeFolders(s.folders)); // a snapshot from an older Utopia has none: keep yours
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
     vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
+    if (s.prefs && typeof s.prefs === "object") for (const k of PREFS) { const v = s.prefs[k]; if (typeof v === "string" && v) ls().setItem(k, v); else ls().removeItem(k); } // the language you picked on another device (screens follow: library.onSynced)
     return library.snapshot();
   },
   // --- push from outside (N7): each device's Expo push token, kept in the synced snapshot so the always-on runner (packages/runner/*)
@@ -351,8 +355,9 @@ export const library = {
   },
   /** `via`: another route's address for this round (the public Nostr relays as a fallback), with the same code. */
   async syncRelay(ask = false, via?: string): Promise<boolean> {
-    const c0 = library.syncConfig(), c = c0 && via ? { ...c0, relay: via } : c0, io = c?.relay === "google" ? await googleIo(ask) : c && isNostr(c.relay) ? nostrIo(c.relay, (keys[c.code] ??= space(c.code))) : c?.relay;
+    const c0 = library.syncConfig(), c = c0 && via ? { ...c0, relay: via } : c0, io = c?.relay === "google" ? await googleIo(ask) : c && isNostr(c.relay) ? nostrIo(c.relay, space2(c.code)) : c?.relay;
     if (!c || !io) return false; // your Google account without a token yet: a tap signs in again
+    const legacy = isNostr(c.relay) ? nostrIo(c.relay, space(c.code)) : undefined; // the v1 space has its own Nostr address (sync.ts space2)
     keys[c.code] ??= space(c.code);
     // media files first, sealed, to the storage you picked (blobs.ts); the relay carries only the data naming them
     const home = await blobHome(ask), bk = blobKey(keys[c.code].key);
@@ -361,12 +366,12 @@ export const library = {
       if (stuck.length) log("", "sync", `${stuck.length} file(s) didn't reach ${home.name}. Trying again next sync`);
       if (big.length) log("", "sync", `${big.length} file(s) are over 25 MB and stay on this device`);
     }
-    const seen = `utopia:syncRev:${keys[c.code].id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
-    const v2 = `utopia:syncV2:${keys[c.code].id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
-    await crdtRound((store) => syncCrdt(io, keys[c.code], store, {
+    const s2 = space2(c.code), seen = `utopia:syncRev:${s2.id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
+    const v2 = `utopia:syncV2:${s2.id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
+    await crdtRound((store) => syncCrdt(io, s2, store, {
       get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))), // highest revision seen: never accept lower
       tagged: () => read<boolean>(v2, false), tag: () => write(v2, true),
-    }));
+    }, undefined, legacy));
     if (home) write("utopia:blobs", await sweep(read<string[]>("utopia:blobs", []), (n) => home.remove(blobName(bk, n))));
     write("utopia:syncAt", Date.now());
     return true;

@@ -55,6 +55,10 @@ export async function toolIndex(fresh = false): Promise<Index> {
   const signer = verify(idx);
   learn(idx.signature?.keys);
   if (!signer || !cat.key || stolen(signer) || !follows(cat.key, signer)) throw new Error("The tools weren't signed by this app's publisher, so they were not loaded");
+  // No going back: an older index, even one validly signed, could bring back tools a later release fixed
+  const seen = Number(globalThis.localStorage?.getItem("utopia:toolpack-at") ?? 0);
+  if (!(idx.at >= seen)) throw new Error("These tools are older than ones this device already has, so they were not loaded");
+  globalThis.localStorage?.setItem("utopia:toolpack-at", String(idx.at));
   return idx;
 }
 

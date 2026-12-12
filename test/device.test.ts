@@ -225,7 +225,7 @@ describe("native bridge", () => {
     await native("clipboard", "hi");
     expect(m.clip).toHaveBeenCalledWith("hi");
     await native("speak", "hello");
-    expect(m.speak).toHaveBeenCalledWith("hello");
+    expect(m.speak).toHaveBeenCalledWith("hello", { language: "en-US" });
     expect(await native("steps", undefined)).toBe(812);
     expect(await native("location", undefined)).toEqual({ lat: 51.50073, lng: -0.12463 });
     expect(await native("pickImage", { camera: true })).toMatch(/^file:\/\/\/docs\/f-utopia-[0-9a-f]{16}\.jpg$/); // a media file, named by its bytes

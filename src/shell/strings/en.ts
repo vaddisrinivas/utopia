@@ -21,7 +21,12 @@ export const en = {
   "language.paste": "Paste a language pack (JSON)",
   "language.install": "Install and use",
   "language.remove": "Remove {name}",
-  "language.note": "Changing this reloads Utopia. Common words in apps change too; an app's menu has Translate this app for the rest.",
+  "language.note": "Utopia switches at once. Common words in apps change too; an app's menu has Translate this app for the rest.",
+  "language.switch": "Change language",
+  "language.digits": "Numerals",
+  "language.digits.latin": "0 1 2 3",
+  "language.digits.native": "Native digits",
+  "language.digitsNote": "Dates, numbers and money use Indian grouping (1,00,000) in Indian languages.",
   // Appearance
   "appearance.title": "Appearance",
   "appearance.system": "Match device",

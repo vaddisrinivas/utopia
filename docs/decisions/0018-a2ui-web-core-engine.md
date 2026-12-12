@@ -1,6 +1,6 @@
 # ADR 0018: Adopt @a2ui/web_core as the surface engine
 
-- Status: In progress
+- Status: Deferred (built on branch `lane/A3`; not shipped)
 - Date: 2026-12-08 (from the commit history)
 
 ## Context
@@ -10,6 +10,8 @@ Utopia has its own A2UI processor, JSON Pointer and expression code (`src/a2ui/`
 ## Decision
 
 Platform 2.0 re-opened it: adopt the maintained engine behind one small adapter, keep Utopia's own `check()` (it rejects bad files before the engine sees a message), and keep `src/renderer/` as the presenters. It is time-boxed: if the engine cannot run under React Native, or the golden tests cannot stay identical, keep ours and record exactly why. Status: in progress; the in-repo processor is what ships today.
+
+Status, 2026-12-11: the engine swap is built on `lane/A3` and every app renders identically on the web (1025/1025), but it adds about 46 lines instead of removing code, several functions stay ours (formatString, validators, number and date formatting, openUrl), and it hasn't run under Hermes on phones. It waits for a phone check and a web_core 1.x release.
 
 ## Why
 

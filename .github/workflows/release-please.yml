@@ -1,0 +1,13 @@
+# Keeps a release pull request up to date: CHANGELOG.md from the conventional commits since the last release, and the version bumped in
+# package.json and app.json (expo.version) together. Merging it changes files only: it makes no tag and no GitHub release
+# (skip-github-release), so the release stays what release.yml does after the device checks: you push the tag (docs/maintainer/release.md).
+name: Release PR
+on:
+  push: { branches: [main, master] }
+permissions: { contents: write, pull-requests: write }
+jobs:
+  release-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with: { config-file: release-please-config.json, manifest-file: .release-please-manifest.json }

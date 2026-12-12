@@ -15,6 +15,7 @@ import { log } from "./log";
 import { asks, initialData } from "./package";
 export { asks, asksAny } from "./package";
 import { links } from "./perms";
+import { w } from "./say";
 
 export type Msg = { topic: string; from: string; data: unknown; before?: unknown };
 export type Verb = "read" | "write" | "publish" | "subscribe" | "call";
@@ -131,12 +132,12 @@ export function open(app: string) {
   return me;
 }
 
-const label = (t: string) => { const [o, k] = split(t); return o === "settings" ? `your ${k} setting` : o === "command" ? `when you ${k.replace(/_/g, " ")}` : `${library.get(o)?.name ?? o} › ${k === "*" ? "everything it shares" : k}`; };
+const label = (t: string) => { const [o, k] = split(t); return o === "settings" ? w("your {k} setting", { k }) : o === "command" ? w("when you {k}", { k: k.replace(/_/g, " ") }) : `${library.get(o)?.name ?? o} › ${k === "*" ? w("everything it shares") : k}`; };
 /** The consent screen's lines for what an app asks of the channel (`uses` keeps its own wording there). */
 export const askLines = (a: { reads?: string[]; writes?: string[]; subscribes?: string[] }) => [
-  ...(a.reads ?? []).map((t) => `Read ${label(t)}`),
-  ...(a.writes ?? []).map((t) => (t.startsWith("settings.") ? `Change ${label(t)}` : `Run ${label(t)}`)),
-  ...(a.subscribes ?? []).map((t) => `Hear ${label(t)}`),
+  ...(a.reads ?? []).map((t) => w("Read {what}", { what: label(t) })),
+  ...(a.writes ?? []).map((t) => (t.startsWith("settings.") ? w("Change {what}", { what: label(t) }) : w("Run {what}", { what: label(t) }))),
+  ...(a.subscribes ?? []).map((t) => w("Hear {what}", { what: label(t) })),
 ];
 
 /** Outside callers (webhook, MCP) put events on the channel only into a topic of an app that let that source in. */

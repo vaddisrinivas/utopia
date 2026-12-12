@@ -42,30 +42,82 @@ export function removePack(code: string) {
   if (globalThis.localStorage.getItem(LANG_KEY) === code) setLang(null);
 }
 
-let now: string | undefined;
-/** The Settings choice, else the device's first language we have, else English. Read once: a change reloads the app, like Appearance. */
+let now: string | undefined, ver = 0;
+const watchers = new Set<() => void>();
+/** Screens redraw in the new language when this runs (a choice made here, or one that arrived from another device); `langVersion` is the snapshot for useSyncExternalStore. */
+export const onLang = (f: () => void) => (watchers.add(f), () => void watchers.delete(f));
+export const langVersion = () => ver;
+let seen = ""; // the language and digit style last drawn (set when lang() reads them)
+const changed = () => (now = undefined, ver++, watchers.forEach((f) => f()));
+/** The Settings choice, else the device's first language we have, else English. Cached; a change clears it and redraws, no reload. */
+const locales = () => { try { const l = Localization.getLocales?.(); return Array.isArray(l) ? l : []; } catch { return []; } }; // a bare test mock throws on a missing export
 export const lang = (): string => {
   if (now) return now;
-  const pick = globalThis.localStorage?.getItem(LANG_KEY), device = Localization.getLocales?.().map((l) => l.languageCode).find(known);
-  return (now = known(pick) ? pick : (device ?? "en"));
+  const pick = globalThis.localStorage?.getItem(LANG_KEY), device = locales().map((l) => l.languageCode).find(known);
+  now = known(pick) ? pick : (device ?? "en");
+  seen = `${now}|${globalThis.localStorage?.getItem(DIGITS_KEY)}`;
+  return now;
 };
-/** Choose a language (null: follow the device). The caller reloads. */
+/** Choose a language (null: follow the device). Screens redraw at once; the caller reloads only if the layout direction flips. */
 export const setLang = (l: string | null) => {
   if (l) globalThis.localStorage.setItem(LANG_KEY, l);
   else globalThis.localStorage.removeItem(LANG_KEY);
+  changed();
+};
+/** A sync brought another saved language or digit style: show it if it differs from what is on screen. */
+export const refreshLang = () => {
+  const was = seen;
   now = undefined;
+  lang();
+  if (seen !== was) changed();
 };
 
-/** The tag for Intl (dates, numbers, currency, plurals): the device's own region when it speaks this language ("es-MX"), else the language. */
-export const locale = () => Localization.getLocales?.().find((l) => l.languageCode === lang())?.languageTag ?? lang();
+/** The Indian languages and their Unicode number systems, for the optional native digits. Their dates, numbers and money use Indian grouping (1,00,000) and ₹ by default. */
+const DIGITS: Record<string, string> = { hi: "deva", mr: "deva", te: "telu", kn: "knda", ta: "tamldec" };
+export const INDIC = Object.keys(DIGITS);
+export const DIGITS_KEY = "utopia:digits"; // "native" shows ౧౨౩ (Telugu) and so on; unset shows 123
+/** Native digits on or off (Indian languages only). */
+export const setDigits = (native: boolean) => {
+  if (native) globalThis.localStorage.setItem(DIGITS_KEY, "native");
+  else globalThis.localStorage.removeItem(DIGITS_KEY);
+  changed();
+};
+
+/** The tag for Intl (dates, numbers, currency, plurals): the device's own region when it speaks this language ("es-MX"), else the language. An Indian language is its India form ("te-IN": 1,00,000, ₹) with the digit style chosen above. */
+export const locale = () => {
+  const l = lang();
+  return DIGITS[l] ? `${l}-IN-u-nu-${globalThis.localStorage?.getItem(DIGITS_KEY) === "native" ? DIGITS[l] : "latn"}` : (locales().find((x) => x.languageCode === l)?.languageTag ?? l);
+};
+/** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
+export const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
+export const fmtTime = (d: Date | number = new Date(), o: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }) => new Date(d).toLocaleTimeString(locale(), o);
+export const fmtBoth = (d: Date | number) => new Date(d).toLocaleString(locale());
+/** "3 hours ago" in the person's language (Intl.RelativeTimeFormat; English words where the engine lacks it). */
+export const ago = (at: number) => {
+  const s = Math.round((at - Date.now()) / 1000), a = Math.abs(s);
+  const [n, unit] = (a < 60 ? [s, "second"] : a < 3600 ? [Math.round(s / 60), "minute"] : a < 86400 ? [Math.round(s / 3600), "hour"] : a < 2592000 ? [Math.round(s / 86400), "day"] : a < 31536000 ? [Math.round(s / 2592000), "month"] : [Math.round(s / 31536000), "year"]) as [number, Intl.RelativeTimeFormatUnit];
+  try { return new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(n, unit); } catch { return `${Math.abs(n)} ${unit}${Math.abs(n) === 1 ? "" : "s"} ${n < 0 ? "ago" : "from now"}`; }
+};
+/** The tag speech wants (dictate, speak): "te-IN" for Telugu, the device's own form elsewhere, "en-US" for plain English. */
+export const speechTag = () => {
+  const l = lang();
+  return DIGITS[l] ? `${l}-IN` : (locales().find((x) => x.languageCode === l)?.languageTag ?? (l === "en" ? "en-US" : l));
+};
 /** Right-to-left: the shell flips at start-up (I18nManager on phones, `dir` on the web). */
 export const rtl = (l: string = lang()) => ["ar", "he", "fa", "ur"].includes(l) || !!packs()[l]?.rtl;
 
-const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+export const fill = (s: string, vars: Record<string, string | number | undefined>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k] ?? "") : m));
 /** A string's plural form for `n` in this language, else `other`. */
 const form = (s: Str, n: unknown) => (typeof s === "string" ? s : (s[pluralCategory(Number(n) || 0, locale())] ?? s.other));
+
+/** A line for the assistant's system prompt: answer in the person's language (nothing for English). */
+export const replyIn = () => (lang() === "en" ? "" : `\nReply in ${langName(lang())} (${lang()}), in its own script and everyday wording, unless the person writes in another language. Keep app names, ids and tool arguments as they are.`);
 
 /** A shell string in the current language, `{name}` filled from `vars` (`{n}` also picks the plural form); a missing one falls back to English. */
 export const t = (key: StringKey, vars: Record<string, string | number> = {}) => fill(form(table(lang())[key] ?? en[key], vars.n), vars);
 /** The whole table in the current language (English where it has no word yet; a plural's `other`), for system apps at /$sys/t. */
 export const strings = (): Record<string, string> => Object.fromEntries(Object.entries({ ...en, ...table(lang()) }).map(([k, v]) => [k, form(v as Str, undefined)]));
+
+/** Indian scripts stack vowel signs above and below the line, so a fixed line height needs a fifth more room (or matras clip), and letter-spacing must be 0 (it pulls conjuncts apart). Both read the language at each draw, so a switch needs no reload. */
+export const lh = (n: number) => (INDIC.includes(lang()) ? Math.round(n * 1.2) : n);
+export const track = (n: number) => (INDIC.includes(lang()) ? 0 : n);

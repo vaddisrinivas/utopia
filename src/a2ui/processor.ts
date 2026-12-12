@@ -44,6 +44,13 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
 /** Reject prototype-polluting keys and unknown single-`@` directives anywhere in a value tree. */
 function checkValueTree(value: unknown, path: string, surfaceId: string, depth = 0): void {
   if (depth > 32) reject("Value nesting too deep", path, surfaceId);
+  if (!value || typeof value !== "object" || clean.has(value)) return;
+  checkTree(value, path, surfaceId, depth);
+  clean.add(value);
+}
+/** Trees that passed: an app's data is pushed whole on every change but mostly the same rows (setAt shares them), so a 100,000-row list is checked once, not on every edit. */
+const clean = new WeakSet<object>();
+function checkTree(value: object, path: string, surfaceId: string, depth: number): void {
   if (Array.isArray(value)) return value.forEach((v, i) => checkValueTree(v, `${path}/${i}`, surfaceId, depth + 1));
   if (!isPlainObject(value)) return;
   for (const [key, child] of Object.entries(value)) {

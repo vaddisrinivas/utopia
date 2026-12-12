@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: Utopia relay
+  version: 2.3.0
+  description: |
+    The relay stores one encrypted blob per sync space, queues webhooks for devices, passes connector calls on to their services,
+    and serves lists a device chose to publish. It never reads any content. Every route answers JSON except published feeds.
+    CORS is open (`*`). Every route but /health is rate limited per client IP (600 requests a minute; the relay's RELAY_RATE sets it);
+    past that the answer is 429 `{"error":"rate limit"}`.
+  license:
+    name: MIT
+servers:
+  - url: https://relay.example.invalid
+    description: Any relay. Devices set their own URL.
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      operationId: health
+      responses:
+        "200":
+          description: The relay is up.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+  /s/{id}:
+    parameters:
+      - $ref: "#/components/parameters/SpaceId"
+    get:
+      summary: Read a sync space
+      operationId: getSpace
+      responses:
+        "200":
+          description: The current revision and blob (`rev` 0 and no blob for a space never written).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Space" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Write a sync space at the revision you last read
+      operationId: putSpace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpaceWrite" }
+      responses:
+        "200":
+          description: Stored; the new revision.
+          content:
+            application/json:
+              schema: { type: object, required: [rev], properties: { rev: { type: integer } } }
+        "400":
+          description: "`{\"error\":\"json\"}` for bad JSON, `{\"error\":\"blob\"}` when blob is not hex."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: Someone synced first. The body is the current state; merge and retry.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Space" }
+        "413":
+          description: Body over 8 MB; nothing is stored.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /hook/{id}:
+    parameters:
+      - $ref: "#/components/parameters/HookId"
+    put:
+      summary: Register a webhook id with the hash of its drain key
+      operationId: registerHook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [lock], properties: { lock: { $ref: "#/components/schemas/Lock" } } }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400":
+          description: "`{\"error\":\"lock\"}`: lock is not 64 hex characters."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The id is registered to another lock.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    post:
+      summary: A service posts to the hook (sealed to the id on arrival)
+      operationId: postHook
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        "202": { $ref: "#/components/responses/Accepted" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413":
+          description: Body over 16 KB.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: The queue holds 50 items already.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    get:
+      summary: Drain the queue (the device's key)
+      operationId: drainHook
+      parameters:
+        - name: x-hook-key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Every queued item, sealed to the device; the queue is emptied.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: string } }
+        "403":
+          description: Wrong key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /fwd:
+    post:
+      summary: Pass one connector call on to its own service
+      description: |
+        The call is refused unless it stays on the connector's base URL, is https and is on a public host. The answer is streamed
+        back with the service's status and content type; `mcp-session-id` and `www-authenticate` pass through. A refusal names
+        its reason in the `x-relay-error` header. An answer over 1 MB is cut off. RELAY_FWD=off disables the route; `builtin` keeps
+        it to the built-in connectors.
+      operationId: forwardCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, base]
+              properties:
+                url: { type: string, format: uri }
+                base: { type: string, format: uri }
+                method: { type: string, enum: [GET, POST, PUT, PATCH, DELETE] }
+                headers: { type: object, additionalProperties: { type: string } }
+                body: { type: string }
+      responses:
+        "200": { description: The service's answer, passed through. }
+        "400":
+          description: "Not a call (`x-relay-error: not a call`)."
+          headers: { $ref: "#/components/headers/RelayError" }
+        "403":
+          description: Refused (`x-relay-error` names why), or forwarding is off.
+          headers: { $ref: "#/components/headers/RelayError" }
+        "405": { $ref: "#/components/responses/MethodNotAllowed" }
+        "502":
+          description: The service could not be reached in 15 seconds.
+          headers: { $ref: "#/components/headers/RelayError" }
+  /p/{id}:
+    parameters:
+      - $ref: "#/components/parameters/PageId"
+    get:
+      summary: Read a published list as a web page
+      operationId: getPage
+      responses:
+        "200":
+          description: The HTML page.
+          content:
+            text/html: { schema: { type: string } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Publish or replace a list
+      operationId: putPage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lock, pub]
+              properties:
+                lock: { $ref: "#/components/schemas/Lock" }
+                pub: { $ref: "#/components/schemas/Published" }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400":
+          description: "`lock`, `payload` or `not json` (see `x-relay-error`)."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: Another owner holds this id.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      summary: Revoke the whole link
+      operationId: deletePage
+      parameters:
+        - name: x-pub-key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "403":
+          description: Wrong key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /p/{id}.json:
+    parameters:
+      - $ref: "#/components/parameters/PageId"
+    get:
+      summary: Read a published list as JSON
+      operationId: getPageJson
+      responses:
+        "200":
+          description: The list as data.
+          content:
+            application/json: { schema: { type: object } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /p/{id}.rss:
+    parameters:
+      - $ref: "#/components/parameters/PageId"
+    get:
+      summary: Read a published list as RSS
+      operationId: getPageRss
+      responses:
+        "200":
+          description: RSS 2.0 feed.
+          content:
+            application/rss+xml: { schema: { type: string } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /p/{id}.ics:
+    parameters:
+      - $ref: "#/components/parameters/PageId"
+    get:
+      summary: Read a published event list as iCalendar
+      description: Served only for lists of type `event`.
+      operationId: getPageIcs
+      responses:
+        "200":
+          description: iCalendar feed.
+          content:
+            text/calendar: { schema: { type: string } }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  parameters:
+    SpaceId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+    HookId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[0-9a-f]{64}$" }
+    PageId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+  headers:
+    RelayError:
+      description: Why the relay refused, when it says.
+      schema: { type: string }
+  responses:
+    Ok:
+      description: Done.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Ok" }
+    Accepted:
+      description: Queued.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Ok" }
+    NotFound:
+      description: Unknown id, or not published in this format.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    MethodNotAllowed:
+      description: Wrong method for this route.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean, const: true }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    Lock:
+      type: string
+      description: Hex sha256 of the owner's key; the relay keeps only the hash.
+      pattern: "^[0-9a-f]{64}$"
+    Space:
+      type: object
+      required: [rev]
+      properties:
+        rev: { type: integer, minimum: 0 }
+        blob: { type: string, description: Hex ciphertext. }
+    SpaceWrite:
+      type: object
+      required: [rev, blob]
+      properties:
+        rev: { type: integer, minimum: 0, description: The revision you read. }
+        blob: { type: string, pattern: "^[0-9a-f]+$" }
+    Published:
+      type: object
+      description: A list the device chose to publish. The relay stores it as sent.
+      required: [title, updated, fields, items, formats]
+      properties:
+        title: { type: string }
+        type: { type: string }
+        updated: { type: integer, description: ms since epoch }
+        fields: { type: object, additionalProperties: { type: string } }
+        items: { type: array, items: { type: object } }
+        formats:
+          type: object
+          properties:
+            page: { type: boolean }
+            rss: { type: boolean }
+            ics: { type: boolean }
+            json: { type: boolean }

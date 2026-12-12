@@ -13,7 +13,7 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 
 | Component | What it does |
 | --- | --- |
-| `Text` | Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: "center"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`). |
+| `Text` | Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: "center"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`, `onFill` for dark text on a bright gradient). |
 | `Image` | A picture from a URL; `description` for screen readers; variants icon, avatar, feature sizes, header. |
 | `Icon` | One of the A2UI icon names (add, check, delete, star…). |
 | `Video` | A video from a URL. |
@@ -109,6 +109,32 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 
 Called as `{"@call": "name", "args": {...}}` in any value.
 
+### Data types
+
+Money is a decimal string, never a float. Dates keep their kind: a date, a local date-time, an instant, a duration, or a partial date ("2027-03", "~1990"). These load their library when an app that calls them opens.
+
+| Call | Does |
+| --- | --- |
+| `moneyAdd, moneySub, moneyMul(a, b)` | exact decimal strings: moneyAdd("0.1", "0.2") is "0.3" |
+| `moneySum(list, field?)` | exact sum of a field (or of a list of amounts) |
+| `moneyRound(value, digits?, mode?)` | default 2 digits, half-even; mode even, up, down, floor, ceil |
+| `moneyFormat(value, currency, locale?)` | "$1,234.50" via Intl, rounded to the currency's digits |
+| `dateKind(value)` | date, datetime, instant, duration, month ("2027-03"), year, approx ("~1990"), or "" |
+| `dateAdd, dateSub(value, by, zone?)` | by is "P1M", "PT90M" or {days: 2}; keeps the kind; instants use calendar units in zone |
+| `dateDiff(from, to, unit?, zone?)` | "P14D"; with unit a whole number; both the same kind |
+| `dateAt(value, zone, resolve?)` | local date-time to instant; in a daylight-saving gap or overlap resolve "earlier" or "later" is required |
+| `dateIn(value, zone)` | an instant as local "2027-03-14T09:30" |
+| `phoneParse(value, country?)` | {valid, e164, national, international, country, ext} or null (min metadata: checks length and prefix, not that the line exists) |
+| `phoneValid(value, country?)` | true or false |
+| `phoneFormat(value, country?, format?)` | international (default), national, e164, rfc3966; not a phone: the text back |
+| `unitConvert(value, from, to)` | number; unknown or incompatible units (kg to m) fail with a clear error |
+| `unitFormat(value, from, to?, digits?)` | "5.2 km" |
+| `textLen(value)` | characters a person sees (Telugu "తెలుగు" is 3); without Intl.Segmenter an Indic-aware fallback |
+| `textCut(value, max, ellipsis?)` | first max characters, never splitting a letter or emoji |
+| `textSort(list, by?, locale?, desc?)` | language order (Intl.Collator), numbers by value |
+
+### All functions
+
 | Function | Returns |
 | --- | --- |
 | `add` | number |
@@ -124,6 +150,12 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `concat` | string |
 | `count` | number |
 | `daily` | any |
+| `dateAdd` | string |
+| `dateAt` | string |
+| `dateDiff` | any |
+| `dateIn` | string |
+| `dateKind` | string |
+| `dateSub` | string |
 | `daysBetween` | number |
 | `dedupe` | any |
 | `describeRule` | string |
@@ -159,6 +191,12 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `max` | number |
 | `mergeSync` | any |
 | `min` | number |
+| `moneyAdd` | string |
+| `moneyFormat` | string |
+| `moneyMul` | string |
+| `moneyRound` | string |
+| `moneySub` | string |
+| `moneySum` | string |
 | `monthly` | any |
 | `moveOne` | any |
 | `mul` | number |
@@ -175,6 +213,9 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `or` | boolean |
 | `payee` | string |
 | `percent` | number |
+| `phoneFormat` | string |
+| `phoneParse` | any |
+| `phoneValid` | boolean |
 | `pick` | any |
 | `pickIn` | any |
 | `pluck` | any |
@@ -198,8 +239,14 @@ Called as `{"@call": "name", "args": {...}}` in any value.
 | `t` | string |
 | `take` | any |
 | `targets` | any |
+| `textCut` | string |
+| `textLen` | number |
+| `textSort` | any |
 | `toGoogle` | any |
 | `today` | string |
+| `transliterate` | string |
+| `unitConvert` | number |
+| `unitFormat` | string |
 | `upsert` | any |
 | `weekday` | string |
 | `worthTrend` | any |

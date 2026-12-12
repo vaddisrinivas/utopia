@@ -3,6 +3,8 @@ import { linksTo } from "./richtext";
 import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "./bank";
 import { newId } from "./id";
 import * as Cal from "./calendar";
+import { typeFunctions } from "./typefns";
+import { transliterate } from "./translit";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
@@ -84,10 +86,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   filter: f("any", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above))),
   exclude: f("any", ({ list: l, where }) => list(l).filter((r) => !matches(r, where, undefined))), // the rows filter(where) leaves out: an item with no such field stays (archived: true hides only archived ones)
   sort: f("any", ({ list: l, by, desc }) =>
-    [...list(l)].sort((a, b) => {
-      const x = field(a, by) as string, y = field(b, by) as string;
-      return (x > y ? 1 : x < y ? -1 : 0) * (toBoolean(desc) ? -1 : 1);
-    })),
+    list(l).map((r) => [field(r, by) as string, r] as const) // the key is read once per row, not on every comparison (a 100,000-row list)
+      .sort(([x], [y]) => (x > y ? 1 : x < y ? -1 : 0) * (toBoolean(desc) ? -1 : 1)).map(([, r]) => r)),
   take: f("any", ({ list: l, n }) => list(l).slice(0, num(n) || 0)),
   first: f("any", ({ value }) => (Array.isArray(value) ? value[0] ?? null : value ?? null)),
   find: f("any", ({ list: l, id }) => list(l).find((r) => r.id === id) ?? null),
@@ -137,6 +137,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
     if (!d || !["week", "month", "year"].includes(u)) return "";
     return ymd(u === "week" ? addDaysLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7)) : new Date(d.getFullYear(), u === "year" ? 0 : d.getMonth(), 1));
   }),
+  /** Roman letters typed as they sound → an Indian script: transliterate(text: "namaste", to: "hi") = नमस्ते; to is hi, mr, te, kn or ta (default: Utopia's language). */
+  transliterate: f("string", ({ text, to }, ctx) => transliterate(String(text ?? ""), String(to ?? ctx?.locale?.split("-")[0] ?? ""))),
   weekday: f("string", ({ date }) => { const d = when(date); return d ? DAYS[d.getDay()] : ""; }),
   /** short / long / time in the device's language; any other format is the A2UI pattern ("MMM d"). */
   formatDate: f("string", (a, ctx) => {
@@ -211,6 +213,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   /** Rows whose `field` is one of `values` (an empty list keeps all): several calendars shown at once. */
   pickIn: f("any", ({ list: l, field: k, values }) => (Array.isArray(values) && values.length ? list(l).filter((r) => values.includes(field(r, k))) : list(l))),
   agendaText: f("string", ({ list: l }) => Cal.agendaText(l)),
+  ...typeFunctions, // money, dates, phones, units, text (typefns.ts)
 };
 
 /** The app's own functions (`utopia.functions`): each runs its body with the call's arguments at /$arg/<param>. Built-ins can't be shadowed; one calling another nests at most 8 deep. */

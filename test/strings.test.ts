@@ -74,7 +74,7 @@ describe("shell strings", () => {
 
 describe("app words", () => {
   const app = {
-    name: "Chores",
+    name: "Household jobs",
     description: "Who does what",
     utopia: { v: 1, id: "chores", actions: { save: [{ toast: "Item saved" }, { set: "/ui/x", to: "Save" }] }, widget: [{ label: "Done", value: "/n" }] },
     messages: [{ createSurface: { surfaceId: "home", dataModel: { items: [{ name: "Save" }] }, components: [
@@ -105,17 +105,17 @@ describe("app words", () => {
 
   it("Translate this app asks the person's AI once for the rest, keeps it on the device, and can forget it", async () => {
     setLang("fr");
-    expect(untranslated(app)).toEqual(["Vacuum the stairs", "Chores", "Who does what"]);
+    expect(untranslated(app)).toEqual(["Vacuum the stairs", "Household jobs", "Who does what"]);
     const asked: string[] = [];
     const ai = { name: "fake", reply: async (m: { content: string }[]) => (asked.push(m[0].content), JSON.stringify(Object.fromEntries((JSON.parse(m[0].content) as string[]).map((s) => [s, `«${s}»`])))) };
     expect(await translateApp(ai as never, app)).toBe(3);
     expect(asked).toHaveLength(1);
-    expect(translations("chores")).toEqual({ "Vacuum the stairs": "«Vacuum the stairs»", Chores: "«Chores»", "Who does what": "«Who does what»" });
+    expect(translations("chores")).toEqual({ "Vacuum the stairs": "«Vacuum the stairs»", "Household jobs": "«Household jobs»", "Who does what": "«Who does what»" });
     const out = localize(app) as never as Parameters<typeof comps>[0] & { name: string };
-    expect(out.name).toBe("«Chores»");
+    expect(out.name).toBe("«Household jobs»");
     expect((comps(out).components[3].text as { args: { value: string } }).args.value).toBe("«Vacuum the stairs»");
     expect(untranslated(app)).toEqual([]);
     forget("chores");
-    expect(localize(app).name).toBe("Chores");
+    expect(localize(app).name).toBe("Household jobs");
   });
 });

@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
 import { Stack, router, useFocusEffect } from "expo-router";
 import { useReduceMotion } from "../renderer/motion";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -19,7 +18,8 @@ import type { UtopiaPackage } from "../utopia/package";
 import { soloLive } from "../utopia/solo";
 import { onMode, showsWidget, shownApps } from "../utopia/modes";
 import { hidden, hiddenRoute } from "../utopia/bundle";
-import { t as tr } from "../shell/strings";
+import { ago as agoText, fmtDate, fmtTime, t as tr } from "../shell/strings";
+import { localize, w as tw } from "../shell/strings/localize";
 
 const { color: c, size: t, round: r, space: s } = theme;
 
@@ -30,7 +30,7 @@ const frame: ViewStyle = { width: "100%", maxWidth: 520, alignSelf: "center", pa
 /** Everything the three layouts show, from your apps. */
 function useHome() {
   const [apps, setApps] = useState<UtopiaPackage[]>([]);
-  const reload = () => setApps(shownApps(installed())); // the mode on (modes.ts) may show only some
+  const reload = () => setApps(shownApps(installed()).map((a) => localize(a))); // the mode on (modes.ts) may show only some
   useEffect(() => listen(reload), []); // an Undo while you're here
   useEffect(() => onHome(reload), []); // a pin, a folder change
   useEffect(() => onMode(reload), []); // a mode switched on or off
@@ -70,9 +70,9 @@ const AppTile = ({ a, h, w, size = 56, labels = true }: { a: UtopiaPackage; h: H
 /** A folder on a grid: four of its apps in one icon; opens to its apps, Rename and Delete. */
 const FolderTile = ({ f, h, w, size = 56, labels = true }: { f: Shelf; h: Home; w: number; size?: number; labels?: boolean }) =>
   labels ? (
-    <Tile label={f.name} accessibilityLabel={`Folder ${f.name}`} width={w} onPress={() => h.menu.folder(f)} onLongPress={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Tile>
+    <Tile label={f.name} accessibilityLabel={tw("Folder {name}", { name: f.name })} width={w} onPress={() => h.menu.folder(f)} onLongPress={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Tile>
   ) : (
-    <Bare w={w} label={`Folder ${f.name}`} onPress={() => h.menu.folder(f)} onHold={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Bare>
+    <Bare w={w} label={tw("Folder {name}", { name: f.name })} onPress={() => h.menu.folder(f)} onHold={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Bare>
   );
 const isApp = (x: UtopiaPackage | Shelf): x is UtopiaPackage => "utopia" in x;
 /** Chat is the way in: Home's box and bar hand what you type to Ask Utopia. */
@@ -123,12 +123,12 @@ function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void;
         <Row key={p.utopia.id} onPress={() => (act === "Open" ? go(p.utopia.id) : get(p))} left={<AppIcon app={p} size={36} />} title={p.name}
           sub={<Text numberOfLines={1} style={small}>{p.description}</Text>} right={<Text style={{ color: act === "Get" ? c.accent : c.muted, fontSize: t.md, fontWeight: "600" }}>{tr(act === "Get" ? "launch.get" : "launch.open")}</Text>} />
       ) : (
-        <Row key={`folder:${p.id}`} onPress={() => h.menu.folder(p)} onLongPress={() => h.menu.folder(p)} accessibilityLabel={`Folder ${p.name}`} left={<FolderIcon f={p} size={36} />} title={p.name}
-          sub={<Text numberOfLines={1} style={small}>Folder · {p.list.length === 1 ? "1 app" : `${p.list.length} apps`}</Text>} right={<Text style={{ color: c.muted, fontSize: t.md, fontWeight: "600" }}>{act}</Text>} />
+        <Row key={`folder:${p.id}`} onPress={() => h.menu.folder(p)} onLongPress={() => h.menu.folder(p)} accessibilityLabel={tw("Folder {name}", { name: p.name })} left={<FolderIcon f={p} size={36} />} title={p.name}
+          sub={<Text numberOfLines={1} style={small}>{tw("Folder")} · {p.list.length === 1 ? tw("1 app") : tw("{n} apps", { n: p.list.length })}</Text>} right={<Text style={{ color: c.muted, fontSize: t.md, fontWeight: "600" }}>{tw(act)}</Text>} />
       ))}
-      {shown.map((x, i) => <Row key={`hit:${i}`} onPress={() => go(x.app.utopia.id)} accessibilityLabel={`${x.text} in ${x.app.name}`} left={<AppIcon app={x.app} size={36} />} title={x.text} sub={<Text numberOfLines={1} style={small}>{x.app.name}</Text>} />)}
-      {shown.length > 0 && data.more && <Text style={small}>more…</Text>}
-      {!chat() && find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>Nothing matches “{q.trim()}”.</Text>}
+      {shown.map((x, i) => <Row key={`hit:${i}`} onPress={() => go(x.app.utopia.id)} accessibilityLabel={tw("{text} in {app}", { text: x.text, app: x.app.name })} left={<AppIcon app={x.app} size={36} />} title={x.text} sub={<Text numberOfLines={1} style={small}>{x.app.name}</Text>} />)}
+      {shown.length > 0 && data.more && <Text style={small}>{tw("more…")}</Text>}
+      {!chat() && find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>{tw("Nothing matches “{q}”.", { q: q.trim() })}</Text>}
     </View>
   );
 }
@@ -136,14 +136,14 @@ function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void;
 const Clock = () => {
   const [now, setNow] = useState(new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(t); }, []);
-  return <Text style={{ color: c.text, fontSize: 44, fontWeight: "300", letterSpacing: -1, fontVariant: ["tabular-nums"] }}>{now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</Text>;
+  return <Text style={{ color: c.text, fontSize: 44, fontWeight: "300", letterSpacing: -1, fontVariant: ["tabular-nums"] }}>{fmtTime(now)}</Text>;
 };
-const today = () => new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const today = () => fmtDate(new Date(), { weekday: "short", day: "numeric", month: "short" });
 const box: ViewStyle = { flex: 1, backgroundColor: c.surface, borderRadius: r.lg, padding: s(4), gap: s(1), minHeight: 104 };
 /** The widget tile, taller with a bigger number when the home's "larger tiles" is on. */
 const boxOf = (big: boolean): ViewStyle => (big ? { ...box, minHeight: 150, padding: s(5) } : box);
 const Stat = ({ w, big = false }: { w: NonNullable<ReturnType<typeof widget>>; big?: boolean }) => (
-  <Pressable role="button" accessibilityLabel={`${w.app.name}: ${w.stats[0].value} ${w.stats[0].label}`} style={boxOf(big)} onPress={() => go(w.app.utopia.id)}>
+  <Pressable role="button" style={boxOf(big)} onPress={() => go(w.app.utopia.id)}>
     <Text style={small}>{w.app.name}</Text>
     <Text style={{ color: c.text, fontSize: big ? 36 : t.xl, fontWeight: "600" }}>{w.stats[0].value}</Text>
     <Text numberOfLines={1} style={small}>{w.stats[0].label}</Text>
@@ -174,7 +174,7 @@ function Springboard({ h }: { h: Home }) {
                 <View style={{ flexDirection: "row", gap: s(3) }}>
                   {stats.map((x) => <Stat key={x.app.utopia.id} w={x} big={big} />)}
                   {next && (
-                    <Pressable role="button" accessibilityLabel={`Next: ${next.text}, ${when(next.date)}, ${next.app.name}`} style={boxOf(big)} onPress={() => go(next.app.utopia.id)}>
+                    <Pressable role="button" style={boxOf(big)} onPress={() => go(next.app.utopia.id)}>
                       <Text style={small}>{tr("launch.next")}</Text>
                       <Text numberOfLines={2} style={{ color: c.text, fontSize: big ? t.xl : t.lg, fontWeight: "600" }}>{next.text}</Text>
                       <Text style={[small, isToday(next.date) && { color: c.accent }]}>{when(next.date)} · {next.app.name}</Text>
@@ -192,7 +192,7 @@ function Springboard({ h }: { h: Home }) {
       )}
       <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
         <View style={{ maxWidth: 520, width: "100%" }}><AskBar /></View>
-        {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(3)} accessibilityLabel={`Page ${i + 1}`} style={{ padding: s(2) }}><View style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} /></Pressable>)}</View>}
+        {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(3)} accessibilityLabel={tw("Page {n}", { n: i + 1 })} style={{ padding: s(2) }}><View style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} /></Pressable>)}</View>}
         {!side && <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>{/* six fit inside the Ask bar's width on a phone */}
           {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
           {([["search", tr("launch.search"), () => setQ("")], ["add", tr("nav.create"), () => router.push("/create")]] as const).map(([icon, label, on]) => (
@@ -205,7 +205,7 @@ function Springboard({ h }: { h: Home }) {
 }
 
 const AppRow = ({ a, h, right }: { a: UtopiaPackage; h: Home; right?: string }) => <Row line left={<AppIcon app={a} size={32} />} title={a.name} right={right} onPress={() => go(a.utopia.id)} onLongPress={() => h.menu.app(a)} />;
-const ago = (h: Home, a: UtopiaPackage) => (h.use[a.utopia.id] ? formatDistanceToNowStrict(h.use[a.utopia.id].at, { addSuffix: true }) : undefined);
+const ago = (h: Home, a: UtopiaPackage) => (h.use[a.utopia.id] ? agoText(h.use[a.utopia.id].at) : undefined);
 
 /** A · Index: a quiet page of lists — what's coming up, pinned apps with their numbers, everything else. */
 function IndexPage({ h }: { h: Home }) {
@@ -214,8 +214,8 @@ function IndexPage({ h }: { h: Home }) {
     <ScrollView contentContainerStyle={[frame, { paddingTop: s(3), paddingBottom: s(15) }]} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700" }}>{new Date().toLocaleDateString(undefined, { weekday: "long" })}</Text>
-          <Text style={small}>{h.soon.filter((x) => isToday(x.date)).length} things today{h.news ? ` · ${h.news} new in your inbox` : ""}</Text>
+          <Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700" }}>{fmtDate(new Date(), { weekday: "long" })}</Text>
+          <Text style={small}>{tw("{n} things today", { n: h.soon.filter((x) => isToday(x.date)).length })}{h.news ? ` · ${tw("{n} new in your inbox", { n: h.news })}` : ""}</Text>
         </View>
         <Head h={h} />
       </View>
@@ -291,8 +291,8 @@ export default function Home() {
     <SafeAreaView edges={["top"]} style={{ flex: 1 }}>
       {bg?.image ? <Image source={{ uri: bg.image }} accessibilityIgnoresInvertColors style={StyleSheet.absoluteFill} contentFit="cover" />
         : bg?.color ? <View style={[StyleSheet.absoluteFill, { backgroundColor: bg.color }]} /> : null}
-      <Stack.Screen options={{ headerShown: false, title: "Utopia" }} />
-      {back && <View style={{ alignItems: "center", paddingTop: s(2) }}><Btn small icon="arrow-back" label={`Back to ${back.name}`} onPress={() => (router.canDismiss() ? router.dismissAll() : router.replace(`/app/${one}`))} /></View>}
+      <Stack.Screen options={{ headerShown: false, title: tw("Utopia") }} />
+      {back && <View style={{ alignItems: "center", paddingTop: s(2) }}><Btn small icon="arrow-back" label={tw("Back to {name}", { name: back.name })} onPress={() => (router.canDismiss() ? router.dismissAll() : router.replace(`/app/${one}`))} /></View>}
       <Layout h={h} />
       {h.menu.node}
     </SafeAreaView>

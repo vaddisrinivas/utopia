@@ -4,6 +4,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
+import { lh } from "./strings";
 import { Banner, Btn, Empty, Field, Muted, Sheet, page } from "../renderer/ui";
 import { assistant, asking, lastBrain, type Changed } from "../utopia/agent";
 import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
@@ -11,6 +12,7 @@ import { meter, meterText, type Meter } from "../utopia/freehand";
 import { SaveTo, createRoute } from "./saveAnswer";
 import { library, native } from "../utopia/device";
 
+import { w } from "./strings/localize";
 const { color: c, size: t, round: r, space: s } = theme;
 /** A fresh assistant per message, so apps installed mid-chat bring their actions; its words pick its tools and its brain. Each answer carries its meter: tokens, cost, time. */
 let cloudNow = false; // the Cloud switch: this request goes to your cloud key
@@ -49,16 +51,16 @@ export default function Chat() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
-      <Stack.Screen options={{ title: "Ask Utopia" }} />
+      <Stack.Screen options={{ title: w("Ask Utopia") }} />
       <ScrollView ref={scroll as never} contentContainerStyle={[page, { paddingBottom: 24 }]} keyboardShouldPersistTaps="handled">
         {!key ? (
-          <Empty icon="key" note="Add an AI key or server to run your apps by chat.">
-            <Btn label="Open Settings" kind="primary" onPress={() => router.push("/settings/ai" as never)} />
+          <Empty icon="key" note={w("Add an AI key or server to run your apps by chat.")}>
+            <Btn label={w("Open Settings")} kind="primary" onPress={() => router.push("/settings/ai" as never)} />
           </Empty>
         ) : !msgs.length ? (
           <View style={{ gap: s(2) }}>
-            <Muted>Ask, add, change, install or open anything. Changes can be undone; removals ask first.</Muted>
-            {["What did I eat today?", "Add oat milk to my shopping list", "Install a habit tracker"].map((x) => (
+            <Muted>{w("Ask, add, change, install or open anything. Changes can be undone; removals ask first.")}</Muted>
+            {[w("What did I eat today?"), w("Add oat milk to my shopping list"), w("Install a habit tracker")].map((x) => (
               <Btn key={x} label={x} kind="ghost" onPress={() => void send(x)} />
             ))}
           </View>
@@ -72,44 +74,44 @@ export default function Chat() {
                 <View key={j} style={{ backgroundColor: c.surface, borderRadius: r.lg, padding: s(3), gap: s(2) }}>
                   <Text style={{ color: c.text, fontSize: t.md }}>{asking(getToolName(p), p.input)}</Text>
                   <View style={{ flexDirection: "row", gap: s(2) }}>
-                    <Btn small kind="primary" label="Allow" onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: true })} />
-                    <Btn small kind="ghost" label="Don't" onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: false })} />
+                    <Btn small kind="primary" label={w("Allow")} onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: true })} />
+                    <Btn small kind="ghost" label={w("Don't")} onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: false })} />
                   </View>
                 </View>
               );
               return (
                 <View key={j} style={{ flexDirection: "row", alignItems: "center", gap: s(2) }}>
-                  <Muted>{p.state === "output-error" ? `${name} failed` : p.state === "output-denied" ? `${name} skipped` : typeof out === "object" && out ? out.text : `Used ${name}`}</Muted>
-                  {typeof out === "object" && out?.undo ? <Btn small kind="ghost" icon="undo" label="Undo" onPress={() => [out.undo ?? []].flat().forEach((u) => library.restore(u.app, u.at))} /> : null}
+                  <Muted>{p.state === "output-error" ? w("{name} failed", { name }) : p.state === "output-denied" ? w("{name} skipped", { name }) : typeof out === "object" && out ? out.text : w("Used {name}", { name })}</Muted>
+                  {typeof out === "object" && out?.undo ? <Btn small kind="ghost" icon="undo" label={w("Undo")} onPress={() => [out.undo ?? []].flat().forEach((u) => library.restore(u.app, u.at))} /> : null}
                 </View>
               );
             })}
             {said(m) ? (
               <Pressable onPress={() => m.role === "assistant" && void native("speak", said(m))} style={{ backgroundColor: m.role === "user" ? c.accent : c.surface, borderRadius: r.lg, padding: s(3) }}>
-                <Text style={{ color: m.role === "user" ? c.accentText : c.text, fontSize: t.lg, lineHeight: 22 }}>{said(m)}</Text>
+                <Text style={{ color: m.role === "user" ? c.accentText : c.text, fontSize: t.lg, lineHeight: lh(22) }}>{said(m)}</Text>
               </Pressable>
             ) : null}
             {m.role === "assistant" && brains.get(m.id) ? <Muted>{brains.get(m.id)}</Muted> : null}
             {(m.metadata as { meter?: Meter } | undefined)?.meter ? <Muted>{meterText((m.metadata as { meter: Meter }).meter)}</Muted> : null}
             {m.role === "assistant" && said(m) ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
-                <Btn small kind="ghost" icon="auto-awesome" label="Make this an app" onPress={() => router.push(createRoute(said(msgs[i - 1]), said(m)))} />
-                <Btn small kind="ghost" icon="note-add" label="Save as a note" onPress={() => setSaving(i)} />
+                <Btn small kind="ghost" icon="auto-awesome" label={w("Make this an app")} onPress={() => router.push(createRoute(said(msgs[i - 1]), said(m)))} />
+                <Btn small kind="ghost" icon="note-add" label={w("Save as a note")} onPress={() => setSaving(i)} />
               </View>
             ) : null}
           </View>
         ))}
-        {busy ? <Muted>Thinking…</Muted> : null}
+        {busy ? <Muted>{w("Thinking…")}</Muted> : null}
         {error ? <Banner>{error.message.split("\n")[0]}</Banner> : null}
       </ScrollView>
       <Sheet open={saving >= 0} onClose={() => setSaving(-1)} panel>
         <SaveTo text={msgs[saving] ? said(msgs[saving]) : ""} onDone={() => setSaving(-1)} />
       </Sheet>
       <View style={{ borderTopWidth: 1, borderColor: c.border }}><View style={{ flexDirection: "row", gap: s(2), padding: s(3), maxWidth: page.maxWidth, width: "100%", alignSelf: "center" }}>{/* lined up with the messages on a wide screen */}
-        <Btn icon="mic" a11y="Dictate" onPress={() => void dictate()} disabled={!key || busy} />
+        <Btn icon="mic" a11y={w("Dictate")} onPress={() => void dictate()} disabled={!key || busy} />
         {cloudSet() && !cloudAlways() ? <Btn icon="cloud" a11y={cloud ? "Use this device's AI" : "Use your cloud AI for this"} kind={cloud ? "primary" : "ghost"} onPress={() => setCloud((cloudNow = !cloud))} /> : null}
-        <Field style={{ flex: 1 }} value={text} onChangeText={setText} placeholder="Ask or tell Utopia…" autoFocus={!q} onSubmitEditing={() => void send()} editable={!!key} accessibilityLabel="Message" />
-        <Btn label="Send" kind="primary" onPress={() => void send()} disabled={!key || busy || !text.trim()} />
+        <Field style={{ flex: 1 }} value={text} onChangeText={setText} placeholder={w("Ask or tell Utopia…")} autoFocus={!q} onSubmitEditing={() => void send()} editable={!!key} accessibilityLabel={w("Message")} />
+        <Btn label={w("Send")} kind="primary" onPress={() => void send()} disabled={!key || busy || !text.trim()} />
       </View></View>
     </KeyboardAvoidingView>
   );

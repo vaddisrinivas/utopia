@@ -6,6 +6,7 @@ import { library } from "../../utopia/device";
 import { actionName } from "../../../packages/runner/schedule";
 import { agree, refuse, runFromLink, runLink } from "../../utopia/runlink";
 
+import { w } from "../../shell/strings/localize";
 // the web app framed by another page (an Embed, any site) or opened by one: a link from there never runs anything
 const framed = () => Platform.OS === "web" && (globalThis.top !== globalThis.self || !!globalThis.opener);
 
@@ -24,19 +25,19 @@ export default function Run() {
     if (no) return void (toast(no), router.replace("/"));
     void go();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (no !== "ask") return <Muted>Running…</Muted>;
+  if (no !== "ask") return <Muted>{w("Running…")}</Muted>;
   const name = library.get(l!.app)?.name ?? l!.app, args = Object.entries(l!.event);
   return (
     <ScrollView contentContainerStyle={page}>
-      <Stack.Screen options={{ title: "Run from a link" }} />
+      <Stack.Screen options={{ title: w("Run from a link") }} />
       <Card>
-        <H>{`Run ${name} › ${actionName(l!.action)}?`}</H>
-        <Muted>A link asked to run this. Say yes once and links run it from now on, without asking. Switch links off for {name} in Settings → Your data.</Muted>
+        <H>{w("Run {name} › {p2}?", { name, p2: actionName(l!.action) })}</H>
+        <Muted>{w("A link asked to run this. Say yes once and links run it from now on, without asking. Switch links off for {name} in Settings → Your data.", { name })}</Muted>
         {args.map(([k, v]) => <Row key={k} title={k} sub={<Muted>{v}</Muted>} />)}
       </Card>
       <Row>
-        <Btn label="Run it" kind="primary" onPress={go} />
-        <Btn label="Not now" kind="ghost" onPress={() => router.replace("/")} />
+        <Btn label={w("Run it")} kind="primary" onPress={go} />
+        <Btn label={w("Not now")} kind="ghost" onPress={() => router.replace("/")} />
       </Row>
     </ScrollView>
   );

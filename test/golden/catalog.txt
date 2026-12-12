@@ -50,7 +50,7 @@ VegaChart 1
 Video 1
 ShareBar 10 (not in the catalog: a block)
 
-## functions ×93
+## functions ×114
 add: number 102
 addDays: string 627
 addLink: string 1
@@ -64,6 +64,12 @@ categorize: any 2
 concat: string 1006
 count: number 682
 daily: any 476
+dateAdd: string 0
+dateAt: string 0
+dateDiff: any 0
+dateIn: string 0
+dateKind: string 0
+dateSub: string 0
 daysBetween: number 598
 dedupe: any 2
 describeRule: string 1
@@ -77,7 +83,7 @@ first: any 652
 folders: any 2
 formatCurrency: string 8
 formatDate: string 38
-formatNumber: string 5
+formatNumber: string 7
 formatString: string 1024
 freeSlots: any 1
 fromDevice: any 1
@@ -99,6 +105,12 @@ makeRule: string 1
 max: number 16
 mergeSync: any 1
 min: number 7
+moneyAdd: string 0
+moneyFormat: string 0
+moneyMul: string 0
+moneyRound: string 0
+moneySub: string 0
+moneySum: string 0
 monthly: any 2
 moveOne: any 2
 mul: number 35
@@ -115,6 +127,9 @@ options: any 2
 or: boolean 24
 payee: string 2
 percent: number 5
+phoneFormat: string 0
+phoneParse: any 0
+phoneValid: boolean 0
 pick: any 6
 pickIn: any 1
 pluck: any 986
@@ -138,8 +153,14 @@ sum: number 670
 t: string 0
 take: any 26
 targets: any 2
+textCut: string 0
+textLen: number 0
+textSort: any 0
 toGoogle: any 1
 today: string 637
+transliterate: string 0
+unitConvert: number 0
+unitFormat: string 0
 upsert: any 2
 weekday: string 0
 worthTrend: any 2

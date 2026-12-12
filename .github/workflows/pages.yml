@@ -27,6 +27,9 @@ jobs:
         with: { ref: tools, path: .tools }
       - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
         continue-on-error: true
+      - name: This repo ships its tool pack (a fork without a tools branch may not)
+        run: |
+          test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
       # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi

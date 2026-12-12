@@ -8,6 +8,7 @@ import { take } from "../shell/incoming";
 import { fromLink, library } from "../utopia/device";
 import { qrCollector } from "../utopia/qr";
 
+import { w } from "../shell/strings/localize";
 /** One scanner for everything Utopia puts in a QR: an app, an app with its data (many codes in a loop), a sync pairing, or a shared app to join. */
 export default function Scan() {
   const [perm, ask] = useCameraPermissions();
@@ -18,7 +19,7 @@ export default function Scan() {
   const onScan = ({ data }: { data: string }) => {
     if (busy.current) return;
     const r = collect(data);
-    if (!r.done) return setNote(`Got ${r.have} of ${r.of} codes. Keep it in view…`);
+    if (!r.done) return setNote(w("Got {have} of {of} codes. Keep it in view…", { have: r.have, of: r.of }));
     busy.current = true;
     try {
       if (r.done.startsWith("utopia-sync:")) {
@@ -43,14 +44,14 @@ export default function Scan() {
   if (!perm.granted)
     return (
       <View style={[page, { flex: 1, justifyContent: "center" }]}>
-        <Stack.Screen options={{ title: "Scan" }} />
-        <Muted>Scanning needs the camera. Nothing leaves this device.</Muted>
-        <Btn icon="photo-camera" label="Allow camera" kind="primary" onPress={() => void ask()} />
+        <Stack.Screen options={{ title: w("Scan") }} />
+        <Muted>{w("Scanning needs the camera. Nothing leaves this device.")}</Muted>
+        <Btn icon="photo-camera" label={w("Allow camera")} kind="primary" onPress={() => void ask()} />
       </View>
     );
   return (
     <View style={{ flex: 1, backgroundColor: theme.color.bg }}>
-      <Stack.Screen options={{ title: "Scan" }} />
+      <Stack.Screen options={{ title: w("Scan") }} />
       <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={onScan} />
       <Text style={{ position: "absolute", bottom: 40, left: 20, right: 20, color: theme.color.white, fontSize: theme.size.md, textAlign: "center", backgroundColor: theme.color.scrim, padding: 12, borderRadius: theme.round.md, overflow: "hidden" }}>{note}</Text>
       {toast}

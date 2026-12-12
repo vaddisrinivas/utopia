@@ -7,12 +7,14 @@ import { format, NOTE_SCHEME, onNewline, parseSketch, segments, SKETCH_H, SKETCH
 import { md } from "./kit";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { theme } from "./theme";
+import { track } from "../shell/strings";
 
+import { w as tw } from "../shell/strings/localize";
 const c = theme.color;
-const label = (t: string) => (t ? <Text style={{ color: c.muted, fontSize: theme.font.caption, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6 }}>{t}</Text> : null);
-const TOOLS: [Format, string, string][] = [
-  ["bold", "B", "Bold"], ["italic", "I", "Italic"], ["strike", "S", "Strikethrough"], ["h1", "H1", "Title"], ["h2", "H2", "Heading"], ["h3", "H3", "Subheading"],
-  ["check", "☑", "Checklist"], ["bullet", "•", "Bulleted list"], ["number", "1.", "Numbered list"], ["quote", "❝", "Quote"], ["code", "</>", "Code"], ["link", "🔗", "Link"], ["wiki", "[[ ]]", "Link to a note"],
+const label = (t: string) => (t ? <Text style={{ color: c.muted, fontSize: theme.font.caption, fontWeight: "600", textTransform: "uppercase", letterSpacing: track(0.6) }}>{t}</Text> : null);
+const tools = (): [Format, string, string][] => [
+  ["bold", "B", tw("Bold")], ["italic", "I", tw("Italic")], ["strike", "S", tw("Strikethrough")], ["h1", "H1", tw("Title")], ["h2", "H2", tw("Heading")], ["h3", "H3", tw("Subheading")],
+  ["check", "☑", tw("Checklist")], ["bullet", "•", tw("Bulleted list")], ["number", "1.", tw("Numbered list")], ["quote", "❝", tw("Quote")], ["code", "</>", tw("Code")], ["link", "🔗", tw("Link")], ["wiki", "[[ ]]", tw("Link to a note")],
 ];
 const Tool = ({ text, name, onPress, on }: { text: string; name: string; onPress: () => void; on?: boolean }) => (
   <Pressable role="button" aria-label={name} accessibilityLabel={name} onPress={onPress} hitSlop={4}
@@ -33,12 +35,12 @@ export const noteLink = (node: Pick<NodeApi, "write" | "dispatch">, def: { link?
 const Reading = ({ def, node, text }: { def: Record<string, unknown>; node: NodeApi; text: string }) => {
   const tick = (line: number) => { node.write(def.value, toggleTask(text, line)); if (def.changeAction) node.dispatch(def.changeAction); };
   const onLink = (u: string) => noteLink(node, def, u);
-  if (!text.trim()) return <Text style={{ color: c.muted }}>{node.string(def.placeholder) || "Nothing here yet"}</Text>;
+  if (!text.trim()) return <Text style={{ color: c.muted }}>{node.string(def.placeholder) || tw("Nothing here yet")}</Text>;
   return (
     <View style={{ gap: 4 }}>
       {segments(text).map((s, i) => s.kind === "md" ? (s.text.trim() ? <View key={i}>{md(withLinks(s.text), undefined, onLink)}</View> : null) : (
         <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, paddingLeft: s.depth * 20, paddingVertical: 2 }}>
-          <Pressable role="checkbox" aria-checked={s.done} accessibilityLabel={s.text || "Checklist item"} accessibilityState={{ checked: s.done }} onPress={() => tick(s.line)} hitSlop={8}
+          <Pressable role="checkbox" aria-checked={s.done} accessibilityLabel={s.text || tw("Checklist item")} accessibilityState={{ checked: s.done }} onPress={() => tick(s.line)} hitSlop={8}
             style={{ width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 2, borderColor: s.done ? c.accent : c.muted, backgroundColor: s.done ? c.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
             {s.done ? <Text style={{ color: c.accentText, fontSize: 14, fontWeight: "800", lineHeight: 16 }}>✓</Text> : null}
           </Pressable>
@@ -68,12 +70,12 @@ export const RichText: ComponentRenderer = ({ def, node }) => {
     <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
       {label(node.string(def.label))}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ gap: 6 }}>
-        {preview ? null : TOOLS.map(([k, t, n]) => <Tool key={k} text={t} name={n} onPress={() => apply(k)} />)}
+        {preview ? null : tools().map(([k, t, n]) => <Tool key={k} text={t} name={n} onPress={() => apply(k)} />)}
         {!preview && def.imageAction ? <Tool text="📷" name="Add a photo" onPress={() => node.dispatch(def.imageAction)} /> : null}
-        <Tool text={preview ? "✏️ Edit" : "👁 Preview"} name={preview ? "Edit the text" : "Preview"} on={preview} onPress={() => setPreview(!preview)} />
+        <Tool text={preview ? tw("✏️ Edit") : tw("👁 Preview")} name={preview ? "Edit the text" : "Preview"} on={preview} onPress={() => setPreview(!preview)} />
       </ScrollView>
       {preview ? <View style={{ minHeight: 140, padding: 12, borderRadius: theme.radius - 4, backgroundColor: c.raised }}><Reading def={def} node={node} text={text} /></View> : (
-        <TextInput value={text} multiline placeholder={node.string(def.placeholder)} placeholderTextColor={c.muted} aria-label={node.string(def.label) || "Text"}
+        <TextInput value={text} multiline placeholder={node.string(def.placeholder)} placeholderTextColor={c.muted} aria-label={node.string(def.label) || tw("Text")}
           selection={forced ?? undefined}
           onSelectionChange={(e) => { setForced(null); setSel(e.nativeEvent.selection); }}
           onChangeText={change} textAlignVertical="top"
@@ -84,8 +86,8 @@ export const RichText: ComponentRenderer = ({ def, node }) => {
 };
 
 // Strokes keep a colour's name, so a sketch follows the theme: ink is the text colour (black on light, white on dark), the rest the palette's.
-const INKS: Record<string, [string, string]> = { ink: ["Ink", c.text], red: ["Red", c.danger], blue: ["Blue", c.series[0]], green: ["Green", c.series[2]], mark: ["Highlighter", c.series[3]] };
-const ink = (col: string) => INKS[col]?.[1] ?? col; // an old "#hex" stroke draws as it was
+const inks = (): Record<string, [string, string]> => ({ ink: [tw("Ink"), c.text], red: [tw("Red"), c.danger], blue: [tw("Blue"), c.series[0]], green: [tw("Green"), c.series[2]], mark: [tw("Highlighter"), c.series[3]] });
+const ink = (col: string) => inks()[col]?.[1] ?? col; // an old "#hex" stroke draws as it was
 /** Sketch: draw with a finger, pen or mouse. Kept as text in `value` (one stroke per line), with colours, undo and clear. `readOnly` just shows it. */
 export const Sketch: ComponentRenderer = ({ def, node }) => {
   const strokes = parseSketch(node.resolve(def.value)), ro = node.bool(def.readOnly);
@@ -112,11 +114,11 @@ export const Sketch: ComponentRenderer = ({ def, node }) => {
       </View>
       {ro ? null : (
         <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          {Object.entries(INKS).map(([k, [name]]) => <Pressable key={k} role="radio" aria-checked={col === k} accessibilityLabel={name} onPress={() => setCol(k)}
+          {Object.entries(inks()).map(([k, [name]]) => <Pressable key={k} role="radio" aria-checked={col === k} accessibilityLabel={name} onPress={() => setCol(k)}
             style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: ink(k), borderWidth: 3, borderColor: col === k ? c.accent : c.border }} />)}
           <View style={{ flex: 1 }} />
           <Tool text="↶" name="Undo" onPress={() => strokes.length && node.write(def.value, sketchText(strokes.slice(0, -1)))} />
-          <Tool text="Clear" name="Clear the drawing" onPress={() => node.write(def.value, "")} />
+          <Tool text={tw("Clear")} name="Clear the drawing" onPress={() => node.write(def.value, "")} />
         </View>
       )}
     </View>

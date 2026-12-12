@@ -34,7 +34,7 @@ const Progress: ComponentRenderer = ({ def, node }) => {
   const max = def.max === undefined ? 1 : node.number(def.max) || 1;
   const p = Math.max(0, Math.min(1, (node.number(def.value) ?? 0) / max));
   return (
-    <View style={[{ gap: 4 }, node.style]} {...node.a11y} role="progressbar" aria-valuenow={Math.round(p * 100)}>
+    <View style={[{ gap: 4 }, node.style]} aria-label={`${Math.round(p * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={Math.round(p * 100)}>
       {def.label !== undefined && <Text style={{ color: c.muted, fontSize: 12 }}>{node.string(def.label)}</Text>}
       <View style={{ height: 10, backgroundColor: c.raised, borderRadius: 5, overflow: "hidden" }}>
         <View style={{ width: `${p * 100}%`, height: "100%", backgroundColor: c.accent }} />

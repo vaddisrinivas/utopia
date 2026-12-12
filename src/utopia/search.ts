@@ -6,6 +6,7 @@ import { library } from "./device";
 import { initialData, shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "./types";
 import { link } from "../brand";
+import MiniSearch from "minisearch";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
 const SKIP = ["view", "ui", "draft", "stats", "$apps"];
@@ -57,15 +58,34 @@ export function buildIndex(apps: UtopiaPackage[] = library.all()): IndexItem[] {
   return apps.filter((a) => library.granted(a.utopia.id) && !isLocked(a.utopia.id)).flatMap((a) => indexApp(a));
 }
 
-/** Index entries matching `q`, best first: a title-prefix beats a title match beats a body match. Capped at `max`. */
+// One MiniSearch per index array (the index is rebuilt per request, so the cache is keyed on the array, not the app list).
+const fuzzyCache = new WeakMap<IndexItem[], MiniSearch<IndexItem & { _i: number }>>();
+const fuzzyFor = (index: IndexItem[]) => {
+  let ms = fuzzyCache.get(index);
+  if (!ms) {
+    ms = new MiniSearch<IndexItem & { _i: number }>({ fields: ["title", "hay"], storeFields: ["_i"], idField: "_i", processTerm: (t) => fold(t) });
+    ms.addAll(index.map((it, _i) => ({ ...it, _i })));
+    fuzzyCache.set(index, ms);
+  }
+  return ms;
+};
+
+/** Index entries matching `q`, best first: a title-prefix beats a title match beats a body match, then typo-tolerant
+ *  and partial-word hits (MiniSearch). Every exact substring hit is kept. Capped at `max`. */
 export function searchIndex(index: IndexItem[], q: string, max = 100): IndexItem[] {
   const needle = fold(q.trim());
   if (!needle) return [];
-  const scored: { it: IndexItem; s: number }[] = [];
+  const scored: { it: IndexItem; s: number }[] = [], seen = new Set<IndexItem>();
   for (const it of index) {
     const ti = fold(it.title).indexOf(needle), hi = ti >= 0 ? ti : it.hay.indexOf(needle);
     if (hi < 0) continue;
     scored.push({ it, s: ti === 0 ? 3 : ti > 0 ? 2 : 1 });
+    seen.add(it);
+  }
+  // fuzzy extras rank below every exact hit; within them, MiniSearch's own score decides
+  for (const h of fuzzyFor(index).search(needle, { prefix: true, fuzzy: 0.2 })) {
+    const it = index[h._i];
+    if (!seen.has(it)) { seen.add(it); scored.push({ it, s: 0.5 * (h.score / (h.score + 1)) }); }
   }
   return scored.sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.it);
 }

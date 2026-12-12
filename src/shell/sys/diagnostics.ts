@@ -7,6 +7,8 @@ import { command } from "../commands";
 import app from "../../../apps/system/diagnostics.utopia.json";
 import type { Sys } from "./kit";
 
+import { w } from "../strings/localize";
+import { locale } from "../strings";
 let open = ""; // the crash report being read
 const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const run = async (id: string, p?: Record<string, unknown>) => {
@@ -23,16 +25,16 @@ export const diagnostics: Sys = {
   app,
   reset: () => void (open = ""),
   state: () => {
-    const list = events().slice(0, 20).map((e) => ({ msg: e.msg, sub: `${e.app || "Utopia"} · ${e.kind} · ${new Date(e.at).toLocaleString()}` }));
+    const list = events().slice(0, 20).map((e) => ({ msg: e.msg, sub: `${e.app || "Utopia"} · ${e.kind} · ${new Date(e.at).toLocaleString(locale())}` }));
     const found = crashes(), to = destination();
     return {
       list, none: one(!list.length, {}),
-      crashNote: to ? `Kept on this device. Nothing is sent until you tap Send${to.kind === "endpoint" ? " (sealed so only the maker can read it)" : ""}. Tap a report to see every word that would go.` : "Kept on this device. This app has nowhere to send them, so nothing ever leaves.",
+      crashNote: to ? w(to.kind === "endpoint" ? "Kept on this device. Nothing is sent until you tap Send (sealed so only the maker can read it). Tap a report to see every word that would go." : "Kept on this device. Nothing is sent until you tap Send. Tap a report to see every word that would go.") : w("Kept on this device. This app has nowhere to send them, so nothing ever leaves."),
       auto: one(to?.kind === "endpoint", { on: auto() }),
       calm: one(!found.length, {}),
       crashes: found.map((x) => ({
-        id: x.id, title: `${x.name}: ${x.msg}`, sub: `${x.count}× · ${new Date(x.last).toLocaleString()}${x.sent ? " · sent" : ""}`, label: `Crash report ${x.name}`,
-        open: one(open === x.id, { id: x.id, report: crashReport(x), send: one(to, { id: x.id, label: x.sent ? "Send again" : "Send" }) }),
+        id: x.id, title: `${x.name}: ${x.msg}`, sub: `${x.count}× · ${new Date(x.last).toLocaleString(locale())}${x.sent ? ` · ${w("sent")}` : ""}`, label: w("Crash report {name}", { name: x.name }),
+        open: one(open === x.id, { id: x.id, report: crashReport(x), send: one(to, { id: x.id, label: x.sent ? w("Send again") : w("Send") }) }),
       })),
       many: one(found.length > 1, {}),
     };
@@ -46,7 +48,7 @@ export const diagnostics: Sys = {
       const x = crashes().find((c) => c.id === a.id);
       if (!x) return;
       await send(x);
-      toast(destination()?.kind === "endpoint" ? "Report sent" : "Opened, ready to send");
+      toast(destination()?.kind === "endpoint" ? w("Report sent") : w("Opened, ready to send"));
     },
     forget: (a) => forget(String(a.id)),
     forgetAll: () => run("forget_crashes"),

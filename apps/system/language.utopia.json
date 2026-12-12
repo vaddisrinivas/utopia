@@ -6,7 +6,7 @@
     "id": "sys-language",
     "icon": "🌐",
     "actions": {
-      "set": [{"native": "sys.language.set", "args": {"v": {"@path": "/$event/v"}}}],
+      "set": [{"native": "sys.language.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}],
       "install": [{"native": "sys.language.install", "args": {"json": {"@path": "/draft"}}}],
       "remove": [{"native": "sys.language.remove", "args": {"v": {"@path": "/$event/v"}}}]
     }
@@ -19,8 +19,13 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"draft": ""},
         "components": [
-          {"id": "root", "component": "Column", "children": ["langs", "packHead", "packs", "draft", "install", "note"]},
+          {"id": "root", "component": "Column", "children": ["langs", "digitsSec", "packHead", "packs", "draft", "install", "note"]},
           {"id": "langs", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/language/langs"}},
+          {"id": "digitsSec", "component": "List", "children": {"componentId": "sec", "path": "/$sys/language/digits"}},
+          {"id": "sec", "component": "Column", "children": ["secHead", "secPills", "secNote"]},
+          {"id": "secHead", "component": "Text", "variant": "caption", "text": {"@path": "head"}},
+          {"id": "secPills", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "items"}},
+          {"id": "secNote", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
           {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/language.note"}},
           {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},
           {"id": "pillOn", "component": "Column", "children": {"componentId": "onBtn", "path": "on"}},

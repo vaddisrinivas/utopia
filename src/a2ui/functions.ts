@@ -6,9 +6,12 @@ import { es } from "date-fns/locale/es";
 import { fr } from "date-fns/locale/fr";
 import { hi } from "date-fns/locale/hi";
 import { id } from "date-fns/locale/id";
+import { kn } from "date-fns/locale/kn";
 import { ja } from "date-fns/locale/ja";
 import { ptBR } from "date-fns/locale/pt-BR";
 import { ru } from "date-fns/locale/ru";
+import { ta } from "date-fns/locale/ta";
+import { te } from "date-fns/locale/te";
 import { zhCN } from "date-fns/locale/zh-CN";
 import "./pluralrules";
 import { ExpressionError, formatString, toBoolean, type A2uiFunction } from "./expressions";
@@ -31,14 +34,25 @@ function checkRegexSafety(pattern: string): void {
   if (/\([^()]*[*+}][^()]*\)\s*([*+]|\{\d+,\d*\})/.test(pattern)) throw new ExpressionError("regex has nested unbounded quantifiers");
 }
 
-/** Unicode date patterns ("EEE, MMM d", "yyyy-MM-dd HH:mm") via date-fns. An unset date shows nothing. */
+/** Marathi has no date-fns locale: Hindi's, with month and weekday names from Intl. */
+const names = (tag: string, kind: "month" | "weekday") => (n: number, o?: { width?: string }) =>
+  new Intl.DateTimeFormat(tag, { [kind]: ({ wide: "long", narrow: "narrow" } as Record<string, "long" | "narrow">)[o?.width ?? ""] ?? "short" }).format(new Date(2000, kind === "month" ? n : 0, kind === "month" ? 1 : 2 + n));
+const mr = { ...hi, localize: { ...hi.localize, month: names("mr", "month"), day: names("mr", "weekday") } } as Locale;
 /** Month and day names for the shell's languages (src/shell/strings); any other locale gets English names. */
-const DATE_LOCALES: Record<string, Locale> = { ar, de, es, fr, hi, id, ja, pt: ptBR, ru, zh: zhCN };
+const DATE_LOCALES: Record<string, Locale> = { ar, de, es, fr, hi, id, ja, kn, mr, pt: ptBR, ru, ta, te, zh: zhCN };
+/** The Indian number systems' zero code points, for a locale tag like te-IN-u-nu-telu (native digits). */
+const ZERO: Record<string, number> = { deva: 0x966, telu: 0xc66, knda: 0xce6, tamldec: 0xbe6 };
+/** Latin digits as the locale's own. Intl with native digits also drops the lakh grouping (1,234,567), so numbers are formatted with latn and mapped after. */
+const native = (s: string, locale?: string) => {
+  const zero = ZERO[/-nu-(\w+)/.exec(locale ?? "")?.[1] ?? ""];
+  return zero ? s.replace(/\d/g, (d) => String.fromCodePoint(zero + Number(d))) : s;
+};
+/** Unicode date patterns ("EEE, MMM d", "yyyy-MM-dd HH:mm") via date-fns. An unset date shows nothing. */
 function formatDate(value: unknown, pattern: string, locale?: string): string {
   if (value == null || value === "") return "";
   const date = new Date(typeof value === "number" ? value : /^\d{4}-\d{2}-\d{2}$/.test(str(value)) ? `${str(value)}T00:00` : str(value));
   try {
-    return format(date, pattern, { locale: DATE_LOCALES[locale?.split("-")[0] ?? ""] });
+    return native(format(date, pattern, { locale: DATE_LOCALES[locale?.split("-")[0] ?? ""] }), locale);
   } catch (e) {
     throw new ExpressionError(`formatDate: ${(e as Error).message}`);
   }
@@ -46,11 +60,13 @@ function formatDate(value: unknown, pattern: string, locale?: string): string {
 
 const numberFormat = (args: Record<string, unknown>, locale: string | undefined, extra: Intl.NumberFormatOptions = {}) => {
   const decimals = args.decimals === undefined ? undefined : num(args.decimals);
-  return new Intl.NumberFormat(locale, {
+  const nf = new Intl.NumberFormat(locale?.replace(/-nu-\w+/, "-nu-latn"), {
     ...extra,
     useGrouping: args.grouping === undefined ? true : toBoolean(args.grouping),
+    ...(args.compact !== undefined && toBoolean(args.compact) ? { notation: "compact" as const } : {}), // 12 lakh, 1.2 crore in an Indian locale
     ...(decimals === undefined || Number.isNaN(decimals) ? {} : { minimumFractionDigits: decimals, maximumFractionDigits: decimals }),
   });
+  return { format: (n: number) => native(nf.format(n), locale) };
 };
 
 /** Basic catalog functions (A2UI v1.0). */

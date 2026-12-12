@@ -4,7 +4,7 @@
 
 **Apps you describe instead of code.** Every Utopia app is one JSON file. It runs on iPhone, Android, the Mac and the web, works offline, and anyone can open one you share as a file or link. There's no code inside, only a UI description, data and actions, so a shared app can't do more than its consent screen says.
 
-1,000+ apps ship in this repo, plus **1,115 built-in offline tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
+1,000+ apps ship in this repo, plus **1,115 built-in tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app; a tool family downloads the first time you use one, then works offline. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
 
 **Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen, works offline) · [Demo video (1 min)](docs/demo/utopia-demo.mp4)
 
@@ -36,7 +36,7 @@ Full guide: **[Help](https://apps.thetechcruise.com/docs)** in the web app (Sett
 - **Apps that work together**: shared data with consent, [workflows](docs/guide/workflows.md) on items, time, battery, network, place and outside services, [connectors](docs/guide/connectors.md) (any MCP servers: your own, Composio, Pipedream, Nango), [action links and NFC](docs/guide/action-links.md), [Siri, Assistant and Gemini](docs/guide/voice.md), [MCP](docs/guide/mcp.md).
 - **Sharing and signing**: send a file, link or QR; live shared data with roles; ed25519-signed apps pinned to their publisher. [Sharing](docs/guide/sharing.md), [publisher keys](docs/guide/publisher-keys.md).
 - **Make it yours**: three home screens, widgets, folders, themes, accessibility, one app only. [Home](docs/guide/home.md), [themes](docs/guide/themes-accessibility.md).
-- **1,115 offline tools**: PDFs, images, audio, archives, data formats, crypto, on proven open-source libraries (CyberChef, @cantoo/pdf-lib, pdf.js, ZXing, fflate and more; all permissively licensed, except OpenPGP.js, which is LGPL and ships as a separate file loaded on first use: [third-party notices](docs/tools/THIRD-PARTY.md)), run on your device with no server. [Coverage](docs/tools/COVERAGE.md).
+- **1,115 tools that work offline after first use**: PDFs, images, audio, archives, data formats, crypto, on proven open-source libraries (CyberChef, @cantoo/pdf-lib, pdf.js, ZXing, fflate and more; all permissively licensed, except OpenPGP.js, which is LGPL and ships as a separate file loaded on first use: [third-party notices](docs/tools/THIRD-PARTY.md)), run on your device with no server. [Coverage](docs/tools/COVERAGE.md).
 - **Bring-your-own AI**: Claude, Gemini, OpenAI, OpenRouter or any OpenAI-style server (LiteLLM, Ollama), or the browser's on-device model. [Making apps](docs/guide/making-apps.md).
 
 ## The docs, layered like an onion

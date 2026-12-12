@@ -5,6 +5,7 @@ import { library } from "../../utopia/device";
 import app from "../../../apps/system/ai.utopia.json";
 import { seeded, type Sys } from "./kit";
 
+import { w } from "../strings/localize";
 let said = "", builtIn = ""; // the last save's test result; the browser's own model ("" where there's none)
 const s = (v: unknown) => String(v ?? ""), now = () => client(library.key().trim(), library.model().trim(), library.aiUrl().trim());
 
@@ -15,7 +16,7 @@ export const ai: Sys = {
   warm: () => onDevice().then((b) => void (builtIn = b)),
   state: () => {
     const url = library.aiUrl(), dev = url === DEVICE;
-    return { lean: library.lean(), own: dev ? [] : [{ model: defaultModel(library.key(), url) }], device: dev ? [{}] : [], builtIn: builtIn && !dev ? [{}] : [], status: said || library.ai()?.name || "No AI yet: AI features are off", cloud: cloudSet() ? [cloudAlways() ? { label: "Always", variant: "primary", sub: "The assistant always uses your key or server." } : { label: "Auto", variant: "borderless", sub: "This device's own AI answers first; your key or server when it can't, or when you tap the cloud in the chat." }] : [] };
+    return { lean: library.lean(), own: dev ? [] : [{ model: defaultModel(library.key(), url) }], device: dev ? [{}] : [], builtIn: builtIn && !dev ? [{}] : [], status: said || library.ai()?.name || w("No AI yet: AI features are off"), cloud: cloudSet() ? [cloudAlways() ? { label: w("Always"), variant: "primary", sub: w("The assistant always uses your key or server.") } : { label: w("Auto"), variant: "borderless", sub: w("This device's own AI answers first; your key or server when it can't, or when you tap the cloud in the chat.") }] : [] };
   },
   ops: {
     lean: () => command("one_tool", { on: !library.lean() }),

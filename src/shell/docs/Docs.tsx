@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import MD, { MarkdownIt } from "react-native-markdown-display";
 import { theme } from "../../renderer/theme";
+import { lh, track } from "../strings";
 import { Empty, Field, Muted, page as pageStyle, Row } from "../../renderer/ui";
 import type { DocPage } from "./content.gen";
 import { docHref, resolveLink, searchDocs } from "./links";
+import { w } from "../strings/localize";
 
 const { color: c, size: ts, space: sp, fontFamily: f } = theme;
 type Content = typeof import("./content.gen");
@@ -18,7 +20,7 @@ const WIDE = 1100; // the shell's own sidebar starts at 900; the docs list needs
 const mdit = MarkdownIt({ linkify: false, typographer: true });
 const mono = { fontFamily: "monospace", fontSize: ts.sm };
 const mdStyle = (() => {
-  const body = { color: c.text, fontFamily: f, fontSize: ts.md, lineHeight: Math.round(ts.md * 1.5) };
+  const body = { color: c.text, fontFamily: f, fontSize: ts.md, lineHeight: lh(Math.round(ts.md * 1.5)) };
   return {
     body,
     heading1: { ...body, fontSize: ts.xl + 4, fontWeight: "700" as const, marginBottom: sp(2) },
@@ -69,7 +71,7 @@ function Contents({ pages, here, onPick }: { pages: DocPage[]; here?: string; on
     <View style={{ gap: sp(1) }}>
       {(["guide", "reference"] as const).map((s) => (
         <View key={s} style={{ gap: sp(1) }}>
-          <Text accessibilityRole="header" style={{ color: c.muted, fontSize: ts.sm, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", marginTop: sp(3) }}>{s === "guide" ? "Guide" : "Reference"}</Text>
+          <Text accessibilityRole="header" style={{ color: c.muted, fontSize: ts.sm, fontWeight: "700", letterSpacing: track(0.5), textTransform: "uppercase", marginTop: sp(3) }}>{s === "guide" ? "Guide" : "Reference"}</Text>
           {pages.filter((p) => p.section === s).map((p) => <Row key={p.slug} on={p.slug === here} title={p.title} onPress={() => onPick(p)} accessibilityLabel={p.title} />)}
         </View>
       ))}
@@ -82,7 +84,7 @@ function Search({ pages, q, setQ, children }: { pages: DocPage[]; q: string; set
   const hits = useMemo(() => searchDocs(pages, q), [pages, q]);
   return (
     <>
-      <Field value={q} onChangeText={setQ} placeholder="Search help" accessibilityLabel="Search help" autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" />
+      <Field value={q} onChangeText={setQ} placeholder={w("Search help")} accessibilityLabel={w("Search help")} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" />
       {!q.trim() ? children : hits.length === 0 ? <Empty icon="search-off" title={`Nothing about “${q}”`} /> : (
         <View style={{ gap: sp(2) }}>
           {hits.map((h) => <Row key={h.page.slug} title={h.page.title} sub={h.snippet} onPress={() => (setQ(""), router.push(docHref(h.page.slug) as never))} accessibilityLabel={h.page.title} />)}
@@ -97,13 +99,13 @@ export function Docs({ slug }: { slug: string }) {
   const [content, setContent] = useState<Content | null>(null), [failed, setFailed] = useState(false), [q, setQ] = useState("");
   const wide = useWindowDimensions().width >= WIDE;
   useEffect(() => void load().then(setContent, () => setFailed(true)), []);
-  if (failed) return <Empty icon="cloud-off" title="Help couldn't load" note="Open it again when you're online once; after that it works offline." />;
-  if (!content) return <View style={{ flex: 1, backgroundColor: c.bg }}><Stack.Screen options={{ title: "Help" }} /></View>;
+  if (failed) return <Empty icon="cloud-off" title={w("Help couldn't load")} note={w("Open it again when you're online once; after that it works offline.")} />;
+  if (!content) return <View style={{ flex: 1, backgroundColor: c.bg }}><Stack.Screen options={{ title: w("Help") }} /></View>;
   const { PAGES, IMAGES } = content, key = slug || "index";
   const doc = PAGES.find((p) => p.slug === key), i = doc ? PAGES.indexOf(doc) : -1;
   const go = (p: DocPage) => router.push(docHref(p.slug) as never);
   const nav = (p: DocPage | undefined, label: string) => (p ? <Pressable onPress={() => go(p)} accessibilityRole="link" accessibilityLabel={`${label}: ${p.title}`} style={{ flex: 1, padding: sp(3), borderWidth: 1, borderColor: c.border, borderRadius: theme.round.md }}><Muted>{label}</Muted><Text style={{ color: c.accent, fontSize: ts.md, fontWeight: "600" }}>{p.title}</Text></Pressable> : <View style={{ flex: 1 }} />);
-  const main = !doc ? <Empty icon="help-outline" title="No such help page" note={key} /> : (
+  const main = !doc ? <Empty icon="help-outline" title={w("No such help page")} note={key} /> : (
     <View style={{ gap: sp(3) }}>
       <Body doc={doc} images={IMAGES} />
       {key === "index" && !wide && <Contents pages={PAGES} onPick={go} />}

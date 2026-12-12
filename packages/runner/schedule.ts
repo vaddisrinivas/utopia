@@ -2,6 +2,7 @@ import { AppState, Platform } from "react-native";
 import { library } from "../../src/utopia/device";
 import { allowed, runHeadless } from "./headless";
 import { installed } from "../../src/utopia/home";
+import { locale, w } from "../../src/utopia/say";
 import { scheduleOf, schedules, type UtopiaPackage } from "../../src/utopia/package";
 
 /**
@@ -12,14 +13,14 @@ import { scheduleOf, schedules, type UtopiaPackage } from "../../src/utopia/pack
  */
 export type Entry = NonNullable<ReturnType<typeof scheduleOf>>;
 type Recorder = (r: { flow: string; item: string; ok: boolean; text: string }, app: string) => void;
-const KEY = "utopia:scheduled", MINUTE = 60_000, DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const KEY = "utopia:scheduled", MINUTE = 60_000, DAY = { at: (d: number) => new Date(2000, 0, 2 + d).toLocaleDateString(locale(), { weekday: "short" }) }; // the weekday in the person's language (2 Jan 2000 was a Sunday)
 let record: Recorder = () => undefined, busy = false;
 
 /** Said wherever schedules and timed rules are listed, and in Settings: when they run on this device. */
-export const WHILE_OPEN = `These run while Utopia is open, and once when you come back to it, never piling up. ${
-  Platform.OS === "android" ? "While it's closed, Android runs them about every 15 minutes, sometimes later."
-  : Platform.OS === "ios" ? "While it's closed, iPhone and iPad run them when the system chooses, often hours apart, and never after you swipe Utopia away."
-  : "While Utopia is closed, nothing runs here."} For an exact time, use a reminder.`;
+export const whileOpen = () => `${w("These run while Utopia is open, and once when you come back to it, never piling up.")} ${
+  Platform.OS === "android" ? w("While it's closed, Android runs them about every 15 minutes, sometimes later.")
+  : Platform.OS === "ios" ? w("While it's closed, iPhone and iPad run them when the system chooses, often hours apart, and never after you swipe Utopia away.")
+  : w("While Utopia is closed, nothing runs here.")} ${w("For an exact time, use a reminder.")}`;
 
 const ASKED = "utopia:asked-schedules", MAX_ASKED = 5;
 const readAsked = (): Record<string, unknown[]> => {
@@ -107,13 +108,13 @@ export const actionName = (run: string) => {
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
 const pad = (n: number) => String(n).padStart(2, "0");
-const and = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0]);
+const and = (l: string[]) => (l.length > 1 ? w("{list} and {last}", { list: l.slice(0, -1).join(", "), last: l.at(-1) }) : l[0]);
 /** An entry in words, for install, the app page and Your data: "Runs Reset day every day at 00:00". */
 export function scheduleText(s: Entry) {
-  const at = `${pad(s.h)}:${pad(s.m)}`, on = s.days && and(s.days.map((d) => DAY[d]));
-  const when = s.every === "hour" ? `every hour${s.m ? ` at :${pad(s.m)}` : ""}${on ? ` on ${on}` : ""}`
-    : s.every === "month" ? `on the 1st of every month at ${at}`
-    : s.every === "week" ? `every week on ${on} at ${at}`
-    : `${on ? `every ${on}` : "every day"} at ${at}`;
-  return `Runs ${actionName(s.run)} ${when}`;
+  const at = `${pad(s.h)}:${pad(s.m)}`, on = s.days && and(s.days.map((d) => DAY.at(d)));
+  const when = s.every === "hour" ? w(s.m ? (on ? "every hour at :{m} on {on}" : "every hour at :{m}") : on ? "every hour on {on}" : "every hour", { m: pad(s.m), on })
+    : s.every === "month" ? w("on the 1st of every month at {at}", { at })
+    : s.every === "week" ? w("every week on {on} at {at}", { on, at })
+    : w(on ? "every {on} at {at}" : "every day at {at}", { on, at });
+  return w("Runs {action} {when}", { action: actionName(s.run), when });
 }

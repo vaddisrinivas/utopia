@@ -5,8 +5,9 @@ import { HOMES, bigWidgets, folderCover, folders, gridSize, homeBackground, home
 import { t } from "../strings";
 import type { Sys } from "./kit";
 
-const ONOFF = [["On", true], ["Off", false]] as const;
-const onOff = (now: boolean) => ONOFF.map(([label, v]) => ({ label, v, on: now === v }));
+import { w } from "../strings/localize";
+const ONOFF = () => [[w("On"), true], [w("Off"), false]] as const;
+const onOff = (now: boolean) => ONOFF().map(([label, v]) => ({ label, v, on: now === v }));
 /** A photo from the camera or library; nothing when cancelled or photos aren't allowed. */
 const photo = () => native("pickImage", { camera: true }, "utopia").then((u) => (typeof u === "string" && u ? u : null), () => null);
 
@@ -16,8 +17,8 @@ export const home: Sys = {
   state: () => {
     const bg = homeBackground();
     return {
-      styles: (Object.entries(HOMES) as [HomeStyle, string][]).map(([v, label]) => ({ v, label, on: homeStyle() === v, about: t(`home.${v}`) })),
-      sizes: (["small", "medium", "large"] as const).map((v) => ({ v, label: v[0].toUpperCase() + v.slice(1), on: gridSize() === v })),
+      styles: (Object.entries(HOMES) as [HomeStyle, string][]).map(([v, label]) => ({ v, label: w(label), on: homeStyle() === v, about: t(`home.${v}`) })),
+      sizes: (["small", "medium", "large"] as const).map((v) => ({ v, label: w(v[0].toUpperCase() + v.slice(1)), on: gridSize() === v })),
       labels: onOff(showLabels()),
       big: onOff(bigWidgets()),
       noBg: !bg,

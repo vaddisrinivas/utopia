@@ -41,13 +41,13 @@ newer data kept: 2
               Text#row_meta text="Every day" variant="caption"
               Row#row_btns align="center"
                 Text#row_streak variant="caption" text="🔥 4"
-                Button#row_plus action=check{"do":"plus","done":true,"id":"h1","name":"Dri…#7ab65440cc variant="borderless" @accessibility={"label":"Add one towards the goal"}
+                Button#row_plus action=check{"do":"plus","done":true,"id":"h1","name":"Dri…#7ab65440cc variant="borderless" @accessibility={"label":"+1 towards the goal"}
                   Text#row_plus_t text="+1"
                 Button#row_skip variant="borderless" action=check{"do":"skip","done":true,"id":"h1","name":"Dri…#9136fd12e1 @accessibility={"label":"Skip today"}
                   Icon#row_skip_i name="skip-next"
                 Button#row_delete variant="borderless" action=delete{"id":"h1"} @accessibility={"label":"Delete habit"}
                   Icon#row_delete_icon name="delete"
-        … 1 more rows #735da3c93e
+        … 1 more rows #35c651a86a
     Text#empty text="" variant="caption"
     Row#actions justify="spaceBetween"
       Button#new_btn variant="primary" action=go{"to":"new"}

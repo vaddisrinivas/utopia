@@ -78,6 +78,7 @@ describe("language packs", () => {
   it("follows the device when it speaks an installed language, and can be right to left", () => {
     installPack(JSON.stringify({ ...pack, code: "he", name: "עברית", rtl: true }));
     device = [{ languageCode: "he" }];
+    setLang(null);
     expect(lang()).toBe("he");
     expect(rtl()).toBe(true);
   });

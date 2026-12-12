@@ -3,17 +3,20 @@ import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls } from "../../uto
 import { library } from "../../utopia/device";
 import { relockMin, setRelockMin } from "../../utopia/applock";
 import type { Permission } from "../../utopia/package";
-import { NAME, perms, switchable, usedThisWeek } from "../../utopia/perms";
+import { nameOf, perms, switchable, usedThisWeek } from "../../utopia/perms";
 import { t } from "../strings";
 import app from "../../../apps/system/privacy.utopia.json";
 import type { Sys } from "./kit";
 
+import { w, nm } from "../strings/localize";
+import { why } from "../../utopia/why";
+import { locale } from "../strings";
 const host = (relay: string) => { try { return new URL(relay).host; } catch { return relay; } };
 const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const MIN = [1, 5, 15, 60];
 /** One switch per permission the app's device calls need (off: those calls are refused), and what it used this week. */
 const permsOf = (id: string, name: string, list: string[] = []) => ({
-  perms: switchable(list).map((p) => ({ id, p, on: !perms.isDenied(id, p), what: NAME[p as Permission] ?? p, label: `${name} can use ${NAME[p as Permission] ?? p}` })),
+  perms: switchable(list).map((p) => ({ id, p, on: !perms.isDenied(id, p), what: nameOf(p), label: w("{name} can use {p2}", { name, p2: nameOf(p) }) })),
   used: one(usedThisWeek(id), { text: usedThisWeek(id) }),
 });
 let asking = ""; // the app whose stop-sharing or leave waits on yes
@@ -25,20 +28,20 @@ export const privacy: Sys = {
   state: () => {
     const log = connCalls();
     return {
-      relock: `${relockMin()} min`,
+      relock: w("{n} min", { n: relockMin() }),
       empty: one(!library.all().length, {}),
       any: one(log.length, {}),
       list: library.all().map((a) => {
-        const id = a.utopia.id, name = a.name, share = library.shareOf(id);
+        const id = a.utopia.id, name = nm(a), share = library.shareOf(id);
         const p = appPrivacy(id, perms.week(id), log, share ? { role: share.role, relay: share.relay, members: Object.keys(library.sharedBase(id).members ?? {}).length } : null);
         const s = p.share, owner = s?.role === "owner", calls = p.calls.slice(0, 8);
         return {
-          id, name, icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", sub: `${(a.utopia.permissions ?? []).join(" · ") || "no permissions"} · ${library.granted(id) ? "allowed" : "not allowed"}`, revoke: one(library.granted(id) && a.utopia.permissions?.length, { id, label: `Revoke ${name}'s permissions` }), ...permsOf(id, name, a.utopia.permissions),
-          called: one(calls.length, { text: `Called ${p.accounts.join(", ")}` }), none: one(!calls.length, {}),
-          calls: calls.map((c) => ({ title: `${c.account} · ${c.op}`, sub: `${c.ok ? "ok" : "failed"} · ${new Date(c.at).toLocaleString()}` })),
-          stops: calls.length ? p.accounts.filter((key) => appsFor(key).includes(id)).map((key) => ({ id, key, label: `Stop ${name} using ${key}` })) : [],
-          share: s ? [{ id, title: `Shared with ${s.members} ${s.members === 1 ? "person" : "people"}`, sub: `you are ${s.role} · via ${host(s.relay)}`, label: owner ? "Stop sharing" : "Leave" }] : [],
-          ask: one(s && asking === id, { title: owner ? `Stop sharing ${name}?` : `Leave ${name}'s share?`, note: "Its data stays on this device.", yes: owner ? "Stop sharing" : "Leave", cancel: t("common.cancel") }),
+          id, name, icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", sub: `${(a.utopia.permissions ?? []).map((p) => w(p)).join(" · ") || w("no permissions")} · ${library.granted(id) ? w("allowed") : w("not allowed")}`, revoke: one(library.granted(id) && a.utopia.permissions?.length, { id, label: w("Revoke {name}'s permissions", { name }) }), ...permsOf(id, name, a.utopia.permissions),
+          called: one(calls.length, { text: w("Called {accounts}", { accounts: p.accounts.join(", ") }) }), none: one(!calls.length, {}),
+          calls: calls.map((c) => ({ title: `${c.account} · ${c.op}`, sub: `${c.ok ? "ok" : "failed"} · ${new Date(c.at).toLocaleString(locale())}` })),
+          stops: calls.length ? p.accounts.filter((key) => appsFor(key).includes(id)).map((key) => ({ id, key, label: w("Stop {name} using {key}", { name, key }) })) : [],
+          share: s ? [{ id, title: w(s.members === 1 ? "Shared with 1 person" : "Shared with {n} people", { n: s.members }), sub: w("you are {role} · via {p2}", { role: w(s.role), p2: host(s.relay) }), label: owner ? w("Stop sharing") : w("Leave") }] : [],
+          ask: one(s && asking === id, { title: owner ? w("Stop sharing {name}?", { name }) : w("Leave {name}'s share?", { name }), note: w("Its data stays on this device."), yes: owner ? w("Stop sharing") : w("Leave"), cancel: t("common.cancel") }),
         };
       }),
     };
@@ -47,15 +50,15 @@ export const privacy: Sys = {
     relock: () => setRelockMin(MIN[(MIN.indexOf(relockMin()) + 1) % MIN.length]),
     allow: (a) => perms.allow(String(a.id), String(a.p), !!a.on),
     revoke: (a) => library.revoke(String(a.id)),
-    stop: (a) => (allowApp(String(a.key), String(a.id), false), toast(`${library.get(String(a.id))?.name} can't use ${String(a.key)}`)),
+    stop: (a) => (allowApp(String(a.key), String(a.id), false), toast(w("{name} can't use {p2}", { name: nm(library.get(String(a.id))), p2: String(a.key) }))),
     ask: (a) => void (asking = String(a.id)),
     cancel: () => void (asking = ""),
     leave: () => {
-      const id = asking, name = library.get(id)?.name;
+      const id = asking, name = nm(library.get(id));
       asking = "";
-      return library.leave(id).then(() => toast(`${name} isn't shared now`));
+      return library.leave(id).then(() => toast(w("{name} isn't shared now", { name })));
     },
-    forget: (a) => (forgetCalls(String(a.id)), toast("Call log cleared")),
-    forgetAll: () => (forgetCalls(), toast("Call logs cleared")),
+    forget: (a) => (forgetCalls(String(a.id)), toast(w("Call log cleared"))),
+    forgetAll: () => (forgetCalls(), toast(w("Call logs cleared"))),
   },
 };

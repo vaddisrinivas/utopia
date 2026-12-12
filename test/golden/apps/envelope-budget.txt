@@ -64,13 +64,13 @@ newer data kept: 2
         Text#add_t text="+ Spend"
     Text#tip text="Give every dollar of income an envelope, then log spending into it." variant="caption"
     Row#stats
-      Stat#st_income label="Income" value=2600
-      Stat#st_budgeted label="In envelopes" value=2350
-      Stat#st_assign label="To assign" value=250
+      Stat#st_income label="Income" value="2,600.00"
+      Stat#st_budgeted label="In envelopes" value="2,350.00"
+      Stat#st_assign label="To assign" value="250.00"
     Row#stats2
-      Stat#st_spent label="Spent" value=4032.7 caption="this month"
-      Stat#st_left label="Left" value=-1682.7 caption="this month"
-      Stat#st_due label="Bills due" value=1361
+      Stat#st_spent label="Spent" value="4,032.70" caption="this month"
+      Stat#st_left label="Left" value="-1,682.70" caption="this month"
+      Stat#st_due label="Bills due" value="1,361.00"
     Row#nav justify="spaceBetween"
       Button#b_bills action=bills{}
         Text#b_bills_t text="🧾 Bills"
@@ -184,9 +184,9 @@ newer data kept: 2
       Button#b_new action=new_bill{} variant="primary"
         Text#b_new_t text="+ Bill"
     Row#stats
-      Stat#st_total label="Per month" value=1361
-      Stat#st_paid label="Paid" value=0
-      Stat#st_due label="Still due" value=1361
+      Stat#st_total label="Per month" value="1,361.00"
+      Stat#st_paid label="Paid" value="0.00"
+      Stat#st_due label="Still due" value="1,361.00"
     Text#sub text="March: 5 still to pay. Pay marks a bill paid and logs…#54930a2708 variant="caption"
     List#list
       rows /view/bills ×5
@@ -228,7 +228,7 @@ newer data kept: 2
         Text#b_new_t text="+ Goal"
     Row#stats
       Stat#st_goals label="Goals" value=2
-      Stat#st_total label="Saving toward" value=4200
+      Stat#st_total label="Saving toward" value="4,200.00"
     Text#sub text="Saving envelopes with a goal. Everything logged into …#2f13189d70 variant="caption"
     TextField#f_topup label="Amount to add" variant="number" value=50 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     List#list
@@ -259,9 +259,9 @@ newer data kept: 2
       Button#b_new action=new_acct{} variant="primary"
         Text#b_new_t text="+ Account"
     Row#stats
-      Stat#st_worth label="Net worth" value=609.85
-      Stat#st_assets label="Assets" value=4120.25
-      Stat#st_debts label="Debts" value=3510.4
+      Stat#st_worth label="Net worth" value="609.85"
+      Stat#st_assets label="Assets" value="4,120.25"
+      Stat#st_debts label="Debts" value="3,510.40"
     Card#chart_card
       Plot#chart variant="bar" title="Assets vs debts" data=[{"label":"Assets","value":4120.25},{"label":"Debts","value":3510.4}]
     Text#sub text="Type a new balance to update an account." variant="caption"
@@ -347,9 +347,9 @@ newer data kept: 2
     Text#t text="## 📊 Reports"
     ChoicePicker#f_rng label="Period" displayStyle="chips" variant="mutuallyExclusive" value=["this"] options=[{"label":"This month","value":"this"},{"label":"Last …#7c48c90841
     Row#stats
-      Stat#st_out label="Spent" value=4032.7
-      Stat#st_in label="Income" value=5200
-      Stat#st_net label="Net" value=1167.3
+      Stat#st_out label="Spent" value="4,032.70"
+      Stat#st_in label="Income" value="5,200.00"
+      Stat#st_net label="Net" value="1,167.30"
       Stat#st_aom label="Age of money" value=5 caption="days"
     Card#c1
       Plot#p1 variant="donut" title="Spending by envelope" data=[{"label":"Emergency fund","value":1800},{"label":"Ren…#457ad0ba15
@@ -390,7 +390,7 @@ newer data kept: 2
 ## screen split
   Column#root
     Text#t text="## ✂️ Split"
-    Text#sub text="Part of 0 for  goes to another envelope; the rest stays." variant="caption"
+    Text#sub text="Part of 0.00 for  goes to another envelope; the rest stays." variant="caption"
     TextField#f_amt label="Amount to split off" variant="number" value=0 placeholder="0.00"
     ChoicePicker#f_cat label="Envelope" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6
     Button#save action=save_split{} variant="primary"
@@ -403,7 +403,7 @@ newer data kept: 2
     Text#t text="## ✅ Reconcile "
     Text#sub text="Enter the balance on your bank's statement. Every lin…#3c7e3d454d variant="caption"
     Row#stats
-      Stat#st_bal label="Balance here" value=∅
+      Stat#st_bal label="Balance here" value=""
       Stat#st_open label="Not cleared" value=0
     TextField#f_bal label="Balance on the statement" variant="number" value=0
     Button#save action=save_reconcile{} variant="primary"
@@ -641,7 +641,7 @@ save_transfer button={} toast=["Enter an amount"]
   headless ok "Enter an amount" unchanged
 save_tx button={} toast=["Enter an amount"]
   headless ok "Enter an amount" unchanged
-share button={} native=[["share","✉️ Envelopes · spent 4032.7 of 2350 this month, 250 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceries\n• Hol…#ed23d85aea
+share button={} native=[["share","✉️ Envelopes · spent 4,032.70 of 2,350.00 this month, 250.00 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceri…#b85977b97e
 spend button={} →spend
   /tx/date = "2026-03-14"
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
@@ -688,7 +688,7 @@ transfer button={} →transfer
 worth button={} →worth
   headless ok "Done" unchanged
 
-## expressions ×218
+## expressions ×234
 {"@call":"ageOfMoney","args":{"income":{"@…#0e8134f413 → 5
 {"@call":"and","args":{"values":[{"@call":…#fee253ae21 → true
 {"@call":"and","args":{"values":[{"@call":…#9cdadf422d → false
@@ -699,7 +699,7 @@ worth button={} →worth
 {"@call":"concat","args":{"values":["Saved…#42bdbca4ed → "Saved · -3632.7 left in  this month"
 {"@call":"concat","args":{"values":[{"@cal…#d6892b71b1 → " → "
 {"@call":"concat","args":{"values":[{"@cal…#7e1762e026 → "March: 5 still to pay. Pay marks a bill paid …#54930a2708
-{"@call":"concat","args":{"values":[{"@cal…#eded4b0b48 → "✉️ Envelopes · spent 4032.7 of 2350 this mont…#5622dbfd8e
+{"@call":"concat","args":{"values":[{"@cal…#c69b52d955 → "✉️ Envelopes · spent 4,032.70 of 2,350.00 thi…#6226731353
 {"@call":"concat","args":{"values":[{"@cal…#5033681293 → "-4032.7 left"
 {"@call":"concat","args":{"values":[{"@cal…#160dd7e830 → "4032.7 of  saved · 0%"
 {"@call":"concat","args":{"values":[{"@pat…#c905367fb9 → ""
@@ -742,9 +742,24 @@ worth button={} →worth
 {"@call":"first","args":{"value":{"@path":"/tx/account"}}} → null
 {"@call":"first","args":{"value":{"@path":"/tx/envelope"}}} → null
 {"@call":"formatDate","args":{"format":"yy…#4f8666f21f → "2026-03"
+{"@call":"formatNumber","args":{"decimals"…#e85c2b59ad → "2,600.00"
+{"@call":"formatNumber","args":{"decimals"…#e8de0495da → "5,200.00"
+{"@call":"formatNumber","args":{"decimals"…#ce7fe72c85 → "1,167.30"
+{"@call":"formatNumber","args":{"decimals"…#b1a1f32dbb → "4,032.70"
+{"@call":"formatNumber","args":{"decimals"…#3faaf26281 → "4,120.25"
+{"@call":"formatNumber","args":{"decimals"…#d89a3b1253 → "1,361.00"
+{"@call":"formatNumber","args":{"decimals"…#0f794c8b4c → "0.00"
+{"@call":"formatNumber","args":{"decimals"…#2f4fe603fc → "1,361.00"
+{"@call":"formatNumber","args":{"decimals"…#9973b6af89 → "2,350.00"
+{"@call":"formatNumber","args":{"decimals"…#84fdf18289 → "3,510.40"
+{"@call":"formatNumber","args":{"decimals"…#b771ba2984 → "4,200.00"
+{"@call":"formatNumber","args":{"decimals"…#acafa4df75 → "-1,682.70"
+{"@call":"formatNumber","args":{"decimals"…#cf666d52b0 → "4,032.70"
+{"@call":"formatNumber","args":{"decimals"…#6003a36441 → "250.00"
+{"@call":"formatNumber","args":{"decimals"…#231a6e1708 → "609.85"
 {"@call":"formatString","args":{"value":"#…#ad2743b6a1 → "## ✅ Reconcile "
 {"@call":"formatString","args":{"value":"$…#83a4e57c22 → " is already paid this month"
-{"@call":"formatString","args":{"value":"$…#7d184dec10 → " only has  a month"
+{"@call":"formatString","args":{"value":"$…#3757f59f56 → " only has NaN a month"
 {"@call":"formatString","args":{"value":"$…#55dadcc27e → " ·  · "
 {"@call":"formatString","args":{"value":"$…#d281b155cb → " ·  · NaN"
 {"@call":"formatString","args":{"value":"$…#f26bdb062f → " · "
@@ -758,8 +773,8 @@ worth button={} →worth
 {"@call":"formatString","args":{"value":"I…#61e5d9320a → "Imported 0 · skipped 0 already here"
 {"@call":"formatString","args":{"value":"L…#a412c4ca69 → "Logged 0 due bills"
 {"@call":"formatString","args":{"value":"P…#22ff6304b6 → "Paid  from "
-{"@call":"formatString","args":{"value":"P…#ac8be014f0 → "Part of 0 for  goes to another envelope; the rest stays."
-{"@call":"formatString","args":{"value":"S…#1fb86d82de → "Split off 0 · 0 stays"
+{"@call":"formatString","args":{"value":"P…#06a7a9117f → "Part of 0.00 for  goes to another envelope; the rest stays."
+{"@call":"formatString","args":{"value":"S…#f48ec2464c → "Split off 0.00 · 0.00 stays"
 {"@call":"formatString","args":{"value":"U…#2f64e6697f → "Using "
 {"@call":"groupSum","args":{"by":"type","f…#60653b98bf → [{"label":"Need","value":1850},{"label":"Want"…#902c33a71a
 {"@call":"gt","args":{"a":{"@path":"/$even…#4ba4ce270b → false
@@ -767,7 +782,7 @@ worth button={} →worth
 {"@call":"gt","args":{"a":{"@path":"/ui/n"},"b":0}} → false
 {"@call":"if","args":{"condition":{"@call"…#4c9bba1834 → "9999"
 {"@call":"if","args":{"condition":{"@call"…#d75e472971 → "2026-02-28"
-{"@call":"if","args":{"condition":{"@call"…#8022207c6d → "Reconciled: it matches"
+{"@call":"if","args":{"condition":{"@call"…#baf5e204c1 → "Reconciled: it matches"
 {"@call":"if","args":{"condition":{"@call"…#452c8b6b22 → "good"
 {"@call":"if","args":{"condition":{"@call"…#50abb060d4 → "Late"
 {"@call":"if","args":{"condition":{"@call"…#41743682cf → "bad"
@@ -793,6 +808,7 @@ worth button={} →worth
 {"@call":"if","args":{"condition":{"@call"…#d189de29a5 → {}
 {"@call":"if","args":{"condition":{"@call"…#832ab908ac → "## New spending"
 {"@call":"if","args":{"condition":{"@call"…#4be75e08b7 → ""
+{"@call":"if","args":{"condition":{"@call"…#576ea071c5 → ""
 {"@call":"if","args":{"condition":{"@call"…#2dd64a1cea → []
 {"@call":"if","args":{"condition":{"@call"…#dc24b69fb6 → []
 {"@call":"if","args":{"condition":{"@call"…#c04bbe44d4 → []

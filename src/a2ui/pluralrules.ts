@@ -11,3 +11,7 @@ import "@formatjs/intl-pluralrules/locale-data/ja.js";
 import "@formatjs/intl-pluralrules/locale-data/pt.js";
 import "@formatjs/intl-pluralrules/locale-data/ru.js";
 import "@formatjs/intl-pluralrules/locale-data/zh.js";
+import "@formatjs/intl-pluralrules/locale-data/kn.js";
+import "@formatjs/intl-pluralrules/locale-data/mr.js";
+import "@formatjs/intl-pluralrules/locale-data/ta.js";
+import "@formatjs/intl-pluralrules/locale-data/te.js";

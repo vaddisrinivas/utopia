@@ -3,7 +3,8 @@ import { ScrollView } from "react-native";
 import { page } from "../renderer/ui";
 import { SysApp } from "../shell/sys";
 
+import { w } from "../shell/strings/localize";
 /** Where your data flows, and your workflows' rules, schedules and runs (system app `flows`). */
 export default function Data() {
-  return <ScrollView contentContainerStyle={page}><Stack.Screen options={{ title: "Your data" }} /><SysApp id="flows" /></ScrollView>;
+  return <ScrollView contentContainerStyle={page}><Stack.Screen options={{ title: w("Your data") }} /><SysApp id="flows" /></ScrollView>;
 }

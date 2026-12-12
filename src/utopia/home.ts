@@ -11,6 +11,7 @@ import { adoptTypes } from "./types";
 import { links } from "./perms";
 import { AppRuntime } from "./runtime";
 import { link } from "../brand";
+import { locale, nm, w } from "./say";
 
 type Row = Record<string, unknown>;
 
@@ -67,7 +68,7 @@ export const linked = (pkg: UtopiaPackage) => open(pkg.utopia.id).linked();
 export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
   Object.fromEntries((pkg.utopia.uses ?? []).flatMap((use) => {
     const [app, key] = use.split("/"), src = library.get(app);
-    return !src ? [[use, "install it to connect"]] : library.data(app)?.$locked ? [[use, `${src.name} is locked`]] : src.utopia.shares?.includes(key) ? [] : [[use, `${src.name} doesn't share it`]];
+    return !src ? [[use, w("install it to connect")]] : library.data(app)?.$locked ? [[use, w("{name} is locked", { name: nm(src) })]] : src.utopia.shares?.includes(key) ? [] : [[use, w("{name} doesn't share it", { name: nm(src) })]];
   }));
 
 /** `pic` is what a picture line draws (the `picture` native's arguments); the phone turns it into `image`, a file the widget shows. */
@@ -99,7 +100,7 @@ const line = (at: (p?: string) => unknown, s: Part): Widget["stats"] => {
 };
 /** An app's lines worked out from its own data, without opening it (a locked app's numbers stay in it). */
 const lines = (app: UtopiaPackage, parts: Part[], max: number): Widget["stats"] | null => {
-  if (library.data(app.utopia.id)?.$locked) return [{ label: "Open it to see", value: "Locked" }];
+  if (library.data(app.utopia.id)?.$locked) return [{ label: w("Open it to see"), value: "Locked" }];
   try {
     const d = AppRuntime.values(app, library.data(app.utopia.id), () => linked(app)), at = (p?: string) => (p ? getAt(d, parsePointer(p) ?? []) : undefined);
     return parts.flatMap((s) => line(at, s)).slice(0, max);
@@ -134,7 +135,7 @@ export const widgetSnapshot = (apps: UtopiaPackage[] = installed(), pinned: stri
 });
 
 export const day = (offset: number) => new Date(Date.now() + offset * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-export const when = (d: string) => (d === day(0) ? "Today" : d === day(1) ? "Tomorrow" : new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+export const when = (d: string) => (d === day(0) ? w("Today") : d === day(1) ? w("Tomorrow") : new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" }));
 export const isToday = (d: string) => d === day(0);
 
 type Soon = { app: UtopiaPackage; date: string; text: string; key: string };

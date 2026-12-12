@@ -5,7 +5,9 @@ import { glyph } from "../../renderer/kit";
 import { theme } from "../../renderer/theme";
 import { Card, Empty, Field, page, Row } from "../../renderer/ui";
 import { sections, byCategory, search } from "../../shell/settings";
-import { t } from "../../shell/strings";
+import { LangSwitch } from "../../shell/LangSwitch";
+import { t, track } from "../../shell/strings";
+import { word } from "../../shell/strings/localize";
 
 const { color: c, size: ts, space: sp } = theme;
 
@@ -20,23 +22,25 @@ export default function Settings() {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: t("settings.title") }} />
       <ScrollView contentContainerStyle={[page, { paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
-        <Field value={q} onChangeText={setQ} placeholder={t("settings.search")} accessibilityLabel={t("settings.search")} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp(2) }}>
+          <View style={{ flex: 1 }}><Field value={q} onChangeText={setQ} placeholder={t("settings.search")} accessibilityLabel={t("settings.search")} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" /></View>
+          <LangSwitch />
+        </View>
         {groups.length === 0 ? (
           <Empty icon="search-off" title={t("settings.none", { q })} />
         ) : (
           groups.map((g) => (
             <View key={g.id} style={{ gap: sp(2) }}>
-              <Text accessibilityRole="header" style={{ color: c.muted, fontSize: ts.sm, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", marginTop: sp(2) }}>{t(g.title)}</Text>
+              <Text accessibilityRole="header" style={{ color: c.muted, fontSize: ts.sm, fontWeight: "700", letterSpacing: track(0.5), textTransform: "uppercase", marginTop: sp(2) }}>{t(g.title)}</Text>
               <Card>
                 {g.items.map((e, i) => (
                   <Row
                     key={e.id}
                     line={i < g.items.length - 1}
                     left={glyph(e.icon, 22, c.accent)}
-                    title={e.title}
-                    sub={e.summary}
+                    title={word(e.title)}
+                    sub={word(e.summary)}
                     right={glyph("chevron-right", 20, c.muted)}
-                    accessibilityLabel={`${e.title}: ${e.summary}`}
                     onPress={() => router.push((e.href ?? `/settings/${e.id}`) as never)}
                   />
                 ))}

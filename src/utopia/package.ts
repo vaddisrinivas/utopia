@@ -2,6 +2,7 @@ import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePo
 import { blockMap, blocksProblems, expandMessages } from "../renderer/blocks";
 import { connectorProblems } from "./connector";
 import { utopiaFunctions } from "./functions";
+import { typeCallProblems } from "./typefns";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
 import { contributesProblems, pointersOf } from "./contributes";
 import { type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM } from "../../packages/spec/src/format";
@@ -478,6 +479,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
       else if (typeof f !== "string" || !f) out.push(`${at}: ${r} must name a field`);
       else if (shape && !Object.hasOwn(shape, f)) out.push(`${at}: ${r} is "${f}", which ${key} doesn't have; ${suggest(f, Object.keys(shape))}`);
   }
+  out.push(...typeCallProblems([p.messages, p.utopia.computed, p.utopia.actions, p.utopia.functions], isObj(p.utopia.functions) ? Object.keys(p.utopia.functions) : [])); // money, date, phone, unit and text calls (typefns.ts)
   return out;
 }
 

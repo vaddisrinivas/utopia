@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { glyph } from "../renderer/kit";
 import { theme } from "../renderer/theme";
+import { lh } from "./strings";
 import { Btn, H, Muted, Sheet } from "../renderer/ui";
 import { soloApp } from "../utopia/solo";
 import { SysApp } from "./sys";
@@ -60,7 +61,7 @@ export function Intro({ path, ready, locked }: { path: string; ready: boolean; l
             {glyph("waving-hand", 40, c.accent)}
             <View style={{ gap: s(2) }}>
               <H>{tr("intro.title")}</H>
-              <Text style={{ color: c.muted, fontSize: t.md, lineHeight: 22 }}>{tr("intro.body")}</Text>
+              <Text style={{ color: c.muted, fontSize: t.md, lineHeight: lh(22) }}>{tr("intro.body")}</Text>
             </View>
             <View style={{ gap: s(2) }}>
               <Btn label={tr("intro.start")} kind="primary" onPress={close} />

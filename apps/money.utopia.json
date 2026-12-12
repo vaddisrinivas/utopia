@@ -1552,7 +1552,7 @@
            "then": {
             "@call": "formatString",
             "args": {
-             "value": "Saved · ${/view/s/left} left this month"
+             "value": "Saved · ${formatNumber(value: ${/view/s/left}, decimals: 2)} left this month"
             }
            },
            "else": "Saved · over budget this month"
@@ -1682,7 +1682,7 @@
      "toast": {
       "@call": "formatString",
       "args": {
-       "value": "Monthly budget: ${/view/s/budget}"
+       "value": "Monthly budget: ${formatNumber(value: ${/view/s/budget}, decimals: 2)}"
       }
      }
     },
@@ -1700,7 +1700,7 @@
         {
          "@call": "formatString",
          "args": {
-          "value": "💸 This month: spent ${/view/s/month} of ${/view/s/budget} (${/view/s/left} left)\n• "
+          "value": "💸 This month: spent ${formatNumber(value: ${/view/s/month}, decimals: 2)} of ${formatNumber(value: ${/view/s/budget}, decimals: 2)} (${formatNumber(value: ${/view/s/left}, decimals: 2)} left)\n• "
          }
         },
         {
@@ -2184,7 +2184,7 @@
          "toast": {
           "@call": "formatString",
           "args": {
-           "value": "Paid ${/ui/bill/name} · logged ${/ui/bill/amount} today"
+           "value": "Paid ${/ui/bill/name} · logged ${formatNumber(value: ${/ui/bill/amount}, decimals: 2)} today"
           }
          }
         }
@@ -2525,7 +2525,7 @@
            "then": {
             "@call": "formatString",
             "args": {
-             "value": "Added ${/ui/topup} to ${/ui/goal/name} · ${/ui/goal/saved} of ${/ui/goal/target}"
+             "value": "Added ${formatNumber(value: ${/ui/topup}, decimals: 2)} to ${/ui/goal/name} · ${formatNumber(value: ${/ui/goal/saved}, decimals: 2)} of ${formatNumber(value: ${/ui/goal/target}, decimals: 2)}"
             }
            },
            "else": {
@@ -4157,7 +4157,7 @@
          "toast": {
           "@call": "formatString",
           "args": {
-           "value": "Split off ${/sdraft/amount} · ${/draft/amount} stays"
+           "value": "Split off ${formatNumber(value: ${/sdraft/amount}, decimals: 2)} · ${formatNumber(value: ${/draft/amount}, decimals: 2)} stays"
           }
          }
         }
@@ -4318,7 +4318,7 @@
            "toast": {
             "@call": "formatString",
             "args": {
-             "value": "${/ui/fa/cat} only has ${/ui/fa/limit} a month"
+             "value": "${/ui/fa/cat} only has ${formatNumber(value: ${/ui/fa/limit}, decimals: 2)} a month"
             }
            }
           }
@@ -4548,7 +4548,7 @@
          "else": {
           "@call": "formatString",
           "args": {
-           "value": "Reconciled · adjusted by ${/ui/diff}"
+           "value": "Reconciled · adjusted by ${formatNumber(value: ${/ui/diff}, decimals: 2)}"
           }
          }
         }
@@ -5210,7 +5210,8 @@
       "id": "hero_k",
       "component": "Text",
       "text": "Spent this month",
-      "variant": "caption"
+      "variant": "caption",
+      "color": "onFill"
      },
      {
       "id": "hero_v",
@@ -5228,7 +5229,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "of ${formatNumber(value: ${/view/s/budget})} budget · **${/view/s/per_day}/day** to stay on track"
+        "value": "of ${formatNumber(value: ${/view/s/budget}, decimals: 2)} budget · **${formatNumber(value: ${/view/s/per_day}, decimals: 2)}/day** to stay on track"
        }
       }
      },
@@ -5246,7 +5247,13 @@
       "component": "Stat",
       "label": "Today",
       "value": {
-       "@path": "/view/s/today"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/today"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5254,7 +5261,13 @@
       "component": "Stat",
       "label": "Left",
       "value": {
-       "@path": "/view/s/left"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/left"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5731,7 +5744,7 @@
        "args": {
         "values": [
          {
-          "@call": "round",
+          "@call": "formatNumber",
           "args": {
            "value": {
             "@call": "sum",
@@ -5752,12 +5765,18 @@
              "field": "amount"
             }
            },
-           "digits": 0
+           "decimals": 2
           }
          },
          " / ",
          {
-          "@path": "limit"
+          "@call": "formatNumber",
+          "args": {
+           "value": {
+            "@path": "limit"
+           },
+           "decimals": 2
+          }
          }
         ]
        }
@@ -5793,7 +5812,13 @@
       "component": "Stat",
       "label": "Bills due",
       "value": {
-       "@path": "/view/s/bills_due"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/bills_due"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5801,7 +5826,13 @@
       "component": "Stat",
       "label": "Net worth",
       "value": {
-       "@path": "/view/s/worth"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/worth"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5809,7 +5840,13 @@
       "component": "Stat",
       "label": "To assign",
       "value": {
-       "@path": "/view/s/to_assign"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/to_assign"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5915,7 +5952,13 @@
       "component": "Stat",
       "label": "You owe",
       "value": {
-       "@path": "/view/s/owe"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/owe"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5923,7 +5966,13 @@
       "component": "Stat",
       "label": "Owed to you",
       "value": {
-       "@path": "/view/s/owed"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/owed"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -5931,7 +5980,13 @@
       "component": "Stat",
       "label": "Group balance",
       "value": {
-       "@path": "/view/s/group"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/group"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6484,7 +6539,13 @@
       "component": "Stat",
       "label": "Budgeted",
       "value": {
-       "@path": "/view/s/budget"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/budget"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6584,7 +6645,13 @@
       "component": "Stat",
       "label": "Income",
       "value": {
-       "@path": "/income"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/income"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6592,7 +6659,13 @@
       "component": "Stat",
       "label": "To assign",
       "value": {
-       "@path": "/view/s/to_assign"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/to_assign"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6613,7 +6686,7 @@
         "then": {
          "@call": "formatString",
          "args": {
-          "value": "**${/view/s/to_assign}** left to assign: raise a limit or put it toward a goal."
+          "value": "**${formatNumber(value: ${/view/s/to_assign}, decimals: 2)}** left to assign: raise a limit or put it toward a goal."
          }
         },
         "else": {
@@ -6723,7 +6796,13 @@
       "component": "Stat",
       "label": "Per month",
       "value": {
-       "@path": "/view/s/bills_total"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/bills_total"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6731,7 +6810,13 @@
       "component": "Stat",
       "label": "Paid",
       "value": {
-       "@path": "/view/s/bills_paid"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/bills_paid"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -6739,7 +6824,13 @@
       "component": "Stat",
       "label": "Still due",
       "value": {
-       "@path": "/view/s/bills_due"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/bills_due"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -7317,7 +7408,13 @@
       "component": "Stat",
       "label": "Saved",
       "value": {
-       "@path": "/view/s/saved"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/saved"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -7325,7 +7422,13 @@
       "component": "Stat",
       "label": "Target",
       "value": {
-       "@path": "/view/s/target"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/target"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -7419,7 +7522,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "${formatNumber(value: ${saved})} of ${formatNumber(value: ${target})} · ${percent(value: ${saved}, total: ${target})}%"
+        "value": "${formatNumber(value: ${saved}, decimals: 2)} of ${formatNumber(value: ${target}, decimals: 2)} · ${percent(value: ${saved}, total: ${target})}%"
        }
       },
       "variant": "caption"
@@ -7794,7 +7897,13 @@
       "component": "Stat",
       "label": "Net worth",
       "value": {
-       "@path": "/view/s/worth"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/worth"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -7802,7 +7911,13 @@
       "component": "Stat",
       "label": "Assets",
       "value": {
-       "@path": "/view/s/assets"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/assets"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -7810,7 +7925,13 @@
       "component": "Stat",
       "label": "Debts",
       "value": {
-       "@path": "/view/s/debts"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/s/debts"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -8931,7 +9052,13 @@
       "component": "Stat",
       "label": "Spent",
       "value": {
-       "@path": "/view/rep/s/out"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/rep/s/out"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -8939,7 +9066,13 @@
       "component": "Stat",
       "label": "Income",
       "value": {
-       "@path": "/view/rep/s/in"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/rep/s/in"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -8947,7 +9080,13 @@
       "component": "Stat",
       "label": "Net",
       "value": {
-       "@path": "/view/rep/s/net"
+       "@call": "formatNumber",
+       "args": {
+        "value": {
+         "@path": "/view/rep/s/net"
+        },
+        "decimals": 2
+       }
       }
      },
      {
@@ -9290,7 +9429,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "Part of ${/draft/amount} for ${/draft/name} goes to another category; the rest stays."
+        "value": "Part of ${formatNumber(value: ${/draft/amount}, decimals: 2)} for ${/draft/name} goes to another category; the rest stays."
        }
       },
       "variant": "caption"
@@ -9423,7 +9562,27 @@
       "component": "Stat",
       "label": "Balance here",
       "value": {
-       "@path": "/ui/ra/balance"
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/ra/balance"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatNumber",
+         "args": {
+          "value": {
+           "@path": "/ui/ra/balance"
+          },
+          "decimals": 2
+         }
+        }
+       }
       }
      },
      {

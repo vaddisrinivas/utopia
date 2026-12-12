@@ -31,7 +31,7 @@ fields:
   migrations: Version → data-only ops that turn the version before's data into it.
   schedule: 'Actions that run on their own: `run`, `every` (${EVERY}), `at` (HH:MM), `days`.'
 components:
-  Text: "Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: \"center\"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`)."
+  Text: "Text. `# `, `## `, `### ` headings and **bold**; variant `caption` for small text; `maxLines` cuts plain text short; `align: \"center\"` centres it; `markdown: false` keeps markdown-looking text plain (`true` forces markdown); `color` takes a tone (`bad`, `good`, `warn`, `muted`, `accent`, `onFill` for dark text on a bright gradient)."
   Image: A picture from a URL; `description` for screen readers; variants icon, avatar, feature sizes, header.
   Icon: One of the A2UI icon names (add, check, delete, star…).
   Video: A video from a URL.

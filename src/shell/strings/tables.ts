@@ -6,6 +6,10 @@ import { de } from "./de";
 import { es } from "./es";
 import { fr } from "./fr";
 import { hi } from "./hi";
+import { kn } from "./kn";
+import { mr } from "./mr";
+import { ta } from "./ta";
+import { te } from "./te";
 import { id } from "./id";
 import { ja } from "./ja";
 import { pt } from "./pt";
@@ -16,6 +20,10 @@ import deW from "./words/de.json";
 import esW from "./words/es.json";
 import frW from "./words/fr.json";
 import hiW from "./words/hi.json";
+import knW from "./words/kn.json";
+import mrW from "./words/mr.json";
+import taW from "./words/ta.json";
+import teW from "./words/te.json";
 import idW from "./words/id.json";
 import jaW from "./words/ja.json";
 import ptW from "./words/pt.json";
@@ -31,6 +39,10 @@ const all = {
   de: ["Deutsch", de, deW],
   pt: ["Português", pt, ptW],
   hi: ["हिन्दी", hi, hiW],
+  te: ["తెలుగు", te, teW],
+  mr: ["मराठी", mr, mrW],
+  kn: ["ಕನ್ನಡ", kn, knW],
+  ta: ["தமிழ்", ta, taW],
   zh: ["中文", zh, zhW],
   ja: ["日本語", ja, jaW],
   ar: ["العربية", ar, arW],

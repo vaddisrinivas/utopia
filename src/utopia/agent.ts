@@ -11,6 +11,7 @@ import { fetch as streamingFetch } from "expo/fetch";
 import { Platform } from "react-native";
 import { makeMcpServer } from "../../packages/runner/mcp";
 import { COMMANDS, command, commandOf, schemaOf } from "../shell/commands";
+import { replyIn } from "../shell/strings";
 import { DEVICE, known } from "./ai";
 import { isShut } from "./applock";
 import { brain, type Brain } from "./brain";
@@ -123,7 +124,7 @@ export function tools(): ToolSet {
 const instructions = () =>
   `You are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
 ${skillIndex()}
-Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}`;
+Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${replyIn()}`;
 
 /** What a risky step asks before it runs: the action and the app it acts on, in words ("Remove an app: Habits?"). */
 export function asking(name: string, input: unknown): string {
@@ -161,7 +162,7 @@ export function assistant(o: { messages?: Said[]; cloud?: boolean; model?: Langu
   const model = o.model ?? (b?.where === "device" ? deviceModel(b.ai) : b && languageModel(library.key(), library.model(), library.aiUrl()));
   if (!model) return null;
   if (b) lastBrain = b;
-  if (o.one ?? library.lean()) return new ToolLoopAgent({ model, instructions: PROMPT, tools: leanTools(), prepareStep: prepare as never, stopWhen: [stepCountIs(12), ({ steps }) => overBudget(steps as never)] });
+  if (o.one ?? library.lean()) return new ToolLoopAgent({ model, instructions: PROMPT + replyIn(), tools: leanTools(), prepareStep: prepare as never, stopWhen: [stepCountIs(12), ({ steps }) => overBudget(steps as never)] });
   const all = tools(), active = new Set(pick(all, words.slice(-2000), b?.where === "device" ? 4 : 12));
   all.more_tools = tool({
     description: "Find more tools by words for what you need (settings, sync, backup, apps, folders, an app's actions…); they are yours from the next step.",

@@ -7,7 +7,9 @@ import QRCode from "react-native-qrcode-svg";
 import { qrFrames } from "../utopia/qr";
 import { glyph } from "./kit";
 import { appColor, palettes, theme } from "./theme";
+import { lh } from "../shell/strings";
 
+import { w } from "../shell/strings/localize";
 /**
  * The shell's one kit (apps themselves render through A2UI). Screens build from these and the tokens in theme.ts.
  * Feedback, one rule: `toast` says something is done (with Undo when it took something away); a field's error is
@@ -73,7 +75,7 @@ export const Field = (p: TextInputProps) => (
 );
 
 export const H = ({ children }: { children: ReactNode }) => <Text style={{ color: c.text, fontFamily: f, fontSize: t.xl, fontWeight: "700" }}>{children}</Text>;
-export const Muted = ({ children }: { children: ReactNode }) => <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: 19 }}>{children}</Text>;
+export const Muted = ({ children }: { children: ReactNode }) => <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: lh(19) }}>{children}</Text>;
 
 /** An app's icon: its emoji on its colour, in a rounded square that scales with `size`. Children replace the emoji (a Material glyph); `dashed` draws an empty slot. */
 export const Icon = ({ icon, color, size = 56, dashed, children }: { icon?: string; color?: string; size?: number; dashed?: boolean; children?: ReactNode }) => (
@@ -94,7 +96,8 @@ export const held = (f?: () => void) => (f ? {
 export const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLabel, children }: { label: string; width: number; onPress: () => void; onLongPress?: () => void; dim?: boolean; accessibilityLabel?: string; children: ReactNode }) => (
   <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel ?? label} style={{ width, alignItems: "center", gap: s(1), paddingVertical: s(2) }}>
     {children}
-    <Text numberOfLines={1} style={{ color: dim ? c.muted : c.text, fontFamily: f, fontSize: t.xs, maxWidth: width - s(1) }}>{label}</Text>
+    {/* two lines, so a longer word in another language is never cut */}
+    <Text numberOfLines={2} style={{ color: dim ? c.muted : c.text, fontFamily: f, fontSize: t.xs, lineHeight: lh(15), textAlign: "center", maxWidth: width - s(1) }}>{label}</Text>
   </Pressable>
 );
 
@@ -150,7 +153,7 @@ export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClo
 const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
   <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
-      <Pressable role="button" onPress={onClose} accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+      <Pressable role="button" onPress={onClose} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
       {panel ? <Card style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
     </View>
   </Modal>
@@ -163,7 +166,7 @@ const Asking = ({ ask, onYes, onNo }: { ask: Ask; onYes: () => void; onNo: () =>
     <Text style={{ color: c.text, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{ask.title}</Text>
     {ask.note ? <Muted>{ask.note}</Muted> : null}
     <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: s(2) }}>
-      <Btn label="Cancel" kind="ghost" onPress={onNo} />
+      <Btn label={w("Cancel")} kind="ghost" onPress={onNo} />
       <Btn label={ask.yes} kind="danger" onPress={onYes} />
     </View>
   </>
@@ -178,9 +181,9 @@ const Name = ({ label, name, onDone, onNo }: { label: string; name: Naming; onDo
   return (
     <>
       <Text style={{ color: c.text, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{label}</Text>
-      <Field autoFocus value={v} onChangeText={setV} placeholder="Name" accessibilityLabel="Name" maxLength={40} returnKeyType="done" onSubmitEditing={() => ok && onDone(v.trim())} />
+      <Field autoFocus value={v} onChangeText={setV} placeholder={w("Name")} accessibilityLabel={w("Name")} maxLength={40} returnKeyType="done" onSubmitEditing={() => ok && onDone(v.trim())} />
       <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: s(2) }}>
-        <Btn label="Cancel" kind="ghost" onPress={onNo} />
+        <Btn label={w("Cancel")} kind="ghost" onPress={onNo} />
         <Btn label={name.yes} kind="primary" disabled={!ok} onPress={() => onDone(v.trim())} />
       </View>
     </>
@@ -234,7 +237,7 @@ export const Empty = ({ icon, title, note, children }: { icon?: string; title?: 
 export const Banner = ({ children, icon = "error-outline" }: { children: ReactNode; icon?: string }) => (
   <View role="alert" style={{ flexDirection: "row", alignItems: "center", gap: s(3), padding: s(3), borderRadius: r.md, borderWidth: 1, borderColor: c.danger, backgroundColor: c.surface }}>
     {glyph(icon, 20, c.danger)}
-    <Text style={{ flex: 1, color: c.text, fontFamily: f, fontSize: t.sm, lineHeight: 19 }}>{children}</Text>
+    <Text style={{ flex: 1, color: c.text, fontFamily: f, fontSize: t.sm, lineHeight: lh(19) }}>{children}</Text>
   </View>
 );
 
@@ -261,8 +264,8 @@ export function Toasts() {
       <View role="alert" pointerEvents={now.undo ? "auto" : "none"} style={{ flexDirection: "row", alignItems: "center", gap: s(4), maxWidth: 520, backgroundColor: c.text, borderRadius: r.pill, paddingVertical: s(3), paddingLeft: s(5), paddingRight: s(now.undo ? 3 : 5) }}>
         <Text style={{ flexShrink: 1, color: c.bg, fontFamily: f, fontSize: t.md, fontWeight: "600" }}>{now.msg}</Text>
         {now.undo ? (
-          <Pressable role="button" accessibilityLabel="Undo" hitSlop={s(2)} onPress={() => (toast(""), now.undo?.())} style={({ pressed }) => ({ paddingHorizontal: s(2), opacity: pressed ? 0.7 : 1 })}>
-            <Text style={{ color: palettes[theme.mode === "dark" ? "light" : "dark"].accent, fontFamily: f, fontSize: t.md, fontWeight: "800" }}>Undo</Text>
+          <Pressable role="button" accessibilityLabel={w("Undo")} hitSlop={s(2)} onPress={() => (toast(""), now.undo?.())} style={({ pressed }) => ({ paddingHorizontal: s(2), opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: palettes[theme.mode === "dark" ? "light" : "dark"].accent, fontFamily: f, fontSize: t.md, fontWeight: "800" }}>{w("Undo")}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -289,7 +292,7 @@ export const QRSheet = ({ text, title, onClose }: { text: string; title: string;
       <Pressable onPress={onClose} style={{ alignItems: "center", gap: s(4) }}>
         <Text style={{ color: c.white, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{title}</Text>
         <View style={{ backgroundColor: c.white, padding: s(4), borderRadius: r.lg }}>{frames[i] ? <QRCode value={frames[i]} size={270} ecl="L" /> : null}</View>
-        <Text style={{ color: c.white, opacity: 0.8, fontFamily: f, fontSize: t.md, textAlign: "center" }}>{frames.length > 1 ? `${frames.length} codes in a loop: scan with Utopia (Discover › Scan) and hold steady.` : "Scan with Utopia or any camera."} Tap to close.</Text>
+        <Text style={{ color: c.white, opacity: 0.8, fontFamily: f, fontSize: t.md, textAlign: "center" }}>{frames.length > 1 ? w("{length} codes in a loop: scan with Utopia (Discover › Scan) and hold steady.", { length: frames.length }) : w("Scan with Utopia or any camera.")} {w("Tap to close.")}</Text>
       </Pressable>
     </Sheet>
   );

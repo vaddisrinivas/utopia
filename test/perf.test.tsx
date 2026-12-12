@@ -58,19 +58,22 @@ describe.runIf(process.env.PERF)("performance", () => {
     await time("comingUp(every app)", () => home.comingUp(apps));
     await time("find() with no match (reads every list)", () => home.find("zzqx", apps, 50, 1e9));
 
-    // a 5,000-row list: Trip Split's costs, in the scroller the app screen uses
-    const trip = parsePackage(JSON.parse(readFileSync("apps/trip-split.utopia.json", "utf8")));
-    const costs = Array.from({ length: 5000 }, (_, i) => ({ id: `c${i}`, what: `Cost ${i}`, amount: i % 97, who: ["Ana", "Ben", "Chloe"][i % 3] }));
-    const rt = new AppRuntime(trip, { ...initialData(trip), costs });
+    // a long list (PERF_ROWS, default 5,000): Action Items' actions, searched and sorted by due, in the scroller the app screen uses
+    const N = Number(process.env.PERF_ROWS) || 5000, T = `${N.toLocaleString()}-row list`;
+    const app = parsePackage(JSON.parse(readFileSync("apps/action-items.utopia.json", "utf8")));
+    const actions = Array.from({ length: N }, (_, i) => ({ id: `a${i}`, action: `Action ${i}`, owner: ["Ana", "Ben", "Chloe"][i % 3], due: `2027-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`, done: i % 5 === 0 }));
+    const rt = new AppRuntime(app, { ...initialData(app), actions });
     const Page = ((view as Record<string, unknown>).AppPage ?? ScrollView) as (p: { children: ReactNode }) => ReactNode;
     const screen = () => render(createElement(Page, null, createElement(view.AppView, { runtime: rt })));
     const cards = () => document.querySelectorAll('[role="button"]').length;
-    await time("5,000-row list: first render", () => (screen(), cleanup()));
+    await time(`${T}: first render`, () => (screen(), cleanup()), 3);
     screen();
     const shown = cards();
-    await time("5,000-row list: one row changes", () => act(async () => void rt.run([{ patch: "/costs", id: "c3", with: { what: `Changed ${++n}` } }], {})));
+    await time(`${T}: one row changes`, () => act(async () => void rt.run([{ patch: "/actions", id: "a3", with: { action: `Changed ${++n}` } }], {})), 3);
+    await time(`${T}: search (filter + sort + render)`, () => act(async () => void rt.run([{ set: "/ui/q", to: n++ % 2 ? "Action 7" : "Action 8" }], {})), 3);
+    await time(`${T}: search cleared`, () => act(async () => void rt.run([{ set: "/ui/q", to: "" }], {})), 3);
     cleanup();
 
-    console.log(`\n| 200 apps, 5,000 rows | first | median | fastest |\n|---|--:|--:|--:|\n${rows.map(([k, ...v]) => `| ${k} | ${v.map((x) => x.toFixed(1)).join(" | ")} |`).join("\n")}\n(ms; ${shown} buttons on the list screen after the first render)\n`);
+    console.log(`\n| 200 apps, long list | first | median | fastest |\n|---|--:|--:|--:|\n${rows.map(([k, ...v]) => `| ${k} | ${v.map((x) => x.toFixed(1)).join(" | ")} |`).join("\n")}\n(ms; ${shown} buttons on the list screen after the first render)\n`);
   });
 });

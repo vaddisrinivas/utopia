@@ -3,6 +3,7 @@
 //   npx tsx scripts/docs-ref.mts --check  exit 1 if either is out of date (test/docs.test.ts runs the same check)
 // Runs in `npm run catalog`, so the web build never ships a stale reference. A new native op, component, op, permission, trigger,
 // connector, shared type or app-file field with no line in docs/reference-text.yaml makes this script throw: describe it there and run it again.
+import { TYPE_DOC } from "../src/utopia/typefns";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
@@ -105,6 +106,14 @@ ${table(["Component", "What it does"], KIT_COMPONENTS.map((k) => [code(k), COMPO
 ## Functions
 
 Called as \`{"@call": "name", "args": {...}}\` in any value.
+
+### Data types
+
+Money is a decimal string, never a float. Dates keep their kind: a date, a local date-time, an instant, a duration, or a partial date ("2027-03", "~1990"). These load their library when an app that calls them opens.
+
+${table(["Call", "Does"], TYPE_DOC.map(([a, b]) => [code(a), b]))}
+
+### All functions
 
 ${table(["Function", "Returns"], Object.keys(fns).sort().map((k) => [code(k), fns[k].returnType]))}
 

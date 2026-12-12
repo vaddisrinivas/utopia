@@ -20,6 +20,8 @@ export type Snapshot = {
   push?: Record<string, { platform: string; at: number }>;
   /** Your secrets and connector settings, each sealed with your sync code's key (vault.ts). */
   vault?: Vault;
+  /** Settings that follow you to every device: the language and digit style (device.ts PREFS). A key left out means "match the device". Absent in a snapshot from an older Utopia: keep yours. */
+  prefs?: Record<string, string>;
 };
 /** A folder of apps on the home screen. Its name is your text: synced as data, never part of a file name. */
 export type HomeFolder = { id: string; name: string; apps: string[] };

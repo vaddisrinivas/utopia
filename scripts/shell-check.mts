@@ -1,6 +1,7 @@
 // The shell in a real browser: tsx scripts/shell-check.mts [url=http://localhost:8094]
 // Wide screen: sidebar. One app only: with and without an exit code. Narrow screen: no sidebar, a Home button on a linked app.
 import { mkdirSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { chromium, type Page } from "playwright";
 
 const url = process.argv[2] ?? "http://localhost:8094";
@@ -35,6 +36,17 @@ await wide.waitForURL(/\/app\/habits/);
 await allow(wide);
 expect("wide: clicking an app in the sidebar opens it", path(wide) === "/app/habits" && (await labelled(wide, "Get more apps")) > 0);
 await wide.screenshot({ path: `${out}/1-wide.png` });
+
+// 1b. Accessibility (axe-core): no serious or critical violation on home, Settings, Storage and an app
+for (const [name, route] of [["home", "/"], ["settings", "/settings"], ["storage", "/settings/storage"], ["an app", "/app/habits"]] as const) {
+  await wide.goto(`${url}${route}`, { waitUntil: "networkidle" });
+  await allow(wide);
+  await settle(wide);
+  const { violations } = await new AxeBuilder({ page: wide }).analyze();
+  const hard = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  hard.forEach((v) => console.log(`  axe ${name}: ${v.impact} ${v.id} (${v.nodes.length}) ${v.help}\n    ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`));
+  expect(`a11y: ${name} has no serious or critical axe violation`, hard.length === 0);
+}
 
 // 2. One app only, no exit code
 await wide.goto(`${url}/settings/lock`, { waitUntil: "networkidle" });

@@ -2,7 +2,7 @@ import "../../packages/tools/register"; // the built-in tools; leave this line o
 import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved light/dark choice as it loads
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
-import { useEffect, useReducer, useState, type ReactNode } from "react";
+import { useEffect, useReducer, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, I18nManager, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
@@ -40,9 +40,15 @@ import { onHome } from "../utopia/home";
 import { startModes } from "../utopia/modes";
 import type { UtopiaPackage } from "../utopia/package";
 import { startNearby, stopNearby } from "../utopia/nearbyHere";
-import { lang, rtl, t } from "../shell/strings";
+import { LangSwitch } from "../shell/LangSwitch";
+import { hook } from "../utopia/say";
+import { lang, langVersion, locale, onLang, refreshLang, rtl, t } from "../shell/strings";
 import { catchCrashes, record } from "../utopia/crash";
 
+import { nm, w } from "../shell/strings/localize";
+hook.w = w; // the runtime and runner say their texts through the shell words
+hook.locale = locale;
+hook.nm = nm;
 catchCrashes(); // uncaught errors are kept, scrubbed, in Settings › Diagnostics › Crash reports; sent only if you choose
 
 // Sync encryption needs secure randomness; Hermes doesn't ship crypto.getRandomValues.
@@ -63,7 +69,7 @@ function start() {
   }
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
   refreshToolApps(library); // built-in tools update with the app
-  if (takeSecretsLost()) library.note({ app: "utopia", title: "Saved keys were cleared", body: "This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings." }); // never the values
+  if (takeSecretsLost()) library.note({ app: "utopia", title: w("Saved keys were cleared"), body: w("This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings.") }); // never the values
   startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers
@@ -102,15 +108,17 @@ function Rail({ path }: { path: string }) {
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
+      <View style={{ alignItems: "flex-start", paddingTop: s(1) }}><LangSwitch /></View>
       {menu.node}
     </View>
   );
 }
 
 export default function RootLayout() {
-  const [up, setUp] = useState(!boot);
+  const [up, setUp] = useState(!boot), v = useSyncExternalStore(onLang, langVersion); // a new language: the screens start over in it, no reload
   useEffect(() => void boot?.then(() => setUp(true)), []);
-  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && <Shell />}<SaveBanner />{up && <KeepNote />}</View>;
+  useEffect(() => library.onSynced(refreshLang), []); // the language another device chose
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && <Shell key={v} />}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
 }
 
 function Shell() {

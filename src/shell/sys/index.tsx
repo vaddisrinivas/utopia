@@ -9,6 +9,8 @@ import { native } from "../../utopia/device";
 import { parsePackage } from "../../utopia/package";
 import { AppRuntime } from "../../utopia/runtime";
 import { listen } from "../undo";
+import { lang } from "../strings";
+import { localize, w } from "../strings/localize";
 import { common, type Args, type Params, type Sys } from "./kit";
 import { lock } from "./lock";
 import { discover } from "./discover";
@@ -42,11 +44,11 @@ const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (
 
 /** One system app, live: its runtime re-reads /$sys after every op it runs. */
 export function SysApp({ id, params, refresh }: { id: string; params?: Params; refresh?: number }) {
-  const sys = SYSTEM[id], key = JSON.stringify(params ?? {});
+  const sys = SYSTEM[id], key = JSON.stringify(params ?? {}), lg = lang();
   const { runtime, self } = useMemo(() => {
     sys.reset?.(); // a fresh visit: nothing of the last one (a picked file, an open confirm) comes back
     const self = {}; // its key in PARAMS
-    const rt: AppRuntime = new AppRuntime(parsePackage(sys.app, true), undefined, {
+    const rt: AppRuntime = new AppRuntime(localize(parsePackage(sys.app, true)), undefined, {
       toast,
       sys: () => ({ ...common(), [id]: (sys.state?.(PARAMS.get(self)) ?? {}) as never }),
       native: async (kind, args) => {
@@ -54,7 +56,7 @@ export function SysApp({ id, params, refresh }: { id: string; params?: Params; r
         try {
           if (!kind.startsWith("sys.")) return await native(kind, args, "utopia");
           const op = of === id ? sys.ops?.[name] : undefined;
-          if (!op) throw new Error(`${kind} is not available here`);
+          if (!op) throw new Error(w("{kind} is not available here", { kind }));
           return await op((args ?? {}) as Args, PARAMS.get(self));
         } finally {
           queueMicrotask(() => rt.relink());
@@ -62,7 +64,7 @@ export function SysApp({ id, params, refresh }: { id: string; params?: Params; r
       },
     });
     return { runtime: rt, self };
-  }, [id, sys]);
+  }, [id, sys, lg]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => void (PARAMS.set(self, JSON.parse(key) as Params), runtime.relink()), [runtime, self, key]); // before it shows, and on new params
   useEffect(() => void Promise.resolve(sys.warm?.(PARAMS.get(self))).then(() => runtime.relink()), [runtime, self, sys]);
   useEffect(() => () => sys.reset?.(), [sys]); // and on leaving

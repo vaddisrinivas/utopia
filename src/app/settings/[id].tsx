@@ -9,11 +9,13 @@ import { SECTIONS } from "../../shell/settings";
 import { hidden } from "../../utopia/bundle";
 import { t, type StringKey } from "../../shell/strings";
 import { en } from "../../shell/strings/en";
+import { word } from "../../shell/strings/localize";
 
+import { w } from "../../shell/strings/localize";
 const { color: c, size: ts } = theme;
 
 /** A section's title in the chosen language where it has the same one (`diagnostics` is `diag.title`). */
-const title = (id: string, fallback: string) => { const k = `${id === "diagnostics" ? "diag" : id}.title`; return (en as Record<string, unknown>)[k] === fallback ? t(k as StringKey) : fallback; };
+const title = (id: string, fallback: string) => { const k = `${id === "diagnostics" ? "diag" : id}.title`; return (en as Record<string, unknown>)[k] === fallback ? t(k as StringKey) : word(fallback); };
 
 /** One Settings section on its own page, with a link to the Help page that explains it. */
 export default function SettingsSection() {
@@ -27,8 +29,8 @@ export default function SettingsSection() {
       <ScrollView contentContainerStyle={[page, { alignSelf: "flex-start", paddingHorizontal: theme.space(4), paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
         <e.Component say={say} changed={changed} />
         {e.id !== "help" && HELP[e.id] ? (
-          <Pressable onPress={() => router.push(docHref(HELP[e.id]) as never)} accessibilityRole="link" accessibilityLabel={`Learn more about ${e.title}`} hitSlop={8} style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center" }}>
-            <Text style={{ color: c.accent, fontSize: ts.sm }}>Learn more</Text>
+          <Pressable onPress={() => router.push(docHref(HELP[e.id]) as never)} accessibilityRole="link" accessibilityLabel={w("Learn more about {title}", { title: title(e.id, e.title) })} hitSlop={8} style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center" }}>
+            <Text style={{ color: c.accent, fontSize: ts.sm }}>{w("Learn more")}</Text>
           </Pressable>
         ) : null}
       </ScrollView>

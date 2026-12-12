@@ -1,3 +1,4 @@
+import { nm } from "../strings/localize";
 // What a system app module (src/shell/sys/<id>.ts) provides, and the helpers they share.
 import { Platform } from "react-native";
 import type { JsonObject } from "../../a2ui";
@@ -19,7 +20,7 @@ export type Params = Record<string, string>;
 export type Sys = { app: unknown; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: () => void };
 
 /** Installed apps, as pickers list them. */
-export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon ?? "" }));
+export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: nm(a), icon: a.utopia.icon ?? "" }));
 /** What every system app sees at /$sys besides its own part: the platform, installed apps, and Utopia's words in the current language at /$sys/t/<key>. */
 export const common = (): JsonObject => ({ os: Platform.OS, apps: apps(), t: strings() });
 /** The package with its first screen's starting data over `data`: fields that open on what is saved (read each time it opens). */

@@ -9,6 +9,7 @@ import { SHELL, type VoiceAsk } from "../../utopia/voice";
 import { COMMANDS } from "../commands";
 import type { SectionProps } from ".";
 
+import { w } from "../strings/localize";
 const pin = requireOptionalNativeModule<{ pin(key: string, label: string, url: string): boolean }>("UtopiaVoice")?.pin;
 type Pickable = { title: string; sub: string; ask: VoiceAsk; params: [string, { about: string; enum?: readonly string[]; optional?: true }][] };
 /** Every command a button can do, then every app's actions (their first value is said text). */
@@ -33,11 +34,11 @@ export function QuickActions({ say }: SectionProps) {
   const words = q.trim().toLowerCase(), hits = words ? pickable().filter((p) => `${p.title} ${p.sub}`.toLowerCase().includes(words)).slice(0, 8) : [];
   return (
     <Section>
-      <Muted>Buttons for the Quick actions widget{Platform.OS === "android" ? ", the launcher's long-press and Samsung Routines" : ""}. A change that takes something away still asks you first.</Muted>
+      <Muted>{w(Platform.OS === "android" ? "Buttons for the Quick actions widget, the launcher's long-press and Samsung Routines. A change that takes something away still asks you first." : "Buttons for the Quick actions widget. A change that takes something away still asks you first.")}</Muted>
       {list.map((x) => (
         <Row key={x.key} title={x.label} sub={Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text} onPress={() => void run(x)}
           right={<>
-            <Btn small kind="ghost" icon="link" a11y={`Copy ${x.label}'s link`} onPress={() => void Clipboard.setStringAsync(linkOf(x)).then(() => say("Link copied: it runs this on this device only"))} />
+            <Btn small kind="ghost" icon="link" a11y={`Copy ${x.label}'s link`} onPress={() => void Clipboard.setStringAsync(linkOf(x)).then(() => say(w("Link copied: it runs this on this device only")))} />
             {pin ? <Btn small kind="ghost" icon="add-to-home-screen" a11y={`${x.label} on the home screen`} onPress={() => void pin(x.key, x.label, linkOf(x))} /> : null}
             <Btn small kind="ghost" icon="close" a11y={`Remove ${x.label}`} onPress={() => removeQuick(x.key)} />
           </>} />
@@ -48,11 +49,11 @@ export function QuickActions({ say }: SectionProps) {
           {chosen.params.map(([k, d]) => d.enum
             ? <Row key={k}>{d.enum.map((v) => <Btn key={v} small label={v} kind={vals[k] === v ? "primary" : "ghost"} onPress={() => setVals({ ...vals, [k]: v })} />)}</Row>
             : <Field key={k} placeholder={`${d.about}${d.optional ? " (optional)" : ""}`} value={vals[k] ?? ""} onChangeText={(v) => setVals({ ...vals, [k]: v })} />)}
-          <Row><Btn label="Add" kind="primary" onPress={add} /><Btn label="Cancel" kind="ghost" onPress={() => setChosen(null)} /></Row>
+          <Row><Btn label={w("Add")} kind="primary" onPress={add} /><Btn label={w("Cancel")} kind="ghost" onPress={() => setChosen(null)} /></Row>
         </>
       ) : (
         <>
-          <Field placeholder="Add: find a command or an app's action" value={q} onChangeText={setQ} />
+          <Field placeholder={w("Add: find a command or an app's action")} value={q} onChangeText={setQ} />
           {hits.map((p) => <Row key={`${p.ask.app}/${p.ask.action}`} title={p.title} sub={p.sub} onPress={() => (setChosen(p), setVals({}))} />)}
         </>
       )}

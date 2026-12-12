@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { flowRuns, testFlow, type Flow } from "../../../packages/runner/flows";
-import { scheduleText, WHILE_OPEN } from "../../../packages/runner/schedule";
+import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import { library } from "../../utopia/device";
 import { schedules } from "../../utopia/package";
 import { links } from "../../utopia/perms";
@@ -9,6 +9,8 @@ import { link } from "../../brand";
 import app from "../../../apps/system/flows.utopia.json";
 import { tile, type Sys } from "./kit";
 
+import { w, nm } from "../strings/localize";
+import { locale } from "../strings";
 const tried: Record<string, string> = {}; // each rule's last dry run, shown under it
 const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
@@ -17,23 +19,23 @@ const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter(
 export const flows: Sys = {
   app,
   state: () => {
-    const runs = flowRuns().slice(0, 20), timed = library.all().flatMap((a) => schedules(a).map((s) => ({ name: a.name, sub: scheduleText(s) })));
+    const runs = flowRuns().slice(0, 20), timed = library.all().flatMap((a) => schedules(a).map((s) => ({ name: nm(a), sub: scheduleText(s) })));
     return {
       apps: library.all().map((a) => {
         const u = a.utopia, id = u.id;
         return {
-          id, name: a.name, ...tile(a), on: library.flows(id), label: `Workflows can use ${a.name}`,
-          shares: one(u.shares?.length, { text: `Shares: ${u.shares?.join(", ")}` }),
+          id, name: nm(a), ...tile(a), on: library.flows(id), label: w("Workflows can use {name}", { name: nm(a) }),
+          shares: one(u.shares?.length, { text: w("Shares: {keys}", { keys: u.shares?.join(", ") }) }),
           uses: (u.uses ?? []).map((x) => {
-            const [src, key] = x.split("/"), from = library.get(src)?.name ?? src;
-            return { id, x, title: `${from} › ${key}`, sub: library.granted(id) ? `${a.name} reads it` : "not allowed yet", on: !links.isOff(id, x), label: `${a.name} reads ${from} ${key}` };
+            const [src, key] = x.split("/"), from = nm(library.get(src), src);
+            return { id, x, title: `${from} › ${key}`, sub: library.granted(id) ? w("{name} reads it", { name: nm(a) }) : w("not allowed yet"), on: !links.isOff(id, x), label: w("{name} reads {from} {key}", { name: nm(a), from, key }) };
           }),
-          links: one(callable([a]).length, { id, on: linksOn(id), sub: link(`run/${id}/…`), label: `Links can run ${a.name}'s actions` }),
+          links: one(callable([a]).length, { id, on: linksOn(id), sub: link(`run/${id}/…`), label: w("Links can run {name}'s actions", { name: nm(a) }) }),
         };
       }),
       rules: rules().map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: tried[f.id] ?? "" })), noRules: one(!rules().length, {}),
-      timed, whileOpen: one(timed.length, { text: WHILE_OPEN }),
-      runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: `${r.text} · ${new Date(r.at).toLocaleString()}`, failed: one(!r.ok, {}) })),
+      timed, whileOpen: one(timed.length, { text: whileOpen() }),
+      runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: `${r.text} · ${new Date(r.at).toLocaleString(locale())}`, failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),
     };
   },

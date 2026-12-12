@@ -6,8 +6,9 @@ import { Banner, Btn, Card, H, Icon, Muted, page } from "../renderer/ui";
 import { counts, incoming, library, receive, type Choice, type Shared } from "../utopia/device";
 import { askLines } from "../utopia/channel";
 import { newId } from "../utopia/id";
-import { WHY } from "../utopia/why";
+import { why } from "../utopia/why";
 
+import { w as tw } from "./strings/localize";
 const c = theme.color;
 
 /** Shared things waiting on /open?k=…: kept in memory, never in the URL. */
@@ -41,13 +42,13 @@ export function Incoming({ shared }: { shared: Shared }) {
   if (id) return <Redirect href={{ pathname: "/app/[id]", params: { id } }} />;
   if (what instanceof Error) return <Muted>{what.message}</Muted>;
   const have = what.have, more = what.more;
-  const asks = [...more.permissions.map((p) => WHY[p] ?? p), ...(more.hosts.length ? [`Load content from ${more.hosts.join(", ")}`] : []), ...more.connectors.map((c) => `Use your ${c} account`), ...more.uses.map((u) => `Read your ${library.get(u.split("/")[0])?.name ?? u.split("/")[0]} › ${u.split("/")[1]}`), ...askLines(more)];
+  const asks = [...more.permissions.map((p) => why(p)), ...(more.hosts.length ? [tw("Load content from {hosts}", { hosts: more.hosts.join(", ") })] : []), ...more.connectors.map((c) => tw("Use your {c} account", { c })), ...more.uses.map((u) => tw("Read your {app} › {key}", { app: library.get(u.split("/")[0])?.name ?? u.split("/")[0], key: u.split("/")[1] })), ...askLines(more)];
   const here = app === "both" ? undefined : library.data(pkg.utopia.id), mine = new Map(counts(here));
   const lists = counts(data), extra = Object.keys(data ?? {}).length - lists.length;
 
   return (
     <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }]}>
-      <Stack.Screen options={{ title: step === "app" ? "Same id, different app" : `Open ${pkg.name}` }} />
+      <Stack.Screen options={{ title: step === "app" ? tw("Same id, different app") : tw("Open {name}", { name: pkg.name }) }} />
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         <Icon icon={pkg.utopia.icon} color={pkg.utopia.color} size={56} />
         <View style={{ flex: 1 }}>
@@ -59,45 +60,45 @@ export function Incoming({ shared }: { shared: Shared }) {
         <>
           <Muted>
             {what.replace
-              ? `You already have ${have.name} under the same id, and this isn't an update from its publisher, so it may be a different app.`
-              : `You have ${have.name} from a publisher, and this isn't from them, so it can't replace it.`}
+              ? tw("You already have {name} under the same id, and this isn't an update from its publisher, so it may be a different app.", { name: have.name })
+              : tw("You have {name} from a publisher, and this isn't from them, so it can't replace it.", { name: have.name })}
           </Muted>
           <Card>
-            <Bold>What it asks for that {have.name} didn't:</Bold>
-            {asks.length ? asks.map((a) => <Muted key={a}>• {a}</Muted>) : <Muted>Nothing more.</Muted>}
+            <Bold>{tw("What it asks for that {name} didn't:", { name: have.name })}</Bold>
+            {asks.length ? asks.map((a) => <Muted key={a}>• {a}</Muted>) : <Muted>{tw("Nothing more.")}</Muted>}
           </Card>
-          {what.replace && <Btn label={`Replace ${have.name}`} kind="primary" onPress={() => (data ? setApp("replace") : finish({ app: "replace" }))} />}
-          {what.replace && <Muted>Your data stays, and you'll be asked to allow the new app again. History, in the app menu, can bring {have.name} back.</Muted>}
-          <Btn label="Keep both" kind={what.replace ? "default" : "primary"} onPress={() => (data ? setApp("both") : finish({ app: "both" }))} />
-          <Muted>Installs it beside yours as {pkg.name} {what.copy.slice(pkg.utopia.id.length + 1)}.</Muted>
-          <Btn label="Cancel" kind="ghost" onPress={cancel} />
+          {what.replace && <Btn label={tw("Replace {name}", { name: have.name })} kind="primary" onPress={() => (data ? setApp("replace") : finish({ app: "replace" }))} />}
+          {what.replace && <Muted>{tw("Your data stays, and you'll be asked to allow the new app again. History, in the app menu, can bring {name} back.", { name: have.name })}</Muted>}
+          <Btn label={tw("Keep both")} kind={what.replace ? "default" : "primary"} onPress={() => (data ? setApp("both") : finish({ app: "both" }))} />
+          <Muted>{tw("Installs it beside yours as {name} {p4}.", { name: pkg.name, p4: what.copy.slice(pkg.utopia.id.length + 1) })}</Muted>
+          <Btn label={tw("Cancel")} kind="ghost" onPress={cancel} />
         </>
       )}
       {step === "breaks" && (
         <>
           <Card>
-            <Bold>This update changes data other apps read</Bold>
-            {what.breaks.map((b) => <Muted key={b.key}>• {b.gone ? `${b.key} is no longer shared` : `${b.key} loses ${b.fields.join(", ")}`}; read by {b.apps.join(", ")}</Muted>)}
+            <Bold>{tw("This update changes data other apps read")}</Bold>
+            {what.breaks.map((b) => <Muted key={b.key}>• {tw(b.gone ? "{key} is no longer shared; read by {apps}" : "{key} loses {fields}; read by {apps}", { key: b.key, fields: b.fields.join(", "), apps: b.apps.join(", ") })}</Muted>)}
           </Card>
-          <Btn label="Update anyway" kind="primary" onPress={() => setWarned(true)} />
-          <Btn label="Cancel" kind="ghost" onPress={cancel} />
+          <Btn label={tw("Update anyway")} kind="primary" onPress={() => setWarned(true)} />
+          <Btn label={tw("Cancel")} kind="ghost" onPress={cancel} />
         </>
       )}
       {step === "data" && (
         <>
           <Card>
-            <Bold>This link carries data</Bold>
-            {lists.map(([k, n]) => <Muted key={k}>• {k}: {n} item{n === 1 ? "" : "s"}{mine.has(k) ? ` (you have ${mine.get(k)})` : ""}</Muted>)}
-            {extra > 0 && <Muted>• {extra} other setting{extra === 1 ? "" : "s"}</Muted>}
+            <Bold>{tw("This link carries data")}</Bold>
+            {lists.map(([k, n]) => <Muted key={k}>• {k}: {tw(n === 1 ? "1 item" : "{n} items", { n })}{mine.has(k) ? " " + tw("(you have {n})", { n: mine.get(k) }) : ""}</Muted>)}
+            {extra > 0 && <Muted>• {tw(extra === 1 ? "1 other setting" : "{n} other settings", { n: extra })}</Muted>}
           </Card>
-          <Muted>{here ? "Add keeps yours and adds what's new. Replace swaps yours for this. Ignore keeps only yours." : "Add starts the app with this data. Ignore opens it without."}</Muted>
-          <Btn label={here ? "Add to mine" : "Add"} kind="primary" onPress={() => finish({ app, data: "add" })} />
-          {here && <Btn label="Replace mine" kind="danger" onPress={() => finish({ app, data: "replace" })} />}
-          <Btn label="Ignore the data" onPress={() => finish({ app, data: "ignore" })} />
-          <Btn label="Cancel" kind="ghost" onPress={cancel} />
+          <Muted>{here ? tw("Add keeps yours and adds what's new. Replace swaps yours for this. Ignore keeps only yours.") : tw("Add starts the app with this data. Ignore opens it without.")}</Muted>
+          <Btn label={here ? tw("Add to mine") : tw("Add")} kind="primary" onPress={() => finish({ app, data: "add" })} />
+          {here && <Btn label={tw("Replace mine")} kind="danger" onPress={() => finish({ app, data: "replace" })} />}
+          <Btn label={tw("Ignore the data")} onPress={() => finish({ app, data: "ignore" })} />
+          <Btn label={tw("Cancel")} kind="ghost" onPress={cancel} />
         </>
       )}
-      {step === "go" && !error && <Muted>Opening…</Muted>}
+      {step === "go" && !error && <Muted>{tw("Opening…")}</Muted>}
       {error ? <Banner>{error}</Banner> : null}
     </ScrollView>
   );

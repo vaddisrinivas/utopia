@@ -7,9 +7,10 @@ import { t } from "../strings";
 import app from "../../../apps/system/apps.utopia.json";
 import type { Sys } from "./kit";
 
+import { w, nm } from "../strings/localize";
 const ASK = {
-  clear: (n: string) => ({ title: `Clear ${n}'s data?`, note: "Everything you added goes and it starts as new. History keeps a copy.", yes: "Clear data" }),
-  remove: (n: string) => ({ title: `Remove ${n}?`, note: "The app and its data leave this device.", yes: "Remove" }),
+  clear: (n: string) => ({ title: w("Clear {n}'s data?", { n }), note: w("Everything you added goes and it starts as new. History keeps a copy."), yes: w("Clear data") }),
+  remove: (n: string) => ({ title: w("Remove {n}?", { n }), note: w("The app and its data leave this device."), yes: w("Remove") }),
 };
 let asking: { id: string; kind: keyof typeof ASK } | null = null; // the clear or remove waiting on yes, shown under its app
 
@@ -23,10 +24,10 @@ export const apps: Sys = {
     list: library.all().map((a) => {
       const id = a.utopia.id, kb = Math.ceil(JSON.stringify(library.data(id) ?? {}).length / 1024);
       return {
-        id, name: a.name, icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", failing: one(unhealthy(id), { id }), 
+        id, name: nm(a), icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", failing: one(unhealthy(id), { id }), 
         sub: `${unhealthy(id) ? "keeps failing · " : ""}${kb} KB`,
-        clearA11y: `Clear ${a.name}'s data`, removeA11y: `Remove ${a.name}`,
-        ask: one(asking?.id === id, { id, cancel: t("common.cancel"), ...ASK[asking?.kind ?? "clear"](a.name) }),
+        clearA11y: w("Clear {name}'s data", { name: nm(a) }), removeA11y: w("Remove {name}", { name: nm(a) }),
+        ask: one(asking?.id === id, { id, cancel: t("common.cancel"), ...ASK[asking?.kind ?? "clear"](nm(a)) }),
       };
     }),
   }),
@@ -35,9 +36,9 @@ export const apps: Sys = {
     ask: (a) => void (asking = { id: String(a.id), kind: a.kind === "remove" ? "remove" : "clear" }),
     cancel: () => void (asking = null),
     yes: () => {
-      const q = asking, name = q && library.get(q.id)?.name;
+      const q = asking, name = q && nm(library.get(q.id));
       asking = null;
-      if (q && name) toast(q.kind === "remove" ? `Removed ${name}` : `Cleared ${name}'s data`, (q.kind === "remove" ? removeApp : resetData)(q.id));
+      if (q && name) toast(q.kind === "remove" ? w("Removed {name}", { name }) : w("Cleared {name}'s data", { name }), (q.kind === "remove" ? removeApp : resetData)(q.id));
     },
   },
 };

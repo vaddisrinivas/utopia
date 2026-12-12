@@ -36,7 +36,7 @@ Modes (Work, Sleep, Drive, Gym, your own): `enter_mode`, `leave_mode`, `make_mod
 
 Data and sync: `backup_now`, `backup_every` (off, day, week), `backup_to` (file, folder, onedrive, dropbox), `restore_backup` (opens the picker), `import_data` (Notion, Keep, Todoist, CSV), `publish_list` (read-only web page, RSS, calendar or JSON of a list), `sync_now`, `sync_on` / `sync_off` (relay + the sync code), `pair_device` (same Wi-Fi, a 6-digit number to check), `nearby`, `join_shared`, `storage_local`. Storage choices (device, folder, Google Drive, Drime, WebDAV, S3-style, own relay) live in Settings → Storage.
 
-Connections and AI: `list_mcp_servers`, `add_mcp_server`, `remove_mcp_server`, `server_for_app`, `forget_calls`; `set_ai_model`, `cloud_ai` (device model first, or always the cloud key), `one_tool` (lean script mode). Look and feel: `set_theme`, `set_accent`, `set_density`, `set_font`, `set_text_size`, `high_contrast`, `reduce_motion`, `set_language`, `home_layout`. Automation: `draft_flow`, `suggest_flows`, `add_flow` (workflows run on this device), `quick_add`, `quick_remove`, `notify_me`.
+Connections and AI: `list_mcp_servers`, `add_mcp_server`, `remove_mcp_server`, `server_for_app`, `forget_calls`; `set_ai_model`, `cloud_ai` (device model first, or always the cloud key), `one_tool` (lean script mode). Look and feel: `set_theme`, `set_accent`, `set_density`, `set_font`, `set_text_size`, `high_contrast`, `reduce_motion`, `set_language` (shows at once, no reload; synced to your other devices), `set_digits` (native digits in Indian languages), `home_layout`. Automation: `draft_flow`, `suggest_flows`, `add_flow` (workflows run on this device), `quick_add`, `quick_remove`, `notify_me`.
 
 ## Safe vs risky
 

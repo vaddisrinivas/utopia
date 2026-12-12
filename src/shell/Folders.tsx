@@ -13,6 +13,7 @@ import { folderCover, folders, installed, opened, toggleOpen } from "../utopia/h
 import type { UtopiaPackage } from "../utopia/package";
 import { toolGroup as hostGroup } from "../utopia/toolhost";
 
+import { w } from "./strings/localize";
 const { color: c, size: t, space: s } = theme;
 
 /** The Tools folder's id: a stored folder's id is hex (newId), so it can't be one. */
@@ -64,7 +65,7 @@ export function Fold({ f, row, onHold, nav, here }: { f: Shelf; row: (a: UtopiaP
   const open = opened().includes(f.id), g = (i: number) => (f.id === TOOLS_ID && i >= 0 ? toolGroup(f.list[i].utopia.id) : undefined);
   return (
     <>
-      <Row line={!nav} on={nav ? !open && f.apps.some((id) => here === `/app/${id}`) : undefined} expanded={open} accessibilityLabel={`Folder ${f.name}`} title={f.name} onPress={() => toggleOpen(f.id)} onLongPress={onHold}
+      <Row line={!nav} on={nav ? !open && f.apps.some((id) => here === `/app/${id}`) : undefined} expanded={open} accessibilityLabel={w("Folder {name}", { name: f.name })} title={f.name} onPress={() => toggleOpen(f.id)} onLongPress={onHold}
         left={<View style={{ width: nav ? 24 : 32, alignItems: "center" }}>{glyph(open ? "mdi:folder-open-outline" : "mdi:folder-outline", 20, c.muted)}</View>}
         right={<View style={{ flexDirection: "row", alignItems: "center", gap: s(1) }}><Text style={{ color: c.muted, fontSize: t.sm, fontWeight: "600" }}>{f.list.length}</Text>{glyph(open ? "expand-less" : "expand-more", 18, c.muted)}</View>} />
       {open && (

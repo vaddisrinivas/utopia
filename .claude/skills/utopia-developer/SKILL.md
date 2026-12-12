@@ -52,6 +52,10 @@ An action is callable from outside (links, workflows, MCP, Shortcuts) when none 
 
 `{"@call": "name", "args": {...}}` anywhere a value goes: add, sub, mul, div, count, length, sum, max, filter, sort, find, eq, gt, lt, and, not, if, concat, join, formatString, formatDate, formatNumber, formatCurrency, today, addDays, daysBetween, groupCount, groupSum and more (`docs/reference/components.md`, Functions). `computed` maps a data path to a value derived from others, recomputed after every change; two computed values reading each other is an error. Own functions: `utopia.functions.<name> = {params, body}` (not a built-in name; calls nest 8 deep).
 
+## Data types (money, dates, phones, units, text)
+
+Store amounts as strings, never floats; use these instead of `add`/`mul` for money. `moneyAdd/Sub/Mul(a, b)`, `moneySum(list, field)`, `moneyRound(value, digits, mode)` (half-even by default), `moneyFormat(value, currency)`. Dates keep their kind (`dateKind`: date, datetime, instant, duration, month "2027-03", year, approx "~1990"): `dateAdd/dateSub(value, by: "P1M", zone?)`, `dateDiff(from, to, unit?)`, `dateAt(value, zone, resolve: "earlier"|"later")` (required in a daylight-saving gap or overlap), `dateIn(instant, zone)`. Phones: `phoneParse/phoneValid/phoneFormat(value, country?)` (keeps leading zeros and extensions; store the text, show the format). Units: `unitConvert(value, from, to)`, `unitFormat` (kg to m is an error). Text: `textLen`, `textCut(value, max)` (never splits a Telugu letter or emoji), `textSort(list, by, locale)`. Full table: `docs/reference/components.md`, Functions.
+
 ## Connectors
 
 List them in `utopia.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"native": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.

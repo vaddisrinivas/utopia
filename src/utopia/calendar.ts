@@ -10,6 +10,7 @@
 import ICAL from "ical.js";
 import { RRule, Weekday, type Options } from "rrule";
 
+import { locale } from "./say";
 type Row = Record<string, unknown>;
 const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (v == null ? "" : String(v));
@@ -510,7 +511,7 @@ export function agendaText(items: unknown): string {
   let day = "";
   for (const o of list(items)) {
     const d = str(o.date);
-    if (d !== day) { day = d; out.push("", `**${new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}**`, ""); }
+    if (d !== day) { day = d; out.push("", `**${new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" })}**`, ""); }
     out.push(`- ${str(o.time) || "All day"}${o.time ? `–${hhmm(Math.min(1439, hm(str(o.time)) + num(o.mins, 60)))}` : ""} ${str(o.title)}${o.place ? ` · ${str(o.place)}` : ""}`);
   }
   return out.join("\n").trim();

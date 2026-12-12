@@ -9,7 +9,7 @@ const good = keygen(), other = keygen();
 
 const code = `(globalThis.__utopiaTools ??= {}).fam1 = { ids: ["x.hello"], run: async (id, form) => ({ ok: true, files: [], text: "hello " + form.name }) };`;
 const hex = (s: string) => bytesToHex(sha256(new TextEncoder().encode(s)));
-const pack = (secret: string, body = code, sha = hex(code)) => ({ "/toolpack/index.json": JSON.stringify(sign({ name: "t", at: 1, families: { fam1: { file: "fam1.js", sha256: sha, size: body.length, ids: ["x.hello"] } } }, secret)), "/toolpack/fam1.js": body });
+const pack = (secret: string, body = code, sha = hex(code), at = 1) => ({ "/toolpack/index.json": JSON.stringify(sign({ name: "t", at, families: { fam1: { file: "fam1.js", sha256: sha, size: body.length, ids: ["x.hello"] } } }, secret)), "/toolpack/fam1.js": body });
 let files: Record<string, string>, online: boolean;
 const io = { read: async () => new Uint8Array(), write: async () => "" };
 
@@ -18,6 +18,8 @@ beforeEach(async () => {
   vi.doMock("../packages/tools/catalog.json", () => ({ default: { key: good.key, fam: { "x.hello": "fam1", "x.other": "fam2" } } }));
   delete (globalThis as { __utopiaTools?: unknown }).__utopiaTools;
   online = true;
+  const ls = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v) });
   vi.stubGlobal("fetch", async (u: string) => {
     const f = files[new URL(u).pathname.replace(/^.*(\/toolpack\/.*)$/, "$1")];
     if (!online) throw new TypeError("offline");
@@ -62,6 +64,13 @@ describe("tool loader", () => {
     expect(await m.runRemote("x.hello", { name: "b" }, io)).toMatchObject({ text: "hello b" }); // already running
     vi.resetModules(); // a new session with nothing kept
     await expect((await load()).loadFamily("fam1")).rejects.toThrow(/first time you use them/);
+  });
+  it("refuses an older index once a newer one was seen, even when validly signed", async () => {
+    files = pack(good.secret, code, hex(code), 5);
+    expect((await (await load()).toolIndex(true)).at).toBe(5);
+    files = pack(good.secret, code, hex(code), 3);
+    vi.resetModules();
+    await expect((await load()).toolIndex(true)).rejects.toThrow(/older than ones this device already has/);
   });
   it("an unknown tool is null, not an error", async () => {
     files = pack(good.secret);

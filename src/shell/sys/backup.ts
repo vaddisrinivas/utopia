@@ -9,10 +9,12 @@ import { t } from "../strings";
 import app from "../../../apps/system/backup.utopia.json";
 import { seeded, type Sys } from "./kit";
 
+import { w } from "../strings/localize";
+import { locale } from "../strings";
 let file: Backup | null = null, sure = false, found: string[] | null = null; // the picked backup, whether Replace was pressed once, the backups listed there
 const first = (e: unknown) => { throw new Error((e as Error).message.split("\n")[0]); }; // toasted: its first line, as before
 const one = <T>(on: unknown, x: T) => (on ? [x] : []);
-const when = (at: number) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+const when = (at: number) => new Date(at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 const dateOf = (name: string) => { const [y, mo, d, h = "000000"] = name.replace(/^utopia-backup-|\.json$/g, "").split("-"); return when(new Date(+y, +mo - 1, +d, +h.slice(0, 2), +h.slice(2, 4)).getTime()); };
 const on = (to: Target) => (to === "file" ? true : to === "folder" ? !!targetName("folder") : cloudOn(to));
 const sub = (to: Target) => (to === "file" ? t("backup.fileSub") : to === "folder" ? (on(to) ? t("backup.folderSub") : t("backup.noFolder")) : on(to) ? t("backup.cloudSub", { app: BRAND.name }) : t("backup.off"));
@@ -43,7 +45,7 @@ export const backup: Sys = {
     return {
       targets: TARGETS.map((id) => ({
         id, on: p.to === id, icon: p.to === id ? "radio-button-checked" : "radio-button-unchecked", sub: sub(id),
-        title: id === "folder" ? targetName("folder") || "A folder" : id === "file" ? t("backup.file") : CLOUDS[id].name,
+        title: id === "folder" ? targetName("folder") || w("A folder") : id === "file" ? t("backup.file") : CLOUDS[id].name,
         label: `${t("backup.to")} ${id === "file" ? t("backup.file") : targetName(id) || "a folder"}`,
       })),
       connect: one(c && !on(c), { label: t("backup.connect", { name }), ask: one(c && !bakedClient(c), { hint: t("backup.clientId", { name }) }) }),
@@ -54,9 +56,9 @@ export const backup: Sys = {
       last: (p.last ? t("backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
       ready: on(p.to),
       find: one(p.to !== "file", { ok: on(p.to) }),
-      found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: `Restore the backup from ${dateOf(n)}` })),
+      found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
       nothing: one(found && !found.length, {}),
-      file: file ? [{ summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString() }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
+      file: file ? [{ summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
     };
   },
   ops: {
@@ -65,7 +67,7 @@ export const backup: Sys = {
     seal: () => setPlan({ seal: !plan().seal }),
     connect: async (a) => { // returns "" so the typed client id is cleared only once it worked
       const c = cloud()!;
-      toast(`${await connectCloud(c, bakedClient(c) || String(a.client ?? "")).catch(first)} connected`);
+      toast(w("{name} connected", { name: await connectCloud(c, bakedClient(c) || String(a.client ?? "")).catch(first) }));
       return "";
     },
     disconnect: () => (forgetCloud(cloud()!), void (found = null)),

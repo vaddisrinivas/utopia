@@ -11,7 +11,7 @@ vi.mock("expo-battery", () => ({}));
 vi.mock("expo-brightness", () => ({}));
 vi.mock("expo-device", () => ({}));
 vi.mock("expo-keep-awake", () => ({}));
-vi.mock("expo-localization", () => ({}));
+vi.mock("expo-localization", () => ({ getLocales: () => [] }));
 vi.mock("expo-media-library", () => ({}));
 vi.mock("expo-network", () => ({}));
 vi.mock("expo-print", () => ({}));

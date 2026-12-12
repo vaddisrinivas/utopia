@@ -15,6 +15,7 @@ import { TOOLS_ID, toolGroup } from "./Folders";
 import { lockItems } from "./LockedApp";
 import { removeApp } from "./undo";
 
+import { w } from "./strings/localize";
 type Open = { app: UtopiaPackage; move?: boolean } | { folder: HomeFolder } | null;
 
 async function share(a: UtopiaPackage) {
@@ -40,14 +41,14 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
       { label: t("menu.icon"), icon: "palette", onPress: () => picker.open(a) },
       ...lockItems(a),
       { label: t("menu.remove"), icon: "delete-outline", danger: true, ask: { title: t("menu.removeQ", { app: a.name }), note: t("menu.removeNote"), yes: t("menu.remove") },
-        onPress: () => (toast(`Removed ${a.name}`, removeApp(id)), path === `/app/${id}` && router.replace("/")) },
+        onPress: () => (toast(w("Removed {name}", { name: a.name }), removeApp(id)), path === `/app/${id}` && router.replace("/")) },
     ];
   };
   const moveItems = (a: UtopiaPackage): MenuItem[] => {
     const id = a.utopia.id, here = folderOf(id);
     return [
-      ...folders().filter((f) => f.id !== here?.id).map((f) => ({ label: f.name, icon: "folder", onPress: () => (moveTo(id, f.id), toast(`Moved ${a.name} to ${f.name}`)) })),
-      ...(here ? [{ label: `Out of ${here.name}`, icon: "drive-file-move-rtl", onPress: () => (moveTo(id), toast(`Moved ${a.name} out of ${here.name}`)) }] : []),
+      ...folders().filter((f) => f.id !== here?.id).map((f) => ({ label: f.name, icon: "folder", onPress: () => (moveTo(id, f.id), toast(w("Moved {name} to {name2}", { name: a.name, name2: f.name }))) })),
+      ...(here ? [{ label: w("Out of {name}", { name: here.name }), icon: "drive-file-move-rtl", onPress: () => (moveTo(id), toast(w("Moved {name} out of {name2}", { name: a.name, name2: here.name }))) }] : []),
       { label: t("menu.newFolder"), icon: "create-new-folder", name: { yes: t("menu.create"), onName: (n) => { const made = newFolder(n, id); toast(t("menu.movedTo", { app: a.name, folder: folders().find((f) => f.id === made)?.name ?? n })); } } },
     ];
   };
@@ -62,6 +63,6 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
     ]),
   ];
   const items = !on ? [] : "folder" in on ? folderItems(on.folder) : on.move ? moveItems(on.app) : appItems(on.app);
-  const title = !on ? "" : "folder" in on ? on.folder.name : on.move ? `Move ${on.app.name} to…` : on.app.name;
+  const title = !on ? "" : "folder" in on ? on.folder.name : on.move ? w("Move {name} to…", { name: on.app.name }) : on.app.name;
   return { node: <>{picker.node}<Menu open={!!on} onClose={() => setOn(null)} title={title} items={items} /></>, app: (a) => setOn({ app: a }), folder: (f) => setOn({ folder: f }) };
 }

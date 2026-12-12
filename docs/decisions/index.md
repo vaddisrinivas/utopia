@@ -22,8 +22,9 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0014](0014-no-passkeys-by-default.md) | Web passkeys opt-in, off by default | Accepted | 2026-12-07 |
 | [0015](0015-one-release-after-device-checks.md) | One release, after every device check passes | Accepted | 2026-12-07 |
 | [0016](0016-apps-on-their-own-branch.md) | Apps live on their own branch | Accepted | 2026-12-06 |
-| [0017](0017-tools-on-demand-own-branch.md) | Tools load on demand, and move to their own branch | In progress | 2026-12-07 |
-| [0018](0018-a2ui-web-core-engine.md) | Adopt @a2ui/web_core as the surface engine | In progress | 2026-12-08 |
+| [0017](0017-tools-on-demand-own-branch.md) | Tools load on demand, and move to their own branch | Accepted | 2026-12-07 |
+| [0018](0018-a2ui-web-core-engine.md) | Adopt @a2ui/web_core as the surface engine | Deferred | 2026-12-08 |
+| [0019](0019-indic-languages.md) | Indian languages built in: Intl for numbers, a small library for typing | Accepted | 2026-12-11 |
 
 ## Writing a new one
 

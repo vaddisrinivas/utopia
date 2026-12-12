@@ -7,32 +7,11 @@
     "icon": "🧭",
     "computed": {
       "/found": { "@call": "filter", "args": { "list": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "apps" } } } }, "search": { "@path": "/q" } } },
+      "/headName": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "head" } } } },
       "/shelf": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "shelf" } } } }, "else": [] } },
       "/packRows": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@path": "/$sys/discover/packs" }, "else": [] } },
       "/linkRows": { "@call": "filter", "args": { "list": [{ "on": true }], "where": { "on": { "@path": "/linkOn" } } } },
-      "/heading": {
-        "@call": "if",
-        "args": {
-          "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/found" } } },
-          "then": { "@call": "if", "args": { "condition": { "@path": "/$sys/discover/loaded" }, "then": "No apps match.", "else": "Loading…" } },
-          "else": {
-            "@call": "if",
-            "args": {
-              "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } },
-              "then": { "@call": "concat", "args": { "values": [
-                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "first", "args": { "value": { "@path": "/cat" } } }, "b": "All" } }, "then": "All apps", "else": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } },
-                " · ",
-                { "@call": "count", "args": { "list": { "@path": "/found" } } }
-              ] } },
-              "else": { "@call": "concat", "args": { "values": [
-                { "@call": "count", "args": { "list": { "@path": "/found" } } },
-                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "count", "args": { "list": { "@path": "/found" } } }, "b": 1 } }, "then": " match", "else": " matches" } },
-                { "@call": "if", "args": { "condition": { "@call": "eq", "args": { "a": { "@call": "first", "args": { "value": { "@path": "/cat" } } }, "b": "All" } }, "then": "", "else": { "@call": "concat", "args": { "values": [" in ", { "@call": "first", "args": { "value": { "@path": "/cat" } } }] } } } }
-              ] } }
-            }
-          }
-        }
-      }
+      "/heading": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/found"}}}, "then": {"@call": "if", "args": {"condition": {"@path": "/$sys/discover/loaded"}, "then": "No apps match.", "else": "Loading…"}}, "else": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}, "then": {"@call": "formatString", "args": {"value": "${/headName} · ${count(list: ${/found})}"}}, "else": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@call": "count", "args": {"list": {"@path": "/found"}}}, "b": 1}}, "then": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}, "then": {"@call": "formatString", "args": {"value": "${count(list: ${/found})} match"}}, "else": {"@call": "formatString", "args": {"value": "${count(list: ${/found})} match in ${/headName}"}}}}, "else": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}, "then": {"@call": "formatString", "args": {"value": "${count(list: ${/found})} matches"}}, "else": {"@call": "formatString", "args": {"value": "${count(list: ${/found})} matches in ${/headName}"}}}}}}}}}}
     },
     "actions": {
       "typed": [

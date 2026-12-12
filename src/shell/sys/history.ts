@@ -1,19 +1,21 @@
+import { nm } from "../strings/localize";
 import { router } from "expo-router";
 import { counts, library } from "../../utopia/device";
 import { rev } from "../../utopia/sign";
 import app from "../../../apps/system/history.utopia.json";
 import type { Sys } from "./kit";
 
+import { locale } from "../strings";
 /** `/history?id=…`: the last 5 versions of an app and its data, kept before something replaced them. A restore keeps what it replaces, so it can be undone here too. */
 export const history: Sys = {
   app,
   state: (p = {}) => {
-    const id = p.id ?? "", pkg = library.get(id), name = pkg?.name ?? id, kept = library.history(id);
+    const id = p.id ?? "", pkg = library.get(id), name = nm(pkg, id), kept = library.history(id);
     return {
       name, empty: kept.length ? [] : [{}],
       kept: kept.map((k) => {
         const other = !!pkg && rev(k.pkg) !== rev(pkg), lists = counts(k.data).map(([l, n]) => `${l}: ${n}`).join(" · ");
-        return { at: k.at, why: k.why, sub: `${new Date(k.at).toLocaleString()} · ${k.data ? lists || "data" : "no data"}${other ? ` · ${k.pkg.name} as it was then` : ""}`, other: other ? [{ at: k.at }] : [] };
+        return { at: k.at, why: k.why, sub: `${new Date(k.at).toLocaleString(locale())} · ${k.data ? lists || "data" : "no data"}${other ? ` · ${nm(k.pkg)} as it was then` : ""}`, other: other ? [{ at: k.at }] : [] };
       }),
     };
   },

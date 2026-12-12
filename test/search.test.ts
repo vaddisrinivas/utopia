@@ -68,6 +68,17 @@ describe("searchIndex", () => {
     const i = index();
     expect(searchIndex(i, "run").map((x) => x.id)).toEqual(["a", "b", "c"]);
   });
+  it("finds a near-miss spelling and a partial word (typo tolerance, prefix)", () => {
+    const i = indexApp(habits, { habits: [{ id: "g", name: "Groceries" }, { id: "p", name: "Pay rent" }] });
+    expect(searchIndex(i, "grocries").map((x) => x.id)).toEqual(["g"]);
+    expect(searchIndex(i, "gro").map((x) => x.id)).toEqual(["g"]);
+    expect(searchIndex(i, "rentt").map((x) => x.id)).toEqual(["p"]);
+  });
+  it("keeps mid-word substring hits and ranks title hits above body hits", () => {
+    const i = indexApp(habits, { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Evening", note: "go running" }, { id: "c", name: "Walk" }] });
+    expect(searchIndex(i, "ning").map((x) => x.id)).toEqual(["a", "b"]);
+    expect(searchIndex(i, "run").map((x) => x.id)).toEqual(["a", "b"]);
+  });
   it("returns nothing for a blank query and caps at max", () => {
     expect(searchIndex(index(), "   ")).toEqual([]);
     const many = indexApp(habits, { habits: Array.from({ length: 10 }, (_, n) => ({ id: `h${n}`, name: `run ${n}` })) });

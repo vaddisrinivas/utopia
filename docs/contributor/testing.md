@@ -9,7 +9,7 @@ Back to the [contributor guide](index.md).
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest: `test/**/*.test.{ts,tsx}` (react-native renders through react-native-web in jsdom, native modules stubbed in `test/stubs/`) |
-| `npm run check` | typecheck plus tests |
+| `npm run check` | typecheck, lint and tests |
 | `npm run knip` | unused files, exports and dependencies |
 | `npm run brand:check` | the brand config is consistent (forks) |
 | `npm run docs` | regenerate the reference and the in-app docs bundle (add `-- --check` to only verify) |

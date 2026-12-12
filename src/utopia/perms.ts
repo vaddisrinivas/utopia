@@ -1,4 +1,5 @@
 import { NATIVE, type Permission } from "./package";
+import { w } from "./say";
 import { saveFailed } from "./storage";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
@@ -75,9 +76,10 @@ export function checkNative(id: string, kind: string): string | null {
 }
 
 export const NAME: Partial<Record<Permission, string>> = { ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs" };
-const times = (n: number) => (n === 1 ? "once" : `${n} times`);
+export const nameOf = (p: string) => w(NAME[p as Permission] ?? p);
+const times = (n: number) => (n === 1 ? w("once") : w("{n} times", { n }));
 /** "used the microphone 3 times this week", or "" when nothing was used. */
 export const usedThisWeek = (id: string, now = Date.now()) => {
-  const w = Object.entries(perms.week(id, now));
-  return w.length ? `used ${w.map(([p, n]) => `${NAME[p as Permission] ?? p} ${times(n)}`).join(", ")} this week` : "";
+  const used = Object.entries(perms.week(id, now));
+  return used.length ? w("used {list} this week", { list: used.map(([p, n]) => `${nameOf(p)} ${times(n)}`).join(", ") }) : "";
 };

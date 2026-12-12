@@ -17,7 +17,7 @@
       "budgets_done",
       "more",
       "share"
-    ], "hash": {"America/New_York":"6aebdba3c95f5365","Asia/Kolkata":"6aebdba3c95f5365","Pacific/Auckland":"8b2b55e3d682a3e4"} },
+    ], "hash": {"America/New_York":"dd533b91b73fa56c","Asia/Kolkata":"dd533b91b73fa56c","Pacific/Auckland":"d8dfbd1282ccf032"} },
     { "app": "split-bills", "steps": [
       "new",
       {"/draft/what":"Groceries run","/draft/amount":89.99,"/draft/payer":["Me"],"/draft/participants":["Me","Alex","Sam"]},

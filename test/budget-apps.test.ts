@@ -138,7 +138,7 @@ describe.each([
     expect(a.rt.failures).toEqual([]);
     expect((a.v("accounts") as Row[])[0].balance).toBe(Number(acct.balance) + 12.5);
     expect((a.v("transfers") as Row[])[0]).toMatchObject({ name: "Reconciliation adjustment", amount: 12.5, account: acct.name });
-    expect(a.toasts.at(-1)).toBe("Reconciled · adjusted by 12.5");
+    expect(a.toasts.at(-1)).toBe("Reconciled · adjusted by 12.50");
   });
 
   it("an entry keeps its account and cleared mark through an edit", async () => {

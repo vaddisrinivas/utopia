@@ -1,3 +1,4 @@
+import { nm } from "../strings/localize";
 import { router } from "expo-router";
 import { publishOSIndex } from "../../../packages/native/osSearch";
 import { isLocked } from "../../utopia/applock";
@@ -21,7 +22,7 @@ export const find: Sys = {
     return {
       none: one(empty, {}), hint: one(!empty && !q, {}), miss: one(q && !groups.length, { q }),
       groups: groups.map(({ app: a, items }) => ({
-        name: a.name, icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", n: String(items.length),
+        name: nm(a), icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", n: String(items.length),
         items: items.map((it) => ({ app: it.appId, id: it.id, title: it.title, sub: it.fields.length ? `${it.typeLabel ? `${it.typeLabel} · ` : ""}${it.fields.slice(0, 3).map((f) => `${f.label}: ${f.value}`).join(" · ")}` : (it.typeLabel ?? "") })),
       })),
     };

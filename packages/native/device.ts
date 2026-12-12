@@ -28,6 +28,7 @@ import { Alert, AppState, Linking, Platform, Share } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core"; // what "expo" re-exports; unit tests can load this one
 import { webPasskey } from "./webPasskey";
 import { isLocked } from "../../src/utopia/applock";
+import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "../../src/utopia/package";
 import { parseText } from "../../src/utopia/yaml";
@@ -346,7 +347,7 @@ defineNative("clipboard", { run: async ({ text }: Call) => {
   return void (await Clipboard.setStringAsync(text));
 } });
 defineNative("speak", { run: async ({ text }: Call) => {
-  return void Speech.speak(text);
+  return void Speech.speak(text, { language: speechTag() });
 } });
 defineNative("openUrl", { run: async ({ args, a }: Call) => {
   return void Linking.openURL(String(typeof args === "string" ? args : a.url));
@@ -391,7 +392,7 @@ defineNative("dictate", { run: async ({ a }: Call) => {
       STT.addListener("end", () => (off(), done(heard))),
     ];
     const off = () => subs.forEach((x) => x.remove());
-    STT.start({ lang: String(a.lang ?? "en-US"), interimResults: true, continuous: false });
+    STT.start({ lang: String(a.lang ?? speechTag()), interimResults: true, continuous: false });
   });
 }
 } });

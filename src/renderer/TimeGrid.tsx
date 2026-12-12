@@ -9,6 +9,8 @@ import { instant, layoutDay, wall } from "../utopia/calendar";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { theme } from "./theme";
 
+import { w as tw } from "../shell/strings/localize";
+import { locale } from "../shell/strings";
 const c = theme.color, web = Platform.OS === "web";
 type Row = Record<string, unknown>;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -16,7 +18,7 @@ const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 const addDays = (s: string, k: number) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d + k)); };
 const hhmm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 const hue = (v: unknown) => { let h = 0; for (const ch of String(v ?? "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return c.series[h % c.series.length]; };
-const label = (d: string, wide: boolean) => new Date(`${d}T12:00`).toLocaleDateString(undefined, wide ? { weekday: "short", day: "numeric" } : { weekday: "narrow", day: "numeric" });
+const label = (d: string, wide: boolean) => new Date(`${d}T12:00`).toLocaleDateString(locale(), wide ? { weekday: "short", day: "numeric" } : { weekday: "narrow", day: "numeric" });
 
 type Drag = { key: string; mode: "move" | "size"; dx: number; dy: number };
 type Ctx = { node: NodeApi; def: Row; H: number; snap: number; colW: number; drop: (r: Row, i: number, date: string, start: number, mins: number) => void };
@@ -57,7 +59,7 @@ function Block({ ctx, r, index, date, start, end, col, cols, top, color, drag, s
         delayLongPress={250}
         role="button"
         aria-label={`${title}, ${time}`}
-        accessibilityActions={[{ name: "earlier", label: `${snap} minutes earlier` }, { name: "later", label: `${snap} minutes later` }, { name: "prev", label: "Previous day" }, { name: "next", label: "Next day" }]}
+        accessibilityActions={[{ name: "earlier", label: tw("{snap} minutes earlier", { snap }) }, { name: "later", label: tw("{snap} minutes later", { snap }) }, { name: "prev", label: tw("Previous day") }, { name: "next", label: tw("Next day") }]}
         onAccessibilityAction={(e) => ({ earlier: () => nudge(-snap, 0), later: () => nudge(snap, 0), prev: () => nudge(0, -1), next: () => nudge(0, 1) })[e.nativeEvent.actionName as "earlier"]?.()}
         style={{ flex: 1, borderRadius: 6, backgroundColor: `${color}33`, borderLeftWidth: 3, borderLeftColor: color, paddingHorizontal: 4, paddingVertical: 2, overflow: "hidden", opacity: mine ? 0.85 : 1 }}>
         <Text numberOfLines={h > 34 ? 2 : 1} style={{ color: c.text, fontSize: 12, fontWeight: "600" }}>{title}</Text>
@@ -100,9 +102,9 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
   return (
     <View onLayout={(e: LayoutChangeEvent) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} style={[{ gap: 4 }, node.style]} {...node.a11y}>
       <View style={{ flexDirection: "row", paddingLeft: zone2 ? 0 : gutter }}>
-        {zone2 ? <Text numberOfLines={1} style={{ width: gutter, color: c.muted, fontSize: 10, alignSelf: "flex-end", paddingBottom: 4 }}>{zone2.split("/").pop()?.replace(/_/g, " ")} · here</Text> : null}
+        {zone2 ? <Text numberOfLines={1} style={{ width: gutter, color: c.muted, fontSize: 10, alignSelf: "flex-end", paddingBottom: 4 }}>{zone2.split("/").pop()?.replace(/_/g, " ")} · {tw("here")}</Text> : null}
         {days.map((d) => (
-          <Pressable key={d} style={{ width: colW, alignItems: "center", paddingVertical: 4 }} role="button" aria-label={new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+          <Pressable key={d} style={{ width: colW, alignItems: "center", paddingVertical: 4 }} role="button" aria-label={new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" })}
             onPress={() => (node.write(def.value, d), def.onDay && node.dispatch(def.onDay))}>
             <Text style={{ color: d === today ? c.accent : c.muted, fontSize: 12, fontWeight: d === today ? "700" : "500" }}>{label(d, colW > 44)}</Text>
           </Pressable>
@@ -113,7 +115,7 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
           {days.map((d) => (
             <View key={d} style={{ width: colW, gap: 2, paddingHorizontal: 1 }}>
               {indexed.filter(({ r }) => String(r[dk]).slice(0, 10) === d && !String(r[tk] ?? "")).map(({ r, i }) => (
-                <Pressable key={String(r.key ?? r.id ?? i)} onPress={() => def.action && node.dispatch(def.action, { path: def.data, index: i })} role="button" aria-label={`${node.string(r[k("titleKey", "title")])}, all day`}
+                <Pressable key={String(r.key ?? r.id ?? i)} onPress={() => def.action && node.dispatch(def.action, { path: def.data, index: i })} role="button" aria-label={tw("{title}, all day", { title: node.string(r[k("titleKey", "title")]) })}
                   style={{ backgroundColor: hue(r[ck]), borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 }}>
                   <Text numberOfLines={1} style={{ color: c.white, fontSize: 11, fontWeight: "600" }}>{node.string(r[k("titleKey", "title")])}</Text>
                 </Pressable>
@@ -128,7 +130,7 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
         </View>
         {days.map((d) => (
           <View key={d} style={{ width: colW, borderLeftWidth: 1, borderLeftColor: c.border }}>
-            <Pressable onPress={(e) => slot(d, e)} aria-label={`Add on ${d}`}>
+            <Pressable onPress={(e) => slot(d, e)} aria-label={tw("Add on {d}", { d })}>
               {Array.from({ length: h1 - h0 }, (_, i) => {
                 const hr = h0 + i, off = ws != null && we != null && (hr < ws || hr >= we);
                 return <View key={i} pointerEvents="none" style={{ height: H, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: off ? c.raised : "transparent" }} />;

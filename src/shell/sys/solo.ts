@@ -6,7 +6,8 @@ import { lockedApp } from "../../utopia/lock";
 import { isChild, setChild, showAsOne, soloApp, stopSolo } from "../../utopia/solo";
 import { apps, seeded, type Sys } from "./kit";
 
-const pkg = (id: unknown) => { const p = library.get(String(id ?? "")); if (!p) throw new Error("Choose an app first"); return p; };
+import { w } from "../strings/localize";
+const pkg = (id: unknown) => { const p = library.get(String(id ?? "")); if (!p) throw new Error(w("Choose an app first")); return p; };
 
 /** Settings › Show as one app (solo.ts): Utopia opens straight into one app and wears it; and apps of their own on the device's launcher (T12). */
 export const solo: Sys = {

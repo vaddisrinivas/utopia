@@ -5,6 +5,7 @@ import { Btn, Card, H, Muted, page, Row, toast } from "../../renderer/ui";
 import { trustKey } from "../../utopia/quick";
 import { names, voice, type VoiceAsk, type VoiceDone } from "../../utopia/voice";
 
+import { w } from "../../shell/strings/localize";
 /**
  * `utopia://voice/<open|run|add|ask>?app=…&action=…&text=…` (src/utopia/voice.ts): Google Assistant's shortcuts and the iPhone's fallback
  * when Utopia wasn't running. Opening and asking go straight on; a change asks every time, since a link can come from anywhere — unless it
@@ -23,21 +24,21 @@ export default function Voice() {
   useEffect(() => {
     void voice(r, mine).then((d) => (d.open?.startsWith("voice") ? setFirst(d) : finish(d)));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!first) return <Muted>One moment…</Muted>;
+  if (!first) return <Muted>{w("One moment…")}</Muted>;
   const { app, action: act, destructive } = names(r);
   return (
     <ScrollView contentContainerStyle={page}>
-      <Stack.Screen options={{ title: "From your assistant" }} />
+      <Stack.Screen options={{ title: w("From your assistant") }} />
       <Card>
-        <H>{r.do === "add" ? `Add “${r.text}” to ${app}?` : `Run ${act} in ${app}?`}</H>
-        {r.do === "run" && !!r.text && <Muted>With “{r.text}”.</Muted>}
+        <H>{r.do === "add" ? w("Add “{text}” to {app}?", { text: r.text, app }) : w("Run {act} in {app}?", { act, app })}</H>
+        {r.do === "run" && !!r.text && <Muted>{w("With “{text}”.", { text: r.text })}</Muted>}
         {r.do === "run" && Object.keys(r.args ?? {}).length ? <Muted>{Object.entries(r.args!).map(([k, v]) => `${k}: ${v}`).join(", ")}</Muted> : null}
-        {destructive ? <Muted>This takes something away; Undo or History may bring it back.</Muted> : null}
-        <Muted>Your assistant or a link asked for this.</Muted>
+        {destructive ? <Muted>{w("This takes something away; Undo or History may bring it back.")}</Muted> : null}
+        <Muted>{w("Your assistant or a link asked for this.")}</Muted>
       </Card>
       <Row>
-        <Btn label={r.do === "add" ? "Add it" : "Run it"} kind="primary" onPress={go} />
-        <Btn label="Not now" kind="ghost" onPress={() => router.replace("/")} />
+        <Btn label={r.do === "add" ? w("Add it") : w("Run it")} kind="primary" onPress={go} />
+        <Btn label={w("Not now")} kind="ghost" onPress={() => router.replace("/")} />
       </Row>
     </ScrollView>
   );

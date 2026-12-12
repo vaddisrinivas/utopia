@@ -6,6 +6,7 @@ import { link } from "../../brand";
 import app from "../../../apps/system/features.utopia.json";
 import type { Sys } from "./kit";
 
+import { w } from "../strings/localize";
 const web = Platform.OS === "web", ios = Platform.OS === "ios";
 /** A row (the package's own table): its label is the device scripts' test id, so keep it; `kind` is tried through native(), else RUN has its check. */
 type Feature = { label: string; icon: string; kind?: string; args?: unknown; note?: string; noteIos?: string };
@@ -21,36 +22,37 @@ const opt = <T>(name: () => T): T | null => {
 
 /** Things that only show their worth on a real phone, each with a check that says plainly whether it's ready and what to do next. */
 const RUN: Record<string, () => Promise<string>> = {
-  "Write a test NFC tag": async () => ((await native("nfc", { write: link("settings/features") })) === undefined ? "Written" : "Written: tap the tag to try it"),
-  "Push from outside": async () => { const r = await registerPush(); if (!r.ok) throw new Error(r.why ?? "Not available"); return "Ready: this phone can get push"; },
+  "Write a test NFC tag": async () => ((await native("nfc", { write: link("settings/features") })) === undefined ? w("Written") : w("Written: tap the tag to try it")),
+  "Push from outside": async () => { const r = await registerPush(); if (!r.ok) throw new Error(r.why ?? w("Not available")); return w("Ready: this phone can get push"); },
   "Place triggers (arrive / leave)": async () => {
-    if (web) throw new Error("Phones only: browsers and computers can't watch places");
+    if (web) throw new Error(w("Phones only: browsers and computers can't watch places"));
     const Loc = opt(() => require("expo-location") as typeof import("expo-location"));
-    if (!Loc) throw new Error("This build has no location");
+    if (!Loc) throw new Error(w("This build has no location"));
     const bg = await Loc.getBackgroundPermissionsAsync();
     if (!bg.granted) {
       const asked = (await Loc.requestForegroundPermissionsAsync()).granted && (await Loc.requestBackgroundPermissionsAsync()).granted;
-      if (!asked) throw new Error(`Set Location for Utopia to "Allow all the time"${ios ? ' ("Always")' : ""} in the phone's settings`);
+      if (!asked) throw new Error(w(ios ? 'Set Location for Utopia to "Allow all the time" ("Always") in the phone\'s settings' : 'Set Location for Utopia to "Allow all the time" in the phone\'s settings'));
     }
     const on = await Loc.hasStartedGeofencingAsync(GEOFENCE_TASK).catch(() => false);
-    return on ? "Ready, and watching your place rules" : "Ready: add a place rule in Workflows to start watching";
+    return on ? w("Ready, and watching your place rules") : w("Ready: add a place rule in Workflows to start watching");
   },
   "Home-screen widget": async () => {
-    if (web) throw new Error("Phones only: add Utopia to your home screen as an app instead");
+    if (web) throw new Error(w("Phones only: add Utopia to your home screen as an app instead"));
     const n = library.pinned().length;
-    return n ? `Shows numbers from your ${n} pinned app${n === 1 ? "" : "s"}` : "Pin an app first (long-press it on Home), then add the widget";
+    return n ? w(n === 1 ? "Shows numbers from your 1 pinned app" : "Shows numbers from your {n} pinned apps", { n }) : w("Pin an app first (long-press it on Home), then add the widget");
   },
   "Background runs": async () => {
-    if (web) throw new Error("Phones only: here they catch up each time you open Utopia");
+    if (web) throw new Error(w("Phones only: here they catch up each time you open Utopia"));
     const BT = opt(() => require("expo-background-task") as typeof import("expo-background-task"));
     const TM = opt(() => require("expo-task-manager") as typeof import("expo-task-manager"));
-    if (!BT || !TM) throw new Error("This build has no background runs");
-    if ((await BT.getStatusAsync()) !== BT.BackgroundTaskStatus.Available) throw new Error(ios ? "Turn on Background App Refresh for Utopia in the phone's settings" : "The phone restricts Utopia in the background: set its battery use to Unrestricted");
-    if (!(await TM.isTaskRegisteredAsync(TASK))) throw new Error("Not set up yet: close and reopen Utopia");
-    return (await backgroundRun()) ? "Ready, and one run just went through" : "Set up, but a run failed: see Diagnostics";
+    if (!BT || !TM) throw new Error(w("This build has no background runs"));
+    if ((await BT.getStatusAsync()) !== BT.BackgroundTaskStatus.Available) throw new Error(ios ? w("Turn on Background App Refresh for Utopia in the phone's settings") : w("The phone restricts Utopia in the background: set its battery use to Unrestricted"));
+    if (!(await TM.isTaskRegisteredAsync(TASK))) throw new Error(w("Not set up yet: close and reopen Utopia"));
+    return (await backgroundRun()) ? w("Ready, and one run just went through") : w("Set up, but a run failed: see Diagnostics");
   },
 };
 const show = (v: unknown) => (v === undefined ? "done" : typeof v === "string" ? (v.length > 60 ? `${v.slice(0, 60)}…` : v) : JSON.stringify(v));
+const english = (shown: unknown) => GROUPS.flatMap((g) => g.rows).find((r) => w(r.label) === shown)?.label ?? String(shown); // a row is tried by its English label whatever language it shows
 const one = (text?: string) => (text ? [{ text, tone: text.startsWith("✗") ? "bad" : "" }] : []); // a failure reads red, as before
 
 /** Settings › Phone features: every phone capability apps can use, grouped, each tried for real with Test; a ✗ says what to change. */
@@ -59,14 +61,14 @@ export const features: Sys = {
   warm: () => void (Object.keys(res).forEach((k) => delete res[k]), (play = "")),
   state: () => ({
     groups: GROUPS.map((g) => ({
-      title: g.title,
-      rows: g.rows.map((x) => ({ label: x.label, icon: x.icon, note: one((ios && x.noteIos) || x.note), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
+      title: w(g.title),
+      rows: g.rows.map((x) => ({ label: w(x.label), icon: x.icon, note: one(((ios && x.noteIos) || x.note) && w((ios && x.noteIos) || x.note || "")), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
     })),
   }),
   ops: {
-    busy: (a) => void (res[String(a.label)] = "…"),
+    busy: (a) => void (res[english(a.label)] = "…"),
     test: async (a) => {
-      const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === a.label);
+      const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === english(a.label));
       if (!x) return;
       try {
         const v = RUN[x.label] ? await RUN[x.label]() : await native(x.kind!, x.kind === "addEvent" ? { ...(x.args as object), at: new Date(Date.now() + 36e5).toISOString() } : x.args);
