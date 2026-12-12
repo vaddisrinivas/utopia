@@ -11,14 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Serve from / on brand.json's custom domain, else from /<repo> on github.io
         run: test -n "$(jq -r .domain brand.json)" || { jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json; }
       # the signed catalog from the apps branch; a fork without one ships the web app with no catalog (Discover lists the built-in tools)
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
         with: { ref: apps, path: public/catalog }
       # the tools' signed build from the `tools` branch (npm run build:tools on a machine holding .utopia-key): the web app fetches each family from /toolpack the first time one of its tools runs
@@ -30,7 +30,7 @@ jobs:
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
       # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with: { path: dist }
       - id: d
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
