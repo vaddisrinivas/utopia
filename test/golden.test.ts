@@ -36,7 +36,7 @@ it.each(apps.map((p) => [p.utopia.id, p] as const))("%s", async (id, pkg) => {
   const text = await golden(pkg, (a) => catalog.get(a), counts);
   if (process.env.GOLDEN_TWICE) expect(await golden(pkg, (a) => catalog.get(a), { ...counts }), `${id} is the same on a second run`).toBe(text);
   await expect(text).toMatchFileSnapshot(`golden/apps/${id}.txt`);
-});
+}, 60000); // a big app (Fitness: 105 actions over 211 computed values) walks for 15 s here, longer on a CI runner
 
 /** The catalog: its components and functions, and how many apps use each (a swap must keep every used one). */
 it.skipIf(only || shard !== 0)("catalog", async () => {

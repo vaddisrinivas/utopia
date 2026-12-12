@@ -9,5 +9,6 @@ export function parseCsv(src: string, d = ","): string[][] {
 }
 
 const needsQuote = (v: string, d: string) => v.includes(d) || /["\r\n]/.test(v) || /^\s|\s$/.test(v);
-const csvCell = (v: unknown, d = ",") => { const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return needsQuote(s, d) ? `"${s.replace(/"/g, '""')}"` : s; };
+/** @public used by the tools branch (packages/tools/dataLib), outside this tree */
+export const csvCell = (v: unknown, d = ",") => { const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return needsQuote(s, d) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const toCsv = (rows: unknown[][], d = ",") => rows.map((r) => r.map((v) => csvCell(v, d)).join(d)).join("\n");
