@@ -17,7 +17,7 @@ if [ -z "$O_APP" ] && { [ -n "$O_BUILD" ] || [ ! -d "$FILE" ] || [ ! -f ios/.uto
   export EXPO_PUBLIC_UTOPIA_DEBUG=1 LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 CI=1
   [ -d ios ] || { npx expo prebuild -p ios && echo "made by scripts/devices/ios.sh" > ios/.utopia-parity; } || die "prebuild failed"
   xcodebuild -workspace ios/Utopia.xcworkspace -scheme Utopia -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-    -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES -quiet || die "xcodebuild failed"
+    -derivedDataPath ios/build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES -quiet || die "xcodebuild failed"
   log "built $FILE"
 fi
 

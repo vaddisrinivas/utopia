@@ -1,0 +1,1 @@
+{ "id": "tool-count", "name": "Count", "summary": "Words and characters", "in": [{ "name": "text", "kind": "longtext" }] }

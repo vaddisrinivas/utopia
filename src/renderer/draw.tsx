@@ -1,13 +1,16 @@
-// Drawing as data: Svg, Skia, VegaChart and Rive. Every prop is plain JSON bound to the app's values, so a new visual needs no shell code.
+// Drawing as data: Svg, Skia, VegaChart, Rive and Scene3D. Every prop is plain JSON bound to the app's values, so a new visual needs no shell code.
 // Each heavy library loads the first time a screen uses it; where one can't run, the component says so in one line.
-import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
+import type { Engine } from "../../packages/native/scene3dEngine";
 import type { RiveProps } from "../../packages/native/RivePlayer";
 import { skiaReady } from "../../packages/native/skiaReady";
 import { bindSvg, cleanSvg, drawBlocked, parseDraw, vegaSpec } from "../utopia/draw";
+import { parseScene, srcBlocked, type Scene, type Tokens } from "../utopia/scene3d";
 import { vegaSvg } from "../utopia/vega";
 import { Guard } from "./Guard";
+import { DrawScene, Scene3DBar } from "./scene3dBar";
 import { KitHosts, useLoadable } from "./kit";
 import { useReduceMotion } from "./motion";
 import type { ComponentRenderer, NodeApi } from "./Surface";
@@ -50,15 +53,15 @@ const VegaChart: ComponentRenderer = ({ def, node }) => {
 const SkiaDraw = lazy(() => skiaReady().then(() => import("./SkiaDraw")));
 const Skia = Platform.OS === "web" && typeof WebAssembly === "undefined" ? null : SkiaDraw;
 /** The tap/drag position inside the canvas, in the drawing's own points. */
-type Point = { currentTarget?: unknown; nativeEvent: { locationX?: number; locationY?: number; clientX?: number; clientY?: number; buttons?: number } };
+export type Point = { currentTarget?: unknown; nativeEvent: { locationX?: number; locationY?: number; clientX?: number; clientY?: number; buttons?: number } };
 /** Where a touch or click landed inside the canvas, in the drawing's own points (a phone gives locationX; the web gives the page position); none from a key press. */
-const at = ({ nativeEvent: n, currentTarget }: Point): [number, number] | undefined => {
+export const at = ({ nativeEvent: n, currentTarget }: Point): [number, number] | undefined => {
   if (n.locationX != null) return [Math.round(n.locationX), Math.round(n.locationY ?? 0)];
   const r = (currentTarget as HTMLElement | undefined)?.getBoundingClientRect?.();
   return r && n.clientX != null ? [Math.round(n.clientX - r.left), Math.round((n.clientY ?? 0) - r.top)] : undefined;
 };
 /** An action with `ctx` added to its event context, so the app's ops read it (a tap's `x` and `y`, a Rive event's name). */
-const withCtx = (action: unknown, ctx: Record<string, unknown>) => {
+export const withCtx = (action: unknown, ctx: Record<string, unknown>) => {
   const a = action as { event?: { context?: object } };
   return a?.event ? { ...a, event: { ...a.event, context: { ...a.event.context, ...ctx } } } : action;
 };
@@ -99,4 +102,40 @@ const Rive: ComponentRenderer = ({ def, node }) => {
     </View>
   );
 };
-export const DRAW = { Svg, VegaChart, Skia: SkiaCanvas, Rive };
+/** The theme colours a scene may name instead of a hex. */
+export const tokens = (): Tokens => ({ ...Object.fromEntries(["accent", "accentText", "danger", "good", "warn", "text", "muted", "bg", "surface", "raised", "border", "white", "black"].map((k) => [k, c[k as "accent"]])), ...Object.fromEntries(c.series.map((x, i) => [`series${i}`, x])) });
+/** Each node's `onTap` by id, groups' parts included. */
+const taps = (list: unknown, out: Record<string, unknown> = {}) => {
+  for (const n of Array.isArray(list) ? list : []) if (n && typeof n === "object") { const o = n as Record<string, unknown>; if (o.onTap && typeof o.id === "string") out[o.id] = o.onTap; taps(o.children, out); }
+  return out;
+};
+
+/** A scene on screen: drag to look around, a tap says which node (or, for a plot, which copy) was hit. Plot3D and Scene3D both draw through it; `fallback` shows where 3D can't run, and `onProblem` hears why. */
+export function SceneView({ scene, node, live, tap, fallback, onProblem }: { scene: Scene; node: NodeApi; live: boolean; tap: (id: string) => void; fallback?: ReactNode; onProblem?: (message: string) => void }) {
+  const hosts = useContext(KitHosts), still = useReduceMotion(), [problem, setProblem] = useState(""), engine = useRef<Engine | null>(null), drag = useRef<[number, number] | null>(null), moved = useRef(false);
+  const move = (e: Point) => {
+    const p = at(e), last = drag.current;
+    if (p && last && (e.nativeEvent.buttons ?? 1) > 0) { if (p[0] !== last[0] || p[1] !== last[1]) moved.current = true; engine.current?.look(p[0] - last[0], p[1] - last[1]); drag.current = p; }
+  };
+  const report = (m: string) => { setProblem(m); onProblem?.(m); };
+  const view = <DrawScene scene={scene} still={still} fallback={fallback} onEngine={(e) => { engine.current = e; }} onProblem={report} />;
+  return (
+    <View style={[{ width: scene.width }, node.style]} {...node.a11y}>
+      {live ? <Pressable focusable accessibilityRole="button" onPointerMove={move as never}
+        onPressIn={(e) => { moved.current = false; drag.current = at(e as Point) ?? null; }} onPressOut={() => { drag.current = null; }}
+        onPress={(e) => { const p = at(e as Point), id = !moved.current && p ? engine.current?.pick(p[0], p[1]) : undefined; if (id) tap(id); }}>{view}</Pressable> : view}
+      {problem ? <Note>{problem}</Note> : null}
+      <Scene3DBar scene={scene} still={still} hosts={hosts} engine={engine} onProblem={report} />
+    </View>
+  );
+}
+
+/** Scene3D (ADR 0023): `nodes` (box, sphere, plane, cylinder, text, extrude, model, group), `lights`, a `camera`, an `environment`; a node's `onTap` runs with its `id`. three.js on WebGPU loads on first use. */
+const Scene3D: ComponentRenderer = ({ def, node }) => {
+  const hosts = useContext(KitHosts);
+  const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]);
+  const blocked = srcBlocked(scene.nodes, [], hosts), onTap = useMemo(() => taps(def.nodes), [def.nodes]);
+  if (blocked.length) return <Note>{`Model blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
+  return <SceneView scene={scene} node={node} live={scene.camera.kind !== "fixed" || Object.keys(onTap).length > 0} tap={(id) => onTap[id] && node.dispatch(withCtx(onTap[id], { id }))} />;
+};
+export const DRAW = { Svg, VegaChart, Skia: SkiaCanvas, Rive, Scene3D };

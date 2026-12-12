@@ -1,0 +1,42 @@
+# sweet-spot — Sweet Spot
+
+## data
+start #126ad2b777 score:number best:number level:number scores:[0] top:[0]
+computed /top = []
+reload same; reopen same
+without /score: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#title text="# 🎯 Sweet Spot"
+    Text#hint variant="caption" text="Tap (or press Space) when the bead is over the green …#c900679001
+    Game#play label="Sweet Spot: tap when the bead is inside the green zone." width=320 height=300 game=∅ score=0 level=0 onEnd={"event":{"name":"end"}}
+    Row#stats
+      Stat#s1 label="Score" value=0
+      Stat#s2 label="Best" value=0
+    Text#h2 text="## Best scores"
+    List#top
+      rows /top ×0
+
+## actions
+end args={}
+  /scores = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab28567773d"}]
+  /top = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab28567773d"}]
+  headless ok "Done" #fd9ca71ba5
+
+## expressions ×13
+{"@call":"abs","args":{"a":{"@path":"/self/vx"}}} → ! Unknown function abs
+{"@call":"formatString","args":{"value":"${score}"}} → "0"
+{"@call":"gt","args":{"a":{"@path":"/$even…#aa81158e25 → false
+{"@call":"gt","args":{"a":{"@path":"/self/x"},"b":290}} → false
+{"@call":"gte","args":{"a":{"@path":"/level"},"b":2}} → ! Unknown function gte
+{"@call":"gte","args":{"a":{"@path":"/v/hits"},"b":5}} → ! Unknown function gte
+{"@call":"gte","args":{"a":{"@path":"/v/misses"},"b":3}} → ! Unknown function gte
+{"@call":"lt","args":{"a":{"@path":"/self/x"},"b":30}} → true
+{"@call":"lte","args":{"a":{"@call":"abs",…#2cee5e0921 → ! Unknown function abs
+{"@call":"mul","args":{"a":10,"b":{"@path":"/v/streak"}}} → 0
+{"@call":"mul","args":{"a":{"@call":"abs",…#6aada1fed5 → ! Unknown function abs
+{"@call":"randInt","args":{"max":260,"min":60}} → ! Unknown function randInt
+{"@call":"take","args":{"list":{"@call":"s…#129802343a → []

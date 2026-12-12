@@ -1,0 +1,407 @@
+{
+ "name": "Basket Bounce",
+ "description": "Slide the basket under bouncing berries; the springy bar knocks them sideways. Miss three and it is over.",
+ "utopia": {
+  "v": 1,
+  "id": "basket-bounce",
+  "icon": "🧺",
+  "color": "#10b981",
+  "category": "Games",
+  "lists": {
+   "scores": {
+    "score": "number",
+    "outcome": "text"
+   }
+  },
+  "computed": {
+   "/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "by": "score",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "end": [
+    {
+     "add": "/scores",
+     "item": {
+      "score": {
+       "@path": "/$event/score"
+      },
+      "outcome": {
+       "@path": "/$event/outcome"
+      }
+     },
+     "top": true
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/best",
+       "to": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "level": 0,
+     "scores": [],
+     "top": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "play",
+       "stats"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🧺 Basket Bounce"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "text": "Drag to slide the basket, or use the arrow keys, and catch the berries.",
+      "variant": "caption"
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Basket Bounce: Drag to slide the basket, or use the arrow keys, and catch the berries.",
+      "width": 300,
+      "height": 460,
+      "score": {
+       "@path": "/score"
+      },
+      "level": {
+       "@path": "/level"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      },
+      "game": {
+       "seed": 5,
+       "world": {
+        "w": 300,
+        "h": 460,
+        "background": "#14342b",
+        "gravity": [
+         0,
+         520
+        ]
+       },
+       "values": {
+        "missed": 0
+       },
+       "entities": [
+        {
+         "id": "basket",
+         "tags": [
+          "basket"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#f59e0b",
+          "stroke": "#78350f",
+          "width": 2
+         },
+         "x": 150,
+         "y": 430,
+         "w": 70,
+         "h": 22,
+         "z": 2,
+         "body": {
+          "type": "kinematic"
+         }
+        },
+        {
+         "id": "spring",
+         "tags": [
+          "spring"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#34d399"
+         },
+         "x": 150,
+         "y": 250,
+         "w": 120,
+         "h": 10,
+         "angle": 0.25,
+         "body": {
+          "type": "static",
+          "bounce": 0.9
+         }
+        }
+       ],
+       "templates": {
+        "berry": {
+         "tags": [
+          "berry"
+         ],
+         "sprite": {
+          "shape": "circle",
+          "fill": "#e11d48",
+          "stroke": "#4c0519",
+          "width": 2
+         },
+         "x": {
+          "@call": "randInt",
+          "args": {
+           "min": 30,
+           "max": 270
+          }
+         },
+         "y": -10,
+         "w": 20,
+         "body": {
+          "type": "dynamic",
+          "bounce": 0.7,
+          "friction": 0.2,
+          "density": 1
+         }
+        }
+       },
+       "sounds": {
+        "catch": {
+         "hz": 660,
+         "ms": 90
+        },
+        "miss": {
+         "hz": 150,
+         "ms": 200,
+         "wave": "square"
+        }
+       },
+       "input": [
+        {
+         "from": "drag",
+         "to": "finger"
+        },
+        {
+         "from": "key:ArrowLeft",
+         "to": "steer",
+         "scale": -1
+        },
+        {
+         "from": "key:ArrowRight",
+         "to": "steer",
+         "scale": 1
+        }
+       ],
+       "rules": [
+        {
+         "every": "tick",
+         "for": "basket",
+         "then": [
+          {
+           "if": {
+            "@path": "/input/finger"
+           },
+           "then": [
+            {
+             "set": "/self/x",
+             "to": {
+              "@call": "mix",
+              "args": {
+               "a": {
+                "@path": "/self/x"
+               },
+               "b": {
+                "@path": "/input/fingerX"
+               },
+               "t": 0.35
+              }
+             }
+            }
+           ],
+           "else": [
+            {
+             "set": "/self/x",
+             "to": {
+              "@call": "clamp",
+              "args": {
+               "v": {
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@path": "/self/x"
+                 },
+                 "b": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@path": "/input/steer"
+                   },
+                   "b": 5
+                  }
+                 }
+                }
+               },
+               "min": 35,
+               "max": 265
+              }
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "every": 1.1,
+         "then": [
+          {
+           "spawn": "berry"
+          }
+         ]
+        },
+        {
+         "on": "collide",
+         "tags": [
+          "basket",
+          "berry"
+         ],
+         "then": [
+          {
+           "remove": "b"
+          },
+          {
+           "score": 10
+          },
+          {
+           "sound": "catch"
+          }
+         ]
+        },
+        {
+         "every": "tick",
+         "for": "berry",
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/self/y"
+           },
+           "b": 490
+          }
+         },
+         "then": [
+          {
+           "remove": "self"
+          },
+          {
+           "inc": "/v/missed"
+          },
+          {
+           "sound": "miss"
+          }
+         ]
+        },
+        {
+         "when": {
+          "@call": "gte",
+          "args": {
+           "a": {
+            "@path": "/v/missed"
+           },
+           "b": 3
+          }
+         },
+         "then": [
+          {
+           "lose": true
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "best",
+       "last"
+      ]
+     },
+     {
+      "id": "best",
+      "component": "Stat",
+      "label": "Best",
+      "value": {
+       "@path": "/best"
+      }
+     },
+     {
+      "id": "last",
+      "component": "Stat",
+      "label": "Score",
+      "value": {
+       "@path": "/score"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "tests": [
+  {
+   "name": "A finished game is kept and sets the best",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 30,
+      "outcome": "won"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 30,
+    "/scores/0/score": 30
+   }
+  }
+ ]
+}

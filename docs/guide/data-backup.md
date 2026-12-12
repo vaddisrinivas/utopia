@@ -85,8 +85,13 @@ Keep your sync code somewhere safe. Without it, a restore brings back apps and d
 2. Either tap **Show backups there** to list the backups in the chosen folder or account, newest first, and tap one; or tap **Import** and pick a file.
 3. Check the summary: "N apps (M new here) · K list items".
 4. Choose one:
+   - **One app only:** under the summary, tap an app to bring back just that app, as it was when the backup was made. The version it replaces goes to its History, so you can undo it. This is how you go back to a point in time for one app: backups are dated, so pick the date first.
    - **Merge:** keeps what you have and adds what the backup has. When both have changed the same thing, yours wins.
    - **Replace:** makes this device match the backup. Other apps here are removed. It asks "Yes, replace everything" first.
+
+### Is my backup good?
+
+Every backup to a folder or account is read back and opened right after it is written (a sealed one proves its key too, and each app is checked). Only then are older ones trimmed. If the check fails, Backup says so and the older backups stay. **Last verified backup {when} to {place}** shows the last one that passed. A file you export to this device can't be checked once it leaves, so it shows "Last backup".
 
 Notes:
 
@@ -124,6 +129,10 @@ Automatic backups run while Utopia is open everywhere, and in the background on 
 ## Limits
 
 - Automatic backups run only while Utopia is open, or when a phone wakes it in the background. They never run to a file.
-- A backup isn't encrypted unless you turn on **Encrypt with my sync code**: your keys and logins in it are sealed either way, your apps and data are not. Keep it somewhere private.
+- A backup file you save to this device isn't encrypted unless you turn on **Encrypt with my sync code**: your keys and logins in it are sealed either way, your apps and data are not. A backup kept in your Storage folder, Google Drive, Drime, WebDAV, OneDrive or Dropbox is sealed with your sync code like the rest of that storage (unless **Keep files readable** is on). Keep a file somewhere private.
 - OneDrive and Dropbox need a client id (above).
 - History is per device and holds 5 versions.
+
+## Recently removed
+
+When you remove an app, Utopia keeps it, with its data and History, on this device for 30 days (the last 5). Settings → Backup → **Recently removed apps** brings one back, or deletes them all for good. A locked app's data stays sealed there.

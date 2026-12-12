@@ -1,0 +1,361 @@
+{
+ "tier": 5,
+ "name": "Demo-grade",
+ "prompts": [
+  {
+   "id": "t5-quest",
+   "prompt": "A cooperative neighbourhood treasure hunt: clues found by scanning a QR code or typing a code, some clues locked until others are found, shared progress and points for everyone, who found what.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session shared by the group",
+     "kind": "session"
+    },
+    {
+     "id": "qr",
+     "what": "camera and scan for QR clues",
+     "kind": "perm",
+     "arg": "camera"
+    },
+    {
+     "id": "lock",
+     "what": "clues that unlock after others",
+     "kind": "text",
+     "arg": "needs|locked|unlock|after"
+    },
+    {
+     "id": "share",
+     "what": "shared progress",
+     "kind": "shares"
+    },
+    {
+     "id": "by",
+     "what": "who found what",
+     "kind": "text",
+     "arg": "found by|who|by"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-crm",
+   "prompt": "A small contracting business CRM: clients, jobs with a quote to paid process, invoices with money totals, reminders for follow-ups, and a dashboard of what I'm owed.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 3 list(s) of records",
+     "kind": "lists",
+     "arg": 3
+    },
+    {
+     "id": "rel",
+     "what": "jobs link to clients, invoices to jobs",
+     "kind": "relation"
+    },
+    {
+     "id": "states",
+     "what": "a job state process",
+     "kind": "state"
+    },
+    {
+     "id": "money",
+     "what": "amounts as money",
+     "kind": "money"
+    },
+    {
+     "id": "notify",
+     "what": "reminders",
+     "kind": "notify"
+    },
+    {
+     "id": "dash",
+     "what": "a dashboard of totals",
+     "kind": "computed"
+    },
+    {
+     "id": "screens",
+     "what": "at least 3 screens",
+     "kind": "screens",
+     "arg": 3
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-chores",
+   "prompt": "A fair chore planner for 4 housemates: chores with effort points, an assignment that evens out total effort per person, swap requests, a weekly rotation that runs on its own, and a fairness meter.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rotate",
+     "what": "a scheduled rotation",
+     "kind": "schedule"
+    },
+    {
+     "id": "fair",
+     "what": "a fairness or total-effort-per-person measure",
+     "kind": "text",
+     "arg": "fair|even|total|points|effort"
+    },
+    {
+     "id": "swap",
+     "what": "swap or trade requests",
+     "kind": "text",
+     "arg": "swap|trade"
+    },
+    {
+     "id": "rule",
+     "what": "no person double-booked or a rule check",
+     "kind": "rule"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-wedding",
+   "prompt": "A wedding planner: guests with RSVP, a budget with categories and money totals, a task checklist with due dates and reminders, a seating list, and a countdown.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 3 list(s) of records",
+     "kind": "lists",
+     "arg": 3
+    },
+    {
+     "id": "rel",
+     "what": "seating or tasks link to guests",
+     "kind": "relation"
+    },
+    {
+     "id": "money",
+     "what": "money totals",
+     "kind": "money"
+    },
+    {
+     "id": "notify",
+     "what": "reminders",
+     "kind": "notify"
+    },
+    {
+     "id": "count",
+     "what": "a countdown",
+     "kind": "component",
+     "arg": "Countdown"
+    },
+    {
+     "id": "screens",
+     "what": "at least 3 screens",
+     "kind": "screens",
+     "arg": 3
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-escape",
+   "prompt": "A classroom escape-room: a story with rooms and choices, puzzles that give keys, a team session with shared points, and a teacher view to reset.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session",
+     "kind": "session"
+    },
+    {
+     "id": "keys",
+     "what": "choices that give or need keys or flags",
+     "kind": "text",
+     "arg": "gives|needs|key|flag"
+    },
+    {
+     "id": "share",
+     "what": "shared team data",
+     "kind": "shares"
+    },
+    {
+     "id": "reset",
+     "what": "a reset action",
+     "kind": "action",
+     "arg": "reset|restart|new"
+    },
+    {
+     "id": "screens",
+     "what": "at least 3 screens",
+     "kind": "screens",
+     "arg": 3
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-shop",
+   "prompt": "A small shop back office: products with stock and SKU, customers, orders with states, low-stock alerts, invoices with money, a sales chart.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 3 list(s) of records",
+     "kind": "lists",
+     "arg": 3
+    },
+    {
+     "id": "rel",
+     "what": "orders link to customers and products",
+     "kind": "relation"
+    },
+    {
+     "id": "states",
+     "what": "an order state process",
+     "kind": "state"
+    },
+    {
+     "id": "money",
+     "what": "money handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "chart",
+     "what": "a chart of sales",
+     "kind": "component",
+     "arg": "Chart|Plot"
+    },
+    {
+     "id": "notify",
+     "what": "low-stock alert or reminder",
+     "kind": "notify"
+    },
+    {
+     "id": "screens",
+     "what": "at least 3 screens",
+     "kind": "screens",
+     "arg": 3
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-training",
+   "prompt": "A workplace training scenario with branching decisions, a score for each choice, a history of the path taken, and a branch-from-here button to try another way, for a team of 4 on their own phones.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session",
+     "kind": "session"
+    },
+    {
+     "id": "keys",
+     "what": "choices that give or need flags",
+     "kind": "text",
+     "arg": "gives|needs|flag"
+    },
+    {
+     "id": "hist",
+     "what": "history or look-back",
+     "kind": "text",
+     "arg": "history|back|earlier|previous"
+    },
+    {
+     "id": "branch",
+     "what": "branch from an earlier step",
+     "kind": "action",
+     "arg": "branch"
+    },
+    {
+     "id": "share",
+     "what": "shared data",
+     "kind": "shares"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t5-league",
+   "prompt": "A weekend quiz league: 6 players, 5 rounds, each round everyone answers in secret then reveals, points per round, a running table, and a replay of any round.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session with phases",
+     "kind": "session"
+    },
+    {
+     "id": "phases",
+     "what": "answer and reveal phases",
+     "kind": "text",
+     "arg": "reveal"
+    },
+    {
+     "id": "score",
+     "what": "a running score table",
+     "kind": "text",
+     "arg": "score|points|table"
+    },
+    {
+     "id": "hist",
+     "what": "replay of a round",
+     "kind": "text",
+     "arg": "history|replay|round"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

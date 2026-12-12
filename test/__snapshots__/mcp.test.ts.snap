@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`direction 2 — Utopia as an MCP server > the schemas are versioned: the fixed tools match their snapshot (a change needs a version bump) 1`] = `
+{
+  "tools": [
+    {
+      "description": "The apps this Utopia offers, each with its actions and their arguments.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object",
+      },
+      "name": "list_apps",
+    },
+    {
+      "description": "Read one app's data (its lists), by app id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "app",
+        ],
+        "type": "object",
+      },
+      "name": "read_app",
+    },
+    {
+      "description": "Put an event on an app's data-channel topic ("<app>.<event>"), for its workflows to hear.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {},
+          "topic": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "topic",
+        ],
+        "type": "object",
+      },
+      "name": "publish",
+    },
+  ],
+  "version": "1.0.0",
+}
+`;

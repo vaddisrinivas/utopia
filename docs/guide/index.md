@@ -20,6 +20,9 @@ Search above, or start here:
 
 - [Storage and sync](storage.md): this device, a folder, Google Drive, Drime, your own relay.
 - [Data and backup](data-backup.md): back up, restore, undo.
+- [Conflicts](conflicts.md): two devices changed the same thing; compare and choose.
+- [App file tools](app-tools.md): check, rename, format and trace an app file; editor support; spreadsheet to app.
+- [Data model](data-model.md): relations, delete rules, unique fields, drafts, checks and process states.
 - [Import](importers.md): Notion, Todoist, Google Keep, Apple Notes, CSV.
 - [Calendars](calendars.md): day, week and month views, repeats, time zones, invites; sync with Google Calendar, CalDAV, .ics and your phone.
 - [Search](search.md): one search across all your apps.
@@ -28,6 +31,7 @@ Search above, or start here:
 ## Apps working together
 
 - [Connectors](connectors.md): your MCP servers (Composio, Pipedream, Nango, your own), for apps, Workflows and the Assistant.
+- [Sessions, stories and quests](sessions.md): games, stories and hunts you can leave and come back to; every step kept.
 - [Workflows](workflows.md): rules on items, time, battery, network, place and outside services.
 - [Apps that add to Utopia](shell-contributions.md): a Settings screen, home card, richer widget, shortcuts, types and categories as data; shell profiles.
 - [App logic](app-logic.md): functions, sub-actions, scripts and offline pages inside an app file.
@@ -38,12 +42,14 @@ Search above, or start here:
 - [Share into Utopia](share-into.md): send things from other apps into a list.
 - [Sharing and roles](sharing.md): live shared data with other people.
 - [Background runs](background-runs.md) and the [always-on runner](runner.md).
+- [Bots and scripts](bots.md): a bot on another computer reads and adds to one shared app.
 - [MCP](mcp.md): MCP servers as connectors, and agents reaching your apps.
 
 ## Make it yours
 
 - [Home screen and widgets](home.md)
 - [Themes and accessibility](themes-accessibility.md)
+- [Accessibility conformance (WCAG 2.2 AA)](accessibility-conformance.md)
 - [Languages](languages.md): eleven languages, right to left, Translate this app.
 - [One app only](one-app.md) and [child apps](child-apps.md)
 
@@ -52,6 +58,7 @@ Search above, or start here:
 - [Writing, links and sketches](writing.md): rich text, checklists, [[note links]], folders, drawing, text from a photo.
 - [Barcodes and QR codes](barcodes.md)
 - [Drawing, charts and animation](drawing.md)
+- [Games](games.md): a whole game as JSON (entities, physics, input, rules, sounds, levels); scores kept as app data.
 - [Health data](health.md)
 
 ## Publishing
@@ -66,3 +73,4 @@ Generated from the code, for people making apps: [app file](../reference/app-fil
 ## Your own build
 
 - [Make your own Utopia](fork.md): fork it and ship it as your own app, with your name, sign-ins, starter apps and AI server.
+- [Custom builds](custom-builds.md): make your own build on this machine from one profile: platforms, features, limits and controls, signed.

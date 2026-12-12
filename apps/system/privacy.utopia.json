@@ -14,7 +14,9 @@
       "leave": [{ "native": "sys.privacy.leave" }],
       "cancel": [{ "native": "sys.privacy.cancel" }],
       "forget": [{ "native": "sys.privacy.forget", "args": { "id": { "@path": "/$event/id" } } }],
-      "forgetAll": [{ "native": "sys.privacy.forgetAll" }]
+      "forgetAll": [{ "native": "sys.privacy.forgetAll" }],
+      "copyEgress": [{ "native": "sys.privacy.copyEgress" }],
+      "copyAudit": [{ "native": "sys.privacy.copyAudit" }]
     }
   },
   "messages": [
@@ -25,8 +27,10 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          { "id": "root", "component": "Column", "children": ["intro", "relock", "empty", "list", "all"] },
+          { "id": "root", "component": "Column", "children": ["intro", "managed", "relock", "empty", "list", "all", "exports", "leavesTitle", "leaves"] },
           { "id": "intro", "component": "Text", "variant": "caption", "text": "What each app may use, read, call and share. Kept on this device." },
+          { "id": "managed", "component": "Column", "children": { "componentId": "managedText", "path": "/$sys/privacy/managed" } },
+          { "id": "managedText", "component": "Text", "variant": "caption", "text": "Managed by your administrator: some choices are fixed." },
           { "id": "relock", "component": "Row", "align": "center", "children": ["relockWhat", "relockBtn"] },
           { "id": "relockWhat", "component": "Column", "weight": 1, "children": ["relockTitle", "relockSub"] },
           { "id": "relockTitle", "component": "Text", "text": "Locked apps lock again after" },
@@ -37,7 +41,7 @@
           { "id": "emptyText", "component": "Text", "variant": "caption", "text": "No apps installed." },
           { "id": "list", "component": "Column", "children": { "componentId": "app", "path": "/$sys/privacy/list" } },
           { "id": "app", "component": "Card", "child": "appBody" },
-          { "id": "appBody", "component": "Column", "children": ["head", "perms", "used", "called", "calls", "stops", "none", "share", "ask", "forget"] },
+          { "id": "appBody", "component": "Column", "children": ["head", "perms", "used", "opens", "called", "calls", "stops", "none", "share", "ask", "forget"] },
           { "id": "head", "component": "Row", "align": "center", "children": ["tile", "headText", "revoke"] },
           { "id": "revoke", "component": "Row", "children": { "componentId": "revokeBtn", "path": "revoke" } },
           { "id": "revokeBtn", "component": "Button", "variant": "borderless", "child": "revokeText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "revoke", "context": { "id": { "@path": "id" } } } } },
@@ -51,6 +55,8 @@
           { "id": "permText", "component": "Text", "weight": 1, "text": { "@call": "formatString", "args": { "value": "Can use ${what}" } } },
           {"id": "permBtn", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "@accessibility": {"label": {"@path": "label"}}, "action": {"event": {"name": "allow", "context": {"id": {"@path": "id"}, "p": {"@path": "p"}, "on": {"@path": "on"}}}}},
           { "id": "used", "component": "Column", "children": { "componentId": "usedText", "path": "used" } },
+          { "id": "opens", "component": "Column", "children": { "componentId": "opensText", "path": "opens" } },
+          { "id": "opensText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
           { "id": "usedText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
           { "id": "called", "component": "Column", "children": { "componentId": "calledText", "path": "called" } },
           { "id": "calledText", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
@@ -83,7 +89,17 @@
           { "id": "forgetText", "component": "Text", "text": "Clear this app's call log" },
           { "id": "all", "component": "Column", "children": { "componentId": "allBtn", "path": "/$sys/privacy/any" } },
           { "id": "allBtn", "component": "Button", "variant": "borderless", "child": "allText", "action": { "event": { "name": "forgetAll" } } },
-          { "id": "allText", "component": "Text", "text": "Clear all call logs" }
+          { "id": "allText", "component": "Text", "text": "Clear all call logs" },
+          { "id": "exports", "component": "Row", "children": ["egressBtn", "auditBtn"] },
+          { "id": "egressBtn", "component": "Button", "variant": "borderless", "child": "egressText", "action": { "event": { "name": "copyEgress" } } },
+          { "id": "egressText", "component": "Text", "text": "Copy call log (CSV)" },
+          { "id": "auditBtn", "component": "Button", "variant": "borderless", "child": "auditText", "action": { "event": { "name": "copyAudit" } } },
+          { "id": "auditText", "component": "Text", "text": "Copy permission changes (CSV)" },
+          { "id": "leavesTitle", "component": "Text", "variant": "h3", "text": "What leaves this device" },
+          { "id": "leaves", "component": "Column", "children": { "componentId": "flow", "path": "/$sys/privacy/leaves" } },
+          { "id": "flow", "component": "Column", "children": ["flowTitle", "flowSub"] },
+          { "id": "flowTitle", "component": "Text", "text": { "@path": "title" } },
+          { "id": "flowSub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } }
         ]
       }
     }

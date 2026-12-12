@@ -1,0 +1,15 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "family",
+  "description": "Kids and family: a short list of apps, no AI, no network, no sensitive permissions, controls locked",
+  "platforms": ["android-apk", "ios"],
+  "features": { "natives": ["camera"], "sync": [], "ai": [], "connectors": [] },
+  "apps": { "starters": ["my-day", "habits", "notes"], "allow": ["my-day", "habits", "notes", "bedtime-routine", "allowance-tracker"] },
+  "limits": { "egress": [], "maxApps": 8, "storageMB": 20, "aiPerDay": 0 },
+  "controls": {
+    "deny": ["location", "contacts", "calendar", "microphone", "sms", "health", "bluetooth", "nfc", "serial", "background", "web", "flows"],
+    "sources": [],
+    "relays": [],
+    "hide": ["create", "chat", "discover", "settings/sources", "settings/connections", "settings/import", "settings/features", "settings/solo"]
+  }
+}

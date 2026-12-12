@@ -25,7 +25,7 @@ newer data kept: 2
     Row#stats
       Stat#stat_done label="Done" value=1
       Stat#stat_total label="Habits" value=2
-      Stat#stat_best label="Best streak" value=4
+      Stat#stat_best score=true label="Best streak" value=4
     Row#level align="center"
       Badge#lvl text="⭐ Level 1" tone="accent"
       Text#lvl_xp text="30 XP · 70 to the next level" variant="caption" weight=1

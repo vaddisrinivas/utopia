@@ -1,56 +1,80 @@
 # A release from a version tag: push v1.2.0 (matching app.json's version) and this builds and publishes, for this repo's brand.json
 # (docs/guide/fork.md): the web app on GitHub Pages, the Android APK and AAB, and the Mac app, attached to a GitHub release.
-# Android is signed with your upload key when these secrets are set, else with a debug key (fine to sideload, refused by Play):
+# Android is signed with your upload key; without these secrets the Android job fails (a release is never signed with the public debug key):
 #   ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# Tag only after the device checks pass on a Mac (README "Releasing": Android, iPhone, iPad, the Mac app); here web and Windows browsers must pass too.
+# A tag is accepted only when its commit already passed the whole of CI on main (ci.yml: checks, tests, browser checks and the device matrix on Android, iOS, the Mac app and
+# Windows). The release does not test again: it builds, smoke-tests each artifact, scans, signs, attests and publishes (docs/maintainer/release.md).
 # The Mac app is ad-hoc signed (first open: right-click › Open). iOS needs Xcode and your Apple team: build it on a Mac (README).
 name: Release
 on:
   push: { tags: ["v*"] }
   workflow_dispatch: { inputs: { tag: { description: "Tag to release, e.g. v1.2.0", required: true } } }
-permissions: { contents: write, pages: write, id-token: write }
+permissions: {} # every job declares what it needs
 concurrency: { group: release, cancel-in-progress: false }
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
+  # The gate: the tag's commit must have passed the full CI on main. Nothing else in this workflow re-runs those checks.
   check:
+    name: check
     runs-on: ubuntu-latest
+    permissions: { contents: read, actions: read } # read the tag's commit and the CI runs
+    outputs:
+      sha: "${{ steps.gate.outputs.sha }}" # the commit every job below builds
+      tools: "${{ steps.tools.outputs.sha }}" # the tools branch commit this release is built with and ships with
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
+      - name: The tag's commit passed the full CI
+        id: gate
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha) || { echo "::error::no tag or commit named $TAG"; exit 1; }
+          OK=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --event push --status success --limit 5 --json databaseId --jq length)
+          if [ "$OK" = 0 ]; then
+            echo "::error::$TAG is $SHA, and the CI workflow has no successful run for that commit. Push it to main, wait for CI (its checks and the device matrix) to pass, then tag again, or dispatch this workflow for the tag."
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ steps.gate.outputs.sha }}" }
       - name: The tag matches app.json's version
         run: test "$TAG" = "v$(jq -r .expo.version app.json)" || { echo "::error::tag $TAG but app.json says v$(jq -r .expo.version app.json)"; exit 1; }
-      # the same checks as CI (ci.yml), with the tools branch laid over the checkout
-      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
-      - run: npm run brand:check
-      - run: npm run typecheck && npm run lint && npm test
-      - run: npm audit --audit-level=high
-      - run: npm run knip
-
-  devices:
-    needs: check
-    uses: ./.github/workflows/devices.yml
-    with: { fast: true }
+      - name: Pin the tools branch commit this release ships
+        id: tools
+        run: git fetch --depth 1 origin tools && echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
 
   web:
-    needs: [check, devices] # the live site changes only after every device passed
+    name: web
+    needs: check
+    permissions: { contents: read, pages: write, id-token: write } # deploy Pages with an OIDC token
     uses: ./.github/workflows/pages.yml
+    with: { tools: "${{ needs.check.outputs.tools }}", ref: "${{ needs.check.outputs.sha }}" }
 
   android:
+    name: android
     needs: check
     runs-on: ubuntu-latest
+    permissions: { contents: read } # checkout
+    environment: release # holds the four signing secrets; requires approval (docs/maintainer/ci.md, Repository settings)
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v5
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.sha }}" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, package-manager-cache: false }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
-      - name: The upload key, when set
-        env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
-        run: if [ -n "$KS" ]; then printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; fi
+      - name: The upload key (required)
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}", KP: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}", KA: "${{ secrets.ANDROID_KEY_ALIAS }}" }
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ] || [ -z "$KA" ]; then
+            echo "::error::Android signing secrets are missing (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). A release is never signed with the debug key. See docs/maintainer/release.md."
+            exit 1
+          fi
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks" && echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       # The drawing libraries' C++ builds (Skia above all) outgrow the runner: free disk, add swap, log memory and disk each minute.
       - run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
@@ -62,52 +86,74 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - uses: actions/upload-artifact@v4
+      - name: Smoke test the APK and the AAB
+        run: |
+          scripts/smoke-release.sh apk dist-native/android/*.apk "${TAG#v}" "$(jq -r .id brand.json)"
+          scripts/smoke-release.sh aab dist-native/android/*.aab
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: android, path: dist-native/android/*, if-no-files-found: error }
 
   mac:
+    name: mac
     needs: check
     runs-on: macos-latest
+    permissions: { contents: read } # checkout
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.sha }}" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, package-manager-cache: false }
       - run: npm ci
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
-        with: { ref: apps, path: public/catalog }
-      - uses: actions/checkout@v7 # the tools' signed build rides in the Mac app, so its tools work offline from the start
+        with: { persist-credentials: false, ref: apps, path: public/catalog }
+      # the tools' signed build rides in the Mac app, so its tools work offline from the start
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
-        with: { ref: tools, path: .tools }
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.tools }}", path: .tools }
       - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
         continue-on-error: true
       - name: This repo ships its tool pack (a fork without a tools branch may not)
         run: |
           test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
       - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
-      - uses: actions/upload-artifact@v4
+      - run: scripts/scan-release.sh dist-mac/*.dmg && scripts/smoke-release.sh dmg dist-mac/*.dmg "${TAG#v}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }
 
   # The software bill of materials (CycloneDX) of the locked production dependencies, attached to the release as sbom.json
   sbom:
+    name: sbom
     needs: check
     runs-on: ubuntu-latest
+    permissions: { contents: read } # checkout
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.sha }}" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, package-manager-cache: false }
       - run: npm ci
       - run: npx --yes @cyclonedx/cyclonedx-npm@7 --omit dev --ignore-npm-errors --output-format JSON --output-file sbom.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: sbom, path: sbom.json, if-no-files-found: error }
 
   publish:
-    needs: [devices, web, android, mac, sbom]
+    name: publish
+    needs: [check, web, android, mac, sbom]
     runs-on: ubuntu-latest
+    permissions: { contents: write, id-token: write, attestations: write } # the release, keyless signing, build attestations
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.sha }}" }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ needs.check.outputs.tools }}", path: .tools }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { path: out }
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Name the files after the app and version, add checksums, publish the release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -117,11 +163,23 @@ jobs:
           cp out/android/*.aab "rel/$FILE-$V.aab"
           cp out/mac/*.dmg "rel/$FILE-$V-mac.dmg"
           cp out/sbom/sbom.json rel/sbom.json
-          (cd rel && sha256sum * > SHA256SUMS)
           DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
           SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN/" || echo "https://${OWNER,,}.github.io/$REPO/")
+          scripts/smoke-release.sh site "$SITE" # the web job deployed it a moment ago
+          # The tool pack as shipped: the signed families and index of the tools commit this release was built with, and which app versions may load it
+          T=$(jq -r .version .tools/packages/tools/package.json); TC=$(git -C .tools rev-parse HEAD)
+          tar -czf "rel/$FILE-$V-toolpack.tar.gz" -C .tools/dist .
+          jq -n --arg app "$V" --arg tp "$T" --arg commit "$TC" --arg index "$(sha256sum .tools/dist/index.json | cut -d' ' -f1)" --arg pub "$(jq -r .publisher .tools/dist/index.json)" \
+            '{app: $app, minApp: $app, toolpack: {version: $tp, commit: $commit, indexSha256: $index, publisher: $pub}}' > rel/toolpack-compat.json
+          scripts/scan-release.sh rel/*.apk rel/*.aab "rel/$FILE-$V-toolpack.tar.gz" # no source maps, keys or debuggable build in what ships; a finding stops the release
+          (cd rel && sha256sum -- * > SHA256SUMS)
+          cosign sign-blob --yes --bundle rel/SHA256SUMS.sigstore.json rel/SHA256SUMS # keyless: this workflow's identity, logged in Sigstore's public log
           printf '%s\n' "**$NAME $V**" "" \
             "- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play." \
             "- **Mac:** \`$FILE-$V-mac.dmg\`: drag it to Applications, then right-click › Open the first time." \
-            "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`. \`sbom.json\` lists every dependency (CycloneDX)." > notes.md
-          gh release create "$TAG" rel/* --title "$NAME $V" --notes-file notes.md --verify-tag
+            "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`, signed as \`SHA256SUMS.sigstore.json\`; every file has a build attestation. \`sbom.json\` lists every dependency (CycloneDX). \`$FILE-$V-toolpack.tar.gz\` is the tool pack this version shipped with (\`toolpack-compat.json\`). How to verify: docs/maintainer/release.md." > notes.md
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with: { subject-path: "rel/*" }
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$TAG" rel/* --title "$(jq -r .name brand.json) ${TAG#v}" --notes-file notes.md --verify-tag

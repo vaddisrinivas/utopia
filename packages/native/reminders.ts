@@ -3,6 +3,8 @@ import { Alert, AppState, Linking, Platform } from "react-native";
 import type { Note } from "../../src/utopia/device";
 import { mac, type Mac } from "./mac";
 import { repeatOf, type Repeat } from "../../src/utopia/package";
+import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "../../src/utopia/attention";
+import { w } from "../../src/shell/strings/localize";
 import { BRAND } from "../../src/brand";
 import { saveFailed } from "../../src/utopia/storage";
 import type { VoiceAsk, VoiceDone } from "../../src/utopia/voice";
@@ -14,7 +16,7 @@ import type { VoiceAsk, VoiceDone } from "../../src/utopia/voice";
  * shown through the service worker. The Mac app (desktop/mac) holds them as a phone does, so they come with its window closed.
  * Whatever comes due lands in the inbox at its own time, on every platform.
  */
-export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; v: string; image?: string } & Buttons;
+export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; v: string; image?: string; urgency?: Urgency; item?: { list: string; id: string } } & Buttons;
 /** What its buttons do (see `act`): `run` a request (notify_me), else the app's `done` / `log` action; Log and Reply add to its list without one. */
 type Buttons = { run?: VoiceAsk; done?: string; log?: string };
 type Inbox = (n: Omit<Note, "at">, at: number) => void;
@@ -84,6 +86,20 @@ function slots(r: Reminder, now: number): Slot[] {
   return out;
 }
 
+/** What the OS is handed (attention.ts): urgent ones and the day's first few normal ones, one at their time; the low ones and the overflow wait in the inbox, and one digest a day names them. */
+function handed(all: Slot[], now: number): Slot[] {
+  const items = all.map((s) => ({ s, at: s.at, urgency: s.r.urgency })), over = overCap(items), days = new Map<string, Slot[]>();
+  for (const i of items) if (over.has(i)) { const d = new Date(i.at).toDateString(); days.set(d, [...(days.get(d) ?? []), i.s]); }
+  const digests = [...days].flatMap(([, held]) => {
+    const dg = digestOf(held.map((s) => ({ app: s.r.app })), (a) => a), at = digestAt(held[0].at, now);
+    if (!dg || held.every((s) => s.at < now)) return [];
+    const r: Reminder = { app: "utopia", id: "digest", title: BRAND.name, body: w("{n} quieter reminders today: {apps}", { n: dg.count, apps: dg.apps }), start: at, at, v: `digest${new Date(at).toDateString()}` };
+    // its words are in its id: a new one when they change
+    return [{ id: `utopia:digest:${new Date(at).toDateString()}:${dg.apps}`, at, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at }, r } satisfies Slot];
+  });
+  return [...items.filter((i) => !over.has(i)).map((i) => i.s), ...digests].sort((x, y) => x.at - y.at);
+}
+
 /** Where the OS holds them: a phone's scheduler, or the Mac app's notification centre (same ids and triggers); none in a browser. */
 type Holder = { allow(): Promise<boolean>; ids(): Promise<string[]>; cancel(id: string): Promise<unknown>; add(s: Slot): Promise<unknown> };
 const phone: Holder = {
@@ -91,7 +107,7 @@ const phone: Holder = {
   ids: async () => (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
-    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log } } } }),
+    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency } } } }),
 };
 const onMac = (m: Mac): Holder => ({
   allow: () => m.call("notify", { ask: true }),
@@ -112,7 +128,7 @@ export function plan(): Promise<void> {
       if (next < Infinity) timer = setTimeout(() => void tick(true), Math.max(0, Math.min(next - now, 2 ** 31 - 1)));
     }
     if (!os) return;
-    const want = list.flatMap((r) => slots(r, now)).sort((x, y) => x.at - y.at).slice(0, CAP), ids = new Set(want.map((s) => s.id));
+    const want = handed(list.flatMap((r) => slots(r, now)).sort((x, y) => x.at - y.at), now).slice(0, CAP), ids = new Set(want.map((s) => s.id));
     const have = new Set((await os.ids()).filter((i) => i.startsWith("utopia:")));
     for (const i of have) if (!ids.has(i)) await os.cancel(i);
     for (const s of want) if (!have.has(s.id)) await os.add(s);
@@ -128,7 +144,7 @@ export function due(now = Date.now()): Reminder[] {
     if (!(r.at <= now)) return [r];
     const times: number[] = [];
     for (let t: number | undefined = r.at; t !== undefined && t <= now; t = after(r, t)) times.push(t);
-    times.slice(-10).forEach((t) => inbox({ app: r.app, title: r.title, body: r.body }, t));
+    times.slice(-10).forEach((t) => inbox({ app: r.app, title: r.title, body: r.body, key: `${r.app}/${r.id}`, src: { kind: "reminder", id: r.id, due: t, ...(r.repeat && { repeat: Array.isArray(r.repeat) ? "weekdays" : r.repeat }) }, expires: t + NOTICE_DAYS * DAY, ...(r.urgency === "low" && { info: true }) }, t));
     hit.push(r);
     const next = after(r, now);
     return next === undefined ? [] : [{ ...r, at: next }];
@@ -174,6 +190,7 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
   const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, repeat = repeatOf(a.repeat);
   const start = (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
   const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: Math.random().toString(36).slice(2, 10), ...(repeat && { repeat }), ...(typeof a.image === "string" && { image: a.image }),
+    ...(a.urgency != null && { urgency: urgencyOf(a.urgency) }), ...(!!a.item && typeof a.item === "object" && typeof (a.item as { list?: unknown }).list === "string" && { item: { list: String((a.item as { list: string }).list), id: String((a.item as { id?: unknown }).id ?? "") } }),
     ...(!!a.run && typeof a.run === "object" && { run: a.run as VoiceAsk }), ...(typeof a.done === "string" && { done: a.done }), ...(typeof a.log === "string" && { log: a.log }) };
   const at = after(r, now);
   if (at === undefined) {
@@ -201,14 +218,42 @@ export function forgetReminders(app: string) {
   void plan().catch(() => undefined);
 }
 
+/** An item's reminder is over when its row is gone or marked done (`done` true, or a `due`/`at` in the past is not enough: only the app's own word counts). */
+const over = (r: Reminder, data: Record<string, unknown>) => {
+  if (!r.item) return false;
+  const rows = data[r.item.list];
+  if (!Array.isArray(rows)) return false;
+  const row = rows.find((x) => x && typeof x === "object" && String((x as { id?: unknown }).id) === r.item!.id) as { done?: unknown } | undefined;
+  return !row || row.done === true;
+};
+/** Saved data changed: reminders about an item that is now done or deleted go, and their notices with them (they would be stale news). Returns the ids ended. */
+export function settle(app: string, data: Record<string, unknown>, drop: (key: string) => void = () => undefined): string[] {
+  const list = reminders(), gone = list.filter((r) => r.app === app && over(r, data));
+  if (!gone.length) return [];
+  save(list.filter((r) => !gone.includes(r)));
+  gone.forEach((r) => drop(`${app}/${r.id}`));
+  void plan().catch(() => undefined);
+  return gone.map((r) => r.id);
+}
+
+/** Why a reminder did or will not come, in codes the inbox puts in words (attention.ts `whyNot`): the OS's permission, a quiet mode, the platform, the day's limit, never planned. */
+export async function diagnose(r: Reminder, hushedNow: boolean, now = Date.now()) {
+  const os = await holder(), granted = web() ? (globalThis.Notification?.permission === "granted" ? true : globalThis.Notification?.permission === "denied" ? false : null) : await Notifications.getPermissionsAsync().then((p) => p.granted).catch(() => null);
+  const slot = slots(r, now), all = reminders().flatMap((x) => slots(x, now)), items = all.map((s) => ({ s, at: s.at, urgency: s.r.urgency })), capped = overCap(items);
+  const mine = items.filter((i) => i.s.r === r || (i.s.r.app === r.app && i.s.r.id === r.id));
+  const held = os ? new Set(await os.ids()) : new Set<string>();
+  return whyNot({ granted, platform: web() && !os ? "web" : "phone", hushed: hushedNow && r.urgency !== "urgent", scheduled: slot.some((x) => held.has(x.id)), over: mine.length > 0 && mine.every((i) => capped.has(i)) && r.urgency !== "low", low: r.urgency === "low", past: after(r, now) === undefined });
+}
+
 /** Start-up, once saved data is readable: what came due while Utopia was closed goes to the inbox, and the OS is topped up. Again on each return. */
-export function startReminders(note: Inbox) {
+export function startReminders(note: Inbox, hooks?: { onSave(f: (app: string, before: unknown, after: Record<string, unknown>) => void): () => void; drop(key: string): void }) {
   inbox = note;
   void tick(false);
+  const unsave = hooks?.onSave((app, _, after) => void settle(app, after, hooks.drop));
   const subs = [AppState.addEventListener("change", (s) => void (s === "active" && tick(true))), ...(web() ? [] : [Notifications.addNotificationReceivedListener(() => void due())])];
   const heard = (e: StorageEvent) => void (e.key === KEY && plan().catch(() => undefined)); // another tab changed the list
   globalThis.addEventListener?.("storage", heard);
-  return () => (subs.forEach((s) => s.remove()), globalThis.removeEventListener?.("storage", heard), clearTimeout(timer));
+  return () => (subs.forEach((s) => s.remove()), unsave?.(), globalThis.removeEventListener?.("storage", heard), clearTimeout(timer));
 }
 
 // --- buttons on a notification: they run without opening Utopia (docs/guide/voice.md) ---

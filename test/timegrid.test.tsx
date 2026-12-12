@@ -64,6 +64,16 @@ describe("TimeGrid", () => {
     await drag(foot, 0, 22); // half an hour longer
     expect(last()).toMatchObject({ id: "a", time: "09:00", mins: 45 });
   });
+  it("Alt+arrows move a focused block like a drag (the keyboard's way)", async () => {
+    const rt = show(), last = () => (rt.data as { ui: { last: unknown } }).ui.last;
+    const block = screen.getByLabelText("Standup, 09:00–09:15");
+    await act(async () => fireEvent.keyDown(block, { key: "ArrowDown" })); // no Alt: plain arrows scroll, nothing moves
+    expect(last()).toEqual({});
+    await act(async () => fireEvent.keyDown(block, { key: "ArrowRight", altKey: true }));
+    expect(last()).toMatchObject({ id: "a", date: "2026-12-08", time: "09:00" });
+    await act(async () => fireEvent.keyDown(screen.getByLabelText("Standup, 09:00–09:15"), { key: "ArrowDown", altKey: true }));
+    expect(last()).toMatchObject({ id: "a", time: "09:15" });
+  });
   it("a block moved within its day drags on from where it is now", async () => {
     show(APPLY);
     const drag = async (label: string, dy: number) => {

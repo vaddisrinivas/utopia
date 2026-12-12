@@ -7,6 +7,9 @@ import { useReduceMotion } from "./motion";
 import type { ComponentRenderer } from "./Surface";
 
 const Box = lazy(() => import("./MotionBox") as Promise<{ default: ComponentType<MotionProps> }>);
+/** Settings → Look "Hide scores and streaks" (the command hide_scores): a component with `score: true` (a streak, a points total, a leaderboard) is not drawn. */
+const CALM_KEY = "utopia:calm";
+const calm = () => globalThis.localStorage?.getItem(CALM_KEY) === "1";
 const moves = (d: Record<string, unknown>) => d.animate !== undefined || d.from !== undefined || d.exit !== undefined;
 
 /** A renderer that takes the animation props; one without them renders as it did. */
@@ -17,5 +20,5 @@ export const withMotion = (R: ComponentRenderer): ComponentRenderer => {
     const inner = <R def={{ ...def, animate: undefined, from: undefined, exit: undefined }} node={node} />;
     return <Guard fallback={inner}><Suspense fallback={inner}><Box {...m} visible={def.visible === undefined || node.bool(def.visible)} style={node.style}>{inner}</Box></Suspense></Guard>;
   };
-  return (p) => (moves(p.def) ? <Moving {...p} /> : <R {...p} />);
+  return (p) => (p.def.score === true && calm() ? null : moves(p.def) ? <Moving {...p} /> : <R {...p} />);
 };

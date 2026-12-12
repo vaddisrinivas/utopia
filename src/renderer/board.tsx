@@ -19,12 +19,12 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const shortDate = (s: string) => { const d = new Date(`${s}T00:00`); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString(locale(), { month: "short", day: "numeric" }); };
 
 function Pill({ text, color = c.accent }: { text: string; color?: string }) {
-  return <View style={{ backgroundColor: color + "22", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color, fontSize: 11, fontWeight: "600" }}>{text}</Text></View>;
+  return <View style={{ backgroundColor: color + "22", borderRadius: theme.round.pill, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color, fontSize: theme.size.xs, fontWeight: "600" }}>{text}</Text></View>;
 }
 function Tiny({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
   return <Pressable role="button" aria-label={label} onPress={onPress} hitSlop={6} style={{ padding: 2 }}>{glyph(icon, 18, c.muted)}</Pressable>;
 }
-const input = { color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, fontSize: 14 } as const;
+const input = { color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: theme.round.sm, paddingHorizontal: 8, paddingVertical: 4, fontSize: theme.size.md } as const;
 
 /**
  * `data` (bound card list), `columns` (bound list or names), `field` (the card's column, default stage), `board`/`boardField`/`defaultBoard`
@@ -90,13 +90,13 @@ export const Board: ComponentRenderer = ({ def, node }) => {
         onAccessibilityAction={(e) => { const a = e.nativeEvent.actionName; if (a === "left" || a === "right") step(k, a === "left" ? -1 : 1); else put(nudge(cards, k.id, a === "up" ? -1 : 1, cols, s)); }}
         onPress={open}
         {...hold}
-        style={{ backgroundColor: c.surface, borderRadius: 10, padding: 10, gap: 6, borderWidth: 1, borderColor: c.border, opacity: drag?.id === k.id ? 0.35 : 1 }}>
-        <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold}><Text style={{ color: c.text, fontWeight: "600", fontSize: 15 }}>{String(k[titleKey] ?? "")}</Text></Pressable>
+        style={{ backgroundColor: c.surface, borderRadius: theme.round.md, padding: 10, gap: 6, borderWidth: 1, borderColor: c.border, opacity: drag?.id === k.id ? 0.35 : 1 }}>
+        <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold}><Text style={{ color: c.text, fontWeight: "600", fontSize: theme.size.md }}>{String(k[titleKey] ?? "")}</Text></Pressable>
         {pills.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>{pills.map((p, j) => <Pill key={j} text={p} />)}</View> : null}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {person ? <Text style={{ color: c.muted, fontSize: 12 }}>👤 {person}</Text> : null}
-          {due ? <Text style={{ color: late ? c.danger : c.muted, fontSize: 12 }}>📅 {shortDate(due)}</Text> : null}
-          {mine.length ? <Text style={{ color: done === mine.length ? c.good : c.muted, fontSize: 12 }}>☑ {done}/{mine.length}</Text> : null}
+          {person ? <Text style={{ color: c.muted, fontSize: theme.size.sm }}>👤 {person}</Text> : null}
+          {due ? <Text style={{ color: late ? c.danger : c.muted, fontSize: theme.size.sm }}>📅 {shortDate(due)}</Text> : null}
+          {mine.length ? <Text style={{ color: done === mine.length ? c.good : c.muted, fontSize: theme.size.sm }}>☑ {done}/{mine.length}</Text> : null}
           <View style={{ flex: 1 }} />
           {i > 0 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i - 1].name}`} icon="chevron-left" onPress={() => step(k, -1)} /> : null}
           {i < cols.length - 1 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i + 1].name}`} icon="chevron-right" onPress={() => step(k, 1)} /> : null}
@@ -111,7 +111,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
       <View style={{ gap: 6 }}>
         <TextInput defaultValue={col.name} aria-label={tw("Column name")} style={input} onSubmitEditing={(e) => { const r = renameColumn(allCols, cards, col.name, e.nativeEvent.text, s); putCols(r.columns); put(r.cards); setEditing(""); }} />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text style={{ color: c.muted, fontSize: 12 }}>{tw("WIP limit")}</Text>
+          <Text style={{ color: c.muted, fontSize: theme.size.sm }}>{tw("WIP limit")}</Text>
           <TextInput defaultValue={col.wip ? String(col.wip) : ""} inputMode="numeric" aria-label={tw("Work-in-progress limit")} placeholder="none" style={[input, { width: 56 }]}
             onSubmitEditing={(e) => putCols(setWip(allCols, col.name, e.nativeEvent.text ? Number(e.nativeEvent.text) : "", s.board))} />
           <View style={{ flex: 1 }} />
@@ -124,8 +124,8 @@ export const Board: ComponentRenderer = ({ def, node }) => {
     );
     return (
       <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => setEditing(col.name)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: 15, flex: 1 }}>{col.name}</Text>
-        <Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: 13 }}>{full ? "⚠️ " : ""}{n}{wip}</Text>
+        <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: theme.size.md, flex: 1 }}>{col.name}</Text>
+        <Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: theme.size.sm }}>{full ? "⚠️ " : ""}{n}{wip}</Text>
         {editable ? glyph("more-horiz", 18, c.muted) : null}
       </Pressable>
     );
@@ -141,7 +141,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
             <View key={col.name} ref={(r) => void refs.current.set(`col:${col.name}`, r as unknown as Measurable)} style={{ width: W, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, gap: 8 }}>
               {header(col, list.length)}
               {shown.map((k) => cardView(k, col))}
-              {!shown.length ? <Text style={{ color: c.muted, fontSize: 13, paddingVertical: 8, textAlign: "center" }}>{q && list.length ? tw("No match") : tw("Drop cards here")}</Text> : null}
+              {!shown.length ? <Text style={{ color: c.muted, fontSize: theme.size.sm, paddingVertical: 8, textAlign: "center" }}>{q && list.length ? tw("No match") : tw("Drop cards here")}</Text> : null}
               {def.add ? <Pressable role="button" aria-label={tw("Add a card to {name}", { name: col.name })} style={{ paddingVertical: 4 }}
                 onPress={() => { if (def.addTo) node.write(def.addTo, Array.isArray(node.resolve(def.addTo)) ? [col.name] : col.name); node.dispatch(def.add); }}>
                 <Text style={{ color: c.accent, fontWeight: "600" }}>{tw("+ Add a card")}</Text></Pressable> : null}
@@ -156,7 +156,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
         ) : null}
       </ScrollView>
       {dragged ? (
-        <View pointerEvents="none" style={{ position: "absolute", left: drag.x - origin.x - W / 2, top: drag.y - origin.y - 20, width: W - 20, backgroundColor: c.surface, borderRadius: 10, padding: 10, borderWidth: 2, borderColor: c.accent, transform: [{ rotate: "2deg" }] }}>
+        <View pointerEvents="none" style={{ position: "absolute", left: drag.x - origin.x - W / 2, top: drag.y - origin.y - 20, width: W - 20, backgroundColor: c.surface, borderRadius: theme.round.md, padding: 10, borderWidth: 2, borderColor: c.accent, transform: [{ rotate: "2deg" }] }}>
           <Text style={{ color: c.text, fontWeight: "600" }}>{String(dragged[titleKey] ?? "")}</Text>
         </View>
       ) : null}

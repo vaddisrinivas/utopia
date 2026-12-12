@@ -31,7 +31,8 @@ Write an app, check it, test it, open it, share it, publish it. You never write 
 | Rules across apps | [Triggers](../reference/triggers.md), [Workflows](../guide/workflows.md) |
 | What an app can add to the shell | [Apps that add to Utopia](../guide/shell-contributions.md) |
 | Links that run actions | [Action links and NFC](../guide/action-links.md) |
-| Look and feel | [Themes](../guide/themes-accessibility.md), [Drawing and charts](../guide/drawing.md), [Component packs](../design/component-packs.md) |
+| Layout and input | [Layout and input hints](layout-and-input.md) |
+| Look and feel | [Themes](../guide/themes-accessibility.md), [Drawing and charts](../guide/drawing.md), [Games](../guide/games.md), [Component packs](../design/component-packs.md) |
 | Publishing and signing | [Publishing](../guide/publishing.md), [Publisher keys](../guide/publisher-keys.md) |
 | The app file, end to end; generators; dev kit | [App file guide](app-file-guide.md) |
 | Google Drive and your own OAuth client | [Setup](google-drive-setup.md) |

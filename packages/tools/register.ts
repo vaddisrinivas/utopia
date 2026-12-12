@@ -9,7 +9,7 @@ const shelf = new Map(toolApps().map((a, i) => { const g = list[i].group; return
 registerTools({
   apps: toolApps,
   group: (id) => shelf.get(id),
-  run: (id, form, io) => (list.some((t) => t.id === id) ? runInHost(id, form, io) : null),
+  run: (id, form, io, stop) => (list.some((t) => t.id === id) ? runInHost(id, form, io, stop) : null),
   info: () => list,
   js: async (code, globals, busy, limit) => (await import("./chef-g-p-jsrun")).runJs(code, { globals, busy, maxMs: 20_000, ...limit }), // in-process (host calls can't cross into the WebView); the interpreter sees only `globals`
   view: ToolHostView,

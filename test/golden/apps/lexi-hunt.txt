@@ -88,7 +88,7 @@ newer data kept: 2
     Row#stats
       Stat#s_p label="Played" value=4
       Stat#s_r label="Found" value="100%"
-      Stat#s_s label="Streak" value=4 caption="best 4"
+      Stat#s_s score=true label="Streak" value=4 caption="best 4"
     Plot#dist variant="bar" title="Tries per word" data=[{"label":"3","value":1},{"label":"4","value":2},{"lab…#aa3bc77abb labelKey="label" valueKey="value"
     Button#b_share action=share{} variant="borderless"
       Text#b_share_t text="Share stats"

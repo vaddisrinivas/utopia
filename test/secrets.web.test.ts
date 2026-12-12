@@ -95,16 +95,43 @@ describe("web secrets", () => {
     expect(s.secret("key")).toBe("");
   });
 
-  it("a first start says nothing, and without WebCrypto it stays on localStorage", async () => {
-    let s = await launch();
+  it("a first start says nothing", async () => {
+    const s = await launch();
     expect(await s.openSecrets()).toBe(false);
+  });
+
+  it("without WebCrypto nothing is stored: the secret lasts the session, the banner says why, an old plain copy is kept and still read", async () => {
     vi.stubGlobal("crypto", {});
-    idb.m.clear(), local.clear();
-    s = await launch();
+    const warned = vi.fn();
+    local.set("utopia:dav", "old-plain");
+    const s = await launch();
+    (await import("../src/utopia/storage")).onSaveFailed(warned);
     expect(await s.openSecrets()).toBe(false);
+    expect(s.takeSecretsUnsealed()).toBe(true);
+    expect(s.takeSecretsUnsealed()).toBe(false); // once
     s.setSecret("key", KEY);
-    expect(local.get("utopia:key")).toBe(KEY);
-    expect(s.secret("key")).toBe(KEY);
+    expect(s.secret("key")).toBe(KEY); // this session
+    expect(warned).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(/no secure storage/) }));
+    expect(plainAnywhere()).toBe(false); // never written
+    expect(local.get("utopia:key")).toBeUndefined();
+    expect(s.secret("dav")).toBe("old-plain"); // not lost
+    expect(local.get("utopia:dav")).toBe("old-plain");
+    s.setSecret("key", "");
+    expect(s.secret("key")).toBe("");
     vi.stubGlobal("crypto", webcrypto);
+  });
+
+  it("an old plain copy moves into sealed storage the first start that can", async () => {
+    vi.stubGlobal("crypto", {});
+    local.set("utopia:key", KEY);
+    let s = await launch();
+    await s.openSecrets();
+    expect(local.get("utopia:key")).toBe(KEY);
+    vi.stubGlobal("crypto", webcrypto);
+    s = await launch();
+    await s.openSecrets();
+    expect(local.has("utopia:key")).toBe(false);
+    expect(s.secret("key")).toBe(KEY);
+    expect(plainAnywhere()).toBe(false);
   });
 });

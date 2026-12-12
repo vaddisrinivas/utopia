@@ -2,8 +2,9 @@
 // Performance with 200 installed apps and a 5,000-item list, on demand: `PERF=1 npx vitest run test/perf.test.tsx`.
 // Prints a table (ms: the first run, then the median and fastest of the next ones); run it before and after a change.
 // jsdom through react-native-web is slower than a phone or a browser: compare the ratios, not the absolute times.
+import { catalogApps } from "../scripts/lib/catalog";
 import { act, cleanup, render } from "@testing-library/react";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createElement, useEffect, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { describe, expect, it, vi } from "vitest";
@@ -34,9 +35,9 @@ describe.runIf(process.env.PERF)("performance", () => {
     };
 
     // 200 apps spread over the catalog, each with its starting data saved (as after opening it once)
-    const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort().filter((_, i) => i % 5 === 0).slice(0, 200);
-    for (const f of files) {
-      const p = parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8")));
+    const files = catalogApps().filter((_, i) => i % 5 === 0).slice(0, 200);
+    for (const raw of files) {
+      const p = parsePackage(raw);
       library.install(p, "");
       library.save(p.utopia.id, initialData(p));
       library.grant(p.utopia.id); // allowed, so Search reads it

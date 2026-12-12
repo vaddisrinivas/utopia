@@ -79,3 +79,6 @@ modules/*/android/build/
 /scripts/tools-list.mts
 /scripts/tools-licences.mts
 /scripts/webp-wasm.mjs
+/dist-custom
+brand.json.custom-build-original
+/dist-cli

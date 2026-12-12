@@ -38,7 +38,7 @@ newer data kept: 2
               Button#pr_ai action=ai_prompt{} variant="borderless" @accessibility={"label":"Ask the AI for a prompt"}
                 Text#pr_ai_t text="✨ AI"
         Row#stats
-          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_streak score=true label="Streak" value=4 caption="days"
           Stat#st_week label="This week" value=5 caption="entries"
           Stat#st_avg label="Avg mood" value=6.8 caption="of 10"
         ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#8dc959a303

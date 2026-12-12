@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { appFiles } from "../scripts/lib/catalog";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCENTS, DENSITIES, FONTS, contrast, densityStep, palettes, pick, pickAccent, pickDensity, pickFont, readable, resolveAccent, theme } from "../src/renderer/theme";
+import { ACCENTS, DENSITIES, FONTS, contrast, densityStep, palettes, pick, pickAccent, pickDensity, pickFont, readable, resolveAccent, theme, variants } from "../src/renderer/theme";
 
 // The shell (screens, Settings sections and its kit) takes every colour, text size and corner radius from theme.ts,
 // so one scale holds and a palette swap (light mode) reaches everything. Apps render through the rest of src/renderer: its colours are checked too.
@@ -13,6 +14,8 @@ const RULES: [what: string, re: RegExp][] = [
   ["raw colour", /(?<![\w&/])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|\b(?:rgb|hsl)a?\(/i],
   ["raw fontSize", /\bfontSize:\s*\d/],
   ["raw radius", /Radius:\s*\d/],
+  ["raw shadow (use theme.elevation)", /\bshadow(?:Color|Opacity|Radius|Offset):|\belevation:\s*\d/],
+  ["raw animation time (use theme.motion)", /\bduration:\s*[1-9]/],
   ["emoji (shell icons are Material, through glyph)", /\p{Extended_Pictographic}/u],
 ];
 /** Kept short on purpose: each entry is a file and the exact text allowed in it, with why. */
@@ -42,6 +45,20 @@ describe("shell style", () => {
   it("renders apps in the palette's colours too", () => {
     expect(RENDERER).toContain("src/renderer/kit.tsx");
     expect(scan(RENDERER, RULES.slice(0, 1))).toEqual([]);
+  });
+
+  it("gives the renderer the same type scale, radii, shadows and motion as the shell (marks of 6 or less, like heat-map cells, are geometry)", () => {
+    const rules: typeof RULES = [RULES[1], ["raw radius", /Radius:\s*(?:[7-9]|\d\d)\b/], RULES[3], RULES[4]];
+    expect(scan(RENDERER, rules)).toEqual([]);
+  });
+
+  it("has four elevation levels, three motion times and four palettes (each mode, with and without high contrast)", () => {
+    expect([0, 1, 2, 3].map((l) => (theme.elevation(l as 0) as { elevation?: number }).elevation ?? 0)).toEqual([0, 1, 3, 8]);
+    expect(theme.motion.fast).toBeLessThan(theme.motion.base);
+    expect(theme.motion.base).toBeLessThan(theme.motion.slow);
+    const v = variants();
+    expect(v.map((x) => x.id)).toEqual(["light", "light-high-contrast", "dark", "dark-high-contrast"]);
+    for (const { id, palette: p } of v) for (const bg of ["bg", "surface", "raised"] as const) expect(contrast(p.text, p[bg]), `${id}: text on ${bg}`).toBeGreaterThanOrEqual(id.includes("high") ? 7 : 4.5);
   });
 
   it("still catches a raw value", () => {
@@ -160,8 +177,8 @@ describe("readable app colours", () => {
     for (const pal of Object.values(palettes)) for (let n = 0; n < 4096; n += 7) { const h = n.toString(16).padStart(3, "0"), o = readable(`#${h}`, pal.surface); expect(contrast(o.length === 4 ? `#${[...h].map((x) => x + x).join("")}` : o, pal.surface)).toBeGreaterThanOrEqual(3); }
   });
   it("every app in apps/ reaches 3:1 on both surfaces", () => {
-    for (const f of readdirSync("apps").filter((n) => n.endsWith(".utopia.json"))) {
-      const c = JSON.parse(readFileSync(join("apps", f), "utf8")).utopia?.color;
+    for (const f of appFiles()) {
+      const c = JSON.parse(readFileSync(f, "utf8")).utopia?.color;
       if (typeof c !== "string") continue;
       for (const pal of Object.values(palettes)) { const o = readable(c, pal.surface); expect(contrast(o.length === 4 ? `#${[...o.slice(1)].map((x) => x + x).join("")}` : o.slice(0, 7), pal.surface), f).toBeGreaterThanOrEqual(3); }
     }

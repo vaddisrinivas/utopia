@@ -1,0 +1,96 @@
+# side-quest — Side Quest
+
+## data
+start #3e46d4b110 deck:[12] days:[0] draft:object view:object $model:object
+computed /view/today = ∅
+computed /view/has = 0
+computed /view/done = 0
+computed /view/board = []
+computed /view/recent = []
+reload same; reopen same
+without /deck: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🧭 Side Quest" weight=1
+      Button#inv action=invite{} variant="borderless"
+        Text#inv_t text="Invite friends"
+    Text#sub text="One small quest a day. 0 done so far." variant="caption"
+    Card#card
+      Column#card_body
+        Text#q_text text="## Draw today's quest"
+        Button#draw action=draw{} variant="primary"
+          Text#draw_t text="Draw today's quest"
+        Button#redraw action=redraw{} variant="borderless"
+          Text#redraw_t text="Draw another"
+        TextField#who label="Who did it today?" variant="shortText" value=""
+        TextField#note label="How it went" variant="longText" value=""
+        Button#finish action=done{} variant="primary"
+          Text#finish_t text="Mark done"
+    Text#board_h text="## Who's keeping up"
+    List#board
+      rows /view/board ×0
+    Text#recent_h text="## Past quests"
+    List#recent
+      rows /view/recent ×0
+    Button#deck_link action=editDeck{} variant="borderless"
+      Text#deck_link_t text="Edit the deck"
+
+## screen deck
+  Column#root
+    Text#t text="## The deck"
+    List#list
+      rows /deck ×12
+        Row#d_row align="center"
+          Text#d_t text="Send a friend a photo of something blue" weight=1
+          Button#d_x action=removeQuest{"id":"q0"} variant="borderless"
+            Text#d_x_t text="Remove"
+        … 11 more rows #df350a52eb
+    TextField#q label="New quest" variant="shortText" value=""
+    Button#add action=addQuest{} variant="primary"
+      Text#add_t text="Add to deck"
+    Button#back action=closeDeck{} variant="borderless"
+      Text#back_t text="Back"
+
+## actions
+addQuest button={}
+  headless ok "Done" #4a753f32d1
+closeDeck button={}
+  headless ok "Done" #4a753f32d1
+done button={} toast=["Who did it? Add a name"]
+  headless ok "Who did it? Add a name" #4a753f32d1
+draw button={}
+  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#418739fa0f
+  /view/has = 1
+  /view/recent = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#418739fa0f
+  /view/today = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#94621b2eee
+  headless ok "Done" #75fd2a4cd2
+editDeck button={} →deck
+  headless ok "Done" #4a753f32d1
+invite button={} native=[["invite",null]]
+redraw button={} toast=["Nothing to redraw"]
+  headless ok "Nothing to redraw" #4a753f32d1
+removeQuest button={"id":"q0"}
+  /deck = [{"id":"q1","text":"Compliment three different people"…#a1927fbb80
+  headless ok "Done" #4a753f32d1
+
+## expressions ×16
+{"@call":"and","args":{"values":[{"@call":…#43178e138e → false
+{"@call":"count","args":{"list":{"@path":"…#68ff71e2e5 → 0
+{"@call":"eq","args":{"a":{"@path":"/view/has"},"b":0}} → true
+{"@call":"first","args":{"value":{"@call":…#e9cba5312a → null
+{"@call":"first","args":{"value":{"@call":…#6e36bf1908 → "Compliment three different people"
+{"@call":"formatString","args":{"value":"$…#52ced8e71e → " ·  · "
+{"@call":"formatString","args":{"value":"${value} quests"}} → " quests"
+{"@call":"formatString","args":{"value":"**${quest}**"}} → "****"
+{"@call":"formatString","args":{"value":"O…#db59094e32 → "One small quest a day. 0 done so far."
+{"@call":"if","args":{"condition":{"@call"…#9c7a0842b8 → "## Draw today's quest"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/q"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/who"}}} → true
+{"@call":"length","args":{"value":{"@call"…#54c6f7ad27 → 0
+{"@call":"sort","args":{"by":"date","desc"…#a8505898a8 → []
+{"@call":"sort","args":{"by":"value","desc…#fc39c39a90 → []
+{"@call":"today","args":{}} → "2026-03-14"

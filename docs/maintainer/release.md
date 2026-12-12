@@ -4,30 +4,42 @@ Back to the [maintainer guide](index.md). Why one gated release: [ADR 0015](../d
 
 ## The gate
 
-Do not tag until every item passes on the current commit:
+A release does not test: it ships a commit that CI already proved. `release.yml` refuses a tag unless that commit has a successful `ci.yml` run from a push to main, and that run includes the typecheck, lint, knip, audit, every unit test on Node 22 and 24, the browser checks and the whole [device matrix](devices.md) (Android modern and low-memory, iPhone, iPad, the Mac app, Windows browsers). So before tagging:
 
-1. `npm run typecheck`, `npm run lint`, `npm test`, `npm run knip` are green (CI runs them on every push).
-2. `npm run docs -- --check` is clean (the docs test runs the same check).
-3. The [device matrix](devices.md) passes locally on a Mac: Android modern and low-memory, iPhone, iPad, the Mac app, and the web e2e.
-4. History scan: no emails, phone numbers, keys or tokens in the commits to be published.
-5. Screenshot diffs are reviewed; new baselines are committed on purpose.
+1. Merge to the code branch and wait for its `CI` run on `main` to go green (`gh run list --workflow ci.yml --branch main`). The `ci` job is the one result.
+2. `npm run docs -- --check` is clean (the docs test runs the same check, so CI covers it).
+3. History scan: no emails, phone numbers, keys or tokens in the commits to be published (gitleaks scans the history weekly and each push).
+4. Screenshot diffs are reviewed; new baselines are committed on purpose.
 
 ## Steps
 
-1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`.
-2. Run the gate above.
-3. Merge to the code branch (`master` locally, `main` publicly: see the mirror below).
-4. Push a tag `vX.Y.Z` matching `app.json`'s version. `release.yml` then:
-   - checks that the tag equals `app.json`'s version, runs `brand:check`, typecheck and tests;
-   - runs the Devices workflow in fast mode (web and Windows browsers);
-   - after those pass, deploys the web app to GitHub Pages (with the signed catalog from the `apps` branch);
-   - builds the Android APK and AAB (signed with the upload key when its secrets are set, else a debug key) and the Mac DMG (ad-hoc signed unless a Developer ID is set), and attaches them to a GitHub release.
+1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`; let CI pass on that commit.
+2. Merge to the code branch (`master` locally, `main` publicly: see the mirror below).
+3. Push a tag `vX.Y.Z` matching `app.json`'s version on that commit. `release.yml` then:
+   - **gate:** fails at once, with the reason, if the commit has no successful CI run or the tag differs from `app.json`'s version; pins the tools branch commit it ships;
+   - builds, in parallel: the web app (deployed to GitHub Pages with the signed catalog from the `apps` branch), the Android APK and AAB (signed with the upload key; the Android job fails if its secrets are missing), the Mac DMG (ad-hoc signed unless a Developer ID is set) and the CycloneDX SBOM;
+   - **smoke-tests each artifact** (`scripts/smoke-release.sh`): the APK parses as the right app and version and verifies under signature scheme v2/v3, the AAB is intact, the DMG mounts with the right version and a valid signature, the live site answers with its service worker and tool pack index. Installing and launching on devices was the device matrix's job on CI, for this same commit;
+   - scans the files (`scripts/scan-release.sh`), writes `SHA256SUMS` (signed keyless with cosign), attests every file (SLSA), adds the tool pack this version shipped with (`*-toolpack.tar.gz`, `toolpack-compat.json`), and publishes the GitHub release.
 5. Check the live site, install the APK, open the DMG.
 6. iOS is built on a Mac with `scripts/release-ios.sh` ([store checklist](../STORE-CHECKLIST.md)); nothing uploads to a store automatically. There is no EAS.
 
+## Verify a release
+
+For a file `Utopia-X.Y.Z.apk` (or any asset) and the repository `OWNER/REPO` (`brand.json`'s `repo`):
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/OWNER/REPO/.github/workflows/release.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+gh attestation verify Utopia-X.Y.Z.apk --repo OWNER/REPO
+```
+
+The first line checks the files against the list, the second that GitHub's release workflow, and no one else, signed the list, the third that the file was built by that workflow from that repository (SLSA provenance). Only the Android build, the Mac app and the iOS app are not reproducible byte for byte yet (Gradle, Xcode and signing add timestamps and keys); the web build and the tool pack are, and the weekly `Reproducible` workflow checks it.
+
 ## Signing inputs
 
-All empty by default; unset, each script still builds (debug-signed, unsigned or ad-hoc) so you can check it.
+All empty by default. Unset, the iOS and Mac scripts still build (unsigned or ad-hoc) so you can check them; the Android script and CI job stop instead: a release is never signed with the public debug key (debug builds still are).
 
 | Script | Output | Signs when you set |
 | --- | --- | --- |
@@ -35,7 +47,23 @@ All empty by default; unset, each script still builds (debug-signed, unsigned or
 | `scripts/release-ios.sh` | `dist-native/ios/Utopia.xcarchive`, `.ipa` | `APPLE_TEAM_ID`; `IOS_EXPORT` (`app-store-connect`, `release-testing`, `debugging`) |
 | `scripts/mac.sh` | `dist-mac/Utopia.dmg` | `MAC_SIGN_IDENTITY`; with `MAC_NOTARY_PROFILE` also notarised and stapled |
 
-In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions.
+In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions. Without them the Android job fails with a message naming the four secrets.
+
+### Create the upload keystore and set the secrets (owner, once)
+
+1. Make the key on your own machine, outside the repo, and back it up (losing it means you can't ship updates): `keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Pick a password when asked; never put it in the repo.
+2. Set four repository secrets (Settings › Secrets and variables › Actions, or `gh secret set NAME`): `ANDROID_KEYSTORE_BASE64` (the `.jks` file, base64-encoded: `base64 -i upload.jks | gh secret set ANDROID_KEYSTORE_BASE64`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload` above) and `ANDROID_KEY_PASSWORD`.
+3. Tag as usual. For a local build set `ANDROID_KEYSTORE` (the path) and the other three, then run `scripts/release-android.sh`.
+
+### Users of the 2.2.0 APK (debug-signed)
+
+The 2.2.0 APK was signed with the public Expo debug key. Android refuses an update signed by a different key, so those users must back up, uninstall and reinstall:
+
+1. In the old app: **Settings → Data → Backup → Back up now** to a file or account that is not inside the app ([Your Data, Backup and History](../guide/data-backup.md)). Keep the sync code safe too: the backup's sealed keys need it.
+2. Uninstall the old app (this erases its on-device data), install the new APK.
+3. In the new app: **Settings → Data → Restore** from that backup, or join with the sync code.
+
+Say so in the release notes of the first properly signed release.
 
 ## When a tagged release fails in CI
 
@@ -47,9 +75,21 @@ Day-to-day work happens on a local branch with full history. The public reposito
 
 1. Make a commit whose tree is the code branch's tree and whose parent is the public `main`: `git commit-tree <branch>^{tree} -p origin/main -F message.txt`.
 2. Push that commit to `main` only after the history scan above. Quote the refspec in zsh.
+`scripts/mirror.sh` does steps 1 and 2: it scans the tree (gitleaks, email addresses, brand), lists the local commits since the last snapshot (its `Mirror-Of:` trailer) and, with `--push`, pushes. CI, CodeQL and the security scan run on every snapshot.
 3. A snapshot push does not release anything. The web app and the artifacts update only through a `vX.Y.Z` tag and `release.yml`.
 
 The apps catalog is published separately by `scripts/publish.mts` from a machine holding the signing key: [ADR 0016](../decisions/0016-apps-on-their-own-branch.md). Never make a private apps repository public without a deliberate decision.
+
+Games are published the same way to their own branch, `games` ([ADR 0024](../decisions/0024-games-on-their-own-branch.md)). Make a checkout of that branch as its own folder, then publish into it from the code repo:
+
+```sh
+git worktree add ../utopia-games games   # first time only; see below if the branch doesn't exist yet
+npx tsx scripts/publish.mts ../utopia-games --kind games
+```
+
+Check the output, then `--push` (private remotes only) or push `games` yourself. The Pages workflow checks the `games` branch out into `public/catalog-games`. Until the first publish it is skipped and Discover lists no games from the web build. The first publish needs the signing key, so only the owner does it: create an orphan branch (`git worktree add --orphan -b games ../utopia-games`), publish into it, commit and push `games`.
+
+After a branch or worktree is merged, `scripts/clean-merged.sh` lists the merged, clean worktrees and branches; `--apply` removes them (unmerged, dirty or locked ones stay).
 
 ## After the release
 

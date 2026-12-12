@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string"
+    },
+    "attempts": {
+      "type": "number"
+    },
+    "judge": {
+      "type": "string"
+    },
+    "priceNote": {
+      "type": "string"
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "number"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "guided",
+              "freehand"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "calls": {
+            "type": "number"
+          },
+          "repairs": {
+            "type": "number"
+          },
+          "ms": {
+            "type": "number"
+          },
+          "inTok": {
+            "type": "number"
+          },
+          "outTok": {
+            "type": "number"
+          },
+          "usd": {
+            "type": "number"
+          },
+          "verdicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "met": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "structure",
+                    "judge"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "met",
+                "reason",
+                "by"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "coverage": {
+            "type": "number"
+          },
+          "pass": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prompt",
+          "tier",
+          "mode",
+          "ok",
+          "calls",
+          "repairs",
+          "ms",
+          "inTok",
+          "outTok",
+          "usd",
+          "verdicts",
+          "coverage",
+          "pass"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "judgeCalls": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "model",
+    "date",
+    "attempts",
+    "judge",
+    "priceNote",
+    "runs",
+    "judgeCalls"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/build.eval-scorecard/1.0.0.schema.json"
+}

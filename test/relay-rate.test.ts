@@ -18,9 +18,9 @@ afterAll(() => new Promise<void>((r) => relay.close(() => r())));
 describe("per-IP rate limit", () => {
   it("the 4th request in a minute is 429 with a JSON body; /health is never limited", async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 3; i++) statuses.push((await fetch(`${base}/s/${SPACE}`)).status);
+    for (let i = 0; i < 3; i++) statuses.push((await fetch(`${base}/s/${SPACE}`, { headers: { "x-forwarded-for": `203.0.113.${i}` } })).status); // X-Forwarded-For is ignored by default
     expect(statuses).toEqual([200, 200, 200]);
-    const limited = await fetch(`${base}/s/${SPACE}`);
+    const limited = await fetch(`${base}/s/${SPACE}`, { headers: { "x-forwarded-for": "203.0.113.99" } });
     expect(limited.status).toBe(429);
     expect(limited.headers.get("access-control-allow-origin")).toBe("*");
     expect(await limited.json()).toEqual({ error: "rate limit" });

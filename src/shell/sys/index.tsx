@@ -16,6 +16,8 @@ import { lock } from "./lock";
 import { discover } from "./discover";
 import { inbox } from "./inbox";
 import { history } from "./history";
+import { conflict, conflicts } from "./conflicts";
+import { removed } from "./removed";
 import { flows } from "./flows";
 import { find } from "./find";
 import { features } from "./features";
@@ -37,8 +39,10 @@ import { apps } from "./apps";
 import { privacy } from "./privacy";
 import { backup } from "./backup";
 import { storage } from "./storage";
+import { devices } from "./devices";
+import { sync } from "./sync";
 
-export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, flows, find, features, import: imports, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, solo, apps, privacy, backup,storage };
+export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, removed, flows, find, features, import: imports, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, solo, apps, privacy, backup, storage, devices, sync };
 
 const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (`/history?id=…`), per running app
 

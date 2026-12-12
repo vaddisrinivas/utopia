@@ -35,6 +35,7 @@ await phone.clock.install({ time: new Date("2026-12-07T09:00:00") }); // the pan
 await phone.goto(url, { waitUntil: "networkidle" });
 expect("home shows what's next across apps", /Next[\s\S]*(Spinach[\s\S]*Food|Today · My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today // the springboard home's "Next" tile (the index home says "Coming up")
 await phone.screenshot({ path: `${out}/1-home.png` });
+await phone.clock.resume(); // the date stays, but time runs again: waitForFunction and the app's own timers need it
 
 // 2. My Day reads Habits + Food after consent
 await phone.goto(`${url}/app/my-day`, { waitUntil: "networkidle" });
@@ -68,6 +69,7 @@ await laptop.screenshot({ path: `${out}/3-laptop-synced.png` });
 // (A listing can't just claim a newer rev any more: the download must hash to the listed rev.)
 const upd = "reward-chart";
 await phone.goto(`${url}/app/${upd}`, { waitUntil: "networkidle" });
+await phone.getByRole("button", { name: "Allow & open" }).click(); // opening an app asks first; the app is stored once it is allowed
 await phone.waitForFunction((id) => !!localStorage.getItem(`utopia:pkg:${id}`), upd);
 await phone.evaluate(async (id) => {
   const k = `utopia:pkg:${id}`, p = JSON.parse(localStorage.getItem(k) ?? "{}");
@@ -90,6 +92,7 @@ expect("updated app is pinned to its publisher", await phone.evaluate((id) => !!
 
 // 5. Trends, date picker chips, steppers
 await phone.goto(`${url}/app/bird-sightings`, { waitUntil: "networkidle" });
+await phone.getByRole("button", { name: /Allow & open|^\+ / }).first().waitFor(); // the app installs from the catalog as the page opens: the consent or the app, whichever comes first
 if (await allow.count()) await allow.click();
 expect("log apps show a two-week trend + this week", /Last 2 weeks|last 2 weeks/.test(await body(phone)) && (await body(phone)).includes("This week"));
 await phone.getByRole("button", { name: /^\+ / }).click();

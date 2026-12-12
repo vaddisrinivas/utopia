@@ -1,0 +1,12 @@
+.git
+node_modules
+.claude
+runner-data
+relay-data
+*.log
+.utopia-key
+.utopia-keys.json
+.env*
+dist
+ios
+android

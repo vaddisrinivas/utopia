@@ -67,9 +67,10 @@
           { "id": "noneText", "component": "Text", "variant": "caption", "text": "That app has no lists to import into." },
 
           { "id": "preview", "component": "Column", "children": { "componentId": "review", "path": "/$sys/import/preview" } },
-          { "id": "review", "component": "Column", "children": ["summary", "skipped", "table", "sure", "unsure"] },
+          { "id": "review", "component": "Column", "children": ["summary", "skipped", "lost", "table", "sure", "unsure"] },
           { "id": "summary", "component": "Text", "variant": "caption", "text": { "@path": "summary" } },
           { "id": "skipped", "component": "Column", "children": { "componentId": "caption", "path": "skipped" } },
+          { "id": "lost", "component": "Column", "children": { "componentId": "caption", "path": "lost" } },
           { "id": "caption", "component": "Text", "variant": "caption", "text": { "@path": "text" } },
           { "id": "table", "component": "Column", "children": ["head", "body", "more"], "@accessibility": { "label": "Preview" } },
           { "id": "head", "component": "Row", "children": { "componentId": "cell", "path": "head" } },

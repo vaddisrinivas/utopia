@@ -3,54 +3,9 @@ import * as crdt from "../src/utopia/crdt";
 import { open, space } from "../src/utopia/sync";
 import { syncOnce } from "./folderRound";
 import { type Snapshot } from "../src/utopia/folder";
+import { DIR, drive, type F } from "./fakes";
 import { syncFolder } from "./folderRound";
 
-/** Google Drive v3 in memory, as `fetch`: the calls driveStore makes, with drive.file's view (this app's files only). */
-type F = { id: string; name: string; mimeType: string; parents: string[]; trashed: boolean; body: string; bin?: boolean };
-const DIR = "application/vnd.google-apps.folder";
-const drive = (files: F[] = []) => {
-  const calls: string[] = [], fail = { when: (_m: string, _p: string) => false };
-  let n = 0;
-  const clause = (c: string): ((f: F) => boolean) => {
-    let m: RegExpMatchArray | null;
-    if ((m = c.match(/^name = '([^']*)'$/))) return (f) => f.name === m![1];
-    if ((m = c.match(/^mimeType (!?=) '([^']*)'$/))) return (f) => (f.mimeType === m![2]) === (m![1] === "=");
-    if (c === "trashed = false") return (f) => !f.trashed;
-    if ((m = c.match(/^'([^']+)' in parents$/))) return (f) => f.parents.includes(m![1]);
-    throw new Error(`fake Drive can't read: ${c}`);
-  };
-  const fetch = async (url: string | URL, init: RequestInit = {}) => {
-    const u = new URL(String(url)), method = init.method ?? "GET", id = u.pathname.match(/\/files\/([^/]+)$/)?.[1];
-    const bin = init.body instanceof Blob, body = bin ? Buffer.from(await (init.body as Blob).arrayBuffer()).toString("latin1") : String(init.body ?? ""); // a media upload: bytes as latin1
-    calls.push(`${method} ${u.pathname.replace(/\/files\/[^/]+$/, "/files/:id")}${u.searchParams.has("q") ? ` ${u.searchParams.get("q")}` : ""}`);
-    if ((init.headers as Record<string, string>)?.authorization !== "Bearer tok") return new Response(null, { status: 401 });
-    if (fail.when(method, u.pathname)) return new Response("{}", { status: 500 });
-    const file = id && files.find((f) => f.id === id);
-    if (id && !file) return new Response("{}", { status: 404 });
-    if (method === "GET" && file) return u.searchParams.get("alt") === "media" ? new Response(file.bin ? Buffer.from(file.body, "latin1") : file.body) : Response.json({ id: file.id, name: file.name });
-    if (method === "GET") {
-      const tests = u.searchParams.get("q")!.split(" and ").map(clause), from = Number(u.searchParams.get("pageToken") ?? 0);
-      const hits = files.filter((f) => tests.every((t) => t(f))), page = hits.slice(from, from + 2); // tiny pages, so paging is exercised
-      return Response.json({ files: page.map((f) => ({ id: f.id, name: f.name })), ...(from + 2 < hits.length && { nextPageToken: String(from + 2) }) });
-    }
-    if (u.pathname.startsWith("/upload/")) {
-      expect(u.searchParams.get("uploadType")).toBe("multipart");
-      const b = String((init.headers as Record<string, string>)["content-type"]).match(/boundary=(.+)$/)![1];
-      const parts = body.split(`--${b}`).slice(1, 3), [meta, media] = parts.map((p) => p.slice(p.indexOf("\r\n\r\n") + 4, -2));
-      const mimeType = parts[1].match(/content-type: ([^\r]+)/)![1]; // Drive takes the media part's type
-      if (file) return Object.assign(file, { body: media, bin, mimeType }), Response.json({ id: file.id });
-      const f = { id: `f${++n}`, mimeType, trashed: false, ...JSON.parse(meta), body: media, bin };
-      return files.push(f), Response.json({ id: f.id });
-    }
-    if (method === "POST") {
-      const f = { id: `d${++n}`, parents: ["root"], trashed: false, body: "", ...JSON.parse(body) };
-      return files.push(f), Response.json({ id: f.id });
-    }
-    if (method === "PATCH" && file) return Object.assign(file, JSON.parse(body)), Response.json({ id: file.id });
-    return new Response(null, { status: 400 });
-  };
-  return { files, calls, fail, fetch };
-};
 const app = (id: string) => ({ name: id, description: "", messages: [], utopia: { v: 1, id } }) as unknown as Snapshot["apps"][string];
 const snap = (ids: string[], data: Snapshot["data"] = {}): Snapshot => ({ order: ids, apps: Object.fromEntries(ids.map((i) => [i, app(i)])), data, grants: {} });
 let g: ReturnType<typeof drive>;

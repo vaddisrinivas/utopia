@@ -9,7 +9,7 @@ function parseNotionMarkdown(text: string): ImportRow {
   while (i < lines.length && !lines[i].trim()) i++;
   const title = lines[i]?.replace(/^#\s+/, "").trim() ?? "";
   i++;
-  const row: ImportRow = { title };
+  const row: ImportRow = { title, $raw: text };
   while (i < lines.length && !lines[i].trim()) i++;
   // Property lines sit right under the title as `Key: value`; stop at the first line that isn't one.
   while (i < lines.length) {

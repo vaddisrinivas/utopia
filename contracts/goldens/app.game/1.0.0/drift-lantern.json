@@ -1,0 +1,330 @@
+{
+ "seed": 11,
+ "world": {
+  "w": 320,
+  "h": 480,
+  "background": "#0b132b",
+  "gravity": [
+   0,
+   0
+  ]
+ },
+ "values": {
+  "lives": 3
+ },
+ "entities": [
+  {
+   "id": "lantern",
+   "tags": [
+    "player"
+   ],
+   "sprite": {
+    "shape": "circle",
+    "fill": "#fde68a",
+    "stroke": "#f59e0b",
+    "width": 3
+   },
+   "x": 160,
+   "y": 410,
+   "w": 28,
+   "z": 3,
+   "body": {
+    "type": "kinematic",
+    "sensor": true
+   }
+  }
+ ],
+ "templates": {
+  "thorn": {
+   "tags": [
+    "thorn"
+   ],
+   "sprite": {
+    "shape": "rect",
+    "fill": "#f87171",
+    "stroke": "#7f1d1d"
+   },
+   "x": {
+    "@call": "add",
+    "args": {
+     "a": 16,
+     "b": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@call": "rand",
+        "args": {}
+       },
+       "b": 288
+      }
+     }
+    }
+   },
+   "y": -20,
+   "vy": {
+    "@call": "lo",
+    "args": {
+     "a": {
+      "@call": "add",
+      "args": {
+       "a": 150,
+       "b": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/time"
+         },
+         "b": 4
+        }
+       }
+      }
+     },
+     "b": 420
+    }
+   },
+   "angle": 0.785,
+   "w": 22,
+   "body": {
+    "type": "dynamic",
+    "sensor": true
+   }
+  },
+  "star": {
+   "tags": [
+    "star"
+   ],
+   "sprite": {
+    "shape": "glyph",
+    "glyph": "✨"
+   },
+   "x": {
+    "@call": "add",
+    "args": {
+     "a": 20,
+     "b": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@call": "rand",
+        "args": {}
+       },
+       "b": 280
+      }
+     }
+    }
+   },
+   "y": -20,
+   "vy": 130,
+   "w": 24,
+   "body": {
+    "type": "dynamic",
+    "sensor": true
+   }
+  }
+ },
+ "sounds": {
+  "hit": {
+   "hz": 150,
+   "ms": 220,
+   "wave": "square"
+  },
+  "chime": {
+   "hz": 880,
+   "ms": 120
+  }
+ },
+ "input": [
+  {
+   "from": "tilt:x",
+   "to": "steer",
+   "scale": 2.5,
+   "dead": 0.06
+  },
+  {
+   "from": "key:ArrowLeft",
+   "to": "steer",
+   "scale": -1
+  },
+  {
+   "from": "key:ArrowRight",
+   "to": "steer",
+   "scale": 1
+  },
+  {
+   "from": "pad:axis:0",
+   "to": "steer"
+  },
+  {
+   "from": "drag",
+   "to": "finger"
+  }
+ ],
+ "rules": [
+  {
+   "every": "tick",
+   "for": "player",
+   "then": [
+    {
+     "set": "/self/vx",
+     "to": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/input/steer"
+       },
+       "b": 240
+      }
+     }
+    },
+    {
+     "if": {
+      "@path": "/input/finger"
+     },
+     "then": [
+      {
+       "set": "/self/x",
+       "to": {
+        "@call": "mix",
+        "args": {
+         "a": {
+          "@path": "/self/x"
+         },
+         "b": {
+          "@path": "/input/fingerX"
+         },
+         "t": 0.3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "set": "/self/x",
+     "to": {
+      "@call": "clamp",
+      "args": {
+       "v": {
+        "@path": "/self/x"
+       },
+       "min": 16,
+       "max": 304
+      }
+     }
+    }
+   ]
+  },
+  {
+   "every": 0.5,
+   "then": [
+    {
+     "spawn": "thorn"
+    }
+   ]
+  },
+  {
+   "every": 2.3,
+   "then": [
+    {
+     "spawn": "star"
+    }
+   ]
+  },
+  {
+   "every": 1,
+   "then": [
+    {
+     "score": 1
+    }
+   ]
+  },
+  {
+   "every": "tick",
+   "for": "thorn",
+   "if": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/self/y"
+     },
+     "b": 520
+    }
+   },
+   "then": [
+    {
+     "remove": "self"
+    }
+   ]
+  },
+  {
+   "every": "tick",
+   "for": "star",
+   "if": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/self/y"
+     },
+     "b": 520
+    }
+   },
+   "then": [
+    {
+     "remove": "self"
+    }
+   ]
+  },
+  {
+   "on": "collide",
+   "tags": [
+    "player",
+    "thorn"
+   ],
+   "then": [
+    {
+     "remove": "b"
+    },
+    {
+     "inc": "/v/lives",
+     "by": -1
+    },
+    {
+     "sound": "hit"
+    },
+    {
+     "if": {
+      "@call": "lte",
+      "args": {
+       "a": {
+        "@path": "/v/lives"
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "lose": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "on": "collide",
+   "tags": [
+    "player",
+    "star"
+   ],
+   "then": [
+    {
+     "remove": "b"
+    },
+    {
+     "score": 25
+    },
+    {
+     "sound": "chime"
+    }
+   ]
+  }
+ ]
+}

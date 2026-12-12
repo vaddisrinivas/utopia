@@ -33,11 +33,15 @@ import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "../../src/utopia/package";
 import { parseText } from "../../src/utopia/yaml";
 import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../../src/utopia/folder";
+import { gltfProblem } from "../../src/utopia/scene3d";
+import { modelExt } from "../../src/utopia/text3d";
 import { openFolder } from "./store";
+import { homeStore } from "../../src/utopia/sealed";
 import { remind, when } from "./reminders";
 import { keepStorage } from "./persist";
 import { b64, unb64 } from "../../src/utopia/base64";
-import { runTool, type FileIO, type Shown } from "../../src/utopia/toolhost";
+import { runTool, ToolStopped, type FileIO, type Shown } from "../../src/utopia/toolhost";
+import { w } from "../../src/shell/strings/localize";
 import { runConnector } from "../../src/utopia/connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
 import { makePicture, type PictureArgs } from "./picture";
@@ -52,9 +56,10 @@ import { blobKey, fetchBlob, NO_HOME } from "../../src/utopia/blobs";
 import { defineNative, natives, type Call } from "./registry";
 
 import { library, raw } from "../../src/utopia/device";
+import { isWeb, pick } from "../../src/utopia/platform";
 export async function sharePackage(pkg: UtopiaPackage) {
   const json = JSON.stringify(pkg, null, 1), name = `${pkg.utopia.id}.utopia.json`;
-  if (Platform.OS === "web") {
+  if (isWeb()) {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([json], { type: "application/json" })), download: name });
     a.click();
     return;
@@ -71,7 +76,7 @@ export async function pickPackage(): Promise<UtopiaPackage | null> {
 /** An app file at `uri` (picked, shared in, or opened with Utopia). */
 export const readPackage = async (uri: string) => parsePackage(parseText(await readText(uri))); // JSON or YAML
 /** A picked or shared file's text. */
-export const readText = (uri: string) => (Platform.OS === "web" ? fetch(uri).then((r) => r.text()) : new File(uri).text());
+export const readText = (uri: string) => (isWeb() ? fetch(uri).then((r) => r.text()) : new File(uri).text());
 /** Pick a text file (JSON by default): its text, or null if cancelled. */
 export async function pickText(types = ["application/json"]): Promise<string | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: [...types, "*/*"], copyToCacheDirectory: true });
@@ -81,7 +86,7 @@ export async function pickText(types = ["application/json"]): Promise<string | n
 /** Native ops a package may call (gated by its declared permissions at install). */
 /** Web: shrink a picked photo to a small JPEG data URL so it fits in local storage. Native: copy it out of the picker cache (a media file). */
 async function keepPhoto(uri: string, app: string) {
-  if (Platform.OS !== "web") return keep(uri, "jpg", app);
+  if (!isWeb()) return keep(uri, "jpg", app);
   const img = Object.assign(document.createElement("img"), { src: uri });
   await img.decode();
   const k = Math.min(1, 800 / Math.max(img.width, img.height));
@@ -92,8 +97,9 @@ async function keepPhoto(uri: string, app: string) {
 
 // Reminders show even while Utopia is open.
 // A mode that holds notifications back (modes.ts) lists them only: no banner, no sound, for apps it doesn't allow.
-if (Platform.OS !== "web") Notifications.setNotificationHandler({ handleNotification: async (n) => {
-  const loud = !(await import("../../src/utopia/modes")).hushed(String(n.request.content.data?.app ?? ""));
+if (!isWeb()) Notifications.setNotificationHandler({ handleNotification: async (n) => {
+  const r = n.request.content.data?.remind as { id?: string; urgency?: string } | undefined, calm = r?.id === "digest" && (await import("../../src/utopia/here")).working(); // the day's summary waits while you are working in an app
+  const loud = !calm && !(await import("../../src/utopia/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
   return { shouldShowBanner: loud, shouldShowList: true, shouldPlaySound: loud, shouldSetBadge: false };
 } });
 const timeout = <T,>(p: Promise<T>, ms: number, msg: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
@@ -111,26 +117,31 @@ const mediaKey = (id: string) => new URL(`/__media/${id}`, location.origin).href
 const doc = (n: string) => new File(Paths.document, n);
 /** Kept in the last minute: maybe not in the app's saved data yet, so no clean-up touches it. */
 const fresh = new Map<string, number>();
-/** This device's media files, by name. */
-export const kept = {
+const mediaWeb = {
   get: async (n: string) => {
-    if (Platform.OS !== "web") return doc(n).exists ? { bytes: await doc(n).bytes(), mime: doc(n).type ?? "" } : null;
     const r = await (await caches.open(MEDIA)).match(mediaKey(n));
     return r ? { bytes: new Uint8Array(await r.arrayBuffer()), mime: r.headers.get("content-type") ?? "" } : null;
   },
   put: async (n: string, b: Uint8Array, mime: string) => {
-    if (Platform.OS !== "web") return doc(n).write(b);
     await (await caches.open(MEDIA)).put(mediaKey(n), new Response(b as Uint8Array<ArrayBuffer>, { headers: mime ? { "content-type": mime } : {} }));
     void keepStorage(); // ask the browser to keep it when space runs low
   },
-  /** A URL a player can open, or null when it isn't here. Web: an object URL (revoke it when done). */
+  /** A URL a player can open, or null when it isn't here: an object URL (revoke it when done). */
   url: async (n: string) => {
-    if (Platform.OS !== "web") return doc(n).exists ? doc(n).uri : null;
     const r = await (await caches.open(MEDIA)).match(mediaKey(n));
     return r ? URL.createObjectURL(await r.blob()) : null;
   },
-  drop: async (n: string) => void (Platform.OS !== "web" ? doc(n).exists && doc(n).delete() : await (await caches.open(MEDIA)).delete(mediaKey(n))),
+  drop: async (n: string) => void (await (await caches.open(MEDIA)).delete(mediaKey(n))),
 };
+const mediaPhone = {
+  get: async (n: string) => (doc(n).exists ? { bytes: await doc(n).bytes(), mime: doc(n).type ?? "" } : null),
+  put: async (n: string, b: Uint8Array, _mime: string) => doc(n).write(b),
+  url: async (n: string) => (doc(n).exists ? doc(n).uri : null),
+  drop: async (n: string) => void (doc(n).exists && doc(n).delete()),
+};
+/** This device's media files, by name. */
+const media = () => pick({ web: mediaWeb, native: mediaPhone });
+export const kept = { get: (n: string) => media().get(n), put: (n: string, b: Uint8Array, mime: string) => media().put(n, b, mime), url: (n: string) => media().url(n), drop: (n: string) => media().drop(n) };
 /**
  * Keeps a temp file (picked or recorded). `media` (keep:false) gives "media:<name>" on every platform and refuses files
  * over 25 MB; otherwise phones give the copy's file:// URI (named by its bytes; a bigger one stays on this device only,
@@ -138,7 +149,7 @@ export const kept = {
  */
 async function keep(uri: string, ext: string, app: string, media = false): Promise<string> {
   const big = () => new Error("That file is over 25 MB, too big to keep in an app. Choose a smaller one.");
-  if (Platform.OS === "web") {
+  if (isWeb()) {
     const blob = await (await fetch(uri)).blob();
     if (!media) return new Promise<string>((done) => Object.assign(new FileReader(), { onload: (e: ProgressEvent<FileReader>) => done(String(e.target!.result)) }).readAsDataURL(blob));
     if (blob.size > MAX) throw big();
@@ -176,17 +187,31 @@ export async function blobHome(ask = false): Promise<Store | null> {
 }
 /** A media file this device doesn't have yet, once, then kept here: sealed from your storage (sync on), else plain from the folder. */
 async function fetchFile(n: string) {
-  const c = library.syncConfig(), home = await blobHome(true), s = await openFolder(true).catch(() => null);
+  const c = library.syncConfig(), home = await blobHome(true), s = await homeStore(await openFolder(true), library.vaultCode()).catch(() => null);
   if (!home && !s) throw new Error(NO_HOME);
   const b = (home && c && (await fetchBlob(home, blobKey(library.nearSpace()!.key), n).catch(() => null))) || (s && (await readFile(s, n)));
   if (!b) throw new Error(`That file hasn't reached ${(home ?? s)!.name} yet. Sync the device that added it, then try again`);
   await kept.put(n, b, "");
   return (await kept.url(n))!;
 }
+/** Keeps a 3D model (glb or gltf, 25 MB at most) as the app's own file: "media:<name>", for a Scene3D or ARScene node's `src`. Refuses anything else. */
+export async function keepModel(app: string, bytes: Uint8Array): Promise<string> {
+  const ext = modelExt(bytes), problem = ext ? gltfProblem(bytes) : "That file isn't a glTF model (glb or gltf)";
+  if (!ext || problem) throw new Error(problem);
+  const n = fileName(app, sum(bytes), ext);
+  await kept.put(n, bytes, ext === "glb" ? "model/gltf-binary" : "model/gltf+json");
+  fresh.set(n, Date.now());
+  return `media:${n}`;
+}
+/** A model's `src` as something a loader can fetch: a kept file ("media:…") as this device's URL for it (fetched from the folder first when this device lacks it), anything else as it is. */
+export async function modelUri(src: string): Promise<string> {
+  const n = fileOf(src);
+  return n ? (await kept.url(n)) ?? fetchFile(n) : src;
+}
 async function playable(uri: string) {
   if (uri.startsWith("blob:")) await fetch(uri).catch(() => Promise.reject(new Error("That sound is gone since the page reloaded: add it again")));
   const n = fileOf(uri);
-  if (n && !(Platform.OS !== "web" && uri.startsWith("file:") && new File(uri).exists)) return (await kept.url(n)) ?? fetchFile(n); // another phone's file:// too
+  if (n && !(!isWeb() && uri.startsWith("file:") && new File(uri).exists)) return (await kept.url(n)) ?? fetchFile(n); // another phone's file:// too
   if (!uri.startsWith("media:")) return uri;
   const hit = await caches.open(MEDIA).then((c) => c.match(mediaKey(uri.slice(6)))).catch(() => undefined);
   if (!hit) throw new Error("That sound isn't on this device any more: add it again");
@@ -244,7 +269,7 @@ const q = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v)
 const toolFiles: FileIO = {
   read: async (uri) => (uri.startsWith("data:") ? unb64(uri.slice(uri.indexOf(",") + 1)) : await new File(uri).bytes()),
   write: async (f) => {
-    if (Platform.OS === "web") return `data:${f.mime || "application/octet-stream"};base64,${b64(f.data)}`;
+    if (isWeb()) return `data:${f.mime || "application/octet-stream"};base64,${b64(f.data)}`;
     const out = new File(Paths.document, `${Date.now().toString(36)}-${f.name}`);
     out.write(f.data);
     return out.uri;
@@ -256,7 +281,7 @@ type WebBattery = EventTarget & { level: number; charging: boolean };
 const webBattery = () => (globalThis.navigator as unknown as { getBattery?: () => Promise<WebBattery> } | undefined)?.getBattery?.(); // Chromium only
 /** The battery now: percent and whether it's plugged in; null where this device can't tell (a browser without the Battery API). */
 export async function power(): Promise<{ level: number; charging: boolean } | null> {
-  if (Platform.OS === "web") {
+  if (isWeb()) {
     const b = await webBattery();
     return b ? { level: Math.round(b.level * 100), charging: b.charging } : null;
   }
@@ -266,7 +291,7 @@ export async function power(): Promise<{ level: number; charging: boolean } | nu
 }
 /** The network now: online, and on Wi-Fi (a browser knows that only on Android Chrome). */
 export async function net(): Promise<{ online: boolean; wifi: boolean }> {
-  if (Platform.OS === "web") {
+  if (isWeb()) {
     const on = globalThis.navigator?.onLine !== false, c = (globalThis.navigator as unknown as { connection?: { type?: string } } | undefined)?.connection;
     return { online: on, wifi: on && c?.type === "wifi" };
   }
@@ -275,7 +300,7 @@ export async function net(): Promise<{ online: boolean; wifi: boolean }> {
 }
 /** Calls `f` when the battery changes; returns what stops it. */
 export function onPower(f: () => void): () => void {
-  if (Platform.OS !== "web") {
+  if (!isWeb()) {
     const subs = [Battery.addBatteryLevelListener(f), Battery.addBatteryStateListener(f)];
     return () => subs.forEach((s) => s.remove());
   }
@@ -289,7 +314,7 @@ export function onPower(f: () => void): () => void {
 }
 /** Calls `f` when the network changes; returns what stops it. */
 export function onNet(f: () => void): () => void {
-  if (Platform.OS !== "web") {
+  if (!isWeb()) {
     const s = Network.addNetworkStateListener(f);
     return () => s.remove();
   }
@@ -307,7 +332,7 @@ export async function native(kind: string, args: unknown, app = ""): Promise<unk
   if (m?.native.includes(kind)) return m.call(kind, typeof args === "string" ? { text: args } : typeof args === "number" ? { count: args } : typeof args === "boolean" ? { on: args } : a);
   const why = await def.available?.();
   if (why) throw new Error(why);
-  return def.run({ kind, args, a, text: typeof args === "string" ? args : String(a.text ?? a.message ?? ""), web: Platform.OS === "web", app });
+  return def.run({ kind, args, a, text: typeof args === "string" ? args : String(a.text ?? a.message ?? ""), web: isWeb(), app });
 }
 
 // Each native registers here (registry.ts; its permission is in catalog.ts, which package.ts reads without loading the device modules).
@@ -316,7 +341,7 @@ defineNative("tool", { run: async ({ a }: Call) => {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // two frames: "Running…" is on screen before heavy work holds the JS thread
   const run = runTool(String(a.id), (a.input ?? {}) as Record<string, unknown>, toolFiles);
   if (!run) throw new Error(`No tool ${String(a.id)}`);
-  return run.catch((e: Error) => ({ ok: false, text: `⚠️ ${e.message}`, files: [] }));
+  return run.catch((e: Error) => ({ ok: false, text: `⚠️ ${e instanceof ToolStopped ? stopped(e) : e.message}`, files: [] }));
 }
 } });
 defineNative("publish", { run: async ({ a, app }: Call) => {
@@ -805,7 +830,7 @@ defineNative("settings", { run: async ({ web }: Call) => {
 defineNative("folder", { run: async () => {
 {
   // the person's own files in their Utopia folder → [{id, name, url}] for Media / Image
-  const s = await openFolder();
+  const s = await openFolder(); // your own files: never sealed
   if (!s) throw new Error("Connect a folder in Utopia Settings first");
   return folderFiles(s);
 }
@@ -820,7 +845,7 @@ defineNative("notify", { run: async ({ a, app }: Call) => {
 // this one library. What each platform can do differs, so addToLauncher says plainly what happened or hands back the steps to show.
 const CHILD_CACHE = "utopia.child"; // per-app PWA manifests the service worker serves (public/sw.js); not "utopia-…", so releases leave it
 let installPrompt: (Event & { prompt: () => Promise<void> }) | null = null;
-if (Platform.OS === "web" && typeof window !== "undefined")
+if (isWeb() && typeof window !== "undefined")
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e as typeof installPrompt; });
 const macApp = () => typeof window !== "undefined" && !!(window as unknown as { utopiaMac?: unknown }).utopiaMac; // the Mac app is the web build in a WKWebView
 const soloOf = (p: UtopiaPackage): Solo => ({ app: p.utopia.id, name: p.name, icon: p.utopia.icon, color: p.utopia.color });
@@ -912,3 +937,12 @@ export async function registerPush(): Promise<PushRegister> {
     return { ok: false, why: e instanceof Error ? e.message : String(e) };
   }
 }
+
+/** Why a tool was stopped, in the person's language. */
+const stopped = (e: ToolStopped) => {
+  const n = e.why === "time" ? Math.round(e.limit / 1000) : e.why === "text" ? e.limit : Math.round(e.limit / 1048576);
+  return e.why === "time" ? w("This tool took longer than {n} seconds, so it was stopped. Try a smaller file.", { n })
+    : e.why === "input" ? w("The files were bigger than this tool may read ({n} MB), so it was stopped. Try a smaller file.", { n })
+    : e.why === "output" ? w("The tool was making more than {n} MB of files, so it was stopped.", { n })
+    : w("The tool's text result was longer than {n} characters, so it was stopped.", { n });
+};

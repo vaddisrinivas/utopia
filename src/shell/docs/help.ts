@@ -3,6 +3,7 @@
 export const HELP: Record<string, string> = {
   home: "home",
   appearance: "themes-accessibility",
+  design: "themes-accessibility",
   accessibility: "themes-accessibility",
   language: "getting-started",
   ai: "making-apps",
@@ -14,6 +15,8 @@ export const HELP: Record<string, string> = {
   solo: "one-app",
   modes: "modes",
   storage: "storage",
+  devices: "storage",
+  sync: "storage",
   data: "data-backup",
   import: "importers",
   backup: "data-backup",

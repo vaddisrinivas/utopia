@@ -25,6 +25,12 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0017](0017-tools-on-demand-own-branch.md) | Tools load on demand, and move to their own branch | Accepted | 2026-12-07 |
 | [0018](0018-a2ui-web-core-engine.md) | Adopt @a2ui/web_core as the surface engine | Deferred | 2026-12-08 |
 | [0019](0019-indic-languages.md) | Indian languages built in: Intl for numbers, a small library for typing | Accepted | 2026-12-11 |
+| [0020](0020-relay-never-trusted.md) | The relay is never trusted | Accepted | 2026-12-12 |
+| [0021](0021-apps-stay-data-only.md) | Apps stay data-only: capabilities through typed, gated interfaces | Accepted | 2026-12-12 |
+| [0022](0022-no-data-loss.md) | No data loss, ever; security is never traded | Accepted | 2026-12-12 |
+| [0023](0023-3d-ar-vr-games.md) | 3D, AR, VR and games as building blocks | Accepted | 2026-12-12 |
+| [0024](0024-games-on-their-own-branch.md) | Games live on their own branch | Accepted | 2026-12-12 |
+| [0025](0025-capability-manifests.md) | Building blocks are manifests, and apps say where they work | Accepted | 2026-12-12 |
 
 ## Writing a new one
 

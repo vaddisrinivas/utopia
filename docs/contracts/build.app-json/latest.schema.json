@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "expo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "additionalItems": {},
+                "minItems": 1
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "plugins"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "expo"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/build.app-json/1.0.0.schema.json"
+}

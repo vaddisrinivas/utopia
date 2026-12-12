@@ -79,6 +79,7 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `serialRead` | serial |  | What the open port sent since the last read: `{hex, text}`. |
 | `serialClose` | serial |  | Close the open port. |
 | `background` | background |  | Ask to run one of the app's actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission. |
+| `arStart` | ar | screen | Starts an AR session for `ARScene` (it calls this itself; apps need not): `{models?}`. Needs permission ar and the screen. |
 
 From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs:
 
@@ -126,3 +127,4 @@ From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs
 | `bluetooth` | Find and talk to Bluetooth LE devices. | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` |
 | `serial` | Talk to a USB serial device (Chrome and Edge). | `serialOpen`, `serialWrite`, `serialRead`, `serialClose` |
 | `background` | Run its own actions every hour, day, week or month in the background. | `background` |
+| `ar` | Use the camera for augmented reality (ARScene) on a phone with ARKit or ARCore. | `arStart` |

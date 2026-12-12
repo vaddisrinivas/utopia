@@ -1,0 +1,7 @@
+# zizmor configuration (docs.zizmor.sh/configuration).
+rules:
+  self-repository:
+    # release.yml and ci.yml call their sibling workflows with `./.github/workflows/x.yml`, the long-standing syntax that actionlint also understands.
+    ignore:
+      - release.yml
+      - ci.yml

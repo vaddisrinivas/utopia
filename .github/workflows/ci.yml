@@ -1,3 +1,6 @@
+# CI: the checks run in parallel (static checks, the unit tests in shards on Node 22 and 24, the web builds and the browser checks), and on a push to main
+# the device matrix runs beside them (devices.yml: Android emulators, iOS simulators, the Mac app, Windows browsers). The `ci` job is green only when all of
+# it is: release.yml accepts a tag only for a commit whose `ci` run on main succeeded, and does not test again.
 name: CI
 on:
   push:
@@ -7,40 +10,155 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # a newer push to a PR replaces the run; a run on main is never cancelled, since a release needs it to finish
+env:
+  TOOLS: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev # the tools' source and tests live on the `tools` branch: laid over this checkout
 jobs:
-  check:
+  static:
+    name: static
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The tools' source and tests live on the `tools` branch: laid over this checkout for the checks, and its signed build (dist/) goes in the web build as /toolpack.
-      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
+      - run: eval "$TOOLS"
       - run: npm run typecheck
       - run: npm run brand:check
+      # Every contract (docs/contracts, contracts/index.json): versions, published schemas, goldens and migrations agree; a breaking change without a major version and a no-loss migration fails here.
+      - run: npm run contracts:check
       - run: npm run lint
-      - run: npm test
-      - run: npm audit --audit-level=high
       - run: npm run knip
-      # The web build, as Pages makes it. The catalog is signed with a throwaway key made here (.utopia-key is not in the repo).
+      - run: npm run size:code # the maintained-code metric (R6): hand-written lines per area, failing on a jump over the budget in scripts/size-budget.json
+      - run: npm audit --audit-level=high
+      # Every installed package's registry signature (and provenance attestation, where it has one) verifies: a tampered tarball fails here.
+      - run: npm audit signatures
+      - run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
+
+  # The unit tests, in four shards on Node 22 and on the newest Node (package.json engines: 22 and up)
+  test:
+    name: test (node ${{ matrix.node }}, shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1 # the tools pack, checked by test/toolcontract.test.ts
+      - run: npx vitest run --shard="$SHARD/4"
+        env: { SHARD: "${{ matrix.shard }}" }
+
+  # The whole suite once more with the coverage floors per area (vitest.config.mts), which a shard cannot check. It runs the fuzz, long-lived data, containment,
+  # corpus and perf-budget tests too (the nightly runs the fuzzers longer, the mutation tests and the 2,000-app perf run: nightly-quality.yml).
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
+      - run: npm run test:coverage
+
+  # Nothing a person made may be lost: sync model, crash and fault injection, upgrades, destructive actions, concurrency, locked apps (docs/maintainer/data-loss-tests.md). Blocks the build.
+  dataloss:
+    name: data loss
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS"
+      - run: npm run test:dataloss
+
+  # The web build, as Pages makes it, and the same app with the hidden /debug parity screen. Both go to the browser checks below and to the Windows
+  # browser checks of the device matrix as one artifact, so nothing is built twice.
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The tools' signed build (dist/) goes in the web build as /toolpack. The catalog is signed with a throwaway key made here (.utopia-key is not in the repo).
+      - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
       - run: npm run -s build:web && cp dist/index.html dist/404.html
       # The parity recordings and replayer exist only in debug builds (src/app/debug.tsx): the Pages build must not carry them.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi
-      # The same app with the hidden /debug parity screen (docs/design/parity.md), for scripts/parity-web.mts. In review/: ignored by git, lint and tsc.
+      - run: scripts/scan-release.sh dist # no source maps or keys in the web build
+      # Size and start-up budgets against the committed baseline (scripts/budget.json): the web JavaScript, the biggest tool family, its hash-and-compile time.
+      - run: node scripts/budget.mjs dist public/toolpack
+      # The web build must not grow past scripts/bundle-budgets.json (startup scripts, the whole build, the largest chunk; gzipped).
+      - run: npm run bundle:check
+      # The hidden /debug parity screen (docs/design/parity.md), for scripts/parity-web.mts. In review/: ignored by git, lint and tsc.
       - run: EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug && node scripts/pwa.mjs review/web-debug
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web
+          path: |
+            dist
+            review/web-debug
+          include-hidden-files: true
+
+  e2e:
+    name: e2e
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: web }
+      # Playwright's browser is downloaded once per version, then restored from the cache; its system libraries are installed each time (they are not cached).
+      - id: pw
+        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.v }}
       - run: npx playwright install --with-deps chromium
       # The browser checks run against the built app (a static server for dist/), the debug build and a sync relay.
       - name: Browser checks
         run: |
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
-          for i in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
+          for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
           npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: review
@@ -49,9 +167,57 @@ jobs:
             !review/web-debug
           if-no-files-found: ignore
       # Screenshot baselines are per OS: until test/baselines/linux is committed, this run writes them here (review/screens/new/linux).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screens
           path: review/screens
           if-no-files-found: ignore
+
+  # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
+  devices:
+    name: devices
+    if: github.event_name == 'push'
+    needs: web
+    permissions: { contents: read } # checkout
+    uses: ./.github/workflows/devices.yml
+    with: { web_built: true }
+
+  # Pull requests only: a Conventional Commits title (release-please reads it from the squash commit), and a fix that comes with a test.
+  pr:
+    name: pr
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, pull-requests: read } # read the PR's files and metadata for the title and test check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - name: Title and tests
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/ -]+\))?!?: .+'
+          [[ "$TITLE" =~ $re ]] || { echo "::error::the title must read type(scope): what, e.g. fix(sync): keep deletes on merge (types: feat fix docs style refactor perf test build ci chore revert)"; exit 1; }
+          if [[ "$TITLE" =~ ^fix && ! ",$LABELS," == *",no-test-needed,"* ]]; then
+            gh pr diff "$PR" --name-only -R "$GITHUB_REPOSITORY" | grep -Eq '(^test/|\.test\.[cm]?[jt]sx?$|^packages/[^/]+/test/)' \
+              || { echo "::error::a fix comes with a test that failed before it (label no-test-needed for a fix a test cannot show, and say why in the PR)"; exit 1; }
+          fi
+
+  # The one result: green only when every job above is (a skipped one, such as devices on a pull request, does not count against it). The release gate and the
+  # branch protection's required check are this job.
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [static, test, coverage, dataloss, web, e2e, devices, pr]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed or was skipped
+        env: { NEEDS: "${{ toJSON(needs) }}" }
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' >/dev/null

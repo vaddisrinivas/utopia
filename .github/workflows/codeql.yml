@@ -1,0 +1,28 @@
+# CodeQL static analysis of the JS/TS code: on push, on pull requests, and weekly. Findings show in the repository's Security tab (Code scanning);
+# how we triage them: docs/maintainer/security.md. Needs code scanning enabled in the repo's settings (free on public repositories).
+name: CodeQL
+on:
+  push: { branches: [main, master] }
+  pull_request:
+  schedule:
+    - cron: "41 3 * * 1"
+permissions:
+  contents: read
+concurrency: { group: "codeql-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  analyze:
+    name: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # upload the code-scanning results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with: { category: "/language:javascript-typescript" }

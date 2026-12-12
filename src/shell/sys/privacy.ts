@@ -1,9 +1,12 @@
+import * as Clipboard from "expo-clipboard";
 import { toast } from "../../renderer/ui";
-import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls } from "../../utopia/connectors";
+import { allowApp, appPrivacy, appsFor, connCalls, connCsv, forgetCalls } from "../../utopia/connectors";
 import { library } from "../../utopia/device";
 import { relockMin, setRelockMin } from "../../utopia/applock";
 import type { Permission } from "../../utopia/package";
-import { nameOf, perms, switchable, usedThisWeek } from "../../utopia/perms";
+import { FLOWS } from "../../utopia/leaves";
+import { managed } from "../../utopia/policy";
+import { auditCsv, nameOf, perms, switchable, usedThisWeek } from "../../utopia/perms";
 import { t } from "../strings";
 import app from "../../../apps/system/privacy.utopia.json";
 import type { Sys } from "./kit";
@@ -18,6 +21,7 @@ const MIN = [1, 5, 15, 60];
 const permsOf = (id: string, name: string, list: string[] = []) => ({
   perms: switchable(list).map((p) => ({ id, p, on: !perms.isDenied(id, p), what: nameOf(p), label: w("{name} can use {p2}", { name, p2: nameOf(p) }) })),
   used: one(usedThisWeek(id), { text: usedThisWeek(id) }),
+  opens: ((o) => one(o.opens, { text: o.opens === 1 ? w("Opened once this week") : w("Opened {n} times this week, on {d} days", { n: o.opens, d: o.days }) }))(library.opensIn(id, 7)),
 });
 let asking = ""; // the app whose stop-sharing or leave waits on yes
 
@@ -29,6 +33,8 @@ export const privacy: Sys = {
     const log = connCalls();
     return {
       relock: w("{n} min", { n: relockMin() }),
+      managed: one(managed(), {}),
+      leaves: FLOWS.map((f) => ({ title: `${w(f.feature)}: ${w(f.leaves)}`, sub: `${w(f.to)} · ${w(f.when)}` })),
       empty: one(!library.all().length, {}),
       any: one(log.length, {}),
       list: library.all().map((a) => {
@@ -59,6 +65,8 @@ export const privacy: Sys = {
       return library.leave(id).then(() => toast(w("{name} isn't shared now", { name })));
     },
     forget: (a) => (forgetCalls(String(a.id)), toast(w("Call log cleared"))),
+    copyEgress: () => Clipboard.setStringAsync(connCsv()).then(() => toast(w("Copied"))),
+    copyAudit: () => Clipboard.setStringAsync(auditCsv()).then(() => toast(w("Copied"))),
     forgetAll: () => (forgetCalls(), toast(w("Call logs cleared"))),
   },
 };

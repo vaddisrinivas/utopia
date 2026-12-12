@@ -1,13 +1,15 @@
 // The always-on runner (scripts/runner.mts + packages/runner/*): config, the headless store, the push seam for N7, and the loop driven
 // against a fake relay. No device/native code is loaded here; the loop is exercised with a fake runBackground and fake fetch.
 import { describe, expect, it, vi } from "vitest";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULTS, loadConfig } from "../packages/runner/config";
 import { fileStore } from "../packages/runner/store";
 import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "../packages/runner/push";
 import { makeRunner } from "../packages/runner/loop";
+import { health, serveHealth } from "../packages/runner/health";
+import { execFileSync } from "node:child_process";
 
 describe("config", () => {
   it("is empty by default", () => {
@@ -15,7 +17,7 @@ describe("config", () => {
   });
   it("reads env: relay (trailing slash trimmed), apps, interval seconds→ms, once", () => {
     const c = loadConfig({ UTOPIA_RELAY: "https://r.example/", UTOPIA_APPS: "tasks, notes ,", UTOPIA_INTERVAL: "30", UTOPIA_ONCE: "1" });
-    expect(c).toEqual({ relay: "https://r.example", apps: ["tasks", "notes"], intervalMs: 30_000, store: DEFAULTS.store, once: true });
+    expect(c).toEqual({ relay: "https://r.example", apps: ["tasks", "notes"], intervalMs: 30_000, store: DEFAULTS.store, once: true, health: 0 });
   });
   it("reads a JSON file, and env wins over it", () => {
     const read = () => JSON.stringify({ relay: "https://file.example", apps: ["a", "b"], interval: 60, store: "/data/s.json" });
@@ -50,6 +52,17 @@ describe("file store", () => {
   it("starts empty when the file is unreadable", () => {
     const { io } = mem();
     expect(fileStore("missing.json", io).length).toBe(0);
+  });
+  it("keeps an unreadable file as .corrupt instead of overwriting it, and saves by rename", () => {
+    const { files, io } = mem();
+    files.set("s.json", '{"half":');
+    const s = fileStore("s.json", io);
+    expect(s.length).toBe(0);
+    s.setItem("k", "v");
+    expect(files.get("s.json.corrupt")).toBe('{"half":'); // what was there is still on disk
+    const dir = mkdtempSync(join(tmpdir(), "utopia-runner-")), path = join(dir, "s.json");
+    fileStore(path).setItem("a", "b");
+    expect(readdirSync(dir)).toEqual(["s.json"]); // no .tmp left behind
   });
   it("round-trips through a real file", () => {
     const path = join(mkdtempSync(join(tmpdir(), "utopia-runner-")), "store.json");
@@ -200,4 +213,36 @@ describe("loop", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(push.sent).toEqual([{ title: "Build done", body: "CI is green", data: undefined }]);
   });
+});
+
+describe("health", () => {
+  const c = { intervalMs: 60_000, once: false };
+  it("is healthy after a good pass, unhealthy after a failed one or a long silence", () => {
+    const ok = { passes: 1, failures: 0, lastError: null, lastAt: 1_000_000 };
+    expect(health(ok, c, 1_000_000 + 60_000).ok).toBe(true);
+    expect(health({ ...ok, lastError: "x" }, c, 1_000_000).ok).toBe(false);
+    expect(health(ok, c, 1_000_000 + 4 * 60_000)).toMatchObject({ ok: false, late: true });
+    expect(health({ passes: 0, failures: 0, lastError: null, lastAt: null }, c, 10_000, 0).ok).toBe(true); // just started
+    expect(health({ passes: 0, failures: 0, lastError: null, lastAt: null }, c, 400_000, 0).ok).toBe(false); // never ran
+  });
+  it("serves /health on localhost only, 200 or 503", async () => {
+    let state = health({ passes: 1, failures: 0, lastError: null, lastAt: 1 }, c, 1);
+    const srv = serveHealth(0, () => state);
+    await new Promise((r) => srv.once("listening", r));
+    expect((srv.address() as { address: string }).address).toBe("127.0.0.1");
+    expect((await fetch(`http://127.0.0.1:${(srv.address() as { port: number }).port}/health`)).status).toBe(200);
+    state = { ...state, ok: false };
+    expect((await fetch(`http://127.0.0.1:${(srv.address() as { port: number }).port}/health`)).status).toBe(503);
+    expect((await fetch(`http://127.0.0.1:${(srv.address() as { port: number }).port}/other`)).status).toBe(404);
+    srv.close();
+  });
+  it("UTOPIA_HEALTH_PORT turns it on", () => expect(loadConfig({ UTOPIA_HEALTH_PORT: "8788" }).health).toBe(8788));
+});
+
+describe("the runner process", () => {
+  it("loads the app's background path in plain Node and runs a pass with no failure", () => {
+    const out = execFileSync("npx", ["tsx", "scripts/runner.mts"], { env: { ...process.env, UTOPIA_ONCE: "1", UTOPIA_STORE: join(mkdtempSync(join(tmpdir(), "utopia-runner-")), "s.json") }, encoding: "utf8" });
+    expect(out).toContain("stopped after 1 pass(es), 0 failure(s)");
+    expect(out).not.toContain("idling");
+  }, 90000);
 });

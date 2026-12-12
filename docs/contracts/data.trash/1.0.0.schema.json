@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "at": {
+      "type": "number"
+    },
+    "pkg": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+    },
+    "data": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/__schema0"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {}
+    },
+    "granted": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "at",
+    "pkg",
+    "history",
+    "granted"
+  ],
+  "additionalProperties": {},
+  "definitions": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema0"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://apps.thetechcruise.com/contracts/data.trash/1.0.0.schema.json"
+}

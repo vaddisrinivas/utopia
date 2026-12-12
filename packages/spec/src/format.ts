@@ -2,6 +2,8 @@ import type { ServerMessage } from "../../../src/a2ui";
 import type { Connector } from "../../../src/utopia/connector";
 import type { ComponentPack } from "../../../src/renderer/blocks";
 import type { Contributes } from "../../../src/utopia/contributes";
+import type { Model } from "../../../src/utopia/model";
+import type { SessionDef } from "../../../src/utopia/session";
 
 
 /**
@@ -9,6 +11,25 @@ import type { Contributes } from "../../../src/utopia/contributes";
  * plus a `utopia` block that tells the local agent how to answer the app's events. Any A2UI renderer can show it.
  */
 export type Op = Record<string, unknown>;
+const DEVICES = ["phone", "tablet", "desktop", "web", "headset"] as const;
+const INPUTS = ["touch", "keyboard", "gamepad", "tilt"] as const;
+const ORIENTATIONS = ["any", "portrait", "landscape"] as const;
+export type Device = (typeof DEVICES)[number];
+export type Input = (typeof INPUTS)[number];
+export type Targets = { devices?: Device[]; input?: Input[]; orientation?: (typeof ORIENTATIONS)[number]; bestOn?: Device[] };
+/** What is wrong with an app's `targets`, as sentences that say the fix. */
+export function targetProblems(t: unknown): string[] {
+  if (!t || typeof t !== "object" || Array.isArray(t)) return ['targets must be an object like {"devices": ["phone"], "input": ["tilt"], "orientation": "portrait", "bestOn": ["phone"]}'];
+  const o = t as Record<string, unknown>, out: string[] = [];
+  for (const [k, known] of [["devices", DEVICES], ["input", INPUTS], ["bestOn", DEVICES]] as const) {
+    if (o[k] === undefined) continue;
+    if (!Array.isArray(o[k])) out.push(`targets.${k} must be a list of ${known.join(", ")}`);
+    else for (const v of o[k] as unknown[]) (known as readonly unknown[]).includes(v) || out.push(`targets.${k}: "${String(v)}" must be one of ${known.join(", ")}`);
+  }
+  if (o.orientation !== undefined && !(ORIENTATIONS as readonly unknown[]).includes(o.orientation)) out.push(`targets.orientation must be one of ${ORIENTATIONS.join(", ")}`);
+  for (const k of Object.keys(o)) ["devices", "input", "orientation", "bestOn"].includes(k) || out.push(`targets.${k}: unknown key; use devices, input, orientation, bestOn`);
+  return out;
+}
 export type UtopiaMeta = {
   v: 1;
   id: string;
@@ -25,6 +46,8 @@ export type UtopiaMeta = {
   /** words the app shows, by language then key: { "en": { "hi": "Hello" }, "de": { "hi": "Hallo" } }; read with ${t(key: 'hi')} in the device's language, English if it has none */
   strings?: Record<string, Record<string, string>>;
   permissions?: Permission[];
+  /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (src/utopia/targets.ts); what is set here wins. Never blocks install. */
+  targets?: Targets;
   /** event name → ops run by the local agent */
   actions?: Record<string, Op[]>;
   /** web hosts the app may GET from with {"native":"fetch"} (subdomains included), shown at install */
@@ -53,6 +76,8 @@ export type UtopiaMeta = {
   contributes?: Contributes;
   /** top-level list key → its items' fields and their types (shapeOf reads an undeclared list from its first starting item) */
   lists?: Record<string, Shape>;
+  /** list key → its relations to other lists, delete rules, unique fields, cross-field checks, required fields and process states (model.ts); the runtime enforces them and `utopia-check` checks them */
+  model?: Model;
   /** list key → a shared type name (types.ts: task, event, contact, note, place), so its fields and accepts follow a common shape and any producer/consumer of that type interoperate without a private agreement */
   types?: Record<string, string>;
   /** list key → the field that takes a shared or sent thing's text, url, file and date (share sheet, workflows); a typed list inherits these from its type, so it needs its own only to override; without either they guess by field name */
@@ -61,16 +86,23 @@ export type UtopiaMeta = {
   dataVersion?: number;
   /** version → data ops that turn the version before's saved data into this one's; each runs once per device, in order, on open */
   migrations?: Record<string, Op[]>;
+  /** resumable sessions: phases, turns, rounds and players; the app keeps `sessions` and `moves` lists and the session functions fold the moves into the state (session.ts) */
+  session?: SessionDef;
   /** actions that run on their own, without the app's screen (schedule.ts) */
   schedule?: Schedule[];
+  /** the app in the maker's words, kept through every edit and shown on its page (about.ts): why it exists, when it is done, what it must never grow into, what it assumes, why its rules are as they are, and what an update must not touch */
+  about?: About;
 };
-export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Tools"] as const;
+/** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
+export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
+export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** The app's category; none, or one this Utopia doesn't know yet, is "Other". */
 export const categoryOf = (p: UtopiaPackage): Category | "Other" => (CATEGORIES as readonly unknown[]).includes(p.utopia.category) || (typeof p.utopia.category === "string" && (EXTRA_CATEGORIES.includes(p.utopia.category) || !!p.utopia.contributes?.categories?.includes?.(p.utopia.category))) ? (p.utopia.category as Category) : "Other";
 /** Discover categories added by installed, allowed apps (`contributes.categories`), set by home.ts; read in place, never replaced. */
 export const EXTRA_CATEGORIES: string[] = [];
-export const FIELD_TYPES = ["text", "longtext", "number", "choice", "bool", "date", "image", "url"] as const;
+/** `id` is an identifier or code (a zip, an account, an SKU, a reference to another list's row): text that is never turned into a number, summed or reformatted. */
+export const FIELD_TYPES = ["text", "longtext", "number", "choice", "bool", "date", "image", "url", "id"] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export type Shape = Record<string, FieldType>;
 /** What a list can take from outside; `accepts` names the field for each. */
@@ -83,21 +115,18 @@ export const EVERY = ["hour", "day", "week", "month"] as const;
 export type Every = (typeof EVERY)[number];
 
 export const CATALOG_ID = "https://utopia.dev/catalog/v1";
-export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress", "Board"] as const;
-/** Library-backed elements (src/renderer/kit.tsx). */
-export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "TimeGrid", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring", "RichText", "Sketch", "Svg", "Skia", "Rive", "VegaChart"] as const;
-export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health", "bluetooth", "serial", "background"] as const;
+// The ops and the Utopia/kit components are defined once, in packages/spec/language.yaml (scripts/language.mts writes language.gen.ts).
+import { CAP_PERMISSIONS, CAP_SCREEN, DATA_OPS, KIT_COMPONENTS, OP_KEYS, OPS, UTOPIA_COMPONENTS } from "./language.gen";
+export { DATA_OPS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS };
+/** The permissions an app can declare: these, then each building block's own (src/capabilities/<name>/manifest.ts, through language.gen.ts). */
+export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health", "bluetooth", "serial", "background", ...CAP_PERMISSIONS] as const;
 export type Permission = (typeof PERMISSIONS)[number];
-export const OPS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "go", "back", "if", "each", "toast", "ask", "native", "call", "script"] as const;
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "about", "session", "targets"],
   schedule: ["run", "every", "at", "days"],
-  set: ["to"], add: ["item", "top"], remove: ["id", "all"], patch: ["id", "with"], toggle: [], inc: ["by"], move: ["id", "by"], reset: [],
-  go: [], back: [], if: ["then", "else"], each: ["do"], toast: [], ask: ["into", "json"], native: ["args", "into"], call: ["args"], script: ["args", "into"],
+  ...OP_KEYS,
 };
-/** The ops a migration may use: it only reshapes data, with no screen, device or AI. */
-export const DATA_OPS: readonly string[] = ["set", "add", "remove", "patch", "toggle", "inc", "move", "reset", "if", "each"];
 /** Where saved data keeps its dataVersion (none is 0): inside the data, so it travels with sync and backups; `$` like /$apps, so no app binds to it by accident. */
 export const DATA_VERSION = "$version";
 /** The old format level. `needs: <number>` above it still refuses an app; new features are asked for by name (CAPABILITIES) and never raise it. */
@@ -113,7 +142,7 @@ export function repeatOf(v: unknown): Repeat | undefined {
   return days.length && !days.includes(-1) ? [...new Set(days)].sort() : undefined;
 }
 /** Natives that need the person at the screen (a picker, a prompt, a sheet, another app opening): a run without the app's screen refuses them (schedules, headless.ts). */
-export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen"];
+export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen", ...CAP_SCREEN];
 /** The first native in these ops, at any depth, that needs the screen. */
 export const needsScreen = (ops: unknown): string | undefined => {
   let hit: string | undefined;

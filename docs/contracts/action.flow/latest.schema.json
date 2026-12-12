@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "when": {
+      "type": "string"
+    },
+    "on": {
+      "type": "string"
+    },
+    "then": {
+      "type": "string"
+    },
+    "run": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "every": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "topic": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "single",
+        "restart",
+        "queued",
+        "parallel"
+      ]
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/action.flow/1.0.0.schema.json"
+}

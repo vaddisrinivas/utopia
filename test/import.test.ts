@@ -1,8 +1,11 @@
 // Importers (N3): each parser turns a synthetic export into normalised rows; toImport maps those rows onto a real app's list by field name.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { check, parsePackage } from "../src/utopia/package";
+import { forge } from "../packages/forge/forge";
+import { proposeApp } from "../packages/import/propose";
 import { toImport, SOURCES } from "../packages/import";
+import { exportLoss, parseImport, withItems } from "../src/utopia/csv";
 import { parseCsvRows } from "../packages/import/csv";
 import { parseNotion } from "../packages/import/notion";
 import { parseTodoist } from "../packages/import/todoist";
@@ -11,7 +14,8 @@ import { parseAppleNotes } from "../packages/import/apple";
 
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const habits = app("habits"), actions = app("action-items"), notesApp = app("field-notes");
-const strip = (l: Record<string, unknown>[]) => l.map(({ id: _, ...r }) => r);
+const nr = (l: Record<string, unknown>[]) => l.map(({ $raw: _, ...r }) => r); // the rows also carry the original record in $raw
+const strip = (l: Record<string, unknown>[]) => l.map(({ id: _, $raw: __, ...r }) => r);
 
 describe("import parsers", () => {
   it("plain CSV → rows keyed by header, empty cells dropped", () => {
@@ -25,12 +29,12 @@ describe("import parsers", () => {
 
   it("Notion: a Markdown page is one row with title, properties and body", () => {
     const md = "# Launch plan\n\nStatus: In progress\nOwner: Team\n\nFirst draft of the body.\nSecond line.";
-    expect(parseNotion(md)).toEqual([{ title: "Launch plan", status: "In progress", owner: "Team", text: "First draft of the body.\nSecond line." }]);
+    expect(nr(parseNotion(md))).toEqual([{ title: "Launch plan", status: "In progress", owner: "Team", text: "First draft of the body.\nSecond line." }]);
   });
 
   it("Todoist: JSON items map to task rows", () => {
     const json = JSON.stringify({ items: [{ content: "Buy milk", description: "2%", due: { date: "2026-01-02" }, priority: 3, checked: 0 }, { content: "Call plumber", completed_at: "2026-01-01", labels: ["home"] }] });
-    expect(parseTodoist(json)).toEqual([
+    expect(nr(parseTodoist(json))).toEqual([
       { title: "Buy milk", notes: "2%", due: "2026-01-02", priority: 3, done: false },
       { title: "Call plumber", done: true, labels: ["home"] },
     ]);
@@ -38,7 +42,7 @@ describe("import parsers", () => {
 
   it("Todoist: CSV keeps task rows only", () => {
     const csv = "TYPE,CONTENT,DESCRIPTION,PRIORITY,DATE\ntask,Water plants,weekly,2,2026-03-01\nnote,ignore me,,,\n";
-    expect(parseTodoist(csv)).toEqual([{ title: "Water plants", notes: "weekly", due: "2026-03-01", priority: 2 }]);
+    expect(nr(parseTodoist(csv))).toEqual([{ title: "Water plants", notes: "weekly", due: "2026-03-01", priority: 2 }]);
   });
 
   it("Keep: a single note, a checklist, and an array; trashed is skipped", () => {
@@ -46,7 +50,7 @@ describe("import parsers", () => {
     expect(parseKeep(JSON.stringify(note))[0]).toMatchObject({ title: "Groceries", text: "eggs and bread", labels: ["shopping"] });
     expect(String(parseKeep(JSON.stringify(note))[0].created)).toMatch(/^20\d\d-/);
     const checklist = { title: "Pack", listContent: [{ text: "socks", isChecked: true }, { text: "charger", isChecked: false }] };
-    expect(parseKeep(JSON.stringify(checklist))[0]).toEqual({ title: "Pack", text: "[x] socks\n[ ] charger", done: false });
+    expect(nr(parseKeep(JSON.stringify(checklist)))[0]).toEqual({ title: "Pack", text: "[x] socks\n[ ] charger", done: false });
     const arr = [{ title: "Keep", textContent: "x" }, { title: "Gone", isTrashed: true }];
     expect(parseKeep(JSON.stringify(arr)).map((r) => r.title)).toEqual(["Keep"]);
   });
@@ -91,4 +95,76 @@ describe("toImport mapping", () => {
     const r = toImport(withTags, undefined, "notes", [{ labels: ["a", "b"], title: "T" }]);
     expect(r.items[0].tags).toEqual(["a", "b"]);
   });
+});
+
+describe("stable ids and what is not kept (U058, U062)", () => {
+  const todoist = SOURCES.find((s) => s.id === "todoist")!;
+  const json = (content: string) => JSON.stringify([{ id: "77", content, checked: 0, labels: [] }, { id: "78", content: "Other" }]);
+  it("a source's own key becomes the item id, the same on every import", () => {
+    const a = toImport(actions, undefined, "actions", todoist.parse(json("First")), todoist), b = toImport(actions, undefined, "actions", todoist.parse(json("First")), todoist);
+    expect(a.items.map((i) => i.id)).toEqual(["todoist-77", "todoist-78"]);
+    expect(b.items.map((i) => i.id)).toEqual(a.items.map((i) => i.id));
+    expect(toImport(actions, undefined, "actions", [{ title: "No key" }]).items[0].id).toMatch(/^(?!todoist)/);
+  });
+  it("importing again fills in what is missing, keeps the person's values and puts the file's different ones beside them", () => {
+    const first = toImport(actions, undefined, "actions", todoist.parse(json("First")), todoist);
+    const data = withItems(undefined, "actions", first.items.map((i, n) => (n ? i : { ...i, extra: "mine", action: "Edited by me" })), "append");
+    const again = toImport(actions, data, "actions", todoist.parse(json("Renamed")), todoist);
+    const out = withItems(data, "actions", again.items, "append").actions as Record<string, unknown>[];
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ id: "todoist-77", extra: "mine", action: "Edited by me", $alt: { action: "Renamed" } });
+    expect(out[1].$alt).toBeUndefined(); // unchanged in the file: nothing to keep beside it
+    expect(withItems(data, "actions", first.items, "append").actions).toHaveLength(2);
+  });
+  it("lists what is not kept: the source's and the file's own columns", () => {
+    const r = toImport(habits, undefined, "habits", [{ name: "Swim", colour: "red" }], todoist);
+    expect(r.lost).toEqual([...todoist.lost, "column colour (kept with each item in $raw)"]);
+    expect(r.items[0].$raw).toMatchObject({ columns: { colour: "red" } });
+    expect(SOURCES.every((s) => Array.isArray(s.lost))).toBe(true);
+    expect(SOURCES.find((s) => s.id === "csv")!.lost).toEqual([]);
+  });
+  it("Keep and CSV carry their keys too", () => {
+    expect(parseKeep(JSON.stringify({ title: "t", createdTimestampUsec: 1700000000000000 }))[0].externalId).toBe("1700000000000000");
+    expect(parseCsvRows("id,title\n9,Hello")).toEqual([{ externalId: "9", title: "Hello" }]);
+  });
+  it("a CSV export says what it leaves out, and a CSV import reads an id column", () => {
+    const data = { habits: [{ id: "h1", name: "Swim", done: true, streak: 1, secret: "x" }], other: [{ id: "o" }] } as never;
+    expect(exportLoss(habits, data, "habits")).toEqual([expect.stringContaining("field secret"), expect.stringContaining("item ids"), expect.stringContaining("list other")]);
+    const r = parseImport(habits, undefined, "habits", "id,name,wat\nA 1,Swim,x");
+    expect(r.items[0].id).toBe("csv-A_1");
+    expect(r.lost).toEqual(["column wat (kept with each item in $raw)"]);
+    expect(r.items[0].$raw).toEqual({ columns: { wat: "x" } });
+  });
+});
+
+describe("spreadsheet → proposed app (U077)", () => {
+  const sheet = "Title,Pages,Started,Read,Genre,Shelf code\nDune,412,2026-01-02,yes,SF,007\nEmma,474,2026-02-03,no,Classic,012\nHyperion,482,2026-03-04,yes,SF,013\nPersuasion,249,2026-04-05,yes,Classic,020\nNeuromancer,271,2026-05-06,no,SF,021\nUlysses,730,2026-06-07,no,Classic,022\n";
+  it("infers field types and keeps codes as text", () => {
+    const { spec } = proposeApp(sheet, "My Books");
+    expect(spec.id).toBe("my-books");
+    expect(spec.fields.map((f) => [f.key, f.type])).toEqual([["title", "text"], ["pages", "number"], ["started", "date"], ["read", "bool"], ["genre", "choice"], ["shelfCode", "text"]]);
+    expect(spec.seed[0]).toEqual({ title: "Dune", pages: 412, started: "2026-01-02", read: true, genre: ["SF"], shelfCode: "007" });
+  });
+  it("forges an app that installs, and the spec is the editable part", () => {
+    const { app, spec, notes } = proposeApp(sheet, "My Books");
+    expect(check(app)).toEqual([]);
+    expect(notes).toEqual(expect.arrayContaining([expect.stringContaining("Genre"), expect.stringContaining("Shelf code")]));
+    spec.fields[1].type = "text"; // the author changes a type, forges again
+    expect(check(forge({ ...spec, seed: spec.seed.map((r) => ({ ...r, pages: String(r.pages) })) }))).toEqual([]);
+  });
+  it("refuses a sheet with no rows", () => expect(() => proposeApp("Title\n", "x")).toThrow(/at least one row/));
+});
+
+describe("nothing the file said is thrown away", () => {
+  const todoist = SOURCES.find((x) => x.id === "todoist")!;
+  it("the file's own record, unmatched columns and values before conversion are kept in $raw", () => {
+    const rows = todoist.parse(JSON.stringify([{ id: "9", content: "Swim", priority: 4, color: "red", sub: [1] }]));
+    const r = toImport(habits, undefined, "habits", [{ name: "Swim", done: "yes", streak: "1,200", colour: "red", $raw: rows[0].$raw }], todoist);
+    expect(r.items[0].$raw).toEqual({ record: { id: "9", content: "Swim", priority: 4, color: "red", sub: [1] }, columns: { colour: "red" }, original: { done: "yes", streak: "1,200" } });
+    expect(r.items[0]).toMatchObject({ done: true, streak: 1200 });
+  });
+  it("a value that cannot become the field's type stays as written", () => {
+    expect(toImport(habits, undefined, "habits", [{ name: "x", streak: "lots" }]).items[0]).toMatchObject({ streak: "lots" });
+  });
+  it("a clean row has no sidecar", () => expect(toImport(habits, undefined, "habits", [{ name: "x", streak: 2 }]).items[0].$raw).toBeUndefined());
 });

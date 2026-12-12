@@ -3,3 +3,4 @@ import "./legacy";
 import "./ble";
 import "./serial";
 import "./background";
+import "./ar";

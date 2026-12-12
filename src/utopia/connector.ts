@@ -120,10 +120,20 @@ const reason = (j: unknown): string => {
   return typeof e === "string" ? e : isObj(e) && typeof e.message === "string" ? e.message : Array.isArray(e) && isObj(e[0]) && typeof e[0].message === "string" ? e[0].message : "";
 };
 
+/** True for any address that isn't ordinary public unicast: private, loopback, link-local (incl. cloud metadata), CGNAT, ULA, multicast, unspecified, reserved, and v6 forms that embed v4 (6to4, NAT64, Teredo). Unparseable counts as blocked. */
+export function blockedAddress(ip: string): boolean {
+  try {
+    return ipaddr.process(ip.replace(/^\[|\]$/g, "")).range() !== "unicast";
+  } catch {
+    return true;
+  }
+}
+
 const LOCAL = /^([^.]+|.*\.(local|localhost|internal|lan|home\.arpa))$/i;
 /**
  * The relay's `/fwd` check (scripts/relay.mts): https only, under the connector's base, and either a built-in connector's origin or a
  * public host name (no IP, no localhost or .local: the relay is no way into its own network). "" when it may go, else why not.
+ * A public name that resolves to a private address is refused at connect time instead (`blockedAddress`, in the relay).
  */
 export function fwdRefusal(url: string, base: string, builtins: string[]): string {
   let u: URL, b: URL;

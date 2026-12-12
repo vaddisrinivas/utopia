@@ -1,0 +1,286 @@
+{
+ "name": "Solar System",
+ "description": "Tap a planet to read about it; drag to fly around.",
+ "utopia": {
+  "v": 1,
+  "id": "solar-system",
+  "icon": "🪐",
+  "color": "#6366f1",
+  "category": "3D & AR",
+  "computed": {
+   "/info": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/bodies"
+     },
+     "id": {
+      "@path": "/picked"
+     }
+    }
+   }
+  },
+  "actions": {
+   "pick": [
+    {
+     "set": "/picked",
+     "to": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "picked": "sun",
+     "bodies": [
+      {
+       "id": "sun",
+       "name": "Sun",
+       "fact": "A star holding 99.8% of the solar system's mass."
+      },
+      {
+       "id": "mercury",
+       "name": "Mercury",
+       "fact": "The smallest planet; a year is 88 Earth days."
+      },
+      {
+       "id": "venus",
+       "name": "Venus",
+       "fact": "The hottest planet, wrapped in thick cloud."
+      },
+      {
+       "id": "earth",
+       "name": "Earth",
+       "fact": "Home: the only world known to have life."
+      },
+      {
+       "id": "mars",
+       "name": "Mars",
+       "fact": "A cold red desert with the tallest volcano known."
+      },
+      {
+       "id": "jupiter",
+       "name": "Jupiter",
+       "fact": "A gas giant big enough to hold 1,300 Earths."
+      }
+     ]
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sky",
+       "name",
+       "fact"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🪐 Solar system"
+     },
+     {
+      "id": "sky",
+      "component": "Scene3D",
+      "width": 340,
+      "height": 280,
+      "environment": "night",
+      "background": "#050816",
+      "label": "The Sun and five planets in a row",
+      "camera": {
+       "kind": "orbit",
+       "position": [
+        3,
+        4,
+        9
+       ],
+       "target": [
+        3,
+        0,
+        0
+       ]
+      },
+      "lights": [
+       {
+        "kind": "ambient",
+        "intensity": 300
+       },
+       {
+        "kind": "point",
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "intensity": 3000
+       }
+      ],
+      "nodes": [
+       {
+        "id": "sun",
+        "kind": "sphere",
+        "size": 2.2,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "emissive",
+         "color": "#facc15"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "sun"
+          }
+         }
+        }
+       },
+       {
+        "id": "mercury",
+        "kind": "sphere",
+        "size": 0.32,
+        "position": [
+         1.6,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#a8a29e"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "mercury"
+          }
+         }
+        }
+       },
+       {
+        "id": "venus",
+        "kind": "sphere",
+        "size": 0.56,
+        "position": [
+         2.3,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#fdba74"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "venus"
+          }
+         }
+        }
+       },
+       {
+        "id": "earth",
+        "kind": "sphere",
+        "size": 0.6,
+        "position": [
+         3.1,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#3b82f6"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "earth"
+          }
+         }
+        }
+       },
+       {
+        "id": "mars",
+        "kind": "sphere",
+        "size": 0.44,
+        "position": [
+         3.9,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#ef4444"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "mars"
+          }
+         }
+        }
+       },
+       {
+        "id": "jupiter",
+        "kind": "sphere",
+        "size": 1.4,
+        "position": [
+         5.2,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#d97706"
+        },
+        "onTap": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": "jupiter"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "## ${/info/name}"
+       }
+      }
+     },
+     {
+      "id": "fact",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/info/fact}"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

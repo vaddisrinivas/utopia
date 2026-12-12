@@ -1,0 +1,1473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/1.12.0.schema.json",
+  "title": "Utopia app file (v1)",
+  "description": "One .utopia.json file: an A2UI v1.0 sample-shaped screen file (name, description, messages) plus a utopia block. The schema checks the shape; Utopia's check() (src/utopia/package.ts) also checks what a schema can't: component references, data paths, computed loops, size limits and nesting depth. Keys and enums here are as strict as lint() and the catalog gate; install itself still opens a newer file with keys it doesn't know.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "messages",
+    "utopia"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "messages": {
+      "description": "A2UI v1.0 server messages (spec/a2ui-v1.0/agent_to_renderer.json). Components use the catalog https://utopia.dev/catalog/v1.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "const": "1.0"
+          }
+        }
+      }
+    },
+    "utopia": {
+      "$ref": "#/$defs/utopia"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "stat",
+              "progress",
+              "text",
+              "list",
+              "picture"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^/."
+          },
+          "of": {
+            "type": "string",
+            "pattern": "^/."
+          },
+          "unit": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "draw": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "componentPack": {
+      "description": "A pack of building blocks kept as data (src/renderer/blocks.ts). Each block is a template of built-in components with {\"$prop\"}/{\"$slot\"} holes.",
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "blocks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "blocks": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "root",
+        "components"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "component"
+            ]
+          }
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "utopia": {
+      "type": "object",
+      "required": [
+        "v",
+        "id"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9]+-\\S+$|^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9-]*)+$": {
+          "description": "Your own key: x-<vendor>-name or a reverse-DNS name. Utopia keeps it and never uses these."
+        }
+      },
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "Home",
+            "Food",
+            "Money",
+            "Health",
+            "Fitness",
+            "Work",
+            "Study",
+            "Travel",
+            "Family",
+            "Hobbies",
+            "Social",
+            "Fun",
+            "Games",
+            "3D & AR",
+            "Tools"
+          ]
+        },
+        "rev": {
+          "type": "string",
+          "description": "Content hash set by the publisher."
+        },
+        "needs": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ],
+          "description": "A format level (LEVEL, 1 today) or the feature names the app cannot run without, like component:Gauge."
+        },
+        "wants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(component|function|op|native|key):\\S+$"
+          },
+          "description": "Feature names the app would like but works without."
+        },
+        "strings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "description": "The app's words by language, then key; read with t()."
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/permission"
+          }
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "go",
+                "back"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ops"
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$"
+          }
+        },
+        "connectors": {
+          "description": "Outside services the app calls with {\"native\":\"connector\"}: one of the person's MCP servers by key (mcp-<name>), or the app's own connector.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "$ref": "#/$defs/connector"
+              }
+            ]
+          }
+        },
+        "blocks": {
+          "description": "Component packs this app uses: a built-in pack's id (\"layout\"), or the app's own pack of blocks inline. A block is a template of built-in components, expanded before render.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "$ref": "#/$defs/componentPack"
+              }
+            ]
+          }
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+$"
+          }
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9_]+$"
+          }
+        },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$"
+          }
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$"
+          }
+        },
+        "subscribes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$"
+          }
+        },
+        "computed": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^/."
+          },
+          "description": "Data path → dynamic value, recomputed after every change."
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "phases"
+          ],
+          "description": "Resumable sessions: phases of turns (each | all | one), rounds, players; the app keeps `sessions` and `moves` lists, only ever added to.",
+          "properties": {
+            "phases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "turns"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "turns": {
+                    "enum": [
+                      "each",
+                      "all",
+                      "one"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "players": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 24
+                }
+              }
+            },
+            "lists": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sessions": {
+                  "type": "string"
+                },
+                "moves": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "functions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\w+$"
+                }
+              },
+              "body": {}
+            }
+          },
+          "description": "The app's own functions: name → {params, body}; call one like a built-in, the body reads its arguments at /$arg/<param>."
+        },
+        "widget": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^/."
+              },
+              "of": {
+                "type": "string",
+                "pattern": "^/."
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "contributes": {
+          "type": "object",
+          "description": "What this app adds to the shell once installed and allowed: a Settings screen, a home card, a richer widget, shortcuts, shared types, Discover categories.",
+          "properties": {
+            "settings": {
+              "type": "object",
+              "required": [
+                "screen"
+              ],
+              "properties": {
+                "screen": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              }
+            },
+            "home": {
+              "type": "object",
+              "required": [
+                "lines"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "screen": {
+                  "type": "string"
+                },
+                "lines": {
+                  "$ref": "#/$defs/parts",
+                  "maxItems": 3
+                }
+              }
+            },
+            "widget": {
+              "$ref": "#/$defs/parts",
+              "maxItems": 6
+            },
+            "shortcuts": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "action"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "phrase": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "types": {
+              "type": "object",
+              "maxProperties": 8
+            },
+            "categories": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "lists": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "text",
+                "longtext",
+                "number",
+                "choice",
+                "bool",
+                "date",
+                "image",
+                "url",
+                "id"
+              ]
+            }
+          }
+        },
+        "model": {
+          "type": "object",
+          "description": "List key → its relations to other lists, delete rules, unique fields, required fields, cross-field checks and process states.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "ordered",
+                  "set",
+                  "bag"
+                ],
+                "description": "ordered (default), set (adding a row already there changes nothing) or bag (repeats fine, order means nothing)."
+              },
+              "relations": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "to",
+                    "kind"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "one-to-one",
+                        "one-to-many",
+                        "many-to-many"
+                      ]
+                    },
+                    "onDelete": {
+                      "enum": [
+                        "block",
+                        "detach",
+                        "archive",
+                        "cascade"
+                      ]
+                    }
+                  }
+                }
+              },
+              "unique": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "fields"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "fields": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "normalize": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "trim",
+                          "case",
+                          "nfc",
+                          "space"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "fields",
+                    "rule",
+                    "message"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "fields": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rule": {},
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "states": {
+                "type": "object",
+                "required": [
+                  "field",
+                  "start",
+                  "moves"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "string"
+                  },
+                  "moves": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "accepts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "about": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "purpose": {
+              "type": "string"
+            },
+            "doneWhen": {
+              "type": "string"
+            },
+            "nonGoals": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reasons": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "protected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "dataVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "migrations": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/dataOps"
+          }
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "run"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "type": "string"
+              },
+              "every": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
+              },
+              "days": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(sun|mon|tue|wed|thu|fri|sat)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "hosts"
+            ],
+            "properties": {
+              "hosts": {
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "web"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "connectors"
+            ],
+            "properties": {
+              "connectors": {
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "web"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "permission": {
+      "enum": [
+        "ai",
+        "share",
+        "camera",
+        "location",
+        "notify",
+        "web",
+        "motion",
+        "microphone",
+        "contacts",
+        "calendar",
+        "biometrics",
+        "files",
+        "nfc",
+        "flows",
+        "sms",
+        "health",
+        "bluetooth",
+        "serial",
+        "background",
+        "ar"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/|\\$\\{",
+      "description": "An absolute data path like \"/items\"; ${…} parts are filled in when it runs."
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/op"
+      }
+    },
+    "dataOps": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/op/$defs/set"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/add"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/remove"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/patch"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/toggle"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/inc"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/move"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/reset"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/if"
+          },
+          {
+            "$ref": "#/$defs/op/$defs/each"
+          }
+        ]
+      }
+    },
+    "op": {
+      "description": "One op: an object with exactly one op key (its target) and that op's own parameters.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/op/$defs/set"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/add"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/remove"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/patch"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/toggle"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/inc"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/move"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/reset"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/go"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/back"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/if"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/each"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/toast"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/ask"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/native"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/call"
+        },
+        {
+          "$ref": "#/$defs/op/$defs/script"
+        }
+      ],
+      "$defs": {
+        "set": {
+          "type": "object",
+          "required": [
+            "set"
+          ],
+          "additionalProperties": false,
+          "description": "Set a value: {\"set\": \"/path\", \"to\": v}.",
+          "properties": {
+            "set": {
+              "$ref": "#/$defs/path"
+            },
+            "to": {}
+          }
+        },
+        "add": {
+          "type": "object",
+          "required": [
+            "add"
+          ],
+          "additionalProperties": false,
+          "description": "Add an item to a list (gets id and at); top puts it first.",
+          "properties": {
+            "add": {
+              "$ref": "#/$defs/path"
+            },
+            "item": {},
+            "top": {},
+            "submit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "remove": {
+          "type": "object",
+          "required": [
+            "remove"
+          ],
+          "additionalProperties": false,
+          "description": "Remove an item by id, a plain value, or all of a list.",
+          "properties": {
+            "remove": {
+              "$ref": "#/$defs/path"
+            },
+            "id": {},
+            "all": {}
+          }
+        },
+        "patch": {
+          "type": "object",
+          "required": [
+            "patch"
+          ],
+          "additionalProperties": false,
+          "description": "Merge fields into an item (id) or an object (with).",
+          "properties": {
+            "patch": {
+              "$ref": "#/$defs/path"
+            },
+            "id": {},
+            "with": {},
+            "submit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "toggle": {
+          "type": "object",
+          "required": [
+            "toggle"
+          ],
+          "additionalProperties": false,
+          "description": "Flip a yes/no value.",
+          "properties": {
+            "toggle": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "inc": {
+          "type": "object",
+          "required": [
+            "inc"
+          ],
+          "additionalProperties": false,
+          "description": "Add by (default 1) to a number.",
+          "properties": {
+            "inc": {
+              "$ref": "#/$defs/path"
+            },
+            "by": {}
+          }
+        },
+        "move": {
+          "type": "object",
+          "required": [
+            "move"
+          ],
+          "additionalProperties": false,
+          "description": "Move an item up (negative by) or down in its list.",
+          "properties": {
+            "move": {},
+            "id": {},
+            "by": {}
+          }
+        },
+        "reset": {
+          "type": "object",
+          "required": [
+            "reset"
+          ],
+          "additionalProperties": false,
+          "description": "Put a value back to its starting data.",
+          "properties": {
+            "reset": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "go": {
+          "type": "object",
+          "required": [
+            "go"
+          ],
+          "additionalProperties": false,
+          "description": "Open another screen of the app.",
+          "properties": {
+            "go": {
+              "type": "string",
+              "description": "A surfaceId."
+            }
+          }
+        },
+        "back": {
+          "type": "object",
+          "required": [
+            "back"
+          ],
+          "additionalProperties": false,
+          "description": "Go back a screen.",
+          "properties": {
+            "back": {}
+          }
+        },
+        "if": {
+          "type": "object",
+          "required": [
+            "if"
+          ],
+          "additionalProperties": false,
+          "description": "Run then or else ops on a condition.",
+          "properties": {
+            "if": {},
+            "then": {
+              "$ref": "#/$defs/ops"
+            },
+            "else": {
+              "$ref": "#/$defs/ops"
+            }
+          }
+        },
+        "each": {
+          "type": "object",
+          "required": [
+            "each",
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "Run do ops once per item of a list (/$event/item, /$event/index).",
+          "properties": {
+            "each": {},
+            "do": {
+              "$ref": "#/$defs/ops"
+            }
+          }
+        },
+        "toast": {
+          "type": "object",
+          "required": [
+            "toast"
+          ],
+          "additionalProperties": false,
+          "description": "Show a short message.",
+          "properties": {
+            "toast": {}
+          }
+        },
+        "ask": {
+          "type": "object",
+          "required": [
+            "ask"
+          ],
+          "additionalProperties": false,
+          "description": "Ask the AI; the answer goes into a path (json to parse it). Needs permission ai.",
+          "properties": {
+            "ask": {},
+            "into": {
+              "type": "string"
+            },
+            "json": {}
+          }
+        },
+        "native": {
+          "type": "object",
+          "required": [
+            "native"
+          ],
+          "additionalProperties": false,
+          "description": "Use the device or an outside service. See [Native ops and permissions](native.md).",
+          "properties": {
+            "native": {
+              "enum": [
+                "share",
+                "haptic",
+                "clipboard",
+                "speak",
+                "battery",
+                "play",
+                "loop",
+                "dropFile",
+                "call",
+                "sms",
+                "email",
+                "pickImage",
+                "scan",
+                "location",
+                "heading",
+                "notify",
+                "openUrl",
+                "steps",
+                "dictate",
+                "record",
+                "pickContact",
+                "addEvent",
+                "unlock",
+                "pickFile",
+                "fetch",
+                "tool",
+                "shareFile",
+                "paste",
+                "print",
+                "pdf",
+                "awake",
+                "brightness",
+                "device",
+                "network",
+                "locale",
+                "navigate",
+                "settings",
+                "motion",
+                "pressure",
+                "events",
+                "address",
+                "badge",
+                "savePhoto",
+                "pickVideo",
+                "nfc",
+                "folder",
+                "smsCode",
+                "connector",
+                "health",
+                "thumbnail",
+                "ocr",
+                "mediaSearch",
+                "picture",
+                "publish",
+                "invite",
+                "bleScan",
+                "bleConnect",
+                "bleRead",
+                "bleWrite",
+                "bleSubscribe",
+                "bleDisconnect",
+                "serialOpen",
+                "serialWrite",
+                "serialRead",
+                "serialClose",
+                "background",
+                "arStart"
+              ]
+            },
+            "args": {},
+            "into": {
+              "type": "string"
+            }
+          }
+        },
+        "call": {
+          "type": "object",
+          "required": [
+            "call"
+          ],
+          "additionalProperties": false,
+          "description": "Run another of the app's actions; args arrive there as /$event/<name>.",
+          "properties": {
+            "call": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of one of the app's actions."
+            },
+            "args": {}
+          }
+        },
+        "script": {
+          "type": "object",
+          "required": [
+            "script",
+            "into"
+          ],
+          "additionalProperties": false,
+          "description": "Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only args; the answer goes into a path. Limited to 2 s and 64 KB.",
+          "properties": {
+            "script": {
+              "type": "string",
+              "minLength": 1,
+              "description": "JavaScript, a function body that returns a JSON value; it sees only `args`."
+            },
+            "args": {},
+            "into": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        }
+      }
+    },
+    "connector": {
+      "description": "An outside service as data (docs/design/connectors.md): base URL, auth, and ops with {arg} placeholders.",
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "base",
+        "auth",
+        "ops"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^(ask|https://[^/?#@]+(/[^?#]*)?|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]+)?(/[^?#]*)?)$"
+        },
+        "auth": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "none",
+                "bearer",
+                "header",
+                "basic",
+                "query",
+                "google"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "help": {
+              "type": "string"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "header",
+                      "query"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "google"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "scopes"
+                ],
+                "properties": {
+                  "scopes": {
+                    "minItems": 1,
+                    "items": {
+                      "pattern": "^https://www\\.googleapis\\.com/auth/"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "browser": {
+          "type": "boolean",
+          "description": "false: the service refuses browsers (no CORS), so it works only in the phone and Mac apps."
+        },
+        "ops": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "query": {
+                "type": "object"
+              },
+              "body": {},
+              "pick": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

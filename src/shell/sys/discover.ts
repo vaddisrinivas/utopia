@@ -10,7 +10,10 @@ import { folderOf, folders, moveTo, newFolder } from "../../utopia/home";
 import { CATEGORIES, categoryOf, connectorAsks, initialData, schedules, type UtopiaPackage } from "../../utopia/package";
 import { parsePack, ruleApps, type Pack } from "../../utopia/pack";
 import { fingerprint, rev, type Signed } from "../../utopia/sign";
+import { deviceKind } from "../../utopia/platform";
+import { fits, hereDevices, label as fitLabel, targetsOf, wontWork } from "../../utopia/targets";
 import { why } from "../../utopia/why";
+import { byFamily, familyOf } from "../../utopia/families";
 import { take } from "../incoming";
 import { seeded, type Sys } from "./kit";
 
@@ -28,10 +31,12 @@ const n = (k: number, one: "app" | "rule") => (one === "app" ? tw(k === 1 ? "1 a
 export type Entry = { p: Listing; cat: string; score: number; updated: number; name: string };
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const byName = new Intl.Collator().compare; // one collator: localeCompare per pair is slow over 1,000 apps
+/** Anything listed by a games index (`…/games/<id>.utopia.json`) is a game, whatever category it names. */
+const isGame = (p: Listing) => /\/games\/[^/]+$/.test(p.url ?? "");
 /** Best first: score, then name. */
 export const rank = (ps: Listing[]): Entry[] => ps.map((p) => {
   const u = p.utopia as { score?: unknown; updated?: unknown };
-  return { p, cat: categoryOf(p), score: num(u.score), updated: num(u.updated), name: nm(p, p.utopia.id) };
+  return { p, cat: isGame(p) ? "Games" : categoryOf(p), score: num(u.score), updated: num(u.updated), name: nm(p, p.utopia.id) };
 }).sort((a, b) => b.score - a.score || byName(a.name, b.name));
 /**
  * New and updated: the most recently changed, newest first. A date most of them share is a bulk change (the first import,
@@ -46,7 +51,7 @@ export const fresh = (es: Entry[], max = 12) => {
 
 const full = new Map<string, Promise<UtopiaPackage>>();
 /** The whole file behind a listing, downloaded once: the sheet reads its hosts and links, and Get installs that same copy. */
-export const details = (p: Listing) => {
+const details = (p: Listing) => {
   const k = `${p.utopia.id}@${p.utopia.rev ?? ""}@${p.url ?? ""}`;
   let got = full.get(k);
   if (!got) full.set(k, (got = library.fetchApp(p)));
@@ -54,7 +59,7 @@ export const details = (p: Listing) => {
   return got;
 };
 /** Who signed the file, short: the file's own signature when it has one, else "". */
-export const signedBy = (p: UtopiaPackage) => { const k = (p as Signed).signature?.key; return k ? fingerprint(k) : ""; };
+const signedBy = (p: UtopiaPackage) => { const k = (p as Signed).signature?.key; return k ? fingerprint(k) : ""; };
 /** Installed apps it reads (`uses`, by name) and installed apps that read it, each name once. Pure: pass `mine` = what's installed. */
 export function links(p: UtopiaPackage, mine: UtopiaPackage[]) {
   const id = p.utopia.id, name = (a: string) => nm(mine.find((m) => m.utopia.id === a));
@@ -64,7 +69,7 @@ export function links(p: UtopiaPackage, mine: UtopiaPackage[]) {
 }
 
 /** Where pack rules live. */
-export const WORKFLOWS = "workflows";
+const WORKFLOWS = "workflows";
 /** On the web the catalog's packs.json (publish.mts checked it against the index); on a phone the packs/ files shipped in the binary. */
 const raw = async (): Promise<[unknown, string?][]> => {
   if (web) return ((await (await fetch(`${BASE}/catalog/packs.json`)).json())?.packs ?? []).map((p: unknown) => [p]);
@@ -76,7 +81,7 @@ let packList: Promise<Pack[]> | undefined;
 export const packs = () => (packList ??= raw().catch(() => []).then((ps) => ps.flatMap(([p, id]) => { try { return [parsePack(p, id).pack]; } catch { return []; } })));
 const key = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 /** Your folder with the pack's folder name, if you have one: getting a pack again (or another pack naming it) files into it. */
-export const folderFor = (k: Pack) => folders().find((f) => key(f.name) === key(k.folder));
+const folderFor = (k: Pack) => folders().find((f) => key(f.name) === key(k.folder));
 
 /** What getting a pack did: ids got now, ids you had, things skipped (in words), rules added. */
 export type Got = { pack: Pack; got: string[]; had: string[]; skipped: string[]; rules: number; folder?: string };
@@ -120,7 +125,7 @@ export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
   return g;
 }
 /** A rule in words, for the pack's sheet. */
-export const ruleText = (r: Flow, name: (id: string) => string) => {
+const ruleText = (r: Flow, name: (id: string) => string) => {
   const [from, to] = [r.on, r.then].map((x) => name(String(x ?? "").split("/")[0]));
   return `${r.name ? `${r.name}: ` : ""}${tw(r.then === "notify" ? "when {from} gets a new item, notify you" : r.then === "speak" ? "when {from} gets a new item, read it aloud" : "when {from} gets a new item, add one to {to}", { from, to })}`;
 };
@@ -159,7 +164,8 @@ const open = async (p: Listing) => {
   }
 };
 /** One row's fields: only what a search should match (name, description) and what the row shows (its id, icon). */
-const row = (e: Entry) => ({ id: e.p.utopia.id, name: e.name, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
+const THERE = "\u2713"; // a row's `works` when this device is one the app is for: a mark no search matches
+const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices(deviceKind())) ? THERE : "", name: e.name, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
 const lines = (title: string, texts: string[], note?: string) => (texts.length ? [{ title, lines: [...texts, ...(note ? [note] : [])].map((text) => ({ text })) }] : []);
 
 /** What an app you don't have would like, before you get it. The index entry shows at once; hosts and links come with the full file. */
@@ -171,10 +177,11 @@ const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
     ...(file ? connectorAsks(file.utopia).map((c) => tw("• Use your {c} account (you connect it in Settings → Connections)", { c })) : []),
   ];
   const linked = lk ? [...(lk.reads.length ? [tw("Reads: {keys}", { keys: lk.reads.join(", ") })] : []), ...(lk.readBy.length ? [tw("Read by: {apps}", { apps: lk.readBy.join(", ") })] : [])] : [];
-  const key = (file && signedBy(file)) || signedBy(p) || pub;
+  const key = (file && signedBy(file)) || signedBy(p) || pub, here = hereDevices(deviceKind()), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
+  const fit = [fitLabel(targetsOf(file ?? p)), ...wont];
   return {
     icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
-    sections: [...lines("It would like", asks), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
+    sections: [...lines("It would like", asks), ...lines("On this device", fit.map((x) => `• ${x}`)), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
     bad: bad ? [{ msg: tw("Couldn't load the full details. This is what the listing says; Get tries the download again.") }] : [],
     publisher: key ? `Publisher ${key}` : "Publisher not shown",
   };
@@ -212,6 +219,9 @@ export const discover: Sys = {
     });
     return {
       loaded, cats,
+      // the same apps by what they are for (tasks, money, health…): a second row of chips that narrows whatever the category shows
+      fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
+      families: [{ value: "", label: tw("All families") }, ...byFamily(all.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
       // a chip's count follows the search: the runtime counts it, as it filters the list
       chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@path": `/$sys/discover/cats/${i}/apps` }, search: { "@path": "/q" } } }] } } })),
       mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),

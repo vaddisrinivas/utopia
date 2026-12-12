@@ -45,7 +45,7 @@ newer data kept: 2
         Row#stats
           Stat#st_notes label="Notes" value=5 caption="saved"
           Stat#st_books label="Books" value=4 caption="sources"
-          Stat#st_streak label="Streak" value=2 caption="days"
+          Stat#st_streak score=true label="Streak" value=2 caption="days"
         Progress#weekly value=5 max=5 label="5 of 5 notes this week"
         ChoicePicker#kinds displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Quote","value":"…#597f889527
         TextField#search label="Search quotes and thoughts" value="" placeholder="Try “fear”, “attention”, or a book title…"

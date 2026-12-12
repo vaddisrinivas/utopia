@@ -1,0 +1,8 @@
+{
+  "name": "Utopia",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "postCreateCommand": "npx playwright install --with-deps chromium && npm run setup",
+  "forwardPorts": [8081, 8094],
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint", "editorconfig.editorconfig"] } },
+  "remoteEnv": { "CI": "" }
+}

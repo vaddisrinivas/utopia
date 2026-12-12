@@ -1,0 +1,870 @@
+# field-notebook — Field Notebook
+
+## data
+start #a31e7b6def settings:object templates:[3] questions:[14] records:[4] answers:[8] photos:[1] assets:[5] tracks:[1] points:[5] fill:[0] nav:[8] draft:object ui:object $model:object templateOpts:[3] view:object
+computed /templateOpts = [{"label":"Site safety inspection","value":"t1"},{"lab…#2c857f9042
+computed /view/s/records = 4
+computed /view/s/drafts = 1
+computed /view/s/week = 4
+computed /view/s/dueAssets = 0
+computed /view/s/needs = 1
+computed /view/s/avg = 92
+computed /view/recent = [{"asset":"","date":"2026-12-12","id":"r4","inspector"…#36511e79c5
+computed /view/templates = [{"id":"t3","kind":"Inspection","title":"Fire extingui…#d8c10b4f20
+computed /view/pins = [{"asset":"","date":"2026-12-03","id":"r1","inspector"…#3804b14b1a
+computed /view/assetPins = [{"code":"FN-A001","every":90,"id":"a1","kind":"Exting…#6967ddbf59
+computed /view/assets = [{"code":"FN-A002","every":90,"id":"a2","kind":"Exting…#a4ceeaeb6b
+computed /view/assetsDue = []
+computed /view/byStatus = [{"label":"OK","value":3},{"label":"Needs work","value…#167e7d70c4
+computed /view/byForm = [{"label":"Site safety inspection","value":2},{"label"…#a92559110b
+computed /view/scores = [{"asset":"a1","date":"2026-11-20","id":"r2","inspecto…#51a6c3fae6
+computed /view/tp/qs = [{"id":"q1","order":1,"prompt":"Walkways clear of obst…#4c4eaa08b8
+computed /view/tp/title = "Site safety inspection"
+computed /view/tp/n = 8
+computed /view/rec/title = "Site safety inspection"
+computed /view/rec/site = "Riverside depot"
+computed /view/rec/status = "Submitted"
+computed /view/rec/date = "2026-12-03"
+computed /view/rec/who = "Sam"
+computed /view/rec/score = 75
+computed /view/rec/notes = "Aisle 3 blocked by pallets."
+computed /view/rec/lat = 51.5079
+computed /view/rec/lng = -0.1275
+computed /view/rec/located = true
+computed /view/rec/sig = ""
+computed /view/rec/answers = [{"done":false,"id":"n1","prompt":"Walkways clear of o…#d251717f35
+computed /view/rec/photos = [{"at":"2026-12-03T10:12:00.000Z","caption":"Blocked a…#e99ee52ad2
+computed /view/rec/checkN = 0
+computed /view/rec/checkDone = 0
+computed /view/tracks = [{"id":"tr1","name":"North yard walk","running":false,…#de853f9047
+computed /view/tk/points = [{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#c6c43d8117
+computed /view/tk/n = 5
+computed /view/tk/name = "North yard walk"
+computed /view/tk/running = false
+computed /view/as/name = "Extinguisher, loading bay"
+computed /view/as/code = "FN-A001"
+computed /view/as/site = "Riverside depot"
+computed /view/as/status = "OK"
+computed /view/as/next = "2027-02-18"
+computed /view/as/last = "2026-11-20"
+computed /view/as/kind = "Extinguisher"
+computed /view/as/history = [{"asset":"a1","date":"2026-11-20","id":"r2","inspecto…#47311f73cb
+computed /view/as/notes = ""
+computed /view/fillN = 0
+computed /view/net = "Online (wifi): changes are syncing."
+reload same; reopen same
+without /settings: filled
+migrate 0→1: /$golden = 115; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    List#list8 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button7 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text6 text="Home"
+        … 7 more rows #358195c586
+    Text#text9 text="# Field team"
+    Text#text10 text="Forms, photos, places and tags. Works with no signal." variant="caption"
+    Row#sharebar11 align="center"
+      List#sharebar11__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar11__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar11__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar11__bt text="👥 Invite"
+    Card#card5
+      Column#column4
+        Text#text1 text="Online (wifi): changes are syncing."
+        Button#button3 variant="borderless" action=net_check{}
+          Text#text2 text="Check connection"
+    Row#row14 align="center"
+      Stat#stat12 label="This week" value=4 weight=1
+      Stat#stat13 label="Drafts" value=1 weight=1
+    Row#row17 align="center"
+      Stat#stat15 label="Assets due" value=0 weight=1
+      Stat#stat16 label="Average score %" value=92 weight=1
+    Row#row22 align="center"
+      Button#button19 variant="primary" action=go{"to":"forms"}
+        Text#text18 text="Start a form"
+      Button#button21 variant="borderless" action=scan_asset{}
+        Text#text20 text="Scan an asset tag"
+    Plot#plot23 variant="line" title="Scores over time" data=[{"asset":"a1","date":"2026-11-20","id":"r2","inspecto…#51a6c3fae6 labelKey="date" valueKey="score" @accessibility={"label":"Inspection scores over time"}
+    Plot#plot24 variant="donut" title="Assets by status" data=[{"label":"OK","value":3},{"label":"Needs work","value…#167e7d70c4 @accessibility={"label":"Assets by status"}
+    Heatmap#heatmap25 title="Field days" data=[{"asset":"","date":"2026-12-03","id":"r1","inspector"…#3804b14b1a dateKey="date" weeks=16 @accessibility={"label":"Days with records"}
+
+## screen forms
+  Column#root
+    List#list13 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button12 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text11 text="Home"
+        … 7 more rows #98e1a1e9d1
+    Text#text14 text="# Forms"
+    Text#text15 text="Pick a form and fill it in on the spot." variant="caption"
+    TextField#textfield16 label="Site (optional, prefilled in the form)" variant="shortText" value=""
+    Text#text17 text="" variant="caption"
+    List#list18
+      rows /view/templates ×3
+        Card#card10
+          Column#column9
+            Row#row3 align="center"
+              Text#text1 text="Fire extinguisher check" weight=1
+              Badge#badge2 text="Inspection" tone="accent"
+            Row#row8 align="center"
+              Button#button5 variant="primary" action=start_form{"id":"t3"}
+                Text#text4 text="Start"
+              Button#button7 variant="borderless" action=open_template{"id":"t3"}
+                Text#text6 text="Questions"
+        … 2 more rows #e407619e95
+    Button#button20 variant="borderless" action=new_template{}
+      Text#text19 text="New form"
+
+## screen template
+  Column#root
+    List#list12 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button11 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text10 text="Home"
+        … 7 more rows #1d61e64926
+    Text#text13 text="# [object Object]"
+    Text#text14 text="8 questions" variant="caption"
+    Text#text15 text="" variant="caption"
+    List#list16
+      rows /view/tp/qs ×8
+        Card#card9
+          Column#column8
+            Text#text1 text="1. Walkways clear of obstructions"
+            Text#text2 text="Pass/Fail · required" variant="caption"
+            Row#row7 align="center"
+              Button#button4 variant="borderless" action=edit_question{"id":"q1"}
+                Text#text3 text="Edit"
+              Button#button6 variant="danger" action=del_question{"id":"q1"}
+                Text#text5 text="Remove"
+        … 7 more rows #7fde37170b
+    Row#row21 align="center"
+      Button#button18 variant="primary" action=new_question{}
+        Text#text17 text="Add a question"
+      Button#button20 variant="borderless" action=edit_template{"id":"t1"}
+        Text#text19 text="Rename form"
+
+## screen fill
+  Column#root
+    List#list17 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button16 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text15 text="Home"
+        … 7 more rows #0a74780b88
+    Text#text18 text="# [object Object]"
+    Badge#badge19 text="Submitted" tone="warn"
+    TextField#textfield20 label="Site" variant="shortText" value=""
+    TextField#textfield21 label="Inspector" variant="shortText" value=""
+    Text#text22 text="0 of 0 checklist items ticked" variant="caption"
+    Text#text23 text="This form has no questions yet." variant="caption"
+    List#list7
+      rows /fill ×0
+    TextField#textfield24 label="Notes" variant="longText" value=""
+    Text#text25 text="## Photos"
+    Row#row29 align="center"
+      TextField#textfield26 label="Caption" variant="shortText" value="" weight=1
+      Button#button28 variant="borderless" action=add_photo{}
+        Text#text27 text="Take photo"
+    List#list30
+      rows /view/rec/photos ×1
+        Card#card13
+          Column#column12
+            Image#image8 url="" description="Blocked aisle 3"
+            Text#text9 text="Blocked aisle 3" variant="caption"
+            Button#button11 variant="danger" action=del_photo{"id":"ph1"}
+              Text#text10 text="Remove photo"
+    Text#text31 text="## Location"
+    Text#text32 text="Pinned at 51.5079, -0.1275"
+    Button#button34 variant="borderless" action=locate{}
+      Text#text33 text="Use my location"
+    Text#text35 text="## Signature"
+    Sketch#sketch14 value="" @accessibility={"label":"Signature: draw with a finger or pen"}
+    Row#row40 align="center"
+      Button#button37 variant="borderless" action=save_progress{}
+        Text#text36 text="Save draft"
+      Button#button39 variant="primary" action=finish{}
+        Text#text38 text="Sign and submit"
+
+## screen records
+  Column#root
+    List#list11 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button10 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text9 text="Home"
+        … 7 more rows #cd946c46eb
+    Text#text12 text="# Records"
+    Plot#plot13 variant="bar" title="Records by form" data=[{"label":"Site safety inspection","value":2},{"label"…#a92559110b @accessibility={"label":"Records by form"}
+    Text#text14 text="" variant="caption"
+    List#list15
+      rows /view/recent ×4
+        Card#card8
+          Column#column7
+            Row#row3 align="center"
+              Text#text1 text="Site safety inspection" weight=1
+              Badge#badge2 text="Draft" tone="warn"
+            Text#text4 text="2026-12-12 · North yard · Priya · score 0%" variant="caption"
+            Button#button6 variant="borderless" action=open_record{"id":"r4"}
+              Text#text5 text="Open"
+        … 3 more rows #fcc71eb3e1
+
+## screen record
+  Column#root
+    List#list12 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button11 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text10 text="Home"
+        … 7 more rows #1d61e64926
+    Text#text13 text="# [object Object]"
+    Text#text14 text="Riverside depot · Sam · 2026-12-03 · Submitted" variant="caption"
+    Stat#stat15 label="Score" value="75%"
+    Text#text16 text="## Answers"
+    List#list17
+      rows /view/rec/answers ×6
+        Card#card4
+          Row#row3 align="center"
+            Text#text1 text="Walkways clear of obstructions" weight=1
+            Text#text2 text="Fail"
+        … 5 more rows #941f2f698c
+    Text#text18 text="## Photos"
+    Text#text19 text="" variant="caption"
+    List#list20
+      rows /view/rec/photos ×1
+        Card#card8
+          Column#column7
+            Image#image5 url="" description="Blocked aisle 3"
+            Text#text6 text="Blocked aisle 3" variant="caption"
+    Map#map9 lat=51.5079 lng=-0.1275 zoom=16 visible=true @accessibility={"label":"Where the record was made"}
+    Text#text21 text="## Notes"
+    Text#text22 text="Aisle 3 blocked by pallets."
+    Text#text23 text="## Signature"
+    Sketch#sketch24 value="" readOnly=true @accessibility={"label":"Signature"}
+    Row#row29 align="center"
+      Button#button26 variant="primary" action=report{}
+        Text#text25 text="PDF report"
+      Button#button28 variant="borderless" action=reopen{}
+        Text#text27 text="Reopen as draft"
+
+## screen map
+  Column#root
+    List#list5 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button4 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text3 text="Home"
+        … 7 more rows #93b8fc31d7
+    Text#text6 text="# Map"
+    Text#text7 text="Where records were made and where assets are. Tap a pin." variant="caption"
+    Text#text8 text="## Records"
+    Map#map1 data=[{"asset":"","date":"2026-12-03","id":"r1","inspector"…#3804b14b1a latKey="lat" lngKey="lng" titleKey="ttitle" action=view_record{} @accessibility={"label":"Map of records"}
+    Text#text9 text="## Assets"
+    Map#map2 data=[{"code":"FN-A001","every":90,"id":"a1","kind":"Exting…#6967ddbf59 latKey="lat" lngKey="lng" titleKey="name" action=open_asset{} @accessibility={"label":"Map of assets"}
+    Text#text10 text="Map tiles need a connection. Pins, notes and photos a…#39dc621270 variant="caption"
+
+## screen assets
+  Column#root
+    List#list14 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button13 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text12 text="Home"
+        … 7 more rows #10ca936284
+    Text#text15 text="# Assets"
+    Text#text16 text="Every tagged thing, when it was last checked and when it is due." variant="caption"
+    Row#row19 align="center"
+      Stat#stat17 label="Due" value=0 weight=1
+      Stat#stat18 label="Need work" value=1 weight=1
+    Row#row26 align="center"
+      Button#button21 variant="primary" action=scan_asset{}
+        Text#text20 text="Scan a tag"
+      Button#button23 variant="borderless" action=new_asset{}
+        Text#text22 text="New asset"
+      Button#button25 variant="borderless" action=remind_assets{}
+        Text#text24 text="Remind me"
+    Text#text27 text="" variant="caption"
+    List#list28
+      rows /view/assets ×5
+        Card#card11
+          Column#column10
+            Row#row3 align="center"
+              Text#text1 text="Extinguisher, office" weight=1
+              Badge#badge2 text="Needs work" tone="warn"
+            Text#text4 text="FN-A002 · Riverside depot · next 2026-11-08" variant="caption"
+            Row#row9 align="center"
+              Button#button6 variant="borderless" action=open_asset{"id":"a2"}
+                Text#text5 text="Open"
+              Button#button8 variant="primary" action=inspect_asset{"id":"a2"}
+                Text#text7 text="Inspect"
+        … 4 more rows #793a77448c
+
+## screen asset
+  Column#root
+    List#list9 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button8 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text7 text="Home"
+        … 7 more rows #e1599d9e43
+    Text#text10 text="# [object Object]"
+    Text#text11 text="Extinguisher · Riverside depot · OK" variant="caption"
+    QR#qr12 value="FN-A001" size=170 @accessibility={"label":"QR tag for this asset"}
+    Text#text13 text="Tag **FN-A001**. Print it, fix it to the asset, and s…#8bac4f5306
+    Text#text14 text="Last checked 2026-11-20 · next 2027-02-18" variant="caption"
+    Text#text15 text=""
+    Row#row20 align="center"
+      Button#button17 variant="primary" action=inspect_asset{"id":"a1"}
+        Text#text16 text="Inspect now"
+      Button#button19 variant="borderless" action=tag_pdf{}
+        Text#text18 text="Share tag (PDF)"
+    Row#row25 align="center"
+      Button#button22 variant="borderless" action=here_asset{"id":"a1"}
+        Text#text21 text="It is here"
+      Button#button24 variant="borderless" action=edit_asset{"id":"a1"}
+        Text#text23 text="Edit"
+    Text#text26 text="## History"
+    Text#text27 text="" variant="caption"
+    List#list28
+      rows /view/as/history ×1
+        Card#card6
+          Row#row5 align="center"
+            Text#text1 text="2026-11-20 · Fire extinguisher check" weight=1
+            Badge#badge2 text="100%" tone="accent"
+            Button#button4 variant="borderless" action=view_record{"id":"r2"}
+              Text#text3 text="Open"
+
+## screen tracks
+  Column#root
+    List#list9 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button8 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text7 text="Home"
+        … 7 more rows #e1599d9e43
+    Text#text10 text="# Tracks"
+    Text#text11 text="Walk a route and drop points; the path draws as you go." variant="caption"
+    Button#button13 variant="primary" action=new_track{}
+      Text#text12 text="Start a new track"
+    Text#text14 text="" variant="caption"
+    List#list15
+      rows /view/tracks ×1
+        Card#card6
+          Row#row5 align="center"
+            Text#text1 text="North yard walk" weight=1
+            Text#text2 text="2026-12-12" variant="caption"
+            Button#button4 variant="borderless" action=open_track{"id":"tr1"}
+              Text#text3 text="Open"
+
+## screen track
+  Column#root
+    List#list9 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button8 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text7 text="Home"
+        … 7 more rows #e1599d9e43
+    Text#text10 text="# [object Object]"
+    Text#text11 text="5 points" variant="caption"
+    Row#row16 align="center"
+      Button#button13 variant="primary" action=drop_point{}
+        Text#text12 text="Drop a point here"
+      Button#button15 variant="borderless" action=end_track{}
+        Text#text14 text="Finish track"
+    Text#text17 text="" variant="caption"
+    Map#map6 data=[{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#c6c43d8117 latKey="lat" lngKey="lng" titleKey="label" @accessibility={"label":"Track points on a map"}
+    VegaChart#vegachart5 width=320 height=240 data=[{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#c6c43d8117 spec={"encoding":{"order":{"field":"at"},"x":{"field":"lng"…#5ef44ede36 @accessibility={"label":"The route as a line of points"}
+    List#list18
+      rows /view/tk/points ×5
+        Card#card4
+          Row#row3 align="center"
+            Text#text1 text="Point 1" weight=1
+            Text#text2 text="51.5115, -0.1219" variant="caption"
+        … 4 more rows #8a8d3d599c
+
+## screen data
+  Column#root
+    List#list3 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text1 text="Home"
+        … 7 more rows #88c6979666
+    Text#text4 text="# Data"
+    Text#text5 text="CSV out, and in through the app menu." variant="caption"
+    Button#button7 variant="primary" action=export_records{}
+      Text#text6 text="Export records (CSV)"
+    Button#button9 variant="primary" action=export_answers{}
+      Text#text8 text="Export answers (CSV)"
+    Button#button11 variant="primary" action=export_assets{}
+      Text#text10 text="Export assets (CSV)"
+    Button#button13 variant="primary" action=export_points{}
+      Text#text12 text="Export track points (CSV)"
+    Text#text14 text="To bring assets or points in from a spreadsheet, use …#be8c3ecf31
+    Text#text15 text="Everything is saved on the device first. When a conne…#5c94b169e7 variant="caption"
+
+## screen team
+  Column#root
+    List#list4 direction="horizontal" @accessibility={"label":"Field Notebook sections"}
+      rows /nav ×8
+        Button#button3 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
+          Text#text2 text="Home"
+        … 7 more rows #81ab2a184c
+    Text#text5 text="# Team"
+    Text#text6 text="Share the notebook so a crew sees the same assets and records." variant="caption"
+    Row#sharebar7 align="center"
+      List#sharebar7__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar7__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar7__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar7__bt text="👥 Invite"
+    Text#text8 text="Not shared. Invite the crew to work from the same notebook."
+    List#list9 direction="horizontal"
+      rows /$apps/$share/members ×0
+    Button#button11 variant="primary" action=invite{}
+      Text#text10 text="Invite or manage people"
+    TextField#textfield12 label="Your name on records" variant="shortText" value="Sam"
+    Text#text13 text="- **Owner**: manages forms and assets and decides who…#2ffb680224
+
+## screen template_edit
+  Column#root
+    Text#text1 text="# Form"
+    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#ce5c5d6b34
+    ChoicePicker#choicepicker3 label="Kind" displayStyle="chips" value=["Inspection"] options=[{"label":"Inspection","value":"Inspection"},{"label":…#2b7a4c8431
+    Button#button5 variant="primary" action=save_template{}
+      Text#text4 text="Save"
+    Button#button7 variant="borderless" action=back{}
+      Text#text6 text="Cancel"
+
+## screen question
+  Column#root
+    Text#text1 text="# Question"
+    TextField#textfield2 label="Question" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#84921f4947
+    ChoicePicker#choicepicker3 label="Form" displayStyle="chips" value={"@path":"/ui/template"} options=[{"label":"Site safety inspection","value":"t1"},{"lab…#2c857f9042
+    ChoicePicker#choicepicker4 label="Answer type" displayStyle="chips" value=["Pass/Fail"] options=[{"label":"Pass/Fail","value":"Pass/Fail"},{"label":"N…#2d92ae84cf
+    TextField#textfield5 label="Order" variant="number" value=0
+    CheckBox#checkbox6 label="Required" value=false
+    Button#button8 variant="primary" action=save_question{}
+      Text#text7 text="Save"
+    Button#button10 variant="borderless" action=back{}
+      Text#text9 text="Cancel"
+
+## screen asset_edit
+  Column#root
+    Text#text1 text="# Asset"
+    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#a5ed3d1f56
+    TextField#textfield3 label="Kind" variant="shortText" value=""
+    TextField#textfield4 label="Site" variant="shortText" value=""
+    ChoicePicker#choicepicker5 label="Status" displayStyle="chips" value=["OK"] options=[{"label":"OK","value":"OK"},{"label":"Needs work","va…#a05af30976
+    TextField#textfield6 label="Inspect every (days)" variant="number" value=0
+    TextField#textfield7 label="Notes" variant="longText" value=""
+    Button#button9 variant="primary" action=save_asset{}
+      Text#text8 text="Save"
+    Button#button11 variant="borderless" action=back{}
+      Text#text10 text="Cancel"
+
+## actions
+add_photo button={} toast=["Photo added"] native=[["pickImage",{"camera":true}]]
+  /photos = [{"at":"2026-12-03T10:12:00.000Z","caption":"Blocked a…#62b2bcb1e3
+  /ui/img = "data:image/jpeg;base64,/9j/AAAA"
+  /view/rec/photos = [{"at":"2026-12-03T10:12:00.000Z","caption":"Blocked a…#62b2bcb1e3
+del_photo button={"id":"ph1"}
+  /photos = []
+  /view/rec/photos = []
+  headless ok "Done" #4a753f32d1
+del_question button={"id":"q1"}
+  /questions = [{"id":"q2","order":2,"prompt":"Fire exits unlocked an…#4360571882
+  /view/tp/n = 7
+  /view/tp/qs = [{"id":"q2","order":2,"prompt":"Fire exits unlocked an…#4e45d40ebc
+  headless ok "Done" #4a753f32d1
+drop_point button={} native=[["location",null]]
+  /points = [{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#1233c6b0a6
+  /ui/loc/lat = 47.6062
+  /ui/loc/lng = -122.3321
+  /view/tk/n = 6
+  /view/tk/points = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#d9e398d2ea
+  headless ok "Done" #aa76ec6487
+edit_asset button={"id":"a1"} →asset_edit
+  /draft/asset/code = "FN-A001"
+  /draft/asset/every = 90
+  /draft/asset/id = "a1"
+  /draft/asset/kind = "Extinguisher"
+  /draft/asset/last = "2026-11-20"
+  /draft/asset/lat = 51.5081
+  /draft/asset/lng = -0.1271
+  /draft/asset/name = "Extinguisher, loading bay"
+  /draft/asset/next = "2027-02-18"
+  /draft/asset/site = "Riverside depot"
+  /draft/asset/status = "OK"
+  /ui/editing/asset = "a1"
+  headless ok "Done" #eee78d1f15
+edit_question button={"id":"q1"} →question
+  /draft/question/id = "q1"
+  /draft/question/order = 1
+  /draft/question/prompt = "Walkways clear of obstructions"
+  /draft/question/required = true
+  /draft/question/template = "t1"
+  /draft/question/type = "Pass/Fail"
+  /ui/editing/question = "q1"
+  headless ok "Done" #721f78760f
+edit_template button={"id":"t1"} →template_edit
+  /draft/template/id = "t1"
+  /draft/template/kind = "Inspection"
+  /draft/template/title = "Site safety inspection"
+  /ui/editing/template = "t1"
+  headless ok "Done" #5963b774f3
+end_track button={} toast=["Track saved"]
+  headless ok "Track saved" #4a753f32d1
+export_answers button={} native=[["shareFile",{"mime":"text/csv","name":"answers.csv","text":"record,question,result,value\nr1,\"Walkways clear of obstructions\",Fail,\"\"\nr…#e1f96466aa
+  /ui/csv = "record,question,result,value\nr1,\"Walkways clear of …#25d176a9fe
+export_assets button={} native=[["shareFile",{"mime":"text/csv","name":"assets.csv","text":"code,name,kind,site,status,last,next,latitude,longitude\nFN-A001,\"Extinguisher, …#c4882c5edd
+  /ui/csv = "code,name,kind,site,status,last,next,latitude,longitu…#69c2b27dec
+export_points button={} native=[["shareFile",{"mime":"text/csv","name":"track-points.csv","text":"track,label,latitude,longitude,at\ntr1,Point 1,51.5115,-0.1219,2026-12-12T0…#13e73f816a
+  /ui/csv = "track,label,latitude,longitude,at\ntr1,Point 1,51.511…#d0389ce411
+export_records button={} native=[["shareFile",{"mime":"text/csv","name":"records.csv","text":"date,form,site,inspector,status,score,latitude,longitude\n2026-11-20,\"Fire exti…#ad7a8d05ca
+  /ui/csv = "date,form,site,inspector,status,score,latitude,longit…#538308ee51
+finish button={} toast=["Add the site first"]
+  headless ok "Add the site first" #4a753f32d1
+here_asset button={"id":"a1"} toast=["Asset moved to here"] native=[["location",null]]
+  /assets/0/lat = 47.6062
+  /assets/0/lng = -122.3321
+  /ui/loc/lat = 47.6062
+  /ui/loc/lng = -122.3321
+  /view/assetPins/0/lat = 47.6062
+  /view/assetPins/0/lng = -122.3321
+  /view/assets/4/lat = 47.6062
+  /view/assets/4/lng = -122.3321
+  headless ok "Asset moved to here" #acd5736f35
+inspect_asset button={"id":"a2"} →fill
+  /fill = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"a…#91e0fb2b02
+  /records = [{"asset":"a2","at":"2026-03-14T15:09:26.000Z","date":…#ddab549499
+  /ui/asset = "a2"
+  /ui/cand/id = "t1"
+  /ui/inspector = "Sam"
+  /ui/recId = "274a8cc313e98d9f"
+  /ui/site = "Riverside depot"
+  /view/as/code = "FN-A002"
+  /view/as/history/0/asset = "a2"
+  /view/as/history/0/at = "2026-03-14T15:09:26.000Z"
+  /view/as/history/0/date = "2026-03-14"
+  /view/as/history/0/id = "274a8cc313e98d9f"
+  /view/as/history/0/inspector = "Sam"
+  /view/as/history/0/lat = 0
+  /view/as/history/0/lng = 0
+  /view/as/history/0/located = false
+  /view/as/history/0/score = 0
+  /view/as/history/0/status = "Draft"
+  /view/as/history/0/template = "t1"
+  /view/as/history/0/ttitle = "Site safety inspection"
+  /view/as/last = "2026-08-10"
+  /view/as/name = "Extinguisher, office"
+  /view/as/next = "2026-11-08"
+  /view/as/notes = "Seal looks loose."
+  /view/as/status = "Needs work"
+  /view/byForm/0/value = 3
+  /view/fillN = 8
+  /view/rec/answers = []
+  /view/rec/checkN = 2
+  /view/rec/date = "2026-03-14"
+  /view/rec/lat = 0
+  /view/rec/lng = 0
+  /view/rec/located = false
+  /view/rec/notes = ""
+  /view/rec/photos = []
+  /view/rec/score = 0
+  /view/rec/status = "Draft"
+  /view/recent = [{"asset":"","date":"2026-12-12","id":"r4","inspector"…#3958dbe4d1
+  /view/s/drafts = 2
+  /view/s/records = 5
+  /view/s/week = 5
+  headless ok "Done" #7091df0c98
+invite button={} native=[["invite",null]]
+locate button={} toast=["Location saved"] native=[["location",null]]
+  /records/0/lat = 47.6062
+  /records/0/lng = -122.3321
+  /ui/loc/lat = 47.6062
+  /ui/loc/lng = -122.3321
+  /view/pins/0/lat = 47.6062
+  /view/pins/0/lng = -122.3321
+  /view/rec/lat = 47.6062
+  /view/rec/lng = -122.3321
+  /view/recent/2/lat = 47.6062
+  /view/recent/2/lng = -122.3321
+  /view/scores/1/lat = 47.6062
+  /view/scores/1/lng = -122.3321
+  headless ok "Location saved" #ad649db398
+net_check button={} native=[["network",null]]
+  headless ok "Done" #4a753f32d1
+new_asset button={} →asset_edit
+  headless ok "Done" #4a753f32d1
+new_question button={} →question
+  /draft/question/template = "t1"
+  headless ok "Done" #792a8c65b7
+new_template button={} →template_edit
+  headless ok "Done" #4a753f32d1
+new_track button={} toast=["Track started: drop points as you walk"]
+  /tracks = [{"at":"2026-03-14T15:09:26.000Z","id":"405c7ad467f98d…#2caca03083
+  /ui/track = "405c7ad467f98d6f"
+  /view/tk/n = 0
+  /view/tk/name = "Walk 14 Mar 15:09"
+  /view/tk/points = []
+  /view/tk/running = true
+  /view/tracks = [{"id":"tr1","name":"North yard walk","running":false,…#b2a48d960c
+  headless ok "Track started: drop points as you walk" #efca31ac79
+open_asset button={} →asset
+  /ui/asset = ∅
+  /view/as/history = [{"asset":"","date":"2026-12-12","id":"r4","inspector"…#36511e79c5
+  headless ok "Done" #ea39e1ddfa
+open_record button={"id":"r4"} →fill
+  /ui/inspector = "Priya"
+  /ui/recId = "r4"
+  /ui/site = "North yard"
+  /view/rec/answers = []
+  /view/rec/date = "2026-12-12"
+  /view/rec/lat = 51.5118
+  /view/rec/lng = -0.1216
+  /view/rec/notes = ""
+  /view/rec/photos = []
+  /view/rec/score = 0
+  /view/rec/site = "North yard"
+  /view/rec/status = "Draft"
+  /view/rec/who = "Priya"
+  headless ok "Done" #6dde8da6bf
+open_template button={"id":"t3"} →template
+  /ui/template = "t3"
+  /view/tp/n = 3
+  /view/tp/qs = [{"id":"q12","order":1,"prompt":"Gauge in the green","…#b15f68e320
+  /view/tp/title = "Fire extinguisher check"
+  headless ok "Done" #6d7f5dfb19
+open_track button={"id":"tr1"} →track
+  headless ok "Done" #db4b1b3c5b
+remind_assets button={}
+  headless ok "Done" #4a753f32d1
+reopen button={} toast=["Reopened as a draft"]
+  /records/0/status = "Draft"
+  /view/pins/0/status = "Draft"
+  /view/rec/status = "Draft"
+  /view/recent/2/status = "Draft"
+  /view/s/avg = 100
+  /view/s/drafts = 2
+  /view/scores = [{"asset":"a1","date":"2026-11-20","id":"r2","inspecto…#591c80d949
+  headless ok "Reopened as a draft" #43985d3a3d
+report button={} native=[["pdf",{"text":"# Site safety inspection\n**Site:** Riverside depot  \n**Inspector:** Sam  \n**Date:** 2026-12-03  \n**Score:** 75%\n\n- Walk…#e66596d978
+  /ui/md = "# Site safety inspection\n**Site:** Riverside depot  …#cb287178f4
+save_asset button={} toast=["Fix the marked fields first"]
+  /ui/cand/code = "FN-A6"
+  /ui/cand/every = 0
+  /ui/cand/kind = ""
+  /ui/cand/last = ""
+  /ui/cand/lat = 51.5079
+  /ui/cand/lng = -0.1275
+  /ui/cand/name = ""
+  /ui/cand/next = "2026-03-14"
+  /ui/cand/notes = ""
+  /ui/cand/site = ""
+  /ui/cand/status = "OK"
+  headless ok "Fix the marked fields first" #4beec98215
+save_progress button={} toast=["Saved on this device"]
+  /answers = [{"done":false,"id":"n7","prompt":"How would you rate …#1751a221f7
+  /records/0/inspector = ""
+  /records/0/notes = ""
+  /records/0/site = ""
+  /view/pins/0/inspector = ""
+  /view/pins/0/notes = ""
+  /view/pins/0/site = ""
+  /view/rec/answers = []
+  /view/rec/notes = ""
+  /view/rec/site = ""
+  /view/rec/who = ""
+  /view/recent/2/inspector = ""
+  /view/recent/2/notes = ""
+  /view/recent/2/site = ""
+  /view/scores/1/inspector = ""
+  /view/scores/1/notes = ""
+  /view/scores/1/site = ""
+  headless ok "Saved on this device" #2dbaadfbfe
+save_question button={} toast=["Fix the marked fields first"]
+  /ui/cand/order = 0
+  /ui/cand/prompt = ""
+  /ui/cand/required = false
+  /ui/cand/template = {"@path":"/ui/template"}
+  /ui/cand/type = "Pass/Fail"
+  headless ok "Fix the marked fields first" #b9f1fcc089
+save_template button={} toast=["Fix the marked fields first"]
+  /ui/cand/kind = "Inspection"
+  /ui/cand/title = ""
+  headless ok "Fix the marked fields first" #82336b5cd3
+scan_asset button={} toast=["No asset has that tag"] native=[["scan",null]]
+  /ui/rid = ∅
+  /ui/scan = "https://utopia.dev"
+start_form button={"id":"t3"} →fill
+  /fill = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"9…#c6936adb31
+  /records = [{"asset":"","at":"2026-03-14T15:09:26.000Z","date":"2…#a282e2c81c
+  /ui/cand/id = "t3"
+  /ui/inspector = "Sam"
+  /ui/recId = "6fb2ee8ca829b164"
+  /view/byForm/0/label = "Fire extinguisher check"
+  /view/byForm/1/label = "Site safety inspection"
+  /view/byForm/1/value = 2
+  /view/fillN = 3
+  /view/rec/answers = []
+  /view/rec/date = "2026-03-14"
+  /view/rec/lat = 0
+  /view/rec/lng = 0
+  /view/rec/located = false
+  /view/rec/notes = ""
+  /view/rec/photos = []
+  /view/rec/score = 0
+  /view/rec/site = ""
+  /view/rec/status = "Draft"
+  /view/rec/title = "Fire extinguisher check"
+  /view/recent = [{"asset":"","date":"2026-12-12","id":"r4","inspector"…#d0790cab65
+  /view/s/drafts = 2
+  /view/s/records = 5
+  /view/s/week = 5
+  headless refused "records: template: no templates row with id Sample"
+tag_pdf button={} native=[["tool",{"id":"export-qr-as-pdf-svg","input":{"format":"pdf","text":"FN-A001"}}],["shareFile",null]]
+view_record button={} →record
+  /ui/recId = ∅
+  /view/rec/answers = [{"done":false,"id":"n1","prompt":"Walkways clear of o…#4ba3f1c261
+  headless ok "Done" #dbf9e5d3eb
+
+## expressions ×144
+{"@call":"addDays","args":{"date":{"@call"…#d43eb996ce → "2026-06-12"
+{"@call":"addDays","args":{"date":{"@call"…#2709681346 → "2026-03-14"
+{"@call":"count","args":{"above":{"date":{…#e42c2fab02 → 4
+{"@call":"count","args":{"below":{"next":{…#feb758d2ee → 0
+{"@call":"count","args":{"list":{"@path":"…#68ede7edb2 → 1
+{"@call":"count","args":{"list":{"@path":"…#e83ee6e000 → 0
+{"@call":"count","args":{"list":{"@path":"…#feb5f43a55 → 0
+{"@call":"count","args":{"list":{"@path":"/fill"}}} → 0
+{"@call":"count","args":{"list":{"@path":"…#bb27296b58 → 5
+{"@call":"count","args":{"list":{"@path":"…#f864ae702e → 8
+{"@call":"count","args":{"list":{"@path":"…#3935470839 → 1
+{"@call":"count","args":{"list":{"@path":"/records"}}} → 4
+{"@call":"eq","args":{"a":{"@call":"first"…#4e7b39bfa8 → false
+{"@call":"eq","args":{"a":{"@call":"first"…#6e07aff239 → false
+{"@call":"eq","args":{"a":{"@call":"first"…#95076f597d → false
+{"@call":"eq","args":{"a":{"@path":"type"},"b":"Checklist"}} → false
+{"@call":"eq","args":{"a":{"@path":"type"},"b":"Number"}} → false
+{"@call":"eq","args":{"a":{"@path":"type"},"b":"Pass/Fail"}} → false
+{"@call":"eq","args":{"a":{"@path":"type"},"b":"Text"}} → false
+{"@call":"fieldError","args":{"field":"nam…#09c80c9658 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"pro…#6734ad3486 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tit…#4c22c40ba6 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"filter","args":{"list":{"@path":…#5d0c463fe1 → [{"done":false,"id":"n1","prompt":"Walkways cl…#4ba3f1c261
+{"@call":"filter","args":{"list":{"@path":…#a09e3f7355 → [{"done":false,"id":"n1","prompt":"Walkways cl…#d251717f35
+{"@call":"filter","args":{"list":{"@path":…#9e1e433c8f → [{"at":"2026-12-03T10:12:00.000Z","caption":"B…#e99ee52ad2
+{"@call":"filter","args":{"list":{"@path":…#3519d0a70e → [{"asset":"","date":"2026-12-03","id":"r1","in…#3804b14b1a
+{"@call":"find","args":{"id":{"@path":"/$e…#8ab1d9e8a8 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#efddee17ab → null
+{"@call":"find","args":{"id":{"@path":"/$e…#5c9edac663 → null
+{"@call":"first","args":{"value":{"@call":…#0fa950ed16 → ""
+{"@call":"first","args":{"value":{"@call":…#5d30b29b61 → "FN-A001"
+{"@call":"first","args":{"value":{"@call":…#e6530e3f17 → "2026-12-03"
+{"@call":"first","args":{"value":{"@call":…#3a4f37de40 → "a1"
+{"@call":"first","args":{"value":{"@call":…#4c6814b480 → "t1"
+{"@call":"first","args":{"value":{"@call":…#d7a636be09 → "Sam"
+{"@call":"first","args":{"value":{"@call":…#b776023046 → "Sam"
+{"@call":"first","args":{"value":{"@call":…#c2a43893e3 → "Extinguisher"
+{"@call":"first","args":{"value":{"@call":…#3cd31d8acb → "2026-11-20"
+{"@call":"first","args":{"value":{"@call":…#dd2974f022 → 51.5079
+{"@call":"first","args":{"value":{"@call":…#85d8ba0698 → -0.1275
+{"@call":"first","args":{"value":{"@call":…#911348f81b → true
+{"@call":"first","args":{"value":{"@call":…#210c2e9be8 → "Extinguisher, loading bay"
+{"@call":"first","args":{"value":{"@call":…#f1501cbb9e → "North yard walk"
+{"@call":"first","args":{"value":{"@call":…#da5f34e93c → "2027-02-18"
+{"@call":"first","args":{"value":{"@call":…#f207bb5118 → ""
+{"@call":"first","args":{"value":{"@call":…#e00cc938de → "Aisle 3 blocked by pallets."
+{"@call":"first","args":{"value":{"@call":…#c351dec8d3 → "Aisle 3 blocked by pallets."
+{"@call":"first","args":{"value":{"@call":…#c7ddd7900d → false
+{"@call":"first","args":{"value":{"@call":…#353697ccf9 → 75
+{"@call":"first","args":{"value":{"@call":…#d9edd794c1 → ""
+{"@call":"first","args":{"value":{"@call":…#bc2168a7f5 → ""
+{"@call":"first","args":{"value":{"@call":…#fe21f90fcd → "Riverside depot"
+{"@call":"first","args":{"value":{"@call":…#d209d3887e → "Riverside depot"
+{"@call":"first","args":{"value":{"@call":…#d8bd05a114 → "Riverside depot"
+{"@call":"first","args":{"value":{"@call":…#515c8f0021 → "OK"
+{"@call":"first","args":{"value":{"@call":…#fc2c37fb06 → "Submitted"
+{"@call":"first","args":{"value":{"@call":…#70bb303614 → "Site safety inspection"
+{"@call":"first","args":{"value":{"@call":…#6f3214048c → "Site safety inspection"
+{"@call":"first","args":{"value":{"@call":…#e77be36f90 → "Site safety inspection"
+{"@call":"first","args":{"value":{"@call":…#0837ac2bd2 → "Site safety inspection"
+{"@call":"first","args":{"value":{"@path":…#6763b241eb → null
+{"@call":"first","args":{"value":{"@path":…#1fbf6ee4ef → "OK"
+{"@call":"first","args":{"value":{"@path":…#834c928263 → {"@path":"/ui/template"}
+{"@call":"first","args":{"value":{"@path":…#9189c153e4 → "Pass/Fail"
+{"@call":"first","args":{"value":{"@path":…#e35e760a6e → "Inspection"
+{"@call":"formatString","args":{"value":"#…#dad6da3674 → "# Field team"
+{"@call":"formatString","args":{"value":"#…#89d097cc65 → "# Site safety inspection\n**Site:** Riverside…#8e25067eb3
+{"@call":"formatString","args":{"value":"$…#652ecc6363 → " at "
+{"@call":"formatString","args":{"value":"$…#4e8d68d648 → ",\"\",,\"\",,,,,\n"
+{"@call":"formatString","args":{"value":"$…#7657b85dc9 → ",\"\",\"\",,,,,\n"
+{"@call":"formatString","args":{"value":"$…#63137ace9e → ",\"\",,\"\"\n"
+{"@call":"formatString","args":{"value":"$…#7ec4ad87bc → ",,,,\n"
+{"@call":"formatString","args":{"value":"$…#86c9b7fbb8 → "- : \n"
+{"@call":"formatString","args":{"value":"$…#edf6f8d7c4 → "\n**Photos:** 1\n\n**Notes:** Aisle 3 blocked…#21c09c1f0d
+{"@call":"formatString","args":{"value":"$…#ba4c0a6d57 → "Extinguisher · Riverside depot · OK"
+{"@call":"formatString","args":{"value":"$…#5c1e1327f4 → "0 of 0 checklist items ticked"
+{"@call":"formatString","args":{"value":"$…#569db6127c → "75%"
+{"@call":"formatString","args":{"value":"$…#84efe6a112 → "Riverside depot · Sam · 2026-12-03 · Submitted"
+{"@call":"formatString","args":{"value":"$…#8198f492fb → "Site safety inspection 2026-12-03"
+{"@call":"formatString","args":{"value":"$…#868af684e7 → "5 points"
+{"@call":"formatString","args":{"value":"$…#0554c79255 → "8 questions"
+{"@call":"formatString","args":{"value":"$…#2127160746 → " ·  · next "
+{"@call":"formatString","args":{"value":"$…#eb2a96d199 → " ·  ·  · score %"
+{"@call":"formatString","args":{"value":"$…#4ce8df0063 → " · "
+{"@call":"formatString","args":{"value":"${lat}, ${lng}"}} → ", "
+{"@call":"formatString","args":{"value":"$…#638a1fd7fe → ". "
+{"@call":"formatString","args":{"value":"${res}${value}"}} → ""
+{"@call":"formatString","args":{"value":"${score}%"}} → "%"
+{"@call":"formatString","args":{"value":"${ttitle}"}} → ""
+{"@call":"formatString","args":{"value":"$…#e654515bb6 → ""
+{"@call":"formatString","args":{"value":"L…#79b7280441 → "Last checked 2026-11-20 · next 2027-02-18"
+{"@call":"formatString","args":{"value":"Open ${label}"}} → "Open "
+{"@call":"formatString","args":{"value":"P…#2440c44a6c → "Point 5"
+{"@call":"formatString","args":{"value":"T…#e0df2b5c2f → "Tag **FN-A001**. Print it, fix it to the asse…#8bac4f5306
+{"@call":"formatString","args":{"value":"W…#518a82f095 → "Walk 14 Mar 15:09"
+{"@call":"formatString","args":{"value":"a…#81e5c57075 → "asset-"
+{"@call":"groupCount","args":{"field":"sta…#0f35ebe5d6 → [{"label":"OK","value":3},{"label":"Needs work…#167e7d70c4
+{"@call":"groupCount","args":{"field":"tti…#ec4256eddf → [{"label":"Site safety inspection","value":2},…#a92559110b
+{"@call":"if","args":{"condition":{"@call"…#198768adc1 → 100
+{"@call":"if","args":{"condition":{"@call"…#642e4258fe → 92
+{"@call":"if","args":{"condition":{"@call"…#43b939fd40 → "OK"
+{"@call":"if","args":{"condition":{"@call"…#fffab0a17f → ""
+{"@call":"if","args":{"condition":{"@call"…#a1767fc5ca → ""
+{"@call":"if","args":{"condition":{"@call"…#9c00ffd950 → ""
+{"@call":"if","args":{"condition":{"@call"…#4c08746559 → "FN-A6"
+{"@call":"if","args":{"condition":{"@call"…#6807715bf5 → "This form has no questions yet."
+{"@call":"if","args":{"condition":{"@call"…#9bb55496a4 → ""
+{"@call":"if","args":{"condition":{"@call"…#a6c04b578e → ""
+{"@call":"if","args":{"condition":{"@call"…#b0a448a050 → ""
+{"@call":"if","args":{"condition":{"@call"…#f81f12fa21 → ""
+{"@call":"if","args":{"condition":{"@call"…#f8c3b21605 → ""
+{"@call":"if","args":{"condition":{"@call"…#c305621f65 → ""
+{"@call":"if","args":{"condition":{"@call"…#8c5c4e5818 → ""
+{"@call":"if","args":{"condition":{"@call"…#2045217625 → "muted"
+{"@call":"if","args":{"condition":{"@path"…#06c59c163e → "Not shared. Invite the crew to work from the same notebook."
+{"@call":"if","args":{"condition":{"@path"…#756b1d2eac → "Online (wifi): changes are syncing."
+{"@call":"if","args":{"condition":{"@path"…#20b0a36f5e → "Pinned at 51.5079, -0.1275"
+{"@call":"isEmpty","args":{"value":{"@path…#97c393ec69 → true
+{"@call":"isEmpty","args":{"value":{"@path…#17144c6a60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#87c120ab1b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/rid"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/sig"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/site"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/track"}}} → false
+{"@call":"isValid","args":{"of":"assets","…#19942c9b9d → false
+{"@call":"isValid","args":{"of":"questions…#508f11fc52 → false
+{"@call":"isValid","args":{"of":"templates…#adf8dfa05c → false
+{"@call":"not","args":{"value":{"@call":"i…#7afce58bf9 → false
+{"@call":"not","args":{"value":{"@call":"i…#b0ac5e5b23 → false
+{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
+{"@call":"options","args":{"label":"title"…#92e48fe0b9 → [{"label":"Site safety inspection","value":"t1…#2c857f9042
+{"@call":"sort","args":{"by":"at","list":{…#8e04f91595 → [{"at":"2026-12-12T09:01:00.000Z","id":"pt1","…#c6c43d8117
+{"@call":"sort","args":{"by":"date","desc"…#20adf5a457 → [{"asset":"a1","date":"2026-11-20","id":"r2","…#47311f73cb
+{"@call":"sort","args":{"by":"date","list"…#172a6c11ae → [{"asset":"a1","date":"2026-11-20","id":"r2","…#51a6c3fae6
+{"@call":"sort","args":{"by":"date","list"…#5cd2f82784 → [{"asset":"a1","date":"2026-11-20","id":"r2","…#3efab97f8e
+{"@call":"sort","args":{"by":"next","list"…#518e0adad8 → []
+{"@call":"sort","args":{"by":"next","list"…#ad2e602977 → [{"code":"FN-A002","every":90,"id":"a2","kind"…#a4ceeaeb6b
+{"@call":"sort","args":{"by":"order","list…#4efa1c43a0 → [{"id":"q1","order":1,"prompt":"Walkways clear…#4c4eaa08b8
+{"@call":"sort","args":{"by":"order","list…#de32dff07c → [{"id":"q1","order":1,"prompt":"Walkways clear…#29f2bcbec5
+{"@call":"sort","args":{"by":"order","list…#b8fe4f512e → [{"id":"q1","order":1,"prompt":"Walkways clear…#4c4eaa08b8
+{"@call":"sort","args":{"by":"started","de…#9bbc0bc4ec → [{"id":"tr1","name":"North yard walk","running…#de853f9047
+{"@call":"sort","args":{"by":"title","list…#9847ee5298 → [{"id":"t3","kind":"Inspection","title":"Fire …#d8c10b4f20
+{"@call":"take","args":{"list":{"@call":"s…#a96e8df6dd → [{"asset":"","date":"2026-12-12","id":"r4","in…#36511e79c5
+{"@call":"today","args":{}} → "2026-03-14"

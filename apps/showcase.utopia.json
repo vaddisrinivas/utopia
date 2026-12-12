@@ -8,7 +8,8 @@
   "color": "#7c9cff",
   "category": "Tools",
   "permissions": [
-   "web"
+   "web",
+   "ar"
   ],
   "hosts": [
    "lottiefiles.com",
@@ -515,6 +516,8 @@
        "notes_card",
        "map_card",
        "win_card",
+       "ar_h",
+       "ar",
        "video_h",
        "video",
        "embed"
@@ -836,6 +839,41 @@
       "when": {
        "@path": "/shipped"
       }
+     },
+     {
+      "id": "ar_h",
+      "component": "Text",
+      "text": "## See it in your room"
+     },
+     {
+      "id": "ar",
+      "component": "ARScene",
+      "height": 260,
+      "planes": "horizontal",
+      "nodes": [
+       {
+        "id": "cube",
+        "kind": "box",
+        "size": [
+         0.2,
+         0.2,
+         0.2
+        ],
+        "position": [
+         0,
+         0.1,
+         0
+        ],
+        "material": {
+         "preset": "gold"
+        },
+        "onTap": {
+         "event": {
+          "name": "celebrate"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "video_h",

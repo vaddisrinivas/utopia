@@ -1,10 +1,11 @@
 // Spec → Utopia package compiler. A spec is a compact app idea (fields + seed rows); forge lays it out as plain A2UI with the Utopia catalog.
 // scripts/forge.mts runs it over specs/*.jsonl; guided generation (ai.ts) has a model fill a spec and forges it on the device.
 import { CATEGORIES, neededPerms, type Accepts, type UtopiaPackage } from "../../src/utopia/package";
+import { presetOf, type Preset } from "../../src/utopia/presets";
 
 export type Field = { key: string; label: string; type: "text" | "longtext" | "number" | "choice" | "bool" | "date"; options?: string[]; min?: number; max?: number; unit?: string };
 /** `accepts`: which fields take a shared thing (see UtopiaMeta); without it forge picks them for a list or checklist, or a list with a link field. */
-export type Spec = { id: string; name: string; icon: string; color: string; category?: string; desc: string; item: string; items: string; fields: Field[]; seed: Record<string, unknown>[]; kind?: "list" | "counter" | "checklist" | "log"; tip?: string; accepts?: Accepts };
+export type Spec = { id: string; name: string; icon: string; color: string; category?: string; desc: string; item: string; items: string; fields: Field[]; seed: Record<string, unknown>[]; kind?: "list" | "counter" | "checklist" | "log"; tip?: string; accepts?: Accepts; /** other ways to use this app: each is the spec with these fields changed (an `id` is required), compiled to a preset (src/utopia/presets.ts), so a variant is never a second copy */ variants?: (Partial<Omit<Spec, "variants">> & { id: string })[] };
 
 const CAT = "https://utopia.dev/catalog/v1";
 const P = (path: string) => ({ "@path": path });
@@ -267,3 +268,9 @@ export function fromFilled(f: Filled, today = new Date().toISOString().slice(0, 
     desc: String(f.desc || name), item, items, fields, seed, kind: ["list", "checklist", "log", "counter"].includes(f.kind) ? (f.kind as Spec["kind"]) : undefined, ...(f.tip ? { tip: String(f.tip) } : {}),
   };
 }
+
+/** The presets a spec's `variants` describe: the same patch format hand-written presets use, from the base app to the variant forged from the same spec with the changes laid over it. */
+export const variantsOf = (s: Spec, kit = false): Record<string, Preset> => {
+  const { variants = [], ...base } = s, made = forge(base, kit) as unknown as UtopiaPackage;
+  return Object.fromEntries(variants.map((v) => [v.id, presetOf(made, forge({ ...base, ...v }, kit) as unknown as UtopiaPackage)]));
+};

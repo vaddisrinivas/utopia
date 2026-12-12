@@ -1,0 +1,247 @@
+{
+ "name": "Desk Lamp",
+ "description": "A desk lamp made of simple shapes; drag to look around, tap the shade or a swatch to recolour it.",
+ "utopia": {
+  "v": 1,
+  "id": "desk-lamp",
+  "icon": "💡",
+  "color": "#f59e0b",
+  "category": "3D & AR",
+  "actions": {
+   "shade": [
+    {
+     "set": "/shade",
+     "to": {
+      "@path": "/$event/color"
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "shade": "#f59e0b"
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "lamp",
+       "swatches"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 💡 Desk lamp"
+     },
+     {
+      "id": "lamp",
+      "component": "Scene3D",
+      "width": 320,
+      "height": 300,
+      "autoRotate": true,
+      "environment": "studio",
+      "camera": {
+       "kind": "orbit",
+       "position": [
+        1.6,
+        1.4,
+        2.2
+       ],
+       "target": [
+        0,
+        0.5,
+        0
+       ]
+      },
+      "label": "A 3D desk lamp you can turn around",
+      "nodes": [
+       {
+        "id": "floor",
+        "kind": "plane",
+        "size": [
+         3,
+         3
+        ],
+        "rotation": [
+         -90,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "raised"
+        }
+       },
+       {
+        "id": "base",
+        "kind": "cylinder",
+        "size": [
+         0.5,
+         0.06
+        ],
+        "position": [
+         0,
+         0.03,
+         0
+        ],
+        "material": {
+         "preset": "metal"
+        }
+       },
+       {
+        "id": "stem",
+        "kind": "cylinder",
+        "size": [
+         0.06,
+         0.8
+        ],
+        "position": [
+         0,
+         0.43,
+         0
+        ],
+        "material": {
+         "preset": "metal"
+        }
+       },
+       {
+        "id": "arm",
+        "kind": "box",
+        "size": [
+         0.5,
+         0.05,
+         0.05
+        ],
+        "position": [
+         0.2,
+         0.85,
+         0
+        ],
+        "rotation": [
+         0,
+         0,
+         12
+        ],
+        "material": {
+         "preset": "metal"
+        }
+       },
+       {
+        "id": "shade",
+        "kind": "cylinder",
+        "size": [
+         0.45,
+         0.3
+        ],
+        "position": [
+         0.45,
+         0.75,
+         0
+        ],
+        "material": {
+         "preset": "plastic",
+         "color": {
+          "@path": "/shade"
+         }
+        },
+        "onTap": {
+         "event": {
+          "name": "shade",
+          "context": {
+           "color": "#ec4899"
+          }
+         }
+        }
+       },
+       {
+        "id": "bulb",
+        "kind": "sphere",
+        "size": 0.16,
+        "position": [
+         0.45,
+         0.62,
+         0
+        ],
+        "material": {
+         "preset": "emissive"
+        }
+       }
+      ]
+     },
+     {
+      "id": "swatches",
+      "component": "Row",
+      "children": [
+       "warm",
+       "cool",
+       "pink"
+      ]
+     },
+     {
+      "id": "warm",
+      "component": "Button",
+      "child": "warm_t",
+      "action": {
+       "event": {
+        "name": "shade",
+        "context": {
+         "color": "#f59e0b"
+        }
+       }
+      }
+     },
+     {
+      "id": "warm_t",
+      "component": "Text",
+      "text": "Amber"
+     },
+     {
+      "id": "cool",
+      "component": "Button",
+      "child": "cool_t",
+      "action": {
+       "event": {
+        "name": "shade",
+        "context": {
+         "color": "#3b82f6"
+        }
+       }
+      }
+     },
+     {
+      "id": "cool_t",
+      "component": "Text",
+      "text": "Blue"
+     },
+     {
+      "id": "pink",
+      "component": "Button",
+      "child": "pink_t",
+      "action": {
+       "event": {
+        "name": "shade",
+        "context": {
+         "color": "#ec4899"
+        }
+       }
+      }
+     },
+     {
+      "id": "pink_t",
+      "component": "Text",
+      "text": "Pink"
+     }
+    ]
+   }
+  }
+ ]
+}

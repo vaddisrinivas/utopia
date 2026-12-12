@@ -1,0 +1,22 @@
+# Who reviews what. GitHub requests these owners on a pull request that touches the path; with branch protection's "require review from Code Owners"
+# it also blocks the merge until they approve. The later a rule, the stronger it is.
+*                      @vaddisrinivas
+/.github/              @vaddisrinivas
+# Data safety and security: sync, CRDT, conflicts, backups, storage, signing, locks, vault. A change here can lose data or weaken a guarantee.
+/src/utopia/sync*.ts     @vaddisrinivas
+/src/utopia/crdt*.ts     @vaddisrinivas
+/src/utopia/conflict*.ts @vaddisrinivas
+/src/utopia/backup*.ts   @vaddisrinivas
+/src/utopia/storage*.ts  @vaddisrinivas
+/src/utopia/sign*.ts     @vaddisrinivas
+/src/utopia/applock*.ts  @vaddisrinivas
+/src/utopia/lock*.ts     @vaddisrinivas
+/src/utopia/vault*.ts    @vaddisrinivas
+/src/utopia/device*.ts   @vaddisrinivas
+/src/utopia/package.ts   @vaddisrinivas
+/scripts/relay.mts       @vaddisrinivas
+/desktop/mac/Utopia.entitlements @vaddisrinivas
+/app.json                @vaddisrinivas
+/docs/maintainer/sync-format.md @vaddisrinivas
+/SECURITY.md           @vaddisrinivas
+/LICENSE               @vaddisrinivas

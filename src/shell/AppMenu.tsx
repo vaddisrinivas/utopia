@@ -5,10 +5,11 @@ import { router, usePathname } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Platform } from "react-native";
 import { Menu, toast, type MenuItem } from "../renderer/ui";
+import { WHY, undoEdit } from "../utopia/aiedit";
 import { library, linkFor } from "../utopia/device";
 import { AppIcon, useIconPicker } from "./AppIcon";
 import type { HomeFolder } from "../utopia/folder";
-import { deleteFolder, folderOf, folders, moveTo, newFolder, renameFolder, togglePin } from "../utopia/home";
+import { archived, deleteFolder, folderOf, folders, moveTo, newFolder, renameFolder, setArchived, togglePin } from "../utopia/home";
 import type { UtopiaPackage } from "../utopia/package";
 import { t } from "./strings";
 import { TOOLS_ID, toolGroup } from "./Folders";
@@ -37,6 +38,8 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
     return [
       { label: t(library.pinned().includes(id) ? "menu.unpin" : "menu.pin"), icon: "push-pin", onPress: () => toast(t(togglePin(id) ? "menu.pinned" : "menu.unpinned", { app: a.name })) },
       { label: t("menu.move"), icon: "drive-file-move", onPress: () => setOn({ app: a, move: true }) }, // pressing a row closes the Menu; this opens it again in the same render
+      { label: archived().includes(id) ? w("Unarchive") : w("Archive"), icon: archived().includes(id) ? "unarchive" : "archive", onPress: () => (setArchived(id, !archived().includes(id)), toast(archived().includes(id) ? w("Archived {name}: search still finds it", { name: a.name }) : w("Unarchived {name}", { name: a.name }))) },
+      ...(library.history(id).some((h) => h.why === WHY) ? [{ label: w("Undo the last AI edit"), icon: "undo", onPress: () => (undoEdit(id), toast(w("{name} is back as before the AI edit", { name: a.name }))) }] : []),
       { label: t("menu.share"), icon: "ios-share", onPress: () => void share(a) },
       { label: t("menu.icon"), icon: "palette", onPress: () => picker.open(a) },
       ...lockItems(a),

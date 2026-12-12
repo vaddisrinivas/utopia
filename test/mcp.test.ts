@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { makeMcpServer, type McpContent, type McpDeps } from "../packages/runner/mcp";
+import { MCP_SCHEMA_VERSION, makeMcpServer, type McpContent, type McpDeps } from "../packages/runner/mcp";
 import { mcpListener } from "../packages/runner/mcpHttp";
 import type { Action } from "../src/utopia/registry";
 
@@ -160,6 +160,8 @@ describe("MCP sessions, tool lists and sign-in", () => {
 });
 
 // --- Through the real relay: an MCP connector call forwarded by scripts/relay.mts /fwd. ---
+// (a non-built-in service goes through undici's pinned socket: here it answers from the stubbed global fetch)
+vi.mock("undici", async (orig) => ({ ...(await orig<typeof import("undici")>()), fetch: (...a: Parameters<typeof fetch>) => globalThis.fetch(...a) }));
 describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   const dir = mkdtempSync(join(tmpdir(), "mcp-relay-"));
   const real = globalThis.fetch;
@@ -169,6 +171,7 @@ describe("direction 1 — an MCP call through your relay (/fwd)", () => {
 
   beforeAll(async () => {
     process.env.RELAY_DIR = dir;
+    process.env.RELAY_FWD = "on";
     // @ts-expect-error tsx-only script path
     const { relay } = await import("../scripts/relay.mts");
     await new Promise<void>((r) => relay.listen(0, r));
@@ -216,6 +219,10 @@ describe("direction 2 — Utopia as an MCP server", () => {
     expect(tools.find((t) => t.name === "notes.add")!.inputSchema.properties).toEqual({ title: { type: "string" }, pinned: { type: "boolean" } });
   });
 
+  it("the schemas are versioned: the fixed tools match their snapshot (a change needs a version bump)", () => {
+    expect({ version: MCP_SCHEMA_VERSION, tools: makeMcpServer(deps({ publish: () => undefined })).tools().filter((t) => !t.name.includes(".")) }).toMatchSnapshot();
+  });
+
   it("list_apps and read_app read, gated by consent", async () => {
     const s = makeMcpServer(deps());
     const listed = JSON.parse(text(await s.call("list_apps", {}))) as { id: string }[];
@@ -252,7 +259,7 @@ describe("direction 2 — Utopia as an MCP server", () => {
       expect((await fetch(at, { method: "POST", headers: { authorization: "Bearer sekret" }, body: "{" })).status).toBe(400);
       const client = new Client({ name: "t", version: "1" });
       await client.connect(new StreamableHTTPClientTransport(new URL(at), { requestInit: { headers: { authorization: "Bearer sekret" } } }));
-      expect(client.getServerVersion()).toEqual({ name: "utopia", version: "1" });
+      expect(client.getServerVersion()).toEqual({ name: "utopia", version: MCP_SCHEMA_VERSION });
       expect((await client.listTools()).tools.map((t) => t.name)).toContain("notes.add");
       expect(text((await client.callTool({ name: "notes.add", arguments: { title: "x" } })) as McpContent)).toBe("ran notes.add");
       expect((await client.callTool({ name: "secret.wipe", arguments: {} })).isError).toBe(true);

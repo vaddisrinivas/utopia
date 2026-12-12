@@ -4,10 +4,10 @@ import { en, type Str, type StringKey } from "./en";
 import { packProblems } from "./check";
 import { LANGUAGES } from "./tables";
 
-export { LANGUAGES, type Lang } from "./tables";
+export { LANGUAGES,  } from "./tables";
 export type { StringKey } from "./en";
 export const LANG_KEY = "utopia:lang"; // the Settings choice; unset follows the device
-export const PACKS_KEY = "utopia:langPacks"; // installed language packs: { code: { name, strings, rtl? } }
+const PACKS_KEY = "utopia:langPacks"; // installed language packs: { code: { name, strings, rtl? } }
 /** An installed language: a JSON file with the same keys as English (`{ "code": "sw", "name": "Kiswahili", "strings": { "settings.title": "Mipangilio" } }`). Over a built-in code it adds to that language; a key it lacks falls back to English. */
 export type Pack = { name: string; strings: Record<string, Str>; rtl?: boolean };
 const readPacks = (): Record<string, Pack> => { try { return JSON.parse(globalThis.localStorage?.getItem(PACKS_KEY) ?? "{}") as Record<string, Pack>; } catch { return {}; } };
@@ -91,7 +91,7 @@ export const locale = () => {
 /** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
 export const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
 export const fmtTime = (d: Date | number = new Date(), o: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }) => new Date(d).toLocaleTimeString(locale(), o);
-export const fmtBoth = (d: Date | number) => new Date(d).toLocaleString(locale());
+const fmtBoth = (d: Date | number) => new Date(d).toLocaleString(locale());
 /** "3 hours ago" in the person's language (Intl.RelativeTimeFormat; English words where the engine lacks it). */
 export const ago = (at: number) => {
   const s = Math.round((at - Date.now()) / 1000), a = Math.abs(s);

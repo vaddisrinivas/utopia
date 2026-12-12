@@ -38,3 +38,12 @@ export const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padSta
 export const unhex = (s: string) => { const t = s.replace(/[^0-9a-f]/gi, ""); return Uint8Array.from({ length: t.length >> 1 }, (_, i) => parseInt(t.slice(i * 2, i * 2 + 2), 16)); };
 export { b64, unb64 } from "../../src/utopia/toolhost";
 export const stem = (name: string) => name.replace(/\.[^.]+$/, "");
+export const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+export const localName = (n: string) => n.replace(/^[^:]*:/, "");
+export const le16 = (d: Uint8Array, i: number) => d[i] | (d[i + 1] << 8);
+export const le32 = (d: Uint8Array, i: number) => (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24)) >>> 0;
+export const near = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol;
+export const be16 = (d: Uint8Array, i: number) => (d[i] << 8) | d[i + 1];
+export const be32 = (d: Uint8Array, i: number) => ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
+export const tag4 = (d: Uint8Array, i: number) => String.fromCharCode(d[i], d[i + 1], d[i + 2], d[i + 3]);
+export const S = (i: Inputs, k = "text") => String(i[k] ?? "");

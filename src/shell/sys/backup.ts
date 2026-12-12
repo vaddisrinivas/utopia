@@ -1,6 +1,8 @@
+import { router } from "expo-router";
 import { toast } from "../../renderer/ui";
 import { BRAND } from "../../brand";
-import { pickBackup, preview, restoreBackup, type Backup } from "../../utopia/backup";
+import { counts } from "../../utopia/device";
+import { pickBackup, preview, restoreApp, restoreBackup, type Backup } from "../../utopia/backup";
 import { listBackups, openTarget, plan, readBackup, setPlan, TARGETS, targetName, type Target } from "../../utopia/backups";
 import { bakedClient, cloudOn, CLOUDS, connectCloud, forgetCloud, type Cloud } from "../../utopia/clouds";
 import { command } from "../commands";
@@ -53,15 +55,16 @@ export const backup: Sys = {
       every: (["off", "day", "week"] as const).map((id) => ({ id, label: t(id === "off" ? "backup.never" : id === "day" ? "backup.day" : "backup.week"), variant: p.every === id ? "primary" : "borderless", ok: p.to !== "file" || id === "off" })),
       note: p.to === "file" ? t("backup.autoFile") : t("backup.autoAbout", { keep: p.keep }),
       seal: p.seal,
-      last: (p.last ? t("backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
+      last: (p.last ? t(p.last.verified ? "backup.verified" : "backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
       ready: on(p.to),
       find: one(p.to !== "file", { ok: on(p.to) }),
       found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
       nothing: one(found && !found.length, {}),
-      file: file ? [{ summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
+      file: file ? [{ apps: Object.entries(file.apps).map(([id, a]) => ({ id, label: t("backup.appRow", { name: a.name, items: counts(file!.data[id]).reduce((n, [, k]) => n + k, 0) }) })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
     };
   },
   ops: {
+    removed: () => router.push("/removed"),
     to: async (a) => (await run("backup_to", a.v), void (found = null)),
     every: (a) => run("backup_every", a.v),
     seal: () => setPlan({ seal: !plan().seal }),
@@ -89,5 +92,12 @@ export const backup: Sys = {
     },
     sure: (a) => void (sure = !!a.on),
     drop: () => void (file = null),
+    /** One app as it was when this backup was made (a point in time); History keeps what it replaces. */
+    app: (a) => {
+      const id = String(a.id);
+      try { restoreApp(file!, id); } catch (e) { first(e); }
+      toast(t("backup.appRestored", { name: file!.apps[id].name }));
+      tell();
+    },
   },
 };

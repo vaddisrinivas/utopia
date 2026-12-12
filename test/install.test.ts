@@ -1,4 +1,5 @@
 // Taking in a shared app: what it is next to what's installed, what the person must choose, and what a link's data may do.
+import { append as tAppend } from "../src/utopia/transparency";
 import { readFileSync } from "node:fs";
 import { deflateSync, strToU8 } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -214,6 +215,24 @@ describe("a signed index pins its source", () => {
     }
     serve(index(12, [], me.secret));
     expect(await library.refresh()).toEqual([]);
+    expect(library.sourceWarnings()).toEqual([]);
+  });
+
+  it("warns when a signed index isn't in its source's transparency log, or the log was rewritten; no log, no check", async () => {
+    const me = keygen(), good = index(10, [listing(habits())], me.secret), other = index(11, [], me.secret);
+    const log = (text: string) => vi.stubGlobal("fetch", async (u: URL | string) => (String(u).endsWith("transparency.log") ? { ok: !!text, text: async () => text } : { json: async () => good }));
+    const l1 = tAppend("", good, 10);
+    log(l1);
+    await library.refresh();
+    expect(library.sourceWarnings()).toEqual([]);
+    log(tAppend("", other, 9));
+    await library.refresh();
+    expect(library.sourceWarnings()[0]).toMatch(/doesn't list/);
+    log(tAppend(tAppend(tAppend("", good, 1), other, 2), good, 3).split("\n").filter((_, i) => i !== 1).join("\n"));
+    await library.refresh();
+    expect(library.sourceWarnings()[0]).toMatch(/rewritten/);
+    log("");
+    await library.refresh();
     expect(library.sourceWarnings()).toEqual([]);
   });
 

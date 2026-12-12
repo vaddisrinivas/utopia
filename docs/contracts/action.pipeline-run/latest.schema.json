@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "pipeline": {
+      "type": "string"
+    },
+    "input": {},
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "done",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "at": {
+      "type": "number"
+    },
+    "ended": {
+      "type": "number"
+    },
+    "step": {
+      "type": "number"
+    },
+    "outputs": {
+      "type": "array",
+      "items": {}
+    },
+    "sent": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "error": {
+      "type": "string"
+    },
+    "progress": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "pipeline",
+    "input",
+    "status",
+    "at",
+    "step",
+    "outputs",
+    "sent",
+    "progress"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/action.pipeline-run/1.0.0.schema.json"
+}

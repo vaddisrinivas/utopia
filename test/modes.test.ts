@@ -47,6 +47,25 @@ describe("enter and exit", () => {
     expect(await M.leaveMode()).toBe("No mode is on");
   });
 
+  it("a mode can also change density, font, text size and language, and leaving puts each back", async () => {
+    localStorage.setItem("utopia:density", "comfortable");
+    M.saveMode({ id: "drive2", name: "Drive2", look: { density: "compact", textScale: "large", lang: "es" } });
+    await M.enterMode("drive2");
+    expect(["utopia:density", "utopia:textScale", "utopia:lang"].map((k) => localStorage.getItem(k))).toEqual(["compact", "large", "es"]);
+    await M.leaveMode();
+    expect(["utopia:density", "utopia:textScale", "utopia:lang"].map((k) => localStorage.getItem(k))).toEqual(["comfortable", null, null]);
+  });
+
+  it("Simple: plain Home (no widgets or cards), quiet, bigger text; leaving puts everything back", async () => {
+    expect(M.plainHome()).toBe(false);
+    expect(M.showsWidget("notes")).toBe(true);
+    M.saveMode(M.SIMPLE);
+    await M.enterMode("simple");
+    expect([M.plainHome(), M.showsWidget("notes"), M.hushed("notes"), M.hushed("notes", "urgent"), localStorage.getItem("utopia:textScale")]).toEqual([true, false, true, false, "large"]);
+    await M.leaveMode();
+    expect([M.plainHome(), M.showsWidget("notes"), localStorage.getItem("utopia:textScale")]).toEqual([false, true, null]);
+  });
+
   it("entering another leaves the first; a mode never runs destructive commands or switches modes", async () => {
     M.saveMode({ id: "work", name: "Work", exit: [{ do: "clear_all_data" }] });
     M.saveMode({ id: "gym", name: "Gym", enter: [{ do: "enter_mode", with: { mode: "work" } }] });

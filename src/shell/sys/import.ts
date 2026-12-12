@@ -32,6 +32,7 @@ export const imports: Sys = {
       preview: imp ? [{
         summary: w("{rows} for {list}. Matched: {fields}.", { rows: many(imp.items.length), list, fields: imp.mapped.join(", ") }),
         skipped: imp.unknown.length ? [{ text: w("Skipped, no matching field: {fields}.", { fields: imp.unknown.join(", ") }) }] : [],
+        lost: imp.lost.length ? [{ text: w("Not kept: {things}.", { things: imp.lost.map((l) => w(l)).join(", ") }) }] : [],
         head: imp.mapped.map((m) => ({ v: `**${m}**` })),
         rows: imp.items.slice(0, SHOWN).map((it) => ({ cells: imp.mapped.map((m) => ({ v: it[m] === undefined ? "" : String(it[m]) })) })),
         more: imp.items.length > SHOWN ? [{ text: w("and {p1} more", { p1: imp.items.length - SHOWN }) }] : [],
@@ -62,7 +63,7 @@ export const imports: Sys = {
     },
     list: (a) => {
       s = { ...s, list: String(a.name), imp: undefined, err: "" };
-      try { s.imp = toImport(pkg()!, library.data(s.app!), s.list!, s.rows!); } catch (e) { s.err = (e as Error).message; }
+      try { s.imp = toImport(pkg()!, library.data(s.app!), s.list!, s.rows!, s.src); } catch (e) { s.err = (e as Error).message; }
     },
     back: () => void (s = { ...s, imp: undefined, list: undefined, sure: false }),
     sure: (a) => void (s.sure = !!a.on),

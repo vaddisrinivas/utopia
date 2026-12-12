@@ -12,7 +12,8 @@ if (bad.length) throw new Error(`brand.json:\n- ${bad.join("\n- ")}`);
 type Plugin = string | [string, Record<string, unknown>];
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const plugins = (config.plugins as Plugin[] | undefined)?.map((p): Plugin => (Array.isArray(p) && p[0] === "expo-widgets" ? [p[0], { ...p[1], groupIdentifier: `group.${b.id}` }] : p));
+  const drop = JSON.parse(process.env.UTOPIA_DROP ?? "[]") as string[]; // plugins a custom build leaves out (profiles/, scripts/custom.mts)
+  const plugins = (config.plugins as Plugin[] | undefined)?.filter((p) => !drop.includes(Array.isArray(p) ? p[0] : p)).map((p): Plugin => (Array.isArray(p) && p[0] === "expo-widgets" ? [p[0], { ...p[1], groupIdentifier: `group.${b.id}` }] : p));
   const filters = config.android?.intentFilters?.map((f) => ({ ...f, data: (Array.isArray(f.data) ? f.data : f.data ? [f.data] : []).map((d) => (d.host === "run" ? { ...d, scheme: b.scheme } : d)) }));
   return {
     ...config,

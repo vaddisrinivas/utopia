@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "anyOf": [
+      {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]+-\\d+\\.\\d+\\.\\d+(-mac\\.dmg|-toolpack\\.tar\\.gz|\\.apk|\\.aab)$"
+      },
+      {
+        "type": "string",
+        "enum": [
+          "sbom.json",
+          "toolpack-compat.json",
+          "SHA256SUMS",
+          "SHA256SUMS.sigstore.json"
+        ]
+      }
+    ]
+  },
+  "$id": "https://apps.thetechcruise.com/contracts/build.release-artifacts/1.0.0.schema.json"
+}

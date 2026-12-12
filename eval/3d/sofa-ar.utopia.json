@@ -1,0 +1,141 @@
+{
+ "name": "Sofa in Place",
+ "description": "See a 1.8 m sofa at real size in your room: tap the floor to place it, drag to move, twist to turn.",
+ "utopia": {
+  "v": 1,
+  "id": "sofa-in-place",
+  "icon": "🛋️",
+  "color": "#64748b",
+  "category": "3D & AR",
+  "permissions": [
+   "ar"
+  ],
+  "actions": {
+   "tapped": [
+    {
+     "toast": "It is 1.8 m wide, 0.9 m deep and 0.8 m tall."
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "note",
+       "ar"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🛋️ Sofa in place"
+     },
+     {
+      "id": "note",
+      "component": "Text",
+      "text": "Point at the floor, tap to place the sofa, then drag, pinch or twist. Needs a phone with AR; elsewhere it says so.",
+      "variant": "caption"
+     },
+     {
+      "id": "ar",
+      "component": "ARScene",
+      "height": 420,
+      "planes": "horizontal",
+      "nodes": [
+       {
+        "id": "seat",
+        "kind": "box",
+        "size": [
+         1.8,
+         0.4,
+         0.9
+        ],
+        "position": [
+         0,
+         0.2,
+         0
+        ],
+        "material": {
+         "preset": "plastic",
+         "color": "#64748b"
+        },
+        "onTap": {
+         "event": {
+          "name": "tapped",
+          "context": {
+           "part": "seat"
+          }
+         }
+        }
+       },
+       {
+        "id": "back",
+        "kind": "box",
+        "size": [
+         1.8,
+         0.45,
+         0.2
+        ],
+        "position": [
+         0,
+         0.62,
+         -0.35
+        ],
+        "material": {
+         "preset": "plastic",
+         "color": "#475569"
+        }
+       },
+       {
+        "id": "left",
+        "kind": "box",
+        "size": [
+         0.2,
+         0.6,
+         0.9
+        ],
+        "position": [
+         -0.8,
+         0.3,
+         0
+        ],
+        "material": {
+         "preset": "plastic",
+         "color": "#475569"
+        }
+       },
+       {
+        "id": "right",
+        "kind": "box",
+        "size": [
+         0.2,
+         0.6,
+         0.9
+        ],
+        "position": [
+         0.8,
+         0.3,
+         0
+        ],
+        "material": {
+         "preset": "plastic",
+         "color": "#475569"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

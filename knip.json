@@ -7,13 +7,15 @@
         "test/**/*.{ts,tsx}",
         "packages/*/*.{ts,tsx}",
         "desktop/**/*.js",
-        "src/shell/blocks/editor.ts"
+        "packages/runner/stub.cjs",
+        "src/shell/blocks/editor.ts",
+        "vitest.mutation.config.mts"
       ]
     },
     "packages/tools": { "entry": ["*.{ts,tsx}", "**/*.{ts,tsx}", "../../test/tools*.test.ts", "../../scripts/tools*.{mts,mjs,ts}"] }
   },
-  "ignore": ["public/**"],
-  "ignoreDependencies": ["buffer", "expo-text-extractor", "tslib", "cyberchef-grunt", "expo-updates", "babel-preset-expo", "expo-modules-core", "esbuild", "js-yaml", "@ai-sdk/provider", "zxing-wasm", "cyberchef", "diff", "jsonpath-plus", "@typescript-eslint/parser", "fast-png", "@cantoo/pdf-lib", "utif"],
+  "ignore": ["public/**", "scripts/off.cjs"],
+  "ignoreDependencies": ["buffer", "expo-text-extractor", "tslib", "cyberchef-grunt", "expo-updates", "babel-preset-expo", "expo-modules-core", "esbuild", "js-yaml", "@ai-sdk/provider", "zxing-wasm", "cyberchef", "jsonpath-plus", "@typescript-eslint/parser", "fast-png", "@cantoo/pdf-lib", "utif"],
   "ignoreBinaries": ["ffmpeg"],
   "rules": { "exports": "warn", "types": "warn", "files": "warn" }
 }

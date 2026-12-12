@@ -1,9 +1,8 @@
 // The behaviour gate: every catalog app's screens, actions, data round trip and expressions against its golden in test/golden/apps.
 // A core rewrite step must keep it green. Changed an app, or the core, on purpose?   npm run golden:update
 // One app: APPS=notes npx vitest run test/golden.test.ts · a slice: GOLDEN_SHARD=1/4 · each app twice in one process: GOLDEN_TWICE=1
-import { readFileSync, readdirSync } from "node:fs";
+import { catalogApps } from "../scripts/lib/catalog";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../src/utopia/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -19,8 +18,7 @@ const { fnNames, golden } = await import("./golden/harness");
 const { utopiaCatalogSpec } = await import("../src/utopia/package");
 const { pinned } = await import("./golden/pin");
 
-const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();
-const catalog = new Map(files.map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8")) as UtopiaPackage).map((p) => [p.utopia.id, p]));
+const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));
 const only = process.env.APPS?.split(",");
 const [shard, of] = (process.env.GOLDEN_SHARD ?? "0/1").split("/").map(Number);
 const apps = [...catalog.values()].filter((p, i) => i % of === shard && (!only || only.some((o: string) => p.utopia.id.startsWith(o))));

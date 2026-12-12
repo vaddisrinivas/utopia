@@ -1,9 +1,11 @@
 import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "../a2ui";
+import { limit } from "./build";
 import { blockMap, expandMessages } from "../renderer/blocks";
 import { newId } from "./id";
+import { flat, impact, modelOf, problems, sameRow, without } from "./model";
 import { appFunctions } from "./functions";
 import { runSandboxed } from "./toolhost";
-import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
+import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, ownData, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
 export type RuntimeHost = {
@@ -28,14 +30,19 @@ const fill = (base: unknown, mine: unknown): unknown =>
 /** Stops a runaway loop (nested each) from freezing the app; real actions use a handful of steps. */
 const MAX_STEPS = 5000;
 /** One top-level action, shared by its nested `if` / `each` runs; or a migration, which only changes data and walks every saved item, so it gets more steps. */
-type Act = { awaited: boolean; steps: number; migrating?: boolean; depth?: number };
+type Act = { awaited: boolean; steps: number; migrating?: boolean; depth?: number; since?: number };
+/** Time one stretch of steps may run without waiting on the device or AI (ms): a runaway loop of slow ops stops with a message instead of freezing the app. */
+const MAX_RUN_MS = 4000;
 /** Waiting on the device or AI lets the person type meanwhile: from here a failure keeps what happened rather than roll back over them. */
-const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p));
+const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p).finally(() => void (act.since = undefined))); // time spent waiting isn't the app's: the clock restarts after it
 
 /**
  * Runs one package: one shared data store across the app's surfaces, a navigation stack,
  * computed paths, and the local agent that answers A2UI events with `utopia.actions` ops.
  */
+/** How an action went, for whoever ran it (a link, MCP, another app): ok; partial (stopped halfway, what ran before the stop is kept); rejected (nothing changed: a rule said no or it failed before any device or AI step); cancelled (the person or a timeout stopped it). */
+export type Result = { status: "ok" | "partial" | "rejected" | "cancelled"; errors: string[] };
+
 export class AppRuntime {
   readonly processor: MessageProcessor;
   readonly errors: A2uiError[] = [];
@@ -44,6 +51,8 @@ export class AppRuntime {
   data: JsonObject;
   stack: string[];
   private syncing = false;
+  /** The action running now, by name (the optional `by` field of a list takes it). */
+  private by = "";
   /** computed values in dependency order, so one that reads another sees its fresh result */
   private readonly computed: [path: string, seg: string[], expr: unknown][];
   private readonly failed = new Set<string>();
@@ -110,7 +119,7 @@ export class AppRuntime {
   }
 
   private mounts(): JsonObject {
-    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}), ...(this.pkg.utopia.strings ? { $t: appStrings(this.pkg.utopia, this.host.lang ?? "en") } : {}) }; // $t: the app's own words, read by t()
+    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}), ...(Object.keys(modelOf(this.pkg.utopia)).length ? { $model: modelOf(this.pkg.utopia) as unknown as JsonObject } : {}), ...(this.pkg.utopia.session ? { $session: this.pkg.utopia.session as unknown as JsonObject } : {}), ...(this.pkg.utopia.strings ? { $t: appStrings(this.pkg.utopia, this.host.lang ?? "en") } : {}) }; // $t: the app's own words, read by t()
   }
 
   get current() {
@@ -141,19 +150,20 @@ export class AppRuntime {
   }
 
   private persist() {
-    const { $apps: _, $t: __, ...own } = this.data; // linked data and the app's own words are never saved into its data
+    const own = ownData(this.data); // linked data, the declared model and the app's own words are never saved into its data
     if (this.host.sys) delete own.$sys; // nor a system app's view of Utopia; any other app's own "$sys" key is its data
     this.host.save?.(own);
   }
 
-  /** A2UI event → local agent. Returns when every op (including async native/AI ops) is done. */
-  async onAction(message: ActionMessage) {
+  /** A2UI event → local agent. Returns when every op (including async native/AI ops) is done, and how it went. */
+  async onAction(message: ActionMessage): Promise<Result> {
     const { name, context } = message.action;
     if (name === "go") return this.run([{ go: context.to }], context);
     if (name === "back") return this.run([{ back: true }], context);
     const ops = this.pkg.utopia.actions?.[name];
-    if (!ops) return this.host.toast?.(`No handler for “${name}”`);
-    await this.run(ops, context);
+    if (!ops) return void this.host.toast?.(`No handler for “${name}”`), { status: "rejected", errors: [`No action ${name}`] };
+    this.by = name;
+    return this.run(ops, context);
   }
 
   /** What the app's own embedded pages may do (renderer/kit.tsx Embed, bridge.ts): the same data, actions and natives the app has, no more. */
@@ -167,6 +177,7 @@ export class AppRuntime {
   call(name: string, args: Record<string, unknown> = {}) {
     const ops = this.pkg.utopia.actions?.[name];
     if (!Array.isArray(ops)) throw new Error(`No action ${name}`);
+    this.by = name;
     return this.run(ops, args);
   }
   native(kind: string, args: unknown) {
@@ -175,23 +186,26 @@ export class AppRuntime {
   }
 
   /** One top-level action: shown after every step, saved once at the end; a failure before any device or AI call undoes it all. */
-  async run(ops: Op[], event: Record<string, unknown>) {
+  async run(ops: Op[], event: Record<string, unknown>): Promise<Result> {
     const act: Act = { awaited: false, steps: 0 }, data = this.data, stack = this.stack;
+    let result: Result = { status: "ok", errors: [] };
     try {
       await this.steps(ops, event, act);
     } catch (e) {
       const reason = (e as Error).message;
+      result = { status: (e as Error).name === "AbortError" ? "cancelled" : act.awaited ? "partial" : "rejected", errors: [reason] };
       this.failures.push(reason);
       this.host.failed?.("action", reason);
       if (!act.awaited) {
         this.data = data;
         this.stack = stack;
         this.show();
-        return void this.host.toast?.(reason);
+        return void this.host.toast?.(reason), result;
       }
       this.host.toast?.(`Stopped halfway: ${reason}`);
     }
     this.persist();
+    return result;
   }
 
   /** Ops in order, each shown as it lands: at once while they only change data (so a migration runs before the app opens), through a promise from the first that waits on the device or AI. */
@@ -228,6 +242,25 @@ export class AppRuntime {
     if (!seg?.length) throw new Error(`Bad path ${String(p)}`);
     return seg;
   }
+  /** The model's rules for a record about to be saved in a top-level list: its relations, unique fields and process hold, and with `submit` its required fields and checks; else the error naming each field. A new record in a process starts at its start state. */
+  private holds(seg: string[], row: Record<string, unknown>, was: Record<string, unknown> | undefined, submit: boolean) {
+    const key = seg[0], model = modelOf(this.pkg.utopia), s = seg.length === 1 ? model[key]?.states : undefined;
+    if (!this.modelled(seg)) return row;
+    if (!was && s && (row[s.field] == null || row[s.field] === "")) row = { ...row, [s.field]: s.start };
+    const bad = flat(problems(model, this.data, key, row, { submit, was, test: (rule, r) => toBoolean(evaluate(rule, { ...this.ctx({}), data: { ...this.data, $row: r } })) }));
+    if (bad.length) throw new Error(`${key}: ${bad.join("; ")}`);
+    return row;
+  }
+  private modelled = (seg: string[]) => seg.length === 1 && !!modelOf(this.pkg.utopia)[seg[0]];
+  /** A list the model has rules for, or one other lists point at (its rows' deletes follow the delete rules). */
+  private guarded = (seg: string[]) => seg.length === 1 && (this.modelled(seg) || Object.values(modelOf(this.pkg.utopia)).some((m) => Object.values(m.relations ?? {}).some((r) => r.to === seg[0])));
+  /** Delete one row of a modelled list by its delete rules: blocked (the action fails and says what is in the way), or the rows pointing at it let go, archived or removed with it. */
+  private drop(key: string, id: unknown) {
+    const model = modelOf(this.pkg.utopia), { blocked } = impact(model, this.data, key, String(id));
+    if (blocked.length) throw new Error(`Can't delete: ${blocked.map((h) => `${h.ids.length} ${h.list} still use it (${h.field})`).join("; ")}`);
+    const next = without(model, this.data, key, String(id));
+    this.data = { ...this.data, ...Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== this.data[k])) } as JsonObject;
+  }
   private get = (seg: string[]) => getAt(this.data, seg);
   private put = (seg: string[], v: unknown) => (this.data = setAt(this.data, seg, v ?? null));
 
@@ -255,17 +288,20 @@ export class AppRuntime {
   }
 
   private step(op: Op, event: Record<string, unknown>, act: Act): void | Promise<void> {
-    if (++act.steps > MAX_STEPS * (act.migrating ? 100 : 1)) throw new Error("This action is doing too much");
+    if (++act.steps > (act.migrating ? MAX_STEPS * 100 : Math.min(MAX_STEPS, limit("actionsPerRun") ?? MAX_STEPS))) throw new Error("This action is doing too much");
+    if (performance.now() - (act.since ??= performance.now()) > MAX_RUN_MS * (act.migrating ? 10 : 1)) throw new Error("This action is taking too long");
     if (act.migrating && !DATA_OPS.some((k) => k in op)) throw new Error(`a migration can't ${Object.keys(op)[0]}`);
     const v = (k: string) => this.eval(op[k], event);
     if ("set" in op) return void this.put(this.path(op.set, event), v("to"));
     if ("add" in op) {
       const seg = this.path(op.add, event);
       let item = v("item");
-      if (isObj(item)) item = { id: newId(), at: new Date().toISOString(), ...item };
+      if (isObj(item)) item = { id: newId(), at: new Date().toISOString(), ...(this.by && this.pkg.utopia.lists?.[seg[0]]?.by && { by: this.by }), ...item }; // a list that declares a `by` field says which action made each item
+      if (isObj(item)) item = this.holds(seg, item, undefined, op.submit === true);
       const cur = this.get(seg);
       if (cur != null && !Array.isArray(cur)) throw new Error(`add needs a list at ${String(op.add)}`);
       const arr = Array.isArray(cur) ? cur : [];
+      if (seg.length === 1 && modelOf(this.pkg.utopia)[seg[0]]?.kind === "set" && isObj(item) && arr.some((r) => isObj(r) && sameRow(r, item as Record<string, unknown>))) return; // a set already has it
       return void this.put(seg, op.top ? [item, ...arr] : [...arr, item]);
     }
     if ("remove" in op) {
@@ -273,11 +309,13 @@ export class AppRuntime {
       const cur = this.get(seg);
       if (!("id" in op)) {
         if (Array.isArray(cur) && op.all !== true) throw new Error(`remove needs an id (or "all": true to empty the list) at ${String(op.remove)}`);
-        return void this.put(seg, null);
+        if (Array.isArray(cur) && seg.length === 1) cur.forEach((r) => isObj(r) && this.drop(seg[0], r.id)); // every row through its delete rules; the list itself stays
+        return void this.put(seg, this.guarded(seg) ? [] : null);
       }
       const id = v("id");
       if (cur == null) return; // nothing there yet: nothing to remove
       if (!Array.isArray(cur)) throw new Error(`remove with an id needs a list at ${String(op.remove)}`);
+      if (this.guarded(seg)) return void this.drop(seg[0], id);
       return void this.put(seg, cur.filter((r) => !(isObj(r) && r.id === id)));
     }
     if ("patch" in op) {
@@ -288,7 +326,7 @@ export class AppRuntime {
       if (!("id" in op)) return void this.put(seg, { ...(isObj(cur) ? cur : {}), ...patch });
       if (cur == null) return;
       if (!Array.isArray(cur)) throw new Error(`patch with an id needs a list at ${String(op.patch)}`);
-      return void this.put(seg, cur.map((r) => (isObj(r) && r.id === id ? { ...r, ...patch } : r)));
+      return void this.put(seg, cur.map((r) => (isObj(r) && r.id === id ? this.holds(seg, { ...r, ...patch }, r, op.submit === true) : r)));
     }
     if ("toggle" in op) {
       const seg = this.path(op.toggle, event);

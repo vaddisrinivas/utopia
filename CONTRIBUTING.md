@@ -70,6 +70,15 @@ Then open it with `npm run web`, try it on a phone-sized window, and make sure a
 - Add or update a test in `test/` for behavior changes. `npm run e2e` runs the Playwright checks against a local web build.
 - Never commit keys, tokens or `.utopia-key` (the publisher signing key).
 
+## Review rules
+
+Every change is checked against these before merge:
+
+- **No data loss.** A change that can drop or overwrite data keeps every version until a person, or an AI they approve, resolves it, and shows conflicts as a friendly diff ([ADR 0022](docs/decisions/0022-no-data-loss.md)).
+- **No security traded away.** A faster, smaller or easier change that weakens a protection is rejected ([ADR 0022](docs/decisions/0022-no-data-loss.md)).
+- **The relay is never trusted.** Sync or storage changes answer encryption, authorisation, revocation and recovery together ([ADR 0020](docs/decisions/0020-relay-never-trusted.md)).
+- **Apps stay data-only.** New capabilities are typed, permission-checked and never generated code ([ADR 0021](docs/decisions/0021-apps-stay-data-only.md)).
+
 ## License of contributions
 
 By sending a contribution you license it under this repository's [LICENSE](LICENSE) and also allow the copyright holder to include it in commercially licensed versions of Utopia.

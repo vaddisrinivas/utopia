@@ -16,6 +16,7 @@ import type { ComponentRenderer, NodeApi } from "./Surface";
 import { appColor, readable, theme } from "./theme";
 import { lh } from "../shell/strings";
 import { TimeGrid } from "./TimeGrid";
+import { sinceWeekStart, weekStart } from "./week";
 import { answer, ASSETS, bridgedPage, type Bridged } from "../utopia/bridge";
 
 import { w as tw } from "../shell/strings/localize";
@@ -73,17 +74,17 @@ const Plot: ComponentRenderer = ({ def, node }) => {
   const rows = list(node, def.data).slice(0, 60);
   const every = Math.ceil(rows.length / 6); // long series: label every few points so labels never collide
   const data = rows.map((r, i) => ({ value: Number(r[vk]) || 0, label: rows.length > 12 && i % every ? "" : String(r[lk] ?? ""), text: String(r[lk] ?? ""), color: PALETTE[i % PALETTE.length], frontColor: c.accent }));
-  const axis = { xAxisLabelTextStyle: { color: c.muted, fontSize: 10 }, yAxisTextStyle: { color: c.muted, fontSize: 10 }, rulesColor: c.border, xAxisColor: c.border, yAxisColor: c.border, noOfSections: 4, yAxisLabelWidth: 36, formatYLabel: short, height: 160, isAnimated: !still, width: w - 44, adjustToWidth: true, initialSpacing: 18, endSpacing: 18 };
+  const axis = { xAxisLabelTextStyle: { color: c.muted, fontSize: theme.size.xs }, yAxisTextStyle: { color: c.muted, fontSize: theme.size.xs }, rulesColor: c.border, xAxisColor: c.border, yAxisColor: c.border, noOfSections: 4, yAxisLabelWidth: 36, formatYLabel: short, height: 160, isAnimated: !still, width: w - 44, adjustToWidth: true, initialSpacing: 18, endSpacing: 18 };
   const slot = (w - 80) / Math.max(1, rows.length), bars = { adjustToWidth: false, barWidth: Math.min(28, slot * 0.6), spacing: slot - Math.min(28, slot * 0.6) };
   const chart =
     v === "pie" || v === "donut" ? (
       <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
         <G.PieChart data={data} donut={v === "donut"} radius={70} innerRadius={46} innerCircleColor={c.surface} isAnimated={!still} focusOnPress
-          centerLabelComponent={v === "donut" ? () => <Text style={{ color: c.text, fontSize: 20, fontWeight: "700" }}>{data.reduce((a, d) => a + d.value, 0)}</Text> : undefined} />
-        <View style={{ gap: 4, flex: 1 }}>{data.map((d, i) => <Text key={i} style={{ color: c.muted, fontSize: 12 }}><Text style={{ color: d.color }}>● </Text>{d.label} · {+d.value.toFixed(2)}</Text>)}</View>
+          centerLabelComponent={v === "donut" ? () => <Text style={{ color: c.text, fontSize: theme.size.xl, fontWeight: "700" }}>{data.reduce((a, d) => a + d.value, 0)}</Text> : undefined} />
+        <View style={{ gap: 4, flex: 1 }}>{data.map((d, i) => <Text key={i} style={{ color: c.muted, fontSize: theme.size.sm }}><Text style={{ color: d.color }}>● </Text>{d.label} · {+d.value.toFixed(2)}</Text>)}</View>
       </View>
     ) : v === "radar" ? (
-      <G.RadarChart data={data.map((d) => d.value)} labels={data.map((d) => d.label)} labelConfig={{ stroke: c.muted, fontSize: 10 }} polygonConfig={{ fill: c.accent, stroke: c.accent, opacity: 0.4 }} gridConfig={{ stroke: c.border, fill: "transparent" }} chartSize={220} />
+      <G.RadarChart data={data.map((d) => d.value)} labels={data.map((d) => d.label)} labelConfig={{ stroke: c.muted, fontSize: theme.size.xs }} polygonConfig={{ fill: c.accent, stroke: c.accent, opacity: 0.4 }} gridConfig={{ stroke: c.border, fill: "transparent" }} chartSize={220} />
     ) : v === "stacked" ? (
       <G.BarChart {...axis} {...bars} stackData={rows.map((r) => ({ label: String(r[lk] ?? ""), stacks: (Array.isArray(def.keys) ? def.keys : []).map((k, i) => ({ value: Number(r[String(k)]) || 0, color: PALETTE[i % PALETTE.length] })) }))} barBorderRadius={4} />
     ) : v === "pyramid" ? (
@@ -104,7 +105,7 @@ const Calendar: ComponentRenderer = ({ def, node }) => {
   if (picked) marked[picked.slice(0, 10)] = { ...marked[picked.slice(0, 10)], selected: true, selectedColor: c.accent };
   return (
     <View style={[{ borderRadius: theme.radius, overflow: "hidden" }, node.style]} {...node.a11y}>
-      <Cal key={month} current={month} hideArrows={!!month} disableMonthChange={!!month} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
+      <Cal key={month} firstDay={weekStart()} current={month} hideArrows={!!month} disableMonthChange={!!month} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
         theme={{ calendarBackground: c.surface, dayTextColor: c.text, monthTextColor: c.text, textDisabledColor: c.border, todayTextColor: c.accent, arrowColor: c.accent, textSectionTitleColor: c.muted, selectedDayTextColor: c.accentText }} />
     </View>
   );
@@ -115,7 +116,7 @@ const Heatmap: ComponentRenderer = ({ def, node }) => {
   const key = String(def.dateKey ?? "date"), weeks = node.number(def.weeks) ?? 17, counts: Record<string, number> = {};
   for (const r of list(node, def.data)) if (typeof r[key] === "string") counts[(r[key] as string).slice(0, 10)] = (counts[(r[key] as string).slice(0, 10)] ?? 0) + 1;
   const max = Math.max(1, ...Object.values(counts)), end = def.end ? new Date(`${node.string(def.end).slice(0, 10)}T12:00`) : new Date(), start = new Date(end); // `end`: the last day shown (a year ahead, say); default today
-  start.setDate(end.getDate() - end.getDay() - (weeks - 1) * 7);
+  start.setDate(end.getDate() - sinceWeekStart(end) - (weeks - 1) * 7);
   const day = (w: number, d: number) => { const t = new Date(start); t.setDate(start.getDate() + w * 7 + d); return t; };
   const iso = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   return (
@@ -145,10 +146,10 @@ const mdit = MarkdownIt({ linkify: true, typographer: true }); // bare URLs beco
 const MdView = ({ text, b, onLink }: { text: string; b: TextStyle; onLink?: (url: string) => boolean }) => {
   const t = { color: c.text, ...b }, ok = useLoadable();
   const rules = { image: (n: { key: string; attributes: { src: string; alt?: string } }) => (ok(n.attributes.src) ? <Image key={n.key} source={{ uri: n.attributes.src }} contentFit="contain" accessibilityLabel={n.attributes.alt} style={{ width: "100%", height: 200 }} /> : null) };
-  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: 26, ...tall(34), fontWeight: "700" }, heading2: { ...t, fontSize: 21, ...tall(28), fontWeight: "700" }, heading3: { ...t, fontSize: 18, ...tall(24), fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
+  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: theme.font.h1, ...tall(34), fontWeight: "700" }, heading2: { ...t, fontSize: theme.font.h2, ...tall(28), fontWeight: "700" }, heading3: { ...t, fontSize: theme.font.h3, ...tall(24), fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
 };
 /** `onLink` sees each tapped link first; true means it handled it (an in-app link), else web, mail and phone links open as usual. */
-export const md = (text: string, b: TextStyle = { color: c.text, fontSize: 16, lineHeight: lh(23) }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
+export const md = (text: string, b: TextStyle = { color: c.text, fontSize: theme.size.lg, lineHeight: lh(23) }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
 const Markdown: ComponentRenderer = ({ def, node }) => <View style={node.style} {...node.a11y}>{md(node.string(def.text))}</View>;
 
 /** Lottie animation from a declared host (lottie-react-native on phones, lottie-web light on the web). */
@@ -223,7 +224,7 @@ const Media: ComponentRenderer = ({ def, node }) => {
         {glyph(ICON[kind], 22, c.accent)}
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ color: c.text, fontWeight: "600" }}>{node.string(def.title) || (kind === "link" ? tw("Open link") : tw("{kind} blocked: not in this app's hosts", { kind: kind[0].toUpperCase() + kind.slice(1) }))}</Text>
-          <Text numberOfLines={1} style={{ color: c.muted, fontSize: 12 }}>{host || url}</Text>
+          <Text numberOfLines={1} style={{ color: c.muted, fontSize: theme.size.sm }}>{host || url}</Text>
         </View>
       </Pressable>
     );
@@ -279,8 +280,8 @@ const Map: ComponentRenderer = ({ def, node }) => {
           </Pressable>
         );
       }) : <View style={{ position: "absolute", left: "50%", top: H / 2, marginLeft: -14, marginTop: -28 }}>{glyph("mdi:map-marker", 28, c.danger)}</View>}
-      {many && sel >= 0 && title(sel) !== "" && <Text numberOfLines={1} style={{ position: "absolute", left: 8, top: 8, maxWidth: "70%", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden", backgroundColor: c.raised, color: c.text, fontSize: 12, fontWeight: "600" }}>{title(sel)}</Text>}
-      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: 9, color: c.muted }}>{tiles ? "© OpenStreetMap" : tw("Map tiles blocked: not in this app's hosts")}</Text>
+      {many && sel >= 0 && title(sel) !== "" && <Text numberOfLines={1} style={{ position: "absolute", left: 8, top: 8, maxWidth: "70%", paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.round.sm, overflow: "hidden", backgroundColor: c.raised, color: c.text, fontSize: theme.size.sm, fontWeight: "600" }}>{title(sel)}</Text>}
+      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: theme.size.xs, color: c.muted }}>{tiles ? "© OpenStreetMap" : tw("Map tiles blocked: not in this app's hosts")}</Text>
     </Pressable>
   );
 };
@@ -316,7 +317,7 @@ const Countdown: ComponentRenderer = ({ def, node }) => {
       <Title node={node} t={def.label} />
       {isNaN(to) ? <Text style={{ color: c.muted }}>{tw("No date")}</Text> : (
         <View style={{ flexDirection: "row", gap: 8 }}>
-          {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: 26, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: 11 }}>{u}{to < now ? " " + tw("ago") : ""}</Text></View>)}
+          {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: theme.font.h1, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{u}{to < now ? " " + tw("ago") : ""}</Text></View>)}
         </View>
       )}
     </View>
@@ -330,10 +331,10 @@ const Carousel: ComponentRenderer = ({ def, node }) => {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={{ gap: 12 }} style={node.style} {...node.a11y}>
       {list(node, def.data).map((r, i) => (
         <Pressable key={String(r.id ?? i)} onPress={() => def.action && node.dispatch(def.action)} style={{ width: 220, borderRadius: theme.radius + 4, overflow: "hidden", backgroundColor: c.raised }}>
-          {r[k(def.imageKey, "image")] && ok(String(r[k(def.imageKey, "image")])) ? <Image source={{ uri: String(r[k(def.imageKey, "image")]) }} style={{ width: "100%", height: 130 }} /> : <View style={{ height: 130, alignItems: "center", justifyContent: "center", backgroundColor: PALETTE[i % PALETTE.length] + "33" }}><Text style={{ fontSize: 44 }}>{String(r.icon ?? "✨")}</Text></View>}
+          {r[k(def.imageKey, "image")] && ok(String(r[k(def.imageKey, "image")])) ? <Image source={{ uri: String(r[k(def.imageKey, "image")]) }} style={{ width: "100%", height: 130 }} /> : <View style={{ height: 130, alignItems: "center", justifyContent: "center", backgroundColor: PALETTE[i % PALETTE.length] + "33" }}><Text style={{ fontSize: theme.size.xl * 2 }}>{String(r.icon ?? "✨")}</Text></View>}
           <View style={{ padding: 10, gap: 2 }}>
             <Text numberOfLines={1} style={{ color: c.text, fontWeight: "600" }}>{String(r[k(def.titleKey, "name")] ?? "")}</Text>
-            {r[k(def.captionKey, "caption")] !== undefined && <Text numberOfLines={2} style={{ color: c.muted, fontSize: 12 }}>{String(r[k(def.captionKey, "caption")])}</Text>}
+            {r[k(def.captionKey, "caption")] !== undefined && <Text numberOfLines={2} style={{ color: c.muted, fontSize: theme.size.sm }}>{String(r[k(def.captionKey, "caption")])}</Text>}
           </View>
         </Pressable>
       ))}
@@ -356,7 +357,7 @@ const Avatar: ComponentRenderer = ({ def, node }) => {
 const TONES: Record<string, string> = { accent: c.accent, good: c.good, warn: c.warn, bad: c.danger, muted: c.muted };
 const Badge: ComponentRenderer = ({ def, node }) => {
   const col = TONES[node.string(def.tone)] ?? c.accent;
-  return <View style={[{ flexDirection: "row" }, node.style]} {...node.a11y}><View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: col + "22", borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 }}>{def.icon ? glyph(node.string(def.icon), 13, col) : null}<Text style={{ color: col, fontSize: 12, fontWeight: "600" }}>{node.string(def.text)}</Text></View></View>;
+  return <View style={[{ flexDirection: "row" }, node.style]} {...node.a11y}><View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: col + "22", borderRadius: theme.round.pill, paddingHorizontal: 10, paddingVertical: 3 }}>{def.icon ? glyph(node.string(def.icon), 13, col) : null}<Text style={{ color: col, fontSize: theme.size.sm, fontWeight: "600" }}>{node.string(def.text)}</Text></View></View>;
 };
 
 /** Ring gauge: `value` of `max` with a big center number. */

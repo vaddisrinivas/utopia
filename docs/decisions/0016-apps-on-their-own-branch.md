@@ -24,6 +24,7 @@ Apps are signed with ed25519 and published by `scripts/publish.mts` from a machi
 ## Consequences
 
 - Devices pin the publisher per app; see [publisher keys](../guide/publisher-keys.md).
+- Games follow the same pattern on a `games` branch: [ADR 0024](0024-games-on-their-own-branch.md).
 - How the public mirror and the apps branch relate: [release process](../maintainer/release.md#mirror-to-public-main).
 
 [All decisions](index.md)

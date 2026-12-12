@@ -1,10 +1,12 @@
 // Packs: several apps got at once (packs/<id>.pack.json), filed in one home folder, with Workflows rules that arrive switched off.
 // Pure, so scripts/publish.mts can check packs too.
 import { parseTarget } from "./connector";
+import { isExtensionKey } from "./authoring";
 import type { Flow } from "../../packages/runner/flows";
 
 /** A pack. `rules` are Workflows rules (flows.ts Flow). A pack grants nothing: each app still asks for itself, and each rule waits for you. */
-export type Pack = { id: string; name: string; icon: string; description: string; apps: string[]; folder: string; rules: Flow[] };
+export type Pack = { id: string; name: string; icon: string; description: string; apps: string[]; folder: string; rules: Flow[]; ext?: Record<string, unknown> };
+/** `ext`: the pack's own keys (x-<vendor>-… or reverse-DNS names, see isExtensionKey) are kept as written, never warned about. */
 const ID = /^[a-z0-9][a-z0-9-]*$/, LIST = /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/;
 const KEYS = ["id", "name", "icon", "description", "apps", "folder", "rules"], RULE_KEYS = ["id", "name", "when", "on", "field", "is", "every", "at", "days", "below", "above", "charging", "lat", "lng", "radius", "then", "set", "run", "item", "text", "enabled"];
 const ON = ["added", "changed", "removed"];
@@ -54,9 +56,9 @@ export function parsePack(input: unknown, id?: string): { pack: Pack; warnings: 
     ruleApps(f).forEach((a) => apps.includes(a) || a === "workflows" || warnings.push(`${at} needs ${a}, which isn't in this pack: it's skipped unless you have it`));
     return [f];
   });
-  Object.keys(x).forEach((k) => KEYS.includes(k) || warnings.push(`unknown key "${k}" left out (a newer Utopia may use it)`));
+  Object.keys(x).forEach((k) => KEYS.includes(k) || isExtensionKey(k) || warnings.push(`unknown key "${k}" left out (a newer Utopia may use it)`));
   if (bad.length) throw new Error(bad.join("\n"));
-  return { pack: { id: pid as string, name: (x.name as string).trim(), icon: (x.icon as string).trim(), description: x.description as string, apps: [...new Set(apps as string[])], folder: (x.folder as string).trim(), rules: out }, warnings };
+  return { pack: { id: pid as string, name: (x.name as string).trim(), icon: (x.icon as string).trim(), description: x.description as string, apps: [...new Set(apps as string[])], folder: (x.folder as string).trim(), rules: out, ...(Object.keys(x).some(isExtensionKey) ? { ext: Object.fromEntries(Object.entries(x).filter(([k]) => isExtensionKey(k))) } : {}) }, warnings };
 }
 
 /**

@@ -9,6 +9,9 @@ import { nostrIo, type Pool } from "../src/utopia/nostr";
 import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../src/utopia/drive";
 import { secret, setSecret } from "../packages/native/secrets";
 
+// Secrets follow `device(n)`: a stand-in keeping them in that device's storage (the real web one keeps them in memory or sealed).
+vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
+
 /** One device's storage: swap `device(n)` to act as another device. */
 const stores = new Map<string, Map<string, string>>();
 const device = (n: string) => {
@@ -130,6 +133,23 @@ describe("nostr mailbox", () => {
     expect(await io.get()).toEqual({ rev: 2, blob: big });
     expect(ev.size).toBeGreaterThan(3); // the head plus parts
     expect([...ev.values()].every((e) => !e.content.includes("cdcd"))).toBe(true); // base64, not hex
+  });
+
+  it("reading the copy that stands puts it back on every relay, at most once a day", async () => {
+    device("republish");
+    const { pool } = relays(), puts: Event[] = [], put = pool.publish.bind(pool);
+    const io = nostrIo("nostr", s, pool, 0);
+    await io.put(0, "ab".repeat(10));
+    pool.publish = ((r: string[], e: Event) => (puts.push(e), put(r, e))) as Pool["publish"];
+    await io.get();
+    expect(puts.length).toBe(1); // the head, to every relay in the list
+    expect(JSON.parse(puts[0].content).rev).toBe(1);
+    await io.get();
+    expect(puts.length).toBe(1); // not again within the day
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 2 * 864e5 });
+    await io.get();
+    vi.useRealTimers();
+    expect(puts.length).toBe(2);
   });
 
   it("syncs two devices' snapshots end to end, encrypted", async () => {

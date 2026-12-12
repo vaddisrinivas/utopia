@@ -1,6 +1,10 @@
 import * as Clipboard from "expo-clipboard";
+import { AboutCard } from "../../../shell/AboutCard";
+import { clearHere, setHere } from "../../../utopia/here";
+import { restoreInto, useKeepPlace } from "../../../shell/useResume";
+import { endResume, saveResume, type Resume } from "../../../utopia/resume";
 import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { BackHandler, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { AppPage, AppView } from "../../../renderer/AppView";
@@ -18,13 +22,15 @@ import { people } from "../../../utopia/shared";
 import { checkBudget } from "../../../utopia/budget";
 import { checkNative } from "../../../utopia/perms";
 import { fingerprint, rev } from "../../../utopia/sign";
-import { asksMore, connectorAsks, gate, schedules } from "../../../utopia/package";
+import { asksMore, connectorAsks, gate, ownData, schedules } from "../../../utopia/package";
 import { onRan } from "../../../../packages/runner/headless";
 import { scheduleText, whileOpen } from "../../../../packages/runner/schedule";
 import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "../../../../packages/runner/flows";
 import { linkProblems, linked } from "../../../utopia/home";
 import { askLines, asks, asksAny, open } from "../../../utopia/channel";
 import { canUseFace, hasCode, lockedApp, pass } from "../../../utopia/lock";
+import { deviceKind } from "../../../utopia/platform";
+import { hereDevices, wontWork } from "../../../utopia/targets";
 import { openShell, showAsOne, soloApp, stopSolo, tint, wantsSolo } from "../../../utopia/solo";
 import { AppRuntime } from "../../../utopia/runtime";
 import { lang, t } from "../../../shell/strings";
@@ -32,10 +38,12 @@ import { forget, localize, translateApp, translations } from "../../../shell/str
 import { isToolApp } from "../../../utopia/toolhost";
 import { CsvSheet } from "../../../shell/CsvSheet";
 import { ShareSheet } from "../../../shell/ShareSheet";
+import { SyncDot } from "../../../shell/SyncDot";
 import { LockedApp, useShut } from "../../../shell/LockedApp";
 import { why } from "../../../utopia/why";
 import { listen, removeApp, resetData } from "../../../shell/undo";
 import { hidden } from "../../../utopia/bundle";
+import { Ways, useWays } from "../../../shell/Ways";
 
 
 import { nm, w } from "../../../shell/strings/localize";
@@ -69,16 +77,19 @@ function UnlockSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+const back = new WeakMap<AppRuntime, Resume | null>(); // where each runtime was picked up from
+
 export default function AppScreen() {
   const { id, solo: soloQ, screen } = useLocalSearchParams<{ id: string; solo?: string; screen?: string }>(); // utopia://app/<id>/<screen> opens that screen of the app
-  const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false);
+  const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false), [tries, setTries] = useState(0);
   useEffect(() => { // not installed yet: get it from the built-in catalog; installed from it: take a newer version (your data stays)
+    setMissing(false); // eslint-disable-line react-hooks/set-state-in-effect -- Try again starts the load over
     const listed = catalog().then((l) => l.find((p) => p.utopia.id === id));
     if (!pkg) void listed.then((p) => p ? library.fetchApp(p) : Promise.reject())
       .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
     else if (library.signer(id)) void listed.then((p) => p && rev(p) !== rev(pkg) ? library.fetchApp(p) : undefined)
       .then((p) => p && !asksMore(pkg.utopia, p.utopia) && (library.install(p), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [menu, setMenu] = useState(false);
   const [locked, setLocked] = useState(lockedApp() === id), [leaving, setLeaving] = useState(false);
@@ -92,7 +103,7 @@ export default function AppScreen() {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
     return () => sub.remove();
   }, [locked]);
-  const [csv, setCsv] = useState<"export" | "import" | null>(null);
+  const [csv, setCsv] = useState<"export" | "import" | null>(null), [ways, setWays] = useState(false), others = useWays(id);
   const [qr, setQr] = useState({ title: "", text: "" }), [sharing, setSharing] = useState(false);
   const [gen, setGen] = useState(0);
   useEffect(() => { if (pkg) void loadTypes(pkg).then((fresh) => fresh && setGen((g) => g + 1)); }, [pkg]); // money, date, phone and unit libraries load on demand; the app starts again once they are in
@@ -103,10 +114,12 @@ export default function AppScreen() {
   const shut = useShut(id); // a locked app (applock.ts): no runtime until it opens
 
   const ch = useMemo(() => open(id), [id]); // every read and write of this app's screen goes through its channel handle
-  const runtime = useMemo(() => {
+  const built = useMemo((): AppRuntime | Error | null => {
     if (!pkg || shut || (!allowed && (perms.length || asksAny(pkg.utopia)))) return null;
     const tool = isToolApp(pkg); // built-in tools are exempt from call budgets
-    const rt = new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
+    let rt: AppRuntime;
+    try {
+    rt = new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
       save: (d) => ch.save(d),
       lang: lang(),
       toast,
@@ -124,13 +137,19 @@ export default function AppScreen() {
         return native(kind, kind === "notify" ? { title: nm(pkg), ...(args as object) } : args, id); // a reminder reaches the inbox when it comes due
       },
     });
+    } catch (e) { // a damaged app file or its data: say so with a way to try again, never a blank screen or a crash
+      log(id, "action", `couldn't open: ${(e as Error).message}`);
+      return new Error("open");
+    }
     if (screen) void rt.run([{ go: screen }], {}).catch(() => undefined); // a name the app doesn't have leaves it on its first screen
+    else back.set(rt, restoreInto(id, rt)); // back on the screens it was left on
     return rt;
     // gen: rebuild after reset
   }, [pkg, allowed, gen, shut, screen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runtime = built instanceof Error ? null : built;
   // Another device changed this app's data: reload it.
   useEffect(() => library.onSynced(() => {
-    const { $apps: _, ...own } = runtime?.data ?? {};
+    const own = ownData(runtime?.data ?? {});
     if (runtime && JSON.stringify(library.data(id) ?? null) !== JSON.stringify(own)) setGen((g) => g + 1);
     else runtime?.relink();
   }), [runtime, id]);
@@ -146,8 +165,18 @@ export default function AppScreen() {
     return () => clearInterval(t);
   }, [id, runtime]);
   useEffect(() => void (runtime && library.opened(id)), [!!runtime]); // eslint-disable-line react-hooks/exhaustive-deps
+  useKeepPlace(id, runtime);
+  useEffect(() => { setHere(() => ({ path: `/app/${id}`, app: id, draft: runtime?.data.draft as Record<string, unknown> | undefined })); return clearHere; }, [id, runtime]); // the assistant sees this screen and a form started on it
 
-  if (!pkg) return <Empty note={missing ? w("App not found.") : w("Loading…")} />;
+  if (!pkg) {
+    const gone = missing && library.ids().includes(id); // listed on this device but its file won't open
+    return missing
+      ? <Empty icon="error-outline" title={gone ? w("This app's file is missing or damaged") : w("App not found.")} note={gone ? w("Your data is untouched. Try again, or get the app again from Discover.") : w("It isn't on this device and Utopia couldn't fetch it. Check your connection and try again.")}>
+          <Row><Btn label={w("Try again")} kind="primary" onPress={() => (setPkg(library.get(id) ?? null), setTries((n) => n + 1))} />{gone && <Btn label={w("Discover")} onPress={() => router.push("/discover")} />}</Row>
+        </Empty>
+      : <Empty note={w("Loading…")} />;
+  }
+  const wont = wontWork(pkg, hereDevices(deviceKind())); // what won't work on this device, said plainly; the app still opens
   // Shown as one app: the top bar (and so a phone's status bar, and the browser's) wears its colour; the menu keeps the way out.
   const wears = tint(pkg.utopia);
   const solos: MenuItem[] = [
@@ -162,6 +191,8 @@ export default function AppScreen() {
       : <Stack.Screen options={{ title: nm(pkg), headerRight: () => <HeadBtn icon="more-horiz" a11y={w("App menu")} onPress={() => setMenu((m) => !m)} /> }} />;
 
   if (shut) return <View style={{ flex: 1 }}>{title}<LockedApp id={id} pkg={pkg} /></View>;
+  if (built instanceof Error && !shut)
+    return <View style={{ flex: 1 }}>{title}<Empty icon="error-outline" title={w("This app couldn't open")} note={w("Your data is untouched. Try again, or look in History for an earlier version.")}><Row><Btn label={w("Try again")} kind="primary" onPress={() => setGen((g) => g + 1)} /><Btn label={w("History")} onPress={() => router.push({ pathname: "/history", params: { id } })} /></Row></Empty></View>;
   if (!runtime)
     return (
       <View style={{ flex: 1 }}>
@@ -173,6 +204,7 @@ export default function AppScreen() {
         <AppIcon app={pkg} size={88} />
         <H>{nm(pkg)}</H>
         <Muted>{pkg.description ? w(pkg.description) : ""}</Muted>
+        <AboutCard pkg={pkg} />
         <Card style={{ alignSelf: "stretch", gap: theme.space(2) }}>
           <Text style={{ color: theme.color.text, fontSize: theme.size.md, fontWeight: "600" }}>{w("This app would like:")}</Text>
           {perms.map((p) => <Muted key={p}>• {why(p)}</Muted>)}
@@ -210,6 +242,7 @@ export default function AppScreen() {
   const actions: MenuItem[] = [
     ...(lang() === "en" ? [] : [{ label: t("translate.this"), icon: "translate", onPress: () => void translate() }]),
     ...(Object.keys(translations(id)).length ? [{ label: t("translate.original"), icon: "undo", onPress: () => (forget(id), setGen((g) => g + 1)) }] : []),
+    ...(others.length ? [{ label: w("Other ways to use this"), icon: "style", onPress: () => setWays(true) }] : []),
     { label: w("QR code"), icon: "qr-code", onPress: () => setQr({ title: nm(pkg), text: linkFor(pkg) }) },
     { label: w("QR code with my data"), icon: "qr-code-2", onPress: () => setQr({ title: w("{name} + your data", { name: nm(pkg) }), text: linkFor(pkg, library.data(id)) }) },
     { label: w("Share link"), icon: "link", onPress: share },
@@ -218,22 +251,34 @@ export default function AppScreen() {
     ...(hidden("create") ? [] : [{ label: w("Remix with AI"), icon: "auto-awesome", onPress: () => router.push({ pathname: "/create", params: { base: id } }) }]),
     { label: w("Export a list as CSV"), icon: "file-download", onPress: () => setCsv("export") },
     { label: w("Import CSV"), icon: "file-upload", onPress: () => setCsv("import") },
+    { label: w("Park with a note"), icon: "bookmark-add", name: { yes: w("Park"), onName: (note: string) => (saveResume(id, runtime!.stack, note.trim() || w("Parked")), toast(w("Parked {name}", { name: nm(pkg) })), router.canGoBack() ? router.back() : router.replace("/")) } },
     { label: w("History"), icon: "history", onPress: () => router.push({ pathname: "/history", params: { id } }) },
+    ...(library.conflicts().some((c) => !c.done && c.app === id) ? [{ label: w("Conflicts ({n})", { n: library.conflicts().filter((c) => !c.done && c.app === id).length }), icon: "compare-arrows", onPress: () => router.push({ pathname: "/conflicts", params: { app: id } }) }] : []),
     { label: w("Reset data"), icon: "restart-alt", danger: true, ask: { title: w("Reset {name}?", { name: nm(pkg) }), note: w("Everything you added goes and it starts as new. History keeps a copy."), yes: w("Reset data") },
       onPress: () => toast(w("Reset {name}", { name: nm(pkg) }), resetData(id)) },
     { label: w("Remove"), icon: "delete-outline", danger: true, ask: { title: w("Remove {name}?", { name: nm(pkg) }), note: w("The app and its data leave this device."), yes: w("Remove") },
       onPress: () => (toast(w("Removed {name}", { name: nm(pkg) }), removeApp(id)), router.canGoBack() ? router.back() : router.replace("/")) },
   ];
 
+  const pick = runtime ? back.get(runtime) : null;
   return (
     <View style={{ flex: 1 }}>
       {title}
+      <Ways id={id} open={ways} onClose={() => setWays(false)} />
       <QRSheet {...qr} onClose={() => setQr({ title: "", text: "" })} />
       <ShareSheet pkg={pkg} id={id} open={sharing} onClose={() => (setSharing(false), runtime.relink())} />
       <CsvSheet pkg={pkg} id={id} mode={csv} onClose={() => setCsv(null)} onChanged={() => setGen((g) => g + 1)} />
       {leaving && <UnlockSheet onClose={() => setLeaving(false)} />}
       <Menu open={menu && !locked} onClose={() => setMenu(false)} items={one ? [...solos, ...actions] : actions} />
       <AppPage contentContainerStyle={page} keyboardShouldPersistTaps="handled">
+        {!one && <SyncDot id={id} />}
+        {wont.length ? <Muted>{wont.join(". ")}</Muted> : null}
+        {pick ? (
+          <Row>
+            <Muted>{pick.note ? w("Picked up where you left off: {note}", { note: pick.note }) : w("Picked up where you left off.")}</Muted>
+            <Btn small kind="ghost" label={w("Start over")} onPress={() => (endResume(id), setGen((g) => g + 1))} />
+          </Row>
+        ) : null}
         <AppView key={gen} runtime={runtime} />
       </AppPage>
     </View>

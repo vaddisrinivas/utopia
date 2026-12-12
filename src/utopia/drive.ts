@@ -6,7 +6,7 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { Store } from "./folder";
-import type { Io } from "./sync";
+import { Retryable, type Io } from "./sync";
 import { secret, setSecret } from "../../packages/native/secrets";
 
 const API = "https://www.googleapis.com/drive/v3/files", UPLOAD = "https://www.googleapis.com/upload/drive/v3/files", DIR = "application/vnd.google-apps.folder";
@@ -225,7 +225,12 @@ export async function appData(ask = false): Promise<Store | null> {
 export function storeIo(s: Store, name = "utopia-sync.json", wait = 1000): Io {
   type File = { rev: number; h: string; blob: string };
   const MINE = `utopia:storeMine:${name}`, kept = globalThis.localStorage as Storage | undefined, ls = () => kept;
-  const read = async (): Promise<File | null> => { try { return JSON.parse((await s.read(name)) ?? "null"); } catch { return null; } };
+  // only a missing file is an empty space: a read that fails, or a file that won't parse, throws (retry later), never reads as empty
+  const read = async (): Promise<File | null> => {
+    const t = await s.read(name);
+    if (t == null) return null;
+    try { return JSON.parse(t); } catch { throw new Retryable("The sync file in your storage couldn't be read. Try again in a moment"); }
+  };
   const mine = (): { rev: number; h: string } | null => { try { return JSON.parse(ls()?.getItem(MINE) ?? "null"); } catch { return null; } };
   const hash = (b: string) => bytesToHex(sha256(new TextEncoder().encode(b))).slice(0, 32);
   return {

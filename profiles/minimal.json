@@ -1,0 +1,7 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "minimal",
+  "description": "A small build: the web and an APK with the camera and location, one sync relay, Claude only",
+  "platforms": ["android-apk", "web"],
+  "features": { "natives": ["camera", "location"], "sync": ["relay"], "ai": ["claude"], "connectors": [] }
+}

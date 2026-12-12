@@ -1,0 +1,65 @@
+{
+ "name": "3D Gallery",
+ "description": "Scene3D blocks: a chair built from boxes, a tappable shape that counts, and 3D text. Drag to look around.",
+ "utopia": {
+  "v": 1,
+  "id": "scene3d-gallery",
+  "icon": "🧊",
+  "color": "#0ea5e9",
+  "category": "Tools",
+  "actions": {
+   "hit": [{ "inc": "/taps", "by": 1 }, { "set": "/last", "to": { "@path": "/$event/id" } }],
+   "reset": [{ "set": "/taps", "to": 0 }, { "set": "/last", "to": "" }]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": { "taps": 0, "last": "" },
+    "components": [
+     { "id": "root", "component": "Column", "children": ["title", "note", "chair", "h2", "tap", "tapped", "again", "h3", "word"] },
+     { "id": "title", "component": "Text", "text": "# 🧊 3D gallery" },
+     { "id": "note", "component": "Text", "variant": "caption", "text": "Each picture is data: boxes, spheres and text with a material, a camera and lights. Drag to look around." },
+     {
+      "id": "chair", "component": "Scene3D", "width": 320, "height": 240, "autoRotate": true, "environment": "studio",
+      "camera": { "kind": "orbit", "position": [2.4, 1.8, 2.6], "target": [0, 0.5, 0] },
+      "nodes": [
+       { "id": "floor", "kind": "plane", "size": [4, 4], "rotation": [-90, 0, 0], "material": { "preset": "matte", "color": "raised" } },
+       {
+        "id": "chairParts", "kind": "group", "children": [
+         { "id": "seat", "kind": "box", "size": [1, 0.1, 1], "position": [0, 0.5, 0], "material": { "preset": "plastic", "color": "accent" } },
+         { "id": "back", "kind": "box", "size": [1, 1, 0.1], "position": [0, 1, -0.45], "material": { "preset": "plastic", "color": "accent" } },
+         { "id": "leg1", "kind": "cylinder", "size": [0.1, 0.5], "position": [-0.4, 0.25, -0.4], "material": { "preset": "metal", "color": "muted" } },
+         { "id": "leg2", "kind": "cylinder", "size": [0.1, 0.5], "position": [0.4, 0.25, -0.4], "material": { "preset": "metal", "color": "muted" } },
+         { "id": "leg3", "kind": "cylinder", "size": [0.1, 0.5], "position": [-0.4, 0.25, 0.4], "material": { "preset": "metal", "color": "muted" } },
+         { "id": "leg4", "kind": "cylinder", "size": [0.1, 0.5], "position": [0.4, 0.25, 0.4], "material": { "preset": "metal", "color": "muted" } }
+        ]
+       }
+      ]
+     },
+     { "id": "h2", "component": "Text", "text": "## Tap a shape" },
+     {
+      "id": "tap", "component": "Scene3D", "width": 320, "height": 200, "environment": "day", "camera": { "kind": "fixed", "position": [0, 0.5, 5] },
+      "nodes": [
+       { "id": "cube", "kind": "box", "size": [1, 1, 1], "position": [-1.3, 0, 0], "rotation": [20, 35, 0], "material": { "preset": "plastic", "color": "good" }, "onTap": { "event": { "name": "hit" } } },
+       { "id": "ball", "kind": "sphere", "size": 1, "position": [0, 0, 0], "material": { "preset": "glass", "color": "accent" }, "onTap": { "event": { "name": "hit" } } },
+       { "id": "star", "kind": "extrude", "path": "M0 -50 L15 -15 L50 -15 L22 8 L32 45 L0 22 L-32 45 L-22 8 L-50 -15 L-15 -15 Z", "size": [0.8, 0.8, 0.2], "position": [1.4, 0, 0], "material": { "preset": "emissive", "color": "warn" }, "onTap": { "event": { "name": "hit" } } }
+      ]
+     },
+     { "id": "tapped", "component": "Text", "text": { "@call": "formatString", "args": { "value": "Taps: ${/taps} (last: ${/last})" } } },
+     { "id": "again", "component": "Button", "child": "againText", "action": { "event": { "name": "reset" } } },
+     { "id": "againText", "component": "Text", "text": "Start over" },
+     { "id": "h3", "component": "Text", "text": "## 3D text" },
+     {
+      "id": "word", "component": "Scene3D", "width": 320, "height": 140, "environment": "sunset", "background": "surface",
+      "camera": { "kind": "fixed", "position": [0, 0, 4] },
+      "nodes": [{ "id": "hello", "kind": "text", "text": "Utopia", "size": [1, 1.1, 0.2], "rotation": [0, -15, 0], "material": { "preset": "plastic", "color": "accent" } }]
+     }
+    ]
+   }
+  }
+ ]
+}

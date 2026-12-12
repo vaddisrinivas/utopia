@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
-import { REDUCE_MOTION_KEY, pickReduceMotion } from "./theme";
+import { REDUCE_MOTION_KEY, pickReduceMotion, theme } from "./theme";
 
 // The Settings choice (Accessibility, U5): "on"/"off" override the OS, "system" (default) follows it. Read sync, like the other tokens; a change reloads the app.
 const savedChoice = (): string | null => {
@@ -22,5 +22,5 @@ export function useReduceMotion(): boolean {
     const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setOn);
     return () => { gone = true; sub?.remove(); };
   }, []);
-  return choice === "on" ? true : choice === "off" ? false : on;
+  return theme.eink || choice === "on" ? true : choice === "off" ? false : on;
 }

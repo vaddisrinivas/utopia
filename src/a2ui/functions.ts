@@ -73,8 +73,9 @@ const numberFormat = (args: Record<string, unknown>, locale: string | undefined,
 export const basicFunctions: Record<string, A2uiFunction> = {
   required: {
     returnType: "validationResult",
+    // 0 and false are answers; unset, "", [] and a "don't know" / "n/a" marker ({"missing":"unknown"}) are not
     run: ({ value }) =>
-      value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0) ? fail("REQUIRED", "This field is required") : ok,
+      value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0) || (typeof value === "object" && !Array.isArray(value) && "missing" in value) ? fail("REQUIRED", "This field is required") : ok,
   },
   regex: {
     returnType: "validationResult",

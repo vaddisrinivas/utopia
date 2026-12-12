@@ -955,6 +955,7 @@
      {
       "id": "stat_best",
       "component": "Stat",
+      "score": true,
       "label": "Best streak",
       "value": {
        "@path": "/view/best"

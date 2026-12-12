@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "number"
+    },
+    "err": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "why": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "limit",
+            "pause",
+            "format",
+            "held",
+            "closed",
+            "other"
+          ]
+        },
+        "msg": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "why",
+        "msg"
+      ],
+      "additionalProperties": {}
+    },
+    "held": {
+      "type": "number"
+    },
+    "probe": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "up": {
+          "type": "boolean"
+        },
+        "ms": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "up",
+        "ms"
+      ],
+      "additionalProperties": {}
+    },
+    "via": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/data.sync-diag/1.0.0.schema.json"
+}

@@ -3,62 +3,12 @@ import { load } from "js-yaml";
 import { BASE, drime } from "../packages/drime/client";
 import { drimeStore, drimeUser } from "../packages/drime/store";
 import { type Snapshot } from "../src/utopia/folder";
+import { API, fake, type E } from "./fakes";
 import { syncFolder } from "./folderRound";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
 vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
 
-/** Drime's API in memory, as `fetch`: the calls drimeStore makes (packages/drime/openapi.yaml), tiny pages so paging is exercised. */
-type E = { id: number; name: string; type: string; parent_id: number | null; hash: string; body: Uint8Array; trashed: boolean };
-const API = "https://app.drime.cloud/api/v1";
-const fake = () => {
-  const entries: E[] = [], calls: string[] = [], urls: string[] = [], fail = { when: (_m: string, _p: string) => false };
-  let n = 100;
-  const add = (e: Partial<E> & { name: string }) => { const x: E = { id: ++n, type: "file", parent_id: null, hash: Buffer.from(`${n}|x`).toString("base64url"), body: new Uint8Array(), trashed: false, ...e }; entries.push(x); return x; };
-  const json = (e: E) => ({ id: e.id, name: e.name, type: e.type, parent_id: e.parent_id, hash: e.hash, file_size: e.body.length });
-  const fetch = async (url: RequestInfo | URL, init: RequestInit = {}) => {
-    const u = new URL(String(url)), method = init.method ?? "GET", path = u.pathname.replace("/api/v1", ""), q = u.searchParams;
-    urls.push(String(url));
-    calls.push(`${method} ${path.replace(/\/download\/.+$/, "/download/:hash")}${q.has("folderId") ? " in folder" : q.get("type") === "folder" ? " folders" : ""}`);
-    expect(u.origin + u.pathname.slice(0, 7)).toBe(API);
-    if ((init.headers as Record<string, string>)?.authorization !== "Bearer tok") return Response.json({ message: "Unauthenticated." }, { status: 401 });
-    if (fail.when(method, path)) return Response.json({ message: "Server Error" }, { status: 500 });
-    const live = entries.filter((e) => !e.trashed);
-    if (method === "GET" && path === "/users/me") return Response.json({ user: { id: 1, email: "me@example.com" }, status: "success" });
-    if (method === "GET" && path === "/drive/file-entries") {
-      expect(q.get("workspaceId")).toBe("0");
-      const folder = q.get("folderId") ? Number(q.get("folderId")) : null;
-      if (folder !== null && !live.some((e) => e.id === folder && e.type === "folder")) return Response.json({ message: "No query results" }, { status: 404 });
-      const hits = live.filter((e) => e.parent_id === folder && (!q.get("type") || e.type === q.get("type")));
-      const per = 2, page = Number(q.get("page") ?? 1), last = Math.max(1, Math.ceil(hits.length / per));
-      return Response.json({ data: hits.slice((page - 1) * per, page * per).map(json), current_page: Math.min(page, last), last_page: last, per_page: per, total: hits.length });
-    }
-    if (method === "POST" && path === "/folders") {
-      expect(q.get("workspaceId")).toBe("0");
-      const b = JSON.parse(String(init.body));
-      return Response.json({ status: "success", folder: json(add({ name: b.name, type: "folder", parent_id: b.parentId })) });
-    }
-    if (method === "POST" && path === "/uploads") {
-      const form = await new Response(init.body as Uint8Array<ArrayBuffer>, { headers: { "content-type": String((init.headers as Record<string, string>)["content-type"]) } }).formData() as unknown as { get(k: string): File | string | null };
-      const file = form.get("file") as File;
-      expect([form.get("workspaceId"), file.name]).toEqual(["0", form.get("relativePath")]);
-      return Response.json({ status: "success", fileEntry: json(add({ name: String(form.get("relativePath")), parent_id: Number(form.get("parentId")), body: new Uint8Array(await file.arrayBuffer()) })) }, { status: 201 });
-    }
-    const dl = path.match(/^\/file-entries\/download\/(.+)$/);
-    if (method === "GET" && dl) {
-      const e = live.find((x) => x.hash === dl[1]);
-      return e ? new Response(e.body as Uint8Array<ArrayBuffer>) : Response.json({ message: "No query results" }, { status: 404 });
-    }
-    if (method === "POST" && path === "/file-entries/delete") {
-      const b = JSON.parse(String(init.body));
-      expect(b.deleteForever).toBe(false);
-      for (const e of entries) if (b.entryIds.includes(e.id)) e.trashed = true;
-      return Response.json({ status: "success" });
-    }
-    return new Response(null, { status: 400 });
-  };
-  return { entries, calls, urls, fail, fetch, add };
-};
 const app = (id: string) => ({ name: id, description: "", messages: [], utopia: { v: 1, id } }) as unknown as Snapshot["apps"][string];
 const snap = (ids: string[], data: Snapshot["data"] = {}): Snapshot => ({ order: ids, apps: Object.fromEntries(ids.map((i) => [i, app(i)])), data, grants: {} });
 const text = (e?: E) => (e ? new TextDecoder().decode(e.body) : undefined);

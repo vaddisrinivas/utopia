@@ -77,6 +77,14 @@ It checks every app, signs it, and writes:
 
 Then host the folder on any web address. Share the address of `index.json`. People paste it into **App sources**.
 
+Games are published the same way, from `games/`, to a folder of their own:
+
+```sh
+npx tsx scripts/publish.mts ../my-games --kind games
+```
+
+It writes `games/<id>.utopia.json`, a signed `index.json` and a README, with no packs. People add that `index.json` to **App sources** like any other.
+
 Details:
 
 - Apps that fail the check are not published.
@@ -86,7 +94,7 @@ Details:
 
 ### Discover
 
-**Discover** shows apps from the built-in catalog and from your sources. Before you install, it shows the permissions the app asks for and who signed it ("Publisher" plus a short code). Tap **Get** to install, or **Get pack** for a pack of apps. Packs are several apps installed at once, in one folder.
+**Discover** shows apps from the built-in catalog and from your sources. Games sit under their own **Games** chip, whether they come with Utopia or from a games source. 3D and AR apps that aren't games are under **3D & AR**. Before you install, it shows the permissions the app asks for and who signed it ("Publisher" plus a short code). Tap **Get** to install, or **Get pack** for a pack of apps. Packs are several apps installed at once, in one folder.
 
 ### Share a single app without a source
 

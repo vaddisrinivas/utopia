@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "2.2.0",
+    "version": "2.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "11",
+      "buildNumber": "12",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -40,7 +40,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 11,
+      "versionCode": 12,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -77,11 +77,12 @@
       "expo-status-bar",
       "expo-sqlite",
       "expo-sharing",
+      "react-native-webgpu",
       [
         "expo-image-picker",
         {
           "photosPermission": "Apps you open can add photos you pick.",
-          "cameraPermission": "Apps you open can take photos when you tap a camera button."
+          "cameraPermission": "Apps you open can use the camera when you tap a camera button or open an AR view."
         }
       ],
       [
@@ -157,11 +158,23 @@
           "background": false
         }
       ],
+      "./plugins/ar.js",
+      [
+        "@reactvision/react-viro",
+        {
+          "provider": "none",
+          "telemetry": false,
+          "android": { "xRMode": ["AR"] }
+        }
+      ],
       [
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 26
+            "minSdkVersion": 26,
+            "usesCleartextTraffic": false,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ],

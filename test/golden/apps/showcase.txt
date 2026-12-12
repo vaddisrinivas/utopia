@@ -53,6 +53,8 @@ newer data kept: 2
         Button#win_btn action=celebrate{}
           Text#win_txt text="🎉 Ship it"
         Confetti#confetti when=0
+    Text#ar_h text="## See it in your room"
+    ARScene#ar height=260 planes="horizontal" nodes=[{"id":"cube","kind":"box","material":{"preset":"gold"…#7a0caff0f3
     Text#video_h text="## Trailer"
     Video#video url="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/…#d8599555c9 height=200
     Embed#embed url="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" height=200

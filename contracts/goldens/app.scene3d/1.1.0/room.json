@@ -1,0 +1,14 @@
+{
+  "id": "room",
+  "component": "Scene3D",
+  "width": 320,
+  "height": 260,
+  "environment": "studio",
+  "autoRotate": true,
+  "vr": true,
+  "viewInRoom": true,
+  "camera": { "kind": "orbit", "position": [0, 0.8, 3] },
+  "nodes": [
+    { "id": "astronaut", "kind": "model", "src": "https://modelviewer.dev/shared-assets/models/Astronaut.glb", "usdz": "https://modelviewer.dev/shared-assets/models/Astronaut.usdz", "size": 1.6 }
+  ]
+}

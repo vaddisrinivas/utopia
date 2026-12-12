@@ -197,8 +197,8 @@ describe("conflict notes", () => {
     crdt.edit(A, base, mineA, () => 1_700_000_000_000);
     crdt.edit(B, base, mineB, () => 1_700_000_005_000);
     crdt.take(A, crdt.wire(B));
-    const got = crdt.lost(base, mineA, crdt.snapshot(A), 7);
-    expect(got).toEqual([{ app: "n", path: "n/title", other: "from A", at: 7 }]); // B's later title won; A's item edit and B's add both stayed
+    const got = crdt.open(A).map((c) => ({ path: c.path, lost: c.other, kept: c.keep }));
+    expect(got).toEqual([{ path: "n/title", lost: "from A", kept: "from B" }]); // B's later title won, A's is kept beside it; A's item edit and B's add both stayed
     expect(notes(crdt.snapshot(A) as S)).toEqual(["1:A edit", "2:new"]);
   });
 });

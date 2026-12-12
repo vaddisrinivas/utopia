@@ -56,10 +56,32 @@ describe("Discover", () => {
     const { chips, set, ids, rt } = await open();
     expect(chips()).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Home: 0, Other: 2 });
     expect(Object.keys(chips()).slice(0, 3)).toEqual(["All", "Home", "Food"]);
-    expect(Object.keys(chips())).toHaveLength(15);
+    expect(Object.keys(chips())).toHaveLength(17);
     set("cat", ["Other"]);
     expect(ids()).toEqual(["bare", "odd"]);
     expect(rt.data.heading).toBe("Other · 2");
+  });
+
+  it("lists games from a games index under Games, whatever category they name; the same install path as an app", () => {
+    const game = { ...app("orbit", "Orbit", { category: "Fun", score: 50 }), url: "https://games.example/games/orbit.utopia.json" } as Listing;
+    const cats = Object.fromEntries(rank([...INDEX, game]).map((e) => [e.p.utopia.id, e.cat]));
+    expect(cats).toMatchObject({ orbit: "Games", tea: "Food", bare: "Other" }); // an apps index entry (apps/…) stays where its category says
+    expect(rank([{ ...app("dice", "Dice", { category: "Games" }), url: "https://x.example/apps/dice.utopia.json" } as Listing])[0].cat).toBe("Games"); // or names Games itself
+  });
+
+  it("groups by family: a second row of chips narrows the category's list, and the two combine", async () => {
+    const { set, ids, rt } = await open();
+    const fams = () => (rt.data.$sys as { discover: { families: { value: string; label: string }[] } }).discover.families;
+    expect(fams()[0]).toEqual({ value: "", label: "All families" });
+    expect(fams().map((f) => f.value)).toEqual(expect.arrayContaining(["money", "food", "health"]));
+    expect(fams().find((f) => f.value === "money")?.label).toBe("Money, budget and bills · 2"); // Budget, Bills
+    set("fam", ["money"]);
+    expect(ids().sort()).toEqual(["bills", "budget"]);
+    set("cat", ["Fitness"]); // a family and a category together: nothing is both
+    expect(ids()).toEqual([]);
+    set("cat", ["All"]);
+    set("fam", [""]);
+    expect(ids()).toHaveLength(7);
   });
 
   it("searches names and descriptions; the chips count what matches", async () => {

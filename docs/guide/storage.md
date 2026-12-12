@@ -23,11 +23,15 @@ For a safety copy, use Settings → Backup: **Export everything** makes one file
 
 ## A folder
 
-Choose **A folder**. Every app and its data becomes a plain file in a folder. Anything that syncs a folder can carry it to your other devices: iCloud, Dropbox, OneDrive, Google Drive for desktop, Syncthing. Pick the same folder on each device. Apps can also show your photos, videos and music from it.
+Choose **A folder**. Every app and its data becomes a file in a folder, sealed with your sync code (see below). Anything that syncs a folder can carry it to your other devices: iCloud, Dropbox, OneDrive, Google Drive for desktop, Syncthing. Pick the same folder on each device. Apps can also show your photos, videos and music from it.
 
 Tap **Choose folder**, then **Sync** to sync now. The link button forgets the folder.
 
-Files in a folder are plain, readable files. They are not encrypted. A locked app's data and your keys and logins are the exception: they are sealed.
+Files Utopia keeps in a folder, Google Drive, Drime or WebDAV are sealed by default: each is AES-GCM ciphertext under a key from your sync code, so the service (or anyone with the folder) sees file names and sizes but nothing inside. Your own photos, music and documents in the same place are never touched. The first sync after an update moves the plain files already there to sealed ones, one at a time, reading each back before the next; if anything fails, the original stays. A service's trash (Drive, Drime) may keep the old plain copies for its retention period.
+
+Because the key comes from the sync code, keep that code: without it a sealed folder cannot be read (see [Lost all your devices](storage.md#lost-all-your-devices)). A device on an older Utopia cannot read sealed files and says so rather than showing wrong data: update every device.
+
+To keep readable files other programs can open, open **More** and turn on **Keep files readable (not encrypted)**. The next sync makes the files in the folder plain, and later ones stay plain. Turn it off again to seal them. File names (an app's id) stay readable either way.
 
 - **Web**: **Choose folder** opens a real folder. This needs Chrome or Edge. Other browsers say they cannot open folders.
 - **Mac app**: choosing a folder is not built yet. Use WebDAV or the relay.
@@ -80,6 +84,11 @@ Tap **All your devices**, then **Sync now**. Your apps, data, connected accounts
 - Your code is made on the first start. To add a device, tap **Pair** on one and **Scan to pair** on the other, or type the same code.
 - The relay is `nostr` by default: free public Nostr relays, nothing to set up. Or give your own under **More** (`scripts/relay.mts`). **More** also has the field to join someone's shared app by its link.
 - Edits made on two devices are merged. Both survive. A device joining keeps what only it had.
+- When two devices changed the same thing, the newer change wins and the other is kept: the inbox says so on the device that lost, and the list (a year, up to 200) syncs to all your devices.
+- What you delete is forgotten after about six months, so sync stays small. A device that was off for longer than that catches up without bringing deleted things back.
+- If a device's date or time is wrong by more than a few minutes, its newest edits wait on your other devices and the inbox tells you to check the clock.
+- Your own relay carries a snapshot and the small changes since, so a sync after a small edit sends little. A relay takes up to 8 MB per write: when your synced data reaches 70% of that, the panel says so before a sync would fail. Remove large items or use a relay with a higher limit.
+- If the public Nostr relays are the only place your data lives, the panel says so and shows your last backup: they can forget data nobody has touched for a long time. Add a second place (a folder, or your own relay under **More**) or turn on **Backup**.
 - Write your code down: with it, a new device gets everything back if you lose every device (see [Lost all your devices](#lost-all-your-devices)).
 
 ### Your devices nearby
@@ -147,6 +156,34 @@ Tap **Your Google account**, then **Sign in with Google**. Do the same on each d
 | Sensitive (e.g. Calendar, Tasks) | Not asked today; a later feature would add it to the same sign-in | Sensitive: Google's free verification before a published app shows them without a warning |
 | Restricted (all of Drive, Gmail) | Not asked by Utopia | Restricted: a paid yearly security assessment. Only with your own Google client (Settings › Storage › Your Google account), where you are the developer |
 
+## Is it synced? The Sync screen
+
+Every app, and Home, shows one small line with where its data is:
+
+- **Saved on this device.** Your changes are here and go at the next sync (or sync is off).
+- **Uploaded.** Everything on this device has been sent, and the last round worked.
+- **Waiting to sync.** It couldn't go: you are offline, the relay's size limit is reached, the relay asked for a pause, or an edit from another device is held back because a clock is ahead. The screen says which, in plain words. Nothing is lost: your changes stay on this device.
+- **Conflicted.** Two devices changed the same thing. Both versions are kept; tap the line to open **Conflicts** and choose.
+
+**Settings → Sync** shows the same for each app, plus the last success, the last error, the number of changes still to send, and whether the relay can be reached (**Check the relay**). **Copy diagnostics** puts only states and counts on the clipboard: no sync code, relay address, app names or data, so it is safe to paste into a bug report.
+
+If a file or picture that another device added hasn't arrived, the app says so with **Try again** instead of showing an empty box. If an app's own file is missing or damaged, you get a screen with **Try again** and a way to get it again; your data is not touched.
+
+When Nostr holds your only copy, opening Utopia puts the newest copy back on every public relay (at most once a day), because those relays forget data nobody touches. A backup is still the safe second copy.
+
+## Device keys: remove a lost device
+
+By default every device holds your sync code, and the code is the key. If one is lost, anyone who finds it can read your synced data until you change the code on every other device.
+
+**Settings → Devices → Turn on device keys** (relay or Nostr) gives each device its own key. Your data is sealed under a random key that no code produces, and each device holds a copy locked to itself.
+
+- **Add a device:** pair it as usual (scan or type the code). It shows a 6-digit check code and waits. On one of your other devices open **Settings → Devices**, tap **Check for new devices**, and **Approve** it if the codes match.
+- **Lose a device:** open **Settings → Devices** on another one and **Remove** it. Your other devices switch to a new key on their next sync; the removed one can't read anything you save from then on. It still has what it already read, so change any passwords or keys it could see (AI key, storage logins).
+- **Recovery key:** **Make a recovery key** shows 32 letters and digits once. Write it down; it isn't kept on any device and nobody, including us, can look it up. On a new device with nothing else, **Settings → Devices → Recover with the key** brings your data back; then remove the lost devices.
+- Typing your own sync code? Utopia warns when it is easy to guess. A code made by **Make a code** has 96 bits and never warns.
+
+Device keys are per sync code and off until you turn them on; devices that haven't updated stop syncing once they are on (update them all first). Your Google account and folders carry one file each and keep working with the code alone.
+
 ## Lost all your devices
 
 A new device gets everything back from what you still have. Open Utopia on it: the welcome has **I lost my devices**. (Settings → Help → Show the intro brings it back.)
@@ -155,7 +192,8 @@ A new device gets everything back from what you still have. Open Utopia on it: t
 | --- | --- |
 | Your Google account and your sync code | Everything: apps, data, connected accounts, MCP servers, AI key and settings |
 | Your Google account and a passkey (web) | Everything, no code to type: tap **Unlock with passkey** |
-| Your sync code, with **All your devices** on | Everything, from the relay. Public Nostr relays may drop data nobody has touched for a long time, so also keep a backup |
+| A recovery key (device keys on) | Everything, from the relay, with no code to type: **Settings → Devices → Recover with the key** |
+| Your sync code, with **All your devices** on (device keys off) | Everything, from the relay. Public Nostr relays may drop data nobody has touched for a long time, so also keep a backup |
 | Your folder (iCloud, Dropbox, WebDAV…) | Apps and data at once. Keys and logins come in once you type your sync code |
 | A backup and your sync code | Everything. Keys and logins ride in the backup, sealed with your code |
 | A backup, no code | Apps and data. Keys and logins stay sealed: sign in to each again |
@@ -175,7 +213,7 @@ Not carried: which apps you pinned and the home layout come back from a backup, 
 | Where | Encrypted? |
 | --- | --- |
 | This device only | Protected by the device or browser |
-| Folder, Google Drive, Drime, WebDAV | No: plain files you can read |
+| Folder, Google Drive, Drime, WebDAV, other storage | Yes by default, sealed with your sync code (file names and sizes visible); plain only if you turn on **Keep files readable** |
 | All your devices (relay) | Yes, end to end |
 | Photos and files while syncing (any storage above) | Yes, end to end, sealed with your sync code |
 | Your Google account | Yes, end to end: Google holds ciphertext |

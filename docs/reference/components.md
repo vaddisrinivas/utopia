@@ -20,8 +20,8 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `AudioPlayer` | Plays audio from a URL. |
 | `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points. |
 | `Column` | Children stacked. |
-| `List` | Repeats a template for each item of a list. |
-| `Card` | A raised box around one child. |
+| `List` | Repeats a template for each item of a list. `depth: true` tips each row a little toward the pointer or the phone's tilt. |
+| `Card` | A raised box around one child. `depth: true` tips it a little toward the pointer (web, desktop) or the phone's tilt; a theme pack with `depth: true` does it for every Card, `depth: false` turns one off; never under reduced motion. |
 | `Tabs` | Tabs, each with a title and a child. |
 | `Modal` | A trigger that opens content over the screen. |
 | `Divider` | A line. |
@@ -102,7 +102,12 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `Sketch` | Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it). |
 | `Svg` | SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`. |
 | `Skia` | Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use. |
+| `Game` | A whole game as data: `game` holds `world` (size, background, gravity, camera follow), `entities` (sprite shape, glyph, path, svg or image; position, velocity, size, `tags`, a physics `body`, `values`), `templates`, `levels`, `input` bindings (tap, swipe, drag, tilt, keys, gamepad) and `rules` (`every` tick or seconds, `on` collide or input, `when` a condition) whose effects set values, spawn, remove, play a sound, add score, win, lose or go to a level. Rules are the app's own expressions, no code. `score` and `level` are bound to app data, `onEnd` gets `score`, `outcome`, `level` and `time` (keep scores in a list). Paused when hidden; pause and restart buttons; `label` is the accessible name. Physics is planck.js, loaded on first use. |
 | `Rive` | A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action. |
+| `ARScene` | Augmented reality on a phone with ARKit or ARCore (permission `ar`; elsewhere a one-line note). `nodes` are {id, kind: box\|sphere\|plane\|cylinder\|text\|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset\|color\|metal\|rough\|opacity}, animation, anchor: "plane" or "image:<id>", onTap}; `planes` is horizontal, vertical or both; `images` [{id, src, width}] are pictures to track; `lights`; `gestures: false` turns off move, rotate and pinch. Tap a detected plane to place the "plane" nodes there; the "image" ones appear on their picture. |
+| `Scene3D` | 3D as data (three.js on WebGPU, WebGL2 on the web), the node format ARScene shares: metres, degrees, a number is a cube. `nodes` are `box`, `sphere`, `plane`, `cylinder` (each with `size`), `text` (`text`), `extrude` (`path`, an SVG path d), `model` (`src`: a glb or gltf from the app or a declared host, 25 MB at most) and `group` (`children`, nested); each has `position`, `rotation`, `scale`, a `material` ({preset: matte, plastic, metal, wood, rubber, gold, glass, emissive or wire, color (hex or theme name), metal, rough, opacity}), a glTF `animation` clip and an `onTap` action that gets `id`. `usdz` (on a model): the same model as an https USDZ file, for iPhone's system AR viewer. `viewInRoom: true` adds a View in your room button that opens the first model in iOS Quick Look (its `usdz`) or Android Scene Viewer (its glb), both from a declared host; `vr: true` adds an Enter VR button (WebXR, only where the browser has it) and a phone Cardboard split screen with head look, and turns auto-rotate off in VR. Also `width`, `height`, `background`, a `camera` ({kind: orbit, fixed or first, position, target, fov}), an `environment` (studio, day, sunset, night, none), `lights` (intensity 1000 is ordinary) and `autoRotate` (still under reduced motion). No shaders, no scripts. |
+| `Plot3D` | A list as a 3D chart on the Scene3D engine: `kind` scatter (points at `xKey`, `yKey`, `zKey`), bars (an x by y grid of bars, heights from `zKey`, summed per cell) or surface (a sheet over that grid). `data` is the list, bound like Plot's; `seriesKey` colours points and bars by series from the theme's colours; `xLabel`, `yLabel`, `zLabel` name the axes; drag to orbit; `onTap` gets `row` (the tapped row) and `index`. Up to 5000 points (70 x 70 for bars and surface); past that the plot says how many it shows. Where 3D can't run it is the 2D Plot of the same data. |
+| `Thumb3D` | A 3D item as a picture, like an Image: the model's first frame is drawn once, off screen, and cached, so a list row can show one with no live canvas. `src` is a glb or gltf from the app or a declared host (25 MB at most), or `nodes` the way Scene3D takes them; `width` and `height` (default 96); `environment`, `background`, `camera` ({position, target}); `label` for screen readers. On phones it shows a placeholder cube until a thumbnail can be drawn there. |
 | `VegaChart` | A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app's rows (replaces the spec's own data). Drawn on the device, no network; its own `url` data must be on `hosts`. |
 
 ## Functions
@@ -126,6 +131,11 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `dateIn(value, zone)` | an instant as local "2027-03-14T09:30" |
 | `phoneParse(value, country?)` | {valid, e164, national, international, country, ext} or null (min metadata: checks length and prefix, not that the line exists) |
 | `phoneValid(value, country?)` | true or false |
+| `phoneCheck(value, country?)` | a check for a phone input (empty is left to required): {valid, code INVALID_PHONE, message} |
+| `moneyCheck(value, min?, max?)` | a check for an amount: NOT_AN_AMOUNT or OUT_OF_RANGE |
+| `dateRangeCheck(from, to, min?)` | a check that the end isn't before the start (END_BEFORE_START), and spans min days |
+| `urlCheck(value)` | a check for an http(s) address: INVALID_URL |
+| `idCheck(value, kind)` | a check digit: luhn, gs1, ean13, isbn10, isbn13, iban or uuid (32 hex digits, dashes ignored): INVALID_ID |
 | `phoneFormat(value, country?, format?)` | international (default), national, e164, rfc3966; not a phone: the text back |
 | `unitConvert(value, from, to)` | number; unknown or incompatible units (kg to m) fail with a clear error |
 | `unitFormat(value, from, to?, digits?)` | "5.2 km" |
@@ -144,6 +154,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `ageOfMoney` | number |
 | `agendaText` | string |
 | `and` | boolean |
+| `answered` | number |
 | `avg` | number |
 | `bankPresets` | any |
 | `categorize` | any |
@@ -155,14 +166,18 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `dateDiff` | any |
 | `dateIn` | string |
 | `dateKind` | string |
+| `dateRangeCheck` | validationResult |
 | `dateSub` | string |
 | `daysBetween` | number |
 | `dedupe` | any |
+| `deleteImpact` | any |
 | `describeRule` | string |
 | `div` | number |
+| `drafts` | any |
 | `email` | validationResult |
 | `eq` | boolean |
 | `exclude` | any |
+| `fieldError` | validationResult |
 | `filter` | any |
 | `find` | any |
 | `first` | any |
@@ -179,10 +194,13 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `gt` | boolean |
 | `guestList` | any |
 | `hereZone` | string |
+| `idCheck` | validationResult |
 | `if` | any |
 | `importIcs` | any |
 | `inFolder` | any |
 | `isEmpty` | boolean |
+| `isSet` | boolean |
+| `isValid` | boolean |
 | `join` | string |
 | `length` | number |
 | `linksTo` | any |
@@ -191,7 +209,9 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `max` | number |
 | `mergeSync` | any |
 | `min` | number |
+| `missing` | string |
 | `moneyAdd` | string |
+| `moneyCheck` | validationResult |
 | `moneyFormat` | string |
 | `moneyMul` | string |
 | `moneyRound` | string |
@@ -213,6 +233,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `or` | boolean |
 | `payee` | string |
 | `percent` | number |
+| `phoneCheck` | validationResult |
 | `phoneFormat` | string |
 | `phoneParse` | any |
 | `phoneValid` | boolean |
@@ -223,11 +244,18 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `random` | number |
 | `range` | any |
 | `readIcs` | any |
+| `recordErrors` | any |
 | `regex` | validationResult |
 | `required` | validationResult |
 | `rollover` | any |
 | `round` | number |
 | `ruleForm` | any |
+| `sessionBranch` | any |
+| `sessionGate` | any |
+| `sessionMove` | any |
+| `sessionRoll` | number |
+| `sessionShuffle` | any |
+| `sessionState` | any |
 | `shuffle` | any |
 | `skipOne` | any |
 | `sort` | any |
@@ -248,6 +276,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `unitConvert` | number |
 | `unitFormat` | string |
 | `upsert` | any |
+| `urlCheck` | validationResult |
 | `weekday` | string |
 | `worthTrend` | any |
 | `writeIcs` | string |

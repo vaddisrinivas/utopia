@@ -23,7 +23,7 @@ android {
   }
   buildTypes {
     debug { signingConfig signingConfigs.debug }
-    release { signingConfig signingConfigs.debug } // as the phone app's release; a store build signs both with the same key
+    // release: no signingConfig, so never the debug key; scripts/release-android.sh injects the upload key for the phone app and this module alike
   }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }

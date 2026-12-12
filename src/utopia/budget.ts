@@ -42,3 +42,14 @@ export const MAX_STEPS = 25;
 const TOKEN_CAP = 120_000;
 export const overBudget = (steps: { usage: { totalTokens?: number } }[], cap = TOKEN_CAP) =>
   steps.length >= MAX_STEPS || steps.reduce((n, s) => n + (s.usage.totalTokens ?? 0), 0) >= cap;
+
+type Part = { type: string; toolName?: string; error?: unknown; output?: unknown };
+/** What went wrong in a step: each tool that threw, or answered {ok:false}, with its message. */
+const failures = (s: { content?: Part[] }) => (s.content ?? []).flatMap((c) => c.type === "tool-error" || (c.type === "tool-result" && (c.output as { ok?: boolean } | undefined)?.ok === false)
+  ? [`${c.toolName}\0${String(c.type === "tool-error" ? (c.error as Error)?.message ?? c.error : (c.output as { text?: string }).text).slice(0, 200)}`] : []);
+/** The same tool failed the same way in each of the last `n` steps: trying again won't help (T044: say what is missing, then stop). */
+export const stuck = (steps: { content?: Part[] }[], n = 2) => {
+  if (steps.length < n) return false;
+  const [first, ...rest] = steps.slice(-n).map(failures);
+  return first.some((f) => rest.every((r) => r.includes(f)));
+};

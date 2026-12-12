@@ -40,7 +40,7 @@ export function vegaSpec(spec: unknown, data: unknown, hosts: readonly string[] 
 }
 
 /** What a Skia drawing may hold: shapes, paths, text, images, groups (with a transform) and shaders. */
-export const SKIA_SHAPES = ["rect", "circle", "oval", "line", "path", "text", "image", "group", "shader"] as const;
+const SKIA_SHAPES = ["rect", "circle", "oval", "line", "path", "text", "image", "group", "shader"] as const;
 export type Cmd = Record<string, unknown> & { t: (typeof SKIA_SHAPES)[number] };
 const MAX_CMDS = 2000, MAX_DEPTH = 6;
 /** The drawing commands of a value, unknown or malformed ones dropped, at most 2000 and 6 groups deep. */

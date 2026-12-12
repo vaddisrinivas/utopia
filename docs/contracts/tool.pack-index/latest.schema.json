@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "at": {
+      "type": "number"
+    },
+    "families": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "number"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "file",
+          "sha256",
+          "size",
+          "ids"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "sig": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "key",
+        "sig"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "at",
+    "families"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/tool.pack-index/1.0.0.schema.json"
+}

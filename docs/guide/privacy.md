@@ -48,6 +48,23 @@ The data stays on your device either way.
 
 This doesn't change what any app is allowed to do.
 
+## What leaves your device
+
+Nothing else makes a network request on your behalf. This table is checked against the code that sends each one.
+
+| Feature | What leaves | Where to | How to stop it |
+| --- | --- | --- | --- |
+| AI assistant | Your question and the context you sent with it | The AI provider you chose, with your own key | Settings → Assistant: remove the key |
+| Sync | Encrypted changes (the relay never sees plain data) | Your relay | Settings → Sync: turn off |
+| Folder and cloud storage | Encrypted library files and backups | The folder or cloud you picked | Settings → Data: remove the folder |
+| Drive services | Encrypted files | Google Drive, Drime, WebDAV, OneDrive or Dropbox, as you chose | Settings → Data: sign out |
+| Connectors and MCP servers | What an allowed app asks them | The server or account you connected | Privacy dashboard: turn off an app's link |
+| Tool packs | The request for the pack file (no data of yours) | The tools host | Don't open the tool |
+| Shared spaces | Encrypted shared changes | The relay of the space | Settings → Sharing: leave the space |
+| App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → Sources: remove it |
+| Publishing | The app file you publish, signed | The place you publish to | Don't publish |
+| Crash reports | A crash report you choose to send | The address in the report sheet | Settings → Diagnostics: don't send |
+
 ## Other places to look
 
 - **Settings → Data → Your data & workflows** shows which apps share data, which read each other's data and which can run in workflows or action links.

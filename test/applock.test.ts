@@ -22,6 +22,8 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
 const { library, native } = await import("../src/utopia/device");
+const { sealedStore, storeKey } = await import("../src/utopia/sealed");
+const plain = async (n: string) => sealedStore(folder, storeKey(library.vaultCode())).read(n); // what the folder holds, opened
 const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("../src/utopia/applock");
 const { makeBackup, parseBackup, restoreBackup } = await import("../src/utopia/backup");
 const { find, linkProblems, linked } = await import("../src/utopia/home");
@@ -118,7 +120,7 @@ describe("a locked app's data", () => {
     const got = library.data("habits")!.habits as { id: string; name: string }[];
     expect(got.map((h) => h.id).sort()).toEqual(["a", "b", "d"]); // sealed data is one piece: the later save (here) wins whole, never mixed
     expect([...files.values()].join("\n")).not.toMatch(/Morning run|Stretch|Swim|Run at/);
-    expect(JSON.parse(files.get("utopia.json")!).locks.habits.w).toBeTruthy();
+    expect(JSON.parse((await plain("utopia.json"))!).locks.habits.w).toBeTruthy();
     on(B);
     await library.syncFolder();
     await unlock("habits", "Habits");
@@ -156,7 +158,7 @@ describe("a locked app's data", () => {
     expect(A.keys.has("lock.habits")).toBe(false);
     expect(library.snapshot().locks).toBeUndefined();
     await library.syncFolder();
-    expect(files.get("habits.data.json")).toContain("Morning run");
+    expect(await plain("habits.data.json")).toContain("Morning run");
     on(B);
     await library.syncFolder();
     expect(isLocked("habits")).toBe(false);

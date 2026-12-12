@@ -1,0 +1,705 @@
+{
+ "name": "Sweet Spot",
+ "description": "Tap when the bead crosses the green zone. Streaks score more; the zone shrinks each level.",
+ "utopia": {
+  "v": 1,
+  "id": "sweet-spot",
+  "icon": "🎯",
+  "color": "#10b981",
+  "category": "Games",
+  "lists": {
+   "scores": {
+    "score": "number",
+    "outcome": "text"
+   }
+  },
+  "computed": {
+   "/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "by": "score",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "end": [
+    {
+     "add": "/scores",
+     "item": {
+      "score": {
+       "@path": "/$event/score"
+      },
+      "outcome": {
+       "@path": "/$event/outcome"
+      }
+     },
+     "top": true
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/best",
+       "to": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "level": 0,
+     "scores": [],
+     "top": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "play",
+       "stats",
+       "h2",
+       "top"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🎯 Sweet Spot"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Tap (or press Space) when the bead is over the green zone. Three misses and it is over."
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Sweet Spot: tap when the bead is inside the green zone.",
+      "width": 320,
+      "height": 300,
+      "game": {
+       "seed": 3,
+       "world": {
+        "w": 320,
+        "h": 300,
+        "background": "#1f2937"
+       },
+       "values": {
+        "hits": 0,
+        "streak": 0,
+        "misses": 0
+       },
+       "entities": [
+        {
+         "id": "bar",
+         "tags": [
+          "bar"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#374151"
+         },
+         "x": 160,
+         "y": 180,
+         "w": 290,
+         "h": 18
+        }
+       ],
+       "levels": [
+        {
+         "name": "Warm-up",
+         "values": {
+          "hits": 0
+         },
+         "entities": [
+          {
+           "id": "zone",
+           "tags": [
+            "zone"
+           ],
+           "sprite": {
+            "shape": "rect",
+            "fill": "#34d399"
+           },
+           "x": {
+            "@call": "randInt",
+            "args": {
+             "min": 60,
+             "max": 260
+            }
+           },
+           "y": 180,
+           "w": 76,
+           "h": 30,
+           "z": 1
+          },
+          {
+           "id": "marker",
+           "tags": [
+            "marker"
+           ],
+           "sprite": {
+            "shape": "circle",
+            "fill": "#f8fafc",
+            "stroke": "#0f172a",
+            "width": 3
+           },
+           "x": 40,
+           "y": 180,
+           "vx": 120,
+           "w": 22,
+           "z": 2
+          }
+         ]
+        },
+        {
+         "name": "Steady hands",
+         "values": {
+          "hits": 0
+         },
+         "entities": [
+          {
+           "id": "zone",
+           "tags": [
+            "zone"
+           ],
+           "sprite": {
+            "shape": "rect",
+            "fill": "#34d399"
+           },
+           "x": {
+            "@call": "randInt",
+            "args": {
+             "min": 60,
+             "max": 260
+            }
+           },
+           "y": 180,
+           "w": 54,
+           "h": 30,
+           "z": 1
+          },
+          {
+           "id": "marker",
+           "tags": [
+            "marker"
+           ],
+           "sprite": {
+            "shape": "circle",
+            "fill": "#f8fafc",
+            "stroke": "#0f172a",
+            "width": 3
+           },
+           "x": 40,
+           "y": 180,
+           "vx": 175,
+           "w": 22,
+           "z": 2
+          }
+         ]
+        },
+        {
+         "name": "Hair trigger",
+         "values": {
+          "hits": 0
+         },
+         "entities": [
+          {
+           "id": "zone",
+           "tags": [
+            "zone"
+           ],
+           "sprite": {
+            "shape": "rect",
+            "fill": "#34d399"
+           },
+           "x": {
+            "@call": "randInt",
+            "args": {
+             "min": 60,
+             "max": 260
+            }
+           },
+           "y": 180,
+           "w": 38,
+           "h": 30,
+           "z": 1
+          },
+          {
+           "id": "marker",
+           "tags": [
+            "marker"
+           ],
+           "sprite": {
+            "shape": "circle",
+            "fill": "#f8fafc",
+            "stroke": "#0f172a",
+            "width": 3
+           },
+           "x": 40,
+           "y": 180,
+           "vx": 235,
+           "w": 22,
+           "z": 2
+          }
+         ]
+        }
+       ],
+       "sounds": {
+        "ding": {
+         "hz": 740,
+         "ms": 110
+        },
+        "buzz": {
+         "hz": 140,
+         "ms": 200,
+         "wave": "square"
+        },
+        "won": {
+         "hz": 990,
+         "ms": 300
+        }
+       },
+       "input": [
+        {
+         "from": "tap",
+         "to": "tap"
+        },
+        {
+         "from": "key:Enter",
+         "to": "tap"
+        },
+        {
+         "from": "key: ",
+         "to": "tap"
+        },
+        {
+         "from": "pad:button:0",
+         "to": "tap"
+        }
+       ],
+       "rules": [
+        {
+         "every": "tick",
+         "for": "marker",
+         "then": [
+          {
+           "if": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/self/x"
+             },
+             "b": 290
+            }
+           },
+           "then": [
+            {
+             "set": "/self/x",
+             "to": 290
+            },
+            {
+             "set": "/self/vx",
+             "to": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@call": "abs",
+                "args": {
+                 "a": {
+                  "@path": "/self/vx"
+                 }
+                }
+               },
+               "b": -1
+              }
+             }
+            }
+           ]
+          },
+          {
+           "if": {
+            "@call": "lt",
+            "args": {
+             "a": {
+              "@path": "/self/x"
+             },
+             "b": 30
+            }
+           },
+           "then": [
+            {
+             "set": "/self/x",
+             "to": 30
+            },
+            {
+             "set": "/self/vx",
+             "to": {
+              "@call": "abs",
+              "args": {
+               "a": {
+                "@path": "/self/vx"
+               }
+              }
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "on": "input",
+         "name": "tap",
+         "then": [
+          {
+           "if": {
+            "@call": "lte",
+            "args": {
+             "a": {
+              "@call": "abs",
+              "args": {
+               "a": {
+                "@call": "sub",
+                "args": {
+                 "a": {
+                  "@path": "/e/marker/x"
+                 },
+                 "b": {
+                  "@path": "/e/zone/x"
+                 }
+                }
+               }
+              }
+             },
+             "b": {
+              "@call": "div",
+              "args": {
+               "a": {
+                "@path": "/e/zone/w"
+               },
+               "b": 2
+              }
+             }
+            }
+           },
+           "then": [
+            {
+             "inc": "/v/streak"
+            },
+            {
+             "inc": "/v/hits"
+            },
+            {
+             "score": {
+              "@call": "mul",
+              "args": {
+               "a": 10,
+               "b": {
+                "@path": "/v/streak"
+               }
+              }
+             }
+            },
+            {
+             "sound": "ding"
+            },
+            {
+             "set": "/e/zone/x",
+             "to": {
+              "@call": "randInt",
+              "args": {
+               "min": 60,
+               "max": 260
+              }
+             }
+            },
+            {
+             "if": {
+              "@call": "gte",
+              "args": {
+               "a": {
+                "@path": "/v/hits"
+               },
+               "b": 5
+              }
+             },
+             "then": [
+              {
+               "if": {
+                "@call": "gte",
+                "args": {
+                 "a": {
+                  "@path": "/level"
+                 },
+                 "b": 2
+                }
+               },
+               "then": [
+                {
+                 "sound": "won"
+                },
+                {
+                 "score": 50
+                },
+                {
+                 "win": true
+                }
+               ],
+               "else": [
+                {
+                 "level": "next"
+                }
+               ]
+              }
+             ]
+            }
+           ],
+           "else": [
+            {
+             "set": "/v/streak",
+             "to": 0
+            },
+            {
+             "inc": "/v/misses"
+            },
+            {
+             "sound": "buzz"
+            },
+            {
+             "if": {
+              "@call": "gte",
+              "args": {
+               "a": {
+                "@path": "/v/misses"
+               },
+               "b": 3
+              }
+             },
+             "then": [
+              {
+               "lose": true
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "score": {
+       "@path": "/score"
+      },
+      "level": {
+       "@path": "/level"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Score",
+      "value": {
+       "@path": "/score"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best",
+      "value": {
+       "@path": "/best"
+      }
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "## Best scores"
+     },
+     {
+      "id": "top",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/top"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "children": [
+       "row_s",
+       "row_o"
+      ]
+     },
+     {
+      "id": "row_s",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${score}"
+       }
+      }
+     },
+     {
+      "id": "row_o",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "outcome"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "name": "Fresh start"
+  },
+  {
+   "name": "With past scores",
+   "data": {
+    "score": 0,
+    "best": 40,
+    "level": 0,
+    "scores": [
+     {
+      "id": "a",
+      "at": "2026-12-01T09:00:00.000Z",
+      "score": 40,
+      "outcome": "won"
+     },
+     {
+      "id": "b",
+      "at": "2026-12-02T09:00:00.000Z",
+      "score": 15,
+      "outcome": "lost"
+     }
+    ],
+    "top": []
+   }
+  }
+ ],
+ "tests": [
+  {
+   "name": "A finished game is kept as a score and sets the best",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 30,
+      "outcome": "won"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 30,
+    "/scores/0/score": 30,
+    "/scores/0/outcome": "won"
+   }
+  },
+  {
+   "name": "A lower score keeps the best",
+   "data": {
+    "score": 0,
+    "best": 50,
+    "level": 0,
+    "scores": [],
+    "top": []
+   },
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 20,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 50,
+    "/scores/0/score": 20
+   }
+  },
+  {
+   "name": "Best scores list is sorted high to low",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 10,
+      "outcome": "lost"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 40,
+      "outcome": "won"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 25,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/top/0/score": 40,
+    "/top/1/score": 25,
+    "/top/2/score": 10
+   }
+  }
+ ]
+}

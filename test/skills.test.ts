@@ -2,7 +2,7 @@
 // loaded on need by read_skill; and the developer skill's examples and the user skill's commands are real.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, check, lint, type UtopiaPackage } from "../src/utopia/package";
 // @ts-expect-error tsx-only script path
 import { LAYERS as GEN_LAYERS, stale, want } from "../scripts/skills.mts";
 
@@ -23,7 +23,7 @@ const { tools, pick, CORE, assistant } = await import("../src/utopia/agent");
 const { COMMANDS } = await import("../src/shell/commands");
 const { PROMPT } = await import("../src/utopia/freehand");
 const opts = { toolCallId: "t", messages: [] } as never;
-const md = (layer: string) => readFileSync(`docs/skills/${layer}.md`, "utf8");
+const md = (layer: string): string => want()[`.claude/skills/utopia-${layer}/SKILL.md`]; // the whole skill: the building blocks' own sections are in it
 
 describe("skills bundle", () => {
   it("is current (run: npx tsx scripts/skills.mts)", () => {
@@ -75,9 +75,12 @@ describe("the assistant knows its skills", () => {
 
 describe("what the skills say is true", () => {
   const blocks = (layer: string) => [...md(layer).matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]) as UtopiaPackage);
+  /** A component shown on its own (the Scene3D examples) is put on a screen of a small app with the host and the actions the example names. */
+  const onScreen = (c: object): UtopiaPackage => ({ name: "T", description: "t", utopia: { v: 1, id: "t", permissions: ["web"], hosts: ["models.example.com"], actions: Object.fromEntries([...JSON.stringify(c).matchAll(/"event":\{"name":"(\w+)"/g)].map((m) => [m[1], [{ inc: "/n", by: 1 }]])) },
+    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { n: 0 }, components: [{ id: "root", component: "Column", children: ["c"] }, { ...c, id: "c" }] } }] } as unknown as UtopiaPackage);
   it("the developer skill's examples pass utopia-check with no warnings", () => {
-    const found = blocks("developer");
-    expect(found.length).toBe(2);
+    const found = blocks("developer").map((b) => ((b as unknown as { component?: string }).component ? onScreen(b) : b));
+    expect(found.length).toBe(9); // three apps, four Scene3D examples, a Plot3D and a Thumb3D
     for (const p of found) { expect(check(p)).toEqual([]); expect(lint(p)).toEqual([]); }
   });
   it("every command the user skill names exists", () => {
@@ -90,5 +93,23 @@ describe("what the skills say is true", () => {
       for (const [, name] of md(l).matchAll(/npm run (?:-s )?([\w:-]+)/g)) expect(scripts[name], `${l}: npm run ${name}`).toBeTruthy();
       for (const [, f] of md(l).matchAll(/(?<![\w/.-])((?:scripts|test|packages|src|docs|desktop|\.github)\/[\w./-]+\.(?:mts|mjs|sh|tsx|ts|md|yml|json)\b)/g)) expect(existsSync(f) || ON_TOOLS_BRANCH.has(f), `${l}: ${f}`).toBe(true);
     }
+  });
+});
+
+describe("developer skill: app families", () => {
+  const families = [...md("developer").matchAll(/^### (.+)$/gm)].map((m) => m[1]);
+  it("has a section for each family, each with use, needs, example, mistakes and a template", () => {
+    expect(families.map((f) => f.split(" (")[0])).toEqual(["Trackers", "CRM", "Inventory", "Money", "Planning", "Workflows", "Branching stories", "Quests", "Party games", "Constraint planning", "AAC boards", "Simulations", "Spatial", "Music"]);
+    const section = md("developer").split("## App families")[1].split("\n## ")[0];
+    for (const label of ["Use when", "Needs", "Example", "Mistakes", "Start from"]) expect(section.match(new RegExp(`\\*\\*${label}:\\*\\*`, "g"))?.length, label).toBe(families.length);
+  });
+  it("names real template apps", () => {
+    for (const id of md("developer").match(/apps\/[a-z0-9-]+/g)!) if (!/story-|quest-|party-caption|presets/.test(id)) expect(existsSync(`${id}.utopia.json`), id).toBe(true);
+  });
+  it("has a compact variant from the same source, small enough for the built-in model", async () => {
+    const { FAMILIES_COMPACT } = await import("../src/utopia/skills.gen");
+    expect(FAMILIES_COMPACT.length).toBeLessThan(7000);
+    expect(FAMILIES_COMPACT).not.toContain("Mistakes");
+    expect(FAMILIES_COMPACT.match(/^## /gm)).toHaveLength(families.length);
   });
 });

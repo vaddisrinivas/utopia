@@ -3,7 +3,7 @@
 Back to the [maintainer guide](index.md). Moved from the README; the release steps are in [Release process](release.md).
 
 
-Release builds are made on your own machine: no EAS, and nothing here uploads to a store. Every signing value is empty by default; unset, each script still builds (debug-signed, unsigned or ad-hoc) so you can check it. The owner's steps, privacy answers and store listing are in [docs/STORE-CHECKLIST.md](../STORE-CHECKLIST.md).
+Release builds are made on your own machine: no EAS, and nothing here uploads to a store. Every signing value is empty by default; unset, the iOS and Mac scripts still build (unsigned or ad-hoc) so you can check them, while the Android script stops: a release is never signed with the public debug key. The owner's steps, privacy answers and store listing are in [docs/STORE-CHECKLIST.md](../STORE-CHECKLIST.md).
 
 | Script | Output | Signs when you set |
 | --- | --- | --- |

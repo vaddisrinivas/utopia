@@ -42,7 +42,7 @@ describe("list shapes", () => {
     });
     expect(check(bad)).toEqual([]);
     expect(lint(bad)).toEqual([
-      'lists bills: when has an unknown type "datetime"; use text, longtext, number, choice, bool, date, image, url',
+      'lists bills: when has an unknown type "datetime"; use text, longtext, number, choice, bool, date, image, url, id',
       'lists bills: cost has an unknown type "nummber"; did you mean number?',
       "lists bills: item 0 name is 5, not text",
       'lists bills: item 0 amount is "9", not number',
@@ -79,6 +79,7 @@ describe("list shapes", () => {
   it("every spec's starting items fit its own fields", () => {
     const bad = readdirSync("specs").filter((f) => f.endsWith(".jsonl")).flatMap((f) => readFileSync(`specs/${f}`, "utf8").split("\n").filter(Boolean).flatMap((line) => {
       const spec = JSON.parse(line);
+      if (spec.play) return []; // play specs are forged by packages/forge/play.ts (test/play.test.ts)
       return lint(forge(spec, f.includes("clones-")) as unknown as UtopiaPackage).filter((w) => w.startsWith("lists ")).map((w) => `${spec.id}: ${w}`);
     }));
     expect(bad).toEqual([]);

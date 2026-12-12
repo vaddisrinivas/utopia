@@ -1,0 +1,149 @@
+// Repository health: the CI workflows parse and pin their Actions, the ADRs carry a status, and Node is named one way everywhere.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+
+const read = (f: string) => readFileSync(f, "utf8");
+const WF = readdirSync(".github/workflows").filter((f) => f.endsWith(".yml"));
+const flat = (o: unknown): unknown[] => (o && typeof o === "object" ? [o, ...Object.values(o).flatMap(flat)] : []);
+
+describe("workflows", () => {
+  it("there are workflows", () => expect(WF.length).toBeGreaterThan(5));
+  for (const f of WF) {
+    const text = read(`.github/workflows/${f}`);
+    const doc = parse(text) as { permissions?: unknown; jobs?: Record<string, unknown> }; // a colon in a plain `run:` line fails here
+    it(`${f} parses and declares its token permissions`, () => {
+      expect(doc.jobs).toBeTruthy();
+      expect(doc.permissions, "top-level permissions (least privilege)").toBeTruthy();
+    });
+    it(`${f} pins every Action by commit SHA with its tag in a comment`, () => {
+      for (const l of text.split("\n")) {
+        const m = /^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/.exec(l);
+        if (!m || m[1].startsWith("./")) continue;
+        expect(m[1], l).toMatch(/@[0-9a-f]{40}$/);
+        expect(m[2], l).toMatch(/#\s*v\d/);
+      }
+    });
+    it(`${f} runs untrusted PR text only through env`, () => {
+      for (const o of flat(doc)) {
+        const run = (o as { run?: unknown }).run;
+        if (typeof run === "string") expect(run, "github.event.pull_request.title/body/head_ref in a run: line").not.toMatch(/\$\{\{\s*github\.(event\.(pull_request\.(title|body|head\.ref)|issue\.(title|body)|comment\.body)|head_ref)/);
+      }
+    });
+  }
+  it("Renovate keeps the pins fresh and automerges only the safe classes", () => {
+    const r = parse(read("renovate.json")) as { extends: string[]; packageRules: { automerge?: boolean; matchUpdateTypes?: string[] }[] };
+    expect(r.extends).toContain("helpers:pinGitHubActionDigests");
+    for (const rule of r.packageRules) if (rule.automerge) expect(rule.matchUpdateTypes).not.toContain("major");
+  });
+});
+
+describe("Node", () => {
+  const major = (v: string) => /\d+/.exec(v)![0];
+  it(".nvmrc, engines and every workflow's default agree", () => {
+    const nvm = major(read(".nvmrc"));
+    expect(JSON.parse(read("package.json")).engines.node).toContain(`>=${nvm}`);
+    for (const f of ["ci.yml", "release.yml", "pages.yml"]) expect(read(`.github/workflows/${f}`)).toMatch(new RegExp(`node-version: ${nvm}\\b`));
+  });
+});
+
+describe("decision records", () => {
+  const ADR = readdirSync("docs/decisions").filter((f) => /^\d{4}-.+\.md$/.test(f)).sort();
+  const index = read("docs/decisions/index.md");
+  it("numbers run 0001.. without gaps", () => expect(ADR.map((f) => +f.slice(0, 4))).toEqual(ADR.map((_, i) => i + 1)));
+  for (const f of ADR) {
+    it(`${f}: a title with its number, a Status and a row in the index`, () => {
+      const t = read(`docs/decisions/${f}`);
+      expect(t.split("\n")[0]).toMatch(new RegExp(`^# ADR ${f.slice(0, 4)}: .+`));
+      expect(/^- Status: (Proposed|Accepted|Deferred|Deprecated|Rejected|Superseded by \d{4})\b/m.test(t), "- Status: Proposed | Accepted | Deferred | Deprecated | Rejected | Superseded by NNNN").toBe(true);
+      expect(index).toContain(f);
+    });
+  }
+});
+
+describe("budgets", () => {
+  it("the size baseline is committed", () => {
+    expect(existsSync("scripts/budget.json")).toBe(true);
+    expect(Object.keys(JSON.parse(read("scripts/budget.json")))).toEqual(expect.arrayContaining(["growth", "webEntryGzipKB", "toolFamilyGzipKB", "toolFamilyLoadMs"]));
+  });
+});
+
+describe("hardening flags", () => {
+  const app = JSON.parse(read("app.json")).expo;
+  const props = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-build-properties")[1].android;
+  it("Android release builds are minified and shrunk, with cleartext traffic off", () => {
+    expect(props).toMatchObject({ usesCleartextTraffic: false, enableMinifyInReleaseBuilds: true, enableShrinkResourcesInReleaseBuilds: true });
+  });
+  it("the Mac app is hardened: no debugging, JIT, unsigned-memory or library-validation exceptions", () => {
+    const ent = read("desktop/mac/Utopia.entitlements");
+    for (const k of ["get-task-allow", "disable-library-validation", "allow-jit", "allow-unsigned-executable-memory", "disable-executable-page-protection", "allow-dyld-environment-variables"]) expect(ent).not.toContain(k);
+    const mac = read("scripts/mac.sh");
+    expect(mac).toMatch(/codesign --force --options runtime --timestamp --entitlements/);
+    expect(mac).toMatch(/strip -x/);
+  });
+  it("the release scan runs on the web build, the Pages deploy, the Mac app and the published files", () => {
+    for (const f of ["ci.yml", "pages.yml", "release.yml"]) expect(read(`.github/workflows/${f}`)).toContain("scripts/scan-release.sh");
+    expect(read(".github/workflows/release.yml").match(/scan-release\.sh/g)!.length).toBeGreaterThanOrEqual(2);
+  });
+  it("security scans block: none of the security workflows may continue on error", () => {
+    for (const f of ["codeql.yml", "security.yml", "scorecard.yml", "workflow-lint.yml"]) expect(read(`.github/workflows/${f}`), f).not.toMatch(/continue-on-error:\s*true/);
+    expect(read(".github/workflows/ci.yml")).toMatch(/- run: npm audit --audit-level=high\n/);
+  });
+  it("release jobs run on hardened runners, hold the signing secrets in the `release` environment, and cache nothing", () => {
+    const rel = read(".github/workflows/release.yml");
+    expect(rel).toMatch(/step-security\/harden-runner@[0-9a-f]{40}/);
+    expect(rel).toMatch(/environment: release/);
+    expect(rel).not.toMatch(/cache: npm/);
+  });
+  it("every checkout drops its token", () => {
+    for (const f of WF) for (const s of Object.values((parse(read(`.github/workflows/${f}`)).jobs ?? {}) as Record<string, { steps?: { uses?: string; with?: Record<string, unknown> }[] }>).flatMap((j) => j.steps ?? []))
+      if (s.uses?.startsWith("actions/checkout@")) expect(s.with?.["persist-credentials"], f).toBe(false);
+  });
+  it("no workflow uses pull_request_target or workflow_run", () => {
+    for (const f of WF) expect(read(`.github/workflows/${f}`), f).not.toMatch(/^\s*(pull_request_target|workflow_run):/m);
+  });
+});
+
+describe("scripts/scan-release.sh", () => {
+  const run = (...a: string[]) => spawnSync("bash", ["scripts/scan-release.sh", ...a], { encoding: "utf8" });
+  const tmp = () => mkdtempSync(join(tmpdir(), "scan-"));
+  it("passes a clean tree, fails on a source map, a sourceMappingURL, a keystore and a private key", () => {
+    const ok = tmp(); writeFileSync(join(ok, "a.js"), "console.log(1)");
+    expect(run(ok).status).toBe(0);
+    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", "-----BEGIN PRIVATE KEY-----\nabc"] };
+    for (const [name, [file, body]] of Object.entries(cases)) {
+      const d = tmp(); writeFileSync(join(d, file), body);
+      expect(run(d).status, name).toBe(1);
+    }
+  });
+});
+
+describe("CI and release split", () => {
+  const rel = read(".github/workflows/release.yml"), ci = read(".github/workflows/ci.yml");
+  it("a release accepts a tag only for a commit whose CI run passed, and does not test again", () => {
+    expect(rel).toMatch(/gh run list[^\n]*--workflow ci\.yml --commit "\$SHA"/);
+    expect(rel).not.toMatch(/npm (run )?(test|typecheck|lint|knip)|vitest|playwright|devices\.yml/);
+  });
+  it("every release job builds the gated commit", () => {
+    const jobs = (parse(rel) as { jobs: Record<string, { needs?: unknown; steps?: { uses?: string; with?: { ref?: string; path?: string } }[] }> }).jobs;
+    for (const [name, j] of Object.entries(jobs)) for (const s of j.steps ?? []) if (s.uses?.startsWith("actions/checkout@") && !s.with?.path && name !== "check") expect(s.with?.ref, name).toContain("needs.check.outputs.sha");
+  });
+  it("each artifact is smoke-tested before it is published", () => {
+    for (const kind of ["apk", "aab", "dmg", "site"]) expect(rel).toContain(`smoke-release.sh ${kind}`);
+    expect(spawnSync("bash", ["scripts/smoke-release.sh"], { encoding: "utf8" }).status).toBe(2);
+  });
+  it("CI shards the unit tests, runs the device matrix on pushes, and ends in one `ci` job that needs them all", () => {
+    expect(ci).toMatch(/vitest run --shard=/);
+    const doc = parse(ci) as { jobs: Record<string, { needs?: string[]; if?: string }> };
+    expect(doc.jobs.devices.if).toContain("push");
+    expect(doc.jobs.ci.needs).toEqual(expect.arrayContaining(["static", "test", "web", "e2e", "devices", "pr"]));
+    expect(doc.jobs.ci.if).toContain("always()");
+  });
+  it("the web app is built once per run and shared by artifact", () => {
+    expect(ci).toMatch(/name: web\n/);
+    expect(read(".github/workflows/devices.yml")).toContain("inputs.web_built");
+  });
+});

@@ -6,7 +6,7 @@ import { parsePackage } from "../src/utopia/package";
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const tricky = [{ id: "a", name: 'Run, "fast"\nthen stretch', done: true, streak: 1200 }, { id: "b", name: " Read ", done: false, streak: 0 }];
-const strip = (l: Record<string, unknown>[]) => l.map(({ id: _, ...r }) => r);
+const strip = (l: Record<string, unknown>[]) => l.map(({ id: _, $raw: __, ...r }) => r);
 
 describe("csv", () => {
   it("finds the lists", () => expect(csvLists(habits, undefined)).toEqual(["habits"]));
@@ -25,6 +25,7 @@ describe("csv", () => {
     const r = parseImport(habits, undefined, "habits", "NAME,Done,streak,colour\nSwim,yes,\"1,200\",red\nWalk,no,x,blue\n");
     expect(r.mapped).toEqual(["name", "done", "streak"]);
     expect(r.unknown).toEqual(["colour"]);
+    expect(r.items.map((i) => i.$raw)).toEqual([{ columns: { colour: "red" }, original: { done: "yes", streak: "1,200" } }, { columns: { colour: "blue" }, original: { done: "no" } }]); // kept, not dropped
     expect(strip(r.items)).toEqual([{ name: "Swim", done: true, streak: 1200 }, { name: "Walk", done: false, streak: "x" }]);
   });
 

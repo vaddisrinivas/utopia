@@ -119,7 +119,7 @@ const filed = ({ order, grants, signers, locks, folders, vault, apps, data }: Sn
 
 // Media an app keeps (a sound, a recording, a phone's photo) is a plain file in the folder, f-<app>-<hash>.<ext>: named by
 // its bytes (sha256), so two devices adding the same file agree on one name. The app id is safe; no user text is ever in a name.
-const NAME = "f-[a-z0-9][a-z0-9-]*-[0-9a-f]{16}\\.[a-z0-9]{1,5}", EXT = /^(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4|m4v|mov|jpe?g|png|gif|webp|heic|avif|pdf|txt|csv|zip)$/;
+const NAME = "f-[a-z0-9][a-z0-9-]*-[0-9a-f]{16}\\.[a-z0-9]{1,5}", EXT = /^(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4|m4v|mov|jpe?g|png|gif|webp|heic|avif|pdf|txt|csv|zip|glb|gltf)$/;
 export const sum = (b: Uint8Array) => bytesToHex(sha256(b)).slice(0, 16);
 /** `hash`: the hex sha256 of the bytes (a phone's own digest of the file gives the same as `sum`). */
 export const fileName = (app: string, hash: string, ext: string) =>

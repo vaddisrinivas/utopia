@@ -1,4 +1,6 @@
+import { CAP_NAME } from "../capabilities";
 import { NATIVE, type Permission } from "./package";
+import { permAllowed } from "./policy";
 import { w } from "./say";
 import { saveFailed } from "./storage";
 
@@ -33,6 +35,11 @@ export const links = {
 };
 
 export type Use = { app: string; perm: string; at: number };
+/** The permission audit trail (H082): every switch on or off, newest first, kept per device until removed. Value-free. */
+export type Change = { app: string; perm: string; on: boolean; at: number };
+const AUDIT = "utopia:permaudit";
+export const audit = (): Change[] => read<Change[]>(AUDIT) ?? [];
+export const auditCsv = () => ["time,app,permission,change", ...audit().map((c) => [new Date(c.at).toISOString(), c.app, c.perm, c.on ? "allowed" : "denied"].join(","))].join("\n");
 
 export const perms = {
   denied: (id: string): string[] => read<string[]>(denyKey(id)) ?? [],
@@ -42,6 +49,7 @@ export const perms = {
     const rest = perms.denied(id).filter((p) => p !== perm), next = on ? rest : [...rest, perm];
     if (next.length) put(denyKey(id), next);
     else ls().removeItem(denyKey(id));
+    put(AUDIT, [{ app: id, perm, on, at: Date.now() }, ...audit()].slice(0, MAX * 2));
   },
   /** Newest first, no arguments or values. */
   uses: (): Use[] => read<Use[]>(LOG) ?? [],
@@ -57,6 +65,9 @@ export const perms = {
 export const forget = (id: string) => {
   ls().removeItem(denyKey(id));
   ls().removeItem(offKey(id));
+  const left = audit().filter((c) => c.app !== id);
+  if (left.length) put(AUDIT, left);
+  else ls().removeItem(AUDIT);
   const rest = perms.uses().filter((u) => u.app !== id);
   if (rest.length) put(LOG, rest);
   else ls().removeItem(LOG);
@@ -70,12 +81,13 @@ export const switchable = (permissions: string[]) => permissions.filter((p) => G
 export function checkNative(id: string, kind: string): string | null {
   const perm = NATIVE[kind as keyof typeof NATIVE];
   if (!perm) return null;
+  if (!permAllowed(perm)) return `may not use ${perm}: your administrator turned it off`;
   if (perms.isDenied(id, perm)) return `may not use ${perm}: turn it on in Settings`;
   put(LOG, [{ app: id, perm, at: Date.now() }, ...perms.uses()].slice(0, MAX));
   return null;
 }
 
-export const NAME: Partial<Record<Permission, string>> = { ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs" };
+export const NAME: Partial<Record<Permission, string>> = { ...CAP_NAME, ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs" };
 export const nameOf = (p: string) => w(NAME[p as Permission] ?? p);
 const times = (n: number) => (n === 1 ? w("once") : w("{n} times", { n }));
 /** "used the microphone 3 times this week", or "" when nothing was used. */

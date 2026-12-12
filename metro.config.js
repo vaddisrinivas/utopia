@@ -3,8 +3,10 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
 const resolve = config.resolver.resolveRequest;
+const STUB = (process.env.UTOPIA_STUB ?? "").split(",").filter(Boolean); // libraries a profile leaves out (src/profile.ts); each becomes scripts/off.cjs
 const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"], "jsonpath-plus": ["browser"] };
 config.resolver.resolveRequest = (ctx, name, platform) => {
+  if (STUB.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/off.cjs") }; // a custom build leaves this library out
   if (name.startsWith("cyberchef/src/")) return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules", name) }; // tools: single CyberChef ops (packages/tools/cc.ts)
   // tools on web/DOM: tslib 1's UMD wrapper loses its exports there (pdf-lib, tsyringe); tslib 2's ES build has the same helpers.
   if (name === "tslib" && platform === "web") return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules/tslib/tslib.es6.mjs") };

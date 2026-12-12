@@ -59,7 +59,7 @@ newer data kept: 2
     tab 1:
       Column#t_log
         Row#l_stats
-          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_streak score=true label="Streak" value=4 caption="days"
           Stat#st_today label="Today" value=0 caption="min"
           Stat#st_week label="This week" value=235 caption="min"
         Ring#l_ring value=0 max=20 size=96 label="0 of 20 minutes today"

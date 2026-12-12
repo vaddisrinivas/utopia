@@ -1,0 +1,40 @@
+# drift-lantern — Drift Lantern
+
+## data
+start #126ad2b777 score:number best:number level:number scores:[0] top:[0]
+computed /top = []
+reload same; reopen same
+without /score: filled
+migrate 0→1: /$golden = 27; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#title text="# 🏮 Drift Lantern"
+    Text#hint variant="caption" text="Tilt to steer (or drag, or use the arrow keys). Dodge…#92a8019443
+    Game#play label="Drift Lantern: tilt to steer, or drag, or use the arrow keys." width=320 height=480 game=∅ score=0 level=0 onEnd={"event":{"name":"end"}}
+    Row#stats
+      Stat#s1 label="Score" value=0
+      Stat#s2 label="Best" value=0
+    Text#h2 text="## Best scores"
+    List#top
+      rows /top ×0
+
+## actions
+end args={}
+  /scores = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab28567773d"}]
+  /top = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab28567773d"}]
+  headless ok "Done" #fd9ca71ba5
+
+## expressions ×11
+{"@call":"add","args":{"a":16,"b":{"@call"…#c3d666a6bd → ! Unknown function rand
+{"@call":"add","args":{"a":20,"b":{"@call"…#e5f3a3c6ca → ! Unknown function rand
+{"@call":"clamp","args":{"max":304,"min":1…#4c2dba8af8 → ! Unknown function clamp
+{"@call":"formatString","args":{"value":"${score}"}} → "0"
+{"@call":"gt","args":{"a":{"@path":"/$even…#aa81158e25 → false
+{"@call":"gt","args":{"a":{"@path":"/self/y"},"b":520}} → false
+{"@call":"lo","args":{"a":{"@call":"add","…#2d94c8ec2b → ! Unknown function lo
+{"@call":"lte","args":{"a":{"@path":"/v/lives"},"b":0}} → ! Unknown function lte
+{"@call":"mix","args":{"a":{"@path":"/self…#b1a9febcbc → ! Unknown function mix
+{"@call":"mul","args":{"a":{"@path":"/inpu…#8ea29356fb → 0
+{"@call":"take","args":{"list":{"@call":"s…#129802343a → []

@@ -1,0 +1,558 @@
+{
+ "name": "Cairn",
+ "description": "Drop stones from the swinging hook and stack them 10 high without a single one falling.",
+ "utopia": {
+  "v": 1,
+  "id": "cairn",
+  "icon": "🪨",
+  "color": "#3d5a80",
+  "category": "Games",
+  "lists": {
+   "scores": {
+    "score": "number",
+    "outcome": "text"
+   }
+  },
+  "computed": {
+   "/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "by": "score",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "end": [
+    {
+     "add": "/scores",
+     "item": {
+      "score": {
+       "@path": "/$event/score"
+      },
+      "outcome": {
+       "@path": "/$event/outcome"
+      }
+     },
+     "top": true
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/best",
+       "to": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "level": 0,
+     "scores": [],
+     "top": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "play",
+       "stats",
+       "h2",
+       "top"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🪨 Cairn"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Tap, swipe down, press Space or a pad button to drop a stone. Stack 10 and keep the tower standing."
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Cairn: a physics stacking game. Tap to drop a stone.",
+      "width": 320,
+      "height": 480,
+      "game": {
+       "seed": 7,
+       "world": {
+        "w": 320,
+        "h": 480,
+        "background": "#1b2a41",
+        "gravity": [
+         0,
+         900
+        ]
+       },
+       "values": {
+        "placed": 0,
+        "last": -1
+       },
+       "entities": [
+        {
+         "id": "base",
+         "tags": [
+          "base"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#3d5a80",
+          "stroke": "#98c1d9"
+         },
+         "x": 160,
+         "y": 450,
+         "w": 150,
+         "h": 24,
+         "body": {
+          "type": "static",
+          "friction": 0.9
+         }
+        },
+        {
+         "id": "crane",
+         "tags": [
+          "crane"
+         ],
+         "sprite": {
+          "shape": "glyph",
+          "glyph": "⚓"
+         },
+         "x": 160,
+         "y": 40,
+         "w": 30,
+         "z": 5
+        }
+       ],
+       "templates": {
+        "stone": {
+         "tags": [
+          "block"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#e0a96d",
+          "stroke": "#7a4b27",
+          "width": 2
+         },
+         "x": {
+          "@path": "/e/crane/x"
+         },
+         "y": 72,
+         "w": {
+          "@call": "randInt",
+          "args": {
+           "min": 58,
+           "max": 84
+          }
+         },
+         "h": 24,
+         "body": {
+          "type": "dynamic",
+          "friction": 0.9,
+          "bounce": 0.05,
+          "density": 1
+         }
+        }
+       },
+       "sounds": {
+        "drop": {
+         "hz": 330,
+         "ms": 70,
+         "wave": "triangle"
+        },
+        "fall": {
+         "hz": 120,
+         "ms": 300,
+         "wave": "square"
+        },
+        "won": {
+         "hz": 660,
+         "ms": 260
+        }
+       },
+       "input": [
+        {
+         "from": "tap",
+         "to": "drop"
+        },
+        {
+         "from": "key:ArrowDown",
+         "to": "drop"
+        },
+        {
+         "from": "key: ",
+         "to": "drop"
+        },
+        {
+         "from": "swipe:down",
+         "to": "drop"
+        },
+        {
+         "from": "pad:button:0",
+         "to": "drop"
+        }
+       ],
+       "rules": [
+        {
+         "every": "tick",
+         "for": "crane",
+         "then": [
+          {
+           "set": "/self/x",
+           "to": {
+            "@call": "add",
+            "args": {
+             "a": 160,
+             "b": {
+              "@call": "mul",
+              "args": {
+               "a": 110,
+               "b": {
+                "@call": "sin",
+                "args": {
+                 "a": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@path": "/time"
+                   },
+                   "b": 1.6
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        },
+        {
+         "on": "input",
+         "name": "drop",
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@path": "/time"
+             },
+             "b": {
+              "@path": "/v/last"
+             }
+            }
+           },
+           "b": 0.7
+          }
+         },
+         "then": [
+          {
+           "spawn": "stone"
+          },
+          {
+           "inc": "/v/placed"
+          },
+          {
+           "set": "/v/last",
+           "to": {
+            "@path": "/time"
+           }
+          },
+          {
+           "sound": "drop"
+          },
+          {
+           "score": 10
+          }
+         ]
+        },
+        {
+         "every": "tick",
+         "for": "block",
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/self/y"
+           },
+           "b": 520
+          }
+         },
+         "then": [
+          {
+           "sound": "fall"
+          },
+          {
+           "lose": true
+          }
+         ]
+        },
+        {
+         "when": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "gte",
+             "args": {
+              "a": {
+               "@path": "/v/placed"
+              },
+              "b": 10
+             }
+            },
+            {
+             "@call": "lt",
+             "args": {
+              "a": {
+               "@call": "max",
+               "args": {
+                "list": {
+                 "@path": "/tag/block"
+                },
+                "field": "vy"
+               }
+              },
+              "b": 15
+             }
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "sound": "won"
+          },
+          {
+           "score": 100
+          },
+          {
+           "win": true
+          }
+         ]
+        }
+       ]
+      },
+      "score": {
+       "@path": "/score"
+      },
+      "level": {
+       "@path": "/level"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Score",
+      "value": {
+       "@path": "/score"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best",
+      "value": {
+       "@path": "/best"
+      }
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "## Best scores"
+     },
+     {
+      "id": "top",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/top"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "children": [
+       "row_s",
+       "row_o"
+      ]
+     },
+     {
+      "id": "row_s",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${score}"
+       }
+      }
+     },
+     {
+      "id": "row_o",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "outcome"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "name": "Fresh start"
+  },
+  {
+   "name": "With past scores",
+   "data": {
+    "score": 0,
+    "best": 40,
+    "level": 0,
+    "scores": [
+     {
+      "id": "a",
+      "at": "2026-12-01T09:00:00.000Z",
+      "score": 40,
+      "outcome": "won"
+     },
+     {
+      "id": "b",
+      "at": "2026-12-02T09:00:00.000Z",
+      "score": 15,
+      "outcome": "lost"
+     }
+    ],
+    "top": []
+   }
+  }
+ ],
+ "tests": [
+  {
+   "name": "A finished game is kept as a score and sets the best",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 30,
+      "outcome": "won"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 30,
+    "/scores/0/score": 30,
+    "/scores/0/outcome": "won"
+   }
+  },
+  {
+   "name": "A lower score keeps the best",
+   "data": {
+    "score": 0,
+    "best": 50,
+    "level": 0,
+    "scores": [],
+    "top": []
+   },
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 20,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 50,
+    "/scores/0/score": 20
+   }
+  },
+  {
+   "name": "Best scores list is sorted high to low",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 10,
+      "outcome": "lost"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 40,
+      "outcome": "won"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 25,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/top/0/score": 40,
+    "/top/1/score": 25,
+    "/top/2/score": 10
+   }
+  }
+ ]
+}

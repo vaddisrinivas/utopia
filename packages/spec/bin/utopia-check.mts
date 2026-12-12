@@ -1,19 +1,24 @@
 #!/usr/bin/env -S npx tsx
-// Check app files the way Utopia does: utopia-check <file|dir>…  (npm run check-app -- apps/water.utopia.json)
+// Check app files the way Utopia does: utopia-check [--strict] <file|dir>…  (--strict adds style rules most apps would fail, like repeated row labels)
+// Tools: --format [--write]   canonical key order (stable output)    --rename action:old=new | component:old=new | field:list.old=new [--write]   (dry run prints the changed lines)
+//        --graph              dataflow edges                         --why /path   what produces that value  (npm run check-app -- apps/water.utopia.json)
 // A dir is searched for *.utopia.json. Errors are check() (install refuses the file); warnings are lint() and the JSON Schema
 // (packages/spec/utopia-v1.schema.json: it installs, the catalog gate refuses). Exit 1 on any error.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { check, lint, type UtopiaPackage } from "../../../src/utopia/package";
+import { canonical, graph, parseRename, rename, whereFrom } from "../src/refactor";
 
 const schema = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../utopia-v1.schema.json"), "utf8"));
 const shape = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
 const files = (a: string): string[] => (statSync(a).isDirectory() ? readdirSync(a).sort().flatMap((f) => files(join(a, f))) : [a]);
 const sibling = (f: string) => (id: string) => (existsSync(join(dirname(f), `${id}.utopia.json`)) ? (JSON.parse(readFileSync(join(dirname(f), `${id}.utopia.json`), "utf8")) as UtopiaPackage) : undefined); // for `uses`
 
-const given = process.argv.slice(2), args = given.filter((a) => existsSync(a));
+const argv = process.argv.slice(2), opt = (k: string) => { const i = argv.indexOf(k); return i < 0 ? undefined : argv.splice(i, k === "--format" || k === "--graph" || k === "--write" || k === "--strict" ? 1 : 2)[1] ?? ""; };
+const strict = opt("--strict") !== undefined, write = opt("--write") !== undefined, fmt = opt("--format") !== undefined, showGraph = opt("--graph") !== undefined, ren = opt("--rename"), why = opt("--why");
+const given = argv, args = given.filter((a) => existsSync(a));
 let failed = given.length !== args.length;
 for (const f of args.flatMap((a) => (statSync(a).isDirectory() ? files(a).filter((x) => /\.utopia\.json$/.test(x)) : [a]))) {
   let p: unknown;
@@ -24,8 +29,23 @@ for (const f of args.flatMap((a) => (statSync(a).isDirectory() ? files(a).filter
     failed = true;
     continue;
   }
+  if (fmt || ren || showGraph || why !== undefined) {
+    const before = JSON.stringify(p, null, 1);
+    if (showGraph) graph(p).forEach((e) => console.log(`${e.from} —${e.how}→ ${e.to}`));
+    else if (why !== undefined) console.log(whereFrom(p, why).join("\n") || `${why}: nothing writes it`);
+    else {
+      let next: unknown = p;
+      try { next = ren ? rename(p, parseRename(ren)).app : canonical(p); } catch (e) { console.log(`${f}\n  error: ${(e as Error).message}`); failed = true; continue; }
+      const after = JSON.stringify(next, null, 1), was = before.split("\n"), now = after.split("\n");
+      const diff = now.flatMap((l, i) => (l === was[i] ? [] : [`${i + 1}: ${was[i]?.trim() ?? ""}  →  ${l.trim()}`]));
+      console.log(`${f}: ${diff.length ? `${diff.length} lines change` : "no change"}`);
+      if (!write) diff.slice(0, 40).forEach((d) => console.log(`  ${d}`));
+      else if (diff.length) writeFileSync(f, (readFileSync(f, "utf8").trimEnd() === JSON.stringify(p) ? JSON.stringify(next) : after) + "\n"); // in the style it was read: compact or one-space indent
+    }
+    continue;
+  }
   const errors = check(p);
-  const warnings = errors.length ? [] : [...lint(p as UtopiaPackage, sibling(f)), ...(shape(p) ? [] : (shape.errors ?? []).map((e) => `schema ${e.instancePath || "/"}: ${e.message}`))];
+  const warnings = errors.length ? [] : [...lint(p as UtopiaPackage, sibling(f), strict), ...(shape(p) ? [] : (shape.errors ?? []).map((e) => `schema ${e.instancePath || "/"}: ${e.message}`))];
   failed ||= errors.length > 0;
   console.log(`${f}: ${errors.length ? `${errors.length} errors` : "ok"}${warnings.length ? `, ${warnings.length} warnings` : ""}`);
   errors.forEach((e) => console.log(`  error: ${e}`));

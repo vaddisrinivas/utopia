@@ -16,7 +16,7 @@ On a timer, it does what a phone does in the background:
 - Collects webhook posts your relay has queued for you.
 - Sends a push to your phone when a rule fires.
 
-It reuses the same code as the app, and talks to your own relay. It is empty by default: with no relay set, it does nothing.
+On a phone the system decides when background work runs (Android about every 15 minutes, iPhone when it chooses, never after a swipe away). The runner is the answer to that limit: schedules and rules that must run on time run here. It reuses the same code as the app, and talks to your own relay. It is empty by default: with no relay set, it does nothing.
 
 ## Start it
 
@@ -43,6 +43,7 @@ Set these as environment variables, or in a JSON file named by `UTOPIA_RUNNER_CO
 | `UTOPIA_INTERVAL` | Seconds between passes | 900 |
 | `UTOPIA_STORE` | Where it keeps its data file | `runner-data/store.json` |
 | `UTOPIA_ONCE` | Run one pass, then stop | off |
+| `UTOPIA_HEALTH_PORT` | Port for `/health` on 127.0.0.1; 0 is off | off |
 
 ## Security notes
 
@@ -51,10 +52,18 @@ Set these as environment variables, or in a JSON file named by `UTOPIA_RUNNER_CO
 - Keep your relay and the runner private, for example on Tailscale.
 - Push to a closed phone goes through Expo's push service. Only phones can receive it, and only if the build has a push project id. Without one, push is off.
 
+## Docker
+
+`docker/relay.Dockerfile`, `docker/runner.Dockerfile` and `docker/compose.yml` run the relay and the runner as an unprivileged user on a read-only filesystem. Data lives in a volume (`/data`). Each image has a health check on `/health`: the relay's own route, and the runner's, which answers on 127.0.0.1 only (`UTOPIA_HEALTH_PORT`; 200 after a good pass, 503 after a failed or missed one).
+
+```sh
+docker compose -f docker/compose.yml up -d
+```
+
 ## Not finished
 
-- The app's code uses phone modules that do not load in plain Node. Today the runner starts, then idles and says so in its log. It needs to run under the app's headless build. Check the log (`journalctl -u utopia-runner -f`) before relying on it.
 - Utopia's MCP server is not started by the runner yet. See [MCP](mcp.md).
+- The runner can only do what runs without a screen: schedules, connector rules, webhooks, push. An app that needs a picker, camera or share sheet is refused, as it is on a phone.
 
 ## Where it works
 

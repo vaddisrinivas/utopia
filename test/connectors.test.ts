@@ -292,13 +292,13 @@ describe("the privacy call log (N15)", () => {
     await go("search");
     const raw = localStorage.getItem("utopia:connlog")!;
     for (const leak of ["secret-arg", "secret_token_abc", "do-not-store", "query"]) expect(raw).not.toContain(leak);
-    expect(Object.keys(connCalls()[0]).sort()).toEqual(["account", "app", "at", "ok", "op"]);
+    expect(Object.keys(connCalls()[0]).sort()).toEqual(["account", "app", "at", "host", "ok", "op"]);
   });
 
   it("caps the log and a refused call (not connected) adds nothing", async () => {
     answer = () => Response.json({ ok: true });
-    for (let i = 0; i < 230; i++) await go("search");
-    expect(connCalls().length).toBe(200); // capped
+    for (let i = 0; i < 1030; i++) await go("search");
+    expect(connCalls().length).toBe(1000); // capped
     setCred("notion", null); // disconnect: the guard throws before any call
     const before = connCalls().length;
     await go("search").catch(() => undefined);

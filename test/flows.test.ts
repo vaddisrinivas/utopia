@@ -26,6 +26,8 @@ vi.mock("../packages/runner/headless", () => ({
   runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("../src/utopia/runtime");
+const { resetBudgets } = await import("../packages/runner/guard");
+const { consent } = await import("../packages/runner/execute");
 const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../packages/runner/flows");
 const { backgroundRun } = await import("../packages/runner/background");
 const { library } = await import("../src/utopia/device");
@@ -38,10 +40,11 @@ const list = (id: string, key: string) => (mem.data.get(id) as Record<string, Ro
 const H = 3_600_000, at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
 
 beforeEach(() => {
+  resetBudgets();
   mem.apps.clear();
   mem.data.clear();
   Object.assign(mem, { gate: null, notes: [], runs: [], told: [], flows: new Set(["tasks", "log"]) });
-  mem.apps.set("tasks", app("tasks", tasks(), { archive: [{ inc: "/n" }], broken: [{ inc: "/n" }], pick: [{ native: "scan", into: "/x" }] }));
+  mem.apps.set("tasks", app("tasks", tasks(), { archive: [{ inc: "/n" }], broken: [{ inc: "/n" }], pick: [{ native: "scan", into: "/x" }], send_digest: [{ inc: "/n" }] }));
   mem.apps.set("log", app("log", { lines: [{ id: "l0", text: "", n: 0 }] }));
   const ls = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) });
@@ -96,7 +99,7 @@ describe("steps", () => {
     runFlows("log", { lines: [] }, { lines: [{ id: "x", text: "Hi" }] });
     expect(mem.runs).toEqual([["tasks", "archive", { id: "x", text: "Hi" }], ["tasks", "broken", { id: "x", text: "Hi" }], ["tasks", "archive", { id: "x", text: "Hi" }]]);
     expect(flowRuns().map((r) => r.text)).toEqual(["Notified: Hi · Ran Tasks › Archive", "Ran Tasks › Broken", "Ran Tasks › Archive"]);
-    await vi.waitFor(() => expect(mem.notes).toContainEqual({ app: "workflows", title: "Rule 1 failed", body: "Tasks has no list" }));
+    await vi.waitFor(() => expect(mem.notes).toContainEqual({ app: "workflows", title: "Rule 1 failed", body: "Tasks has no list", src: { kind: "workflow" } }));
     expect(testFlow({ id: "t", on: "log/lines", run: "tasks/archive" })).toEqual({ ok: true, text: "Would run Tasks › Archive" });
     expect(testFlow({ id: "t", on: "log/lines", run: "tasks/nope" }).text).toBe("The rule runs no action here (tasks/nope).");
     mem.flows.delete("tasks");
@@ -451,5 +454,119 @@ describe("automations (Home Assistant's format)", () => {
     takeYaml("alias: Z\nid: z\ntriggers: []\nactions: []");
     expect((mem.data.get("workflows") as Row).yamlErr).toMatch(/needs a trigger/);
     expect((mem.data.get("workflows") as { flows: Row[] }).flows).toHaveLength(1); // not applied
+  });
+});
+
+describe("what a run records (trace.ts): the values behind each branch, each step's result, what was not reached", () => {
+  const a = { id: "a", title: "Call", done: false };
+  const tick = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0)); };
+  it("keeps the condition's values and which way it went, and the steps done", async () => {
+    rules({ when: "changed", topic: "tasks.tasks", if: { "==": [{ var: "item.done" }, true] }, steps: [{ then: "log/lines", item: { text: "Done {title}" } }, { if: { "==": [{ var: "item.priority" }, "high"] }, do: [{ then: "log/lines", item: { text: "high" } }], else: [] }, { then: "log/lines", item: { text: "end" } }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    const t = flowRuns()[0].trace!;
+    expect(t.ifs[0]).toMatchObject({ values: { "item.done": true }, held: true, unknown: [] });
+    expect(t.ifs[1]).toMatchObject({ values: {}, unknown: ["item.priority"], held: false }); // the field was never there: the run says so
+    expect(t.steps.map((s) => s.status)).toEqual(["done", "done"]);
+    const { summary } = await import("../packages/runner/trace");
+    expect(summary(t)).toContain("item.done = true → yes");
+    expect(summary(t)).toContain("unknown: item.priority");
+  });
+  it("a failure keeps the steps that ran, the one that failed, and how many were not reached", async () => {
+    rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "one" } }, { run: "tasks/broken" }, { then: "log/lines", item: { text: "never" } }, { then: "log/lines", item: { text: "never2" } }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    const r = flowRuns()[0];
+    expect(r.ok).toBe(false);
+    expect(r.trace!.steps.map((s) => s.status)).toEqual(["done", "failed", "skipped", "skipped"]);
+    expect((await import("../packages/runner/trace")).summary(r.trace)).toMatch(/✓ then log\/lines · ✗ run tasks\/broken: Tasks has no list · 2 not reached/);
+  });
+  it("a webhook delivered twice within seconds runs once; two different ones run twice", async () => {
+    const { firstRun } = await import("../packages/runner/trace");
+    expect([firstRun("w", { id: 1 }, undefined, 1000), firstRun("w", { id: 1 }, undefined, 3000), firstRun("w", { id: 2 }, undefined, 3000), firstRun("w", { id: 1 }, undefined, 9000)]).toEqual([true, false, true, true]);
+  });
+  it("a network that blinks is tried again (bounded); a real failure is not", async () => {
+    const { retry } = await import("../packages/runner/trace");
+    let n = 0;
+    expect(await retry(async () => { if (++n < 3) throw new Error("Network error"); return "ok"; }, [1, 1])).toBe("ok");
+    n = 0;
+    await expect(retry(async () => { n++; throw new Error("Network error"); }, [1, 1])).rejects.toThrow("Network error");
+    expect(n).toBe(3);
+    n = 0;
+    await expect(retry(async () => { n++; throw new Error("No list"); }, [1, 1])).rejects.toThrow("No list");
+    expect(n).toBe(1);
+  });
+  it("a run that worked never counts as news: every inbox note but a failure or a place alert is informational", () => {
+    const src = readFileSync("packages/runner/flows.ts", "utf8"), calls = [...src.matchAll(/library\.note\(\{[^\n]*/g)].map((m) => m[0]);
+    expect(calls.length).toBeGreaterThanOrEqual(4);
+    for (const c of calls) expect(/info: true|failed`/.test(c) || /^library\.note\(\{ app: "workflows", title, body \}\)/.test(c), c).toBe(true); // the place one (syncPlaces) is the person's own alert
+  });
+});
+
+describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing, audit", () => {
+  const a = { id: "a", title: "Call", done: false };
+  const tick = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0)); };
+  const lines = () => ((mem.data.get("log") as { lines?: unknown[] } | undefined)?.lines ?? []).length;
+  it("a failed run puts back what it changed, and keeps what it replaced", async () => {
+    const before = lines();
+    rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "one" } }, { run: "tasks/broken" }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    const r = flowRuns()[0];
+    expect(r.ok).toBe(false);
+    expect(r.text).toMatch(/put back \(log\)/);
+    expect(lines()).toBe(before);
+    const { flowUndo } = await import("../packages/runner/flows");
+    expect(flowUndo()[0]).toMatchObject({ app: "log" }); // the half-done state is kept, not lost
+  });
+  it("the run says what triggered it", async () => {
+    rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "x" } }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(flowRuns()[0].by).toBe("changed");
+  });
+  it("one from outside, or changed since approved, doesn't run until reviewed", async () => {
+    const { approve } = await import("../packages/runner/guard");
+    const flow = { id: "r0", name: "Rule 0", when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "x" } }] };
+    mem.data.set("workflows", { flows: [{ ...flow, from: "catalog" }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(flowRuns()).toHaveLength(0);
+    const { heldFlows } = await import("../packages/runner/flows");
+    expect(heldFlows().map((f) => f.id)).toEqual(["r0"]);
+    approve({ ...flow, from: "catalog" });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(flowRuns()).toHaveLength(1);
+  });
+  it("an irreversible step needs a standing approval", async () => {
+    const { approve } = await import("../packages/runner/guard");
+    const flow = { id: "r0", name: "Rule 0", when: "changed", topic: "tasks.tasks", steps: [{ run: "tasks/send_digest" }] };
+    rules(flow);
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(flowRuns()[0].text).toMatch(/can't be undone/);
+    approve({ ...flow }, true);
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    expect(flowRuns()[0].text).not.toMatch(/can't be undone/); // it ran
+  });
+});
+
+describe("one engine, consent per caller (execute.ts)", () => {
+  it("a tap always runs; the AI and outside callers need a yes for what takes something away", () => {
+    expect(consent("tap", "tasks", "delete_all").ok).toBe(true);
+    expect(consent("ai", "tasks", "delete_all").ok).toBe(false);
+    expect(consent("ai", "tasks", "delete_all", { approved: true }).ok).toBe(true);
+    expect(consent("outside", "tasks", "add_task").ok).toBe(true);
+    expect(consent("outside", "tasks", "clear_done").ok).toBe(false);
+  });
+  it("an outside caller runs only what the app declares callable", () => {
+    expect(consent("outside", "tasks", "private_thing", {}, false).ok).toBe(false);
+  });
+  it("a workflow needs its standing approval for steps that can't be undone", () => {
+    expect(consent("workflow", "mailer", "send_email").ok).toBe(false);
+    expect(consent("workflow", "mailer", "send_email", { standing: true }).ok).toBe(true);
+    expect(consent("workflow", "tasks", "add_task").ok).toBe(true);
   });
 });

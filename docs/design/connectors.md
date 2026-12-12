@@ -89,8 +89,10 @@ with CORS. Phones and services that answer browsers never use it.
   what is sent and what comes back. It never logs or stores headers or bodies. Settings says so; use a relay you run.
 - **Where it may go**: https only, under the `base` sent with the call (no `..`, no other origin), and either a built-in
   connector's origin or a public host name (no IP literal in any form, checked with `ipaddr.js`; no `localhost`, `.local`, `.internal`, `.lan`, no dotless
-  name), so the relay is no way into its own network. DNS that points a public name at a private address isn't checked.
-  No redirects are followed. `RELAY_FWD=builtin` keeps it to the built-in connectors' services; `RELAY_FWD=off` turns it off.
+  name), so the relay is no way into its own network. For a host that is not built in, the relay resolves the name (every address) and
+  refuses it if any is private, loopback, link-local (cloud metadata too), CGNAT, ULA, multicast, unspecified or reserved; it then connects only to an
+  address it checked, so DNS rebinding can't swap it. No redirects are followed. `RELAY_FWD` defaults to `builtin`, which keeps it to the built-in
+  connectors' services; `RELAY_FWD=on` also allows a connector's own base (public addresses only); `RELAY_FWD=off` turns it off.
   Anyone who knows the relay's address can use `/fwd` as an https forwarder: keep the relay private (e.g. on Tailscale).
 - **Caps**: as a direct call: 15 s, answers over 1 MB are cut off (the device's call fails); requests up to 2 MB.
   The relay's own refusals come back with an `x-relay-error` header: "Your relay refused it: …".

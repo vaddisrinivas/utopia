@@ -6,7 +6,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { theme } from "../renderer/theme";
 import { lh } from "./strings";
 import { Banner, Btn, Empty, Field, Muted, Sheet, page } from "../renderer/ui";
-import { assistant, asking, lastBrain, type Changed } from "../utopia/agent";
+import { assistant, asking, lastBrain, reversible, type Changed } from "../utopia/agent";
+import { addSpend, spendOf, spendText } from "../utopia/spend";
 import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
 import { meter, meterText, type Meter } from "../utopia/freehand";
 import { SaveTo, createRoute } from "./saveAnswer";
@@ -20,6 +21,8 @@ let t0 = 0;
 const metered = { messageMetadata: ({ part }: { part: { type: string; totalUsage?: object } }) => part.type === "start" ? ((t0 = Date.now()), undefined) : part.type === "finish" ? { meter: meter(part.totalUsage ?? {}, lastBrain?.where === "cloud" ? library.model() || lastBrain.ai.name : "", Date.now() - t0) } : undefined };
 const transport: ChatTransport<UIMessage> = { sendMessages: (o) => new DirectChatTransport({ agent: assistant({ messages: o.messages, cloud: cloudNow })!, ...(metered as object) }).sendMessages(o as never), reconnectToStream: async () => null };
 const brains = new Map<string, string>(); // answer id → which brain gave it
+/** How many of an answer's steps wait for a tap: reviewed together, allowed together. */
+const pending = (m: UIMessage) => m.parts.filter((p) => isToolUIPart(p) && p.state === "approval-requested").length;
 const said = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
 
 export default function Chat() {
@@ -30,7 +33,7 @@ export default function Chat() {
   useEffect(() => void probeDevice().then(() => probed(true)), []);
   const key = !!assistant();
   const { messages: msgs, sendMessage, addToolApprovalResponse, status, error } = useChat({ transport, sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
-    onFinish: ({ message }) => (lastBrain && brains.set(message.id, lastBrain.label), setTimeout(() => scroll.current?.scrollToEnd(), 50)) });
+    onFinish: ({ message }) => { const m = (message.metadata as { meter?: Meter } | undefined)?.meter; if (m) addSpend(m); if (lastBrain) brains.set(message.id, lastBrain.label); setTimeout(() => scroll.current?.scrollToEnd(), 50); } });
   const busy = status === "submitted" || status === "streaming";
   const { q } = useLocalSearchParams<{ q?: string }>(), asked = useRef(false); // typed on Home: send it straight away, once
   useEffect(() => { if (q && key && !asked.current) { asked.current = true; void sendMessage({ text: q }); } }, [q, key, sendMessage]);
@@ -51,7 +54,7 @@ export default function Chat() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
-      <Stack.Screen options={{ title: w("Ask Utopia") }} />
+      <Stack.Screen options={{ title: w("Ask Utopia"), presentation: "modal" }} /* a sheet over the screen you were on: its form and place stay where they are */ />
       <ScrollView ref={scroll as never} contentContainerStyle={[page, { paddingBottom: 24 }]} keyboardShouldPersistTaps="handled">
         {!key ? (
           <Empty icon="key" note={w("Add an AI key or server to run your apps by chat.")}>
@@ -73,9 +76,11 @@ export default function Chat() {
               if (p.state === "approval-requested") return (
                 <View key={j} style={{ backgroundColor: c.surface, borderRadius: r.lg, padding: s(3), gap: s(2) }}>
                   <Text style={{ color: c.text, fontSize: t.md }}>{asking(getToolName(p), p.input)}</Text>
+                  <Muted>{{ undo: w("You can undo this."), away: w("This can't be undone here."), outside: w("This changes an outside service: undoing it means making a change there.") }[reversible(getToolName(p))]}</Muted>
                   <View style={{ flexDirection: "row", gap: s(2) }}>
                     <Btn small kind="primary" label={w("Allow")} onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: true })} />
                     <Btn small kind="ghost" label={w("Don't")} onPress={() => void addToolApprovalResponse({ id: p.approval.id, approved: false })} />
+                    {pending(m) > 1 ? <Btn small kind="ghost" label={w("Allow all {n}", { n: pending(m) })} onPress={() => m.parts.forEach((x) => isToolUIPart(x) && x.state === "approval-requested" && void addToolApprovalResponse({ id: x.approval.id, approved: true }))} /> : null}
                   </View>
                 </View>
               );
@@ -102,6 +107,7 @@ export default function Chat() {
           </View>
         ))}
         {busy ? <Muted>{w("Thinking…")}</Muted> : null}
+        {msgs.length && spendOf().requests ? <Muted>{w("This month on your key: {text}", { text: spendText(spendOf()) })}</Muted> : null}
         {error ? <Banner>{error.message.split("\n")[0]}</Banner> : null}
       </ScrollView>
       <Sheet open={saving >= 0} onClose={() => setSaving(-1)} panel>

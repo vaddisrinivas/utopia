@@ -15,11 +15,15 @@ vi.mock("../src/utopia/device", () => ({
   native: async () => undefined, power: async () => null, net: async () => ({ online: true, wifi: true }), onPower: () => () => undefined, onNet: () => () => undefined,
 }));
 vi.mock("../packages/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async () => ({ ok: true, text: "" }) }));
+// non-built-in services go through undici (a pinned socket): here it answers from the stubbed global fetch like the built-in ones
+vi.mock("undici", async (orig) => ({ ...(await orig<typeof import("undici")>()), fetch: (...a: Parameters<typeof fetch>) => globalThis.fetch(...a) }));
 vi.mock("../src/utopia/log", () => ({ log: (_a: string, _k: string, m: string) => void mem.logs.push(m) }));
 
 const { allowApp, callConnector, fwdRefusal, relayFor, setBuiltIns, setCred, setRelayOn } = await import("../src/utopia/connectors");
 const { checkWhens } = await import("../packages/runner/flows");
-const { drainHooks, hookAddress } = await import("../packages/runner/webhooks");
+const { drainHooks, hookAddress, hookSecret } = await import("../packages/runner/webhooks");
+const { signHook } = await import("../packages/runner/guard");
+const signed = (o: Record<string, unknown>) => JSON.stringify(signHook(hookSecret(), o));
 
 const real = globalThis.fetch, dir = mkdtempSync(join(tmpdir(), "relay-conn-"));
 let url = "", server: { close(): void };
@@ -35,6 +39,7 @@ const route = (async (u, init = {}) => {
 
 beforeAll(async () => {
   process.env.RELAY_DIR = dir;
+  process.env.RELAY_FWD = "on";
   // @ts-expect-error tsx-only script path
   const { relay } = await import("../scripts/relay.mts");
   await new Promise<void>((r) => relay.listen(0, r));
@@ -105,11 +110,11 @@ describe("/hook: webhooks sealed to this device", () => {
     const at = hookAddress();
     expect(at).toMatch(new RegExp(`^${url}/hook/[0-9a-f]{64}$`));
     await settle(); // registered
-    expect((await real(at, { method: "POST", body: JSON.stringify({ title: "Order 42 shipped" }) })).status).toBe(202);
-    expect((await real(at, { method: "POST", body: "plain words" })).status).toBe(202);
+    expect((await real(at, { method: "POST", body: signed({ title: "Order 42 shipped" }) })).status).toBe(202);
+    expect((await real(at, { method: "POST", body: "plain words" })).status).toBe(202); // the relay keeps it; the device refuses it (unsigned)
     const stored = readdirSync(join(dir, "hooks")).map((f) => readFileSync(join(dir, "hooks", f), "utf8")).join();
     expect(stored).not.toMatch(/Order 42|plain words/);
-    expect(await drainHooks()).toEqual([{ title: "Order 42 shipped" }, { text: "plain words" }]);
+    expect(await drainHooks()).toEqual([{ title: "Order 42 shipped" }]); // an unsigned post is dropped, and logged
     expect(await drainHooks()).toEqual([]);
   });
 
@@ -119,7 +124,7 @@ describe("/hook: webhooks sealed to this device", () => {
     expect((await real(at, { headers: { "x-hook-key": "guess" } })).status).toBe(403);
     expect((await real(at, { method: "POST", body: "x".repeat(20_000) })).status).toBe(413);
     expect((await real(`${url}/hook/${"a".repeat(64)}`, { method: "POST", body: "{}" })).status).toBe(404);
-    for (let i = 0; i < 50; i++) await real(at, { method: "POST", body: "{}" });
+    for (let i = 0; i < 50; i++) await real(at, { method: "POST", body: signed({ i }) });
     expect((await real(at, { method: "POST", body: "{}" })).status).toBe(429);
     expect(await drainHooks()).toHaveLength(50);
     expect((await real(at, { method: "PUT", body: JSON.stringify({ lock: "b".repeat(64) }) })).status).toBe(409); // nobody takes it over
@@ -167,8 +172,8 @@ describe("workflow triggers from outside", () => {
     rules({ when: "webhook", text: "Hook: {title}" }, { when: "webhook", field: "kind", is: "order", text: "Order {id}" });
     const at = hookAddress();
     await new Promise((r) => setTimeout(r, 50));
-    await real(at, { method: "POST", body: JSON.stringify({ title: "Hi", kind: "note" }) });
-    await real(at, { method: "POST", body: JSON.stringify({ title: "Buy", kind: "order", id: 7, items: [1] }) });
+    await real(at, { method: "POST", body: signed({ title: "Hi", kind: "note" }) });
+    await real(at, { method: "POST", body: signed({ title: "Buy", kind: "order", id: 7, items: [1] }) });
     await checkWhens(T);
     await checkWhens(T + 1);
     const runs = (JSON.parse(localStorage.getItem("utopia:flowRuns")!) as { text: string }[]).map((r) => r.text).reverse();

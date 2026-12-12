@@ -162,7 +162,7 @@ describe("the long-press menu", () => {
   it("opens on right-click or Shift+F10; Move to… New folder takes a name; Pin keeps today's pins", () => {
     render(<Home />);
     fireEvent.contextMenu(screen.getByLabelText("Notes"));
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")).filter((l) => l !== "Close")).toEqual(["Pin", "Move to…", "Share", "Change icon", "Remove"]);
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")).filter((l) => l !== "Close")).toEqual(["Pin", "Move to…", "Archive", "Share", "Change icon", "Remove"]);
     press("Pin");
     expect(library.pinned()).toEqual(["notes"]);
     fireEvent.keyDown(screen.getByLabelText("Notes"), { key: "F10", shiftKey: true });

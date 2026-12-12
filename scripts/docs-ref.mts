@@ -10,14 +10,19 @@ import yaml from "js-yaml";
 import { fileURLToPath } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
 import { CONNECTORS } from "../packages/connectors/index";
-import { EVERY, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../src/utopia/package";
+import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../src/utopia/package";
 import { STARTERS } from "../src/utopia/starters";
 import { TYPES } from "../src/utopia/types";
 import type { Connector } from "../src/utopia/connector";
+import { LANGUAGE } from "./language.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const fill = { LEVEL, ROLES: ROLES.join(", "), EVERY: EVERY.join(", ") } as Record<string, unknown>;
+
 const TEXT = yaml.load(readFileSync(join(root, "docs/reference-text.yaml"), "utf8").replace(/\$\{(\w+)\}/g, (_, k: string) => String(fill[k]))) as Record<string, Record<string, string>>;
+// The ops and Utopia/kit components are described in packages/spec/language.yaml, the rest here.
+TEXT.ops = Object.fromEntries(Object.entries(LANGUAGE.ops).map(([k, o]) => [k, o.doc]));
+Object.assign(TEXT.components, Object.fromEntries(Object.entries(LANGUAGE.components).map(([k, c]) => [k, c.doc])));
 const need = <T = string,>(what: string, keys: readonly string[], key: string): Record<string, T> => {
   const map = TEXT[key] as Record<string, T>, missing = keys.filter((k) => !(k in map)), extra = Object.keys(map).filter((k) => !keys.includes(k));
   if (missing.length) throw new Error(`docs-ref: no description for ${what}: ${missing.join(", ")} (add it in docs/reference-text.yaml)`);
@@ -223,7 +228,7 @@ ${Object.values(TYPES).map((t) => `## ${t.label} (\`${t.id}\`)\n\n${table(["Fiel
 
 ## Field types
 
-text, longtext, number, choice, bool, date, image, url.
+${FIELD_TYPES.join(", ")}. An \`id\` is text that is never turned into a number, summed or reformatted: use it for zip codes, account numbers, SKUs and references to another list's row.
 `);
 
 const index = page("Reference", "Generated from the code: the app file format and everything apps can use.", `
@@ -246,7 +251,7 @@ export const parse = (md: string): Meta => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(md), head = Object.fromEntries((m?.[1] ?? "").split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   return { title: head.title ?? "", summary: head.summary ?? "", body: (m ? md.slice(m[0].length) : md).replace(/<!--[\s\S]*?-->\n*/g, "").trim() };
 };
-const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "app-logic", "action-links", "home", "themes-accessibility", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "mcp", "health", "barcodes", "devices"];
+const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "app-logic", "action-links", "home", "themes-accessibility", "accessibility-conformance", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "bots", "mcp", "health", "barcodes", "devices"];
 /** A PNG's width and height, from its IHDR chunk. Screenshots are PNG only. */
 const size = (f: string): [number, number] => {
   const b = readFileSync(f);

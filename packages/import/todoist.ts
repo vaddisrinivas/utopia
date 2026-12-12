@@ -10,7 +10,8 @@ function fromJson(text: string): ImportRow[] {
   const items = Array.isArray(root) ? root : Array.isArray((root as { items?: unknown })?.items) ? (root as { items: unknown[] }).items : [];
   return items.filter((it): it is Record<string, unknown> => !!it && typeof it === "object").map((it) => {
     const due = it.due as { date?: string; string?: string } | string | null | undefined;
-    const row: ImportRow = { title: str(it.content) };
+    const row: ImportRow = { title: str(it.content), $raw: it };
+    if (it.id != null) row.externalId = str(it.id);
     if (it.description) row.notes = str(it.description);
     const d = typeof due === "string" ? due : due?.date ?? due?.string;
     if (d) row.due = d;
@@ -29,6 +30,7 @@ function fromCsv(text: string): ImportRow[] {
   const at = (r: string[], k: string) => (idx[k] != null ? r[idx[k]] ?? "" : "");
   return rows.filter((r) => (idx.TYPE == null ? true : at(r, "TYPE").toLowerCase() === "task") && at(r, "CONTENT").trim()).map((r) => {
     const row: ImportRow = { title: at(r, "CONTENT") };
+    if (at(r, "ID")) row.externalId = at(r, "ID");
     if (at(r, "DESCRIPTION")) row.notes = at(r, "DESCRIPTION");
     if (at(r, "DATE")) row.due = at(r, "DATE");
     if (at(r, "PRIORITY")) row.priority = Number(at(r, "PRIORITY")) || at(r, "PRIORITY");

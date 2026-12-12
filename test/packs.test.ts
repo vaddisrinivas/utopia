@@ -1,4 +1,5 @@
 // Packs (src/utopia/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
+import { catalogApps } from "../scripts/lib/catalog";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +22,8 @@ const { library } = await import("../src/utopia/device");
 const { folders, newFolder } = await import("../src/utopia/home");
 const { getPack, packs, told } = await import("../src/shell/sys/discover");
 
-const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));
+const load = (id: string): UtopiaPackage => parsePackage(structuredClone(catalog.get(id)!));
 const file = JSON.parse(readFileSync("packs/meetings.pack.json", "utf8"));
 const meetings = parsePack(file, "meetings").pack;
 const APPS = ["meeting-agenda-notes", "meeting-action-items", "decision-log", "workflows"];
@@ -95,7 +97,7 @@ describe("packs.json at publish", () => {
 
   it("every pack in packs/ passes against the apps in apps/, warning-free", () => {
     const files = readdirSync("packs").filter((f) => f.endsWith(".pack.json")).map((f): [string, string] => [f, readFileSync(`packs/${f}`, "utf8")]);
-    const { packs: all, notes } = catalogPacks(files, new Set(readdirSync("apps").map((f) => f.replace(/\.utopia\.json$/, ""))));
+    const { packs: all, notes } = catalogPacks(files, new Set(catalogApps().map((p) => p.utopia.id)));
     expect(notes).toEqual([]);
     expect(all.length).toBe(files.length);
     for (const id of all.flatMap((k) => k.apps)) expect(() => load(id)).not.toThrow();

@@ -32,7 +32,26 @@ export function exportCsv(pkg: UtopiaPackage, data: JsonObject | undefined, list
 }
 
 
-export type Import = { mapped: string[]; unknown: string[]; items: Record<string, unknown>[] };
+/** Nothing the file said is thrown away: columns with no field, the file's own record, and a value before it was converted go to the item's `$raw` (a sidecar the app ignores, kept by backup and JSON export). */
+export function keepRaw(item: Record<string, unknown>, row: Record<string, unknown>, unmapped: string[], original: Record<string, unknown> = {}) {
+  const columns = Object.fromEntries(unmapped.filter((k) => row[k] !== undefined).map((k) => [k, row[k]])), raw = { ...(row.$raw !== undefined ? { record: row.$raw } : {}), ...(Object.keys(columns).length ? { columns } : {}), ...(Object.keys(original).length ? { original } : {}) };
+  return Object.keys(raw).length ? { ...item, $raw: raw } : item;
+}
+
+export type Import = { mapped: string[]; unknown: string[]; lost: string[]; items: Record<string, unknown>[] };
+
+/** What a CSV export leaves out of this list: item keys that aren't columns, ids and times, other lists, and what a single cell can't hold. */
+export function exportLoss(pkg: UtopiaPackage, data: JsonObject | undefined, list: string): string[] {
+  const cols = columns(pkg, data, list), items = Array.isArray(data?.[list]) ? (data![list] as unknown[]).filter(isObj) : [];
+  const extra = [...new Set(items.flatMap((it) => Object.keys(it)))].filter((k) => !HIDDEN.has(k) && !(k in cols));
+  const pics = Object.entries(cols).filter(([, t]) => t === "image").map(([f]) => f);
+  return [
+    ...extra.map((k) => `field ${k} (it is not one of the list's columns)`),
+    ...pics.map((f) => `pictures in ${f} (only their addresses are written)`),
+    "item ids and edit times (importing again adds new items)",
+    ...Object.keys(data ?? {}).filter((k) => k !== list && Array.isArray(data![k]) && (data![k] as unknown[]).length).map((k) => `list ${k} (one CSV holds one list)`),
+  ];
+}
 /** Columns match fields by header name, any case. Unknown columns are listed and skipped; an empty cell leaves the field out. Every item gets a new id. */
 export function parseImport(pkg: UtopiaPackage, data: JsonObject | undefined, list: string, text: string): Import {
   const shape = columns(pkg, data, list), byName = new Map(Object.keys(shape).map((k) => [k.toLowerCase(), k]));
@@ -41,11 +60,26 @@ export function parseImport(pkg: UtopiaPackage, data: JsonObject | undefined, li
   const map = head.map((h) => byName.get(h.trim().toLowerCase())), mapped = [...new Set(map.filter((x): x is string => !!x))];
   const unknown = head.filter((h, i) => !map[i] && h.trim());
   if (!mapped.length) throw new Error(`No column matches ${list}: expected ${Object.keys(shape).join(", ")}`);
-  const items = rows.map((r) => ({ id: newId(), ...Object.fromEntries(map.flatMap((f, i) => (f && (r[i] ?? "") !== "" ? [[f, coerce(r[i], shape[f])]] : []))) }));
-  return { mapped, unknown, items };
+  const ext = head.findIndex((h) => /^(external ?id|id)$/i.test(h.trim())), isKey = (h: string) => /^(external ?id|id)$/i.test(h.trim()); // the source's own key for the row: importing again updates it in place
+  const items = rows.map((r) => {
+    const item: Record<string, unknown> = { id: ext >= 0 && r[ext] ? `csv-${r[ext].replace(/[^\w.-]+/g, "_")}` : newId() }, original: Record<string, unknown> = {}, row: Record<string, unknown> = {};
+    head.forEach((h, i) => { if (!map[i] && h.trim() && !isKey(h) && (r[i] ?? "") !== "") row[h] = r[i]; });
+    map.forEach((f, i) => { if (f && (r[i] ?? "") !== "") { item[f] = coerce(r[i], shape[f]); if (JSON.stringify(item[f]) !== JSON.stringify(r[i])) original[f] = r[i]; } });
+    return keepRaw(item, row, Object.keys(row), original); // nothing the file said is thrown away
+  });
+  const left = unknown.filter((h) => !isKey(h));
+  return { mapped, unknown: left, lost: left.map((h) => `column ${h} (kept with each item in $raw)`), items };
 }
 
-/** The data with the list extended (Append) or swapped (Replace). */
-export const withItems = (data: JsonObject | undefined, list: string, items: Record<string, unknown>[], how: "append" | "replace"): JsonObject => ({
-  ...data, [list]: [...(how === "append" && Array.isArray(data?.[list]) ? (data![list] as unknown[]) : []), ...items],
-}) as JsonObject;
+/** The data with the list extended (Append) or swapped (Replace). Appending an item whose id is already there is the same item: fields it lacked are filled in, and where the file says something different the person's value stays and the file's goes to `$alt` (both kept, nothing overwritten silently). Importing the same file twice adds nothing. */
+export const withItems = (data: JsonObject | undefined, list: string, items: Record<string, unknown>[], how: "append" | "replace"): JsonObject => {
+  const had = how === "append" && Array.isArray(data?.[list]) ? (data![list] as unknown[]) : [], fresh = new Map(items.map((it) => [it.id, it]));
+  const seen = new Set<unknown>(), same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const kept = had.map((it) => {
+    if (!isObj(it) || !fresh.has(it.id)) return it;
+    seen.add(it.id);
+    const { $raw, $alt, ...row } = fresh.get(it.id)!, mine = it as Record<string, unknown>, differs = Object.entries(row).filter(([k, v]) => k !== "id" && k !== "at" && k in mine && !same(mine[k], v));
+    return { ...row, ...mine, ...($raw !== undefined && !("$raw" in mine) ? { $raw } : {}), ...(differs.length ? { $alt: { ...(isObj(mine.$alt) ? mine.$alt : {}), ...Object.fromEntries(differs) } } : {}) };
+  });
+  return { ...data, [list]: [...kept, ...items.filter((it) => !seen.has(it.id))] } as JsonObject;
+};

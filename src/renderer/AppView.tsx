@@ -1,8 +1,10 @@
 import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
+import { pick } from "../utopia/platform";
 import type { AppRuntime } from "../utopia/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
 import { A2uiSurface } from "./Surface";
+import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale } from "../shell/strings";
@@ -17,7 +19,7 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
   return (
     <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
       <KitBridge.Provider value={runtime}>
-        <A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} />
+        <Explainable runtime={runtime}><A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Explainable>
       </KitBridge.Provider>
     </KitHosts.Provider>
   );
@@ -28,7 +30,7 @@ export function AppPage({ children, ...props }: ScrollViewProps & { children: Re
   const [page] = useState(scroller), hold = useCallback((v: HostInstance | null) => page.hold(v), [page]);
   return (
     <VirtualPage.Provider value={page}>
-      <ScrollView scrollEventThrottle={32} {...props} onLayout={(e) => page.moved(undefined, e.nativeEvent.layout.height)} onScroll={(e) => page.moved(e.nativeEvent.contentOffset.y, e.nativeEvent.layoutMeasurement.height)}>
+      <ScrollView scrollEventThrottle={32} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode={pick<"interactive" | "on-drag">({ ios: "interactive" }, "on-drag")} {...props} onLayout={(e) => page.moved(undefined, e.nativeEvent.layout.height)} onScroll={(e) => page.moved(e.nativeEvent.contentOffset.y, e.nativeEvent.layoutMeasurement.height)}>
         <View ref={hold} onLayout={() => page.moved()}>{children}</View>
       </ScrollView>
     </VirtualPage.Provider>

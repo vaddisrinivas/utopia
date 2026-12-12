@@ -96,10 +96,18 @@ The relay never sees a token.
 not push. A **Mac/Windows** runner can push *to* the owner's phones but cannot be pushed to itself. Push needs an EAS project id
 (`app.json` `extra.eas.projectId`), empty by default (O3): without one, `registerPush()` says push is off rather than throwing.
 
-**After-landing integration.** `scripts/runner.mts` builds `pushNative(expoPush(...))` and keeps it ready as `toPush`. It loads
-the device background path through a guard, because the app's native modules (`expo-*`) don't resolve under a bare `node`/`tsx`
-on a Pi — run the runner under the app's headless build (the same module stubs the app uses off-device) so those imports resolve,
-and have that build route the device's `native` to `toPush`. Tapping a push can open the app or run a P8 action link, gated by
-the SAME per-app "Links can run actions" switch (off by default) — wire `startPushTaps()` (`packages/native/pushTaps.ts`) next to
-`startReminders()` in the root layout. The loop, config, store, the sender, the token registry and the tap handler are complete
-and tested (`test/runner.test.ts`, `test/push.test.ts`, `test/pushtaps.test.ts`).
+**Integration.** `scripts/runner.mts` builds `pushNative(expoPush(...))` and keeps it ready as `toPush`. The app's phone-only packages (`expo-*`,
+`react-native`) resolve to stand-ins in plain Node (`node-register.mjs`, `stub.cjs`; the same stubs the tests use), so the device background
+path loads under `tsx` with no separate build. A pass that fails counts as a failure (see `/health`). Tapping a push can open the app or run a P8 action
+link, gated by the SAME per-app "Links can run actions" switch (off by default). The loop, config, store, health, the sender and the token registry are tested
+(`test/runner.test.ts`, `test/push.test.ts`, `test/pushtaps.test.ts`).
+
+## Health and Docker
+
+`UTOPIA_HEALTH_PORT` serves `GET /health` on 127.0.0.1: 200 while passes run on time and the last one worked, else 503. `docker/runner.Dockerfile` and
+`docker/relay.Dockerfile` use it as the HEALTHCHECK; data is the `/data` volume; both run as `node` on a read-only root. `docker/compose.yml` runs the pair.
+The store saves by writing a new file and renaming it over the old one; a file it can't read is kept as `<file>.corrupt`, never overwritten.
+
+## Pipelines
+
+`packages/runner/pipeline.ts` runs tool steps in order with typed hand-offs (each step names a guard for its input and result), progress, cancel (an `AbortSignal`), run history (last 50) and resume after a restart (`interrupted()`, then `runPipeline(name, steps, input, { resume: id })`). It is a layer workflows call, not a second engine: no triggers or consent here. Steps get a copy of their input; the saved run keeps the original, so cancel or failure loses nothing. An outside send goes through `ctx.once(key, send)`: a done-marker is saved, and `send` receives `<runId>:<key>` to pass on as an idempotency key, so a retry or resume never sends twice (a crash between the send and its marker can repeat one send; the key lets the other end drop it). Tests: `test/pipeline.test.ts`.

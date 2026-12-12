@@ -1,0 +1,27 @@
+import { readFileSync, existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { DATA_FLOWS } from "../src/shell/dataFlow";
+
+describe("what leaves the device (H083)", () => {
+  it("every row names code that exists and still makes a network call", () => {
+    for (const f of DATA_FLOWS) {
+      expect(existsSync(f.code), f.id).toBe(true);
+      expect(readFileSync(f.code, "utf8"), f.id).toMatch(/fetch\(|WebSocket|Linking\.openURL/);
+    }
+  });
+  it("ids are unique and every row says what leaves, where to and how to stop it", () => {
+    expect(new Set(DATA_FLOWS.map((f) => f.id)).size).toBe(DATA_FLOWS.length);
+    for (const f of DATA_FLOWS) for (const k of ["feature", "leaves", "to", "off"] as const) expect(f[k].length, `${f.id}.${k}`).toBeGreaterThan(3);
+  });
+  it("the privacy page lists every feature of the table", () => {
+    const page = readFileSync("docs/guide/privacy.md", "utf8");
+    for (const f of DATA_FLOWS) expect(page, f.feature).toContain(`| ${f.feature} |`);
+  });
+  it("no other module in src/utopia that sends requests is missing from the table", () => {
+    const known = new Set(DATA_FLOWS.map((f) => f.code.split("/").pop()));
+    const skip = new Set(["package.ts", "prompt.ts", "skills.gen.ts", "richtext.ts", "calendar.ts", "clouds.ts", "bridge.ts", "googleNative.ts", "bundled.web.ts", "osModes.ts", "connectors.ts", "mirrors.ts", "text3d.ts"]); // text3d.ts: its calls are the connector row, and the one direct fetch downloads the model from the provider (no key, nothing sent); connectors.ts runs the connector row\'s calls; mirrors.ts only picks the origin of tool packs and the catalog
+    const { readdirSync } = require("node:fs") as typeof import("node:fs");
+    const extra = readdirSync("src/utopia").filter((n) => n.endsWith(".ts") && !known.has(n) && !skip.has(n) && /\bfetch\(/.test(readFileSync(`src/utopia/${n}`, "utf8")));
+    expect(extra).toEqual([]);
+  });
+});

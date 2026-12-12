@@ -83,7 +83,9 @@ The owner can:
 - **Remove** someone. The share moves to a new code that only the remaining people receive. Nobody needs a new link.
 - **Stop sharing**. The share closes for everyone. Each person keeps their own copy of the data.
 
-Anyone else can tap **Leave**. Their data stays on their device.
+Anyone else can tap **Leave**. An editor's last changes are sent first, so nothing they made stays only on their phone. Their copy of the data stays on their device.
+
+**Nobody loses data to a leave, a removal or a new code.** Each person keeps the whole copy they have. What a removed person added before they were removed stays with everyone else. What the others had not sent yet is sent on the new code by their own devices. Only the removed person's changes made after the last sync stay on their device alone.
 
 **Sync now** forces an update. It also happens on its own.
 

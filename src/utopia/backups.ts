@@ -6,12 +6,13 @@ import { CLOUDS, openCloud, type Cloud } from "./clouds";
 import { library } from "./device";
 import type { Store } from "./folder";
 import { log } from "./log";
+import { homeStore } from "./sealed";
 import { openFolder } from "../../packages/native/store";
 
 export type Target = "file" | "folder" | Cloud;
 export const TARGETS: Target[] = ["file", "folder", "onedrive", "dropbox"];
 /** This device's choice (never synced: each device backs up itself on its own schedule). `last` and `fail` are what happened. */
-export type Plan = { to: Target; every: "off" | "day" | "week"; keep: number; seal: boolean; last?: { at: number; to: string }; fail?: { at: number; msg: string } };
+export type Plan = { to: Target; every: "off" | "day" | "week"; keep: number; seal: boolean; last?: { at: number; to: string; verified?: boolean }; fail?: { at: number; msg: string } };
 const KEY = "utopia:autoBackup", HOUR = 3_600_000, PERIOD = { day: 24 * HOUR, week: 7 * 24 * HOUR };
 
 export function plan(): Plan {
@@ -32,11 +33,12 @@ const stamp = (n: string) => n.replace(/\D/g, "").padEnd(14, "0");
 /** The backups in a store, newest first. Nothing else there (the library's own files, your files) counts. */
 export const listBackups = async (s: Store) => (await s.list()).filter((n) => NAME.test(n)).sort((a, b) => stamp(b).localeCompare(stamp(a)));
 
-/** Writes one, reads it back, then trims to the newest `keep` (to the service's trash where it has one: Drive, OneDrive, Dropbox). Its name. */
+/** Writes one, reads it back and opens it (a sealed one proves its key; every app is checked), then trims to the newest `keep` (to the service's trash where it has one: Drive, OneDrive, Dropbox). Its name. */
 export async function backupTo(s: Store, text: string, keep = 10, now = new Date()) {
   const name = timedName(now);
   await s.write(name, text);
   if ((await s.read(name)) !== text) throw new Error(`Couldn't save ${name} to ${s.name}`);
+  parseBackup(text); // what was just read back must open: a backup that won't restore is no backup, and the old ones stay
   for (const old of (await listBackups(s)).slice(Math.max(1, keep))) await s.remove(old);
   return name;
 }
@@ -47,7 +49,7 @@ export const readBackup = async (s: Store, name: string) => {
 };
 
 /** The target as a Store; `ask` may show a sign-in or a permission prompt (a tap). Null when it isn't connected. */
-export const openTarget = (t: Exclude<Target, "file">, ask = false): Promise<Store | null> => (t === "folder" ? openFolder(ask) : Promise.resolve(openCloud(t)));
+export const openTarget = async (t: Exclude<Target, "file">, ask = false): Promise<Store | null> => homeStore(t === "folder" ? await openFolder(ask) : openCloud(t), library.vaultCode());
 
 /** Backs up now to the chosen target, and remembers when and where. */
 export async function backupNow(ask = false) {
@@ -58,7 +60,7 @@ export async function backupNow(ask = false) {
     if (!s) throw new Error(`Connect ${targetName(p.to) || "a folder"} first`);
     await backupTo(s, backupText(p.seal), p.keep);
   }
-  setPlan({ last: { at: Date.now(), to: targetName(p.to) }, fail: undefined });
+  setPlan({ last: { at: Date.now(), to: targetName(p.to), verified: p.to !== "file" }, fail: undefined }); // a store's backup was read back and opened; a file went out of reach
 }
 
 /** Due: on, not a file (that needs a tap), a period since the last (an hour's slack, so daily stays daily), not failed within the hour. */

@@ -1,0 +1,51 @@
+{
+  "name": "Sync",
+  "description": "Where your data is: saved on this device, uploaded, waiting or in conflict. What to check when sync stops.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-sync",
+    "icon": "🔄",
+    "actions": {
+      "now": [{"native": "sys.sync.now", "into": "/msg"}],
+      "check": [{"native": "sys.sync.check", "into": "/msg"}],
+      "copy": [{"native": "sys.sync.copy", "into": "/msg"}],
+      "conflicts": [{"native": "sys.sync.conflicts"}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"msg": ""},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["head", "about", "gap", "conflictBox", "lines", "buttons", "msg", "appsHead", "apps"]},
+          {"id": "head", "component": "Row", "align": "center", "children": ["icon", "headline"]},
+          {"id": "icon", "component": "Icon", "name": {"@path": "/$sys/sync/icon"}},
+          {"id": "headline", "component": "Text", "markdown": true, "text": {"@call": "formatString", "args": {"value": "**${/$sys/sync/headline}**"}}},
+          {"id": "about", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/sync/about"}},
+          {"id": "gap", "component": "Divider"},
+          {"id": "conflictBox", "component": "Column", "children": {"componentId": "conflictBtn", "path": "/$sys/sync/conflicts"}},
+          {"id": "conflictBtn", "component": "Button", "variant": "primary", "child": "conflictText", "action": {"event": {"name": "conflicts"}}},
+          {"id": "conflictText", "component": "Text", "text": "See conflicts"},
+          {"id": "lines", "component": "Column", "children": {"componentId": "line", "path": "/$sys/sync/lines"}},
+          {"id": "line", "component": "Text", "text": {"@path": "text"}},
+          {"id": "buttons", "component": "Row", "align": "center", "children": ["now", "check", "copy"]},
+          {"id": "now", "component": "Button", "variant": "primary", "child": "nowText", "action": {"event": {"name": "now"}}},
+          {"id": "nowText", "component": "Text", "text": "Sync now"},
+          {"id": "check", "component": "Button", "child": "checkText", "action": {"event": {"name": "check"}}},
+          {"id": "checkText", "component": "Text", "text": "Check the relay"},
+          {"id": "copy", "component": "Button", "child": "copyText", "action": {"event": {"name": "copy"}}},
+          {"id": "copyText", "component": "Text", "text": "Copy diagnostics"},
+          {"id": "msg", "component": "Text", "variant": "caption", "text": {"@path": "/msg"}},
+          {"id": "appsHead", "component": "Text", "markdown": true, "text": "**Your apps**"},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appRow", "path": "/$sys/sync/apps"}},
+          {"id": "appRow", "component": "Column", "children": ["appName", "appSub"]},
+          {"id": "appName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "appSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}}
+        ]
+      }
+    }
+  ]
+}

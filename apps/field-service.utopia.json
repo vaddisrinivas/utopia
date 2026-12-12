@@ -1,0 +1,1444 @@
+{
+ "name": "Field Service",
+ "description": "Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced.",
+ "utopia": {
+  "v": 1,
+  "id": "field-service",
+  "icon": "🛠️",
+  "color": "#e8590c",
+  "category": "Work",
+  "lists": {
+   "customers": {
+    "name": "text",
+    "phone": "text",
+    "address": "text",
+    "ref": "id"
+   },
+   "jobs": {
+    "title": "text",
+    "customer": "id",
+    "tech": "text",
+    "date": "date",
+    "slot": "text",
+    "minutes": "number",
+    "parts": "text",
+    "notes": "longtext",
+    "status": "text"
+   }
+  },
+  "model": {
+   "customers": {
+    "unique": [
+     {
+      "fields": [
+       "ref"
+      ]
+     }
+    ],
+    "required": [
+     "name",
+     "address"
+    ]
+   },
+   "jobs": {
+    "relations": {
+     "customer": {
+      "to": "customers",
+      "kind": "one-to-many",
+      "onDelete": "block"
+     }
+    },
+    "required": [
+     "title",
+     "customer"
+    ],
+    "states": {
+     "field": "status",
+     "start": "new",
+     "moves": {
+      "new": {
+       "scheduled": [
+        "date",
+        "tech"
+       ]
+      },
+      "scheduled": {
+       "onsite": [],
+       "new": []
+      },
+      "onsite": {
+       "done": [
+        "minutes"
+       ],
+       "scheduled": []
+      },
+      "done": {
+       "invoiced": [
+        "minutes"
+       ]
+      },
+      "invoiced": {}
+     }
+    }
+   }
+  },
+  "computed": {
+   "/view/impact": {
+    "@call": "deleteImpact",
+    "args": {
+     "of": "customers",
+     "id": {
+      "@path": "/ui/del"
+     }
+    }
+   },
+   "/view/blocked": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/view/impact/blocked"
+     },
+     "field": "count"
+    }
+   },
+   "/view/who": {
+    "@call": "pluck",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/customers"
+       },
+       "where": {
+        "id": {
+         "@path": "/draft/j/customer"
+        }
+       }
+      }
+     },
+     "field": "name"
+    }
+   },
+   "/view/open": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "where": {
+      "status": "new"
+     }
+    }
+   },
+   "/view/sched": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "where": {
+      "status": "scheduled"
+     }
+    }
+   },
+   "/view/onsite": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "where": {
+      "status": "onsite"
+     }
+    }
+   },
+   "/view/todayjobs": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "where": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/summary": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/open} new · ${/view/sched} scheduled · ${/view/onsite} on site"
+    }
+   }
+  },
+  "actions": {
+   "newCustomer": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "customer"
+    }
+   ],
+   "saveCustomer": [
+    {
+     "if": {
+      "@call": "isValid",
+      "args": {
+       "of": "customers",
+       "value": {
+        "@path": "/draft/c"
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/customers",
+       "item": {
+        "@path": "/draft/c"
+       },
+       "submit": true
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Customer saved"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Fix the marked fields first"
+      }
+     ]
+    }
+   ],
+   "newJob": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/j/customer",
+     "to": {
+      "@path": "/$event/customer"
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "job"
+    }
+   ],
+   "editJob": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft/j",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/jobs"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "job"
+    }
+   ],
+   "saveJob": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isValid",
+         "args": {
+          "of": "jobs",
+          "value": {
+           "@path": "/draft/j"
+          }
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "and",
+             "args": {
+              "values": [
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/j/date"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/j/tech"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "then": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/editing"
+                  }
+                 }
+                },
+                "then": {
+                 "@path": "/jobs"
+                },
+                "else": {
+                 "@call": "exclude",
+                 "args": {
+                  "list": {
+                   "@path": "/jobs"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/ui/editing"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "where": {
+               "date": {
+                "@path": "/draft/j/date"
+               },
+               "tech": {
+                "@path": "/draft/j/tech"
+               },
+               "slot": {
+                "@path": "/draft/j/slot"
+               }
+              }
+             }
+            },
+            "else": 0
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/jobs",
+         "item": {
+          "@path": "/draft/j"
+         },
+         "submit": true
+        }
+       ],
+       "else": [
+        {
+         "patch": "/jobs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "@path": "/draft/j"
+         },
+         "submit": true
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Job saved"
+      }
+     ],
+     "else": [
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "and",
+              "args": {
+               "values": [
+                {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/j/date"
+                    }
+                   }
+                  }
+                 }
+                },
+                {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/j/tech"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "then": {
+              "@call": "count",
+              "args": {
+               "list": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/editing"
+                   }
+                  }
+                 },
+                 "then": {
+                  "@path": "/jobs"
+                 },
+                 "else": {
+                  "@call": "exclude",
+                  "args": {
+                   "list": {
+                    "@path": "/jobs"
+                   },
+                   "where": {
+                    "id": {
+                     "@path": "/ui/editing"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "where": {
+                "date": {
+                 "@path": "/draft/j/date"
+                },
+                "tech": {
+                 "@path": "/draft/j/tech"
+                },
+                "slot": {
+                 "@path": "/draft/j/slot"
+                }
+               }
+              }
+             },
+             "else": 0
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": "That technician is already booked in that slot",
+         "else": "Fix the marked fields first"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "removeJob": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/editing"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "remove": "/jobs",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      }
+     ]
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "back": true
+    }
+   ],
+   "advance": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/status"
+       },
+       "b": "new"
+      }
+     },
+     "then": [
+      {
+       "patch": "/jobs",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "status": "scheduled"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/status"
+       },
+       "b": "scheduled"
+      }
+     },
+     "then": [
+      {
+       "patch": "/jobs",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "status": "onsite"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/status"
+       },
+       "b": "onsite"
+      }
+     },
+     "then": [
+      {
+       "patch": "/jobs",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "status": "done"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/status"
+       },
+       "b": "done"
+      }
+     },
+     "then": [
+      {
+       "patch": "/jobs",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "status": "invoiced"
+       }
+      }
+     ],
+     "else": []
+    }
+   ],
+   "askDelete": [
+    {
+     "set": "/ui/del",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "confirm"
+    }
+   ],
+   "doDelete": [
+    {
+     "if": {
+      "@path": "/view/impact/canDelete"
+     },
+     "then": [
+      {
+       "remove": "/customers",
+       "id": {
+        "@path": "/ui/del"
+       }
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Customer deleted"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Delete this customer's jobs first"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "back": true
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "summary",
+       "today_h",
+       "today",
+       "cust_h",
+       "cust",
+       "jobs_h",
+       "jobs",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add_c"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🛠️ Field Service",
+      "weight": 1
+     },
+     {
+      "id": "add_c",
+      "component": "Button",
+      "child": "add_c_t",
+      "action": {
+       "event": {
+        "name": "newCustomer"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_c_t",
+      "component": "Text",
+      "text": "+ Customer"
+     },
+     {
+      "id": "summary",
+      "component": "Text",
+      "text": {
+       "@path": "/view/summary"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "today_h",
+      "component": "Text",
+      "text": "## Today"
+     },
+     {
+      "id": "today",
+      "component": "List",
+      "children": {
+       "componentId": "j_row",
+       "path": "/view/todayjobs"
+      }
+     },
+     {
+      "id": "cust_h",
+      "component": "Text",
+      "text": "## Customers"
+     },
+     {
+      "id": "cust",
+      "component": "List",
+      "children": {
+       "componentId": "c_row",
+       "path": "/customers"
+      }
+     },
+     {
+      "id": "c_row",
+      "component": "Card",
+      "child": "c_body"
+     },
+     {
+      "id": "c_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "c_info",
+       "c_job",
+       "c_del"
+      ]
+     },
+     {
+      "id": "c_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "c_name",
+       "c_meta"
+      ]
+     },
+     {
+      "id": "c_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "c_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${address} · ${phone}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "c_job",
+      "component": "Button",
+      "child": "c_job_t",
+      "action": {
+       "event": {
+        "name": "newJob",
+        "context": {
+         "customer": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "c_job_t",
+      "component": "Text",
+      "text": "+ Job"
+     },
+     {
+      "id": "c_del",
+      "component": "Button",
+      "child": "c_del_t",
+      "action": {
+       "event": {
+        "name": "askDelete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "c_del_t",
+      "component": "Text",
+      "text": "Delete"
+     },
+     {
+      "id": "jobs_h",
+      "component": "Text",
+      "text": "## All jobs"
+     },
+     {
+      "id": "jobs",
+      "component": "List",
+      "children": {
+       "componentId": "j_row",
+       "path": "/jobs"
+      }
+     },
+     {
+      "id": "j_row",
+      "component": "Card",
+      "child": "j_body"
+     },
+     {
+      "id": "j_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "j_info",
+       "j_next",
+       "j_edit"
+      ]
+     },
+     {
+      "id": "j_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "j_title",
+       "j_meta"
+      ]
+     },
+     {
+      "id": "j_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "j_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${status} · ${tech} · ${date} ${slot}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "j_next",
+      "component": "Button",
+      "child": "j_next_t",
+      "action": {
+       "event": {
+        "name": "advance",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "status": {
+          "@path": "status"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "j_next_t",
+      "component": "Text",
+      "text": "Next"
+     },
+     {
+      "id": "j_edit",
+      "component": "Button",
+      "child": "j_edit_t",
+      "action": {
+       "event": {
+        "name": "editJob",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "j_edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/customers"
+          }
+         }
+        },
+        "then": "Add a customer to start.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     }
+    ],
+    "dataModel": {
+     "customers": [
+      {
+       "id": "c1",
+       "name": "Mill Street Cafe",
+       "phone": "555-0142",
+       "address": "12 Mill St",
+       "ref": "00231"
+      },
+      {
+       "id": "c2",
+       "name": "Harbour Dental",
+       "phone": "555-0177",
+       "address": "3 Quay Rd",
+       "ref": "00232"
+      }
+     ],
+     "jobs": [
+      {
+       "id": "j1",
+       "title": "Espresso machine descale",
+       "customer": "c1",
+       "tech": "Sam",
+       "date": "2026-12-14",
+       "slot": "AM",
+       "status": "scheduled"
+      },
+      {
+       "id": "j2",
+       "title": "Compressor noise",
+       "customer": "c2",
+       "status": "new"
+      }
+     ],
+     "draft": {
+      "c": {
+       "name": "",
+       "phone": "",
+       "address": "",
+       "ref": ""
+      },
+      "j": {
+       "title": "",
+       "customer": "",
+       "tech": "",
+       "date": "",
+       "slot": "AM",
+       "minutes": null,
+       "parts": "",
+       "notes": ""
+      }
+     },
+     "ui": {
+      "del": "",
+      "editing": ""
+     },
+     "view": {}
+    }
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "customer",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "name",
+       "phone",
+       "address",
+       "ref",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New customer"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/c/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "customers",
+          "value": {
+           "@path": "/draft/c"
+          },
+          "field": "name"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "phone",
+      "component": "TextField",
+      "label": "Phone",
+      "variant": "phone",
+      "value": {
+       "@path": "/draft/c/phone"
+      }
+     },
+     {
+      "id": "address",
+      "component": "TextField",
+      "label": "Address",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/c/address"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "customers",
+          "value": {
+           "@path": "/draft/c"
+          },
+          "field": "address"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "ref",
+      "component": "TextField",
+      "label": "Account ref (kept exactly, like 00231)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/c/ref"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "saveCustomer"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "job",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "who",
+       "title",
+       "tech",
+       "date",
+       "slot",
+       "minutes",
+       "parts",
+       "notes",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Job"
+     },
+     {
+      "id": "who",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "For **${/view/who}**"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "title",
+      "component": "TextField",
+      "label": "What needs doing",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/j/title"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "jobs",
+          "value": {
+           "@path": "/draft/j"
+          },
+          "field": "title"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "tech",
+      "component": "TextField",
+      "label": "Technician (needed to schedule)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/j/tech"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "jobs",
+          "value": {
+           "@path": "/draft/j"
+          },
+          "field": "tech"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "date",
+      "component": "DateTimeInput",
+      "label": "Visit day (needed to schedule)",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/j/date"
+      }
+     },
+     {
+      "id": "slot",
+      "component": "TextField",
+      "label": "Slot (AM, PM, 14:00…): the same technician can't hold one slot twice",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/j/slot"
+      }
+     },
+     {
+      "id": "minutes",
+      "component": "TextField",
+      "label": "Minutes on site (needed to finish)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/j/minutes"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "jobs",
+          "value": {
+           "@path": "/draft/j"
+          },
+          "field": "minutes"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "parts",
+      "component": "TextField",
+      "label": "Parts used",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/j/parts"
+      }
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/j/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "saveJob"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "removeJob"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete job"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "confirm",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "what",
+       "yes",
+       "no"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Delete customer?"
+     },
+     {
+      "id": "what",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/impact/canDelete"
+        },
+        "then": "This customer has no jobs; it will be deleted.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Can't delete: ${/view/blocked} job(s) still belong to this customer. Delete them first."
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "yes",
+      "component": "Button",
+      "child": "yes_t",
+      "action": {
+       "event": {
+        "name": "doDelete"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "yes_t",
+      "component": "Text",
+      "text": "Delete"
+     },
+     {
+      "id": "no",
+      "component": "Button",
+      "child": "no_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "no_t",
+      "component": "Text",
+      "text": "Keep"
+     }
+    ]
+   }
+  }
+ ]
+}

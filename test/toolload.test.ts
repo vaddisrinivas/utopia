@@ -3,7 +3,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/curves/utils.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keygen, sign } from "../src/utopia/sign";
+import { cosign, keygen, sign } from "../src/utopia/sign";
 
 const good = keygen(), other = keygen();
 
@@ -72,10 +72,113 @@ describe("tool loader", () => {
     vi.resetModules();
     await expect((await load()).toolIndex(true)).rejects.toThrow(/older than ones this device already has/);
   });
+  it("on a page with a content policy the script tag carries the checked hash, so the browser can't run other bytes", async () => {
+    files = pack(good.secret);
+    const tags: Record<string, unknown>[] = [];
+    vi.stubGlobal("document", {
+      querySelector: (q: string) => (q.includes("Content-Security-Policy") ? {} : null),
+      createElement: () => ({}),
+      head: { append: (el: { onload(): void }) => { tags.push(el); new Function(code)(); el.onload(); } },
+    });
+    expect(await (await load()).runRemote("x.hello", { name: "web" }, io)).toMatchObject({ ok: true, text: "hello web" });
+    expect(tags).toHaveLength(1);
+    expect(tags[0]).toMatchObject({ src: "https://site.test/toolpack/fam1.js", integrity: `sha256-${Buffer.from(sha256(new TextEncoder().encode(code))).toString("base64")}`, crossOrigin: "anonymous" });
+  });
   it("an unknown tool is null, not an error", async () => {
     files = pack(good.secret);
     const m = await load();
     expect(m.runRemote("no.such.tool", {}, io)).toBeNull();
     expect(m.familyOf("no.such.tool")).toBeUndefined();
   });
+});
+
+describe("kill switch, minimum version, second signer, mirrors, preload", () => {
+  const second = keygen();
+  const idxOf = (secret: string, extra: object = {}, at = 1) => sign({ name: "t", at, families: { fam1: { file: "fam1.js", sha256: hex(code), size: code.length, ids: ["x.hello"] } }, ...extra }, secret);
+  const put = (idx: object) => (files = { "/toolpack/index.json": JSON.stringify(idx), "/toolpack/fam1.js": code });
+
+  it("a signed deny entry switches off one tool, a family, or a catalog app", async () => {
+    put(idxOf(good.secret, { deny: { tools: ["x.hello"], catalog: ["bad-app"] } }));
+    const m = await load();
+    await expect(m.runRemote("x.hello", {}, io)).rejects.toThrow(/switched off/);
+    expect([...(await m.catalogDenied().catch(() => new Set()))]).toEqual([]); // no tool host registered here: nothing to ask
+    expect(m.denied("catalog", "bad-app")).toBe(true);
+    vi.resetModules();
+    put(idxOf(good.secret, { deny: { families: ["fam1"] } }, 2));
+    await expect((await load()).loadFamily("fam1")).rejects.toThrow(/switched off/);
+  });
+  it("a deny list cannot be added by anyone but the publisher", async () => {
+    put({ ...idxOf(good.secret), deny: { tools: ["x.hello"] } }); // changed after signing
+    await expect((await load()).runRemote("x.hello", {}, io)).rejects.toThrow(/publisher/);
+  });
+  it("refuses an index that wants a newer app", async () => {
+    put(idxOf(good.secret, { minApp: "999.0.0" }));
+    await expect((await load()).toolIndex()).rejects.toThrow(/999\.0\.0 or newer/);
+    put(idxOf(good.secret, { minApp: "0.0.1" }));
+    vi.resetModules();
+    expect((await (await load()).toolIndex()).minApp).toBe("0.0.1");
+  });
+  it("compares versions by number, not text", async () => {
+    const { older } = await load();
+    expect([older("2.2.0", "2.10.0"), older("2.10.0", "2.2.0"), older("2.2.0", "2.2.0"), older("2.2", "2.2.1")]).toEqual([true, false, false, true]);
+  });
+  it("with a second signer required, one signature is not enough", async () => {
+    vi.doMock("../packages/tools/catalog.json", () => ({ default: { key: good.key, keys: [second.key], need: 2, fam: { "x.hello": "fam1" } } }));
+    put(idxOf(good.secret));
+    await expect((await load()).toolIndex()).rejects.toThrow(/publisher/);
+    put(cosign(idxOf(good.secret), second.secret));
+    vi.resetModules();
+    expect((await (await load()).toolIndex()).at).toBe(1);
+    put(cosign(idxOf(good.secret), good.secret)); // the same signer twice counts once
+    vi.resetModules();
+    await expect((await load()).toolIndex()).rejects.toThrow(/publisher/);
+    put(cosign(idxOf(good.secret), other.secret)); // a stranger does not count
+    vi.resetModules();
+    await expect((await load()).toolIndex()).rejects.toThrow(/publisher/);
+  });
+  it("falls back to the next mirror when the first fails or serves wrong bytes, and says so when none can", async () => {
+    vi.stubEnv("EXPO_PUBLIC_MIRRORS", "https://mirror.test");
+    const real = pack(good.secret);
+    vi.stubGlobal("fetch", async (u: string) => {
+      const url = new URL(u), f = url.host === "mirror.test" ? real[url.pathname as keyof typeof real] : url.pathname.endsWith(".js") ? "tampered" : real[url.pathname as keyof typeof real];
+      return f === undefined ? new Response("", { status: 404 }) : new Response(f);
+    });
+    expect(await (await load()).runRemote("x.hello", { name: "m" }, io)).toMatchObject({ text: "hello m" });
+    vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
+    vi.resetModules();
+    localStorage.setItem("utopia:toolpack-at", "0");
+    await expect((await load()).loadFamily("fam1")).rejects.toThrow(/first time you use them/);
+    vi.unstubAllEnvs();
+  });
+  it("preloads every family once, only on Wi-Fi", async () => {
+    files = pack(good.secret);
+    const m = await load();
+    expect(await m.preloadTools(async () => false)).toBe(false);
+    expect(await m.preloadTools(async () => true)).toBe(true);
+    online = false;
+    expect(await m.preloadTools(async () => true)).toBe(false); // done already
+    expect((await m.checkFamily("fam1")).code).toContain("hello"); // kept: no network needed
+  });
+});
+
+describe("scripts/index-sign.mts", () => {
+  it("sets policy, signs, and cosigns", async () => {
+    const { execFileSync } = await import("node:child_process"), fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "idx-")), f = path.join(dir, "index.json");
+    fs.writeFileSync(f, JSON.stringify({ name: "t", at: 1, families: {} }));
+    fs.writeFileSync(path.join(dir, "a"), good.secret);
+    fs.writeFileSync(path.join(dir, "b"), other.secret);
+    const run = (k: string, ...a: string[]) => execFileSync("npx", ["tsx", "scripts/index-sign.mts", f, ...a], { env: { ...process.env, UTOPIA_KEY: path.join(dir, k) } });
+    run("a", "--min-app", "9.0.0", "--deny-tool", "x.hello");
+    const { signers } = await import("../src/utopia/sign");
+    let idx = JSON.parse(fs.readFileSync(f, "utf8"));
+    expect(idx).toMatchObject({ minApp: "9.0.0", deny: { tools: ["x.hello"] } });
+    expect(signers(idx)).toEqual([good.key]);
+    run("b", "--cosign");
+    idx = JSON.parse(fs.readFileSync(f, "utf8"));
+    expect(signers(idx).sort()).toEqual([good.key, other.key].sort());
+    run("a", "--allow-all");
+    idx = JSON.parse(fs.readFileSync(f, "utf8"));
+    expect([idx.deny, signers(idx)]).toEqual([undefined, [good.key]]); // a policy edit drops the cosignature
+  }, 60000);
 });

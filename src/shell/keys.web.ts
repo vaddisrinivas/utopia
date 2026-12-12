@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { lockedApp } from "../utopia/lock";
 import { soloApp } from "../utopia/solo";
 import { railIds } from "./Folders";
+import { composing } from "../renderer/ime";
 
 type Nav = { userAgentData?: { platform?: string } };
 const mac = () => /mac|iphone|ipad/i.test((navigator as Nav).userAgentData?.platform ?? navigator.platform ?? "");
@@ -13,7 +14,7 @@ const open = (id: string) => (globalThis.location.pathname.startsWith("/app/") ?
 /** Cmd (Mac) or Ctrl: K search, comma Settings, 1-9 the sidebar's first nine apps; Escape goes back. Never while typing in a field, except Escape. Off in one-app mode and while shown as one app (an open sheet still takes Escape itself). */
 export function installKeys() {
   const on = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || lockedApp() || soloApp()) return;
+    if (e.defaultPrevented || composing(e) || lockedApp() || soloApp()) return; // an IME owns Escape/Enter while composing
     if (e.key === "Escape") return void (!e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('[aria-modal="true"]') && router.canGoBack() && router.back()); // an open sheet or menu takes Escape itself
     if (typing(e.target) || e.altKey || e.shiftKey || (mac() ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey)) return;
     const k = e.key.toLowerCase(), id = /^[1-9]$/.test(k) ? railIds()[+k - 1] : undefined;

@@ -6,6 +6,8 @@ import { Banner, Btn, Card, H, Icon, Muted, page } from "../renderer/ui";
 import { counts, incoming, library, receive, type Choice, type Shared } from "../utopia/device";
 import { askLines } from "../utopia/channel";
 import { newId } from "../utopia/id";
+import { deviceKind } from "../utopia/platform";
+import { hereDevices, wontWork } from "../utopia/targets";
 import { why } from "../utopia/why";
 
 import { w as tw } from "./strings/localize";
@@ -54,6 +56,7 @@ export function Incoming({ shared }: { shared: Shared }) {
         <View style={{ flex: 1 }}>
           <H>{pkg.name}</H>
           <Muted>{pkg.description}</Muted>
+          {wontWork(pkg, hereDevices(deviceKind())).map((x) => <Muted key={x}>{x}</Muted>)}
         </View>
       </View>
       {step === "app" && have && (

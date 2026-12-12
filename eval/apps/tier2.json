@@ -1,0 +1,203 @@
+{
+ "tier": 2,
+ "name": "Relations and rules",
+ "prompts": [
+  {
+   "id": "t2-clients-jobs",
+   "prompt": "Clients and the jobs I do for them. A job belongs to one client, and a client with jobs can't be deleted by accident.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "jobs link to clients",
+     "kind": "relation"
+    },
+    {
+     "id": "block",
+     "what": "deleting a client with jobs is blocked or detached, not silently lost",
+     "kind": "relation_rule",
+     "arg": "block|detach|archive"
+    },
+    {
+     "id": "req",
+     "what": "a required client name or job title",
+     "kind": "rule"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t2-library",
+   "prompt": "Lend books to friends: books, borrowers, and who has which. A book can only be out with one person; ISBNs must be unique.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "loans link books to borrowers",
+     "kind": "relation"
+    },
+    {
+     "id": "uniq",
+     "what": "unique ISBN",
+     "kind": "rule"
+    },
+    {
+     "id": "isbn",
+     "what": "an ISBN or code stored as an id, not a number",
+     "kind": "id_field"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t2-stock",
+   "prompt": "Shop stock: products with SKU, quantity and a reorder level. Warn when stock is low. SKUs must be unique and keep leading zeros.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "sku",
+     "what": "SKU typed as id",
+     "kind": "id_field"
+    },
+    {
+     "id": "uniq",
+     "what": "unique SKU",
+     "kind": "rule"
+    },
+    {
+     "id": "low",
+     "what": "a low-stock list or count",
+     "kind": "text",
+     "arg": "low|reorder|restock"
+    },
+    {
+     "id": "qty",
+     "what": "a quantity field",
+     "kind": "field",
+     "arg": "qty|quantity|stock|count"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t2-recipes",
+   "prompt": "Recipes and their ingredients. An ingredient belongs to one recipe; removing a recipe removes its ingredients.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "ingredients link to recipes",
+     "kind": "relation"
+    },
+    {
+     "id": "cascade",
+     "what": "removing a recipe removes its ingredients (delete rule cascade)",
+     "kind": "relation_rule",
+     "arg": "cascade"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t2-gradebook",
+   "prompt": "Gradebook: students, assignments and scores. A score must be between 0 and 100. Show each student's average.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "scores link students and assignments",
+     "kind": "relation"
+    },
+    {
+     "id": "range",
+     "what": "a rule keeping scores within 0 to 100",
+     "kind": "rule"
+    },
+    {
+     "id": "avg",
+     "what": "an average per student",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t2-vehicles",
+   "prompt": "Vehicle service log: cars, and each service with date, cost and mileage. Mileage can't go down for a car.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "services link to vehicles",
+     "kind": "relation"
+    },
+    {
+     "id": "check",
+     "what": "a check rule on mileage or cost",
+     "kind": "rule"
+    },
+    {
+     "id": "cost",
+     "what": "money or cost total",
+     "kind": "text",
+     "arg": "cost|total|spent"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

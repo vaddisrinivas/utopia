@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "app": {
+      "type": "string"
+    },
+    "minApp": {
+      "type": "string"
+    },
+    "toolpack": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "indexSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "publisher": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "commit",
+        "indexSha256",
+        "publisher"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "app",
+    "minApp",
+    "toolpack"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/tool.compat/1.0.0.schema.json"
+}

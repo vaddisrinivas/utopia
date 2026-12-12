@@ -1,0 +1,24 @@
+{
+  "id": "view",
+  "component": "Scene3D",
+  "width": 320,
+  "height": 240,
+  "background": "bg",
+  "autoRotate": true,
+  "environment": "studio",
+  "camera": { "kind": "orbit", "position": [2.4, 1.8, 2.6], "target": [0, 0.5, 0], "fov": 50 },
+  "lights": [{ "kind": "point", "position": [0, 3, 0], "intensity": 1000 }],
+  "nodes": [
+    {
+      "id": "chair",
+      "kind": "group",
+      "children": [
+        { "id": "seat", "kind": "box", "size": [1, 0.1, 1], "position": [0, 0.5, 0], "material": { "preset": "plastic", "color": "accent" }, "onTap": { "event": { "name": "sit" } } },
+        { "id": "leg", "kind": "cylinder", "size": [0.1, 0.5], "position": [0.4, 0.25, 0.4], "material": { "preset": "metal", "color": "#888888" } },
+        { "id": "star", "kind": "extrude", "path": "M0 -50 L15 -15 L50 -15 L22 8 L32 45 L0 22 L-32 45 L-22 8 L-50 -15 L-15 -15 Z", "size": [0.3, 0.3, 0.1], "scale": 0.5 },
+        { "id": "robot", "kind": "model", "src": "https://models.example.com/robot.glb", "size": 2, "animation": "Walk" },
+        { "id": "name", "kind": "text", "text": { "@path": "/name" }, "size": [1, 0.3, 0.05] }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,8 @@
 //   widget 15 · sample data 15 · lint-clean 14 · empty state 10 · shares/uses 10 · more than one screen 10 · icon contrast 10 · no unused permission 8 · category 8
 // Sample data: a list starts with items, and every item fits its list shape. Empty state: text or visibility that reacts to a list being empty (or its length).
 // An app with no list can't have sample data or an empty state, so it misses both. Flagship coverage (docs/research/flagship.md) is a column only, not part of the score.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { catalogApps } from "./lib/catalog";
 import { createRequire } from "node:module";
 import { categoryOf, initialData, lint, neededPerms, shapeOf, surfaces, type UtopiaPackage } from "../src/utopia/package";
 
@@ -55,8 +56,7 @@ if (process.argv[1]?.endsWith("score.mts")) {
   const doc = existsSync("docs/research/flagship.md") ? readFileSync("docs/research/flagship.md", "utf8") : "";
   for (const m of doc.matchAll(/^\| [^|]+ \| [^|]+ \| apps\/([^|]+)\.utopia\.json \| (\d+%)/gm)) flagship.set(m[1], m[2]);
   const starters = new Set([...readFileSync("src/utopia/starters.ts", "utf8").matchAll(/apps\/([\w-]+)\.utopia\.json/g)].map((m) => m[1]));
-  const rows = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort().map((f) => {
-    const p = JSON.parse(readFileSync(`apps/${f}`, "utf8")) as UtopiaPackage;
+  const rows = catalogApps().map((p) => {
     return { id: p.utopia.id, ...score(p) };
   });
   const line = (r: (typeof rows)[number]) => `  ${String(r.score).padStart(3)}  ${r.id}${flagship.has(r.id) ? `  [flagship ${flagship.get(r.id)}]` : ""}  ${r.missing.length ? `missing: ${r.missing.join(", ")}` : "complete"}`;

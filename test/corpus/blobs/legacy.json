@@ -1,0 +1,63 @@
+{
+ "tag": "legacy",
+ "code": "corp-us00-demo-0001",
+ "rev": 7,
+ "snapshot": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "format": "legacy",
+ "payload": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "blob": "763f7037251f8faa73499e64c444bc1272a02cef6a73d96a3b6ca6d4a7b00570f9b3448ade2c7c47ab1dc7778394da89f53ccf9ad6326e959f3d36e2ca06cb155153fdcdf667bcbcdfb6a8594b9a899f3592c248ceac94fa211a04925ff63cd7fd9cba706e4f49f27ce6502c4a0bbd9d8c731972f2899f0ce99b195f7853a6c9dda860fc9d2777dc9854bb66d8cd7c2ffe0f1a09e2f81c1e96a9c37621dd703f61ca58b0009d196b78e50b9cd79868942ccf1d4f"
+}

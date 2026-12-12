@@ -85,3 +85,7 @@ The server is written and tested, but the runner does not start it yet. The repo
 | Yes: MCP connectors, through your relay | Yes: MCP connectors, through your relay | Yes: MCP connectors, called directly | Yes: MCP connectors, called directly |
 
 Utopia as an MCP server runs only on a computer you leave on (the runner), not on any phone or browser, and is not wired up yet.
+
+## Versions
+
+The tools Utopia offers over MCP carry a semver, reported as the server's `version` in `initialize` (`MCP_SCHEMA_VERSION` in `packages/runner/mcp.ts`). A new tool or optional argument is a minor bump; removing or retyping one is a major bump. `test/mcp.test.ts` snapshots the fixed tools' schemas, so changing one without updating the snapshot (and the version) fails CI.

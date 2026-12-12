@@ -1,5 +1,6 @@
 // packages/spec/utopia-v1.schema.json stays in step with check() and lint(): every app passes both, the schema's lists are the code's,
 // and files check() refuses for their shape the schema refuses too.
+import { catalogApps } from "../scripts/lib/catalog";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
@@ -24,11 +25,10 @@ const water = () => ({
 
 describe("packages/spec/utopia-v1.schema.json", () => {
   it("every app in apps/ passes the schema and check()", () => {
-    const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json"));
-    expect(files.length).toBeGreaterThan(100);
-    for (const f of files) {
-      const p = JSON.parse(readFileSync(`apps/${f}`, "utf8"));
-      expect([...valid(p), ...check(p)], f).toEqual([]);
+    const all = catalogApps();
+    expect(all.length).toBeGreaterThan(100);
+    for (const p of all) {
+      expect([...valid(p), ...check(p)], p.utopia.id).toEqual([]);
     }
   });
 

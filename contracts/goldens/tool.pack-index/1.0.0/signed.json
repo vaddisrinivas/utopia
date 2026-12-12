@@ -1,0 +1,1 @@
+{ "at": 1760000000000, "families": { "text": { "file": "text.js", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 1234, "ids": ["case", "count"] } }, "signature": { "key": "pub", "sig": "sig" }, "publisher": "pub" }

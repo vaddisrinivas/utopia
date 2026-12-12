@@ -1,0 +1,213 @@
+{
+ "tier": 3,
+ "name": "Workflows, states and reminders",
+ "prompts": [
+  {
+   "id": "t3-pipeline",
+   "prompt": "A job pipeline: quote, booked, done, paid. A job can only be booked once it has a date, and moves forward in order. Remind me the day before a booked job.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "states",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "need",
+     "what": "a move that requires a field",
+     "kind": "state_need"
+    },
+    {
+     "id": "remind",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "advance",
+     "what": "an action that advances the state",
+     "kind": "action",
+     "arg": "advance|next|move|book"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t3-meds",
+   "prompt": "Medication reminders: each medicine, the times of day, a daily reminder, and a way to mark a dose taken.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "notify",
+     "what": "notify permission and a reminder",
+     "kind": "notify"
+    },
+    {
+     "id": "sched",
+     "what": "something that repeats on a schedule",
+     "kind": "schedule"
+    },
+    {
+     "id": "taken",
+     "what": "mark a dose taken",
+     "kind": "action",
+     "arg": "take|taken|done|dose"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t3-bugs",
+   "prompt": "A bug tracker: open, fixing, verified, closed. A bug can't be closed before it is verified. Show counts per state.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "states",
+     "what": "a state process",
+     "kind": "state"
+    },
+    {
+     "id": "count",
+     "what": "counts per state",
+     "kind": "computed"
+    },
+    {
+     "id": "closed",
+     "what": "closing requires verification in the moves",
+     "kind": "state_order"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t3-orders",
+   "prompt": "Orders for a small shop: new, packed, shipped, delivered. Notify me when an order has been new for two days.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "states",
+     "what": "a state process",
+     "kind": "state"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "age",
+     "what": "an age or days measure",
+     "kind": "text",
+     "arg": "days|age|overdue|since"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t3-invoices",
+   "prompt": "Invoices: draft, sent, paid, overdue. Remind me of unpaid invoices every Monday, and show money owed.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "states",
+     "what": "a state process",
+     "kind": "state"
+    },
+    {
+     "id": "sched",
+     "what": "a weekly schedule",
+     "kind": "schedule"
+    },
+    {
+     "id": "owed",
+     "what": "an owed total",
+     "kind": "text",
+     "arg": "owed|outstanding|unpaid|due"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t3-weekly",
+   "prompt": "A weekly review routine: steps I go through every Sunday, ticked off, which reset themselves on Monday and remind me on Sunday evening.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "sched",
+     "what": "a scheduled reset",
+     "kind": "schedule"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder",
+     "kind": "notify"
+    },
+    {
+     "id": "done",
+     "what": "tick boxes",
+     "kind": "field",
+     "arg": "done|checked|complete"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

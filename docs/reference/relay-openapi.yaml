@@ -5,8 +5,15 @@ info:
   description: |
     The relay stores one encrypted blob per sync space, queues webhooks for devices, passes connector calls on to their services,
     and serves lists a device chose to publish. It never reads any content. Every route answers JSON except published feeds.
-    CORS is open (`*`). Every route but /health is rate limited per client IP (600 requests a minute; the relay's RELAY_RATE sets it);
-    past that the answer is 429 `{"error":"rate limit"}`.
+    CORS is open (`*`) unless the relay's RELAY_ORIGINS lists the pages allowed. Every route but /health and /metrics is rate limited per client IP (600 requests a minute; the relay's RELAY_RATE sets it);
+    past that the answer is 429 `{"error":"rate limit"}`. Behind a reverse proxy every request shares the proxy's address, so set
+    RELAY_TRUST_PROXY=<hops> (default 0, off): the key is then the client address in X-Forwarded-For, counted that many trusted
+    hops from the right (1 = one proxy of yours in front). Leave it off when the relay faces the internet directly: the header is
+    forgeable there.
+
+    Storage: files are written atomically, a space that can't be read answers 500 (never "empty"), and nothing expires. Quotas:
+    RELAY_MAX_SPACES (default 10000 sync spaces) and RELAY_MAX_BYTES (default 2147483648, all stored data); past either, creating a
+    space or growing stored data answers 507. Existing data can always be read.
   license:
     name: MIT
 servers:
@@ -23,19 +30,41 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Ok" }
+  /metrics:
+    get:
+      summary: Counts for a monitor
+      operationId: metrics
+      description: |
+        Prometheus text: requests by route group and status, and bytes written. Counts only: no space id, key or content. Not rate limited.
+      responses:
+        "200":
+          description: The counters.
+          content:
+            text/plain:
+              schema: { type: string }
   /s/{id}:
     parameters:
       - $ref: "#/components/parameters/SpaceId"
     get:
       summary: Read a sync space
       operationId: getSpace
+      description: |
+        A space is a snapshot and the deltas written after it (each sealed under the revision it was written for; the relay reads none of it).
+        Without `since`: the newest blob. With `since=N`: what a device at revision N lacks, the snapshot too when N is before it.
+      parameters:
+        - { name: since, in: query, required: false, schema: { type: integer, minimum: 0 }, description: The revision the device already holds. }
       responses:
         "200":
-          description: The current revision and blob (`rev` 0 and no blob for a space never written).
+          description: The current revision and blob (`rev` 0 and no blob for a space never written); with `since`, the snapshot (if needed) and the deltas after it. `size` is the snapshot's size, what a full write must fit in; `limit` is the most one write may carry (8 MB), so a device can warn before a write is refused.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Space" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500":
+          description: "The stored file exists but can't be read. Not an empty space: retry later."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     put:
       summary: Write a sync space at the revision you last read
       operationId: putSpace
@@ -61,11 +90,21 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Space" }
         "413":
-          description: Body over 8 MB; nothing is stored.
+          description: Body over 8 MB (nothing is stored), or, for a delta, `{"error":"compact"}`; the space has no snapshot yet, 200 deltas or too many bytes of them, so send a snapshot (a PUT without `delta`) instead.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500":
+          description: The stored file exists but can't be read; nothing is written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "507":
+          description: "The relay is at RELAY_MAX_SPACES or RELAY_MAX_BYTES; nothing is stored. The `x-relay-error` header says which."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /hook/{id}:
     parameters:
       - $ref: "#/components/parameters/HookId"
@@ -139,8 +178,10 @@ paths:
       description: |
         The call is refused unless it stays on the connector's base URL, is https and is on a public host. The answer is streamed
         back with the service's status and content type; `mcp-session-id` and `www-authenticate` pass through. A refusal names
-        its reason in the `x-relay-error` header. An answer over 1 MB is cut off. RELAY_FWD=off disables the route; `builtin` keeps
-        it to the built-in connectors.
+        its reason in the `x-relay-error` header. An answer over 1 MB is cut off. RELAY_FWD defaults to `builtin` (the built-in connectors'
+        services only); `on` also allows a connector's own base, after every address its name resolves to is checked public (no private,
+        loopback, link-local, CGNAT, ULA, multicast or metadata address) and the connection is pinned to a checked address; `off`
+        disables the route. Redirects are not followed.
       operationId: forwardCall
       requestBody:
         required: true
@@ -318,6 +359,18 @@ components:
       required: [rev]
       properties:
         rev: { type: integer, minimum: 0 }
+        blob: { type: string, description: Hex ciphertext (the newest). }
+        snap: { $ref: "#/components/schemas/SpacePart" }
+        deltas: { type: array, items: { $ref: "#/components/schemas/SpacePart" } }
+        size: { type: integer, description: Bytes of the snapshot's blob. }
+        limit: { type: integer, description: Most bytes one write may carry. }
+        n: { type: integer, description: How many deltas the relay holds. }
+        bytes: { type: integer, description: Their size together. }
+    SpacePart:
+      type: object
+      required: [rev, blob]
+      properties:
+        rev: { type: integer, minimum: 1 }
         blob: { type: string, description: Hex ciphertext. }
     SpaceWrite:
       type: object
@@ -325,6 +378,7 @@ components:
       properties:
         rev: { type: integer, minimum: 0, description: The revision you read. }
         blob: { type: string, pattern: "^[0-9a-f]+$" }
+        delta: { type: boolean, description: "True: append to the snapshot as the next revision. Absent: this is a snapshot, and replaces the deltas." }
     Published:
       type: object
       description: A list the device chose to publish. The relay stores it as sent.

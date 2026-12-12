@@ -15,9 +15,19 @@ Whoever merges changes, cuts releases, owns the signing keys and store accounts,
 | Run the device matrix before tagging | [Device matrix](devices.md) |
 | Keep dependencies current, licences clean | [Dependencies and licences](dependencies.md) |
 | Handle security, keys and reports | [Security](security.md) |
+| Know what makes the builds hard to tamper with, and what cannot be | [App hardening](app-hardening.md) |
+| Set up issue labels, post first issues | [Labels and first issues](labels.md) |
+| Change any versioned format (contracts, schemas, goldens, CI gate) | [Contracts](contracts.md) |
 | Change sync safely: wire format, versions, migrations | [Sync format and versioning](sync-format.md) |
+| Version the app-file schema, deprecate keys | [Schema versions and deprecation](spec-versions.md) |
+| Review catalog apps, trust a third-party source | [Catalog review and sources](catalog-trust.md) |
 | Build for stores | [Store builds](store-builds.md), [Store checklist](../STORE-CHECKLIST.md) |
 | Understand a past choice | [Decisions](../decisions/index.md) |
+| Upgrade the Expo SDK on a canary | [Expo upgrade playbook](expo-upgrade.md) |
+| Respond to an incident or a report | [Incident runbook](incident.md), [service targets](slo.md) |
+| Sign keys, roles, deprecation, format versions | [Signing ceremony draft](drafts/H092-signing-key-ceremony.md), [roles](roles.md), [deprecation](deprecation.md), [spec versioning](spec-versioning.md) |
+| Decide what the owner decides | [Owner drafts](drafts/index.md) |
+| Browse the docs of an older release | [Versioned docs plan](versioned-docs.md) |
 
 ## Principles
 

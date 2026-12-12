@@ -6,7 +6,8 @@
     "id": "sys-discover",
     "icon": "🧭",
     "computed": {
-      "/found": { "@call": "filter", "args": { "list": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "apps" } } } }, "search": { "@path": "/q" } } },
+      "/found": { "@call": "filter", "args": { "list": { "@path": "/inCat" }, "where": { "family": { "@call": "first", "args": { "value": { "@path": "/fam" } } }, "works": { "@call": "first", "args": { "value": { "@path": "/fit" } } } } } },
+      "/inCat": { "@call": "filter", "args": { "list": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "apps" } } } }, "search": { "@path": "/q" } } },
       "/headName": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "head" } } } },
       "/shelf": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/cats" }, "where": { "id": { "@call": "first", "args": { "value": { "@path": "/cat" } } } } } }, "field": "shelf" } } } }, "else": [] } },
       "/packRows": { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@path": "/q" } } }, "then": { "@path": "/$sys/discover/packs" }, "else": [] } },
@@ -38,9 +39,9 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": { "q": "", "was": "", "cat": "All", "link": "", "linkOn": false, "sheet": "" },
+        "dataModel": { "q": "", "was": "", "cat": "All", "fam": "", "fit": "", "link": "", "linkOn": false, "sheet": "" },
         "components": [
-          { "id": "root", "component": "Column", "children": ["search", "tools", "fileFail", "linkRow", "linkFail", "chips", "packs", "packsFail", "shelf", "appFail", "heading", "list"] },
+          { "id": "root", "component": "Column", "children": ["search", "tools", "fileFail", "linkRow", "linkFail", "chips", "families", "fits", "packs", "packsFail", "shelf", "appFail", "heading", "list"] },
           { "id": "search", "component": "TextField", "placeholder": "Search apps", "value": { "@path": "/q" }, "action": { "event": { "name": "typed" } }, "@accessibility": { "label": "Search apps" } },
           { "id": "tools", "component": "List", "direction": "horizontal", "children": ["fileBtn", "linkBtn", "scanBtn"] },
           { "id": "fileBtn", "component": "Button", "child": "fileBtnRow", "action": { "event": { "name": "file" } } },
@@ -67,6 +68,8 @@
           { "id": "pasteText", "component": "Text", "text": "Open" },
           { "id": "linkFail", "component": "Column", "children": { "componentId": "banner", "path": "/$sys/discover/fail/link" } },
           { "id": "chips", "component": "ChoicePicker", "direction": "horizontal", "options": { "@path": "/$sys/discover/chips" }, "value": { "@path": "/cat" }, "@accessibility": { "label": "Categories" } },
+          { "id": "fits", "component": "ChoicePicker", "direction": "horizontal", "options": { "@path": "/$sys/discover/fits" }, "value": { "@path": "/fit" }, "@accessibility": { "label": "Devices" } },
+          { "id": "families", "component": "ChoicePicker", "direction": "horizontal", "options": { "@path": "/$sys/discover/families" }, "value": { "@path": "/fam" }, "@accessibility": { "label": "Families" } },
           { "id": "packs", "component": "Column", "children": { "componentId": "packSection", "path": "/packRows" } },
           { "id": "packSection", "component": "Column", "children": ["packsTitle", "packList"] },
           { "id": "packsTitle", "component": "Text", "text": "Packs" },
@@ -93,9 +96,10 @@
           { "id": "list", "component": "List", "children": { "componentId": "appRow", "path": "/found" } },
           { "id": "appRow", "component": "Row", "children": ["rowIcon", "rowText", "appCard2"] },
           {"id": "rowIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},
-          { "id": "rowText", "component": "Column", "weight": 1, "children": ["rowName", "rowAbout"] },
+          { "id": "rowText", "component": "Column", "weight": 1, "children": ["rowName", "rowAbout", "rowFit"] },
           { "id": "rowName", "component": "Text", "text": { "@path": "name" } },
           { "id": "rowAbout", "component": "Text", "variant": "caption", "text": { "@path": "description" } },
+          { "id": "rowFit", "component": "Text", "variant": "caption", "text": { "@path": "fit" } },
           {
             "id": "appCard2", "component": "Button", "child": "appLabel", "action": { "event": { "name": "pick", "context": { "id": { "@path": "id" } } } },
             "@accessibility": { "label": { "@call": "concat", "args": { "values": [{ "@path": "name" }, ": ", { "@call": "if", "args": { "condition": { "@call": "isEmpty", "args": { "value": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }, "then": "Get", "else": { "@call": "first", "args": { "value": { "@call": "pluck", "args": { "list": { "@call": "filter", "args": { "list": { "@path": "/$sys/discover/mine" }, "where": { "id": { "@path": "id" } } } }, "field": "label" } } } } } }] } } }

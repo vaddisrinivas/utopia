@@ -4,8 +4,11 @@ import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { AppView } from "../renderer/AppView";
 import { theme } from "../renderer/theme";
 import { Banner, Btn, Empty, Field, H, Muted, page, Row } from "../renderer/ui";
-import { generate } from "../utopia/ai";
+import { WHY, review } from "../utopia/aiedit";
+import { changes } from "../utopia/about";
+import { generate, Talk } from "../utopia/ai";
 import { Chatbot } from "../shell/create/Chatbot";
+import { Templates } from "../shell/create/Templates";
 import { take } from "../shell/incoming";
 import { library } from "../utopia/device";
 import type { UtopiaPackage } from "../utopia/package";
@@ -23,13 +26,21 @@ export default function Create() {
   const [text, setText] = useState(params.d ?? (params.fix ? `Fix these problems, changing as little as possible:\n${params.fix}` : ""));
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [talk, setTalk] = useState<Talk | null>(null); // the model asked or offered something instead of building: the next message answers it
+  const [diff, setDiff] = useState<string[]>([]); // what the last edit removed or added, in words
   const [chat, setChat] = useState(false); // the no-key path: any chatbot
+  const [blank, setBlank] = useState(!!(params.d || params.base || params.fix)); // else the first thing offered is a template
   const preview = useMemo(() => draft && new AppRuntime(draft, undefined, { save: () => undefined, toast: setError }), [draft]);
 
+  const was = useMemo(() => (params.base ? library.get(params.base) ?? undefined : undefined), [params.base]); // the working app an edit would replace
+  const before = useMemo(() => was && new AppRuntime(was, library.data(was.utopia.id), { save: () => undefined, toast: () => undefined }), [was]); // live, beside the new one, never saving
+  const look = useMemo(() => (draft ? review(draft, was) : undefined), [draft, was]); // problems, changes, new asks
   const install = (pkg = draft!) => {
-    take({ pkg, why: params.base ? w("Before a remix") : undefined }, "replace", "push"); // an id you already have asks first; Cancel comes back to the draft
+    if (was) library.keep(was.utopia.id, WHY); // the working version is kept before anything replaces it, even when its rev didn't move
+    take({ pkg, why: params.base ? WHY : undefined }, "replace", "push"); // an id you already have asks first; Cancel comes back to the draft
   };
   const ai = library.ai(); // an on-device model builds the guided way (a simple list, log, checklist or counter)
+  if (!blank) return <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }]}><Stack.Screen options={{ title: w("Create") }} /><Templates onBlank={() => setBlank(true)} /></ScrollView>;
   if (!ai || chat)
     return (
       <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }, !chat && { flex: 1, justifyContent: "center" }]}>
@@ -54,9 +65,14 @@ export default function Create() {
     setError("");
     setSaid((s) => [...s, msg]);
     try {
-      setDraft(await generate(ai, msg, draft, setStatus));
+      const asked = talk ? `${said.join("\n")}\n${[talk.say, ...talk.ask].join(" ")}\nAnswer: ${msg}` : msg; // an answer carries the question it answers
+      setTalk(null);
+      const next = await generate(ai, asked, draft, setStatus);
+      setDiff(draft ? changes(draft, next) : []);
+      setDraft(next);
     } catch (e) {
-      setError((e as Error).message);
+      if (e instanceof Talk) setTalk(e);
+      else setError((e as Error).message);
     } finally {
       setStatus("");
     }
@@ -76,16 +92,34 @@ export default function Create() {
       ))}
       {status ? <Row><ActivityIndicator color={c.accent} /><Muted>{status}</Muted></Row> : null}
       {error ? <Banner>{error}</Banner> : null}
+      {talk && (
+        <View style={{ gap: theme.space(2) }}>
+          <Text style={{ color: c.text, fontSize: t.md }}>{talk.say}</Text>
+          {talk.ask.map((q) => <Text key={q} style={{ color: c.text, fontSize: t.md }}>• {q}</Text>)}
+          {talk.options.map((o) => <Btn key={o.name} label={`${o.name}: ${o.tradeoff}`} onPress={() => void send(o.name)} />)}
+          {talk.notAFit && <Muted>{w("A plain list or a reminder may be enough.")}</Muted>}
+          <Btn label={w("Just build it")} kind="ghost" onPress={() => void send(w("Just build it, with your best guesses."))} />
+        </View>
+      )}
+      {diff.length ? <View accessibilityLabel={w("What changed")}>{diff.map((d) => <Muted key={d}>{d}</Muted>)}</View> : null}
+      {look?.asks.length ? <Banner>{w("It now asks for: {list}", { list: look.asks.join(", ") })}</Banner> : null}
+      {look?.problems.length ? <Banner>{look.problems[0]}</Banner> : null}
       {preview && (
-        <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.lg, overflow: "hidden", height: 520 }}>
-          <AppView key={draft!.utopia.id + said.length} runtime={preview} />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
+          {before && <View style={{ flex: 1, minWidth: 280 }}><Muted>{w("Now")}</Muted><View style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.lg, overflow: "hidden", height: 520 }}><AppView key={`was-${was!.utopia.id}`} runtime={before} /></View></View>}
+          <View style={{ flex: 1, minWidth: 280 }}>
+            {before && <Muted>{w("With your change")}</Muted>}
+            <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.lg, overflow: "hidden", height: 520 }}>
+              <AppView key={draft!.utopia.id + said.length} runtime={preview} />
+            </View>
+          </View>
         </View>
       )}
       <View style={{ flexDirection: "row", gap: theme.space(2), alignItems: "flex-end" }}>
         <Field style={{ flex: 1, minHeight: 48 }} value={text} onChangeText={setText} multiline placeholder={draft ? w("“add a weekly chart”, “make it green”…") : w("Describe the app")} onSubmitEditing={() => void send()} />
         <Btn icon="arrow-upward" a11y={w("Send")} kind="primary" disabled={!text.trim() || !!status} onPress={() => void send()} />
       </View>
-      {draft && !status && <Btn icon="download-done" label={w("Install {name}", { name: draft.name })} kind="primary" onPress={() => install()} />}
+      {draft && !status && <Btn icon="download-done" label={was ? w("Approve these changes to {name}", { name: draft.name }) : w("Install {name}", { name: draft.name })} kind="primary" disabled={!!look?.problems.length} onPress={() => install()} />}
       {!status && <Btn label={w("Use any chatbot instead")} kind="ghost" onPress={() => setChat(true)} />}
     </ScrollView>
   );

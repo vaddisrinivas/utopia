@@ -2,11 +2,11 @@
 
 **Ask or tell your apps what to do.** Type "add oat milk to my shopping list", "what did I eat today?" or "install a habit tracker" on Home, and Utopia does it across your apps: every change can be undone, and removals ask first. It uses the AI you bring (Claude, Gemini, OpenAI, OpenRouter, or your own server such as Ollama), straight from your device, with no Utopia server in between.
 
-**Apps you describe instead of code.** Every Utopia app is one JSON file. It runs on iPhone, Android, the Mac and the web, works offline, and anyone can open one you share as a file or link. There's no code inside, only a UI description, data and actions, so a shared app can't do more than its consent screen says.
+**Apps you describe instead of code.** Every Utopia app is one JSON file. It runs on iPhone, Android, the Mac and the web. The app works offline once it has opened, and anyone can open one you share as a file or link. There's no code inside, only a UI description, data and actions, so a shared app can't do more than its consent screen says.
 
-1,000+ apps ship in this repo, plus **1,115 built-in tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app; a tool family downloads the first time you use one, then works offline. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
+1,000+ apps ship in this repo, plus **1,115 built-in tools** (PDF, images, audio, archives, data formats, crypto, dev and design), each one its own app; a tool family downloads the first time you use one (one online first use), then works offline. Make your own by describing it ("a tip splitter for trips with friends"), or write the JSON yourself.
 
-**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen, works offline) · [Demo video (1 min)](docs/demo/utopia-demo.mp4)
+**Get it:** [Android APK and Mac app](../../releases/latest) · [Web app](https://apps.thetechcruise.com/) (install it: Add to Home Screen; the app then works offline) · [Demo video (1 min)](docs/demo/utopia-demo.mp4)
 
 <p align="center"><img src="docs/demo/utopia-demo-poster.png" width="720" alt="Home with the Ask bar, a chat that adds oat milk to the shopping list, and the list in the Food app" /></p>
 
@@ -64,7 +64,7 @@ npm run check        # typecheck + every test, every app parsed and rendered
 npm run check-app -- apps/water.utopia.json   # check one app file
 ```
 
-All scripts: [scripts](docs/contributor/scripts.md). Using it in a browser: [what won't work on the web](docs/user/web-app.md).
+All scripts: [scripts](docs/contributor/scripts.md). Using it in a browser: [what won't work on the web](docs/user/web-app.md), [browser support](docs/user/browsers.md).
 
 ## An app, end to end
 
@@ -97,6 +97,14 @@ Save it as `water.utopia.json` and open it in Utopia. That's the whole app. Data
 
 Save it as `water.utopia.json` and open it in Utopia. That is the whole app: data in its data model, actions from a small fixed set of operations. Every field, limit, component, op and generator hook is in the [developer guide](docs/developer/index.md) and the [app file guide](docs/developer/app-file-guide.md).
 
+Forever: the promise that your apps and data stay usable, understandable and recoverable, even if a provider disappears, an update fails or the maintainer leaves. [The charter](docs/forever-utopia.md).
+
+## Principles
+
+- **No data loss, ever.** Every version is kept until a person, or an AI they approve, resolves it. Conflicts are shown as a friendly diff. Security is never traded for speed, size or convenience ([ADR 0022](docs/decisions/0022-no-data-loss.md)).
+- **The relay is never trusted.** Any sync or storage design must weigh encryption, authorisation, revocation and recovery together ([ADR 0020](docs/decisions/0020-relay-never-trusted.md)).
+- **Apps stay data-only.** New capabilities come only through typed, permission-checked interfaces, never generated or executable code ([ADR 0021](docs/decisions/0021-apps-stay-data-only.md)).
+
 ## Architecture
 
 ```mermaid
@@ -122,7 +130,7 @@ Full diagram, layers and folders: [architecture](docs/contributor/architecture.m
 - **Private sync.** Sync is end-to-end encrypted with a key derived from your sync code, made on first start. Relays (free public Nostr relays by default, or your own) see a random id, a revision number and ciphertext. Your secrets and connected accounts travel sealed the same way, to your own devices only.
 - **Regex safety.** Validation regexes are length-capped, and backreferences, lookbehinds and nested unbounded quantifiers are rejected.
 
-See [SECURITY.md](SECURITY.md) to report a problem.
+See [SECURITY.md](SECURITY.md) to report a problem, with the [disclosure timeline](SECURITY.md#disclosure-timeline). What is not protected, and what is not yet built: [known limits](docs/guide/known-limits.md).
 
 ## Releasing and store builds
 
@@ -130,15 +138,19 @@ One tested release after every device passes: [release process](docs/maintainer/
 
 ## Roadmap
 
-- Shared spaces for families and small groups (today sync is per person)
-- Approve-before-apply AI edits to installed apps
-- OS home-screen widgets (today's widgets live on Utopia's own home), background tasks, Bluetooth, Apple Health on iOS
-- Signed and notarized Mac and iOS builds
-- An on-device model for chat (today: the AI you bring)
+Single source: [docs/roadmap.json](docs/roadmap.json), written here by `npx tsx scripts/roadmap.mts`.
+
+<!-- roadmap:start -->
+- Shared spaces for families and small groups: *planned*. Today sync is per person.
+- Approve-before-apply AI edits to installed apps: *planned*
+- OS home-screen widgets, background tasks, Bluetooth, Apple Health on iOS: *planned*. Today's widgets live on Utopia's own home.
+- Signed and notarized Mac and iOS builds: *in progress*. Build scripts exist; signing needs the owner's Apple accounts.
+- An on-device model for chat: *planned*. Today: the AI you bring.
+<!-- roadmap:end -->
 
 ## Contributing
 
-New apps are the best contribution. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor guide](docs/contributor/index.md).
+New apps are the best contribution. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor guide](docs/contributor/index.md). How the project is run: [governance](GOVERNANCE.md), [code of conduct](CODE_OF_CONDUCT.md), [support](SUPPORT.md).
 
 ## License
 

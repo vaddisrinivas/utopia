@@ -1,0 +1,1 @@
+{ "id": "r1", "pipeline": "import", "input": { "url": "x" }, "status": "done", "at": 1760000000000, "ended": 1760000001000, "step": 2, "outputs": [1, "a"], "sent": { "step1": "ok" }, "progress": 1 }

@@ -68,5 +68,5 @@ export const validate = (app: string, action: string, input: Record<string, unkn
   return event;
 };
 
-/** An action whose name says it takes something away (delete, remove, clear…): every caller asks a person before it runs. */
-export const risky = (action: string) => /delete|remove|clear|reset|wipe|erase/i.test(action);
+// The one engine every caller runs an action through (consent per kind of caller, then the headless runner) is packages/runner/execute.ts; `risky` lives there.
+export { risky } from "../../packages/runner/execute";

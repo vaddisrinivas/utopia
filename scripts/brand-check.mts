@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const b = JSON.parse(readFileSync("brand.json", "utf8")) as { id: string; macId: string; domain: string; repo: string; scheme: string };
 const CODE = /\.(m?ts|tsx|m?js|json|swift|sh|ya?ml|kt|java|gradle|plist|xml)$/;
-const SKIP = [/^brand\.json$/, /^docs\//, /^test\//, /^apps\//, /^catalog\//, /^public\/catalog\//, /^packages\/tools\//, /\.gen\.ts$/, /^package-lock\.json$/, /^scripts\/brand-check\.mts$/, /^graphify-out\//];
+const SKIP = [/^brand\.json$/, /^docs\//, /^test\//, /^apps\//, /^games\//, /^catalog\//, /^public\/catalog\//, /^packages\/tools\//, /\.gen\.ts$/, /^package-lock\.json$/, /^contracts\/index\.json$/, /^contracts\/goldens\/build\.brand\//, /^scripts\/brand-check\.mts$/, /^graphify-out\//];
 const needles = [b.id, b.macId, b.domain, b.repo, `${b.scheme}://`].filter(Boolean);
 const comment = (line: string) => /^\s*(\/\/|\*|\/\*|#|<!--)/.test(line);
 

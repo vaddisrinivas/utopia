@@ -1,0 +1,9 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "offline-only",
+  "description": "Nothing leaves the device: no sync, no AI, no connectors, no network, no outside catalogs",
+  "platforms": ["android-apk", "mac-dmg", "ios", "web"],
+  "features": { "sync": [], "ai": [], "connectors": [] },
+  "limits": { "egress": [], "aiPerDay": 0 },
+  "controls": { "deny": ["web", "ai"], "sources": [], "relays": [] }
+}

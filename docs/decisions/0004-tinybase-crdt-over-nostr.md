@@ -26,7 +26,7 @@ Sync merges with a TinyBase `MergeableStore` (a CRDT). Objects become rows, fiel
 ## Consequences
 
 - One sync engine, with older snapshots read once and filled in (never overwriting).
-- Stored content only grows: there is no compaction yet.
+- Stored content grew forever at first; compaction, a clock-skew guard and a synced conflict history came later (see `docs/maintainer/sync-format.md`, merge rules).
 - Phase 2 routes (nearby, WebRTC) reuse the same sealed content.
 
 [All decisions](index.md)

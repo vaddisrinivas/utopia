@@ -1,0 +1,63 @@
+{
+ "tag": "v1.6.0",
+ "code": "corp-us00-demo-0001",
+ "rev": 7,
+ "snapshot": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "format": "ut2",
+ "payload": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "blob": "75743200ce427647e2cc71222a574f0a74e7b52ff6937f18099e1f415b99801a103ca4d940da58e8a0974ed55415e29aa982eb1ea003df26686dac6cf5171e68d917dad807b56762757d14f1118560e462d13e62b6d8c34c1e736fdfb3107131ac3adffa21378bce94eeebf7803c8e2aff63868a3121aabae01f5d0124a5069825d7669eb83d786197af1252a070eb049a3904110e07242d5d01262d4dff6c2284b16e12e2abe16f24cafe00c6835b5f50cdc78001538769"
+}

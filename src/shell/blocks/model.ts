@@ -48,7 +48,7 @@ export const SPECS: Spec[] = [
 ];
 /** A block holding any part this editor has no block for, as JSON text, so nothing is lost. */
 export const RAW = ["trigger", "condition", "action"].map((g) => b(g, `raw_${g}`, "other (JSON)", { json: "#json" }));
-export const BY_TYPE = Object.fromEntries([...SPECS, ...RAW].map((s) => [s.type, s]));
+const BY_TYPE = Object.fromEntries([...SPECS, ...RAW].map((s) => [s.type, s]));
 
 const ph = (v: unknown) => (typeof v === "string" ? /^([@#])(?:(\w+):)?(\w+)$/.exec(v) : null);
 /** Every placeholder of a template, in order: kind "@" (a stack of `tag` blocks) or "#" (a field; `tag` n|j). */

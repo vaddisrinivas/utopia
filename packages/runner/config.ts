@@ -14,9 +14,11 @@ export type RunnerConfig = {
   store: string;
   /** One pass, then exit (for cron-style hosting or a smoke test). */
   once: boolean;
+  /** Port for GET /health on 127.0.0.1 (a container's HEALTHCHECK); 0 = off. */
+  health: number;
 };
 
-export const DEFAULTS: RunnerConfig = { relay: "", apps: [], intervalMs: 15 * 60_000, store: "runner-data/store.json", once: false };
+export const DEFAULTS: RunnerConfig = { relay: "", apps: [], intervalMs: 15 * 60_000, store: "runner-data/store.json", once: false, health: 0 };
 
 const list = (v: unknown): string[] | undefined => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : Array.isArray(v) ? v.map(String) : undefined);
 const ms = (v: unknown): number | undefined => {
@@ -46,5 +48,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     intervalMs: pick(ms(env.UTOPIA_INTERVAL), ms(file.interval), DEFAULTS.intervalMs),
     store: pick(env.UTOPIA_STORE, typeof file.store === "string" ? file.store : undefined, DEFAULTS.store),
     once: pick(bool(env.UTOPIA_ONCE), bool(file.once), DEFAULTS.once),
+    health: pick(Number(env.UTOPIA_HEALTH_PORT) || undefined, Number(file.health) || undefined, DEFAULTS.health),
   };
 }

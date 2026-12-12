@@ -1,0 +1,57 @@
+# Reproducibility: the web build and the tool pack are rebuilt on separate runners and compared byte for byte. The web export is hashed file by file in
+# two jobs; the tool pack is rebuilt with a throwaway key and its family files (named by their sha256) must equal the published `tools` branch's.
+# Weekly and on demand. The Android, Mac and iOS builds are not reproducible yet (Gradle, Xcode and signing add timestamps and keys): see docs/maintainer/release.md.
+name: Reproducible
+on:
+  schedule:
+    - cron: "29 5 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: "reproducible-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  web:
+    name: web
+    strategy:
+      matrix: { run: [a, b] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
+      - run: npx expo export -p web --output-dir out
+      - run: (cd out && find . -type f | sort | xargs sha256sum) > "hashes-$RUN.txt"
+        env: { RUN: "${{ matrix.run }}" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: "hashes-${{ matrix.run }}", path: "hashes-${{ matrix.run }}.txt" }
+  toolpack:
+    name: toolpack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
+      - name: Rebuild with a throwaway key and compare the family files with the published ones
+        run: |
+          npx tsx -e 'import { keygen } from "./src/utopia/sign"; console.log(keygen().secret)' > "$RUNNER_TEMP/key"
+          UTOPIA_KEY="$RUNNER_TEMP/key" npx tsx scripts/build-tools.mts rebuilt
+          git archive FETCH_HEAD dist | tar -x
+          if diff <(cd rebuilt && find . -type f ! -name index.json | sort) <(cd dist && find . -type f ! -name index.json | sort); then echo "the tool pack rebuilds to the same family files"
+          else echo "::error::the tool pack does not rebuild to the published files"; exit 1; fi
+  compare:
+    name: compare
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { path: h, merge-multiple: true }
+      - run: |
+          if diff h/hashes-a.txt h/hashes-b.txt; then echo "the web build is reproducible"; else echo "::error::two builds of one commit differ"; exit 1; fi

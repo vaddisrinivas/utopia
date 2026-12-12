@@ -22,11 +22,11 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const R = () => import("../packages/native/reminders");
 const at = (day: number, h = 9, m = 0, month = 0) => new Date(2030, month, day, h, m).getTime(); // January 2030: the 7th is a Monday
-const notes: [string, string, number][] = [];
+const notes: [string, string, number][] = [], full: Record<string, unknown>[] = [];
 let stop: (() => void) | undefined;
 async function start() {
   const r = await R();
-  stop = r.startReminders((x, t) => notes.push([x.app, x.title, t]));
+  stop = r.startReminders((x, t) => (notes.push([x.app, x.title, t]), full.push(x)));
   await r.plan();
   return r;
 }
@@ -36,7 +36,7 @@ const held = () => [...n.pending.values()].map((p) => p.trigger).sort((x, y) => 
 beforeEach(() => {
   vi.useFakeTimers({ now: at(7, 8) });
   [store, n.pending].forEach((m) => m.clear());
-  notes.length = n.received.length = 0;
+  notes.length = full.length = n.received.length = 0;
   Object.assign(n, { exact: { granted: true }, perm: { granted: true } });
   n.alert.mockClear();
   os.OS = "ios";
@@ -123,7 +123,7 @@ describe("reminders on a phone", () => {
   it("holds only the soonest 64 and tops up when Utopia opens", async () => {
     const { remind, plan, reminders } = await start();
     const now = Date.now();
-    for (let i = 1; i <= 100; i++) await remind({ id: `t${i}`, title: `T${i}`, inSeconds: 3600 * i }, "tasks");
+    for (let i = 1; i <= 100; i++) await remind({ id: `t${i}`, title: `T${i}`, inSeconds: 3600 * i, urgency: "urgent" }, "tasks"); // urgent: the day's limit (attention.ts) is not what this test is about
     expect(reminders()).toHaveLength(100);
     expect(n.pending.size).toBe(64);
     expect(held().at(-1)).toEqual({ type: "date", date: now + 64 * 36e5 });
@@ -134,6 +134,38 @@ describe("reminders on a phone", () => {
     expect(n.pending.size).toBe(64);
     expect(held()[0]).toEqual({ type: "date", date: now + 11 * 36e5 });
     expect(held().at(-1)).toEqual({ type: "date", date: now + 74 * 36e5 });
+  });
+
+  it("the day's limit: normal ones past it, and low ones, wait in the inbox with one digest naming them; urgent ones all come", async () => {
+    const { remind, plan, reminders } = await start();
+    for (let i = 0; i < 10; i++) await remind({ id: `n${i}`, title: `N${i}`, at: "2030-01-08T" + String(10 + i).padStart(2, "0") + ":00" }, "tasks");
+    await remind({ id: "l", title: "Low", at: "2030-01-08T09:00", urgency: "low" }, "tips");
+    await remind({ id: "u", title: "Urgent", at: "2030-01-08T23:00", urgency: "urgent" }, "meds");
+    await plan();
+    const titles = [...n.pending.values()].map((p) => p.content.title);
+    expect(titles.filter((x) => /^N\d$/.test(x))).toHaveLength(8);
+    expect(titles).toContain("Urgent");
+    expect(titles).not.toContain("Low");
+    const digest = [...n.pending.values()].filter((p) => p.identifier.startsWith("utopia:digest:"));
+    expect(digest).toHaveLength(1);
+    expect(digest[0].content.body).toContain("3 quieter reminders today: tips, tasks ×2");
+    expect(reminders()).toHaveLength(12); // all still listed; what comes due lands in the inbox either way
+  });
+
+  it("a reminder's notice says where it came from, expires, and goes when its item is done or deleted", async () => {
+    const { remind, reminders, settle, due } = await start();
+    await remind({ id: "r1", title: "Call", at: "2030-01-07T09:00", item: { list: "todos", id: "7" } }, "todo");
+    await remind({ id: "r2", title: "Keep", at: "2030-01-08T09:00", item: { list: "todos", id: "8" } }, "todo");
+    vi.setSystemTime(at(7, 9, 5));
+    due();
+    expect(notes).toEqual([["todo", "Call", at(7)]]);
+    const dropped: string[] = [];
+    expect(settle("todo", { todos: [{ id: "7", done: false }, { id: "8", done: false }] }, (k) => dropped.push(k))).toEqual([]); // nothing finished
+    expect(settle("other", { todos: [] }, (k) => dropped.push(k))).toEqual([]); // another app's data
+    expect(settle("todo", { todos: [{ id: "7", done: true }] }, (k) => dropped.push(k))).toEqual(["r2"]); // item 8 is gone
+    expect(dropped).toEqual(["todo/r2"]);
+    expect(reminders()).toEqual([]);
+    expect(full[0]).toMatchObject({ key: "todo/r1", src: { kind: "reminder", id: "r1", due: at(7) }, expires: at(7) + 3 * 864e5 });
   });
 
   it("Android: asks for notifications at the first one; without exact alarms says so once, with the switch a tap away", async () => {

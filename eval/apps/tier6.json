@@ -1,0 +1,324 @@
+{
+ "tier": 6,
+ "name": "3D, AR and games",
+ "prompts": [
+  {
+   "id": "t6-lamp",
+   "prompt": "A 3D viewer for a desk lamp made of simple shapes. I can turn it around and change the colour of the shade.",
+   "expect": "lamp-viewer",
+   "features": [
+    {
+     "id": "scene",
+     "what": "a Scene3D",
+     "kind": "component",
+     "arg": "^Scene3D$"
+    },
+    {
+     "id": "shade",
+     "what": "shade colour changes",
+     "kind": "text",
+     "arg": "shade"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-solar",
+   "prompt": "A solar system I can explore: tap a planet to read a fact about it.",
+   "expect": "solar-system",
+   "features": [
+    {
+     "id": "scene",
+     "what": "a Scene3D",
+     "kind": "component",
+     "arg": "^Scene3D$"
+    },
+    {
+     "id": "tap",
+     "what": "tapping a body picks it",
+     "kind": "text",
+     "arg": "onTap"
+    },
+    {
+     "id": "sun",
+     "what": "has the sun and planets",
+     "kind": "text",
+     "arg": "mars|earth"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-physics",
+   "prompt": "An original physics game: catch bouncing berries in a basket I slide with my finger. Three misses and it's over.",
+   "expect": "basket-bounce",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "gravity",
+     "what": "gravity and bouncing bodies",
+     "kind": "text",
+     "arg": "gravity"
+    },
+    {
+     "id": "end",
+     "what": "the game ends and keeps a best score",
+     "kind": "text",
+     "arg": "best"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-tilt",
+   "prompt": "An original tilt game: roll a marble to a goal ring by tilting the phone, avoid the holes.",
+   "expect": "moss-marble",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "tilt",
+     "what": "tilt steering",
+     "kind": "text",
+     "arg": "tilt:x"
+    },
+    {
+     "id": "lose",
+     "what": "holes end the game",
+     "kind": "text",
+     "arg": "lose"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-ar-sofa",
+   "prompt": "Show a 1.8 metre sofa at real size in my room so I can check it fits.",
+   "expect": "sofa-ar",
+   "features": [
+    {
+     "id": "ar",
+     "what": "an ARScene",
+     "kind": "component",
+     "arg": "^ARScene$"
+    },
+    {
+     "id": "perm",
+     "what": "the ar permission",
+     "kind": "perm",
+     "arg": "ar"
+    },
+    {
+     "id": "size",
+     "what": "real sizes in metres",
+     "kind": "text",
+     "arg": "1\\.8"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-ar-plant",
+   "prompt": "Make a 3D potted plant from a text prompt with my own Meshy key and put it on my table in AR.",
+   "expect": "plant-ar",
+   "features": [
+    {
+     "id": "ar",
+     "what": "an ARScene",
+     "kind": "component",
+     "arg": "^ARScene$"
+    },
+    {
+     "id": "perm",
+     "what": "the ar permission",
+     "kind": "perm",
+     "arg": "ar"
+    },
+    {
+     "id": "conn",
+     "what": "lists the Meshy connector, with no key in the file",
+     "kind": "text",
+     "arg": "api\\.meshy\\.ai"
+    },
+    {
+     "id": "model",
+     "what": "a model node from the app's own file",
+     "kind": "text",
+     "arg": "media:f-"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-bars",
+   "prompt": "A 3D bar chart of my monthly spending by category, from a list I can edit.",
+   "expect": "spend-bars",
+   "features": [
+    {
+     "id": "plot",
+     "what": "a Plot3D",
+     "kind": "component",
+     "arg": "^Plot3D$"
+    },
+    {
+     "id": "lists",
+     "what": "a list of rows",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-vr",
+   "prompt": "A small room I can look around in with a VR headset or a cardboard viewer.",
+   "expect": "vr-room",
+   "features": [
+    {
+     "id": "scene",
+     "what": "a Scene3D",
+     "kind": "component",
+     "arg": "^Scene3D$"
+    },
+    {
+     "id": "vr",
+     "what": "vr turned on",
+     "kind": "text",
+     "arg": "\"vr\":true"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-thumbs",
+   "prompt": "A shelf of 3D models shown as small thumbnails in a list; tap one to look at it.",
+   "expect": "model-gallery",
+   "features": [
+    {
+     "id": "thumb",
+     "what": "a Thumb3D in the list",
+     "kind": "component",
+     "arg": "^Thumb3D$"
+    },
+    {
+     "id": "scene",
+     "what": "a Scene3D to look at one",
+     "kind": "component",
+     "arg": "^Scene3D$"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-hero",
+   "prompt": "A page for my corner bakery with a turning 3D loaf of bread at the top, the menu and an order button.",
+   "expect": "bakery-page",
+   "features": [
+    {
+     "id": "hero",
+     "what": "a Scene3D hero",
+     "kind": "component",
+     "arg": "^Scene3D$"
+    },
+    {
+     "id": "menu",
+     "what": "a menu list",
+     "kind": "text",
+     "arg": "menu"
+    },
+    {
+     "id": "order",
+     "what": "an order button",
+     "kind": "text",
+     "arg": "order"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t6-keys",
+   "prompt": "An original keyboard game for my computer: a comet dodging rocks, side-on and wide.",
+   "expect": "comet-dash",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "keys",
+     "what": "keyboard controls",
+     "kind": "text",
+     "arg": "key:Arrow"
+    },
+    {
+     "id": "land",
+     "what": "landscape and best on computers",
+     "kind": "text",
+     "arg": "landscape"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

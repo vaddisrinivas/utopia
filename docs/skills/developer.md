@@ -21,13 +21,15 @@ An app is ONE JSON file, `<id>.utopia.json`: an A2UI v1.0 screen file plus a `ut
 
 Top level: `name`, `description`, `messages` (A2UI: one `createSurface` per screen with `surfaceId`, `catalogId: "https://utopia.dev/catalog/v1"`, `dataModel`, `components`), `utopia`.
 
-`utopia` block (unknown keys are flagged; `v` and `id` required): `v: 1`, `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Tools), `permissions`, `hosts` (https hostnames for `fetch`, Embed, Lottie, Media), `connectors`, `actions`, `computed`, `functions`, `lists` (field types: text, longtext, number, choice, bool, date, image, url), `shares` (top-level lists others may read), `reads` / `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `writes` (others' actions), `subscribes`, `schedule`, `widget`, `contributes`, `strings`, `dataVersion` + `migrations` (data-only ops), `needs` / `wants`, `blocks`, `types`, `accepts`.
+`utopia` block (unknown keys are flagged; `v` and `id` required): `v: 1`, `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses, set it only to say more, like a tilt game that is best on phone), `hosts` (https hostnames for `fetch`, Embed, Lottie, Media), `connectors`, `actions`, `computed`, `functions`, `lists` (field types: text, longtext, number, choice, bool, date, image, url), `shares` (top-level lists others may read), `reads` / `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `writes` (others' actions), `subscribes`, `schedule`, `widget`, `contributes`, `strings`, `dataVersion` + `migrations` (data-only ops), `needs` / `wants`, `blocks`, `types`, `accepts`.
 
 Limits: file 512 KB, starting data 200 KB, 200 actions, ops nested 8 deep, scripts 2 s and 64 KB, 50 functions.
 
 ## Screens and components
 
-A screen has a component with id `root`. Children are referenced by id, and every id referenced must exist. Basic: Text (`# ` headings, `variant: caption`), Image, Icon, Row, Column, List, Card, Tabs, Modal, Divider, Button (`variant` primary / borderless / danger; `child` is a Text), TextField (variants shortText, longText, number, obscured, email, phone, url, code), CheckBox, ChoicePicker, Slider, DateTimeInput. Utopia: Stat, Chart, Progress, Board. Kit: Plot, Calendar, TimeGrid, Heatmap, Map, Markdown, RichText, Sketch, Svg, Skia, Rive, VegaChart, Glyph, Badge, Ring, Avatar, Carousel, Countdown, QR, Media, Embed and more. Full list with examples: `docs/reference/components.md` (in-app Help, Reference). Icon-only buttons and images need a label or description (accessibility lint).
+A screen has a component with id `root`. Children are referenced by id, and every id referenced must exist. Basic: Text (`# ` headings, `variant: caption`), Image, Icon, Row, Column, List, Card, Tabs, Modal, Divider, Button (`variant` primary / borderless / danger; `child` is a Text), TextField (variants shortText, longText, number, obscured, email, phone, url, code), CheckBox, ChoicePicker, Slider, DateTimeInput. Utopia: Stat, Chart, Progress, Board. Kit: Plot, Calendar, TimeGrid, Heatmap, Map, Markdown, RichText, Sketch, Svg, Skia, Rive, Scene3D (3D), VegaChart, Glyph, Badge, Ring, Avatar, Carousel, Countdown, QR, Media, Embed and more. Full list with examples: `docs/reference/components.md` (in-app Help, Reference). Icon-only buttons and images need a label or description (accessibility lint).
+
+`depth: true` on a `Card` (or on a `List`, for its rows) tilts it a few degrees under the pointer on the web and desktop, and with the phone's tilt on a phone. A theme pack with `"depth": true` turns it on for every Card, and `depth: false` on one Card turns it off. Off under reduced motion and e-ink, and off unless asked for.
 
 ## Data paths
 
@@ -56,9 +58,31 @@ An action is callable from outside (links, workflows, MCP, Shortcuts) when none 
 
 Store amounts as strings, never floats; use these instead of `add`/`mul` for money. `moneyAdd/Sub/Mul(a, b)`, `moneySum(list, field)`, `moneyRound(value, digits, mode)` (half-even by default), `moneyFormat(value, currency)`. Dates keep their kind (`dateKind`: date, datetime, instant, duration, month "2027-03", year, approx "~1990"): `dateAdd/dateSub(value, by: "P1M", zone?)`, `dateDiff(from, to, unit?)`, `dateAt(value, zone, resolve: "earlier"|"later")` (required in a daylight-saving gap or overlap), `dateIn(instant, zone)`. Phones: `phoneParse/phoneValid/phoneFormat(value, country?)` (keeps leading zeros and extensions; store the text, show the format). Units: `unitConvert(value, from, to)`, `unitFormat` (kg to m is an error). Text: `textLen`, `textCut(value, max)` (never splits a Telugu letter or emoji), `textSort(list, by, locale)`. Full table: `docs/reference/components.md`, Functions.
 
+## Data model (relations, delete rules, drafts, states, missing values)
+
+Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runtime enforces it and `utopia-check` checks it.
+
+- Codes, zips, account numbers, SKUs and references to another row are type `"id"` in `utopia.lists`, never `"number"` (`"007"` stays `"007"`; an id is never summed).
+- `model.<list>.relations.<field>`: `{"to": "<list>", "kind": "one-to-one|one-to-many|many-to-many", "onDelete": "block|detach|archive|cascade"}`. The field holds the target row's `id` (an array of ids for many-to-many). Default `block`. `archive` needs a bool field `archived`. Many-to-many: block or detach only. `remove` with an id follows the rule; ask `deleteImpact({of, id})` for the counts to word a confirmation.
+- `model.<list>.unique`: `[{"fields": [...], "normalize": ["trim","case","nfc","space"]}]` (default trim, case, nfc).
+- `model.<list>.required` and `checks` (`{"fields": [...], "rule": <expression over /$row/<field>>, "message"}`) run only when the op has `"submit": true`; a plain `add`/`patch` saves a draft. Show errors with `fieldError` in a component `@checks`.
+- `model.<list>.states`: `{"field", "start", "moves": {"<state>": {"<next>": ["<field required to go there>"]}}}`. Every state must be reachable from `start`.
+- Missing values: unset, `{"missing":"unknown"}` and `{"missing":"n/a"}` are not answers; 0, false and "" are. `sum/avg/min/max` skip what was not answered; `answered`, `isSet`, `missing` tell them apart.
+- `model.<list>.kind`: `ordered` (default), `set` (adding an identical row does nothing) or `bag`. Don't `move` a set or bag.
+- Input checks for `@checks`: `phoneCheck`, `moneyCheck`, `dateRangeCheck`, `urlCheck`, `idCheck(value, kind)` (luhn, ean13, isbn10, isbn13, iban, uuid), instead of a regex.
+- Example: `apps/client-jobs.utopia.json`.
+
+## Tools and your own keys
+
+`utopia-check --strict`, `--format [--write]` (canonical order), `--rename action:a=b | component:a=b | field:list.a=b [--write]`, `--graph`, `--why /path`; `scripts/sheet-app.mts file.csv "Name"` proposes an app from a spreadsheet. Name keys of your own `x-<you>-name` or reverse-DNS; anything else unknown is flagged. Screen ids are keys (`home`, `client`), never titles or positions. Don't do arithmetic on text fields; `sum` needs a number field (ids are never summed). Guide: `docs/guide/app-tools.md`.
+
 ## Connectors
 
 List them in `utopia.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"native": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.
+
+Text-to-3D: for "make a 3D model of …" run the `make_model` command (provider `meshy` or `tripo`). It lists that service's connector in the app (and permission `web`), the person pastes their own key in Settings, Connections (never in the file), then it makes the model, downloads the glb from the provider's own file host (glTF only, 25 MB at most), keeps it as the app's file and adds a `model` node with `src: "media:f-<app>-<hash>.glb"` to the app's Scene3D or ARScene. Without a key, say so and use shapes composed from primitives instead.
+
+Authoring 3D, AR and games: the section for each block (below) is the exact contract; `utopia-check` names every wrong prop with its fix, so repair from its messages. Leave `utopia.targets` out unless it differs from what the blocks imply (landscape for a side-scroller, desktop and web for a keyboard game).
 
 ## What utopia-check enforces
 
@@ -165,6 +189,110 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 ```
 
 Pattern notes: a `bool` field with a `CheckBox` bound to relative `done` toggles in place; `Remove` passes the item `id` through `context`; `remove` with `all: true` is intentional emptying and should be a `danger` button; `shares` exposes the list to other apps only after the person allows it.
+
+<!-- capability skills: generated from src/capabilities/*/skill.md by scripts/skills.mts -->
+
+## App families (pick the family first, then a template)
+
+Match the idea to one family below, start from its named template (never write a near copy: a variant is `apps/presets/<id>.preset.json` = `{"extends": "<base id>", "swap": [["Old","New"]], "patch": [RFC 6902 replace/add/remove]}`, or a Forge spec `variants` entry), and add only the blocks it lists. Each family: **Use when**, **Needs** (blocks), **Example** (shape, not a whole file), **Mistakes**, **Start from**. Families marked (no template yet) have no ready app: build them from the listed blocks and the nearest app named under **Start from**.
+
+### Trackers (list, log, checklist, counter)
+- **Use when:** one list of things, a dated log, a to-do or a tap counter. Most requests.
+- **Needs:** one `lists` entry (2 to 5 fields, first is text), `add`/`patch`/`remove` actions, a `Stat` or `Chart` from `computed`. Nothing else.
+- **Example:** `"lists": {"runs": {"title": "text", "km": "number", "day": "date"}}`, `"computed": {"/total": {"@call": "sum", "args": {"list": {"@path": "/runs"}, "field": "km"}}}`, `add` with `item` from `/draft/*`.
+- **Mistakes:** a list not declared in `lists`; seed rows with fields the list lacks; `remove` without `id`; floats for money.
+- **Start from:** Forge spec (`kind: list|log|checklist|counter`) or `apps/chore-wheel`; a flavour of an existing app is a preset.
+
+### CRM (people, deals, follow-ups)
+- **Use when:** contacts, clients, deals or referrals with a stage and a next date.
+- **Needs:** `lists` (people, deals), `model.<deals>.relations.client` to the people list, `model.<deals>.states` for stages, `permissions: ["notify","contacts"]` only if used, `schedule` or a `notify` op for follow-ups.
+- **Example:** `"model": {"deals": {"relations": {"client": {"to": "clients", "kind": "one-to-many", "onDelete": "block"}}, "states": {"field": "stage", "start": "lead", "moves": {"lead": {"quoted": []}, "quoted": {"won": ["amount"], "lost": []}}}}}`.
+- **Mistakes:** a client's id typed `number` (use `id`); a state not reachable from `start`; deleting a client that has deals (use `block` or `detach`).
+- **Start from:** `apps/client-jobs` (clients, jobs, states, invoices), `apps/crm-deal-stages`.
+
+### Inventory (stock, collections, where things are)
+- **Use when:** things with a count, a place, a value or a low-stock level.
+- **Needs:** `lists` with `id`-typed SKU, `number` quantity, `choice` location; `computed` low-stock filter; `camera` + `scan` only for barcodes.
+- **Example:** `"computed": {"/low": {"@call": "filter", "args": {"list": {"@path": "/items"}, "below": {"qty": 3}}}}`.
+- **Mistakes:** SKUs as numbers (`007` becomes 7); a `scan` op without the `camera` permission; no `unique` on the SKU.
+- **Start from:** `apps/home-inventory`, `apps/hearth-room-inventory`.
+
+### Money (budgets, bills, invoices, splits)
+- **Use when:** amounts, budgets, bills, invoices, shared costs.
+- **Needs:** amounts stored as strings and summed with `moneySum`/`moneyAdd`; `model.checks` so a bill can't be negative; a `choice` for category; `Plot`/`Chart` for share.
+- **Example:** `"/spent": {"@call": "moneySum", "args": {"list": {"@path": "/bills"}, "field": "amount"}}`, shown with `moneyFormat`.
+- **Mistakes:** `add`/`sum` on money (rounding drift); a currency symbol inside the amount; no `states` for paid/unpaid.
+- **Start from:** `apps/budget-buckets`, `apps/envelope-budget`, `apps/client-jobs` for invoices.
+
+### Planning (calendars, trips, itineraries, schedules)
+- **Use when:** things on dates: events, trips, meal plans, school terms.
+- **Needs:** `lists` with a `date` and a `time`; `Calendar` or `TimeGrid`; `permissions: ["calendar"]` for device events, `notify` for reminders; `addDays`/`daysBetween` for countdowns.
+- **Example:** `{"component": "Calendar", "data": {"@path": "/events"}, "dateKey": "date", "value": {"@path": "/day"}}`.
+- **Mistakes:** a date typed `text`; `notify` with a past `at`; asking `calendar` and not using it.
+- **Start from:** `apps/planner-trip-itinerary`, `apps/planner-week-meals`, `apps/class-schedule`.
+
+### Workflows (when this happens, do that; processes with steps)
+- **Use when:** a thing moves through steps (quote, booked, done, paid), or one app should react to another.
+- **Needs:** `model.<list>.states` (steps, with the fields each move needs) inside the app; the Workflows app for cross-app rules (`permissions: ["flows"]`, Home Assistant format); an `advance` action that sets the state with `"submit": true`.
+- **Example:** `"advance": [{"patch": "/jobs", "id": {"@path": "/$event/id"}, "with": {"status": {"@path": "/$event/to"}}, "submit": true}]`.
+- **Mistakes:** setting a state the `moves` table forbids (the op fails); a state with no way in; a workflow that needs the screen (`pickImage`) in a `schedule`.
+- **Start from:** `apps/client-jobs` (states), `apps/workflows` (cross-app rules), `docs/guide/workflows.md`.
+
+### Branching stories
+- **Use when:** read-along stories, mysteries, training scenarios where choices change later scenes.
+- **Needs:** `utopia.session` (`phases: [{"id": "choose", "turns": "each"}]`), lists `sessions`, `moves`, `scenes`, `choices` (with `gives` / `needs` flags), `sessionState`, `sessionMove`, `sessionGate`; no permissions.
+- **Example:** `"session": {"rounds": 1000, "players": {"min": 1, "max": 8}, "phases": [{"id": "choose", "turns": "each"}]}`; choices `{"label": "Open the door", "to": "hall", "gives": "key", "needs": ""}`.
+- **Mistakes:** an action that removes or resets `moves` (refused: a mistake is a new move); a scene nobody can reach; a choice needing a flag no choice gives.
+- **Start from:** `apps/story-branching`, `story-mystery`, `story-training` (Forge `play: "story"`; a new story is a spec in `specs/play-*.jsonl`, not a copy); `docs/guide/sessions.md`.
+
+### Quests (cooperative hunts, QR clues, shared progress)
+- **Use when:** a group finds clues by QR, code or photo; progress and points are shared.
+- **Needs:** `utopia.session` with `{"id": "hunt", "turns": "one"}`, lists `clues` (`code`, `needs`, `points`), `moves`; `permissions: ["camera","share"]`; `groupCount` on accepted moves for who found what; `shares` for the group.
+- **Example:** clue `{"title": "Lion", "hint": "Where it roars", "code": "LION7", "needs": "", "points": 2}`; `sessionGate` on `needs` hides locked clues.
+- **Mistakes:** `scan` without `camera`; clue codes that are guessable and shown in the hint; no typed-code fallback.
+- **Start from:** `apps/quest-museum`, `quest-neighbourhood` (Forge `play: "quest"`).
+
+### Party games
+- **Use when:** a group plays rounds on their own phones: caption battles, quizzes, voting.
+- **Needs:** `utopia.session` with phases (`write` all, `vote` all, `reveal` one), `sessionRoll`/`sessionShuffle` for fair draws, a `prompts` list.
+- **Example:** `"phases": [{"id": "write", "turns": "all"}, {"id": "vote", "turns": "all"}, {"id": "reveal", "turns": "one"}], "rounds": 5`.
+- **Mistakes:** `random` instead of `sessionRoll` (replays differ); secrets on a pass-and-play screen; more than `players.max`.
+- **Start from:** `apps/party-caption-battle` (Forge `play: "party"`).
+
+### Constraint planning (rosters, fair shares, schedules that must satisfy rules) (no template yet)
+- **Use when:** assign people to slots or chores so rules hold (fair share, no clashes, availability).
+- **Needs:** `lists` for people, slots, assignments; `model.<assignments>.checks` for the rules (no double booking); `computed` totals per person (`groupCount`, `groupSum`) and a "fairness gap" `Stat`; a `script` or `shuffle`+`sort` op to propose a plan.
+- **Example:** `"checks": [{"fields": ["person","slot"], "rule": {"@call": "eq", "args": {"a": {"@call": "count", "args": {"list": {"@path": "/$row/clash"}}}, "b": 0}}, "message": "Already on that slot"}]`, `unique: [{"fields": ["person","slot"]}]`.
+- **Mistakes:** rules only in the UI (put them in `checks` so every path obeys them); a script that returns non-JSON; no way to override the proposal.
+- **Start from:** `apps/chore-wheel`, `apps/shift-roster`, `apps/hearth-chore-rotation`; the plan is a preset of them.
+
+### AAC boards (talk with pictures, for people who can't speak) (no template yet)
+- **Use when:** big tappable tiles that speak a word or sentence.
+- **Needs:** a `tiles` list (`label`, `say`, `icon`, `group`), a `List`/`Board` of large `Button`s, native `speak` (no permission), `Glyph` icons with `@accessibility` labels, a "recent" list.
+- **Example:** button `{"action": {"event": {"name": "say", "context": {"text": {"@path": "say"}}}}}`, `say: [{"native": "speak", "args": {"@path": "/$event/text"}}]`.
+- **Mistakes:** icon-only buttons without `@accessibility.label`; small targets; tiles that need the network or AI to speak.
+- **Start from:** a Trackers list of tiles; add `speak`. Keep it offline.
+
+### Simulations (a thing that changes over time or by chance) (no template yet)
+- **Use when:** a model you step: savings growth, a tiny ecosystem, dice odds, a what-if.
+- **Needs:** state under one path (`/sim`), a `step` action, `schedule` for automatic steps, `random`/`sessionRoll` for chance, `Plot`/`Heatmap` of history, `reset`; use `script` for non-trivial math (2 s limit).
+- **Example:** `step: [{"set": "/sim/n", "to": {"@call": "add", "args": {"a": {"@path": "/sim/n"}, "b": 1}}}, {"add": "/history", "item": {"t": {"@path": "/sim/n"}, "v": {"@path": "/sim/value"}}}]`.
+- **Mistakes:** unbounded history (cap with `take`); randomness without a seed when it must replay; a `schedule` action that needs the screen.
+- **Start from:** `apps/habits`-style log plus a `step`; seeds in `sessions` when you want replays.
+
+### Spatial (places, maps, grids, floor plans) (no template yet)
+- **Use when:** things have a place: pins on a map, cells on a grid, rooms in a plan.
+- **Needs:** `lat`/`lng` number fields or `x`/`y`; `Map` (data list) or `Skia`/`Svg` (`onTap` gives x, y); `location` permission only for "here"; `hosts` for map tiles if the kit needs them.
+- **Example:** `{"component": "Map", "data": {"@path": "/spots"}, "latKey": "lat", "lngKey": "lng", "titleKey": "name", "action": {"event": {"name": "open"}}}`.
+- **Mistakes:** `location` asked but not used; coordinates as text; a `Skia` draw list longer than the screen needs.
+- **Start from:** `apps/spot-saver`, `apps/aisle-map`, `apps/bucket-places`.
+
+### Music (notes, loops, practice, playlists) (no template yet)
+- **Use when:** practice logs, sequencers, metronome/loops, set lists.
+- **Needs:** `lists` for pieces/steps, native `play` (no permission) for sounds, `Countdown` or `schedule` for tempo, `microphone` + `files` only to record or import; hosts for streamed audio.
+- **Example:** `step: [{"native": "play", "args": {"@path": "/$event/url"}}]`, `hosts: ["example.com"]`.
+- **Mistakes:** audio from a host not in `hosts`; `microphone` without a use; tempo from timers that stop in the background.
+- **Start from:** `apps/audio-loop`, `apps/sheet-music`, `apps/music-theory`.
 
 ## Do not
 

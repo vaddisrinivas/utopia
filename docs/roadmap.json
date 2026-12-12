@@ -1,0 +1,10 @@
+{
+  "_about": "The one roadmap. scripts/roadmap.mts writes it into README.md between the roadmap markers. Status: planned, in progress, done. Add a note only when it helps a reader decide.",
+  "items": [
+    { "title": "Shared spaces for families and small groups", "status": "planned", "note": "Today sync is per person." },
+    { "title": "Approve-before-apply AI edits to installed apps", "status": "planned" },
+    { "title": "OS home-screen widgets, background tasks, Bluetooth, Apple Health on iOS", "status": "planned", "note": "Today's widgets live on Utopia's own home." },
+    { "title": "Signed and notarized Mac and iOS builds", "status": "in progress", "note": "Build scripts exist; signing needs the owner's Apple accounts." },
+    { "title": "An on-device model for chat", "status": "planned", "note": "Today: the AI you bring." }
+  ]
+}

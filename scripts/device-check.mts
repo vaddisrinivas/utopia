@@ -45,7 +45,7 @@ await page.getByLabel("Species").fill("American robin");
 await page.getByLabel("Date").fill(tomorrow);
 await page.getByRole("checkbox", { name: /Remind me/ }).click();
 await shot("2-form");
-await page.getByRole("button", { name: "Save" }).click();
+await page.getByRole("button", { name: "Save", exact: true }).click();
 await page.waitForTimeout(600);
 const r = await rec();
 expect("reminder scheduled for tomorrow 9am", r.timers.some((ms) => Math.abs((ms as number) - (new Date(`${tomorrow}T09:00`).getTime() - Date.now())) < 60_000));

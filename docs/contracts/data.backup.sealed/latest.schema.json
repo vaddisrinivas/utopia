@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "utopia": {
+      "type": "string",
+      "const": "backup"
+    },
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "k": {
+      "type": "number"
+    },
+    "at": {
+      "type": "number"
+    },
+    "sealed": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "utopia",
+    "v",
+    "k",
+    "at",
+    "sealed"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/data.backup.sealed/1.0.0.schema.json"
+}

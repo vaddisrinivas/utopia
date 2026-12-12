@@ -5,7 +5,7 @@ import { library, native } from "../../src/utopia/device";
 import { asksAny, open } from "../../src/utopia/channel";
 import { linked } from "../../src/utopia/home";
 import { log } from "../../src/utopia/log";
-import { gate, needsScreen, SCREEN, type Op, type UtopiaPackage } from "../../src/utopia/package";
+import { gate, needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "../../src/utopia/package";
 import { checkNative } from "../../src/utopia/perms";
 import { AppRuntime } from "../../src/utopia/runtime";
 
@@ -51,7 +51,7 @@ export async function runHeadless(id: string, action: string, event: Record<stri
   });
   if (!failed) await rt.run(ops as Op[], event); // a migration that failed opens nothing
   if (failed) return { ok: false, text: failed };
-  const { $apps: _, ...own } = rt.data; // linked data is never saved into this app
+  const own = ownData(rt.data); // linked data and the declared model are never saved into this app
   open(id).save(own); // through its channel handle: only its own data
   told(id);
   return { ok: true, text: said || "Done" };

@@ -117,7 +117,7 @@ export function open(app: string) {
     call: async (topic: string, event: Record<string, unknown> = {}) => {
       deny(app, "call", topic);
       const [o, action] = split(topic);
-      return (await import("../../packages/runner/headless")).runHeadless(o, action, event);
+      return (await import("../../packages/runner/execute")).execute("app", o, action, event); // declared in `writes`, checked above
     },
     /** Other apps' granted lists, as a screen mounts them at /$apps/<app>/<key>. */
     linked: (): JsonObject => {

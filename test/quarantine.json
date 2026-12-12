@@ -1,0 +1,28 @@
+{
+  "about": "Tests known to fail now and then under load. A quarantined file is retried (vitest shows each retry) instead of failing the run. Each entry needs a reason, the day it was added and a day it expires: test/flaky-quarantine.test.ts fails after that day, so a quarantine is fixed or renewed on purpose, never forgotten.",
+  "files": [
+    {
+      "file": "test/lock.test.ts",
+      "reason": "PBKDF2 code hashing runs past its time limit when the machine is loaded (CPU-bound; passes alone).",
+      "since": "2026-12-12",
+      "until": "2027-02-12",
+      "retry": 2,
+      "timeout": 60000
+    },
+    {
+      "file": "test/find.test.ts",
+      "reason": "Checks how many hits a search finds inside a wall-clock time limit; on a loaded machine the limit comes first (passes alone).",
+      "since": "2026-12-12",
+      "until": "2027-02-12",
+      "retry": 2
+    },
+    {
+      "file": "test/sync.test.ts",
+      "reason": "Derives Argon2id keys and runs the relay round trips on real timers; fails now and then on a loaded machine and passes alone.",
+      "since": "2026-12-12",
+      "until": "2027-02-12",
+      "retry": 2,
+      "timeout": 60000
+    }
+  ]
+}

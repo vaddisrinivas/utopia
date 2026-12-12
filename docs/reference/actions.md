@@ -14,9 +14,9 @@ summary: The ops an app's actions run, and which actions outside callers can run
 | Op | Keys | What it does |
 | --- | --- | --- |
 | `set` | `to` | Set a value: `{"set": "/path", "to": v}`. |
-| `add` | `item`, `top` | Add an item to a list (gets `id` and `at`); `top` puts it first. |
+| `add` | `item`, `top`, `submit` | Add an item to a list (gets `id` and `at`); `top` puts it first. |
 | `remove` | `id`, `all` | Remove an item by `id`, a plain value, or `all` of a list. |
-| `patch` | `id`, `with` | Merge fields into an item (`id`) or an object (`with`). |
+| `patch` | `id`, `with`, `submit` | Merge fields into an item (`id`) or an object (`with`). |
 | `toggle` | — | Flip a yes/no value. |
 | `inc` | `by` | Add `by` (default 1) to a number. |
 | `move` | `id`, `by` | Move an item up (negative `by`) or down in its list. |
@@ -55,7 +55,7 @@ From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `src/utopia/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `src/utopia/runlink.ts`.
 
-Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`.
+Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `arStart`.
 
 ## Callable actions in the starter apps
 

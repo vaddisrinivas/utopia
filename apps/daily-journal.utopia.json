@@ -1330,6 +1330,7 @@
      {
       "id": "st_streak",
       "component": "Stat",
+      "score": true,
       "label": "Streak",
       "value": {
        "@path": "/view/s/streak"

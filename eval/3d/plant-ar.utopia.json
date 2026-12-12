@@ -1,0 +1,92 @@
+{
+ "name": "Plant on My Table",
+ "description": "A potted plant made from a text prompt with your own Meshy key, shown on your table in AR.",
+ "utopia": {
+  "v": 1,
+  "id": "plant-on-my-table",
+  "icon": "🪴",
+  "color": "#16a34a",
+  "category": "3D & AR",
+  "permissions": [
+   "ar",
+   "web"
+  ],
+  "connectors": [
+   {
+    "id": "meshy",
+    "name": "Meshy",
+    "icon": "🧊",
+    "base": "https://api.meshy.ai",
+    "auth": {
+     "type": "bearer",
+     "label": "Your API key",
+     "help": "From your own account on the provider's site"
+    },
+    "retry": {
+     "max": 2
+    },
+    "ops": {
+     "make": {
+      "name": "Make a 3D model from words",
+      "method": "POST",
+      "path": "/openapi/v2/text-to-3d",
+      "body": {
+       "prompt": "{prompt}",
+       "should_texture": true
+      }
+     },
+     "status": {
+      "name": "Check a model",
+      "path": "/openapi/v2/tasks/{id}"
+     }
+    }
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "note",
+       "ar"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🪴 Plant on my table"
+     },
+     {
+      "id": "note",
+      "component": "Text",
+      "text": "Ask the assistant: make a 3D model of a small potted plant with my Meshy key. Paste your own key in Settings, Connections.",
+      "variant": "caption"
+     },
+     {
+      "id": "ar",
+      "component": "ARScene",
+      "height": 420,
+      "planes": "horizontal",
+      "nodes": [
+       {
+        "id": "plant",
+        "kind": "model",
+        "src": "media:f-plant-on-my-table-0123456789abcdef.glb",
+        "size": 0.35
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

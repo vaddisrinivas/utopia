@@ -8,15 +8,18 @@ import { appColor, theme } from "../renderer/theme";
 import { Banner, Btn, Field, held, Icon, IconBtn, Row, Section, SideNav, Tile } from "../renderer/ui";
 import { useAppMenu } from "../shell/AppMenu";
 import { AppIcon } from "../shell/AppIcon";
+import { SyncDot } from "../shell/SyncDot";
 import { Fold, FolderIcon, shelve, type Shelf } from "../shell/Folders";
 import { listen } from "../shell/undo";
 import { catalog } from "../utopia/bundled";
 import { library, type Listing } from "../utopia/device";
-import { bigWidgets, comingUp, homeCards, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
+import { searchApps } from "../utopia/search";
+import { awayOf, hideAway, parked, type Away } from "../utopia/resume";
+import { archived, bigWidgets, comingUp, homeCards, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
 import { Image } from "expo-image";
 import type { UtopiaPackage } from "../utopia/package";
 import { soloLive } from "../utopia/solo";
-import { onMode, showsWidget, shownApps } from "../utopia/modes";
+import { onMode, plainHome, showsWidget, shownApps } from "../utopia/modes";
 import { hidden, hiddenRoute } from "../utopia/bundle";
 import { ago as agoText, fmtDate, fmtTime, t as tr } from "../shell/strings";
 import { localize, w as tw } from "../shell/strings/localize";
@@ -39,8 +42,8 @@ function useHome() {
     void library.refresh();
     void library.sync().then((ok) => ok && reload()).catch(() => undefined);
   }, []));
-  const use = library.usage(), byId = new Map(apps.map((a) => [a.utopia.id, a]));
-  const ranked = [...apps].sort((a, b) => (use[b.utopia.id]?.n ?? 0) - (use[a.utopia.id]?.n ?? 0) || (use[b.utopia.id]?.at ?? 0) - (use[a.utopia.id]?.at ?? 0));
+  const use = library.usage(), put = archived(), live = apps.filter((a) => !put.includes(a.utopia.id)), byId = new Map(live.map((a) => [a.utopia.id, a])); // archived apps stay in `apps` (search) but not on the grid or lists
+  const ranked = [...live].sort((a, b) => (use[b.utopia.id]?.n ?? 0) - (use[a.utopia.id]?.n ?? 0) || (use[b.utopia.id]?.at ?? 0) - (use[a.utopia.id]?.at ?? 0));
   const pins = library.pinned().flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const favorites = pins.length ? pins.slice(0, 4) : ranked.slice(0, 4);
   // Widgets only for the apps a layout shows (each also kept until its data changes): an app's, or the first `n`, pinned apps first.
@@ -49,11 +52,12 @@ function useHome() {
     const widgetOf = (a: UtopiaPackage) => (got.has(a) ? got.get(a)! : got.set(a, showsWidget(a.utopia.id) ? widget(a) : null).get(a)!);
     return { widgetOf, widgets: (n: number) => { const out: Widget[] = []; for (let i = 0; i < order.length && out.length < n; i++) { const w = widgetOf(order[i]); if (w) out.push(w); } return out; } };
   }, [apps]); // eslint-disable-line react-hooks/exhaustive-deps
-  const soon = useMemo(() => comingUp(apps), [apps]), cards = homeCards(apps); // each card is kept until its app or data changes
+  const plain = plainHome(), soon = useMemo(() => (plain ? [] : comingUp(apps)), [apps, plain]), cards = plain ? [] : homeCards(apps); // each card is kept until its app or data changes
   const recent = apps.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at);
-  const news = library.inbox().filter((n) => n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length;
+  const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + library.conflicts().filter((c) => !c.done).length; // and every conflict still to settle
+  const away = awayOf({ inbox: library.inbox(), changed: (since) => library.ids().filter((id) => library.history(id)[0]?.why === "Before a sync" && library.history(id)[0].at > since) }), [, setHide] = useState(0), put2 = parked().filter((p) => byId.has(p.app)); // while you were away, and what you set aside
   const { shelves, loose } = shelve(ranked); // apps in a folder (a built-in tool in Tools) show in it
-  return { apps, ranked, favorites, widgets, widgetOf, soon, cards, recent, news, use, shelves, loose, menu: useAppMenu() };
+  return { apps, ranked, away, hideAway: (a: Away) => (hideAway(a), setHide((n) => n + 1)), parked: put2, favorites, widgets, widgetOf, soon, cards, recent, news, use, shelves, loose, menu: useAppMenu() };
 }
 type Home = ReturnType<typeof useHome>;
 
@@ -82,6 +86,17 @@ const AskBar = () => chat() ? (
     {glyph("auto-awesome", 20, c.accent)}<Text style={{ color: c.muted, fontSize: t.md }}>{tr("launch.ask")}…</Text>
   </Pressable>
 ) : null;
+/** "Since you were away" (collapsible) and the apps you parked with a note: quiet lines at the top of Home. */
+const HomeNotes = ({ h }: { h: Home }) => (!h.away && !h.parked.length ? null : (
+  <View style={{ gap: s(2) }}>
+    {h.away && (
+      <Row line left={glyph("history", 18, c.muted)} title={tw("Since you were away")}
+        sub={<Text style={small}>{[h.away.inbox ? tw("{n} new in your inbox", { n: h.away.inbox }) : "", h.away.changed.length ? tw("{n} apps changed on your other devices", { n: h.away.changed.length }) : ""].filter(Boolean).join(" · ")}</Text>}
+        right={tw("Hide")} onPress={() => h.hideAway(h.away!)} onLongPress={() => router.push("/inbox")} accessibilityLabel={tw("Since you were away: hide")} />
+    )}
+    {h.parked.map((p) => { const a = h.apps.find((x) => x.utopia.id === p.app)!; return <Row line key={p.app} left={<AppIcon app={a} size={28} />} title={tw("Parked: {name}", { name: a.name })} sub={<Text style={small}>{p.note}</Text>} onPress={() => go(p.app)} />; })}
+  </View>
+));
 /** The top-right buttons every layout has. */
 const Head = ({ h, ask = true }: { h: Home; ask?: boolean }) => (
   <>
@@ -99,8 +114,8 @@ function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void;
   const [dq, setDq] = useState("");
   useEffect(() => { const id = setTimeout(() => setDq(q), 150); return () => clearTimeout(id); }, [q]); // typing stays smooth
   const data = useMemo(() => (dq.trim() ? findData(dq, h.apps) : { hits: [], more: false }), [dq, h.apps]);
-  const find = q.trim().toLowerCase(), hit = (p: UtopiaPackage) => `${p.name} ${p.description}`.toLowerCase().includes(find);
-  const mine = find ? h.apps.filter(hit).slice(0, 8) : [], more = find ? all.filter((p) => hit(p) && !library.get(p.utopia.id)).slice(0, 12) : [];
+  /* mine: by name, then by what each app says it is for (searchApps) */ const find = q.trim().toLowerCase(), hit = (p: UtopiaPackage) => `${p.name} ${p.description}`.toLowerCase().includes(find);
+  const mine = find ? [...new Set([...h.apps.filter(hit), ...searchApps(h.apps, find)])].slice(0, 8) : [], more = find ? all.filter((p) => hit(p) && !library.get(p.utopia.id)).slice(0, 12) : [];
   const shelf = find ? h.shelves.filter((f) => f.name.toLowerCase().includes(find)) : [];
   const shown = find && dq.trim() === q.trim() ? data.hits : []; // not the last letters' hits
   const get = async (p: Listing) => {
@@ -163,13 +178,14 @@ function Springboard({ h }: { h: Home }) {
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       <View style={[wide, { flexDirection: "row", alignItems: "center", paddingTop: s(2) }]}>
-        <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text></View>
+        <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text><SyncDot /></View>
         {!side && <Head h={h} ask={!chat()} /* the Ask bar below is the way in */ />}
       </View>
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
           {pages.map((apps, i) => (
             <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: chat() ? 190 : 130, gap: s(3) }]}>
+              {i === 0 && <HomeNotes h={h} />}
               {i === 0 && (stats.length > 0 || next) && (
                 <View style={{ flexDirection: "row", gap: s(3) }}>
                   {stats.map((x) => <Stat key={x.app.utopia.id} w={x} big={big} />)}
@@ -222,6 +238,7 @@ function IndexPage({ h }: { h: Home }) {
       <View style={{ marginTop: s(4) }}><Search q={q} setQ={setQ} h={h} /></View>
       {!q && (
         <>
+          <HomeNotes h={h} />
           {h.cards.map((x) => (
             <Section bare key={x.app.utopia.id} title={x.title}>
               <Row line left={<AppIcon app={x.app} size={28} />} title={x.stats.map((s) => `${s.value} ${s.label}`.trim()).join(" · ")} onPress={() => go(x.to.id, x.to.screen)} />

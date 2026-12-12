@@ -1,7 +1,7 @@
 // Action links: `utopia://run/<app>/<action>?k=v` and `<web host>/run/<app>/<action>?k=v` run an app's action headless (headless.ts), the
 // query as its $event. For iOS Shortcuts automations, Tasker, MacroDroid and NFC tags. Screen: src/app/run/[...run].tsx.
 import { library } from "./device";
-import { allowed, runHeadless, type Ran } from "../../packages/runner/headless";
+import { allowed, type Ran } from "../../packages/runner/headless";
 import { lockedApp } from "./lock";
 import { needsScreen, type UtopiaPackage } from "./package";
 import { actionName } from "../../packages/runner/schedule";
@@ -64,5 +64,5 @@ export function refuse(l: RunLink, framed = false): string {
 /** Runs it, if refuse() says it may (call agree() first when it asked). */
 export const runFromLink = async (l: RunLink, framed = false): Promise<Ran> => {
   const no = refuse(l, framed);
-  return no ? { ok: false, text: no === "ask" ? "Not run: say yes first." : no } : runHeadless(l.app, l.action, l.event);
+  return no ? { ok: false, text: no === "ask" ? "Not run: say yes first." : no } : (await import("../../packages/runner/execute")).execute("outside", l.app, l.action, l.event, { approved: true, declared: true }); // refuse() above did the asking and the checking
 };

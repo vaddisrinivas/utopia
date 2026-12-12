@@ -124,9 +124,8 @@ describe("lost all your devices", () => {
     await library.syncFolder(true);
     expect(JSON.stringify([...cloud.folder.files.values()])).not.toMatch(/sk-test-ai-key|mcp-token|dav-pass/);
     newDevice();
-    await library.syncFolder(true); // B picks the same folder before it has the code: apps and data already come back
-    expect(apps()).toEqual(["bird-sightings", "habits"]);
-    expect(library.key()).toBe(""); // the keys wait for the code
+    await expect(library.syncFolder(true)).rejects.toThrow(/another sync code/); // the folder is sealed: B needs the code first
+    expect(apps()).toEqual([]);
     await join("", code);
     expectAll();
   });

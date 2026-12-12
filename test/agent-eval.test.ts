@@ -143,7 +143,7 @@ describe.skipIf(!mode)("assistant eval", () => {
       console.log(`${r.model} #${r.task} ${r.loop}: ${r.ok ? "✓" : "✗"} ${r.input}in ${r.output}out $${r.cost.toFixed(4)} ${(r.ms / 1000).toFixed(1)}s${r.error ? ` ${r.error}` : ""}`);
     }
     const sum = (m: string, l: string) => { const x = rows.filter((r) => r.model === m && r.loop === l), n = x.length; return `| ${m} | ${l} | ${x.filter((r) => r.ok).length}/${n} | ${Math.round(x.reduce((a, r) => a + r.input, 0) / n)} | ${Math.round(x.reduce((a, r) => a + r.output, 0) / n)} | $${(x.reduce((a, r) => a + r.cost, 0) / n).toFixed(4)} | ${(x.reduce((a, r) => a + r.ms, 0) / n / 1000).toFixed(1)}s | ${(x.reduce((a, r) => a + r.steps, 0) / n).toFixed(1)} |`; };
-    const table = `| model | loop | success | avg in | avg out | avg cost | avg time | avg steps |\n|---|---|---|---|---|---|---|---|\n${mode.split(",").flatMap((m) => ["today", "one tool"].map((l) => sum(m, l))).join("\n")}\n`;
+    const table = `| model | loop | success | avg in | avg out | avg cost | avg time | avg steps |\n|---|---|---|---|---|---|---|---|\n${mode.split(",").flatMap((m: string) => ["today", "one tool"].map((l) => sum(m, l))).join("\n")}\n`;
     const detail = rows.map((r) => `| ${r.model} | ${r.task} | ${r.loop} | ${r.ok ? "✓" : "✗"} | ${r.input} | ${r.output} | ${r.cost.toFixed(4)} | ${(r.ms / 1000).toFixed(1)} | ${r.taps} | ${r.error ?? ""} |`).join("\n");
     console.log(`\n${table}`);
     mkdirSync("docs/roadmap", { recursive: true });

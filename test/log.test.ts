@@ -24,6 +24,8 @@ describe("log", () => {
     for (const s of secrets) expect(out).not.toContain(s);
     expect(out).toContain("add needs a list at /notes");
     expect(out).toContain("a r2");
+    expect(out).toMatch(/Contracts:\n  app\.file \d+\.\d+\.\d+\n/); // the contract versions this build reads and writes (contracts/registry.ts)
+    expect(out).toMatch(/\n  data\.sync\.snapshot \d+\.\d+\.\d+\n/);
     expect(out).toMatch(/^Utopia \S+ · /);
     for (const bit of ["Grandma", "secret", "recipe", "abc999", "hunter2"]) expect(out).not.toContain(bit); // no fragment of a value either
   });

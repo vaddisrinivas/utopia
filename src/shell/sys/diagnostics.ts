@@ -1,7 +1,9 @@
 import * as Clipboard from "expo-clipboard";
 import { toast } from "../../renderer/ui";
 import { auto, crashes, destination, forget, report as crashReport, send } from "../../utopia/crash";
+import { about } from "../../utopia/build";
 import { library } from "../../utopia/device";
+import { CONTRACTS } from "../../utopia/contracts.gen";
 import { diagnostics as report, events } from "../../utopia/log";
 import { command } from "../commands";
 import app from "../../../apps/system/diagnostics.utopia.json";
@@ -28,7 +30,8 @@ export const diagnostics: Sys = {
     const list = events().slice(0, 20).map((e) => ({ msg: e.msg, sub: `${e.app || "Utopia"} · ${e.kind} · ${new Date(e.at).toLocaleString(locale())}` }));
     const found = crashes(), to = destination();
     return {
-      list, none: one(!list.length, {}),
+      list, none: one(!list.length, {}), contracts: CONTRACTS.map(([id, v]) => ({ line: `${id} ${v}` })),
+      custom: (b => (b ? [{ text: w("Custom build: {name}", { name: b.name }) }, ...b.lines.map((text) => ({ text }))] : []))(about()), // what this build allows (build.ts); empty for a stock build
       crashNote: to ? w(to.kind === "endpoint" ? "Kept on this device. Nothing is sent until you tap Send (sealed so only the maker can read it). Tap a report to see every word that would go." : "Kept on this device. Nothing is sent until you tap Send. Tap a report to see every word that would go.") : w("Kept on this device. This app has nowhere to send them, so nothing ever leaves."),
       auto: one(to?.kind === "endpoint", { on: auto() }),
       calm: one(!found.length, {}),

@@ -7,6 +7,7 @@ export default defineConfig({
       { find: /^cyberchef\/(src\/.*)$/, replacement: `${import.meta.dirname}/node_modules/cyberchef/$1` }, // tools: single CyberChef ops (packages/tools/cc.ts)
       { find: /^react-native$/, replacement: "react-native-web" },
       { find: /^(expo-(brightness|constants|device|keep-awake|localization|media-library|network|print)|react-native-nfc-manager)$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` },
+      { find: /^react-native-reanimated$/, replacement: `${import.meta.dirname}/test/stubs/reanimated.tsx` },
       { find: /^(@expo\/vector-icons|expo-image|@react-native-community\/slider|expo-blur|expo-linear-gradient|expo-video|lottie-react-native|react-native-(calendars|confetti-cannon|gifted-charts|markdown-display|qrcode-svg|svg|webview))$/, replacement: `${import.meta.dirname}/test/stubs/ui.tsx` },
     ],
     extensions: [".web.tsx", ".web.ts", ".tsx", ".ts", ".web.js", ".js", ".mjs", ".json"],
@@ -16,7 +17,30 @@ export default defineConfig({
     globals: true,
     include: ["test/**/*.test.{ts,tsx}"],
     environment: "node",
+    setupFiles: ["test/setup/quarantine.ts"], // a flaky file listed in test/quarantine.json is retried
     testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s
+    // `npm run test:coverage` (CI runs it): a run fails when an area drops under its floor, set about two points under the number on 2026-12-12
+    // (src/utopia 94.1% lines, 83.5% branches, and so on). Raise a floor when coverage rises; never lower one to get a change through.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types}/**/*.{ts,tsx}"],
+      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/**/skills.gen.ts"],
+      reportOnFailure: true,
+      reporter: ["json-summary", "text-summary"],
+      reportsDirectory: "review/coverage",
+      thresholds: {
+        "src/utopia/**": { lines: 92, branches: 81 },
+        "src/a2ui/**": { lines: 96, branches: 85 },
+        "src/renderer/**": { lines: 85, branches: 71 },
+        "src/shell/**": { lines: 54, branches: 44 },
+        "src/app/**": { lines: 26, branches: 15 },
+        "packages/spec/**": { lines: 95, branches: 88 },
+        "packages/runner/**": { lines: 93, branches: 74 },
+        "packages/import/**": { lines: 95, branches: 80 },
+        "packages/drime/**": { lines: 95, branches: 84 },
+        "packages/native/**": { lines: 72, branches: 59 },
+      },
+    },
     server: { deps: { inline: ["cyberchef", "crypto-api"] } }, // crypto-api (a CyberChef dep) imports without file extensions
   },
 });

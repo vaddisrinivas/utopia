@@ -41,7 +41,7 @@ const clone = (s: crdt.Content) => crdt.load(JSON.parse(JSON.stringify(s)));
 /** a ⊕ b without touching either: what a device holds after taking in the other's wire content. */
 const merge = (a: ReturnType<typeof crdt.load>, b: ReturnType<typeof crdt.load>) => {
   const m = clone(a.getMergeableContent());
-  crdt.take(m, JSON.parse(JSON.stringify(crdt.wire(b))));
+  crdt.take(m, JSON.parse(JSON.stringify({ crdt: b.getMergeableContent() }))); // the raw content: wire() also compacts, which crdtCompact.test.ts covers
   return m;
 };
 const same = (a: ReturnType<typeof crdt.load>, b: ReturnType<typeof crdt.load>) => {

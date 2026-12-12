@@ -1,111 +1,126 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×47
+## components ×52
+ARScene 1
 AudioPlayer 0
-Avatar 495
-Badge 335
-Board 2
-Button 1024
-Calendar 91
-Card 1020
+Avatar 499
+Badge 339
+Board 3
+Button 1039
+Calendar 92
+Card 1035
 Carousel 3
-Chart 659
-CheckBox 876
-ChoicePicker 657
-Column 1024
+Chart 662
+CheckBox 879
+ChoicePicker 667
+Column 1042
 Confetti 201
-Countdown 22
-DateTimeInput 621
+Countdown 23
+DateTimeInput 627
 Divider 5
 Embed 2
+Game 3
 Glass 2
 Glyph 14
 Gradient 28
-Heatmap 259
+Heatmap 263
 Icon 988
-Image 375
-List 1018
+Image 377
+List 1036
 Lottie 2
-Map 2
-Markdown 20
+Map 3
+Markdown 22
 Media 12
 Modal 0
-Plot 343
-Progress 323
-QR 5
-RichText 2
-Ring 206
+Plot 347
+Plot3D 1
+Progress 328
+QR 8
+RichText 3
+Ring 209
 Rive 1
-Row 1024
-Sketch 2
+Row 1042
+Scene3D 1
+Sketch 3
 Skia 1
 Slider 329
-Stat 1009
+Stat 1016
 Svg 1
 Tabs 38
-Text 1024
-TextField 1018
+Text 1042
+TextField 1032
+Thumb3D 1
 TimeGrid 2
-VegaChart 1
+VegaChart 4
 Video 1
-ShareBar 10 (not in the catalog: a block)
+ShareBar 14 (not in the catalog: a block)
 
-## functions ×114
-add: number 102
-addDays: string 627
+## functions ×133
+add: number 108
+addDays: string 631
 addLink: string 1
 addSeconds: string 22
 ageOfMoney: number 2
 agendaText: string 1
-and: boolean 763
+and: boolean 775
+answered: number 0
 avg: number 650
 bankPresets: any 2
 categorize: any 2
-concat: string 1006
-count: number 682
+concat: string 1014
+count: number 689
 daily: any 476
 dateAdd: string 0
 dateAt: string 0
 dateDiff: any 0
 dateIn: string 0
 dateKind: string 0
+dateRangeCheck: validationResult 0
 dateSub: string 0
-daysBetween: number 598
+daysBetween: number 600
 dedupe: any 2
+deleteImpact: any 2
 describeRule: string 1
-div: number 35
+div: number 39
+drafts: any 0
 email: validationResult 5
-eq: boolean 243
-exclude: any 2
-filter: any 1014
-find: any 1002
-first: any 652
+eq: boolean 253
+exclude: any 3
+fieldError: validationResult 7
+filter: any 1028
+find: any 1014
+first: any 664
 folders: any 2
 formatCurrency: string 8
-formatDate: string 38
+formatDate: string 40
 formatNumber: string 7
-formatString: string 1024
+formatString: string 1042
 freeSlots: any 1
 fromDevice: any 1
 fromGoogle: any 1
-groupCount: any 271
-groupSum: any 398
-gt: boolean 628
+groupCount: any 278
+groupSum: any 400
+gt: boolean 640
 guestList: any 1
 hereZone: string 1
-if: any 1020
+idCheck: validationResult 0
+if: any 1034
 importIcs: any 1
 inFolder: any 2
-isEmpty: boolean 1021
-join: string 987
-length: number 1010
+isEmpty: boolean 1035
+isSet: boolean 0
+isValid: boolean 7
+join: string 993
+length: number 1017
 linksTo: any 2
-lt: boolean 38
+lt: boolean 43
 makeRule: string 1
-max: number 16
+max: number 20
 mergeSync: any 1
 min: number 7
+missing: string 0
 moneyAdd: string 0
+moneyCheck: validationResult 0
 moneyFormat: string 0
 moneyMul: string 0
 moneyRound: string 0
@@ -113,55 +128,76 @@ moneySub: string 0
 moneySum: string 0
 monthly: any 2
 moveOne: any 2
-mul: number 35
-neq: boolean 11
-nextDate: string 0
+mul: number 42
+neq: boolean 13
+nextDate: string 1
 nextStart: string 1
-not: boolean 576
+not: boolean 589
 notifyRepeat: any 1
-now: string 28
+now: string 30
 numeric: validationResult 15
 occurrences: any 2
 openUrl: void (needs a tap) 0
-options: any 2
-or: boolean 24
+options: any 9
+or: boolean 29
 payee: string 2
 percent: number 5
+phoneCheck: validationResult 0
 phoneFormat: string 0
 phoneParse: any 0
 phoneValid: boolean 0
 pick: any 6
 pickIn: any 1
-pluck: any 986
+pluck: any 994
 pluralize: string 0
-random: number 3
+random: number 9
 range: any 1
 readIcs: any 1
+recordErrors: any 0
 regex: validationResult 1
-required: validationResult 997
+required: validationResult 1003
 rollover: any 2
-round: number 677
+round: number 681
 ruleForm: any 1
-shuffle: any 4
+sessionBranch: any 6
+sessionGate: any 5
+sessionMove: any 6
+sessionRoll: number 1
+sessionShuffle: any 1
+sessionState: any 6
+shuffle: any 5
 skipOne: any 1
-sort: any 1011
+sort: any 1020
 startOf: string 4
 statement: any 2
 statementColumns: any 2
-sub: number 51
-sum: number 670
-t: string 0
-take: any 26
+sub: number 55
+sum: number 678
+t: string 1
+take: any 32
 targets: any 2
 textCut: string 0
 textLen: number 0
 textSort: any 0
 toGoogle: any 1
-today: string 637
+today: string 643
 transliterate: string 0
 unitConvert: number 0
 unitFormat: string 0
 upsert: any 2
+urlCheck: validationResult 0
 weekday: string 0
 worthTrend: any 2
 writeIcs: string 1
+abs 1 (unknown)
+clamp 1 (unknown)
+gte 2 (unknown)
+lo 1 (unknown)
+lte 2 (unknown)
+mix 1 (unknown)
+rand 1 (unknown)
+randInt 2 (unknown)
+sin 1 (unknown)
+sm_ef 1 (unknown)
+sm_int 1 (unknown)
+sm_reps 1 (unknown)

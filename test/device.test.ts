@@ -530,6 +530,7 @@ describe("media files travel through the folder", () => {
   /** A device: its own copy of device.ts (what it kept just now), its own saved state, its platform. Returns "run this step as it". */
   const device = async (platform: string) => {
     const ls = new Map<string, string>(), store = { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() };
+    ls.set("utopia:storePlain", "1"); // these tests look at the folder's bytes: readable files (sealing is in storage-backends.test)
     vi.resetModules();
     const mod = await import("../src/utopia/device");
     vi.spyOn(mod.library, "syncSoon").mockImplementation(() => undefined as never); // rounds run when the test says
@@ -541,6 +542,44 @@ describe("media files travel through the folder", () => {
   };
   const picked = (name: string, b: Uint8Array, uri = URL.createObjectURL(new Blob([b as Uint8Array<ArrayBuffer>], { type: "audio/mpeg" }))) => disk.pick.mockResolvedValueOnce({ canceled: false, assets: [{ name, size: b.length, uri }] });
   const tick = () => new Promise((r) => setTimeout(r));
+
+  it("conflicts: the list an older build kept on one device moves into the synced history, and another device lists it too", async () => {
+    disk.folder = memory();
+    const web = await device("web"), phone = await device("ios"), old = { app: "notes", path: "notes/title", other: "kept text", at: Date.now() - 5 * 864e5 };
+    await web(async ({ library }) => {
+      localStorage.setItem("utopia:conflicts", JSON.stringify([old]));
+      expect(library.conflicts()).toMatchObject([old]);
+      await library.syncFolder();
+      expect(localStorage.getItem("utopia:conflicts")).toBeNull();
+      expect(library.conflicts()).toMatchObject([old]);
+    });
+    await phone(async ({ library }) => {
+      await library.syncFolder();
+      expect(library.conflicts()).toMatchObject([old]);
+    });
+  });
+
+  it("a device whose clock is days ahead: the inbox says so, once", async () => {
+    disk.folder = memory();
+    const web = await device("web"), phone = await device("ios"), pkg = parsePackage(JSON.parse(readFileSync("apps/audio-loop.utopia.json", "utf8"))), title = "Your devices' clocks disagree";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const now = Date.now();
+    await web(async ({ library }) => {
+      await library.syncFolder(); // a first round has no base: what it holds is filled in as old, not as edits
+      vi.setSystemTime(now + 3 * 864e5);
+      library.install(pkg);
+      library.save("audio-loop", { sounds: [{ id: "a", name: "Rain", uri: "x", times: 1, on: true }] });
+      await library.syncFolder();
+    });
+    vi.setSystemTime(now);
+    await phone(async ({ library }) => {
+      await library.syncFolder();
+      await library.syncFolder();
+      expect(library.inbox().filter((n) => n.title === title)).toHaveLength(1);
+      expect(library.inbox().find((n) => n.title === title)!.body).toMatch(/7\d h ahead/);
+    });
+    vi.useRealTimers();
+  });
 
   it("a sound added on the web plays on a phone; the same sound on both is one file; removing it cleans up", async () => {
     const f = (disk.folder = memory()), rain = new TextEncoder().encode("the sound of rain"), n = `f-audio-loop-${sum(rain)}.mp3`, ref = `media:${n}`, onPhone = `file:///docs/${n}`;
@@ -588,9 +627,12 @@ describe("media files travel through the folder", () => {
       await library.syncFolder();
       expect([library.data("audio-loop"), disk.fs.has(onPhone)]).toEqual([sounds(), true]); // History again
       library.remove("audio-loop");
+      expect(disk.fs.has(onPhone)).toBe(true); // Recently removed keeps its files for 30 days, so a restore plays
+      library.emptyTrash();
+      await tick();
       expect(disk.fs.has(onPhone)).toBe(false);
     });
-    await web(async ({ library }) => (library.remove("audio-loop"), await tick(), expect(cache.size).toBe(0)));
+    await web(async ({ library }) => (library.remove("audio-loop"), library.emptyTrash(), await tick(), expect(cache.size).toBe(0)));
     vi.useRealTimers();
   });
 
@@ -704,7 +746,7 @@ describe("a phone's full disk", () => {
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem: () => { throw new Error("database or disk is full"); }, removeItem: () => {} } });
     const seen: unknown[] = [], off = onSaveFailed((e) => seen.push(e));
     expect(() => library.save("notes", { pages: [] })).not.toThrow();
-    expect(String(seen[0])).toMatch(/disk is full/);
+    expect(seen.map(String).join()).toMatch(/disk is full/);
     off();
     Object.defineProperty(globalThis, "localStorage", ls!);
   });

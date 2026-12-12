@@ -1,0 +1,197 @@
+{
+ "tier": 1,
+ "name": "A single list",
+ "prompts": [
+  {
+   "id": "t1-plants",
+   "prompt": "Track my houseplants and when I last watered each one.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "name",
+     "what": "a name for each plant",
+     "kind": "field",
+     "arg": "name|plant|title"
+    },
+    {
+     "id": "watered",
+     "what": "a last-watered date",
+     "kind": "field",
+     "arg": "water|last|date"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a plant",
+     "kind": "action",
+     "arg": "add|save|new"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t1-reading",
+   "prompt": "A reading list: books I want to read and ones I finished, with a star rating.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "rating",
+     "what": "a rating field",
+     "kind": "field",
+     "arg": "rating|stars|score"
+    },
+    {
+     "id": "status",
+     "what": "a read or to-read status",
+     "kind": "field",
+     "arg": "status|read|done|finished"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a book",
+     "kind": "action",
+     "arg": "add|save|new"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t1-runs",
+   "prompt": "Log my runs: distance, time and how it felt.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "dist",
+     "what": "a distance number",
+     "kind": "field",
+     "arg": "dist|km|miles"
+    },
+    {
+     "id": "time",
+     "what": "a time or duration",
+     "kind": "field",
+     "arg": "time|duration|minutes|mins"
+    },
+    {
+     "id": "feel",
+     "what": "how it felt",
+     "kind": "field",
+     "arg": "feel|mood|effort|note"
+    },
+    {
+     "id": "total",
+     "what": "a total or average shown",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t1-birthdays",
+   "prompt": "Remember birthdays of friends and family and how many days until the next one.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "date",
+     "what": "a birthday date",
+     "kind": "field",
+     "arg": "birth|date|day"
+    },
+    {
+     "id": "soon",
+     "what": "days until or soonest shown",
+     "kind": "text",
+     "arg": "days|until|soon|next"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t1-packing",
+   "prompt": "A packing checklist for trips that I can tick off and reset.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "done",
+     "what": "a tick box per item",
+     "kind": "field",
+     "arg": "done|packed|checked"
+    },
+    {
+     "id": "reset",
+     "what": "a reset or clear action",
+     "kind": "action",
+     "arg": "reset|clear|uncheck|new trip"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t1-water",
+   "prompt": "Count glasses of water I drink each day with a daily goal.",
+   "features": [
+    {
+     "id": "count",
+     "what": "a number that goes up with a tap",
+     "kind": "action",
+     "arg": "add|inc|drink|plus|\\+1"
+    },
+    {
+     "id": "goal",
+     "what": "a goal or progress shown",
+     "kind": "component",
+     "arg": "Progress|Ring|Stat"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

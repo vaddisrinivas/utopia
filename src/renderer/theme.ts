@@ -1,4 +1,6 @@
 import { Appearance, Platform } from "react-native";
+import { fromDtcg } from "./dtcg";
+import { settleTrial } from "./trialStore";
 
 /** Design tokens. Branding lives here, not in A2UI messages (v1.0 removed `theme`). The shell uses only these (test/style.test.ts). */
 const dark = {
@@ -83,7 +85,7 @@ export const ACCENT_KEY = "utopia:accent";
 export const DENSITY_KEY = "utopia:density";
 /** The installed theme pack to use ("" or an unknown id: none). Packs live as JSON under THEME_PACKS_KEY. */
 export const THEME_PACK_KEY = "utopia:themePack";
-export const THEME_PACKS_KEY = "utopia:themePacks";
+const THEME_PACKS_KEY = "utopia:themePacks";
 /** An id from FONTS: the base text family. */
 export const FONT_KEY = "utopia:font";
 /** A #rrggbb a later feature (U4 wallpaper) may sample; "wallpaper" accent uses it, else falls back to the default. */
@@ -93,6 +95,10 @@ export const WALLPAPER_ACCENT_KEY = "utopia:wallpaperAccent";
 export const TEXT_SCALE_KEY = "utopia:textScale";
 /** "on" raises the contrast of text, muted text and borders; anything else leaves the palette as it is. */
 export const HIGH_CONTRAST_KEY = "utopia:highContrast";
+/** "default" (or nothing), "48" or "56": the least size, in points, of a button, checkbox, chip or step control, whatever the text scale. */
+export const TARGET_SIZE_KEY = "utopia:targetSize";
+/** "on" draws for a monochrome e-ink panel: black on white, no tints, no motion. */
+export const EINK_KEY = "utopia:eink";
 /** "on"/"off" force reduced motion; "system" (default) follows the OS (read live by renderer/motion.ts). */
 export const REDUCE_MOTION_KEY = "utopia:reduceMotion";
 
@@ -134,6 +140,12 @@ export const pickReduceMotion = (saved: string | null | undefined): ReduceMotion
 /** A saved on/off flag: true only for "on". */
 export const pickFlag = (saved: string | null | undefined): boolean => saved === "on";
 
+/** The saved minimum target size: 44 (the default, WCAG 2.5.8 asks for 24), 48 or 56. */
+const TARGET_SIZES = [44, 48, 56] as const;
+export const pickTarget = (saved: string | null | undefined): number => TARGET_SIZES.find((n) => String(n) === saved) ?? 44;
+/** E-ink: one ink on one paper. No surface tints, a firm border, every accent black; status stays readable because it carries text or an icon, never colour alone. */
+export const einkColors = { bg: "#ffffff", surface: "#ffffff", raised: "#ffffff", border: "#000000", text: "#000000", muted: "#333333", accent: "#000000", accentText: "#ffffff", danger: "#000000", good: "#000000", warn: "#000000", scrim: "rgba(255,255,255,0.95)" };
+
 /** High contrast: pure text, and muted text and borders pushed to a firm ratio (hue kept). Layered over the palette only when on. */
 export const boostContrast = (p: typeof dark, mode: Mode): { text: string; muted: string; border: string } => ({
   text: mode === "dark" ? "#ffffff" : "#000000",
@@ -156,7 +168,7 @@ const accentOf = (base: string | null, mode: Mode): { accent: string; accentText
  * Palette keys are the ones of `dark`/`light` (colours as #rrggbb; `scrim` any colour; `series` eight #rrggbb). `font.file` is an https URL (or a file the app carries) of a .ttf/.otf, loaded under `font.family`. The built-in accents, fonts and densities
  * (ACCENTS, FONTS, DENSITIES) are the same kind of data: a pack can only choose among, or add to, what they already describe.
  */
-export type ThemePack = { name: string; dark?: Partial<typeof dark>; light?: Partial<typeof dark>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string } };
+export type ThemePack = { name: string; dark?: Partial<typeof dark>; light?: Partial<typeof dark>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean };
 const readJson = <T,>(key: string): T | undefined => { try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "") as T; } catch { return undefined; } };
 /** The installed packs by id. */
 export const themePacks = (): Record<string, ThemePack> => readJson<Record<string, ThemePack>>(THEME_PACKS_KEY) ?? {};
@@ -171,6 +183,7 @@ export const themePackProblems = (p: unknown): string[] => {
   if (p.accent !== undefined && !isHex(p.accent)) out.push("accent must be #rrggbb");
   if (p.density !== undefined && !(DENSITIES as readonly string[]).includes(String(p.density))) out.push(`density must be ${DENSITIES.join(" or ")}`);
   if (p.round !== undefined && !(o(p.round) && Object.entries(p.round).every(([k, v]) => ["sm", "md", "lg"].includes(k) && typeof v === "number" && v >= 0 && v <= 40))) out.push("round: sm, md, lg are numbers from 0 to 40");
+  if (p.depth !== undefined && typeof p.depth !== "boolean") out.push("depth must be true or false (Cards tilt a little under the pointer or the phone's tilt)");
   if (p.font !== undefined) {
     if (!(o(p.font) && typeof p.font.family === "string" && p.font.family)) out.push("font needs a family name");
     else if (p.font.file !== undefined && !/^(https:\/\/|\.?\/)[^\s]+\.(ttf|otf)(\?.*)?$/i.test(String(p.font.file))) out.push("font.file must be an https URL or app file ending .ttf or .otf");
@@ -193,6 +206,7 @@ export const themePackProblems = (p: unknown): string[] => {
 export const installThemePack = (json: string): string => {
   let p: (ThemePack & { id?: string }) | undefined;
   try { p = JSON.parse(json); } catch { throw new Error("That isn't JSON"); }
+  p = (fromDtcg(p) ?? p) as typeof p; // a design-token (DTCG) file is taken too
   const bad = themePackProblems(p);
   if (bad.length) throw new Error(bad.slice(0, 8).join("\n"));
   const { id, ...rest } = p as ThemePack & { id: string };
@@ -214,6 +228,7 @@ const read = (key: string): string | null => {
   }
 };
 
+try { if (globalThis.localStorage) settleTrial(globalThis.localStorage); } catch { /* no storage: nothing to settle */ } // a look tried and not kept goes back before anything reads it
 // A web page without matchMedia (tests, a server render) can't know the device: react-native-web would say light.
 const mode = pick(read(THEME_KEY), Platform.OS === "web" && !globalThis.matchMedia ? null : Appearance.getColorScheme());
 /** The chosen theme pack, if installed: it is the base, and an explicit accent, density or font choice in Settings goes over it. */
@@ -229,6 +244,10 @@ const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));
 const accentId = pickAccent(read(ACCENT_KEY));
 const color = Object.assign({}, palettes[mode], pack?.[mode], accentId === "default" && pack?.accent ? accentOf(pack.accent, mode) : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY)));
 if (highContrast) Object.assign(color, boostContrast(color, mode));
+const eink = pickFlag(read(EINK_KEY));
+if (eink) Object.assign(color, einkColors);
+/** The least touch target in points (a Settings choice; e-ink panels lag, so they get the larger one too). */
+const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? 48 : 0);
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
 const px = (n: number) => Math.round(n * scaleFactor(textScale));
@@ -236,11 +255,20 @@ const size = { xs: px(11), sm: px(13), md: px(14), lg: px(16), xl: px(22) };
 const step = densityStep(density);
 const round = { sm: 8, md: 12, lg: 20, pill: 999, ...pack?.round };
 
+/** Motion: three durations (ms) and the easing, all zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). */
+const motion = { fast: 120, base: 220, slow: 400, easing: "ease-out" } as const;
+/** Elevation: four levels (0 flat, 1 card, 2 raised, 3 sheet). Shadow on iOS and web, `elevation` on Android; shadows are always the palette's black. */
+const elevation = (level: 0 | 1 | 2 | 3) => (level === 0 ? {} : { shadowColor: color.black, shadowOpacity: [0, 0.12, 0.18, 0.28][level], shadowRadius: [0, 3, 8, 16][level], shadowOffset: { width: 0, height: level }, elevation: [0, 1, 3, 8][level] });
+/** The four palettes the Design page shows: each mode with and without high contrast (the same boost the Accessibility setting layers on). */
+export const variants = () => (["light", "dark"] as const).flatMap((m) => [{ id: m as string, palette: palettes[m] }, { id: `${m}-high-contrast`, palette: { ...palettes[m], ...boostContrast(palettes[m], m) } }]);
+
 export const theme = {
   mode,
   density,
   textScale,
   highContrast,
+  eink,
+  minTarget,
   fontFamily,
   color,
   size,
@@ -250,6 +278,10 @@ export const theme = {
   space: (n: number) => n * step,
   // The app renderer's own (basicCatalog, kit): scaled with the shell, so apps follow the text-size choice too.
   radius: round.md,
+  motion,
+  elevation,
+  /** Whether Cards tip toward the pointer or the phone's tilt unless one says otherwise: only when the theme pack opts in. */
+  depth: pack?.depth === true,
   font: { body: size.lg, caption: size.sm, h1: px(28), h2: size.xl, h3: px(18) },
 } as const;
 

@@ -18,11 +18,12 @@ import { firstRun } from "../utopia/firstRun";
 import { library } from "../utopia/device";
 import "../../packages/runner/background"; // phones: the task that runs schedules and timed rules while closed, defined before the system calls it
 import { startFlows } from "../../packages/runner/flows";
+import { visited } from "../utopia/resume";
 import { startButtons, startReminders } from "../../packages/native/reminders";
 import { startPushTaps } from "../../packages/native/pushTaps";
 import { rev } from "../utopia/sign";
 import { ShareRoot } from "../../packages/native/share";
-import { refreshToolApps, ToolsView } from "../utopia/toolhost";
+import { refreshToolApps, toolApps, ToolsView } from "../utopia/toolhost";
 import { lockedApp, relock, repin, settingsOpen } from "../utopia/lock";
 import { installable } from "../../packages/native/pwa";
 import { closeShell, onSolo, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../utopia/solo";
@@ -43,6 +44,7 @@ import { startNearby, stopNearby } from "../utopia/nearbyHere";
 import { LangSwitch } from "../shell/LangSwitch";
 import { hook } from "../utopia/say";
 import { lang, langVersion, locale, onLang, refreshLang, rtl, t } from "../shell/strings";
+import { guardFetch } from "../utopia/build";
 import { catchCrashes, record } from "../utopia/crash";
 
 import { nm, w } from "../shell/strings/localize";
@@ -69,16 +71,20 @@ function start() {
   }
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
   refreshToolApps(library); // built-in tools update with the app
+  if (toolApps().length) void import("../utopia/toolload").then((m) => m.preloadTools()); // first run on Wi-Fi: fetch the tools once so they work offline
   if (takeSecretsLost()) library.note({ app: "utopia", title: w("Saved keys were cleared"), body: w("This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings.") }); // never the values
+  if (Platform.OS === "web") void import("../../packages/native/secrets.web").then((m) => m.takeSecretsUnsealed() && library.note({ app: "utopia", title: w("Keys can't be saved in this browser"), body: w("This browser has no secure storage (IndexedDB or WebCrypto), so keys and logins last only until you close the tab. Use a current browser, or the app, to keep them.") }));
   startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers
   startVoice(); // Siri, Shortcuts, Spotlight, Assistant and Gemini: the apps and actions they offer, and what they ask
-  startReminders(library.note); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
+  startReminders(library.note, { onSave: library.onSave as never, drop: library.dropNotes }); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
+  AppState.addEventListener("change", (st) => st !== "active" && visited()); // "since you were away" counts from the last time you left (resume.ts)
   startButtons((path) => router.push(`/${path}` as never), (d) => AppState.currentState === "active" && toast(d.text)); // Done, Snooze, Log, Reply, Run it: run without opening Utopia
   startPushTaps((id) => router.push(`/app/${id}` as never), (r) => r.text && toast(r.text)); // a tapped push opens the app, or runs its action link once you've allowed that app's links
 }
 // The web loads its saved data from IndexedDB first (the plain background shows until then); phones read it right away.
+guardFetch(); // a custom build can limit which hosts it reaches (build.ts)
 const boot = openStorage()?.then(start).catch((e) => console.error("Start-up failed", e)) ?? void start();
 installable(); // web: install to the home screen, works offline
 wear(lockedApp() ? null : solo()); // shown as one app: the tab and Install wear it from the first paint

@@ -1,0 +1,739 @@
+{
+ "name": "Group Plan",
+ "description": "Plan something with friends: add options, everyone says which they can make, choose the winner.",
+ "utopia": {
+  "v": 1,
+  "id": "group-plan",
+  "icon": "🗳️",
+  "color": "#0ca678",
+  "category": "Fun",
+  "lists": {
+   "options": {
+    "title": "text",
+    "date": "date",
+    "place": "text",
+    "status": "text"
+   },
+   "votes": {
+    "option": "id",
+    "who": "text"
+   }
+  },
+  "model": {
+   "options": {
+    "required": [
+     "title"
+    ],
+    "states": {
+     "field": "status",
+     "start": "open",
+     "moves": {
+      "open": {
+       "chosen": [
+        "date"
+       ],
+       "dropped": []
+      },
+      "chosen": {
+       "open": []
+      },
+      "dropped": {
+       "open": []
+      }
+     }
+    }
+   },
+   "votes": {
+    "relations": {
+     "option": {
+      "to": "options",
+      "kind": "one-to-many",
+      "onDelete": "cascade"
+     }
+    },
+    "required": [
+     "option",
+     "who"
+    ],
+    "unique": [
+     {
+      "fields": [
+       "option",
+       "who"
+      ]
+     }
+    ]
+   }
+  },
+  "computed": {
+   "/view/open": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/options"
+     },
+     "where": {
+      "status": "open"
+     }
+    }
+   },
+   "/view/chosen": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/options"
+       },
+       "where": {
+        "status": "chosen"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "newOption": [
+    {
+     "reset": "/draft/o"
+    },
+    {
+     "go": "option"
+    }
+   ],
+   "saveOption": [
+    {
+     "if": {
+      "@call": "isValid",
+      "args": {
+       "of": "options",
+       "value": {
+        "@path": "/draft/o"
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/options",
+       "item": {
+        "@path": "/draft/o"
+       },
+       "submit": true
+      },
+      {
+       "reset": "/draft/o"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Option added"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Give it a title"
+      }
+     ]
+    }
+   ],
+   "vote": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/who"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add your name first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/votes",
+       "item": {
+        "option": {
+         "@path": "/$event/id"
+        },
+        "who": {
+         "@path": "/draft/who"
+        }
+       },
+       "submit": true
+      }
+     ]
+    }
+   ],
+   "unvote": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/who"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add your name first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/votes"
+               },
+               "where": {
+                "option": {
+                 "@path": "/$event/id"
+                },
+                "who": {
+                 "@path": "/draft/who"
+                }
+               }
+              }
+             },
+             "field": "id"
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "You haven't said you can make it"
+        }
+       ],
+       "else": [
+        {
+         "remove": "/votes",
+         "id": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/votes"
+               },
+               "where": {
+                "option": {
+                 "@path": "/$event/id"
+                },
+                "who": {
+                 "@path": "/draft/who"
+                }
+               }
+              }
+             },
+             "field": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "choose": [
+    {
+     "patch": "/options",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "status": "chosen"
+     }
+    }
+   ],
+   "reopen": [
+    {
+     "patch": "/options",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "status": "open"
+     }
+    }
+   ],
+   "drop": [
+    {
+     "patch": "/options",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "status": "dropped"
+     }
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft/o"
+    },
+    {
+     "back": true
+    }
+   ],
+   "invite": [
+    {
+     "native": "invite"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "sub",
+       "who",
+       "pick",
+       "opts_h",
+       "opts"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "inv",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🗳️ Group Plan",
+      "weight": 1
+     },
+     {
+      "id": "inv",
+      "component": "Button",
+      "child": "inv_t",
+      "action": {
+       "event": {
+        "name": "invite"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "inv_t",
+      "component": "Text",
+      "text": "Invite"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "newOption"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Option"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Everyone adds options and says which they can make. Pick the one that wins.",
+      "variant": "caption"
+     },
+     {
+      "id": "who",
+      "component": "TextField",
+      "label": "Your name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      }
+     },
+     {
+      "id": "pick",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/chosen"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "**Chosen:** ${/view/chosen/title} · ${/view/chosen/date} · ${/view/chosen/place}"
+         }
+        },
+        "else": "Nothing chosen yet."
+       }
+      }
+     },
+     {
+      "id": "opts_h",
+      "component": "Text",
+      "text": "## Options"
+     },
+     {
+      "id": "opts",
+      "component": "List",
+      "children": {
+       "componentId": "o_row",
+       "path": "/options"
+      }
+     },
+     {
+      "id": "o_row",
+      "component": "Card",
+      "child": "o_body"
+     },
+     {
+      "id": "o_body",
+      "component": "Column",
+      "children": [
+       "o_t",
+       "o_m",
+       "o_btns"
+      ]
+     },
+     {
+      "id": "o_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "o_m",
+      "component": "Text",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatString",
+          "args": {
+           "value": "${status} · ${date} · ${place} · "
+          }
+         },
+         {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/votes"
+           },
+           "where": {
+            "option": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "  can make it"
+        ]
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "o_btns",
+      "component": "Row",
+      "children": [
+       "o_in",
+       "o_out",
+       "o_pick",
+       "o_reopen",
+       "o_drop"
+      ]
+     },
+     {
+      "id": "o_in",
+      "component": "Button",
+      "child": "o_in_t",
+      "action": {
+       "event": {
+        "name": "vote",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "o_in_t",
+      "component": "Text",
+      "text": "I can"
+     },
+     {
+      "id": "o_out",
+      "component": "Button",
+      "child": "o_out_t",
+      "action": {
+       "event": {
+        "name": "unvote",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "o_out_t",
+      "component": "Text",
+      "text": "I can't"
+     },
+     {
+      "id": "o_pick",
+      "component": "Button",
+      "child": "o_pick_t",
+      "action": {
+       "event": {
+        "name": "choose",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "o_pick_t",
+      "component": "Text",
+      "text": "Choose"
+     },
+     {
+      "id": "o_reopen",
+      "component": "Button",
+      "child": "o_reopen_t",
+      "action": {
+       "event": {
+        "name": "reopen",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "o_reopen_t",
+      "component": "Text",
+      "text": "Reopen"
+     },
+     {
+      "id": "o_drop",
+      "component": "Button",
+      "child": "o_drop_t",
+      "action": {
+       "event": {
+        "name": "drop",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "o_drop_t",
+      "component": "Text",
+      "text": "Drop"
+     }
+    ],
+    "dataModel": {
+     "options": [
+      {
+       "id": "o1",
+       "title": "Board games at Sam's",
+       "date": "2026-12-19",
+       "place": "Sam's",
+       "status": "open"
+      },
+      {
+       "id": "o2",
+       "title": "Hike and picnic",
+       "date": "2026-12-20",
+       "place": "Ridge trail",
+       "status": "open"
+      }
+     ],
+     "votes": [],
+     "draft": {
+      "who": "",
+      "o": {
+       "title": "",
+       "date": "",
+       "place": ""
+      }
+     },
+     "view": {}
+    }
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "option",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "title",
+       "date",
+       "place",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New option"
+     },
+     {
+      "id": "title",
+      "component": "TextField",
+      "label": "What",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/o/title"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "fieldError",
+         "args": {
+          "of": "options",
+          "value": {
+           "@path": "/draft/o"
+          },
+          "field": "title"
+         }
+        },
+        "message": "Check this field"
+       }
+      ]
+     },
+     {
+      "id": "date",
+      "component": "DateTimeInput",
+      "label": "Day (needed to choose it)",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/o/date"
+      }
+     },
+     {
+      "id": "place",
+      "component": "TextField",
+      "label": "Where",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/o/place"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "saveOption"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

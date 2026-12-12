@@ -97,3 +97,49 @@ it("the prompt teaches the built-in tools, and its examples are real tools", asy
   expect(ids.length).toBeGreaterThan(5);
   for (const id of ids) expect(TOOLS.has(id), id).toBe(true);
 });
+
+// --- the create flow talks first (prompt.ts "Before you build"), and edits keep what the app says about itself ---
+import { Talk } from "../src/utopia/ai";
+import { changes, counts, protectedChanges, scopeCreep } from "../src/utopia/about";
+
+it("a reply that talks (a question, two designs, 'not a fit') is returned as Talk, not retried", async () => {
+  const { ai, sent } = scripted(JSON.stringify({ say: "A list does it.", ask: ["Cancel?", "Missing date?", "third"], options: [{ name: "Simpler", tradeoff: "no reminders" }, { name: "Flexible", tradeoff: "needs notifications" }, { name: "x", tradeoff: "" }], notAFit: true }));
+  const e = await generate(ai, "shopping").catch((x) => x);
+  expect(e).toBeInstanceOf(Talk);
+  expect(e.ask).toEqual(["Cancel?", "Missing date?"]); // at most 2 questions, at most 2 designs
+  expect(e.options.map((o: { name: string }) => o.name)).toEqual(["Simpler", "Flexible"]);
+  expect(e.notAFit).toBe(true);
+  expect(sent).toHaveLength(1);
+});
+
+it("the prompt teaches asking only what changes behaviour, a plain list when it is enough, about, and no shaming", async () => {
+  const { SYSTEM } = await import("../src/utopia/prompt");
+  for (const s of ["notAFit", "at most 2 questions", "exactly 2", "many exceptions", "about.nonGoals", "about.protected", "keep the person's own labels", "Never write text that shames"]) expect(SYSTEM).toContain(s);
+});
+
+const withAbout = (about: object) => ({ ...valid, utopia: { ...valid.utopia, about } });
+it("about is checked: text purpose, lists of text, no unknown keys", () => {
+  expect(check(withAbout({ purpose: "Count words", doneWhen: "All counted", nonGoals: ["no sharing"], assumptions: ["English"], reasons: { a: "b" }, protected: ["action:x"] }))).toEqual([]);
+  expect(check(withAbout({ purpose: 3, nonGoals: "x", extra: 1 }))).toEqual(expect.arrayContaining(["utopia.about.purpose must be text", "utopia.about.nonGoals must be a list of text", 'utopia.about: unknown key "extra"']));
+});
+
+it("an edit that touches a protected part is sent back with the name; about survives an edit that forgot it", async () => {
+  const base = withAbout({ protected: ["screen:home"] }) as unknown as typeof valid;
+  const surface = (p: typeof valid) => (p.messages[0] as { createSurface: { components: { id: string; text?: string }[] } }).createSurface;
+  const moved = structuredClone(base); surface(moved).components.push({ id: "extra", component: "Text", text: "hi" } as never);
+  const forgot = structuredClone(base); delete (forgot.utopia as { about?: unknown }).about;
+  expect(protectedChanges(base, moved)).toEqual(["screen:home"]);
+  const { ai, sent } = scripted(JSON.stringify(moved), JSON.stringify(forgot));
+  const app = await generate(ai, "tweak", base);
+  expect(sent[1].messages.at(-1)!.content).toContain("screen:home is protected");
+  expect(app.utopia.about).toEqual({ protected: ["screen:home"] });
+});
+
+it("changes() says what an update removes first, counts() sizes an app, scopeCreep() finds widened non-goals", () => {
+  const a = { ...valid, utopia: { ...valid.utopia, lists: { t: { title: "text", done: "bool" } }, actions: { go: [], stop: [] }, permissions: ["notify"] } } as unknown as typeof valid;
+  const b = { ...valid, utopia: { ...valid.utopia, lists: { t: { title: "text" } }, actions: { go: [] }, permissions: [] } } as unknown as typeof valid;
+  expect(changes(a, b)).toEqual(["Removes fields: t.done", "Removes actions: stop", "Removes permissions: notify"]);
+  expect(counts(a)).toMatchObject({ lists: 1, actions: 2 });
+  expect(scopeCreep({ nonGoals: ["No social sharing or leaderboards"] }, "let friends see a leaderboard")).toEqual(["No social sharing or leaderboards"]);
+  expect(scopeCreep({ nonGoals: ["No social sharing"] }, "add a chart")).toEqual([]);
+});

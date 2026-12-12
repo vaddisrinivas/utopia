@@ -16,13 +16,19 @@ export type Mode = {
   widgets?: string[];
   /** Notifications from Utopia's apps are held back, except these apps'. */
   quiet?: boolean; allow?: string[];
+  /** Plain: Home shows no widgets or cards, only your apps (the Simple preset). */
+  plain?: boolean;
   theme?: "system" | "light" | "dark";
+  /** How Utopia looks and speaks while it is on (put back on leaving): density, font, text size, language, as Settings spells them. */
+  look?: Partial<Record<keyof typeof LOOKS, string>>;
   enter?: Step[]; exit?: Step[];
 };
 /** The mode on now, how it came on, and the theme it replaced (put back on leaving). */
-type On = { id: string; by: string; at: number; theme?: string | null };
+type On = { id: string; by: string; at: number; theme?: string | null; was?: Record<string, string | null> };
 
 const MODES = "utopia:modes", ON = "utopia:mode", THEME = "utopia:theme"; // THEME_KEY (renderer/theme.ts), not imported: this loads in tests and the background
+/** The Settings keys a mode may change (theme.ts, strings/index.ts). */
+const LOOKS = { density: "utopia:density", font: "utopia:font", textScale: "utopia:textScale", lang: "utopia:lang" } as const;
 const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => {
   try {
@@ -80,10 +86,12 @@ const steps = async (s: Step[] | undefined, run: Run) => {
   return said;
 };
 // a look change reloads Utopia (commands.ts pref), so it goes last, once the steps ran
-const look = async (theme: string | null | undefined) => {
-  if (theme === undefined || (ls().getItem(THEME) ?? null) === theme) return;
-  (await import("../shell/commands")).pref(THEME, theme, "Mode changed");
+const look = async (set: Record<string, string | null>) => {
+  const todo = Object.entries(set).filter(([k, v]) => (ls().getItem(k) ?? null) !== v);
+  if (todo.length) { const { pref } = await import("../shell/commands"); for (const [k, v] of todo) pref(k, v, "Mode changed"); }
 };
+/** The Settings keys a mode sets, with the values it wants. */
+const wants = (m: Mode): Record<string, string> => ({ ...(m.theme && { [THEME]: m.theme }), ...Object.fromEntries(Object.entries(m.look ?? {}).flatMap(([k, v]) => (v && k in LOOKS ? [[LOOKS[k as keyof typeof LOOKS], v]] : []))) });
 
 /** Switches a mode on (another one on is left first): its enter commands, then its theme. `by` says what switched it (a person, focus, a rule). */
 export async function enterMode(said: unknown, by = "you", run: Run = shell): Promise<string> {
@@ -91,10 +99,11 @@ export async function enterMode(said: unknown, by = "you", run: Run = shell): Pr
   if (!m) return `No mode ${String(said ?? "")}: yours are ${modes().map((x) => x.name).join(", ")}`;
   if (on()?.id === m.id) return `${m.name} is already on`;
   const was = on()?.id ? await leaveMode(undefined, run, true) : "";
-  ls().setItem(ON, JSON.stringify({ id: m.id, by, at: Date.now(), ...(m.theme && { theme: ls().getItem(THEME) }) } satisfies On));
+  const set = wants(m);
+  ls().setItem(ON, JSON.stringify({ id: m.id, by, at: Date.now(), ...(Object.keys(set).length && { was: Object.fromEntries(Object.keys(set).map((k) => [k, ls().getItem(k)])) }) } satisfies On));
   tell();
   const said2 = await steps(m.enter, run);
-  await look(m.theme);
+  await look(set);
   return [was, `${m.name} is on`, ...said2].filter(Boolean).join(". ");
 }
 /** Switches the mode off (only `said` when named): its exit commands, then the theme it replaced. */
@@ -105,7 +114,7 @@ export async function leaveMode(said?: unknown, run: Run = shell, quietly = fals
   ls().removeItem(ON);
   tell();
   const said2 = await steps(m?.exit, run);
-  if (!quietly) await look(o.theme);
+  if (!quietly) await look(o.was ?? (o.theme !== undefined ? { [THEME]: o.theme } : {})); // what it replaced (an older saved state kept only the theme)
   return [`${m?.name ?? "The mode"} is off`, ...said2].join(". ");
 }
 
@@ -115,9 +124,13 @@ export const shownApps = <T extends { utopia: { id: string } }>(apps: T[]): T[] 
   return a?.length ? apps.filter((p) => a.includes(p.utopia.id)) : apps;
 };
 /** Whether home shows this app's widget in the mode on. */
-export const showsWidget = (app: string) => { const w = activeMode()?.widgets; return !w?.length || w.includes(app); };
-/** Whether the mode on holds back this app's notifications. */
-export const hushed = (app: string) => { const m = activeMode(); return !!m?.quiet && !(m.allow ?? []).includes(app); };
+export const showsWidget = (app: string) => { const m = activeMode(), w = m?.widgets; return !m?.plain && (!w?.length || w.includes(app)); };
+/** Whether the mode on keeps Home to the apps alone: no cards, no coming-up list, no widgets. */
+export const plainHome = () => !!activeMode()?.plain;
+/** One tap to less: bigger text, no banners, no widgets or cards. Made when asked for (commands.ts simple_mode), kept like any mode. */
+export const SIMPLE: Mode = { id: "simple", name: "Simple", icon: "◻️", plain: true, quiet: true, look: { textScale: "large" } };
+/** Whether the mode on holds back this app's notifications; an urgent one (attention.ts) always comes through. */
+export const hushed = (app: string, urgency?: string) => { const m = activeMode(); return !!m?.quiet && urgency !== "urgent" && !(m.allow ?? []).includes(app); };
 
 /**
  * An iPhone Focus with Utopia's filter (plugins/modes/UtopiaFocus.swift): iOS runs the filter when that Focus starts, with the mode

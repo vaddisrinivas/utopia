@@ -119,25 +119,25 @@ describe(".ics", () => {
 
 describe("Google Calendar and the sync merge", () => {
   const g = [
-    { id: "g1", iCalUID: "u1@google.com", summary: "Standup", updated: "2026-12-09T10:00:00Z", start: { dateTime: "2026-12-07T09:00:00-05:00", timeZone: "America/New_York" }, end: { dateTime: "2026-12-07T09:15:00-05:00" }, recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=MO"], reminders: { overrides: [{ minutes: 10 }] } },
+    { id: "g1", iCalUID: "u1@example.com", summary: "Standup", updated: "2026-12-09T10:00:00Z", start: { dateTime: "2026-12-07T09:00:00-05:00", timeZone: "America/New_York" }, end: { dateTime: "2026-12-07T09:15:00-05:00" }, recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=MO"], reminders: { overrides: [{ minutes: 10 }] } },
     { id: "g1_x", recurringEventId: "g1", status: "cancelled", originalStartTime: { dateTime: "2026-12-14T09:00:00-05:00", timeZone: "America/New_York" } },
     { id: "g1_y", recurringEventId: "g1", summary: "Standup", start: { dateTime: "2026-12-22T10:00:00-05:00" }, end: { dateTime: "2026-12-22T10:30:00-05:00" }, originalStartTime: { dateTime: "2026-12-21T09:00:00-05:00" } },
-    { id: "g2", iCalUID: "u2@google.com", summary: "Holiday", updated: "2026-12-01T00:00:00Z", start: { date: "2026-12-24" }, end: { date: "2026-12-26" } },
+    { id: "g2", iCalUID: "u2@example.com", summary: "Holiday", updated: "2026-12-01T00:00:00Z", start: { date: "2026-12-24" }, end: { date: "2026-12-26" } },
   ];
   it("folds Google's changed showings into the series and goes back out by iCalUID", () => {
     const [s, h] = fromGoogle(g, "America/New_York");
-    expect(s).toMatchObject({ gid: "g1", uid: "u1@google.com", src: "google", date: "2026-12-07", time: "09:00", mins: 15, rule: "FREQ=WEEKLY;BYDAY=MO", except: ["2026-12-14"], lead: "600" });
+    expect(s).toMatchObject({ gid: "g1", uid: "u1@example.com", src: "google", date: "2026-12-07", time: "09:00", mins: 15, rule: "FREQ=WEEKLY;BYDAY=MO", except: ["2026-12-14"], lead: "600" });
     expect(s.moved).toEqual({ "2026-12-21": { date: "2026-12-22", time: "10:00", mins: 30 } });
     expect(h).toMatchObject({ date: "2026-12-24", end: "2026-12-25", time: "" });
-    expect(toGoogle(s, "America/New_York")).toMatchObject({ iCalUID: "u1@google.com", start: { dateTime: "2026-12-07T09:00:00", timeZone: "America/New_York" }, end: { dateTime: "2026-12-07T09:15:00" }, recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=MO", "EXDATE;TZID=America/New_York:20261214T090000"], reminders: { overrides: [{ minutes: 10 }] } });
+    expect(toGoogle(s, "America/New_York")).toMatchObject({ iCalUID: "u1@example.com", start: { dateTime: "2026-12-07T09:00:00", timeZone: "America/New_York" }, end: { dateTime: "2026-12-07T09:15:00" }, recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=MO", "EXDATE;TZID=America/New_York:20261214T090000"], reminders: { overrides: [{ minutes: 10 }] } });
     expect(toGoogle(h)).toMatchObject({ start: { date: "2026-12-24" }, end: { date: "2026-12-26" } });
   });
   it("merges two ways: newer wins, local edits are sent, remote deletions drop untouched copies", () => {
     const since = "2026-12-05T00:00:00Z";
     const local = [
-      { id: "a", uid: "u1@google.com", src: "google", title: "Old standup", updated: "2026-12-01T00:00:00Z", kind: "Work" }, // remote newer → take theirs, keep kind
-      { id: "b", uid: "u2@google.com", src: "google", title: "Holiday!", updated: "2026-12-08T00:00:00Z", date: "2026-12-24" }, // changed here after the last round → keep, send
-      { id: "c", uid: "u3@google.com", src: "google", title: "Gone there", updated: "2026-12-01T00:00:00Z", date: "2026-12-20" }, // gone remotely, untouched → drop
+      { id: "a", uid: "u1@example.com", src: "google", title: "Old standup", updated: "2026-12-01T00:00:00Z", kind: "Work" }, // remote newer → take theirs, keep kind
+      { id: "b", uid: "u2@example.com", src: "google", title: "Holiday!", updated: "2026-12-08T00:00:00Z", date: "2026-12-24" }, // changed here after the last round → keep, send
+      { id: "c", uid: "u3@example.com", src: "google", title: "Gone there", updated: "2026-12-01T00:00:00Z", date: "2026-12-20" }, // gone remotely, untouched → drop
       { id: "d", title: "New here", updated: "2026-12-09T00:00:00Z", date: "2026-12-11" }, // new here → keep, send
     ];
     const remote = fromGoogle(g, "America/New_York");

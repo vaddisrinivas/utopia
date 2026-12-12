@@ -1,0 +1,143 @@
+{
+ "tag": "v2.2.0",
+ "code": "corp-us00-demo-0001",
+ "rev": 7,
+ "snapshot": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "format": "ut4",
+ "payload": {
+  "crdt": [
+   [
+    {
+     "j": [
+      {
+       "[\"apps\"]": [
+        {
+         "notes": [
+          "{\"name\":\"Notes\"}",
+          "------0----SyKIo",
+          1226674622
+         ]
+        },
+        "",
+        3661247462
+       ],
+       "[\"data\",\"notes\",\"items\",[1]]": [
+        {
+         "id": [
+          "1",
+          "------0---0SyKIo",
+          1993121874
+         ],
+         "t": [
+          "\"a\"",
+          "------0---1SyKIo",
+          2606574555
+         ]
+        },
+        "",
+        718786418
+       ],
+       "[\"data\",\"notes\",\"items\",[2]]": [
+        {
+         "id": [
+          "2",
+          "------0---2SyKIo",
+          831644397
+         ],
+         "t": [
+          "\"b\"",
+          "------0---3SyKIo",
+          1437760100
+         ]
+        },
+        "",
+        3100316584
+       ],
+       "[\"data\",\"notes\",\"items\"]": [
+        {
+         "\u0000o": [
+          "[1,2]",
+          "------0---4SyKIo",
+          3690600212
+         ]
+        },
+        "",
+        2511109563
+       ],
+       "[\"data\",\"notes\"]": [
+        {
+         "title": [
+          "\"T\"",
+          "------0---5SyKIo",
+          3719703736
+         ]
+        },
+        "",
+        2855284122
+       ],
+       "[\"grants\"]": [
+        {
+         "notes": [
+          "true",
+          "------0---6SyKIo",
+          2829728713
+         ]
+        },
+        "",
+        3851095231
+       ],
+       "[]": [
+        {
+         "order": [
+          "[\"notes\"]",
+          "------0---7SyKIo",
+          1091137295
+         ]
+        },
+        "",
+        4071540226
+       ]
+      },
+      "",
+      3798163233
+     ]
+    },
+    "",
+    3339717210
+   ],
+   [
+    {},
+    "",
+    0
+   ]
+  ]
+ },
+ "blob": "757434004d47a208db245e96d26d40f8213b2510eacd6cc291fb6cdd5d6dc7d7c3317e367c1d7256e82b3f14fcd7f402a5421f4912973ccab7510a52d70741fc9d7e4dd6546db8e5c340171dedef46f8f8e997cf5c1cb7392514c3e656ebf4271b0648253510ab5d2d58fff0c4fedb509ca888396f4e6f2468fc35dc4c7ccc514c8abe8fa4a17b265f6712c1613947adbcedb69f31d53629e26da3384e890c8ef0df6c7da506f1d46d051c76e348826365a3faa1627d5548b91aacd5ddb3bfad25c8a65f922d297d73fbc8eba1e35ab37198521270051420907bb0eb6b356c0a605a7a798af346d04d8ab8e0aa8c1d03cde4dfdd4feed5b88886e027a66266209861fc22bf16f1884f4529796855f454b3332f7f201f28d51252200af0101591c19c01826ccfe3c636f28e59a569121fbe30b80028048b75a9adad2d5703d1a90dca4ec30b0062a2001c466442086f4bdab3d9893db13634e5b079167c8e6aff5562ea3ddbf6178150f5065fbee8ecb08ed45593aed7bd248c7947f8367eda2241229b080420307502bb870ecea52a65a63e44df539ba5b19f8f93f229b301d3dd2366684bcf5f3f9ed8cc61014990fe5b03ffce18fa532d229850ddf2e6eed489f26d82252ff170f5dee63ac7275a6a144019f99950dba92f8e1d2c4c17966bf1b6fd02561a0b10fe85ee15c62111dabf700197289049cac878161f858fa444aed860b86d06007468aa4e130e84f187fcaa05f41e9ac2d39e39f621056f24644527b2b10f1f244bac7653da40a62bc54dcc72c470d4d1537e9934af52bd7f8a40a438298ce81dfd031242bd7be9c3d970a1467181f6a61347e60c0d0c0259ab452834b67228ed496a574f2a85bc4ea440bad6e37ce62c7e8512750bbc270178075931b2cf0b412c66dcd22e1a2b05dc4ee81d48ba676beafbb32adf76ce074590cd5d163afe81ea90363829b94c35955c4646ea2186da4452f7e650345018898c0c9a400ff3191fa4462ec1cdb99a2a7483586a31cbe48a8520f6aa8634d485e16886044b555b3301abea6d726b482ff572fcf204313a3adaf88a0825193df7c23ce774fa17b12d551af22cca39d4368082a6dd30f90791de67fe8ddc22cf4fee39a8b9a3804770636388"
+}

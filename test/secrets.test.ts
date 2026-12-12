@@ -130,16 +130,18 @@ describe("phones: the Keychain / Keystore", () => {
   });
 });
 
-describe("the web: localStorage, under the same keys as before", () => {
-  it("reads and writes utopia:key, utopia:sync and utopia:dav", async () => {
+describe("the web without sealed storage: old plain copies are read, nothing new is written", () => {
+  it("reads utopia:key, utopia:sync and utopia:dav, and keeps a new value in memory only", async () => {
     const s = await import("../packages/native/secrets.web");
     old();
     expect(s.secret("key")).toBe("sk-old-key-123");
     expect(s.secret("dav")).toBe(OLD["utopia:dav"]);
     s.setSecret("sync", "x");
-    expect(local.get("utopia:sync")).toBe("x");
+    expect(s.secret("sync")).toBe("x");
+    expect(local.get("utopia:sync")).not.toBe("x"); // never plain
     s.setSecret("sync", "");
-    expect(local.has("utopia:sync")).toBe(false);
+    expect(s.secret("sync")).toBe("");
+    expect(local.has("utopia:sync")).toBe(false); // removing clears the old copy too
     expect(kc.m.size).toBe(0);
   });
 });
@@ -175,6 +177,6 @@ describe("never in a snapshot or the sync folder", () => {
     for (const text of [before, JSON.stringify(snap), ...Object.values(folder.files)]) SECRETS.forEach((v) => expect(text).not.toContain(v));
     const stored = [...local.values()].join("\n");
     if (where === "phone") SECRETS.forEach((v) => expect(stored).not.toContain(v)); // only the Keychain holds them
-    else expect(stored).toContain("sk-new-key"); // the web as before
+    else expect(stored).not.toContain("sk-new-key"); // the web without sealed storage: this session only, never plain
   });
 });

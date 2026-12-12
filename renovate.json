@@ -1,11 +1,85 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "schedule": ["before 6am on monday"],
-  "lockFileMaintenance": { "enabled": true, "automerge": true },
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
   "packageRules": [
-    { "groupName": "expo sdk", "matchPackageNames": ["expo", "expo-*", "@expo/*", "react-native", "react-native-*", "react", "react-dom", "@types/react", "babel-preset-expo"] },
-    { "matchUpdateTypes": ["patch", "minor"], "automerge": true, "automergeType": "pr", "platformAutomerge": true },
-    { "matchUpdateTypes": ["major"], "automerge": false }
+    {
+      "groupName": "expo sdk",
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/*",
+        "react-native",
+        "react-native-*",
+        "react",
+        "react-dom",
+        "@types/react",
+        "babel-preset-expo"
+      ]
+    },
+    {
+      "description": "Automerge only what CI can vouch for: patches, minors of dev tools, and Action digests. Minors of runtime dependencies get a human.",
+      "matchUpdateTypes": [
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Anything that signs, encrypts or verifies is reviewed by a person at every level.",
+      "matchPackageNames": [
+        "@noble/*",
+        "nostr-tools",
+        "tinybase"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "A GitHub Action runs with the workflow's token: its updates (digest pins included) are reviewed by a person, never automerged. Last, so it wins over the rules above.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "automerge": false
+    }
   ]
 }

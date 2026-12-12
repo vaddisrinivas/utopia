@@ -1,0 +1,625 @@
+{
+ "name": "Drift Lantern",
+ "description": "Tilt your phone to steer a lantern through falling thorns. Collect sparks, keep three lights.",
+ "utopia": {
+  "v": 1,
+  "id": "drift-lantern",
+  "icon": "🏮",
+  "color": "#f59e0b",
+  "category": "Games",
+  "lists": {
+   "scores": {
+    "score": "number",
+    "outcome": "text"
+   }
+  },
+  "computed": {
+   "/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "by": "score",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "end": [
+    {
+     "add": "/scores",
+     "item": {
+      "score": {
+       "@path": "/$event/score"
+      },
+      "outcome": {
+       "@path": "/$event/outcome"
+      }
+     },
+     "top": true
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/best",
+       "to": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "level": 0,
+     "scores": [],
+     "top": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "play",
+       "stats",
+       "h2",
+       "top"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🏮 Drift Lantern"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Tilt to steer (or drag, or use the arrow keys). Dodge the thorns, grab the sparks."
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Drift Lantern: tilt to steer, or drag, or use the arrow keys.",
+      "width": 320,
+      "height": 480,
+      "game": {
+       "seed": 11,
+       "world": {
+        "w": 320,
+        "h": 480,
+        "background": "#0b132b",
+        "gravity": [
+         0,
+         0
+        ]
+       },
+       "values": {
+        "lives": 3
+       },
+       "entities": [
+        {
+         "id": "lantern",
+         "tags": [
+          "player"
+         ],
+         "sprite": {
+          "shape": "circle",
+          "fill": "#fde68a",
+          "stroke": "#f59e0b",
+          "width": 3
+         },
+         "x": 160,
+         "y": 410,
+         "w": 28,
+         "z": 3,
+         "body": {
+          "type": "kinematic",
+          "sensor": true
+         }
+        }
+       ],
+       "templates": {
+        "thorn": {
+         "tags": [
+          "thorn"
+         ],
+         "sprite": {
+          "shape": "rect",
+          "fill": "#f87171",
+          "stroke": "#7f1d1d"
+         },
+         "x": {
+          "@call": "add",
+          "args": {
+           "a": 16,
+           "b": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@call": "rand",
+              "args": {}
+             },
+             "b": 288
+            }
+           }
+          }
+         },
+         "y": -20,
+         "vy": {
+          "@call": "lo",
+          "args": {
+           "a": {
+            "@call": "add",
+            "args": {
+             "a": 150,
+             "b": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/time"
+               },
+               "b": 4
+              }
+             }
+            }
+           },
+           "b": 420
+          }
+         },
+         "angle": 0.785,
+         "w": 22,
+         "body": {
+          "type": "dynamic",
+          "sensor": true
+         }
+        },
+        "star": {
+         "tags": [
+          "star"
+         ],
+         "sprite": {
+          "shape": "glyph",
+          "glyph": "✨"
+         },
+         "x": {
+          "@call": "add",
+          "args": {
+           "a": 20,
+           "b": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@call": "rand",
+              "args": {}
+             },
+             "b": 280
+            }
+           }
+          }
+         },
+         "y": -20,
+         "vy": 130,
+         "w": 24,
+         "body": {
+          "type": "dynamic",
+          "sensor": true
+         }
+        }
+       },
+       "sounds": {
+        "hit": {
+         "hz": 150,
+         "ms": 220,
+         "wave": "square"
+        },
+        "chime": {
+         "hz": 880,
+         "ms": 120
+        }
+       },
+       "input": [
+        {
+         "from": "tilt:x",
+         "to": "steer",
+         "scale": 2.5,
+         "dead": 0.06
+        },
+        {
+         "from": "key:ArrowLeft",
+         "to": "steer",
+         "scale": -1
+        },
+        {
+         "from": "key:ArrowRight",
+         "to": "steer",
+         "scale": 1
+        },
+        {
+         "from": "pad:axis:0",
+         "to": "steer"
+        },
+        {
+         "from": "drag",
+         "to": "finger"
+        }
+       ],
+       "rules": [
+        {
+         "every": "tick",
+         "for": "player",
+         "then": [
+          {
+           "set": "/self/vx",
+           "to": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/input/steer"
+             },
+             "b": 240
+            }
+           }
+          },
+          {
+           "if": {
+            "@path": "/input/finger"
+           },
+           "then": [
+            {
+             "set": "/self/x",
+             "to": {
+              "@call": "mix",
+              "args": {
+               "a": {
+                "@path": "/self/x"
+               },
+               "b": {
+                "@path": "/input/fingerX"
+               },
+               "t": 0.3
+              }
+             }
+            }
+           ]
+          },
+          {
+           "set": "/self/x",
+           "to": {
+            "@call": "clamp",
+            "args": {
+             "v": {
+              "@path": "/self/x"
+             },
+             "min": 16,
+             "max": 304
+            }
+           }
+          }
+         ]
+        },
+        {
+         "every": 0.5,
+         "then": [
+          {
+           "spawn": "thorn"
+          }
+         ]
+        },
+        {
+         "every": 2.3,
+         "then": [
+          {
+           "spawn": "star"
+          }
+         ]
+        },
+        {
+         "every": 1,
+         "then": [
+          {
+           "score": 1
+          }
+         ]
+        },
+        {
+         "every": "tick",
+         "for": "thorn",
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/self/y"
+           },
+           "b": 520
+          }
+         },
+         "then": [
+          {
+           "remove": "self"
+          }
+         ]
+        },
+        {
+         "every": "tick",
+         "for": "star",
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/self/y"
+           },
+           "b": 520
+          }
+         },
+         "then": [
+          {
+           "remove": "self"
+          }
+         ]
+        },
+        {
+         "on": "collide",
+         "tags": [
+          "player",
+          "thorn"
+         ],
+         "then": [
+          {
+           "remove": "b"
+          },
+          {
+           "inc": "/v/lives",
+           "by": -1
+          },
+          {
+           "sound": "hit"
+          },
+          {
+           "if": {
+            "@call": "lte",
+            "args": {
+             "a": {
+              "@path": "/v/lives"
+             },
+             "b": 0
+            }
+           },
+           "then": [
+            {
+             "lose": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "on": "collide",
+         "tags": [
+          "player",
+          "star"
+         ],
+         "then": [
+          {
+           "remove": "b"
+          },
+          {
+           "score": 25
+          },
+          {
+           "sound": "chime"
+          }
+         ]
+        }
+       ]
+      },
+      "score": {
+       "@path": "/score"
+      },
+      "level": {
+       "@path": "/level"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Score",
+      "value": {
+       "@path": "/score"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best",
+      "value": {
+       "@path": "/best"
+      }
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "## Best scores"
+     },
+     {
+      "id": "top",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/top"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "children": [
+       "row_s",
+       "row_o"
+      ]
+     },
+     {
+      "id": "row_s",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${score}"
+       }
+      }
+     },
+     {
+      "id": "row_o",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "outcome"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "name": "Fresh start"
+  },
+  {
+   "name": "With past scores",
+   "data": {
+    "score": 0,
+    "best": 40,
+    "level": 0,
+    "scores": [
+     {
+      "id": "a",
+      "at": "2026-12-01T09:00:00.000Z",
+      "score": 40,
+      "outcome": "won"
+     },
+     {
+      "id": "b",
+      "at": "2026-12-02T09:00:00.000Z",
+      "score": 15,
+      "outcome": "lost"
+     }
+    ],
+    "top": []
+   }
+  }
+ ],
+ "tests": [
+  {
+   "name": "A finished game is kept as a score and sets the best",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 30,
+      "outcome": "won"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 30,
+    "/scores/0/score": 30,
+    "/scores/0/outcome": "won"
+   }
+  },
+  {
+   "name": "A lower score keeps the best",
+   "data": {
+    "score": 0,
+    "best": 50,
+    "level": 0,
+    "scores": [],
+    "top": []
+   },
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 20,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 50,
+    "/scores/0/score": 20
+   }
+  },
+  {
+   "name": "Best scores list is sorted high to low",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 10,
+      "outcome": "lost"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 40,
+      "outcome": "won"
+     }
+    },
+    {
+     "action": "end",
+     "event": {
+      "score": 25,
+      "outcome": "lost"
+     }
+    }
+   ],
+   "expect": {
+    "/top/0/score": 40,
+    "/top/1/score": 25,
+    "/top/2/score": 10
+   }
+  }
+ ]
+}

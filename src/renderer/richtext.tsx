@@ -18,7 +18,7 @@ const tools = (): [Format, string, string][] => [
 ];
 const Tool = ({ text, name, onPress, on }: { text: string; name: string; onPress: () => void; on?: boolean }) => (
   <Pressable role="button" aria-label={name} accessibilityLabel={name} onPress={onPress} hitSlop={4}
-    style={{ minWidth: 36, height: 34, paddingHorizontal: 8, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.raised }}>
+    style={{ minWidth: 36, height: 34, paddingHorizontal: 8, borderRadius: theme.round.sm, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.raised }}>
     <Text style={{ color: on ? c.accentText : c.text, fontWeight: text === "B" ? "800" : "600", fontStyle: text === "I" ? "italic" : "normal", textDecorationLine: text === "S" ? "line-through" : "none" }}>{text}</Text>
   </Pressable>
 );
@@ -42,7 +42,7 @@ const Reading = ({ def, node, text }: { def: Record<string, unknown>; node: Node
         <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, paddingLeft: s.depth * 20, paddingVertical: 2 }}>
           <Pressable role="checkbox" aria-checked={s.done} accessibilityLabel={s.text || tw("Checklist item")} accessibilityState={{ checked: s.done }} onPress={() => tick(s.line)} hitSlop={8}
             style={{ width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 2, borderColor: s.done ? c.accent : c.muted, backgroundColor: s.done ? c.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
-            {s.done ? <Text style={{ color: c.accentText, fontSize: 14, fontWeight: "800", lineHeight: 16 }}>✓</Text> : null}
+            {s.done ? <Text style={{ color: c.accentText, fontSize: theme.size.md, fontWeight: "800", lineHeight: 16 }}>✓</Text> : null}
           </Pressable>
           <View style={{ flex: 1, opacity: s.done ? 0.55 : 1 }}>{md(withLinks(s.done ? `~~${s.text}~~` : s.text || " "), undefined, onLink)}</View>
         </View>
@@ -115,7 +115,7 @@ export const Sketch: ComponentRenderer = ({ def, node }) => {
       {ro ? null : (
         <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {Object.entries(inks()).map(([k, [name]]) => <Pressable key={k} role="radio" aria-checked={col === k} accessibilityLabel={name} onPress={() => setCol(k)}
-            style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: ink(k), borderWidth: 3, borderColor: col === k ? c.accent : c.border }} />)}
+            style={{ width: 28, height: 28, borderRadius: theme.round.md, backgroundColor: ink(k), borderWidth: 3, borderColor: col === k ? c.accent : c.border }} />)}
           <View style={{ flex: 1 }} />
           <Tool text="↶" name="Undo" onPress={() => strokes.length && node.write(def.value, sketchText(strokes.slice(0, -1)))} />
           <Tool text={tw("Clear")} name="Clear the drawing" onPress={() => node.write(def.value, "")} />

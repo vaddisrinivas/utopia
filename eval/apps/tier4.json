@@ -1,0 +1,289 @@
+{
+ "tier": 4,
+ "name": "Multi-screen with sessions, sharing and permissions",
+ "prompts": [
+  {
+   "id": "t4-story",
+   "prompt": "An interactive branching story for two players: choices change later scenes, each player takes a turn, and I can look back at earlier steps.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session with turns",
+     "kind": "session"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "scenes",
+     "what": "a list of scenes and choices",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "hist",
+     "what": "a history or look-back view",
+     "kind": "text",
+     "arg": "history|back|earlier|previous"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-grocery",
+   "prompt": "A shared family grocery list that others can add to, with a barcode scanner for items and a reminder when I'm near the shop.",
+   "features": [
+    {
+     "id": "share",
+     "what": "shares the list",
+     "kind": "shares"
+    },
+    {
+     "id": "cam",
+     "what": "camera permission for scanning",
+     "kind": "perm",
+     "arg": "camera"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "notify",
+     "what": "notification or location permission",
+     "kind": "perm_any",
+     "arg": "notify,location"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-caption",
+   "prompt": "A party caption game for 4 to 8 players on their own phones: a picture prompt, everyone writes a caption, everyone votes, scores per round.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session with phases",
+     "kind": "session"
+    },
+    {
+     "id": "phases",
+     "what": "write and vote phases",
+     "kind": "text",
+     "arg": "vote"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "score",
+     "what": "scores per round",
+     "kind": "text",
+     "arg": "score|points|winner"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-split",
+   "prompt": "Roommate expenses: who paid, who owes whom, a monthly settle-up, shared with roommates but not editable by guests.",
+   "features": [
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "owes",
+     "what": "an owes or balance total",
+     "kind": "text",
+     "arg": "owe|balance|settle"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-trip",
+   "prompt": "A group trip planner: stops with dates and costs on a calendar, a map, a countdown, shared with travel companions.",
+   "features": [
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "cal",
+     "what": "a calendar or time grid",
+     "kind": "component",
+     "arg": "Calendar|TimeGrid"
+    },
+    {
+     "id": "map",
+     "what": "a map or location",
+     "kind": "component",
+     "arg": "Map"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "count",
+     "what": "a countdown or days-to",
+     "kind": "text",
+     "arg": "countdown|days|until"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-swaps",
+   "prompt": "Team shift roster: people, shifts, swap requests that need a manager to approve, and calling or texting a person.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "states",
+     "what": "a request approval state process",
+     "kind": "state"
+    },
+    {
+     "id": "contacts",
+     "what": "contacts permission",
+     "kind": "perm",
+     "arg": "contacts"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-hunt-pair",
+   "prompt": "A two-person scavenger hunt for a park: clues I can find by typing a code or scanning a QR, each person's finds counted, and clues that stay hidden until an earlier one is found.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session",
+     "kind": "session"
+    },
+    {
+     "id": "lock",
+     "what": "clues that unlock after others",
+     "kind": "text",
+     "arg": "needs|locked|unlock|after"
+    },
+    {
+     "id": "cam",
+     "what": "camera permission for QR",
+     "kind": "perm",
+     "arg": "camera"
+    },
+    {
+     "id": "by",
+     "what": "who found what",
+     "kind": "text",
+     "arg": "found by|who|by"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t4-mystery",
+   "prompt": "A murder-mystery night for 5 friends passing one phone: choices reveal clues, flags unlock later scenes, and the story can be restarted.",
+   "features": [
+    {
+     "id": "session",
+     "what": "a session with turns",
+     "kind": "session"
+    },
+    {
+     "id": "keys",
+     "what": "choices that give or need flags",
+     "kind": "text",
+     "arg": "gives|needs|flag|clue"
+    },
+    {
+     "id": "reset",
+     "what": "a restart or new session action",
+     "kind": "action",
+     "arg": "start|new|restart|reset"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

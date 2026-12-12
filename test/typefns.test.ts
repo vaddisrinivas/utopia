@@ -177,3 +177,38 @@ describe("utopia-check", () => {
     expect(typeCallProblems(call("sum", { list: [] }))).toEqual([]);
   });
 });
+
+describe("validators (U078)", () => {
+  const call = (name: string, args: Record<string, unknown>) => run(name, args) as { valid: boolean; code?: string };
+  it("ids with check digits", () => {
+    const ok = (kind: string, value: string) => call("idCheck", { value, kind }).valid;
+    expect([ok("luhn", "4111 1111 1111 1111"), ok("ean13", "4006381333931"), ok("isbn13", "978-0-306-40615-7"), ok("isbn10", "0-306-40615-2"), ok("iban", "GB82 WEST 1234 5698 7654 32"), ok("uuid", "123e4567-e89b-12d3-a456-426614174000")]).toEqual([true, true, true, true, true, true]);
+    expect([ok("luhn", "4111111111111112"), ok("ean13", "4006381333932"), ok("isbn13", "9780306406158"), ok("isbn10", "0306406153"), ok("iban", "GB82WEST12345698765433")]).toEqual([false, false, false, false, false]);
+    expect(call("idCheck", { value: "", kind: "luhn" }).valid).toBe(true); // empty is for required
+    expect(() => call("idCheck", { value: "1", kind: "nope" })).toThrow(/kind is/);
+  });
+  it("urls, date ranges and amounts", () => {
+    expect(call("urlCheck", { value: "https://example.com/a" }).valid).toBe(true);
+    for (const v of ["example", "ftp://x.org", "javascript:alert(1)", "http://localhost"]) expect(call("urlCheck", { value: v }).code, v).toBe("INVALID_URL");
+    expect(call("dateRangeCheck", { from: "2026-05-04", to: "2026-05-01" }).code).toBe("END_BEFORE_START");
+    expect(call("dateRangeCheck", { from: "2026-05-01", to: "2026-05-02", min: 3 }).code).toBe("TOO_SHORT");
+    expect(call("dateRangeCheck", { from: "2026-05-01", to: "" }).valid).toBe(true);
+    expect([call("moneyCheck", { value: "12.50" }).valid, call("moneyCheck", { value: "1,200.00", max: 1000 }).code, call("moneyCheck", { value: "abc" }).code]).toEqual([true, "OUT_OF_RANGE", "NOT_AN_AMOUNT"]);
+    expect(call("phoneCheck", { value: "not a phone" }).code).toBe("INVALID_PHONE");
+    expect(call("phoneCheck", { value: "+1 415 555 2671" }).valid).toBe(true);
+  });
+});
+
+describe("sort in a language's order (U020)", () => {
+  const rows = ["zebra", "Åsa", "apple", "item 10", "item 2"].map((t) => ({ t }));
+  const order = (args: Record<string, unknown>, locale = "en-US") => (U.sort.run({ list: rows, by: "t", ...args }, { locale } as never) as { t: string }[]).map((r) => r.t);
+  it("keeps code order without a locale, uses the language's with one", () => {
+    expect(order({})).toEqual(["apple", "item 10", "item 2", "zebra", "Åsa"]);
+    expect(order({ locale: "sv" })).toEqual(["apple", "item 10", "item 2", "zebra", "Åsa"]); // Swedish puts Å after z
+    expect(order({ locale: "en" })).toEqual(["apple", "Åsa", "item 10", "item 2", "zebra"]);
+  });
+  it("numeric reads numbers inside text by value; auto takes the person's language; desc reverses", () => {
+    expect(order({ locale: "auto", numeric: true })).toEqual(["apple", "Åsa", "item 2", "item 10", "zebra"]);
+    expect(order({ locale: "sv", desc: true })[0]).toBe("Åsa");
+  });
+});

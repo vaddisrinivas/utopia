@@ -1,0 +1,170 @@
+# The app-file language, defined once. `npm run docs` (scripts/language.mts) generates from it: packages/spec/src/language.gen.ts (OPS, DATA_OPS, op keys, component lists),
+# the op section of utopia-v1.schema.json (with these docs as editor hovers), and the reference pages. Edit here, not there.
+# An op: `target` is the schema of its own key (the op's name), `props` its other keys, `data: true` if a migration may use it. native's `native` enum comes from the native registry.
+ops:
+  set:
+    doc: 'Set a value: `{"set": "/path", "to": v}`.'
+    data: true
+    target: {$ref: '#/$defs/path'}
+    props: {to: {}}
+  add:
+    doc: Add an item to a list (gets `id` and `at`); `top` puts it first.
+    data: true
+    target: {$ref: '#/$defs/path'}
+    props: {item: {}, top: {}, submit: {type: boolean}}
+  remove:
+    doc: Remove an item by `id`, a plain value, or `all` of a list.
+    data: true
+    target: {$ref: '#/$defs/path'}
+    props: {id: {}, all: {}}
+  patch:
+    doc: Merge fields into an item (`id`) or an object (`with`).
+    data: true
+    target: {$ref: '#/$defs/path'}
+    props: {id: {}, with: {}, submit: {type: boolean}}
+  toggle:
+    doc: Flip a yes/no value.
+    data: true
+    target: {$ref: '#/$defs/path'}
+  inc:
+    doc: Add `by` (default 1) to a number.
+    data: true
+    target: {$ref: '#/$defs/path'}
+    props: {by: {}}
+  move:
+    doc: Move an item up (negative `by`) or down in its list.
+    data: true
+    target: {}
+    props: {id: {}, by: {}}
+  reset:
+    doc: Put a value back to its starting data.
+    data: true
+    target: {$ref: '#/$defs/path'}
+  go:
+    doc: Open another screen of the app.
+    target: {type: string, description: A surfaceId.}
+  back:
+    doc: Go back a screen.
+    target: {}
+  if:
+    doc: Run `then` or `else` ops on a condition.
+    data: true
+    target: {}
+    props: {then: {$ref: '#/$defs/ops'}, else: {$ref: '#/$defs/ops'}}
+  each:
+    doc: Run `do` ops once per item of a list (`/$event/item`, `/$event/index`).
+    data: true
+    target: {}
+    required: [do]
+    props: {do: {$ref: '#/$defs/ops'}}
+  toast:
+    doc: Show a short message.
+    target: {}
+  ask:
+    doc: Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai.
+    target: {}
+    props: {into: {type: string}, json: {}}
+  native:
+    doc: Use the device or an outside service. See [Native ops and permissions](native.md).
+    target: {$natives: true}
+    props: {args: {}, into: {type: string}}
+  call:
+    doc: Run another of the app's actions; `args` arrive there as `/$event/<name>`.
+    target: {type: string, minLength: 1, description: The name of one of the app's actions.}
+    props: {args: {}}
+  script:
+    doc: 'Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only `args`; the answer goes `into` a path. Limited to 2 s and 64 KB.'
+    target: {type: string, minLength: 1, description: 'JavaScript, a function body that returns a JSON value; it sees only `args`.'}
+    required: [into]
+    props: {args: {}, into: {$ref: '#/$defs/path'}}
+components:
+  Stat:
+    group: utopia
+    doc: A big number tile with label and caption.
+  Chart:
+    group: utopia
+    doc: Bar chart of a list.
+  Progress:
+    group: utopia
+    doc: 'A progress bar: value of max.'
+  Board:
+    group: utopia
+    doc: 'Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.'
+  Glyph:
+    group: kit
+    doc: Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted).
+  Plot:
+    group: kit
+    doc: Line, area, bar, stacked, pie, donut, radar or pyramid chart.
+  Calendar:
+    group: kit
+    doc: Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them).
+  TimeGrid:
+    group: kit
+    doc: Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize.
+  Heatmap:
+    group: kit
+    doc: Contribution grid of dated items.
+  QR:
+    group: kit
+    doc: A QR code of a value.
+  Markdown:
+    group: kit
+    doc: Rich text from Markdown.
+  Lottie:
+    group: kit
+    doc: An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.
+  Embed:
+    group: kit
+    doc: 'A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor).'
+  Media:
+    group: kit
+    doc: 'Shows any URL as what it is: YouTube, video, audio, image, else a link card.'
+  Video:
+    group: kit
+    doc: A video from a URL.
+  Map:
+    group: kit
+    doc: A map with one pin, or one pin per list item.
+  Gradient:
+    group: kit
+    doc: A gradient card around a child.
+  Glass:
+    group: kit
+    doc: A frosted card around a child.
+  Confetti:
+    group: kit
+    doc: Bursts each time `when` turns true.
+  Countdown:
+    group: kit
+    doc: Live days/hours/minutes/seconds to a time; runs an action at zero.
+  Carousel:
+    group: kit
+    doc: Swipeable cards from a list.
+  Avatar:
+    group: kit
+    doc: Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile.
+  Badge:
+    group: kit
+    doc: A small pill with a tone and icon.
+  Ring:
+    group: kit
+    doc: A progress ring.
+  RichText:
+    group: kit
+    doc: 'A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction).'
+  Sketch:
+    group: kit
+    doc: Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it).
+  Svg:
+    group: kit
+    doc: SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`.
+  Skia:
+    group: kit
+    doc: 'Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia''s wasm on first use.'
+  Rive:
+    group: kit
+    doc: 'A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action.'
+  VegaChart:
+    group: kit
+    doc: 'A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app''s rows (replaces the spec''s own data). Drawn on the device, no network; its own `url` data must be on `hosts`.'

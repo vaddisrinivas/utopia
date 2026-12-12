@@ -1,0 +1,190 @@
+{
+ "name": "Model Shelf",
+ "description": "A shelf of 3D models as small pictures; tap one to look at it.",
+ "utopia": {
+  "v": 1,
+  "id": "model-shelf",
+  "icon": "🗂️",
+  "color": "#7c3aed",
+  "category": "3D & AR",
+  "permissions": [
+   "web"
+  ],
+  "hosts": [
+   "modelviewer.dev"
+  ],
+  "lists": {
+   "models": {
+    "name": "text",
+    "src": "url"
+   }
+  },
+  "actions": {
+   "open": [
+    {
+     "set": "/shown",
+     "to": {
+      "@path": "/$event/src"
+     }
+    },
+    {
+     "go": "view"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "models": [
+      {
+       "id": "m0",
+       "name": "Astronaut",
+       "src": "https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+      },
+      {
+       "id": "m1",
+       "name": "Neil",
+       "src": "https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb"
+      },
+      {
+       "id": "m2",
+       "name": "Horse",
+       "src": "https://modelviewer.dev/shared-assets/models/Horse.glb"
+      }
+     ],
+     "shown": ""
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "list"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🗂️ Model shelf"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/models"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "children": [
+       "thumb",
+       "label",
+       "show"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "thumb",
+      "component": "Thumb3D",
+      "src": {
+       "@path": "src"
+      },
+      "width": 72,
+      "height": 72,
+      "label": "Model thumbnail"
+     },
+     {
+      "id": "label",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      },
+      "weight": 1
+     },
+     {
+      "id": "show",
+      "component": "Button",
+      "child": "show_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "src": {
+          "@path": "src"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "show_t",
+      "component": "Text",
+      "text": "Look"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "view",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "shown": ""
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "scene",
+       "close"
+      ]
+     },
+     {
+      "id": "scene",
+      "component": "Scene3D",
+      "width": 340,
+      "height": 320,
+      "autoRotate": true,
+      "environment": "studio",
+      "label": "The model, turning",
+      "nodes": [
+       {
+        "id": "m",
+        "kind": "model",
+        "src": {
+         "@path": "/shown"
+        },
+        "size": 1.6
+       }
+      ]
+     },
+     {
+      "id": "close",
+      "component": "Button",
+      "child": "close_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "close_t",
+      "component": "Text",
+      "text": "Back to the shelf"
+     }
+    ]
+   }
+  }
+ ]
+}

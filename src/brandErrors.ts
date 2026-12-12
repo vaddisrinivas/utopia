@@ -59,7 +59,7 @@ const schema = z.object({
 }).refine((b) => b.id !== b.macId, { message: "macId: must differ from id", path: ["macId"] });
 
 export type Brand = z.infer<typeof schema>;
-export type Bundle = NonNullable<Brand["bundle"]>;
+type Bundle = NonNullable<Brand["bundle"]>;
 
 /** What's wrong with a brand file, as sentences; empty when it's fine. */
 export function brandErrors(b: Partial<Brand>): string[] {

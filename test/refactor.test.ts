@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { canonical, graph, parseRename, rename, whereFrom } from "../packages/spec/src/refactor";
+import { check, lint } from "../src/utopia/package";
+
+const app = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
+const jobs = app("client-jobs");
+
+describe("canonical order (U079)", () => {
+  it("is idempotent, keeps content, and orders keys the same whatever the input order", () => {
+    const c = canonical(jobs), shuffled = { utopia: jobs.utopia, messages: jobs.messages, description: jobs.description, name: jobs.name };
+    expect(canonical(c)).toEqual(c);
+    expect(JSON.stringify(canonical(shuffled))).toBe(JSON.stringify(c));
+    expect(Object.keys(c).slice(0, 4)).toEqual(["name", "description", "messages", "utopia"]);
+    expect(JSON.parse(JSON.stringify(c))).toEqual(jobs);
+    expect(check(c)).toEqual([]);
+  });
+  it("puts your own keys last, sorted", () => expect(Object.keys(canonical({ utopia: { "x-b-q": 1, "x-a-z": 1, id: "i", v: 1 } }).utopia)).toEqual(["v", "id", "x-a-z", "x-b-q"]));
+});
+
+describe("rename (U074)", () => {
+  it("renames an action in its key, buttons, calls and schedules", () => {
+    const act = Object.keys(jobs.utopia.actions).find((k) => JSON.stringify(jobs).includes(`"name":"${k}"`))!;
+    const { app: out, changes } = rename(jobs, parseRename(`action:${act}=renamedAction`));
+    expect(changes).toBeGreaterThan(1);
+    expect(JSON.stringify(out)).not.toContain(`"${act}"`);
+    expect(check(out)).toEqual([]);
+    expect(lint(out as never)).toEqual(lint(jobs));
+  });
+  it("renames a component id wherever it is referenced", () => {
+    const { app: out } = rename(jobs, parseRename("component:c_del=remove_client"));
+    expect(JSON.stringify(out)).not.toContain('"c_del"');
+    expect(JSON.stringify(out)).toContain('"remove_client"');
+    expect(check(out)).toEqual([]);
+  });
+  it("renames a field in the shape, model, starting data, ops and row templates", () => {
+    const { app: out, changes } = rename(jobs, parseRename("field:clients.email=mail"));
+    expect(changes).toBeGreaterThan(3);
+    expect((out as any).utopia.lists.clients.mail).toBe("text");
+    expect((out as any).utopia.lists.clients.email).toBeUndefined();
+    expect(JSON.stringify((out as any).utopia.model.clients.unique)).toContain("mail");
+    expect(check(out)).toEqual([]);
+    expect(lint(out as never).length).toBeLessThanOrEqual(lint(jobs).length);
+  });
+  it("refuses what isn't there or is taken", () => {
+    expect(() => rename(jobs, parseRename("action:nope=x"))).toThrow(/no action/);
+    expect(() => rename(jobs, parseRename("component:c_del=c_job"))).toThrow(/already a component/);
+    expect(() => rename(jobs, parseRename("field:clients.email=name"))).toThrow(/already a field/);
+    expect(() => parseRename("oops")).toThrow();
+  });
+});
+
+describe("dataflow graph (U075)", () => {
+  it("links screens to data, buttons to actions, actions to data", () => {
+    const g = graph(jobs);
+    expect(g.some((e) => e.how === "reads" && e.from.startsWith("component ") && e.to === "data /clients")).toBe(true);
+    expect(g.some((e) => e.how === "event" && e.from.startsWith("component ") && e.to.startsWith("action "))).toBe(true);
+    expect(g.some((e) => e.how === "writes" && e.from.startsWith("action ") && e.to.startsWith("data /"))).toBe(true);
+  });
+  it("says what a value comes from", () => {
+    const calc = { messages: [{ createSurface: { surfaceId: "m", dataModel: { a: 1, b: 2, total: 0 } } }], utopia: { actions: { bump: [{ inc: "/a" }] }, computed: { "/total": { "@call": "add", args: { a: { "@path": "/a" }, b: { "@path": "/b" } } } } } };
+    expect(whereFrom(calc, "/total")).toEqual(expect.arrayContaining(["/total ← computed /total", "  /a ← action bump", "  /a ← starting data", "  /b ← starting data"]));
+  });
+});

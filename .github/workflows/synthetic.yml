@@ -1,0 +1,47 @@
+# A synthetic check of what the app fetches at run time: the signed tool pack's index and a few files on the live site, the signed apps catalog, and,
+# when the repository variable RELAY_URL is set, the sync relay's /health. Every 6 hours. A failure opens one issue (label "synthetic"); a later pass comments
+# and closes it. Checks only reachability and the index's shape: signature checks are the app's own (src/utopia/toolload.ts).
+name: Synthetic check
+on:
+  schedule:
+    - cron: "13 */6 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: "synthetic-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  probe:
+    name: probe
+    runs-on: ubuntu-latest
+    permissions: { contents: read, issues: write } # open and close the synthetic issue
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - name: Probe
+        id: probe
+        env: { RELAY_URL: "${{ vars.RELAY_URL }}" }
+        run: |
+          set +e; fail=0; : > report.md
+          DOMAIN=$(jq -r .domain brand.json); OWNER=${GITHUB_REPOSITORY%%/*}; REPO=${GITHUB_REPOSITORY#*/}
+          SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN" || echo "https://${OWNER,,}.github.io/$REPO")
+          bad() { echo "- $1" >> report.md; fail=1; }
+          curl -fsS --max-time 30 "$SITE/toolpack/index.json" -o index.json || bad "$SITE/toolpack/index.json is unreachable"
+          if [ -s index.json ]; then
+            jq -e '.families and .signature' index.json >/dev/null || bad "the tool pack index has no families or no signature"
+            for f in $(jq -r '[.families[].file] | .[0:3] | .[]' index.json); do
+              curl -fsSI --max-time 30 "$SITE/toolpack/$f" >/dev/null || bad "the tool pack file $f is unreachable"
+            done
+          fi
+          curl -fsSI --max-time 30 "$SITE/" >/dev/null || bad "$SITE/ is unreachable"
+          curl -fsS --max-time 30 "$SITE/catalog/index.json" -o /dev/null || bad "the apps catalog $SITE/catalog/index.json is unreachable"
+          if [ -n "$RELAY_URL" ]; then curl -fsS --max-time 20 "${RELAY_URL%/}/health" | jq -e .ok >/dev/null || bad "the relay's /health did not answer ok"; fi
+          echo "fail=$fail" >> "$GITHUB_OUTPUT"
+      - name: Open, or close, the issue
+        env: { GH_TOKEN: "${{ github.token }}", FAILED: "${{ steps.probe.outputs.fail }}" }
+        run: |
+          gh label create synthetic --color B60205 --description "opened by the synthetic check" 2>/dev/null || true
+          N=$(gh issue list --label synthetic --state open --json number --jq '.[0].number // empty')
+          if [ "$FAILED" = 1 ]; then
+            if [ -n "$N" ]; then gh issue comment "$N" --body-file report.md
+            else gh issue create --title "Synthetic check failed" --label synthetic --body-file report.md; fi
+          elif [ -n "$N" ]; then gh issue close "$N" --comment "The checks pass again."; fi

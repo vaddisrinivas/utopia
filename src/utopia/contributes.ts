@@ -23,7 +23,7 @@ export type Contributes = {
   /** Discover categories this app adds (and may file itself under) */
   categories?: string[];
 };
-export const LIMITS = { widget: 6, shortcuts: 8, types: 8, categories: 4 };
+const LIMITS = { widget: 6, shortcuts: 8, types: 8, categories: 4 };
 const KINDS = ["stat", "progress", "text", "list", "picture"], KEYS = ["settings", "home", "widget", "shortcuts", "types", "categories"];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 

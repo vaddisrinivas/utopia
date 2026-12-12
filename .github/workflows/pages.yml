@@ -1,39 +1,52 @@
-# Builds the web app and deploys it to GitHub Pages with the signed app catalog from the `apps` branch
+# Builds the web app and deploys it to GitHub Pages with the signed app catalog from the `apps` branch and the games from the `games` branch
 # (published from a machine holding .utopia-key: npx tsx scripts/publish.mts <dir>). Manual: run it from the Actions tab.
 name: Pages
 on:
   workflow_dispatch:
   workflow_call: # release.yml deploys the web app this way
-permissions: { contents: read, pages: write, id-token: write }
+    inputs:
+      tools: { type: string, default: tools } # the tools branch commit to ship (a release pins it)
+      ref: { type: string, default: "" } # the commit to build (a release builds the tag's)
+permissions: {}
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   deploy:
+    name: deploy
     runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write } # deploy to GitHub Pages with an OIDC token
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, ref: "${{ inputs.ref }}" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, package-manager-cache: false }
       - run: npm ci
       - name: Serve from / on brand.json's custom domain, else from /<repo> on github.io
         run: test -n "$(jq -r .domain brand.json)" || { jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json; }
       # the signed catalog from the apps branch; a fork without one ships the web app with no catalog (Discover lists the built-in tools)
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
-        with: { ref: apps, path: public/catalog }
+        with: { persist-credentials: false, ref: apps, path: public/catalog }
+      # the signed games from the `games` branch (scripts/publish.mts --kind games, ADR 0024); absent until the first publish, and Discover then lists none
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with: { persist-credentials: false, ref: games, path: public/catalog-games }
       # the tools' signed build from the `tools` branch (npm run build:tools on a machine holding .utopia-key): the web app fetches each family from /toolpack the first time one of its tools runs
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
-        with: { ref: tools, path: .tools }
+        with: { persist-credentials: false, ref: "${{ inputs.tools || 'tools' }}", path: .tools }
       - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
         continue-on-error: true
       - name: This repo ships its tool pack (a fork without a tools branch may not)
         run: |
           test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
-      - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
+      - run: rm -rf public/catalog/.git public/catalog-games/.git && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
       # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi
-      - uses: actions/upload-pages-artifact@v5
+      - run: scripts/scan-release.sh dist
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with: { path: dist }
       - id: d
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

@@ -6,7 +6,8 @@ const str = (v: unknown) => (v == null ? "" : String(v));
 const isoFromUsec = (v: unknown) => (typeof v === "number" && v > 0 ? new Date(v / 1000).toISOString() : "");
 
 function fromNote(n: Record<string, unknown>): ImportRow {
-  const row: ImportRow = { title: str(n.title) };
+  const row: ImportRow = { title: str(n.title), $raw: n };
+  if (n.createdTimestampUsec) row.externalId = str(n.createdTimestampUsec); // Takeout has no id; the creation time is unique per note
   const list = Array.isArray(n.listContent) ? n.listContent : [];
   const text = str(n.textContent) || list.map((it) => `${(it as { isChecked?: boolean })?.isChecked ? "[x]" : "[ ]"} ${str((it as { text?: unknown })?.text)}`).join("\n");
   if (text) row.text = text;

@@ -1,10 +1,12 @@
-import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "../a2ui";
+import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "../a2ui";
+import { flat, impact, isSet, missing, numbers, problems, type Errors, type Model } from "./model";
 import { linksTo } from "./richtext";
 import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "./bank";
 import { newId } from "./id";
 import * as Cal from "./calendar";
 import { typeFunctions } from "./typefns";
 import { transliterate } from "./translit";
+import { sessionFunctions } from "./session";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
@@ -72,22 +74,60 @@ function nextDate(date: unknown, every: unknown, from: unknown): string | null {
 
 const f = (returnType: A2uiFunction["returnType"], run: (a: Row, ctx?: Parameters<A2uiFunction["run"]>[1]) => unknown): A2uiFunction => ({ returnType, run: (a, ctx) => run(a, ctx) });
 
+/** The declared model and data a model function reads: the runtime mounts both (`$model` beside the data), and a rule's expression sees the record at /$row. */
+const modelCtx = (ctx: EvalContext) => {
+  const data = (ctx.data ?? {}) as Row, model = (data.$model ?? {}) as Model;
+  return { data, model, test: (rule: unknown, row: Row) => toBoolean(evaluate(rule, { ...ctx, data: { ...data, $row: row } })) };
+};
+const record = (ctx: EvalContext, of: unknown, value: unknown, submit = true): Errors => {
+  const { data, model, test } = modelCtx(ctx), key = String(of), row = (value && typeof value === "object" ? value : {}) as Row;
+  return model[key] ? problems(model, data, key, row, { submit, was: list(data[key]).find((r) => r.id === row.id), test }) : {};
+};
+const modelFunctions: Record<string, A2uiFunction> = {
+  /** The model's errors for a record, by field: {"end": ["must be after start"]}. `submit: false` checks only that a draft holds together. */
+  recordErrors: { returnType: "any", run: ({ of, value, submit }, ctx) => record(ctx, of, value, submit !== false) },
+  /** One field's error as an input check: {"@call":"fieldError","args":{"of":"trips","value":{"@path":"/draft"},"field":"end"}}. */
+  fieldError: { returnType: "validationResult", run: ({ of, value, field: f }, ctx) => { const m = record(ctx, of, value)[String(f)]; return m ? { valid: false, code: "MODEL", message: m.join("; ") } : { valid: true }; } },
+  /** Whether a record would be accepted as submitted. */
+  isValid: { returnType: "boolean", run: ({ of, value }, ctx) => flat(record(ctx, of, value)).length === 0 },
+  /** The rows of a list that would not be accepted as submitted: its drafts. */
+  drafts: { returnType: "any", run: ({ of }, ctx) => list(modelCtx(ctx).data[String(of)]).filter((r) => flat(record(ctx, of, r)).length) },
+  /** What deleting a row would do, for a confirmation: counts of the rows in the way (`blocked`), let go (`detach`), archived and deleted with it (`cascade`), and each as {list, field, count}. */
+  deleteImpact: { returnType: "any", run: ({ of, id }, ctx) => {
+    const { data, model } = modelCtx(ctx), r = impact(model, data, String(of), String(id)), by = (a: string) => (a === "block" ? r.blocked : r.hits.filter((h) => h.action === a)).map((h) => ({ list: h.list, field: h.field, count: h.ids.length }));
+    const out = { blocked: by("block"), detach: by("detach"), archive: by("archive"), cascade: by("cascade") };
+    return { ...out, canDelete: !out.blocked.length, total: Object.values(out).flat().reduce((n, x) => n + x.count, 0) };
+  } },
+};
+
 export const utopiaFunctions: Record<string, A2uiFunction> = {
+  ...modelFunctions,
+  ...sessionFunctions,
   /** The app's own word for `key` in the device's language (utopia.strings), `{name}` filled from the other arguments; English if it has none, the key itself if it has no such word. */
   t: f("string", ({ key, ...vars }, ctx) => {
     const w = (ctx?.data as { $t?: Record<string, string> } | undefined)?.$t?.[String(key)];
     return typeof w === "string" ? w.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : String(key);
   }),
   count: f("number", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above)).length),
-  sum: f("number", ({ list: l, field: k }) => list(l).reduce((s, r) => s + num(field(r, k)), 0)),
-  avg: f("number", ({ list: l, field: k }) => (list(l).length ? list(l).reduce((s, r) => s + num(field(r, k)), 0) / list(l).length : 0)),
-  min: f("number", ({ list: l, field: k }) => (list(l).length ? Math.min(...list(l).map((r) => num(field(r, k)))) : 0)),
-  max: f("number", ({ list: l, field: k }) => (list(l).length ? Math.max(...list(l).map((r) => num(field(r, k)))) : 0)),
+  // The numbers only: an unset, unknown, n/a or blank value is skipped, not counted as 0 (so avg is over the answered rows, and min is never a missing 0).
+  sum: f("number", ({ list: l, field: k }) => numbers(list(l), k).reduce((s, n) => s + n, 0)),
+  avg: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? n.reduce((s, x) => s + x, 0) / n.length : 0; }),
+  min: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? Math.min(...n) : 0; }),
+  max: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? Math.max(...n) : 0; }),
+  /** How many rows answered `field`: 0, false and "" count; unset, unknown and n/a don't. */
+  answered: f("number", ({ list: l, field: k }) => list(l).filter((r) => isSet(field(r, k))).length),
+  /** Whether a value is an answer (0, false and "" are); unset, unknown and n/a are not. */
+  isSet: f("boolean", ({ value }) => isSet(value)),
+  /** "unset", "unknown" or "n/a" for a value that isn't an answer, else "answered". */
+  missing: f("string", ({ value }) => missing(value) ?? "answered"),
   filter: f("any", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above))),
   exclude: f("any", ({ list: l, where }) => list(l).filter((r) => !matches(r, where, undefined))), // the rows filter(where) leaves out: an item with no such field stays (archived: true hides only archived ones)
-  sort: f("any", ({ list: l, by, desc }) =>
-    list(l).map((r) => [field(r, by) as string, r] as const) // the key is read once per row, not on every comparison (a 100,000-row list)
-      .sort(([x], [y]) => (x > y ? 1 : x < y ? -1 : 0) * (toBoolean(desc) ? -1 : 1)).map(([, r]) => r)),
+  /** `locale` (a tag like "sv", or "auto" for the person's own) sorts text in that language's order, "item 2" before "item 10" with `numeric`; without it, plain code order as before. */
+  sort: f("any", ({ list: l, by, desc, locale, numeric }, ctx) => {
+    const c = locale === undefined ? undefined : new Intl.Collator(locale === "auto" ? ctx?.locale : String(locale), { numeric: toBoolean(numeric) }), sign = toBoolean(desc) ? -1 : 1;
+    return list(l).map((r) => [field(r, by) as string, r] as const) // the key is read once per row, not on every comparison (a 100,000-row list)
+      .sort(([x], [y]) => (c && typeof x === "string" && typeof y === "string" ? c.compare(x, y) : x > y ? 1 : x < y ? -1 : 0) * sign).map(([, r]) => r);
+  }),
   take: f("any", ({ list: l, n }) => list(l).slice(0, num(n) || 0)),
   first: f("any", ({ value }) => (Array.isArray(value) ? value[0] ?? null : value ?? null)),
   find: f("any", ({ list: l, id }) => list(l).find((r) => r.id === id) ?? null),
@@ -123,7 +163,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   neq: f("boolean", ({ a, b }) => a !== b),
   gt: f("boolean", ({ a, b }) => num(a) > num(b)),
   lt: f("boolean", ({ a, b }) => num(a) < num(b)),
-  isEmpty: f("boolean", ({ value }) => value == null || value === "" || (Array.isArray(value) && !value.length)),
+  isEmpty: f("boolean", ({ value }) => missing(value) !== undefined || value === "" || (Array.isArray(value) && !value.length)),
   if: f("any", ({ condition, then, else: otherwise }) => (toBoolean(condition) ? then : otherwise ?? null)),
   join: f("string", ({ list: l, sep }) => (Array.isArray(l) ? l : []).map((v) => (v && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""))).join(sep == null ? ", " : String(sep))),
   concat: f("string", ({ values }) => list(values).map((v) => (v == null ? "" : String(v))).join("")),

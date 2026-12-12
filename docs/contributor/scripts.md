@@ -17,3 +17,7 @@ Back to the [contributor guide](index.md). Moved from the README.
 | `npx tsx scripts/relay.mts 8787` | The sync relay: stores sealed (encrypted) sync content, nothing else |
 | `scripts/mac.sh` | Builds the Mac app (`desktop/mac/main.swift`, a native window around the web build) → `dist-mac/Utopia.dmg` |
 | `scripts/vmac.sh` | Runs a check copy of the Mac app on a virtual display (`scripts/vdisplay.swift`) for cua-driver to drive by pid, so checks never open a window on your own screen or take focus |
+| `npm run docs` | Regenerates the docs: known limits, README roadmap, the reference, the Help bundle and the skill guides (`scripts/docs.mts`) |
+| `npm run docs -- --check` | The same, checked only: exits 1 if any generated file is out of date |
+| `npx tsx scripts/roadmap.mts` | Writes the README roadmap from `docs/roadmap.json` |
+| `npx tsx scripts/known-limits.mts` | Writes `docs/guide/known-limits.md` from the threat model |

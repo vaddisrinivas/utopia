@@ -194,6 +194,8 @@ While Utopia runs they fire at once. Closed, they're checked in the next backgro
 
 **A webhook arrives.** Another service (n8n, Zapier, GitHub, a script) posts JSON to an address on your relay. Tap **📋 Copy the address** in the editor. The relay seals each post so only this device can open it, and keeps it 3 days at most. You can limit it to posts where a field has a value. This needs a relay; without one there is no address.
 
+**Posts must be signed.** A new address has a secret. The sender adds `ts` (the time in milliseconds) and `sig` (the HMAC-SHA256, in hex, of `ts.` followed by the rest of the JSON, using the secret) to what it posts. Unsigned, forged, older than 5 minutes, repeated or over 64 KB posts are dropped and logged. Addresses made before this accept unsigned posts until you make a new one.
+
 ## Then (actions)
 
 Pick one or more:
@@ -235,6 +237,14 @@ Open **Settings → Data → Your data & workflows**. Under **Workflow rules**, 
 - A workflow that has `delay` keeps its place for later, but a `mode` doesn't count a run that is waiting on a delay as running.
 - A rule that feeds another rule is fine. A loop stops after a few hops.
 - Rules on a phone run only while Utopia is open or when the system wakes it.
+
+## Staying safe
+
+- A workflow that came from outside, or that was changed after you approved it, waits: it doesn't run until you tap **Approve** in Data. The screen lists the apps and hosts it uses and the steps that can't be taken back.
+- A step that sends, pays, posts or deletes runs only if you approved the workflow with it. **Revoke approval** takes that away.
+- A run that fails partway puts back what it changed (and keeps a copy of that half-done state).
+- Too many runs at once are skipped, and one run stops after 500 steps or 5 minutes.
+- Each run in the list says what started it and what it did.
 
 ## Where it works
 

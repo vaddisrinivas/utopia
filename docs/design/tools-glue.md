@@ -10,7 +10,7 @@ Proven in the spike (`docs/spikes/dom-tools.md`, commit 47d96c0): tools run insi
 |---|---|
 | `packages/tools/host.dom.tsx` | `'use dom'`: jobs in through an imperative handle, results and file reads/writes out through async props (JSON; bytes as base64). Loads `./index` lazily. `$selftest` runs every tool's tests in the WebView. |
 | `packages/tools/host.native.tsx` | Phones: mounts the 1×1 WebView on the first job (or `warm()`), queues jobs, re-sends unfinished jobs if the WebView reloads. Hermes never imports the tools. |
-| `packages/tools/host.tsx` | Web and Mac: `import("./index")` and run in place (JSC/V8, WebAssembly included). |
+| `packages/tools/host.tsx` | Web and Mac: a Worker (`host.worker.ts`) runs the tool (WebAssembly included); a stopped run terminates it. Without Worker (tests) the tool runs in place. |
 | `packages/tools/register.ts` | Registers apps, groups, `run` and the host `view` with the core. |
 
 Contract with the core (`src/utopia/toolhost.ts`): `registerTools({ apps, group, run(id, form, io) → Shown, view? })` plus `packages/tools/list.json`. The only additions are the optional `view` (rendered once at the root via `ToolsView`).

@@ -1,0 +1,6 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "full",
+  "description": "Everything: every platform, every feature, no limits",
+  "platforms": ["android-apk", "android-aab", "mac-dmg", "ios", "web"]
+}

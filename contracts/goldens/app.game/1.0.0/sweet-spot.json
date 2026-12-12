@@ -1,0 +1,410 @@
+{
+ "seed": 3,
+ "world": {
+  "w": 320,
+  "h": 300,
+  "background": "#1f2937"
+ },
+ "values": {
+  "hits": 0,
+  "streak": 0,
+  "misses": 0
+ },
+ "entities": [
+  {
+   "id": "bar",
+   "tags": [
+    "bar"
+   ],
+   "sprite": {
+    "shape": "rect",
+    "fill": "#374151"
+   },
+   "x": 160,
+   "y": 180,
+   "w": 290,
+   "h": 18
+  }
+ ],
+ "levels": [
+  {
+   "name": "Warm-up",
+   "values": {
+    "hits": 0
+   },
+   "entities": [
+    {
+     "id": "zone",
+     "tags": [
+      "zone"
+     ],
+     "sprite": {
+      "shape": "rect",
+      "fill": "#34d399"
+     },
+     "x": {
+      "@call": "randInt",
+      "args": {
+       "min": 60,
+       "max": 260
+      }
+     },
+     "y": 180,
+     "w": 76,
+     "h": 30,
+     "z": 1
+    },
+    {
+     "id": "marker",
+     "tags": [
+      "marker"
+     ],
+     "sprite": {
+      "shape": "circle",
+      "fill": "#f8fafc",
+      "stroke": "#0f172a",
+      "width": 3
+     },
+     "x": 40,
+     "y": 180,
+     "vx": 120,
+     "w": 22,
+     "z": 2
+    }
+   ]
+  },
+  {
+   "name": "Steady hands",
+   "values": {
+    "hits": 0
+   },
+   "entities": [
+    {
+     "id": "zone",
+     "tags": [
+      "zone"
+     ],
+     "sprite": {
+      "shape": "rect",
+      "fill": "#34d399"
+     },
+     "x": {
+      "@call": "randInt",
+      "args": {
+       "min": 60,
+       "max": 260
+      }
+     },
+     "y": 180,
+     "w": 54,
+     "h": 30,
+     "z": 1
+    },
+    {
+     "id": "marker",
+     "tags": [
+      "marker"
+     ],
+     "sprite": {
+      "shape": "circle",
+      "fill": "#f8fafc",
+      "stroke": "#0f172a",
+      "width": 3
+     },
+     "x": 40,
+     "y": 180,
+     "vx": 175,
+     "w": 22,
+     "z": 2
+    }
+   ]
+  },
+  {
+   "name": "Hair trigger",
+   "values": {
+    "hits": 0
+   },
+   "entities": [
+    {
+     "id": "zone",
+     "tags": [
+      "zone"
+     ],
+     "sprite": {
+      "shape": "rect",
+      "fill": "#34d399"
+     },
+     "x": {
+      "@call": "randInt",
+      "args": {
+       "min": 60,
+       "max": 260
+      }
+     },
+     "y": 180,
+     "w": 38,
+     "h": 30,
+     "z": 1
+    },
+    {
+     "id": "marker",
+     "tags": [
+      "marker"
+     ],
+     "sprite": {
+      "shape": "circle",
+      "fill": "#f8fafc",
+      "stroke": "#0f172a",
+      "width": 3
+     },
+     "x": 40,
+     "y": 180,
+     "vx": 235,
+     "w": 22,
+     "z": 2
+    }
+   ]
+  }
+ ],
+ "sounds": {
+  "ding": {
+   "hz": 740,
+   "ms": 110
+  },
+  "buzz": {
+   "hz": 140,
+   "ms": 200,
+   "wave": "square"
+  },
+  "won": {
+   "hz": 990,
+   "ms": 300
+  }
+ },
+ "input": [
+  {
+   "from": "tap",
+   "to": "tap"
+  },
+  {
+   "from": "key:Enter",
+   "to": "tap"
+  },
+  {
+   "from": "key: ",
+   "to": "tap"
+  },
+  {
+   "from": "pad:button:0",
+   "to": "tap"
+  }
+ ],
+ "rules": [
+  {
+   "every": "tick",
+   "for": "marker",
+   "then": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/self/x"
+       },
+       "b": 290
+      }
+     },
+     "then": [
+      {
+       "set": "/self/x",
+       "to": 290
+      },
+      {
+       "set": "/self/vx",
+       "to": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@call": "abs",
+          "args": {
+           "a": {
+            "@path": "/self/vx"
+           }
+          }
+         },
+         "b": -1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@path": "/self/x"
+       },
+       "b": 30
+      }
+     },
+     "then": [
+      {
+       "set": "/self/x",
+       "to": 30
+      },
+      {
+       "set": "/self/vx",
+       "to": {
+        "@call": "abs",
+        "args": {
+         "a": {
+          "@path": "/self/vx"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "on": "input",
+   "name": "tap",
+   "then": [
+    {
+     "if": {
+      "@call": "lte",
+      "args": {
+       "a": {
+        "@call": "abs",
+        "args": {
+         "a": {
+          "@call": "sub",
+          "args": {
+           "a": {
+            "@path": "/e/marker/x"
+           },
+           "b": {
+            "@path": "/e/zone/x"
+           }
+          }
+         }
+        }
+       },
+       "b": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/e/zone/w"
+         },
+         "b": 2
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "inc": "/v/streak"
+      },
+      {
+       "inc": "/v/hits"
+      },
+      {
+       "score": {
+        "@call": "mul",
+        "args": {
+         "a": 10,
+         "b": {
+          "@path": "/v/streak"
+         }
+        }
+       }
+      },
+      {
+       "sound": "ding"
+      },
+      {
+       "set": "/e/zone/x",
+       "to": {
+        "@call": "randInt",
+        "args": {
+         "min": 60,
+         "max": 260
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "gte",
+        "args": {
+         "a": {
+          "@path": "/v/hits"
+         },
+         "b": 5
+        }
+       },
+       "then": [
+        {
+         "if": {
+          "@call": "gte",
+          "args": {
+           "a": {
+            "@path": "/level"
+           },
+           "b": 2
+          }
+         },
+         "then": [
+          {
+           "sound": "won"
+          },
+          {
+           "score": 50
+          },
+          {
+           "win": true
+          }
+         ],
+         "else": [
+          {
+           "level": "next"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "else": [
+      {
+       "set": "/v/streak",
+       "to": 0
+      },
+      {
+       "inc": "/v/misses"
+      },
+      {
+       "sound": "buzz"
+      },
+      {
+       "if": {
+        "@call": "gte",
+        "args": {
+         "a": {
+          "@path": "/v/misses"
+         },
+         "b": 3
+        }
+       },
+       "then": [
+        {
+         "lose": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

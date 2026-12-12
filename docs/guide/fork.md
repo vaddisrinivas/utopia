@@ -12,7 +12,7 @@ Utopia is built to be forked. One file, `brand.json`, says who the app is and wh
 1. **Fork** the repo on GitHub. Keep the `apps` branch if you want the 1,000-app catalog.
 2. **Run** `npm install`, then `npm run fork:init`. It asks for your app's name, ids, link scheme, domain and what to ship, then writes `brand.json`. It prints what to set up outside the repo (redirect addresses, Google's client ids, GitHub Pages).
 3. **Turn on GitHub Pages**: Settings › Pages › Source "GitHub Actions". With a custom domain, add a CNAME record at your DNS pointing to `<you>.github.io`.
-4. **Optional secrets** (Settings › Secrets › Actions) to sign Android for Google Play: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is debug-signed: fine to sideload.
+4. **Optional secrets** (Settings › Secrets › Actions) to sign Android for Google Play: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the Android job fails: a release is never signed with the public debug key.
 5. **Release**: set `version` in `app.json`, commit, and push a tag such as `v1.0.0`. The Release workflow checks the build, deploys the web app, builds the APK, AAB and Mac DMG, and publishes a GitHub release.
 
 Check nothing still names someone else's app: `npm run brand:check` (CI runs it too).

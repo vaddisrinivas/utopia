@@ -1,0 +1,161 @@
+{
+ "name": "Quiet Room VR",
+ "description": "A small room with a lamp and a rug to look around in: on a headset (WebXR) or in a phone cardboard viewer.",
+ "utopia": {
+  "v": 1,
+  "id": "quiet-room-vr",
+  "icon": "🥽",
+  "color": "#0d9488",
+  "category": "3D & AR"
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {},
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "room",
+       "note"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 🥽 Quiet room"
+     },
+     {
+      "id": "room",
+      "component": "Scene3D",
+      "width": 340,
+      "height": 300,
+      "vr": true,
+      "environment": "sunset",
+      "label": "A small room to look around",
+      "camera": {
+       "kind": "first",
+       "position": [
+        0,
+        1.6,
+        2
+       ]
+      },
+      "nodes": [
+       {
+        "id": "floor",
+        "kind": "plane",
+        "size": [
+         6,
+         6
+        ],
+        "rotation": [
+         -90,
+         0,
+         0
+        ],
+        "material": {
+         "preset": "wood"
+        }
+       },
+       {
+        "id": "back",
+        "kind": "box",
+        "size": [
+         6,
+         3,
+         0.1
+        ],
+        "position": [
+         0,
+         1.5,
+         -3
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#e2e8f0"
+        }
+       },
+       {
+        "id": "left",
+        "kind": "box",
+        "size": [
+         0.1,
+         3,
+         6
+        ],
+        "position": [
+         -3,
+         1.5,
+         0
+        ],
+        "material": {
+         "preset": "matte",
+         "color": "#cbd5e1"
+        }
+       },
+       {
+        "id": "rug",
+        "kind": "cylinder",
+        "size": [
+         2.4,
+         0.02
+        ],
+        "position": [
+         0,
+         0.02,
+         -0.5
+        ],
+        "material": {
+         "preset": "rubber",
+         "color": "#0d9488"
+        }
+       },
+       {
+        "id": "table",
+        "kind": "box",
+        "size": [
+         0.8,
+         0.5,
+         0.8
+        ],
+        "position": [
+         0,
+         0.25,
+         -0.5
+        ],
+        "material": {
+         "preset": "wood"
+        }
+       },
+       {
+        "id": "lamp",
+        "kind": "sphere",
+        "size": 0.25,
+        "position": [
+         0,
+         0.65,
+         -0.5
+        ],
+        "material": {
+         "preset": "emissive"
+        }
+       }
+      ]
+     },
+     {
+      "id": "note",
+      "component": "Text",
+      "text": "On a headset tap Enter VR; on a phone tap Cardboard and look around with the phone.",
+      "variant": "caption"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -5,9 +5,11 @@ import { homeFolders, type HomeFolder, type Snapshot } from "./folder";
 import { HOMES } from "./home";
 import { parsePackage } from "./package";
 import { admit, type Signed } from "./sign";
+import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { union } from "./crdt";
-import { open, seal, space, type Vault } from "./sync";
+import { utf8ToBytes } from "@noble/hashes/utils.js";
+import { differ, union } from "./crdt";
+import { open, seal, space, space2, type Vault } from "./sync";
 import { vaultIn } from "./vault";
 import { pickText, sendFile } from "../../packages/native/files";
 
@@ -30,17 +32,18 @@ export function makeBackup(): Backup {
 
 export const backupName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}.json`;
 
-/** "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it. */
-let keyFor: [string, Uint8Array] | undefined;
-const backupKey = () => {
+/**
+ * "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it.
+ * New backups use the v2 key (Argon2id then labelled HKDF, sync.ts `space2`, marked `k: 2`); an older sealed file (no `k`) still opens under the v1 key.
+ */
+const backupKey = (v2 = true) => {
   const code = library.vaultCode();
-  if (keyFor?.[0] !== code) keyFor = [code, sha256(new Uint8Array([...space(code).key, 4]))];
-  return keyFor[1];
+  return v2 ? hkdf(sha256, space2(code).key, undefined, utf8ToBytes("utopia/backup/v2"), 32) : sha256(new Uint8Array([...space(code).key, 4]));
 };
 /** The file's text: the backup as is, or `sealed` (its `at` still readable, for the date). */
 export const backupText = (sealed = false) => {
   const b = makeBackup();
-  return JSON.stringify(sealed ? { utopia: "backup", v: 1, at: b.at, sealed: seal(backupKey(), b) } : b, null, 1);
+  return JSON.stringify(sealed ? { utopia: "backup", v: 1, k: 2, at: b.at, sealed: seal(backupKey(), b) } : b, null, 1);
 };
 
 /** Reads a backup file; every app must be a valid package with an intact signature (a backup file is untrusted input). */
@@ -53,7 +56,7 @@ export function parseBackup(text: string): Backup {
   }
   if (isObj(b) && b.utopia === "backup" && typeof b.sealed === "string") {
     try {
-      b = open(backupKey(), b.sealed);
+      b = open(backupKey(b.k === 2), b.sealed);
     } catch {
       throw new Error("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.");
     }
@@ -110,15 +113,29 @@ export function restoreBackup(b: Backup, how: "merge" | "replace"): number {
   }
   const data = (replace ? b.data : union(mine.data, b.data)) as Record<string, JsonObject>;
   if (!replace) for (const id of Object.keys(data)) if (isSealed(mine.data[id]) || isSealed(b.data[id])) data[id] = mine.data[id] ?? b.data[id]; // sealed: whole, yours first, never a mix
+  const set = replace ? [] : differ({ data: mine.data }, { data: b.data }); // your values stay where both have one; the backup's are kept beside them
   library.apply({ order, apps, data, grants: replace ? b.grants : { ...b.grants, ...mine.grants }, folders, locks: replace ? b.locks : { ...b.locks, ...mine.locks } });
   for (const [id, h] of stash) if (h.length) ls().setItem(`utopia:history:${id}`, JSON.stringify(h));
   const pins = library.pinned(), pinned = (replace ? b.pinned : [...pins, ...b.pinned.filter((id) => !pins.includes(id))]).filter((id) => apps[id]);
   ls().setItem("utopia:pinned", JSON.stringify(pinned));
   if (b.home && (replace || !ls().getItem("utopia:home"))) ls().setItem("utopia:home", b.home);
   else if (replace) ls().removeItem("utopia:home");
+  library.keepBoth(set);
   const sealed = b.vault ? vaultIn(b.vault, space(library.vaultCode()).key) : 0;
   library.syncSoon();
   return sealed;
+}
+
+/** One app from a backup, as it was at that time: its data (and its file when it is gone from here). What it replaces goes to History first, so it can be undone. */
+export function restoreApp(b: Backup, id: string) {
+  const pkg = b.apps[id], data = b.data[id];
+  if (!pkg) throw new Error("That app isn't in this backup");
+  if (isSealed(data)) throw new Error("That app is locked: restore the whole backup to bring its data back");
+  library.keep(id, "Before a restore");
+  if (!library.get(id)) library.install(pkg, "");
+  library.save(id, data ?? {});
+  if (!data) ls().removeItem(`utopia:data:${id}`); // it had no data then: like Reset data
+  library.syncSoon();
 }
 
 /** The file goes out the way a shared app does: a download on the web, the Share sheet on a phone. */

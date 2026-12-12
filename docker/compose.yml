@@ -1,0 +1,22 @@
+# Self-hosting: docker compose -f docker/compose.yml up -d   (run from the repo root; set UTOPIA_RELAY for the runner)
+services:
+  relay:
+    build: { context: .., dockerfile: docker/relay.Dockerfile }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["relay-data:/data"]
+    ports: ["127.0.0.1:8787:8787"] # put your own TLS proxy or a private network (Tailscale) in front
+    restart: unless-stopped
+  runner:
+    build: { context: .., dockerfile: docker/runner.Dockerfile }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: { UTOPIA_RELAY: "${UTOPIA_RELAY:-http://relay:8787}" }
+    volumes: ["runner-data:/data"]
+    depends_on: [relay]
+    restart: unless-stopped
+volumes: { relay-data: {}, runner-data: {} }

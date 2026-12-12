@@ -1,0 +1,31 @@
+# OpenSSF Scorecard: grades the repository's supply-chain hygiene (pinned Actions, token permissions, branch protection, signed releases, ...).
+# Weekly, and when branch protection changes. Results go to the Security tab; with a public repository the badge needs publish_results.
+name: Scorecard
+on:
+  branch_protection_rule:
+  push: { branches: [main, master] }
+  schedule:
+    - cron: "37 2 * * 3"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: "scorecard-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  analysis:
+    name: analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      security-events: write # upload SARIF
+      id-token: write # publish results with the repository's identity
+      contents: read # checkout
+      actions: read # read the workflow runs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with: { sarif_file: results.sarif }

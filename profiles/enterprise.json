@@ -1,0 +1,10 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "enterprise",
+  "description": "Your relay and your catalog, pinned; your own AI server only; one network allowlist",
+  "platforms": ["android-apk", "android-aab", "mac-dmg", "ios"],
+  "features": { "sync": ["nearby", "peers", "relay", "folder"], "ai": ["custom"] },
+  "limits": { "egress": ["relay.example.com", "apps.example.com", "ai.example.com"] },
+  "controls": { "relays": ["relay.example.com"], "sources": ["apps.example.com"], "deny": ["sms"] },
+  "extensions": { "oauth": {}, "billing": {} }
+}

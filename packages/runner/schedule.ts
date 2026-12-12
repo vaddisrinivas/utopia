@@ -1,6 +1,7 @@
 import { AppState, Platform } from "react-native";
 import { library } from "../../src/utopia/device";
-import { allowed, runHeadless } from "./headless";
+import { execute } from "./execute";
+import { allowed } from "./headless";
 import { installed } from "../../src/utopia/home";
 import { locale, w } from "../../src/utopia/say";
 import { scheduleOf, schedules, type UtopiaPackage } from "../../src/utopia/package";
@@ -83,7 +84,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
     }
     if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(KEY, JSON.stringify(next)); // claimed before running, so another tab doesn't run it too
     for (const [pkg, s] of due) {
-      const id = pkg.utopia.id, r = await runHeadless(id, s.run), title = `${pkg.name} schedule`;
+      const id = pkg.utopia.id, r = await execute("schedule", id, s.run), title = `${pkg.name} schedule`;
       record({ flow: title, item: actionName(s.run), ok: r.ok, text: r.text }, id);
       if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
     }

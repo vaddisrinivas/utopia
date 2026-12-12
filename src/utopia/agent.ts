@@ -15,13 +15,16 @@ import { replyIn } from "../shell/strings";
 import { DEVICE, known } from "./ai";
 import { isShut } from "./applock";
 import { brain, type Brain } from "./brain";
-import { overBudget } from "./budget";
+import { overBudget, stuck } from "./budget";
 import { appsFor, myServers, runAs } from "./connectors";
 import { library } from "./device";
+import { explainValue, oddRows, sourceLines, sources, whatIf } from "./explain";
+import { hereText } from "./here";
 import { initialData } from "./package";
-import { runHeadless } from "../../packages/runner/headless";
+import { AppRuntime } from "./runtime";
 import type { JsonObject } from "../a2ui/types";
-import { actions, risky, validate } from "./registry";
+import { execute, risky } from "../../packages/runner/execute";
+import { actions, validate } from "./registry";
 import { deviceModel } from "./deviceModel";
 import { buildIndex, rank, searchIndex } from "./search";
 import { PROMPT, leanTools, prepare } from "./freehand";
@@ -44,6 +47,8 @@ export type Undo = { app: string; at: number };
 export const before = (app: string): Undo => (library.keep(app, "Before the assistant changed it"), { app, at: library.history(app)[0]?.at ?? 0 });
 const obj = <T>(properties: Record<string, object>, required: string[] = []) => jsonSchema<T>({ type: "object", properties, required, additionalProperties: false });
 
+/** The app's data as its screens see it: saved data with its computed values filled in. */
+const runtimeData = (id: string): JsonObject => new AppRuntime(library.get(id)!, library.data(id), { save: () => undefined }, true).data;
 /** An app's saved data, or what it starts with when it was never opened. */
 export const dataOf = (id: string) => library.data(id) ?? (library.get(id) ? initialData(library.get(id)!) : null);
 
@@ -51,7 +56,7 @@ export const mcp = makeMcpServer({
   apps: () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon })),
   actions,
   validate,
-  run: runHeadless,
+  run: (app, action, event) => execute("ai", app, action, event, { approved: true }), // a risky call was held for the person's yes (needsApproval) before it got here
   read: dataOf,
   allowed: (id) => !!library.get(id) && !isShut(id), // a locked app stays out until it's opened
 });
@@ -107,6 +112,22 @@ export function tools(): ToolSet {
     needsApproval: ({ remove }) => !!remove,
     execute: async (change): Promise<Changed> => editList(change),
   });
+  const open = (app: string) => (library.get(app) && !isShut(app) ? library.get(app)! : null);
+  out.explain_number = tool({
+    description: "Explain a number in an app: the rows it counted, the rows left out, what was missing and counted as nothing, and where it comes from. read_app shows the computed paths (like /total).",
+    inputSchema: obj<{ app: string; path: string }>({ app: { type: "string" }, path: { type: "string", description: "the number's path, e.g. /total" } }, ["app", "path"]),
+    execute: async ({ app, path }) => { const p = open(app); return p ? JSON.stringify({ ...explainValue(p, runtimeData(app), path), comesFrom: sourceLines(sources(p, path)) }) : `No open app ${app}`; },
+  });
+  out.what_if = tool({
+    description: "Try a change on a copy of an app's data and say which numbers would change. Saves nothing. path is where to set the value, e.g. /items/0/amount.",
+    inputSchema: obj<{ app: string; path: string; value: unknown }>({ app: { type: "string" }, path: { type: "string" }, value: {} }, ["app", "path", "value"]),
+    execute: async ({ app, path, value }) => { const p = open(app); return p ? JSON.stringify(whatIf(p, runtimeData(app), path, value)) : `No open app ${app}`; },
+  });
+  out.check_rows = tool({
+    description: "Find rows in an app's list that look different from the rest (a number field holding text, a date in another format, a name spelled two ways, stray spaces), with the rows as examples. Reports; changes nothing.",
+    inputSchema: obj<{ app: string; list: string }>({ app: { type: "string" }, list: { type: "string" } }, ["app", "list"]),
+    execute: async ({ app, list }) => { const rows = open(app) && dataOf(app)?.[list]; return !open(app) ? `No open app ${app}` : Array.isArray(rows) ? JSON.stringify(oddRows(rows as JsonObject[])) : `${app} has no list ${list}`; },
+  });
   out.read_skill = tool({
     description: "Load a skill: the full operating guide for a layer (user, developer, contributor, maintainer). The index is in your instructions.",
     inputSchema: obj<{ layer: string }>({ layer: { type: "string", enum: LAYERS } }, ["layer"]),
@@ -122,8 +143,9 @@ export function tools(): ToolSet {
 }
 
 const instructions = () =>
-  `You are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
+  `You are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if the same tool fails twice, stop and say plainly what you are missing (a value, a permission, a connection) or that you cannot do it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
 ${skillIndex()}
+${hereText()}
 Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${replyIn()}`;
 
 /** What a risky step asks before it runs: the action and the app it acts on, in words ("Remove an app: Habits?"). */
@@ -136,6 +158,14 @@ export function asking(name: string, input: unknown): string {
   const app = library.all().find((a) => name.startsWith(`${a.utopia.id.replace(/[^\w-]/g, "_")}_`));
   if (app) return `Run ${name.slice(app.utopia.id.length + 1).replace(/_/g, " ")} in ${app.name}${rest ? ` (${rest})` : ""}?`;
   return `Allow ${name.replace(/_/g, " ")}${rest ? ` (${rest})` : ""}?`;
+}
+
+/** Whether a risky step can be taken back, for its approval card: an app change keeps its version (undo); a removal or a destructive command takes something away; an outside service's change needs its own undo. */
+export function reversible(name: string): "undo" | "away" | "outside" {
+  const c = commandOf(name);
+  if (c) return c.destructive ? "away" : "undo";
+  if (name === "edit_list") return "away"; // only removals ask: the item is gone
+  return library.all().some((a) => name.startsWith(`${a.utopia.id.replace(/[^\w-]/g, "_")}_`)) ? "undo" : "outside";
 }
 
 /** Always offered: reading apps, finding items, changing a list, opening a screen, loading a skill, and asking for more tools. */
@@ -162,7 +192,7 @@ export function assistant(o: { messages?: Said[]; cloud?: boolean; model?: Langu
   const model = o.model ?? (b?.where === "device" ? deviceModel(b.ai) : b && languageModel(library.key(), library.model(), library.aiUrl()));
   if (!model) return null;
   if (b) lastBrain = b;
-  if (o.one ?? library.lean()) return new ToolLoopAgent({ model, instructions: PROMPT + replyIn(), tools: leanTools(), prepareStep: prepare as never, stopWhen: [stepCountIs(12), ({ steps }) => overBudget(steps as never)] });
+  if (o.one ?? library.lean()) return new ToolLoopAgent({ model, instructions: PROMPT + replyIn(), tools: leanTools(), prepareStep: ((a: Parameters<typeof prepare>[0]) => (stuck(a.steps as never) ? { toolChoice: "none" as const } : prepare(a))) as never, stopWhen: [stepCountIs(12), ({ steps }) => overBudget(steps as never) || stuck(steps as never, 4)] });
   const all = tools(), active = new Set(pick(all, words.slice(-2000), b?.where === "device" ? 4 : 12));
   all.more_tools = tool({
     description: "Find more tools by words for what you need (settings, sync, backup, apps, folders, an app's actions…); they are yours from the next step.",
@@ -172,7 +202,7 @@ export function assistant(o: { messages?: Said[]; cloud?: boolean; model?: Langu
   const system = { role: "system" as const, content: b?.where === "device" ? instructions().slice(0, 1500) : instructions(), providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } } }; // Claude caches tools + system
   return new ToolLoopAgent({
     model, instructions: system, tools: all,
-    prepareStep: () => ({ activeTools: [...active] as never }),
-    stopWhen: ({ steps }) => overBudget(steps as never),
+    prepareStep: ({ steps }) => (stuck(steps as never) ? { activeTools: [], toolChoice: "none" as const } : { activeTools: [...active] as never }), // the same failure twice: no more tools, so the next step is words
+    stopWhen: ({ steps }) => overBudget(steps as never) || stuck(steps as never, 4), // and if it still asks, stop
   });
 }

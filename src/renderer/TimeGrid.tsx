@@ -58,12 +58,13 @@ function Block({ ctx, r, index, date, start, end, col, cols, top, color, drag, s
         onLongPress={() => { armed.current = true; }}
         delayLongPress={250}
         role="button"
+        onKeyDown={(e: { nativeEvent: { key: string; altKey: boolean }; preventDefault(): void }) => { const k = e.nativeEvent.key, m = e.nativeEvent.altKey && ({ ArrowUp: [-snap, 0], ArrowDown: [snap, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] } as Record<string, number[]>)[k]; if (m) { e.preventDefault(); nudge(m[0], m[1]); } }} // Alt+arrows: the keyboard's way to drag
         aria-label={`${title}, ${time}`}
         accessibilityActions={[{ name: "earlier", label: tw("{snap} minutes earlier", { snap }) }, { name: "later", label: tw("{snap} minutes later", { snap }) }, { name: "prev", label: tw("Previous day") }, { name: "next", label: tw("Next day") }]}
         onAccessibilityAction={(e) => ({ earlier: () => nudge(-snap, 0), later: () => nudge(snap, 0), prev: () => nudge(0, -1), next: () => nudge(0, 1) })[e.nativeEvent.actionName as "earlier"]?.()}
         style={{ flex: 1, borderRadius: 6, backgroundColor: `${color}33`, borderLeftWidth: 3, borderLeftColor: color, paddingHorizontal: 4, paddingVertical: 2, overflow: "hidden", opacity: mine ? 0.85 : 1 }}>
-        <Text numberOfLines={h > 34 ? 2 : 1} style={{ color: c.text, fontSize: 12, fontWeight: "600" }}>{title}</Text>
-        {h > 34 ? <Text numberOfLines={1} style={{ color: c.muted, fontSize: 11 }}>{time}</Text> : null}
+        <Text numberOfLines={h > 34 ? 2 : 1} style={{ color: c.text, fontSize: theme.size.sm, fontWeight: "600" }}>{title}</Text>
+        {h > 34 ? <Text numberOfLines={1} style={{ color: c.muted, fontSize: theme.size.xs }}>{time}</Text> : null}
       </Pressable>
       <View {...pan("size")} aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 10, cursor: "ns-resize" } as object} />
     </View>
@@ -102,11 +103,11 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
   return (
     <View onLayout={(e: LayoutChangeEvent) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} style={[{ gap: 4 }, node.style]} {...node.a11y}>
       <View style={{ flexDirection: "row", paddingLeft: zone2 ? 0 : gutter }}>
-        {zone2 ? <Text numberOfLines={1} style={{ width: gutter, color: c.muted, fontSize: 10, alignSelf: "flex-end", paddingBottom: 4 }}>{zone2.split("/").pop()?.replace(/_/g, " ")} · {tw("here")}</Text> : null}
+        {zone2 ? <Text numberOfLines={1} style={{ width: gutter, color: c.muted, fontSize: theme.size.xs, alignSelf: "flex-end", paddingBottom: 4 }}>{zone2.split("/").pop()?.replace(/_/g, " ")} · {tw("here")}</Text> : null}
         {days.map((d) => (
           <Pressable key={d} style={{ width: colW, alignItems: "center", paddingVertical: 4 }} role="button" aria-label={new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" })}
             onPress={() => (node.write(def.value, d), def.onDay && node.dispatch(def.onDay))}>
-            <Text style={{ color: d === today ? c.accent : c.muted, fontSize: 12, fontWeight: d === today ? "700" : "500" }}>{label(d, colW > 44)}</Text>
+            <Text style={{ color: d === today ? c.accent : c.muted, fontSize: theme.size.sm, fontWeight: d === today ? "700" : "500" }}>{label(d, colW > 44)}</Text>
           </Pressable>
         ))}
       </View>
@@ -117,7 +118,7 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
               {indexed.filter(({ r }) => String(r[dk]).slice(0, 10) === d && !String(r[tk] ?? "")).map(({ r, i }) => (
                 <Pressable key={String(r.key ?? r.id ?? i)} onPress={() => def.action && node.dispatch(def.action, { path: def.data, index: i })} role="button" aria-label={tw("{title}, all day", { title: node.string(r[k("titleKey", "title")]) })}
                   style={{ backgroundColor: hue(r[ck]), borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 }}>
-                  <Text numberOfLines={1} style={{ color: c.white, fontSize: 11, fontWeight: "600" }}>{node.string(r[k("titleKey", "title")])}</Text>
+                  <Text numberOfLines={1} style={{ color: c.white, fontSize: theme.size.xs, fontWeight: "600" }}>{node.string(r[k("titleKey", "title")])}</Text>
                 </Pressable>
               ))}
             </View>
@@ -126,7 +127,7 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
       )}
       <View style={{ flexDirection: "row", height: (h1 - h0) * H }}>
         <View style={{ width: gutter }}>
-          {Array.from({ length: h1 - h0 }, (_, i) => <Text key={i} style={{ position: "absolute", top: i * H - 6, right: 6, color: c.muted, fontSize: 10 }}>{i ? (zone2 ? `${there(h0 + i)}  ${pad(h0 + i)}:00` : `${pad(h0 + i)}:00`) : ""}</Text>)}
+          {Array.from({ length: h1 - h0 }, (_, i) => <Text key={i} style={{ position: "absolute", top: i * H - 6, right: 6, color: c.muted, fontSize: theme.size.xs }}>{i ? (zone2 ? `${there(h0 + i)}  ${pad(h0 + i)}:00` : `${pad(h0 + i)}:00`) : ""}</Text>)}
         </View>
         {days.map((d) => (
           <View key={d} style={{ width: colW, borderLeftWidth: 1, borderLeftColor: c.border }}>

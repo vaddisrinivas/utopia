@@ -9,7 +9,7 @@ import { link } from "../brand";
 import MiniSearch from "minisearch";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
-const SKIP = ["view", "ui", "draft", "stats", "$apps"];
+const SKIP = ["view", "ui", "draft", "stats", "$apps", "$model"];
 const TEXT = /^(title|name|text|note|body|label|what|content|caption|description|summary)$/i;
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** "dueDate" / "due_date" → "Due date". */
@@ -121,4 +121,13 @@ export function rank<T>(all: T[], q: string, text: (t: T) => string, max = 10): 
   const w = words(q);
   return all.map((t, i) => { const hay = fold(text(t)); return { t, i, s: w.filter((x) => hay.includes(x)).length }; })
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).map((x) => x.t);
+}
+
+/** Apps found by what they say about themselves: name, description, purpose, "done when", category (so "reimbursements" finds the expense app). Partial words and small typos too; best first. */
+export function searchApps(apps: UtopiaPackage[], q: string, max = 8): UtopiaPackage[] {
+  if (!q.trim()) return [];
+  const docs = apps.map((a, i) => ({ i, name: a.name, text: [a.description, a.utopia.about?.purpose, a.utopia.about?.doneWhen, a.utopia.category].filter(Boolean).join(" ") }));
+  const ms = new MiniSearch<(typeof docs)[number]>({ fields: ["name", "text"], idField: "i", processTerm: (t) => fold(t), searchOptions: { prefix: true, fuzzy: 0.2, boost: { name: 2 } } });
+  ms.addAll(docs);
+  return ms.search(q).slice(0, max).map((r) => apps[r.id as number]);
 }

@@ -11,17 +11,22 @@ import { connectorProblems, type Connector } from "../../utopia/connector";
 import { defaultRelay } from "../../utopia/bundle";
 import type { DavSecret } from "../../utopia/folder";
 import { library, pickText } from "../../utopia/device";
+import { plan } from "../../utopia/backups";
+import { isNostr } from "../../utopia/nostr";
+import { relayWarnings } from "../../utopia/syncWarn";
 import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "../../utopia/drive";
 import { connectDrime, drimeOn, forgetDrime } from "../../utopia/drime";
 import { googleKeys, googleOpens, lockWithPasskey, unlockWithPasskey } from "../../utopia/google";
 import { radio, startNearby } from "../../utopia/nearbyHere";
+import { readable, setReadable } from "../../utopia/sealed";
+import { codeBits, codeLevel } from "../../utopia/devicekeys";
 import { newCode } from "../../utopia/sync";
 import { command } from "../commands";
 import app from "../../../apps/system/storage.utopia.json";
 import { seeded, type Sys } from "./kit";
 
 import { w } from "../strings/localize";
-import { locale } from "../strings";
+import { ago, locale, t } from "../strings";
 const ls = () => globalThis.localStorage, web = Platform.OS === "web";
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
@@ -42,6 +47,16 @@ const inUse = () => {
   if (library.syncConfig()) return { mode: "relay", text: `${w("All your devices")}, ${at(library.syncedAt())}${library.syncedVia() ? ` (${w("by {via}", { via: library.syncedVia() })})` : ""}` };
   if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? dav()!.connector?.name ?? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
   return { mode: "device", text: w("This device only, nothing leaves it") };
+};
+
+/** Lines under All your devices: the relay's size limit coming close, public Nostr relays as the only copy (syncWarn.ts). */
+const warnings = () => {
+  const c = library.syncConfig(), nostrOnly = !!c && isNostr(c.relay) && !folderName() && !library.folderAt();
+  return relayWarnings({ size: c && c.relay !== "google" && !isNostr(c.relay) ? library.relayFill() : null, nostrOnly, backupAt: plan().last?.at ?? 0 }).map((x) => ({
+    text: x.kind === "size"
+      ? w("Your synced data takes {pct}% of this relay's {limit} MB limit. Past it sync stops: remove large items or use a relay with a higher limit.", { pct: x.pct, limit: Math.round(x.limit / 1048576) })
+      : w("Only the public Nostr relays hold your synced data, and they can forget what nobody has touched for a long time. Add a second place (a folder, or your own relay under More) or keep a backup. Last backup: {when}.", { when: x.backedUp ? ago(x.backedUp) : w("none yet") }),
+  }));
 };
 
 /** A sync round with the folder now; its outcome is the panel's status line. Once a folder is in use the relay steps aside. */
@@ -110,13 +125,14 @@ export const storage: Sys = {
     return {
       whole: one(!p?.only), only: one(p?.only),
       inUse: inUse().text, kept: keptText(),
-      folderSub: web ? w("Plain files: a folder, Google Drive or WebDAV.") : w("Plain files: Files, Google Drive, Drime or WebDAV."),
+      folderSub: t("storage.folderSub"), readable: readable(),
       choose: name && !drive && !drime ? w("Change folder") : w("Choose folder"),
       folder: name ? [{ name, forget: drive ? w("Disconnect Google Drive") : drime ? w("Disconnect Drime") : w("Forget the folder") }] : [],
       drive: { label: drive ? w("Google Drive connected") : w("Connect Google Drive"), ready: web && !!id && !drive },
       driveNote: one(!drive, { text: !web ? w("Google Drive sign-in works on the web for now.") : !id ? w("Google Drive needs your Google client: add it under Your Google account.") : w("A folder named Utopia: Utopia sees only its own files.") }),
       drime: one(!drime && !web),
       drimeNote: one(drime || web, { text: drime ? w("Drime connected. Utopia keeps its files in a folder named Utopia in your Drime.") : w("Drime works in the phone app: Drime lets browsers reach it only from its own site.") }),
+      warn: warnings(),
       radios: one(radios, { near: library.nearbyOn() }), unpaired: one(radios && !library.syncConfig()),
       hasClient: !!id, noClient: one(!id), withClient: one(id),
       mine: one(mine, { sub: mine && `${mine.client_id.slice(0, 12)}… · ${mine.type}` }), notMine: one(!mine, { hint: web ? w("Your Google web client JSON (Google Cloud › Credentials › Download JSON)") : w("Your Google iOS client id (bundle id {id}), or its JSON", { id: BRAND.id }) }),
@@ -162,6 +178,8 @@ export const storage: Sys = {
       return `✓ ${w("Sync tries: {routes}", { routes: library.routes().join(" → ") })}`;
     },
     folderSync: folderNow,
+    /** Keep files readable (not sealed): the next round moves what is in the folder. */
+    readable: () => (setReadable(!readable()), folderNow().then(() => undefined)),
     forget: () => forgetFolder().then(() => w(w("Not connected"))),
     newCode: () => newCode(),
     /** One place at a time: the relay in, a folder out. Empty fields turn sync off. */
@@ -172,12 +190,13 @@ export const storage: Sys = {
       void startNearby(); // its tag comes from the code
       forgetDrive();
       void forgetFolder();
+      const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
       try {
         await library.sync();
         tell();
-        return synced();
+        return synced() + weak;
       } catch (e) {
-        return fail(e);
+        return fail(e) + weak;
       }
     },
     pair: (a) => `utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`,

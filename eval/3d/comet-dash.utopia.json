@@ -1,0 +1,376 @@
+{
+ "name": "Comet Dash",
+ "description": "Fly a small comet up and down with the arrow keys to dodge the drifting rocks. One point a second.",
+ "utopia": {
+  "v": 1,
+  "id": "comet-dash",
+  "icon": "☄️",
+  "color": "#f43f5e",
+  "category": "Games",
+  "lists": {
+   "scores": {
+    "score": "number",
+    "outcome": "text"
+   }
+  },
+  "computed": {
+   "/top": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "by": "score",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "end": [
+    {
+     "add": "/scores",
+     "item": {
+      "score": {
+       "@path": "/$event/score"
+      },
+      "outcome": {
+       "@path": "/$event/outcome"
+      }
+     },
+     "top": true
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/best",
+       "to": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "targets": {
+   "orientation": "landscape",
+   "bestOn": [
+    "desktop",
+    "web"
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "level": 0,
+     "scores": [],
+     "top": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "hint",
+       "play",
+       "stats"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# ☄️ Comet Dash"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "text": "Arrow keys or W and S to move.",
+      "variant": "caption"
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Comet Dash: Arrow keys or W and S to move.",
+      "width": 480,
+      "height": 240,
+      "score": {
+       "@path": "/score"
+      },
+      "level": {
+       "@path": "/level"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      },
+      "game": {
+       "seed": 3,
+       "world": {
+        "w": 480,
+        "h": 240,
+        "background": "#0c0a1f",
+        "gravity": [
+         0,
+         0
+        ]
+       },
+       "values": {
+        "hits": 0
+       },
+       "entities": [
+        {
+         "id": "comet",
+         "tags": [
+          "comet"
+         ],
+         "sprite": {
+          "shape": "glyph",
+          "glyph": "☄️"
+         },
+         "x": 70,
+         "y": 120,
+         "w": 30,
+         "z": 2,
+         "body": {
+          "type": "kinematic",
+          "sensor": true
+         }
+        }
+       ],
+       "templates": {
+        "rock": {
+         "tags": [
+          "rock"
+         ],
+         "sprite": {
+          "shape": "circle",
+          "fill": "#78716c",
+          "stroke": "#292524",
+          "width": 2
+         },
+         "x": 500,
+         "y": {
+          "@call": "randInt",
+          "args": {
+           "min": 20,
+           "max": 220
+          }
+         },
+         "vx": -140,
+         "w": {
+          "@call": "randInt",
+          "args": {
+           "min": 18,
+           "max": 36
+          }
+         },
+         "body": {
+          "type": "dynamic",
+          "sensor": true
+         }
+        }
+       },
+       "sounds": {
+        "bump": {
+         "hz": 140,
+         "ms": 200,
+         "wave": "square"
+        }
+       },
+       "input": [
+        {
+         "from": "key:ArrowUp",
+         "to": "lift",
+         "scale": -1
+        },
+        {
+         "from": "key:ArrowDown",
+         "to": "lift",
+         "scale": 1
+        },
+        {
+         "from": "key:w",
+         "to": "lift",
+         "scale": -1
+        },
+        {
+         "from": "key:s",
+         "to": "lift",
+         "scale": 1
+        }
+       ],
+       "rules": [
+        {
+         "every": "tick",
+         "for": "comet",
+         "then": [
+          {
+           "set": "/self/vy",
+           "to": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/input/lift"
+             },
+             "b": 180
+            }
+           }
+          },
+          {
+           "set": "/self/y",
+           "to": {
+            "@call": "clamp",
+            "args": {
+             "v": {
+              "@path": "/self/y"
+             },
+             "min": 16,
+             "max": 224
+            }
+           }
+          }
+         ]
+        },
+        {
+         "every": 0.7,
+         "then": [
+          {
+           "spawn": "rock"
+          }
+         ]
+        },
+        {
+         "every": 1,
+         "then": [
+          {
+           "score": 1
+          }
+         ]
+        },
+        {
+         "every": "tick",
+         "for": "rock",
+         "if": {
+          "@call": "lt",
+          "args": {
+           "a": {
+            "@path": "/self/x"
+           },
+           "b": -40
+          }
+         },
+         "then": [
+          {
+           "remove": "self"
+          }
+         ]
+        },
+        {
+         "on": "collide",
+         "tags": [
+          "comet",
+          "rock"
+         ],
+         "then": [
+          {
+           "remove": "b"
+          },
+          {
+           "sound": "bump"
+          },
+          {
+           "inc": "/v/hits"
+          },
+          {
+           "if": {
+            "@call": "gte",
+            "args": {
+             "a": {
+              "@path": "/v/hits"
+             },
+             "b": 3
+            }
+           },
+           "then": [
+            {
+             "lose": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "best",
+       "last"
+      ]
+     },
+     {
+      "id": "best",
+      "component": "Stat",
+      "label": "Best",
+      "value": {
+       "@path": "/best"
+      }
+     },
+     {
+      "id": "last",
+      "component": "Stat",
+      "label": "Score",
+      "value": {
+       "@path": "/score"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "tests": [
+  {
+   "name": "A finished game is kept and sets the best",
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 30,
+      "outcome": "won"
+     }
+    }
+   ],
+   "expect": {
+    "/best": 30,
+    "/scores/0/score": 30
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 // Store-ready builds (README "Store-ready builds", docs/STORE-CHECKLIST.md): local only, signed only when the owner's values are set.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const SCRIPTS = ["scripts/release-android.sh", "scripts/release-ios.sh", "scripts/mac.sh"];
@@ -28,5 +28,31 @@ describe("release builds", () => {
     expect(Number.isInteger(expo.android.versionCode)).toBe(true);
     expect(expo.ios.privacyManifests.NSPrivacyTracking).toBe(false);
     for (const t of expo.ios.privacyManifests.NSPrivacyAccessedAPITypes) expect(t.NSPrivacyAccessedAPITypeReasons.length).toBeGreaterThan(0);
+  });
+});
+
+describe("supply chain settings", () => {
+  it("Renovate never automerges GitHub Actions updates (a last rule that wins), and keeps the digest pinning", () => {
+    const cfg = JSON.parse(readFileSync("renovate.json", "utf8")), rules = cfg.packageRules as { matchManagers?: string[]; automerge?: boolean }[];
+    expect(rules.at(-1)).toMatchObject({ matchManagers: ["github-actions"], automerge: false });
+    expect(cfg.extends).toContain("helpers:pinGitHubActionDigests");
+  });
+});
+
+describe("release signing", () => {
+  const gradle = ["buildTypes {", "  debug {", "    signingConfig signingConfigs.debug", "  }", "  release {", "    // Caution!", "    signingConfig signingConfigs.debug", "  }", "}"].join("\n");
+  it("the app config plugin leaves the release build type without the debug key, debug keeps it", async () => {
+    const { unsignRelease } = (await import("../plugins/gradle.js")).default as unknown as { unsignRelease: (s: string) => string };
+    const out = unsignRelease(gradle);
+    expect(out).toMatch(/debug \{\s+signingConfig signingConfigs\.debug/);
+    expect(out).toMatch(/release \{[^}]*signingConfig null/);
+    expect(out.match(/signingConfigs\.debug/g)).toHaveLength(1);
+  });
+  it("the Android script and CI job refuse to build a release without the upload key", () => {
+    expect(spawnSync("sh", ["scripts/release-android.sh"], { env: { ...process.env, ANDROID_KEYSTORE: "" }, encoding: "utf8" })).toMatchObject({ status: 1 });
+    const wf = readFileSync(".github/workflows/release.yml", "utf8");
+    expect(wf).toMatch(/\[ -z "\$KS" \][\s\S]*exit 1/);
+    expect(wf).not.toMatch(/debug key \(fine/);
+    expect(readFileSync("plugins/wear/build.gradle", "utf8")).not.toMatch(/release \{ signingConfig/);
   });
 });

@@ -3,8 +3,12 @@
 import { myRelay } from "../../src/utopia/connectors";
 import { hookIdOf, lockOf, newHook, openBox } from "./hookbox";
 import { secret, setSecret } from "../native/secrets";
+import { randomBytes } from "@noble/ciphers/utils.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
+import { log } from "../../src/utopia/log";
+import { MAX_HOOK, verifyHook } from "./guard";
 
-type Hook = { priv: string; k: string };
+type Hook = { priv: string; k: string; s?: string }; // `s`: the secret a poster signs with (new hooks have one; older ones accept unsigned posts)
 const mine = (): Hook | null => {
   try {
     return JSON.parse(secret("hook")) as Hook;
@@ -24,7 +28,7 @@ export function hookAddress(f: typeof fetch = (...a) => fetch(...a)) {
   const relay = myRelay();
   if (!relay) return "";
   let h = mine();
-  if (!h) setSecret("hook", JSON.stringify((h = newHook())));
+  if (!h) setSecret("hook", JSON.stringify((h = { ...newHook(), s: bytesToHex(randomBytes(32)) })));
   const at = `${relay}/hook/${hookIdOf(h.priv)}`;
   if (!told.has(at)) {
     told.add(at); // once per run; a failed one tries again at the next drain
@@ -32,6 +36,9 @@ export function hookAddress(f: typeof fetch = (...a) => fetch(...a)) {
   }
   return at;
 }
+
+/** The secret a service signs its posts with (see guard.ts `signHook`); "" for an older address that takes unsigned posts. */
+export const hookSecret = () => mine()?.s ?? "";
 
 /** What was posted since the last drain, oldest first (JSON, or `{text}` when it wasn't), and gone from the relay. null: no relay or no address yet. */
 export async function drainHooks(f: typeof fetch = (...a) => fetch(...a)): Promise<unknown[] | null> {
@@ -44,6 +51,11 @@ export async function drainHooks(f: typeof fetch = (...a) => fetch(...a)): Promi
   return (items ?? []).flatMap((box) => {
     try {
       const text = openBox(h.priv, box);
+      if (text.length > MAX_HOOK) return (log("workflows", "workflow", "refused a post: too big"), []);
+      if (h.s) { // a signed address: unsigned, stale, forged and replayed posts are refused and logged
+        const v = verifyHook(h.s, text);
+        return v.ok ? [v.body] : (log("workflows", "workflow", `refused a post: ${v.why}`), []);
+      }
       try {
         return [JSON.parse(text) as unknown];
       } catch {

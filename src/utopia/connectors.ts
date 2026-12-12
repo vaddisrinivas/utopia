@@ -1,9 +1,14 @@
 // Connectors: outside services as data (docs/design/connectors.md). An app or a Workflow names an op ("notion.search");
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
+import { has } from "./build";
 import { callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
 import { googleAccess } from "./drive";
 import { secret, setSecret } from "../../packages/native/secrets";
+import { hostAllowed, relayAllowed } from "./policy";
+import { w } from "./say";
 import type { Role } from "./shared";
+
+const hostOf = (u: string) => { try { return new URL(u).host; } catch { return u; } };
 
 export * from "./connector";
 /** A connector as an app can use it: `key` names its account (a built-in one's id, or "<app>.<id>" for an app's own). */
@@ -47,8 +52,9 @@ export function allowApp(key: string, app: string | null, on = true) {
 
 // A small, bounded, value-free call log (Settings → Privacy, N15): per call {app, account, op, time, ok}, newest first, capped.
 // Never the arguments, the answer or a token — only that an app reached an account for an op, and whether it worked.
-const LOG = "utopia:connlog", LOGMAX = 200;
-export type ConnCall = { app: string; account: string; op: string; at: number; ok: boolean };
+const LOG = "utopia:connlog", LOGMAX = 1000;
+/** `host` and `bytes` (the answer's content-length, when the service sent one) are what the egress log (H082) adds; both are optional so older entries still read. */
+export type ConnCall = { app: string; account: string; op: string; at: number; ok: boolean; host?: string; bytes?: number };
 /** The whole log, newest first; one app's with `connCalls(app)`. */
 export const connCalls = (app?: string): ConnCall[] => {
   let a: ConnCall[] = [];
@@ -57,11 +63,13 @@ export const connCalls = (app?: string): ConnCall[] => {
   } catch { /* a bad log reads as empty */ }
   return app ? a.filter((c) => c.app === app) : a;
 };
-const logCall = (app: string, account: string, op: string, ok: boolean) => {
+const logCall = (app: string, account: string, op: string, ok: boolean, host?: string, bytes?: number) => {
   try {
-    ls().setItem(LOG, JSON.stringify([{ app, account, op, at: Date.now(), ok }, ...connCalls()].slice(0, LOGMAX)));
+    ls().setItem(LOG, JSON.stringify([{ app, account, op, at: Date.now(), ok, host, bytes }, ...connCalls()].slice(0, LOGMAX)));
   } catch { /* a full store just drops the entry */ }
 };
+/** The egress log as CSV (time, app, account, op, host, bytes, ok): what Settings › Privacy exports. Value-free like the log itself. */
+export const connCsv = () => ["time,app,account,op,host,bytes,ok", ...connCalls().map((c) => [new Date(c.at).toISOString(), c.app, c.account, c.op, c.host ?? "", c.bytes ?? "", c.ok].join(","))].join("\n");
 /** Drop one app's entries, or all; e.g. when an app is removed or from the Privacy view. */
 export const forgetCalls = (app?: string) => {
   const rest = app ? connCalls().filter((c) => c.app !== app) : [];
@@ -118,7 +126,7 @@ export const serverId = (name: string) => {
 /** The connectors an app lists in utopia.connectors, resolved: a built-in (or one of your servers) by id, or its own (an account of its own too). */
 export async function usesOf(app: string, list: unknown): Promise<Use[]> {
   const b = await builtIn();
-  return (Array.isArray(list) ? list : []).flatMap((x): Use[] => {
+  return (Array.isArray(list) ? list : []).filter((x) => has("connectors", typeof x === "string" ? x : String((x as { id?: unknown })?.id))).flatMap((x): Use[] => { // a build can leave connectors out (build.ts)
     const def = typeof x === "string" ? (Object.hasOwn(b, x) ? b[x] : myServer(x)) : undefined;
     return def ? [{ key: x as string, def, own: false }] : typeof x !== "string" && !connectorProblems(x).length ? [{ key: `${app}.${(x as Connector).id}`, def: x as Connector, own: true }] : [];
   });
@@ -128,7 +136,7 @@ export async function usesOf(app: string, list: unknown): Promise<Use[]> {
 export const myRelay = (): string => {
   try {
     const r = String((JSON.parse(secret("sync")) as { relay?: unknown }).relay ?? "").trim().replace(/\/+$/, "");
-    return /^https?:\/\//.test(r) ? r : ""; // your own relay passes calls on; the public Nostr relays (sync's default) can't
+    return /^https?:\/\//.test(r) && relayAllowed(r) ? r : ""; // your own relay passes calls on; the public Nostr relays (sync's default) can't
   } catch {
     return "";
   }
@@ -141,8 +149,12 @@ export const setRelayOn = (on: boolean) => (on ? ls().setItem(VIA, "1") : ls().r
 export const relayFor = (def: Connector) => (def.browser === false && typeof document !== "undefined" && relayOn() && myRelay()) || undefined;
 
 /** One call on an account, for `app` (an app id, or "workflows"): only once you connected it and allowed that app. */
-export async function runAs(app: string, u: Use, op: string, args: Record<string, unknown>, f?: typeof fetch) {
-  const c = cred(u.key), a = u.def.auth, via = relayFor(u.def);
+export async function runAs(app: string, u: Use, op: string, args: Record<string, unknown>, f0: typeof fetch = (...x) => fetch(...x)) {
+  const c = cred(u.key), a = u.def.auth, via = relayFor(u.def), host = hostOf(u.def.base);
+  if (!hostAllowed(u.def.base)) throw new Error(w("Your administrator doesn't allow calls to {host}", { host }));
+  if (via && !relayAllowed(via)) throw new Error(w("Your administrator doesn't allow that relay"));
+  let bytes = 0;
+  const f: typeof fetch = async (...x) => ((r) => ((bytes += Number(r.headers.get("content-length")) || 0), r))(await f0(...x));
   if (!c && a.type !== "none") throw new Error(`Connect ${u.def.name} in Settings → Connections`);
   if (!appsFor(u.key).includes(app)) throw new Error(`Allow ${app === "workflows" ? "Workflows" : "this app"} to use ${u.def.name} in Settings → Connections`);
   try {
@@ -150,10 +162,10 @@ export async function runAs(app: string, u: Use, op: string, args: Record<string
     const out = c?.oauth
       ? await callSignedIn(u.def, op, args, c, (n) => setCred(u.key, n), f, via) // refreshed tokens are kept as they come
       : await callConnector(u.def, op, args, a.type === "google" ? { token: await googleAccess(c!.user ?? "", a.scopes!, u.def.name) } : c ?? {}, f, via);
-    logCall(app, u.key, op, true);
+    logCall(app, u.key, op, true, host, bytes || undefined);
     return out;
   } catch (e) {
-    logCall(app, u.key, op, false);
+    logCall(app, u.key, op, false, host, bytes || undefined);
     throw e;
   }
 }

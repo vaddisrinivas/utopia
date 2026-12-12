@@ -45,7 +45,7 @@ An update that reshapes saved data raises an optional whole number `dataVersion`
 
 An optional `schedule` runs actions on their own: `"schedule": [{ "run": "resetDay", "every": "day", "at": "00:00" }]`, with `every` one of `hour` (at the minute of `at`), `day` (the default), `week` (Mondays unless `days` says) or `month` (the 1st), `at` a local time (default `00:00`) and `days` weekdays like `["mon","thu"]`. Install, the app page in Discover and Your data list each entry in words ("Runs Reset day every day at 00:00"). While Utopia is open it checks at start, on each return to the foreground and every minute, and runs each entry due since it last ran once, never a backlog after days away; an entry it sees for the first time only starts counting. While Utopia is closed nothing runs, the same on every platform. A run goes through the headless runner (`packages/runner/headless.ts`): the app's own saved data, the gates its screen has, all or nothing (a failure saves nothing). Runs are listed with workflow runs in Your data, and failures go to the inbox. `check()` refuses a `run` that isn't one of the app's actions or whose ops use a native that needs the person at the screen (pickers, `scan`, `dictate`, `record`, `unlock`, `share`, `clipboard` and the others in `SCREEN`); `lint()` warns about an `every`, `at` or `days` it can't read, which never runs.
 
-An optional `category` files the app in Discover: `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun` or `Tools`. One this Utopia doesn't know yet reads as Other (`categoryOf()`).
+An optional `category` files the app in Discover: `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun`, `Games`, `3D & AR` or `Tools`. One this Utopia doesn't know yet reads as Other (`categoryOf()`).
 
 A pack gets several apps at once: `packs/<id>.pack.json` is `{ "name", "icon", "description", "apps": [app ids], "folder": "Meetings", "rules": [Workflows rules] }` (`rules` optional, each a Workflows rule: `{ "id", "name", "when", "on": "app/list", "then": "app/list" | "notify" | "speak", "item", "text", "set", "run" }` and the trigger keys above). Get pack installs each app as one Get would, files them in that folder (yours of that name if you have one) and adds the rules to Workflows switched off; each app still asks for what it needs when first opened. `parsePack()` (`src/utopia/pack.ts`) names every problem in plain words and warns about keys it doesn't know; `publish.mts` writes the checked packs to `packs.json` beside `index.json`, skipping apps the catalog lacks.
 
@@ -82,3 +82,44 @@ A file may declare two optional top-level keys (siblings of `utopia`, not inside
 ```
 
 An `examples` entry opens the app on its `data` (or empty) and passes if nothing fails. A `tests` entry opens on its `data`, runs each `run` step — an action name, or `{ "action", "event" }` where `event` is the `/$event` the action reads — then checks every `expect`: a JSON pointer that must deep-equal the given value. Tests use the data and navigation ops (`set`, `inc`, `go`…); an op that needs the device or AI (`ask`, `native`) has no host here and is reported as a failure.
+
+## Augmented reality
+
+`ARScene` puts nodes in the room through the phone's camera (ARKit on iPhone, ARCore on Android; ViroReact underneath). The app declares the permission `ar`, which the consent screen shows as camera use. Nodes sit on a plane the person taps, or on a picture the camera recognises. Drag moves a node, pinch scales it, a twist rotates it, and a node's `onTap` runs one of the app's actions with the node's `id` in `/$event/id`. Props can be bound to app values.
+
+```json
+{
+  "name": "Room Cube",
+  "description": "Put a cube on the table, and tap it to count.",
+  "utopia": {
+    "v": 1,
+    "id": "room-cube",
+    "icon": "🧊",
+    "category": "Tools",
+    "permissions": ["ar"],
+    "actions": { "tapped": [{ "inc": "/taps", "by": 1 }] }
+  },
+  "messages": [{
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "home",
+      "catalogId": "https://utopia.dev/catalog/v1",
+      "dataModel": { "taps": 0, "side": 0.2 },
+      "components": [
+        { "id": "root", "component": "Column", "children": ["title", "n", "ar"] },
+        { "id": "title", "component": "Text", "text": "# Room Cube" },
+        { "id": "n", "component": "Stat", "label": "Taps", "value": { "@path": "/taps" } },
+        { "id": "ar", "component": "ARScene", "height": 360, "planes": "horizontal", "nodes": [
+          { "id": "cube", "kind": "box", "size": { "@path": "/side" }, "position": [0, 0.1, 0], "material": { "preset": "gold" }, "onTap": { "event": { "name": "tapped" } } }
+        ] }
+      ]
+    }
+  }]
+}
+```
+
+- `nodes`: `{id, kind: box|sphere|plane|cylinder|text|model, size, text, src, position, rotation, scale, material, animation, anchor, onTap}`. Sizes and positions are metres, rotation is degrees. A cylinder is drawn as a box on phones for now.
+- `anchor`: `"plane"` (the default) or `"image:<id>"`. `images` lists the pictures to track: `[{id, src, width}]`, `width` being the printed width in metres.
+- A `model` is a `.glb` or `.gltf` file, at most 25 MB, held by the app or on a host in `hosts` (with permission `web`). Apps never carry scripts or shaders; `material` takes a preset or a colour.
+- On the web, the Mac and Windows, and on a phone without ARKit or ARCore, the block shows one line saying AR needs a supported phone.
+- A phone can't run AR on a simulator. Check it on a real phone.

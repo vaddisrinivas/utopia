@@ -160,7 +160,7 @@ const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose:
 );
 
 /** What a destructive action asks before it runs: the question, what happens, and the red button's label. */
-export type Ask = { title: string; note?: string; yes: string };
+type Ask = { title: string; note?: string; yes: string };
 const Asking = ({ ask, onYes, onNo }: { ask: Ask; onYes: () => void; onNo: () => void }) => (
   <>
     <Text style={{ color: c.text, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{ask.title}</Text>
@@ -218,7 +218,7 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
 }
 
 /** The same question outside a menu: `ask({ title, note, yes, onYes })` opens it. */
-export function useAsk(): [ReactNode, (a: Ask & { onYes: () => void }) => void] {
+function useAsk(): [ReactNode, (a: Ask & { onYes: () => void }) => void] {
   const [a, setA] = useState<(Ask & { onYes: () => void }) | null>(null);
   return [<Sheet key="ask" open={!!a} onClose={() => setA(null)} panel>{a ? <Asking ask={a} onNo={() => setA(null)} onYes={() => (setA(null), a.onYes())} /> : null}</Sheet>, setA];
 }

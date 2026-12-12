@@ -139,6 +139,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 EOF
 
 if [ -n "${MAC_SIGN_IDENTITY:-}" ]; then # hardened runtime; the entitlements keep the camera, microphone and location prompts working under it
+  strip -x "$APP/Contents/MacOS/Utopia" # no local symbols in the shipped binary
   codesign --force --options runtime --timestamp --entitlements desktop/mac/Utopia.entitlements -s "$MAC_SIGN_IDENTITY" "$APP"
 else
   codesign --force --deep -s - "$APP"

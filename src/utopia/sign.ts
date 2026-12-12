@@ -14,7 +14,7 @@ export const canon = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
   : JSON.stringify(v);
-const body = ({ signature: _, ...v }: { signature?: unknown }) => new TextEncoder().encode(canon(v));
+const body = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(v));
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
 const revs = new WeakMap<object, string>();
 export const rev = (p: Signed) => {
@@ -38,6 +38,12 @@ export function verify<T extends { signature?: Signature }>(v: T): string | null
   if (!v.signature) return null;
   return typeof v.signature.key === "string" && typeof v.signature.sig === "string" && holds(v.signature.sig, v, v.signature.key) ? v.signature.key : false;
 }
+/** A second (third…) signer: `cosigs` rides outside the signed body like `signature`, so each cosigner signs the same bytes on their own device. */
+export const cosign = <T extends object>(v: T & { cosigs?: Signature[] }, secret: string): T & { cosigs: Signature[] } =>
+  ({ ...v, cosigs: [...(v.cosigs ?? []), { key: keyOf(secret), sig: sigOver(v, secret) }] });
+/** Every distinct key whose signature on `v` holds: the signature and the cosigs. */
+export const signers = (v: { signature?: Signature; cosigs?: Signature[] }): string[] =>
+  [...new Set([v.signature, ...(Array.isArray(v.cosigs) ? v.cosigs : [])].flatMap((s) => (s && typeof s.key === "string" && typeof s.sig === "string" && holds(s.sig, v, s.key) ? [s.key] : [])))];
 /** Short, readable fingerprint for the UI. */
 export const fingerprint = (key: string) => key.slice(0, 4).toUpperCase() + "·" + key.slice(4, 8).toUpperCase();
 

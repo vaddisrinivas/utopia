@@ -26,6 +26,24 @@ The default test timeout is 20 s because the tools' JavaScript sandbox starts sl
 - **Tools.** `test/tools-*.test.ts` check known-correct outputs; `test/tools.test.ts` keeps `list.json` current.
 - **Sync, signing, backup, locks, workflows, connectors, accessibility** each have their own files in `test/`.
 
+## The harness around the suite
+
+Beyond the per-feature tests, a few checks guard the whole build. Most run in `npm test`; the slow ones run nightly (`.github/workflows/nightly-quality.yml`) or on request.
+
+| What | Where | How to run |
+| --- | --- | --- |
+| **Fuzzing.** Random and mutated input to the app-file parser, `check()`, the expression engine, signatures and sync blobs. Each case has a CPU-time cap: a crafted file that hangs or crashes Utopia is a vulnerability ([SECURITY.md](../../SECURITY.md)). Anything it finds becomes a case in `test/fuzz-regressions.test.ts` and a fix. | `test/fuzz.test.ts` | `FC_RUNS=20000 npx vitest run test/fuzz.test.ts` (a failure prints the seed and the shrunk input) |
+| **Mutation testing** (Stryker) on `crdt.ts`, `sync.ts`, `sign.ts` and `package.ts`: it changes the code and checks that a test notices. Slow, so nightly only; the score floor is `scripts/mutation-floor.json`. | `stryker.config.mjs` | `npm run mutation` (one file: `npm run mutation -- --mutate src/utopia/sign.ts`); the report is `review/mutation/index.html` |
+| **Coverage floors** per area, just under today's numbers; raise them when coverage rises, never lower one to get a change through. | `vitest.config.mts` (`coverage.thresholds`) | `npm run test:coverage` |
+| **Quarantine.** A test that fails under load can be listed, with a reason and an expiry, in `test/quarantine.json`: it is retried instead of failing the run, and CI fails after the expiry so it gets fixed. | `test/quarantine.json`, `test/setup/quarantine.ts` | automatic |
+| **Bundle budgets.** The startup scripts, the whole web build and the largest chunk, gzipped, against `scripts/bundle-budgets.json`. | `scripts/bundle-check.mts` | `npm run build:web && npm run bundle:check` |
+| **Perf budgets.** 1,000 apps through the storage mirror: install, save, list, search, backup, CRDT seed and edit, in CPU time against `scripts/perf-budgets.json`. | `test/perf-budget.test.ts` | `PERF_PRINT=1 npx vitest run test/perf-budget.test.ts` (`PERF_N=3000` for more apps) |
+| **Golden corpus.** App files and sync blobs as past releases wrote them; they must keep opening. A release adds its own. | `test/corpus/`, `scripts/corpus-blobs.mts` | automatic |
+| **Tools pack contract.** The built `tools` branch (index shape, signature, hashes, ids) against what the app expects. CI fails without it. | `test/toolcontract.test.ts` | automatic locally from `origin/tools` |
+| **Docs cannot rot.** Every code block in the guides parses, whole apps pass their checks, commands name real scripts; ADR statuses match the index. | `test/docs-blocks.test.ts`, `test/adr.test.ts` | automatic |
+
+Raising a budget is a decision: say why in the commit. Lowering one after a win belongs in the same commit as the win.
+
 ## Browser end to end
 
 `npm run e2e` runs Playwright checks (`scripts/os-check.mts`, `scripts/device-check.mts`, and others) against a running web build. Expect the app on port 8094 and the sync relay on 8787, as CI starts them:
@@ -54,3 +72,20 @@ These are the maintainers' pre-release gate: [device matrix](../maintainer/devic
 - Test behaviour a person would notice, with a known-correct expected value.
 - Use `examples` and `tests` inside an app file for app logic ([developer guide](../developer/index.md)).
 - A change to behaviour needs a test change in the same commit. A change to a golden needs a sentence saying why.
+
+## Skipped tests
+
+A test that is skipped on purpose (`it.skip`, `describe.skip`, `it.todo`, `test.fails`) needs a line directly above it:
+
+```ts
+// quarantine: <owner> until YYYY-MM-DD: <why>
+it.skip("…", () => { /* … */ });
+```
+
+`test/quarantine.test.ts` fails if a quarantined test has no such line, or if its date has passed. Conditional skips (`skipIf`, for example on CI-only or platform-only runs) are not quarantine and need no line. The list of quarantined tests is what the test finds; there should be none without a reason.
+
+## Keeping docs and scripts in step
+
+- Every `npm run <script>` named in the docs must exist in `package.json` (`test/docs-governance.test.ts`).
+- `npm run docs -- --check` must pass: it checks the generated reference, the Help bundle, and the known-limits page and roadmap.
+

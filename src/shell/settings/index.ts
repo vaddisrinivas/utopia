@@ -19,6 +19,7 @@ export type SectionEntry = SectionMeta & { Component: ComponentType<SectionProps
 const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   home: system("home"),
   appearance: system("appearance"),
+  design: () => null, // opens its own screen (/design)
   accessibility: system("accessibility"),
   language: system("language"),
   ai: system("ai"),
@@ -30,6 +31,8 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   modes: Modes,
   quick: QuickActions,
   storage: system("storage"),
+  devices: system("devices"),
+  sync: system("sync"),
   data: system("data"),
   import: system("import"),
   backup: system("backup"),

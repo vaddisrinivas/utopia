@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { UtopiaPackage } from "../src/utopia/package";
 import { AppRuntime, type RuntimeHost } from "../src/utopia/runtime";
 
@@ -104,6 +104,19 @@ describe("step budget and ids", () => {
     rt.data = { ...rt.data, big: Array.from({ length: 100 }, (_, i) => ({ id: String(i) })) };
     await rt.onAction(ev("act"));
     expect(rt.failures.join()).toMatch(/This action is doing too much/);
+    expect(rt.data.num).toBe(1);
+  });
+  it("a stretch of steps that runs too long stops with a message and leaves data unchanged", async () => {
+    const rt = make({ each: { "@path": "/big" }, do: [{ set: "/num", to: 9 }] });
+    rt.data = { ...rt.data, big: Array.from({ length: 50 }, (_, i) => ({ id: String(i) })) };
+    let t = 0;
+    const spy = vi.spyOn(performance, "now").mockImplementation(() => (t += 100)); // each look at the clock costs 100 ms
+    try {
+      await rt.onAction(ev("act"));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(rt.failures.join()).toMatch(/taking too long/);
     expect(rt.data.num).toBe(1);
   });
   it("10,000 ids are unique, 16 hex characters", async () => {

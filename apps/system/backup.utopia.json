@@ -15,6 +15,7 @@
       "every": [{"native": "sys.backup.every", "args": {"v": {"@path": "/$event/v"}}}],
       "seal": [{"native": "sys.backup.seal"}],
       "more": [{"toggle": "/more"}],
+      "removed": [{"native": "sys.backup.removed"}],
       "connect": [{"native": "sys.backup.connect", "args": {"client": {"@path": "/client"}}, "into": "/client"}],
       "disconnect": [{"native": "sys.backup.disconnect"}],
       "find": [{"native": "sys.backup.find"}],
@@ -23,7 +24,8 @@
       "replace": [{"native": "sys.backup.restore", "args": {"how": "replace"}}],
       "sure": [{"native": "sys.backup.sure", "args": {"on": true}}],
       "unsure": [{"native": "sys.backup.sure", "args": {"on": false}}],
-      "drop": [{"native": "sys.backup.drop"}]
+      "drop": [{"native": "sys.backup.drop"}],
+      "app": [{"native": "sys.backup.app", "args": {"id": {"@path": "/$event/id"}}}]
     }
   },
   "messages": [
@@ -34,7 +36,9 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"more": false, "client": "", "one": [{}]},
         "components": [
-          {"id": "root", "component": "Column", "children": ["about", "to", "targets", "connect", "disconnect", "auto", "autoNote", "moreBtn", "morePanel", "last", "buttons", "found", "nothing", "file"]},
+          {"id": "removedBtn", "component": "Button", "variant": "borderless", "child": "removedText", "action": {"event": {"name": "removed"}}},
+          {"id": "removedText", "component": "Text", "text": "Recently removed apps"},
+          {"id": "root", "component": "Column", "children": ["about", "removedBtn", "to", "targets", "connect", "disconnect", "auto", "autoNote", "moreBtn", "morePanel", "last", "buttons", "found", "nothing", "file"]},
           {"id": "about", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.about"}},
           {"id": "to", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.to"}},
           {"id": "targets", "component": "Column", "children": {"componentId": "target", "path": "/$sys/backup/targets"}},
@@ -86,7 +90,11 @@
           {"id": "nothing", "component": "Column", "children": {"componentId": "nothingText", "path": "/$sys/backup/nothing"}},
           {"id": "nothingText", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.found"}},
           {"id": "file", "component": "Column", "children": {"componentId": "picked", "path": "/$sys/backup/file"}},
-          {"id": "picked", "component": "Column", "children": ["summary", "how", "unsure", "sure"]},
+          {"id": "picked", "component": "Column", "children": ["summary", "how", "unsure", "sure", "appsHead", "apps"]},
+          {"id": "appsHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.apps"}},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appRow", "path": "apps"}},
+          {"id": "appRow", "component": "Button", "variant": "borderless", "child": "appRowText", "action": {"event": {"name": "app", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "label"}}},
+          {"id": "appRowText", "component": "Text", "text": {"@path": "label"}},
           {"id": "summary", "component": "Text", "variant": "caption", "text": {"@path": "summary"}},
           {"id": "how", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.how"}},
           {"id": "unsure", "component": "Column", "children": {"componentId": "choose", "path": "unsure"}},

@@ -1,0 +1,105 @@
+{
+  "name": "Compare versions",
+  "description": "Two versions of one record, field by field. Keep one, combine them, or ask your AI to propose a merge.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-conflict",
+    "icon": "⚖️",
+    "actions": {
+      "keep": [{ "native": "sys.conflict.pick", "args": { "pick": "keep" }, "into": "/error" }],
+      "other": [{ "native": "sys.conflict.pick", "args": { "pick": "other" }, "into": "/error" }],
+      "combine": [{ "native": "sys.conflict.combine", "args": { "text": { "@path": "/combine" } }, "into": "/error" }],
+      "ask": [{ "native": "sys.conflict.ask", "into": "/proposal" }],
+      "useProposal": [{ "native": "sys.conflict.combine", "args": { "text": { "@path": "/$event/text" } }, "into": "/error" }],
+      "start": [{ "native": "sys.conflict.start", "into": "/combine" }],
+      "editProposal": [{ "native": "sys.conflict.edit", "args": { "text": { "@path": "/$event/text" } }, "into": "/combine" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "error": [], "proposal": [], "combine": "" },
+        "components": [
+          { "id": "root", "component": "Column", "children": ["gone", "title", "locked", "sameBox", "wide", "narrow", "fieldsWide", "fieldsNarrow", "error", "combineBox", "askBox", "proposal"] },
+          { "id": "gone", "component": "Column", "children": { "componentId": "goneText", "path": "/$sys/conflict/missing" } },
+          { "id": "goneText", "component": "Text", "text": "That one is settled already." },
+          { "id": "title", "component": "Column", "children": { "componentId": "titleText", "path": "/$sys/conflict/head" } },
+          { "id": "titleText", "component": "Text", "text": { "@path": "text" } },
+          { "id": "locked", "component": "Column", "children": { "componentId": "lockedCard", "path": "/$sys/conflict/locked" } },
+          { "id": "lockedCard", "component": "Card", "child": "lockedText" },
+          { "id": "lockedText", "component": "Text", "text": "This app is locked, so both versions stay sealed. Open the app and unlock it, then come back to compare them." },
+          { "id": "sameBox", "component": "Column", "children": { "componentId": "sameCard", "path": "/$sys/conflict/same" } },
+          { "id": "sameCard", "component": "Card", "child": "sameText" },
+          { "id": "sameText", "component": "Text", "text": "Both versions say the same. Keep either one." },
+
+          { "id": "wide", "component": "Column", "children": { "componentId": "vRow", "path": "/$sys/conflict/vwide" } },
+          { "id": "vRow", "component": "Row", "children": ["vKeep", "vOther"] },
+          { "id": "narrow", "component": "Column", "children": { "componentId": "vCol", "path": "/$sys/conflict/vnarrow" } },
+          { "id": "vCol", "component": "Column", "children": ["vKeep", "vOther"] },
+          { "id": "vKeep", "component": "Card", "weight": 1, "child": "vKeepBody" },
+          { "id": "vKeepBody", "component": "Column", "children": ["vKeepWho", "vKeepNote", "vKeepBtns"] },
+          { "id": "vKeepWho", "component": "Text", "text": { "@path": "/$sys/conflict/keepWho" } },
+          { "id": "vKeepNote", "component": "Text", "variant": "caption", "text": "In use now" },
+          { "id": "vKeepBtns", "component": "Column", "children": { "componentId": "keepBtn", "path": "/$sys/conflict/pick" } },
+          { "id": "keepBtn", "component": "Button", "variant": "primary", "child": "keepText", "@accessibility": { "label": { "@path": "keepLabel" } }, "action": { "event": { "name": "keep" } } },
+          { "id": "keepText", "component": "Text", "text": "Keep this one" },
+          { "id": "vOther", "component": "Card", "weight": 1, "child": "vOtherBody" },
+          { "id": "vOtherBody", "component": "Column", "children": ["vOtherWho", "vOtherNote", "vOtherBtns"] },
+          { "id": "vOtherWho", "component": "Text", "text": { "@path": "/$sys/conflict/otherWho" } },
+          { "id": "vOtherNote", "component": "Text", "variant": "caption", "text": "Kept aside" },
+          { "id": "vOtherBtns", "component": "Column", "children": { "componentId": "otherBtn", "path": "/$sys/conflict/pick" } },
+          { "id": "otherBtn", "component": "Button", "variant": "primary", "child": "otherText", "@accessibility": { "label": { "@path": "otherLabel" } }, "action": { "event": { "name": "other" } } },
+          { "id": "otherText", "component": "Text", "text": "Keep that one" },
+
+          { "id": "fieldsWide", "component": "Column", "children": { "componentId": "fWide", "path": "/$sys/conflict/fwide" } },
+          { "id": "fWide", "component": "Card", "child": "fWideBody" },
+          { "id": "fWideBody", "component": "Column", "children": ["fWideLabel", "fWideRow"] },
+          { "id": "fWideLabel", "component": "Text", "variant": "caption", "text": { "@path": "label" } },
+          { "id": "fWideRow", "component": "Row", "children": ["fWideKeep", "fWideOther"] },
+          { "id": "fWideKeep", "component": "Text", "weight": 1, "markdown": true, "text": { "@path": "keep" } },
+          { "id": "fWideOther", "component": "Text", "weight": 1, "markdown": true, "text": { "@path": "other" } },
+          { "id": "fieldsNarrow", "component": "Column", "children": { "componentId": "fNarrow", "path": "/$sys/conflict/fnarrow" } },
+          { "id": "fNarrow", "component": "Card", "child": "fNarrowBody" },
+          { "id": "fNarrowBody", "component": "Column", "children": ["fNarrowLabel", "fNarrowKeepWho", "fNarrowKeep", "fNarrowOtherWho", "fNarrowOther"] },
+          { "id": "fNarrowLabel", "component": "Text", "variant": "caption", "text": { "@path": "label" } },
+          { "id": "fNarrowKeepWho", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/conflict/keepWho" } },
+          { "id": "fNarrowKeep", "component": "Text", "markdown": true, "text": { "@path": "keep" } },
+          { "id": "fNarrowOtherWho", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/conflict/otherWho" } },
+          { "id": "fNarrowOther", "component": "Text", "markdown": true, "text": { "@path": "other" } },
+
+          { "id": "error", "component": "Column", "children": { "componentId": "banner", "path": "/error" } },
+          { "id": "banner", "component": "Card", "child": "bannerText", "@accessibility": { "live": "assertive" } },
+          { "id": "bannerText", "component": "Text", "text": { "@path": "msg" } },
+
+          { "id": "combineBox", "component": "Column", "children": { "componentId": "combineCard", "path": "/$sys/conflict/actions" } },
+          { "id": "combineCard", "component": "Card", "child": "combineBody" },
+          { "id": "combineBody", "component": "Column", "children": ["combineLabel", "startBtn", "combineField", "combineBtn"] },
+          { "id": "combineLabel", "component": "Text", "variant": "caption", "text": "Combine: start from both versions, edit, and keep the result." },
+          { "id": "startBtn", "component": "Button", "variant": "borderless", "child": "startText", "action": { "event": { "name": "start" } } },
+          { "id": "startText", "component": "Text", "text": "Fill with both versions" },
+          { "id": "combineField", "component": "TextField", "variant": "longText", "value": { "@path": "/combine" }, "@accessibility": { "label": "Combined value" } },
+          { "id": "combineBtn", "component": "Button", "child": "combineText", "action": { "event": { "name": "combine" } } },
+          { "id": "combineText", "component": "Text", "text": "Keep this combination" },
+
+          { "id": "askBox", "component": "Column", "children": { "componentId": "askBtn", "path": "/$sys/conflict/canAsk" } },
+          { "id": "askBtn", "component": "Button", "variant": "borderless", "child": "askText", "action": { "event": { "name": "ask" } } },
+          { "id": "askText", "component": "Text", "text": "Ask AI to propose a merge (sends only these two versions)" },
+          { "id": "proposal", "component": "Column", "children": { "componentId": "pCard", "path": "/proposal" } },
+          { "id": "pCard", "component": "Card", "child": "pBody" },
+          { "id": "pBody", "component": "Column", "children": ["pLabel", "pText", "pBtns"] },
+          { "id": "pLabel", "component": "Text", "variant": "caption", "text": "The AI's proposal. Nothing changes until you accept it." },
+          { "id": "pText", "component": "Text", "markdown": true, "text": { "@path": "shown" } },
+          { "id": "pBtns", "component": "Column", "children": { "componentId": "pBtnRow", "path": "can" } },
+          { "id": "pBtnRow", "component": "Row", "children": ["pUse", "pEdit"] },
+          { "id": "pUse", "component": "Button", "variant": "primary", "child": "pUseText", "action": { "event": { "name": "useProposal", "context": { "text": { "@path": "text" } } } } },
+          { "id": "pUseText", "component": "Text", "text": "Use this merge" },
+          { "id": "pEdit", "component": "Button", "child": "pEditText", "action": { "event": { "name": "editProposal", "context": { "text": { "@path": "text" } } } } },
+          { "id": "pEditText", "component": "Text", "text": "Edit it first" }
+        ]
+      }
+    }
+  ]
+}

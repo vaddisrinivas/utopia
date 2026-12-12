@@ -1,6 +1,8 @@
 import { router } from "expo-router";
-import { flowRuns, testFlow, type Flow } from "../../../packages/runner/flows";
+import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "../../../packages/runner/flows";
+import { approve, held, reviewLines, standing } from "../../../packages/runner/guard";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
+import { summary } from "../../../packages/runner/trace";
 import { library } from "../../utopia/device";
 import { schedules } from "../../utopia/package";
 import { links } from "../../utopia/perms";
@@ -33,9 +35,9 @@ export const flows: Sys = {
           links: one(callable([a]).length, { id, on: linksOn(id), sub: link(`run/${id}/…`), label: w("Links can run {name}'s actions", { name: nm(a) }) }),
         };
       }),
-      rules: rules().map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: tried[f.id] ?? "" })), noRules: one(!rules().length, {}),
+      rules: [...rules(), ...heldFlows().filter((f) => !rules().some((r) => r.id === f.id))].map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: [held(f as never) ? w("Waiting for your review: it doesn't run until you approve.") : "", ...reviewLines(f as never), tried[f.id] ?? ""].filter(Boolean).join("\n"), review: one(held(f as never), {}), allowed: one(standing(f as never) && reviewLines(f as never).some((l) => l.startsWith("Can't")), {}) })), noRules: one(!rules().length && !heldFlows().length, {}),
       timed, whileOpen: one(timed.length, { text: whileOpen() }),
-      runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: `${r.text} · ${new Date(r.at).toLocaleString(locale())}`, failed: one(!r.ok, {}) })),
+      runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: [`${r.text} · ${new Date(r.at).toLocaleString(locale())}${r.by ? ` · ${w("started by: {by}", { by: r.by })}` : ""}`, summary(r.trace)].filter(Boolean).join("\n"), failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),
     };
   },
@@ -50,6 +52,8 @@ export const flows: Sys = {
       const r = testFlow(f);
       tried[f.id] = r.ok ? r.text : `Would fail: ${r.text}`;
     },
+    approve: (a) => { const f = heldFlows().find((r) => r.id === a.id); if (f) approve(f as never, true); },
+    revoke: (a) => revokeFlow(String(a.id)),
     refresh: () => undefined, // every op reads /$sys again
   },
 };

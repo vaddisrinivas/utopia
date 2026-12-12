@@ -1,0 +1,1 @@
+{ "model": "m", "date": "2026-12-12", "attempts": 2, "judge": "j", "priceNote": "n", "judgeCalls": 1, "runs": [{ "prompt": "p1", "tier": 1, "mode": "guided", "ok": true, "calls": 1, "repairs": 0, "ms": 1000, "inTok": 10, "outTok": 20, "usd": 0.01, "verdicts": [{ "id": "f1", "met": true, "reason": "ok", "by": "structure" }], "coverage": 1, "pass": true }] }

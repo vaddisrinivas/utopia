@@ -35,7 +35,7 @@ describe("/s/<space>: encrypted sync blob", () => {
   });
   it("PUT with the right rev stores it and bumps the rev", async () => {
     expect(await json(await put(`/s/${SPACE}`, { rev: 0, blob: "abcdef01" }))).toEqual({ status: 200, body: { rev: 1 } });
-    expect(await json(await call(`/s/${SPACE}`))).toEqual({ status: 200, body: { rev: 1, blob: "abcdef01" } });
+    expect(await json(await call(`/s/${SPACE}`))).toEqual({ status: 200, body: { rev: 1, blob: "abcdef01", size: 8, limit: 8 << 20 } }); // size and limit let a device warn before a write is refused
     expect(JSON.parse(readFileSync(join(dir, `${SPACE}.json`), "utf8"))).toEqual({ rev: 1, blob: "abcdef01" });
   });
   it("PUT with a stale rev is 409 and returns the current state to merge", async () => {
@@ -45,6 +45,30 @@ describe("/s/<space>: encrypted sync blob", () => {
     expect(await json(await put(`/s/${SPACE}`, { rev: 1, blob: "xyz" }))).toEqual({ status: 400, body: { error: "blob" } });
     expect(await json(await put(`/s/${SPACE}`, { rev: 1 }))).toEqual({ status: 400, body: { error: "blob" } });
     expect(await json(await call(`/s/${SPACE}`, { method: "PUT", body: "{nope" }))).toEqual({ status: 400, body: { error: "json" } });
+  });
+  it("a delta is appended after the snapshot; ?since= gives what a device lacks; a snapshot replaces the deltas", async () => {
+    const id = "d".repeat(32);
+    expect((await json(await put(`/s/${id}`, { rev: 0, blob: "aa", delta: true }))).body).toEqual({ error: "compact" }); // nothing to append to yet
+    await put(`/s/${id}`, { rev: 0, blob: "a1" });
+    expect(await json(await put(`/s/${id}`, { rev: 1, blob: "b2", delta: true }))).toEqual({ status: 200, body: { rev: 2 } });
+    await put(`/s/${id}`, { rev: 2, blob: "b3", delta: true });
+    const lim = 8 << 20;
+    expect((await json(await call(`/s/${id}?since=0`))).body).toEqual({ rev: 3, snap: { rev: 1, blob: "a1" }, deltas: [{ rev: 2, blob: "b2" }, { rev: 3, blob: "b3" }], size: 2, limit: lim, n: 2, bytes: 4 });
+    expect((await json(await call(`/s/${id}?since=2`))).body).toEqual({ rev: 3, deltas: [{ rev: 3, blob: "b3" }], size: 2, limit: lim, n: 2, bytes: 4 });
+    expect((await json(await call(`/s/${id}?since=3`))).body).toMatchObject({ rev: 3, deltas: [] });
+    expect((await json(await call(`/s/${id}`))).body).toEqual({ rev: 3, blob: "b3", size: 2, limit: lim }); // without since: the newest blob, as before
+    expect((await json(await put(`/s/${id}`, { rev: 1, blob: "cc", delta: true }))).status).toBe(409);
+    await put(`/s/${id}`, { rev: 3, blob: "a4" });
+    expect((await json(await call(`/s/${id}?since=0`))).body).toMatchObject({ rev: 4, snap: { rev: 4, blob: "a4" }, deltas: [] });
+    expect((await json(await call(`/s/${id}?since=2`))).body).toMatchObject({ snap: { rev: 4 } }); // behind the snapshot: it comes too
+    expect((await json(await call(`/s/${SPACE2}?since=0`))).body).toEqual({ rev: 0 });
+  });
+  it("a delta over the cap (or the 200th) is 413 compact", async () => {
+    const id = "e".repeat(32);
+    await put(`/s/${id}`, { rev: 0, blob: "a1" });
+    for (let i = 1; i <= 200; i++) await put(`/s/${id}`, { rev: i, blob: "bb", delta: true });
+    expect(await json(await put(`/s/${id}`, { rev: 201, blob: "bb", delta: true }))).toEqual({ status: 413, body: { error: "compact" } });
+    expect((await json(await put(`/s/${id}`, { rev: 201, blob: "cc" }))).status).toBe(200); // a snapshot is always taken
   });
   it("other methods are 405 method; a bad id is 404 not found; OPTIONS is 204 with CORS", async () => {
     expect(await json(await call(`/s/${SPACE}`, { method: "POST" }))).toEqual({ status: 405, body: { error: "method" } });
@@ -147,6 +171,17 @@ describe("/p/<id>: published lists", () => {
   });
 });
 
+describe("/metrics", () => {
+  it("counts requests by route group, with no space id anywhere", async () => {
+    const id = "ab".repeat(16);
+    await call(`/s/${id}`);
+    const r = await call(`/metrics`), text = await r.text();
+    expect(r.status).toBe(200);
+    expect(text).toMatch(/utopia_relay_requests\{route="\/s",status="200"\} \d+/);
+    expect(text).not.toContain(id);
+  });
+});
+
 describe("/health and the OpenAPI description", () => {
   it("GET /health is 200 {ok:true}", async () => {
     expect(await json(await call(`/health`))).toEqual({ status: 200, body: { ok: true } });
@@ -154,7 +189,7 @@ describe("/health and the OpenAPI description", () => {
   it("docs/reference/relay-openapi.yaml names every route", async () => {
     const doc = parse(readFileSync(new URL("../docs/reference/relay-openapi.yaml", import.meta.url), "utf8")) as { openapi: string; paths: Record<string, Record<string, unknown>> };
     expect(doc.openapi).toMatch(/^3\./);
-    expect(Object.keys(doc.paths).sort()).toEqual(["/fwd", "/health", "/hook/{id}", "/p/{id}", "/p/{id}.ics", "/p/{id}.json", "/p/{id}.rss", "/s/{id}"]);
+    expect(Object.keys(doc.paths).sort()).toEqual(["/fwd", "/health", "/hook/{id}", "/metrics", "/p/{id}", "/p/{id}.ics", "/p/{id}.json", "/p/{id}.rss", "/s/{id}"]);
     expect(Object.keys(doc.paths["/s/{id}"]!)).toEqual(expect.arrayContaining(["get", "put"]));
   });
 });

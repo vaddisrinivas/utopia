@@ -2,24 +2,34 @@
 
 Back to the [contributor guide](index.md). First ask whether it should exist: prefer a library, and prefer config or an existing op over new code ([why](../decisions/0009-libraries-over-handwritten-code.md)).
 
-Every addition ends the same way: describe it in `docs/reference-text.yaml`, run `npm run docs` (it regenerates `docs/reference/*.md` and the in-app bundle), then `npm run check`.
+Every other addition ends the same way: describe it in `docs/reference-text.yaml`, run `npm run docs` (it regenerates `docs/reference/*.md` and the in-app bundle), then `npm run check`.
 
-## A component
+## A component (or an op): one definition, one handler
 
-1. Add its name to `UTOPIA_COMPONENTS` or `KIT_COMPONENTS` in `packages/spec/src/format.ts`. The schema test fails until the JSON Schema and the code agree, so update `packages/spec/utopia-v1.schema.json` too.
-2. Write the presenter in `src/renderer/` (`utopiaCatalog.tsx` for Utopia's own, `kit.tsx` for a library-backed one). Keep it a few lines over a library where you can.
-3. Add a line under `components:` in `docs/reference-text.yaml`.
-4. Use it in an app (the showcase app, `apps/showcase.utopia.json`, uses every kit component) so `test/apps.test.tsx` renders it.
-5. Think about accessibility: a button with only an icon needs a label, and `lint()` warns about it.
+The Utopia and kit components and the ops are defined once, in [`packages/spec/language.yaml`](../../packages/spec/language.yaml). Types, the check() key list, the JSON Schema (with the editor hovers), the reference pages and the AI skill's list are generated from it, and `test/language.test.ts` fails while a generated file is stale.
 
-## An op (an action step)
+**A component**
+1. One entry under `components:` in `language.yaml`: `group` (`utopia` or `kit`) and `doc`.
+2. The handler: the presenter in `src/renderer/` (`utopiaCatalog.tsx` for Utopia's own, `kit.tsx` for a library-backed one), a few lines over a library where you can.
+3. `npm run docs` (generates; then `npm run check`). Use it in the showcase app so `test/apps.test.tsx` renders it. A button with only an icon needs a label; `lint()` warns.
 
-Ops are the fixed set that actions run (`set`, `add`, `inc`, `if`, `each`, and others). Add one only when no combination works.
+**An op** (an action step; add one only when no combination works)
+1. One entry under `ops:` in `language.yaml`: `doc`, `target` (the schema of its own key), `props` (its other keys, as schema), `required`, and `data: true` if a migration may use it.
+2. The handler: implement it in `src/utopia/runtime.ts` next to the others. Rules that need the whole app (a valid reference, a permission) stay explicit in `check()`.
+3. `npm run docs`, then a runtime test.
 
-1. Add it to `OPS` (and `DATA_OPS` if it edits data) in `packages/spec/src/format.ts`, and to the schema.
-2. Implement it in `src/utopia/runtime.ts` next to the others.
-3. Describe it under `ops:` in `docs/reference-text.yaml`.
-4. Test it in the runtime tests; ops nested over the limit are rejected by `check()`.
+Basic A2UI components (Text, Row, Button…) are the A2UI spec's: describe them under `components:` in `docs/reference-text.yaml`.
+
+## Adding a building block
+
+A block that is more than one component (a game kit, AR, 3D) is one folder, [`src/capabilities/<name>/`](../../src/capabilities/types.ts) ([why](../decisions/0025-capability-manifests.md)). Copy `src/capabilities/ar/`.
+1. `manifest.ts`: `defineCapability({ name, order?, components, renderer?, permissions?, screenNatives?, gate?, build?, skill?, fallback, targets })`. Per component: `doc` (reference and skill text), `prompt` (the assistant's line), `after` (its place in the list), `canvas`, `permission`, `noRefs`, and `check` (what is wrong with one of its components, each as a sentence with its fix). `renderer` names the module and export holding `{ Component: renderer }`; keep its start cheap and load the engine lazily inside it.
+2. `skill.md`: its section of the developer skill (examples in it must pass `utopia-check`; `test/skills.test.ts` runs them).
+3. `targets`: the `devices` it runs on (leave out for everywhere), the `input` it uses (a function may read the component, as `Game` does for its bindings), and a one-line `fallback` for where it can't run. These give an app its `utopia.targets` when it sets none.
+4. `npx tsx scripts/language.mts && npx tsx scripts/skills.mts` (or `npm run docs`). That writes the component list, permission and screen lists, the schema's permission list, the registry and the renderer spread. Never edit `*.gen.ts`.
+5. Still by hand: a native op's own module and its line in `packages/native/catalog.ts`, the plugin entry in `app.json`, the reference text for a native or permission in `docs/reference-text.yaml`, and a contract if it has one. Then `npm run contracts:check`.
+
+Blocks not yet in a folder still live in `language.yaml`, `prompt.ts` and `src/renderer/`; both styles work together.
 
 ## A native op (a device feature)
 

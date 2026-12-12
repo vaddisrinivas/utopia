@@ -1,0 +1,188 @@
+# party-caption-battle — Caption Battle
+
+## data
+start #fcc2764d7d sessions:[0] moves:[0] prompts:[8] draft:object ui:object view:object $session:object
+computed /view/cur = ∅
+computed /view/live = {"accepted":[],"done":false,"label":"Write a caption",…#e5e94d3489
+computed /view/s = {"accepted":[],"done":false,"label":"Write a caption",…#e5e94d3489
+computed /view/past = false
+computed /view/mine = []
+computed /view/nrej = 0
+computed /view/prompt = {"id":"8","text":"Caption this: a robot learning to dance."}
+computed /view/ballot = []
+computed /view/shown = []
+computed /view/tally = []
+computed /view/score = []
+computed /view/writing = true
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 45; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#head text="# 💬 Caption Battle"
+    Text#tip text="Pick who you are, write your caption, then pass the d…#570856f9d5 variant="caption"
+    List#list
+      rows /sessions ×0
+    Text#empty text="No games yet — start one below." variant="caption"
+    Text#new text="## Start a new one"
+    TextField#n_name label="Name this game" value="" placeholder="e.g. Game night" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#n_players label="Who is playing (names, comma between)" value="" placeholder="Ann, Ben"
+    Button#n_start action=start{} variant="primary"
+      Text#n_start_t text="Start"
+    Button#export action=exportAll{} variant="borderless"
+      Text#export_t text="Export everything (JSON lines)"
+    Button#clues_edit action=go{"to":"author"} variant="borderless"
+      Text#clues_edit_t text="✏️ Write the prompts"
+
+## screen play
+  Column#root
+    Row#bar align="center"
+      Button#back action=close{} variant="borderless"
+        Text#back_t text="‹ All"
+      Text#title text="## " weight=1
+    Text#who text="Round 1 of 5 · Write a caption · waiting for []" variant="caption"
+    Row#past align="center"
+      Text#past_t text="" variant="caption" weight=1
+      Button#past_b action=now{} variant="borderless"
+        Text#past_b_t text="Back to now"
+    Text#p_h text="## Caption this"
+    Text#p_prompt text="Caption this: a robot learning to dance."
+    ChoicePicker#p_me label="I am (pass the device to the next player between turns)" displayStyle="chips" value=[] options=[]
+    TextField#p_cap label="Your caption (secret until the reveal)" value=""
+    Button#p_send action=caption{} variant="primary"
+      Text#p_send_t text="Submit caption"
+    List#p_ballot
+      rows /view/ballot ×0
+    List#p_res
+      rows /view/shown ×0
+    Button#p_next action=next{} variant="primary"
+      Text#p_next_t text="Next round"
+    Chart#p_tally variant="columns" title="Votes this round" data=[]
+    Chart#p_score variant="columns" title="Votes in all rounds" data=[]
+    Text#h_h text="## History — every step is kept"
+    List#hist
+      rows /view/s/accepted ×0
+    Text#rej text="" variant="caption"
+    Row#tools align="center"
+      Button#branch action=branch{} variant="borderless"
+        Text#branch_t text="Branch from this step"
+      Button#share action=exportOne{} variant="borderless"
+        Text#share_t text="Export this session"
+
+## screen author
+  Column#root
+    Button#a_back action=back{} variant="borderless"
+      Text#a_back_t text="‹ Back"
+    Text#a_h text="## Write the prompts"
+    Text#a_tip text="Each round draws one prompt from the seed, so a repla…#107ae65e74 variant="caption"
+    List#pl
+      rows /prompts ×8
+        Row#prr align="center"
+          Text#prr_t text="Caption this: a cat in a boardroom, looking at the budget." weight=1
+          Button#prr_del action=delPrompt{"id":"1"} variant="danger"
+            Text#prr_del_t text="Remove"
+        … 7 more rows #c08573dcaf
+    TextField#pr_text label="New prompt" value=""
+    Button#pr_save action=savePrompt{} variant="primary"
+      Text#pr_save_t text="Add prompt"
+
+## actions
+branch button={} toast=["Branched: the first session is untouched"]
+  /draft/id = "b11803582"
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"b11803582","na…#8b289b0a13
+  /ui/sid = "b11803582"
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
+  /view/live/sid = "b11803582"
+  /view/s/sid = "b11803582"
+  headless ok "Branched: the first session is untouched" #38ff32d20d
+caption button={} toast=["Write a caption in the writing phase"]
+  headless ok "Write a caption in the writing phase" #2a882c84e2
+close button={}
+  headless ok "Done" #2a882c84e2
+delPrompt button={"id":"1"}
+  /prompts = [{"id":"2","text":"Caption this: the moment the spaghe…#fd4934d05f
+  /view/prompt/id = "4"
+  /view/prompt/text = "Caption this: grandma's first day on a skateboard."
+  headless ok "Done" #2a882c84e2
+exportAll button={} native=[["shareFile",{"name":"party-caption-battle-all.jsonl","text":"\n"}]]
+exportOne button={} native=[["shareFile",{"name":"party-caption-battle-session.jsonl","text":"\n"}]]
+next button={} toast=["Everyone votes first"]
+  headless ok "Everyone votes first" #2a882c84e2
+now button={}
+  headless ok "Done" #2a882c84e2
+open args={} →play
+  /ui/sid = ∅
+  headless ok "Done" #ca4bda1afa
+savePrompt button={}
+  /prompts = [{"id":"1","text":"Caption this: a cat in a boardroom,…#eaeda47d70
+  /view/prompt/id = "2"
+  /view/prompt/text = "Caption this: the moment the spaghetti hits the ceiling."
+  headless ok "Done" #a5ef174d59
+start button={} →play native=[["haptic",null]]
+  /draft/id = "g624418206"
+  /draft/seed = "624418206"
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"g624418206","n…#59daa15dd1
+  /ui/sid = "g624418206"
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"g624418206","na…#54fb522dde
+  /view/live/players = ["Ann","Ben","Cy"]
+  /view/live/seed = "624418206"
+  /view/live/sid = "g624418206"
+  /view/live/waiting = ["Ann","Ben","Cy"]
+  /view/prompt/id = "2"
+  /view/prompt/text = "Caption this: the moment the spaghetti hits the ceiling."
+  /view/s/players = ["Ann","Ben","Cy"]
+  /view/s/seed = "624418206"
+  /view/s/sid = "g624418206"
+  /view/s/waiting = ["Ann","Ben","Cy"]
+  headless ok "Done" #d13649fd54
+view args={}
+  /ui/at = ∅
+  headless ok "Done" #5a541487b8
+vote args={} native=[["haptic",null]]
+  /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"","i…#1341d68fe6
+  /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
+  /view/mine = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"","i…#1341d68fe6
+  /view/nrej = 1
+  /view/s/rejected = [{"by":"","id":"-1-","why":"not a player"}]
+  headless ok "Done" #4cc484814f
+
+## expressions ×37
+{"@call":"and","args":{"values":[{"@path":…#9ec4850089 → false
+{"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "649201109"
+{"@call":"concat","args":{"values":["b",{"…#f5f5423c3e → "b891075802"
+{"@call":"concat","args":{"values":["g",{"…#4f8eea318a → "g"
+{"@call":"concat","args":{"values":[{"@cal…#0e241b8bd6 → "\n"
+{"@call":"concat","args":{"values":[{"@cal…#01cc4279da → "\n"
+{"@call":"eq","args":{"a":{"@path":"/view/…#216b2a5a30 → false
+{"@call":"eq","args":{"a":{"@path":"/view/…#603a421927 → true
+{"@call":"filter","args":{"list":{"@path":…#58268986ed → []
+{"@call":"find","args":{"id":{"@call":"con…#f0ab5ae77b → {"id":"8","text":"Caption this: a robot learning to dance."}
+{"@call":"find","args":{"id":{"@path":"/ui…#7b5bffe48d → null
+{"@call":"formatString","args":{"value":"#…#fe682f1692 → "## "
+{"@call":"formatString","args":{"value":"$…#ac9c47ebf2 → " (branch from step 0)"
+{"@call":"formatString","args":{"value":"$…#0fae0626f0 → ".  found "
+{"@call":"formatString","args":{"value":"${players}"}} → ""
+{"@call":"formatString","args":{"value":"*…#a3d88ed9f6 → "**:** "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"R…#f751881c81 → "Round 1 of 5 · Write a caption · waiting for []"
+{"@call":"groupCount","args":{"field":"dat…#fdc3797126 → []
+{"@call":"if","args":{"condition":{"@call"…#1fc6768533 → []
+{"@call":"if","args":{"condition":{"@call"…#065375225b → "No games yet — start one below."
+{"@call":"if","args":{"condition":{"@call"…#8b5626fc6e → "Ann, Ben, Cy"
+{"@call":"if","args":{"condition":{"@call"…#434fd75d16 → ""
+{"@call":"if","args":{"condition":{"@call"…#90e39ca3ec → []
+{"@call":"if","args":{"condition":{"@path"…#e47ac7de11 → ""
+{"@call":"if","args":{"condition":{"@path"…#b6dbafd548 → "Caption this: a robot learning to dance."
+{"@call":"length","args":{"value":{"@path"…#890284ca4e → 0
+{"@call":"neq","args":{"a":{"@path":"/$eve…#c7e27cf9ea → true
+{"@call":"not","args":{"value":{"@call":"i…#98d6f0b565 → false
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sessionBranch","args":{"state":{…#207103ee67 → []
+{"@call":"sessionMove","args":{"by":{"@cal…#f59bdcdcb2 → {"by":"","data":"","id":"-1-","n":1,"sid":"","type":"reveal"}
+{"@call":"sessionMove","args":{"by":{"@cal…#07817eb2c8 → {"by":"","data":"","id":"-1-","n":1,"sid":"","type":"vote"}
+{"@call":"sessionMove","args":{"by":{"@cal…#12690f0e0d → {"by":"","data":"","id":"-1-","n":1,"sid":"","type":"caption"}
+{"@call":"sessionState","args":{"moves":{"…#4b6ecff817 → {"accepted":[],"done":false,"label":"Write a c…#e5e94d3489
+{"@call":"sessionState","args":{"moves":{"…#3e8af33d96 → {"accepted":[],"done":false,"label":"Write a c…#e5e94d3489
+{"@call":"sort","args":{"by":"value","desc…#c2a56f91fa → []

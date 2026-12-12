@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The profile's name: it names the output folder and shows in Settings › Diagnostics."
+    },
+    "description": {
+      "type": "string"
+    },
+    "platforms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "android-apk",
+          "android-aab",
+          "mac-dmg",
+          "ios",
+          "web"
+        ]
+      },
+      "description": "What to build. Windows isn't supported yet."
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "natives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ble",
+              "nfc",
+              "health",
+              "voice",
+              "widgets",
+              "nearby",
+              "location",
+              "contacts",
+              "calendar",
+              "camera",
+              "biometrics",
+              "ar"
+            ]
+          },
+          "description": "natives: only these are in the build; leave the key out for all"
+        },
+        "connectors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Connector ids that work (built-in or your own servers); [] = none"
+        },
+        "sync": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "nearby",
+              "peers",
+              "relay",
+              "nostr",
+              "folder"
+            ]
+          },
+          "description": "sync: only these are in the build; leave the key out for all"
+        },
+        "ai": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "claude",
+              "openai",
+              "gemini",
+              "openrouter",
+              "device",
+              "custom"
+            ]
+          },
+          "description": "ai: only these are in the build; leave the key out for all"
+        }
+      },
+      "additionalProperties": false
+    },
+    "apps": {
+      "type": "object",
+      "properties": {
+        "starters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "App ids on the home screen at first run (brand.json bundle.starters)"
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Only these apps can be installed; the shell's own apps are always there"
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "egress": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\s/]+$|^https?:\\/\\/\\S+$"
+          },
+          "description": "Hosts the app may reach (and their subdomains); everything else is refused. [] = no network"
+        },
+        "storageMB": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Most one app's data may hold, in MB"
+        },
+        "maxApps": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Most apps that can be installed"
+        },
+        "aiPerDay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Most AI requests a day; 0 = none"
+        },
+        "actionsPerRun": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Most steps one run of an app's actions may take"
+        }
+      },
+      "additionalProperties": false
+    },
+    "controls": {
+      "type": "object",
+      "properties": {
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "share",
+              "camera",
+              "location",
+              "notify",
+              "web",
+              "motion",
+              "microphone",
+              "contacts",
+              "calendar",
+              "biometrics",
+              "files",
+              "nfc",
+              "flows",
+              "sms",
+              "health",
+              "bluetooth",
+              "serial",
+              "background",
+              "ar"
+            ]
+          },
+          "description": "Permissions no app can use. A profile can lock one off, never on: the permission prompt stays"
+        },
+        "relays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\s/]+$|^https?:\\/\\/\\S+$"
+          },
+          "description": "Sync relays that may be used; absent = any"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\s/]+$|^https?:\\/\\/\\S+$"
+          },
+          "description": "App catalogs that may be added; absent = any"
+        },
+        "hide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Screens left out (brand.json bundle.hide)"
+        },
+        "solo": {
+          "type": "string",
+          "description": "Open as this one app (brand.json bundle.solo)"
+        },
+        "lock": {
+          "type": "string",
+          "description": "Kiosk: locked to this one app (brand.json bundle.lock)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branding": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "macId": {
+          "type": "string"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "google": {
+          "type": "object",
+          "properties": {
+            "web": {
+              "type": "string"
+            },
+            "ios": {
+              "type": "string"
+            },
+            "android": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "web",
+            "ios",
+            "android"
+          ],
+          "additionalProperties": false
+        },
+        "pushProjectId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "brand.json fields for this build; ids (OAuth, push) are never in the repo and stay optional"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(billing|oauth|x-[a-z0-9-]+)$"
+      },
+      "additionalProperties": {},
+      "description": "Reserved for 3.0 billing and OAuth sign-in. Public settings only."
+    }
+  },
+  "required": [
+    "name",
+    "platforms"
+  ],
+  "additionalProperties": false
+}

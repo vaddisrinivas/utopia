@@ -3,7 +3,7 @@ import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { canon, fingerprint, keygen, keyOf } from "./sign";
 import * as crdt from "./crdt";
-import { newCode, open, seal, space, syncCrdt, type Wrap } from "./sync";
+import { newCode, open, seal, space, syncCrdt, wholeIo, type Wrap } from "./sync";
 
 /**
  * Live shared data (docs/roadmap/design/shared-data.md): one app's data shared between people through its own share code on the
@@ -137,7 +137,10 @@ export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.
       await round(members, sig(c.key, rosterOf(members)));
       return { ...slicing(store, out), members, roster: sig(c.key, rosterOf(members)), asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave) };
     }
-    if (role && can(role, "write") && !leave) return await round(base.members, base.roster), slicing(store, out);
+    if (role && can(role, "write")) { // leaving too: an editor hands in the last edits before asking out, so nothing made here is left only on one device
+      await round(base.members, base.roster);
+      if (!leave) return slicing(store, out);
+    }
     const pulled = await pull(c.relay, s), v = pulled.t === undefined ? undefined : vet(c, s, pulled.t, pulled.rev);
     if (v) crdt.take(store, content(v));
     const result = v ? slicing(store, v) : base;
@@ -162,7 +165,7 @@ async function asked(c: Share, s: Space) {
 async function postAsk(c: Share, s: Space, ask: Asks[string]) {
   const store = crdt.load();
   crdt.edit(store, { asks: {} }, { asks: { [c.me]: ask } }); // (an empty base would only fill gaps)
-  await syncCrdt(c.relay, inbox(s), store);
+  await syncCrdt(wholeIo(c.relay, inbox(s).id), inbox(s), store); // the owner reads it as one blob (asked)
 }
 
 /** Overwrites a space with a signed {closed: true}: nothing more reaches it, and every device still on it is told. `next` moves the members who stay to a new code. */

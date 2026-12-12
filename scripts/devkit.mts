@@ -36,7 +36,7 @@ export function validate(input: unknown, appsDir = "apps"): { errors: string[]; 
   const errors = check(input);
   if (errors.length) return { errors, warnings: [] };
   const p = input as UtopiaPackage;
-  const provider = (id: string) => (existsSync(`${appsDir}/${id}.utopia.json`) ? (JSON.parse(readFileSync(`${appsDir}/${id}.utopia.json`, "utf8")) as UtopiaPackage) : undefined);
+  const provider = (id: string) => { const f = [appsDir, "games"].map((d) => `${d}/${id}.utopia.json`).find((x) => existsSync(x)); return f ? (JSON.parse(readFileSync(f, "utf8")) as UtopiaPackage) : undefined; }; // an app may read a game's list too
   return { errors, warnings: lint(p, provider) };
 }
 

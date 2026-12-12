@@ -54,7 +54,7 @@ describe("backups in a store", () => {
 
   it("keeps the newest N: older ones go through remove (the service's trash)", async () => {
     const s = mem({ "photo.jpg": "x" });
-    for (let d = 1; d <= 12; d++) await backupTo(s, "{}", 10, at(d));
+    for (let d = 1; d <= 12; d++) await backupTo(s, backupText(), 10, at(d));
     const left = await listBackups(s);
     expect(left).toHaveLength(10);
     expect(left[0]).toBe(timedName(at(12)));

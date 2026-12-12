@@ -1,0 +1,1 @@
+{ "app": "habits", "path": "habits/a/name", "other": "Run", "at": 1760000000000, "id": "h1-h2", "row": "[\"data\",\"habits\",[\"a\"]]", "cell": "name", "by": "phone", "keep": "Jog", "keepAt": 1760000005000, "keepBy": "laptop", "done": { "pick": "keep", "at": 1760000009000, "by": "laptop", "prev": "\"Run\"" } }

@@ -2679,6 +2679,7 @@
      {
       "id": "s_s",
       "component": "Stat",
+      "score": true,
       "label": "Streak",
       "value": {
        "@path": "/stats/streak"

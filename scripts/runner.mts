@@ -3,6 +3,7 @@
 // phone: app schedules come due, `when: connector` rules poll, `when: webhook` rules drain the relay, and firing rules push.
 // It drives the device code (background.ts → flows.ts), never a copy of it. Config comes from env / a JSON file, empty by default.
 import { loadConfig } from "../packages/runner/config";
+import { health, serveHealth } from "../packages/runner/health";
 import { makeRunner } from "../packages/runner/loop";
 import { expoPush, pushNative } from "../packages/runner/push";
 import { fileStore } from "../packages/runner/store";
@@ -27,22 +28,24 @@ const toPush = pushNative(push);
 void toPush; // wired as the headless `native` so a firing rule reaches the phone; see packages/runner/README.md (after-landing: the headless build routes device.native here).
 
 /**
- * Loads the device background path and returns one-pass runBackground. The app's native modules (expo-*) don't load in a bare
- * Node on a Pi, so this is wired through the app's headless build (see README); if it can't load here, the loop stays up and
- * each pass is a no-op, rather than crashing the service.
+ * Loads the device background path and returns one-pass runBackground. The app's phone-only packages (expo-*, react-native) resolve to
+ * stand-ins first (node-register.mjs). If the path still can't load, the loop stays up and each pass is a no-op, rather than crashing the service.
  */
 async function background(): Promise<(now: number) => Promise<unknown>> {
   try {
+    await import("../packages/runner/node-register.mjs");
     const { backgroundRun } = (await import("../packages/runner/background")) as { backgroundRun: (now: number) => Promise<boolean> };
-    return (now) => backgroundRun(now);
+    return async (now) => { if (!(await backgroundRun(now))) throw new Error("the background run failed (the app log has why)"); };
   } catch (e) {
     log(`[runner] device background path not loadable here (${e instanceof Error ? e.message : String(e)}).`);
-    log("[runner] run under the app's headless build so expo modules resolve (packages/runner/README.md). Idling.");
+    log("[runner] idling: nothing will run until this is fixed (see packages/runner/README.md).");
     return async () => undefined;
   }
 }
 
 const runner = makeRunner(config, { runBackground: await background(), log });
+const up = Date.now(), probe = config.health ? serveHealth(config.health, () => health(runner.stats, config, Date.now(), up)) : null;
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => (log(`\n[runner] ${sig}, stopping`), runner.stop()));
 await runner.start();
+probe?.close();
 log(`[runner] stopped after ${runner.stats.passes} pass(es), ${runner.stats.failures} failure(s)`);

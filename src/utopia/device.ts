@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { isWeb } from "./platform";
 import { forgetLock, isLocked, isSealed, newLock, sealWith, snapLocks, takeLocks, toStore, unlock, unseal, view } from "./applock";
 import type { JsonObject } from "../a2ui";
 import { asksAny, asksMore, breaksFor, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "./package";
@@ -6,14 +7,19 @@ import { forget } from "./perms";
 import { admit, follows, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "./sign";
 import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "./folder";
 import { openFolder } from "../../packages/native/store";
+import { homeStore } from "./sealed";
 import { log } from "./log";
 import { onChanged, saveFailed } from "./storage";
+import * as status from "./syncStatus";
 import { secret, setSecret } from "../../packages/native/secrets";
 import { client } from "./ai";
 import { newCode, space, space2, syncCrdt, type Io } from "./sync";
+import { apply as applyKeys, follow } from "./devicesync";
 import * as crdt from "./crdt";
+import { w } from "./say";
 import type { Conflict } from "./crdt";
 import type { MergeableStore } from "tinybase";
+import { appAllowed, limit } from "./build";
 import { climb, routeList, type Route } from "./routes";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { isNostr, nostrIo } from "./nostr";
@@ -23,10 +29,13 @@ import { vaultIn, vaultOut } from "./vault";
 import * as Device from "expo-device";
 import { close, Closed, joinShare, newShare, roleOf, rotate, slice, syncShare, within, type Asks, type Members, type Role, type Share as LiveShare, type Slice } from "./shared";
 import { forgetReminders } from "../../packages/native/reminders";
+import { alive, type Source } from "./attention";
 import { deflateSync, Inflate, strFromU8, strToU8 } from "fflate";
 import { b64, unb64 } from "./base64";
 import { link } from "../brand";
 import { z } from "zod";
+import { sourceAllowed } from "./policy";
+import { inLog } from "./transparency";
 import { parseText } from "./yaml";
 
 import { blobHome, kept, named, sweep } from "../../packages/native/device";
@@ -43,7 +52,9 @@ export const read = <T,>(k: string, fallback: T): T => {
 };
 export const write = (k: string, v: unknown) => {
   try {
-    ls().setItem(k, JSON.stringify(v));
+    const text = JSON.stringify(v), cap = limit("storageMB");
+    if (cap && k.startsWith("utopia:data:") && text.length > cap * 1048576) throw new Error(`This build keeps an app's data under ${cap} MB, so that save was refused (what you had is kept)`); // build.ts
+    ls().setItem(k, text);
     const d = /^utopia:data:(.+)/.exec(k)?.[1];
     if (d) ls().setItem("utopia:wat", JSON.stringify({ ...read("utopia:wat", {}), [d]: Date.now() })); // when the user edited it: sync stamps the change with that, not with the time of the sync
   } catch (e) {
@@ -64,13 +75,21 @@ const synced = new Set<() => void>();
 const dials: { near?: () => Promise<boolean>; peers?: (addrs: string[]) => Promise<boolean> } = {}; // how to reach devices nearby and at known addresses (nearbyHere.ts)
 onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload like after a sync
 const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonObject) => void>();
-export type Note = { app: string; title: string; body: string; at: number };
+/** An inbox note. `src` says where it came from (attention.ts), `key` names what it is about (a reminder: "app/id") so it can be dropped when that is done, `expires` when it stops being news, `info` that it needs nothing from you (listed, never counted in the badge). */
+export type Note = { app: string; title: string; body: string; at: number; src?: Source; key?: string; expires?: number; info?: boolean };
+/** An app removed from this device, kept for 30 days (`library.trash`). */
+export type Trashed = { id: string; at: number; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean };
+/** History keeps the last 5 versions, and besides those the 3 newest taken before an app update or a data migration: later saves never push out the way back from an update. */
+const retain = (all: Kept[]) => {
+  let safe = 0, plain = 0;
+  return all.filter((k) => (/^Before (an update|a data update)$/.test(k.why) && safe++ < 3) || plain++ < 5);
+};
 /** An app file and its data as they were before something replaced them (History). */
 export type Kept = { at: number; why: string; pkg: UtopiaPackage; data?: JsonObject };
-let soon: ReturnType<typeof setTimeout> | undefined;
+let soon: ReturnType<typeof setTimeout> | undefined, heldRaw: string | null | undefined, heldList: Conflict[] = [];
 
 /** The name the people you share an app with see by default: this device's name. */
-const whoAmI = () => Device.deviceName || Device.modelName || (Platform.OS === "web" ? "Web" : "A device");
+export const whoAmI = () => Device.deviceName || Device.modelName || (isWeb() ? "Web" : "A device");
 
 /**
  * Sync state (crdt.ts): `utopia:crdt` is this device's CRDT store, `utopia:syncBase` what the library looked like after the last round.
@@ -79,47 +98,102 @@ const whoAmI = () => Device.deviceName || Device.modelName || (Platform.OS === "
  * so a nearby round that landed meanwhile isn't lost; rounds run one at a time. The one place the store is kept.
  */
 const stored = () => read<crdt.Content | undefined>("utopia:crdt", undefined);
+/** This device's stable stamp id (random, made once) and name: conflicts say which device made which version. */
+const identify = () => {
+  const k = "utopia:deviceId";
+  let id = ls().getItem(k);
+  if (!id) ls().setItem(k, (id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("")));
+  crdt.identify(id, whoAmI());
+};
+/** When the user last edited each app's data (`write` notes it): sync stamps a change with that, not with the time of the sync. */
+const watOf = () => { const wat = read<Record<string, number>>("utopia:wat", {}); return (p: unknown[]) => (p[0] === "data" ? wat[p[1] as string] : undefined); };
+const began = new WeakMap<object, unknown>(); // the library as a round started: what was saved after is an edit made during the round
 const crdtStore = () => {
-  const base = read<unknown>("utopia:syncBase", {}), state = stored(), s = state ? crdt.load(state) : crdt.seed(base), wat = read<Record<string, number>>("utopia:wat", {});
-  crdt.edit(s, base, library.snapshot(), (p) => (p[0] === "data" ? wat[p[1] as string] : undefined));
+  identify();
+  const base = read<unknown>("utopia:syncBase", {}), state = stored(), s = state ? crdt.load(state) : crdt.seed(base), snap = library.snapshot();
+  crdt.edit(s, base, snap, watOf());
+  began.set(s, snap);
+  crdt.record(s, legacyConflicts()); // the list older builds kept on this device alone moves into the store (and so to every device)
   return s;
 };
+/** Content stamped well ahead of this clock was held back (crdt.ts): one of your devices' date or time is off. Said once a day, in the inbox. */
+crdt.onSkew((ms) => {
+  status.note({ held: true });
+  const title = w("Your devices' clocks disagree");
+  if (library.inbox().some((n) => n.app === "utopia" && n.title === title && Date.now() - n.at < 864e5)) return;
+  library.note({ app: "utopia", title, body: w("An edit from another device is stamped about {n} h ahead of this device's clock, so sync holds it back for now. Check the date and time on your devices.", { n: Math.max(1, Math.ceil(ms / 36e5)) }) });
+});
+const legacyConflicts = () => read<Conflict[]>("utopia:conflicts", []);
 const crdtCommit = (s: MergeableStore) => {
-  const m = crdt.load(stored());
+  identify();
+  const m = crdt.load(stored()), had = new Set(crdt.open(m).map((c) => c.id));
   crdt.take(m, crdt.wire(s));
-  const merged = crdt.snapshot(m) as Snapshot, lost = crdt.lost(read("utopia:syncBase", {}), library.snapshot(), merged);
+  crdt.record(m, legacyConflicts());
+  if (began.has(s)) crdt.edit(m, began.get(s), library.snapshot(), watOf()); // what was saved while the round was away goes in, so applying the merge can't undo it
+  const merged = crdt.snapshot(m) as Snapshot, lost = crdt.open(m).filter((c) => !had.has(c.id)); // clashes this round found (crdt.ts), and the ones other devices sent
+  crdt.compact(m);
   write("utopia:crdt", m.getMergeableContent()); // the store first: if applying stops half way, the next round finds the library behind the store, not the store behind the library
+  ls().removeItem("utopia:conflicts"); // (now in the store)
   write("utopia:syncBase", library.apply(merged));
   library.lose(lost);
 };
 let lane: Promise<unknown> = Promise.resolve();
 const crdtRound = (f: (s: MergeableStore) => Promise<unknown>) =>
   (lane = lane.catch(() => undefined).then(async () => {
-    const t0 = Date.now(), s = crdtStore();
+    const t0 = Date.now(), s = crdtStore(), seen = library.snapshot();
     await f(s);
+    crdt.edit(s, seen, library.snapshot()); // what changed on this device while the round waited on the network (an app installed, an item added) goes in too: applying the merge would drop it
     crdtCommit(s);
     ls().setItem("utopia:wat", JSON.stringify(Object.fromEntries(Object.entries(read<Record<string, number>>("utopia:wat", {})).filter(([, at]) => at > t0)))); // what this round took in
   }));
 
+const dayOf = (ms: number) => new Date(ms).toLocaleDateString("en-CA");
+
 export const library = {
-  ids: () => read<string[]>("utopia:apps", []),
+  ids: () => { const l = read<unknown>("utopia:apps", []); return Array.isArray(l) ? l.filter((i): i is string => typeof i === "string") : []; }, // a damaged list is no list
   get: (id: string) => read<UtopiaPackage | null>(`utopia:pkg:${id}`, null),
   all: () => library.ids().map(library.get).filter((p): p is UtopiaPackage => !!p),
   /** Installs or updates. Refuses tampered packages, and updates not signed by the key this device first saw for the app. A changed file keeps the old one and its data in History first (`why` names it; "" when the caller kept already). */
   install(pkg: UtopiaPackage, why = "Before an update") {
+    if (!appAllowed(pkg.utopia.id) && !library.get(pkg.utopia.id)) throw new Error(`${pkg.name} can't be installed: this build allows only the apps it lists`);
+    if (!library.get(pkg.utopia.id) && library.ids().length >= (limit("maxApps") ?? Infinity)) throw new Error(`This build holds at most ${limit("maxApps")} apps: remove one first`);
     const had = library.get(pkg.utopia.id), signer = admit(pkg as Signed, library.signer(pkg.utopia.id));
     if (had && why && rev(had) !== rev(pkg)) library.keep(pkg.utopia.id, why);
+    write(`utopia:pkg:${pkg.utopia.id}`, pkg);
+    if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new Error(`${pkg.name} wasn't ${had ? "updated" : "installed"}: this device couldn't save it${had ? ", so the version you have is kept" : ""}`); // atomic: the file is stored whole before anything else changes
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
     if (had && asksMore(had.utopia, pkg.utopia)) library.revoke(pkg.utopia.id); // asks for more than you allowed: ask again
-    write(`utopia:pkg:${pkg.utopia.id}`, pkg);
     if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
   },
   signer: (id: string) => ls().getItem(`utopia:signer:${id}`) ?? "",
   /** Its publisher reported the key this app is pinned to stolen: the app stays, with a warning, until a re-signed copy arrives. */
   stolen: (id: string) => stolen(library.signer(id)),
+  /** Apps removed in the last 30 days, newest first (this device only): the file, its data as stored (a locked app's stays sealed), History and consent. A removal outlives its few seconds of Undo. */
+  trash: () => read<Trashed[]>("utopia:trash", []).filter((t) => t.at > Date.now() - 30 * 864e5),
+  /** Puts a removed app back with its data, History and place at the front of the home screen. */
+  untrash(at: number) {
+    const t = library.trash().find((x) => x.at === at);
+    if (!t) throw new Error(w("That app isn't kept any more"));
+    if (library.get(t.id)) throw new Error(w("An app with that id is installed already"));
+    library.install(t.pkg, "");
+    if (t.data !== undefined) write(`utopia:data:${t.id}`, t.data);
+    if (t.history.length) write(`utopia:history:${t.id}`, t.history);
+    if (t.granted) library.grant(t.id);
+    write("utopia:trash", library.trash().filter((x) => x.at !== at));
+    synced.forEach((f) => f());
+    library.syncSoon();
+  },
+  /** Deletes what was kept (the person chose to): it is gone for good. */
+  emptyTrash() {
+    const media = filesIn(library.trash().flatMap((t) => [t.data, t.history]));
+    ls().removeItem("utopia:trash");
+    if (media.size) void sweep(media).catch(() => undefined);
+  },
   remove(id: string) {
-    const media = filesIn([library.data(id), library.history(id)]);
-    ["pkg", "data", "grant", "signer", "history"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
+    const was = library.get(id), all = read<Trashed[]>("utopia:trash", []), keep = library.trash();
+    if (was) write("utopia:trash", [{ id, at: Math.max(Date.now(), (keep[0]?.at ?? 0) + 1), pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id) }, ...keep].slice(0, 5)); // before anything goes
+    const left = new Set(library.trash().map((t) => t.at)), media = filesIn(all.filter((t) => !left.has(t.at)).flatMap((t) => [t.data, t.history])); // what fell out of the trash (too old, or the sixth)
+    ["pkg", "data", "grant", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     forget(id); // its permission switches and use log
     forgetReminders(id);
     forgetLock(id); // its key, and its wrap in the next snapshot
@@ -144,7 +218,7 @@ export const library = {
   keep(id: string, why: string) {
     const pkg = library.get(id), data = raw(id), list = library.history(id); // a locked app's data stays sealed here too
     if (!pkg || (list[0] && JSON.stringify([list[0].pkg, list[0].data]) === JSON.stringify([pkg, data]))) return; // nothing to keep, or kept just now
-    write(`utopia:history:${id}`, [{ at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1), why, pkg, data }, ...list].slice(0, 5)); // `at` names an entry, so never twice
+    write(`utopia:history:${id}`, retain([{ at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1), why, pkg, data }, ...list])); // `at` names an entry, so never twice
   },
   /** Puts a kept version back: its data, or with `app` its file too (through install, so the publisher pin still applies). What it replaces is kept first, so a restore can be undone. */
   restore(id: string, at: number, app = false) {
@@ -161,10 +235,23 @@ export const library = {
   onSave: (f: (id: string, before: JsonObject | undefined, after: JsonObject) => void) => (saved.add(f), () => void saved.delete(f)),
   // --- home: what you use, what you pinned, and one inbox for every app's notifications ---
   usage: () => read<Record<string, { n: number; at: number }>>("utopia:usage", {}),
-  opened: (id: string) => write("utopia:usage", { ...library.usage(), [id]: { n: (library.usage()[id]?.n ?? 0) + 1, at: Date.now() } }),
+  opened(id: string, now = Date.now()) {
+    write("utopia:usage", { ...library.usage(), [id]: { n: (library.usage()[id]?.n ?? 0) + 1, at: now } });
+    const day = dayOf(now), keep = dayOf(now - 90 * 864e5);
+    write(`utopia:opens:${id}`, Object.fromEntries(Object.entries({ ...library.opens(id), [day]: (library.opens(id)[day] ?? 0) + 1 }).filter(([d]) => d >= keep)));
+  },
+  /** On-device usage (L8): how many times an app was opened each day, the last 90 days. Per device, never in a snapshot, a backup or sync; no telemetry, nothing leaves. */
+  opens: (id: string) => read<Record<string, number>>(`utopia:opens:${id}`, {}),
+  /** Opens and distinct days with an open, over the last `days` days. */
+  opensIn(id: string, days: number, now = Date.now()) {
+    const from = dayOf(now - (days - 1) * 864e5), mine = Object.entries(library.opens(id)).filter(([d]) => d >= from);
+    return { opens: mine.reduce((n, [, c]) => n + c, 0), days: mine.length };
+  },
   pinned: () => read<string[]>("utopia:pinned", []),
   pin: (id: string) => write("utopia:pinned", library.pinned().includes(id) ? library.pinned().filter((x) => x !== id) : [id, ...library.pinned()]),
-  inbox: () => read<Note[]>("utopia:inbox", []),
+  inbox: () => read<Note[]>("utopia:inbox", []).filter((n) => alive(n)),
+  /** Drops the notes about one thing (a reminder's key "app/id") that is done or gone. */
+  dropNotes: (key: string) => write("utopia:inbox", library.inbox().filter((n) => n.key !== key)),
   /** `at`: when it happened (a reminder missed while Utopia was closed keeps its own time); newest first. */
   note: (n: Omit<Note, "at">, at = Date.now()) => write("utopia:inbox", [{ ...n, at }, ...library.inbox()].sort((x, y) => y.at - x.at).slice(0, 200)),
   clearInbox: () => write("utopia:inbox", []),
@@ -209,7 +296,8 @@ export const library = {
   /** Your AI as set in Settings, or null. */
   ai: () => client(library.key(), library.model(), library.aiUrl()),
   // --- sync: the whole library as one snapshot, merged with your other devices through an encrypted relay ---
-  snapshot: (): Snapshot => ({
+  /** `vault: false` for a look that only reads (the sync status line): the vault needs the sync code, which would be made here on a fresh install. */
+  snapshot: (vault = true): Snapshot => ({
     order: library.ids(),
     apps: Object.fromEntries(library.all().map((p) => [p.utopia.id, p])),
     data: Object.fromEntries(library.ids().flatMap((id) => { const d = raw(id); return d ? [[id, d] as const] : []; })), // a locked app's sealed, as stored
@@ -218,7 +306,7 @@ export const library = {
     folders: homeFolders(read("utopia:folders", [])), // home folders (home.ts), always present: [] says they were all deleted
     ...(() => { const locks = snapLocks(library.ids()); return locks && { locks }; })(),
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
-    ...(() => { const vault = vaultOut(vaultKey()); return Object.keys(vault).length ? { vault } : {}; })(), // your secrets and connector settings, sealed
+    ...(() => { const v = vault ? vaultOut(vaultKey()) : {}; return Object.keys(v).length ? { vault: v } : {}; })(), // your secrets and connector settings, sealed
     prefs: Object.fromEntries(PREFS.flatMap((k) => { const v = ls().getItem(k); return v ? [[k, v]] : []; })), // always present: {} says "match the device" on every device
   }),
   /**
@@ -251,7 +339,7 @@ export const library = {
     });
     write("utopia:apps", took);
     takeLocks(s.locks, (id) => s.data?.[id] ?? raw(id), took);
-    if (Array.isArray(s.folders)) write("utopia:folders", homeFolders(s.folders)); // a snapshot from an older Utopia has none: keep yours
+    if (Array.isArray(s.folders) && ls().getItem("utopia:homeFrozen") !== "1") write("utopia:folders", homeFolders(s.folders)); // a frozen Home (home.ts) keeps its layout; // a snapshot from an older Utopia has none: keep yours
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
     vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
     if (s.prefs && typeof s.prefs === "object") for (const k of PREFS) { const v = s.prefs[k]; if (typeof v === "string" && v) ls().setItem(k, v); else ls().removeItem(k); } // the language you picked on another device (screens follow: library.onSynced)
@@ -299,6 +387,30 @@ export const library = {
   /** Your sync code, made on first use: the key your secrets travel under, whether sync is on or not. */
   vaultCode: (): string => { const c = syncSecret(); if (c?.code) return c.code; const code = newCode(); setSecret("sync", JSON.stringify({ relay: "", code })); return code; },
   syncedAt: () => read<number>("utopia:syncAt", 0),
+  /**
+   * Where this data is (syncStatus.ts): saved on this device, uploaded, waiting, or conflicted; for one app, or for all of them (the apps and their data:
+   * settings and secrets travel too but aren't counted). `pending` is how many cells a sync would still send.
+   */
+  dataState(id?: string, at: { snap: Snapshot; base: Snapshot; found: Conflict[] } = { snap: library.snapshot(false), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() }) {
+    const part = (s: Snapshot) => (id ? status.only(s, id) : { apps: s.apps, data: s.data });
+    const pending = status.changes(part(at.snap), part(at.base)), conflicts = at.found.filter((c) => !id || c.app === id).length;
+    return { ...status.stateOf({ on: !!library.syncConfig() || !!library.folderAt(), pending, conflicts, diag: status.diag() }), pending, conflicts };
+  },
+  /** `syncState` for every app and overall, reading the library once. */
+  dataStates() {
+    const at = { snap: library.snapshot(false), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() };
+    return { all: library.dataState(undefined, at), apps: Object.fromEntries(library.ids().map((id) => [id, library.dataState(id, at)])) };
+  },
+  /** Can the relay be reached at all (its /health), apart from whether a sync worked? Null when this sync has no relay address (Nostr, Google, a folder). */
+  async probe(): Promise<{ up: boolean; ms: number } | null> {
+    const c = library.syncConfig();
+    if (!c || !/^https?:\/\//.test(c.relay)) return null;
+    const t0 = Date.now(), up = await fetch(`${c.relay.replace(/\/$/, "")}/health`, { signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false), r = { up, ms: Date.now() - t0 };
+    status.note({ probe: r });
+    return r;
+  },
+  /** How much of the relay's per-write limit the synced data takes (set by the last relay round), if the relay said. */
+  relayFill: () => read<{ used: number; limit: number } | null>("utopia:syncSize", null),
   folderAt: () => read<number>("utopia:folderAt", 0),
   /** The order sync tries its routes (routes.ts): nearby, a known address, your relay, Nostr, your folder. A setting; the first that works ends the round. */
   routes: (): Route[] => routeList(read<unknown>("utopia:syncRoutes", null)),
@@ -333,16 +445,17 @@ export const library = {
         folder: () => library.syncFolder(ask),
       }, (r, e) => log("", "sync", `${r}: ${e instanceof Error ? e.message : "failed"}`));
       for (const id of Object.keys(library.shares())) await library.syncShared(id).catch((e) => log(id, "sync", (e as Error).message)); // one share failing doesn't stop the rest
-      if (via) { write("utopia:syncVia", via); synced.forEach((f) => f()); }
+      if (via) { write("utopia:syncVia", via); status.note({ ok: { via } }); synced.forEach((f) => f()); }
       if (!via && error) throw error;
       return !!via;
     } catch (e) {
       log("", "sync", e instanceof Error ? e.message : "sync failed");
+      status.note({ err: e });
       throw e;
     }
   },
   async syncFolder(ask = false): Promise<boolean> {
-    const s = await openFolder(ask);
+    const s = await homeStore(await openFolder(ask), library.vaultCode());
     if (!s) return false;
     // media files first, then the data naming them; never a download here (playable fetches on first use)
     const stuck = await putFiles(s, named(false), kept.get);
@@ -359,6 +472,7 @@ export const library = {
     if (!c || !io) return false; // your Google account without a token yet: a tap signs in again
     const legacy = isNostr(c.relay) ? nostrIo(c.relay, space(c.code)) : undefined; // the v1 space has its own Nostr address (sync.ts space2)
     keys[c.code] ??= space(c.code);
+    await follow(c, whoAmI()); // device keys (devicekeys.ts): a no-op until this group turns them on
     // media files first, sealed, to the storage you picked (blobs.ts); the relay carries only the data naming them
     const home = await blobHome(ask), bk = blobKey(keys[c.code].key);
     if (home) {
@@ -367,10 +481,12 @@ export const library = {
       if (big.length) log("", "sync", `${big.length} file(s) are over 25 MB and stay on this device`);
     }
     const s2 = space2(c.code), seen = `utopia:syncRev:${s2.id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
-    const v2 = `utopia:syncV2:${s2.id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
+    const moved = `utopia:syncMoved:${s2.id}@${c.relay}`, v2 = `utopia:syncV2:${s2.id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
     await crdtRound((store) => syncCrdt(io, s2, store, {
       get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))), // highest revision seen: never accept lower
       tagged: () => read<boolean>(v2, false), tag: () => write(v2, true),
+      size: (used, limit) => write("utopia:syncSize", { used, limit }), // the relay's own count, for Settings › Storage's warning before a write would be refused
+      moved: () => read<boolean>(moved, false), move: () => write(moved, true), // the v1 space's upgrade marker is confirmed
     }, undefined, legacy));
     if (home) write("utopia:blobs", await sweep(read<string[]>("utopia:blobs", []), (n) => home.remove(blobName(bk, n))));
     write("utopia:syncAt", Date.now());
@@ -382,7 +498,7 @@ export const library = {
   setNearby: (on: boolean) => write("utopia:nearby", on),
   /** This device's id for its nearby devices: random, only ever sent sealed. */
   nearId: () => read<string>("utopia:nearId", "") || (write("utopia:nearId", bytesToHex(randomBytes(8))), read<string>("utopia:nearId", "")),
-  nearSpace: () => { const c = library.syncConfig(); return c ? (keys[c.code] ??= space(c.code)) : null; },
+  nearSpace: () => { const c = library.syncConfig(); return c ? (applyKeys(c.code) ? space2(c.code) : (keys[c.code] ??= space(c.code))) : null; }, // with device keys the nearby devices share the content space too
   /** One round with another of your devices over the local network. Its own base per device, so the relay's base stays as it was. */
   async syncNear(io: Io, _peer: string): Promise<void> {
     const s = library.nearSpace();
@@ -400,16 +516,36 @@ export const library = {
     write("utopia:nearAt", Date.now());
     synced.forEach((f) => f());
   },
-  /** Changes of this device that a sync overwrote (the newer change wins, the other stays listed 90 days; a locked app's value stays sealed). */
-  conflicts: () => read<Conflict[]>("utopia:conflicts", []),
-  lose(found: Conflict[]) {
-    const had = new Set(library.conflicts().map((c) => `${c.app}\n${c.path}\n${c.at}`)), fresh = found.filter((c) => !had.has(`${c.app}\n${c.path}\n${c.at}`));
+  /** Changes two devices made to the same thing (the newer one stands, the other is kept here with it until someone settles it; a locked app's versions stay sealed). It lives in the synced store: every device lists the same. */
+  conflicts: (): Conflict[] => {
+    const raw = ls().getItem("utopia:crdt"); // read on every home render: worked out again only when the store changed
+    if (raw !== heldRaw) [heldRaw, heldList] = [raw, crdt.conflicts(crdt.load(stored()))];
+    return [...heldList, ...legacyConflicts()];
+  },
+  /** Versions that were set aside rather than merged (a backup's, at cells you also have): kept as open conflicts, like any other. */
+  keepBoth(found: Conflict[]) {
+    if (!found.length) return;
+    const s = crdtStore();
+    crdt.record(s, found);
+    crdtCommit(s);
+    library.lose(found);
+  },
+  /** Settles a conflict (conflicts.ts says how a person picks), a synced edit like any other; `unresolve` takes it back. */
+  settle(id: string, how: "keep" | "other" | "merge" | "undo", merged?: unknown) {
+    const s = crdtStore();
+    if (how === "undo") crdt.unresolve(s, id);
+    else crdt.resolve(s, id, how, merged);
+    crdtCommit(s);
+    synced.forEach((f) => f());
+    library.syncSoon();
+  },
+  /** Tells the inbox about changes two devices made to the same thing (`crdtCommit` has put both versions in the store): where, never what for a locked app. */
+  lose(fresh: Conflict[]) {
     for (const app of new Set(fresh.map((c) => c.app))) {
-      const these = fresh.filter((c) => c.app === app), shut = these.some((c) => isSealed(c.other)); // a locked app's: where, never what
-      const other = these.map((c) => (isSealed(c.other) ? c.path : typeof c.other === "string" ? c.other : JSON.stringify(c.other))).join(" · ");
-      library.note({ app, title: `Sync kept the newer ${library.get(app)?.name ?? app} entry`, body: (shut ? `It's locked, so the other version stays sealed. Both changed: ${other}` : `See the other version: ${other}`).slice(0, 300) });
+      const these = fresh.filter((c) => c.app === app), shut = these.some((c) => isSealed(c.other) || isSealed(c.keep)), name = library.get(app)?.name ?? app;
+      const where = these.map((c) => c.path).slice(0, 5).join(" · ");
+      library.note({ app, title: w("Two devices changed {name}", { name }), body: (shut ? w("It's locked, so both versions stay sealed until you unlock it. Changed: {where}", { where }) : w("Both versions are kept. Open Conflicts to choose. Changed: {where}", { where })).slice(0, 300) });
     }
-    if (fresh.length) write("utopia:conflicts", [...fresh, ...library.conflicts()].filter((c) => Date.now() - c.at <= 90 * 864e5).slice(0, 20));
   },
   nearAt: () => read<number>("utopia:nearAt", 0),
   // --- shared apps (shared.ts): one app's data on its own share code, merged with the people you share it with ---
@@ -493,7 +629,7 @@ export const library = {
   syncSoon: () => (clearTimeout(soon), (soon = setTimeout(() => void library.sync().catch(() => undefined), 1500))),
   onSynced: (f: () => void) => (synced.add(f), () => void synced.delete(f)),
   /** App sources: URLs of a JSON list of packages, or an index of listings ({name, description, utopia, url}) fetched on Get. Last fetch is kept for offline. */
-  sources: () => read<string[]>("utopia:sources", []),
+  sources: () => read<string[]>("utopia:sources", []).filter(sourceAllowed), // a build or an administrator can pin catalogs (build.ts, policy.ts)
   setSources: (s: string[]) => write("utopia:sources", s),
   repo: () => read<Listing[]>("utopia:repo", []),
   /** What the last refresh refused: a source whose index changed its signature, lost it, or went back to an older one. */
@@ -504,8 +640,13 @@ export const library = {
    */
   async refresh() {
     const before = library.repo(), warn: string[] = [];
-    const got = await Promise.all(library.sources().map((u) => fetch(u).then((r) => r.json()).then((j) => {
+    const got = await Promise.all(library.sources().filter(sourceAllowed).map((u) => fetch(u).then((r) => r.json()).then(async (j) => {
       const by = sourceKey(u, j);
+      if (by) { // a signed index with a transparency log beside it must be in that log, and the log unbroken (H088); no log: nothing to check
+        const log = await fetch(new URL("transparency.log", u)).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+        const seen = log && inLog(log, j);
+        if (seen && seen !== "ok") warn.push(seen === "broken" ? `App source ${u}'s transparency log was rewritten` : `App source ${u} gave an index its transparency log doesn't list`);
+      }
       if (by === false) return warn.push(`App source ${u} changed its signature, so it wasn't updated`), before.filter((p) => p.url?.startsWith(new URL(".", u).href));
       return ((Array.isArray(j) ? j : j.apps) as Listing[]).map((p) => (typeof p?.url === "string" ? { ...p, url: new URL(p.url, u).href, by: by || undefined } : p));
     }).catch(() => [])));

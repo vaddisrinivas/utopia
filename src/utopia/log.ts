@@ -5,6 +5,8 @@ export type Event = { at: number; app: string; kind: Kind; msg: string };
 
 const KEY = "utopia:log", MAX = 300, DAY = 86_400_000;
 /** The web build's id (scripts/pwa.mjs writes it into the page), else the native app. */
+import { CONTRACTS } from "./contracts.gen";
+
 export const build = () => (globalThis.document?.querySelector?.('meta[name="utopia-build"]') as { content?: string } | null)?.content ?? "native";
 const ls = () => globalThis.localStorage;
 
@@ -43,6 +45,7 @@ export function diagnostics(apps: { id: string; rev?: string }[], now = Date.now
   const t = (n: number) => new Date(n).toISOString();
   return [
     `Utopia ${build()} · ${t(now)}`,
+    "Contracts:", ...CONTRACTS.map(([id, v]) => `  ${id} ${v}`),
     "Apps:", ...apps.map((a) => `  ${a.id} ${a.rev ?? "no rev"}`),
     "Events:", ...events().map((e) => `  ${t(e.at)} ${e.app || "-"} ${e.kind} ${e.msg}`),
   ].join("\n");

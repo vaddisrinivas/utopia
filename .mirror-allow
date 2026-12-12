@@ -1,0 +1,6 @@
+# Fake addresses in tests and fixtures, and library authors in vendored files: allowed in a public snapshot (scripts/mirror.sh).
+a@b.co
+example@gmail.com
+salt@notations.openpgpjs.org
+i@izs.me
+hello@fernhill.exa

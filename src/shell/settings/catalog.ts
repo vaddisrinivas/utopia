@@ -26,6 +26,8 @@ export type SectionMeta = { id: string; title: string; keywords: string; categor
  */
 export const SECTION_META: SectionMeta[] = [
   { id: "storage", category: "data", icon: "folder", title: "Storage", summary: "Where your apps and data live", keywords: "space disk device folder webdav drive google account sign in client json passkey drime relay nostr sync code pair scan join shared link save location browser storage" },
+  { id: "devices", category: "data", icon: "devices", title: "Devices", summary: "Remove a lost device, add a new one", keywords: "device keys remove lost stolen approve enrol join recovery key per-device sync code security" },
+  { id: "sync", category: "data", icon: "sync", title: "Sync", summary: "Where your data is, and why it is waiting", keywords: "sync status uploaded waiting offline conflict conflicted diagnostics relay reachable pending changes last error copy diagnostics" },
   { id: "backup", category: "data", icon: "backup", title: "Backup", summary: "Back up and restore", keywords: "export restore copy safety automatic daily weekly onedrive dropbox encrypt seal sync code merge replace import" },
   { id: "connections", category: "data", icon: "link", title: "Connections", summary: "Your MCP servers", keywords: "accounts link oauth integrations services connectors sign in mcp server composio pipedream nango tailnet relay send through" },
   { id: "import", category: "data", icon: "file-download", title: "Import", summary: "From Notion, Keep, Todoist or CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
@@ -46,6 +48,7 @@ export const SECTION_META: SectionMeta[] = [
   { id: "lock", category: "privacy", icon: "lock", title: "One app only", summary: "Lock Utopia to a single app", keywords: "lock kiosk single exit code pin focus child touch id windows hello guided access" },
 
   { id: "appearance", category: "look", icon: "palette", title: "Appearance", summary: "Light or dark, colour, font", keywords: "theme dark light mode accent colour color display font density" },
+  { id: "design", category: "look", icon: "style", title: "Design", summary: "Every colour, size and component", keywords: "style guide tokens components themes high contrast light dark accent typography spacing elevation motion", href: "/design" },
   { id: "accessibility", category: "look", icon: "accessibility-new", title: "Accessibility", summary: "Text size, contrast, motion", keywords: "text size scale high contrast reduce motion vision legible large a11y" },
   { id: "language", category: "look", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
 

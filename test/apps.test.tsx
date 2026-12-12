@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The admission gate for every app in apps/: static check, then render every screen and press every button.
+import { catalogApps } from "../scripts/lib/catalog";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { readFileSync, readdirSync } from "node:fs";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { check, lint, parsePackage, surfaces } from "../src/utopia/package";
@@ -9,8 +9,8 @@ import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(cleanup);
-const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();
-const catalog = new Map(files.map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8"))).map((p) => [p.utopia.id, p]));
+const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p])); // full files and presets, expanded
+const files = [...catalog.keys()].map((id) => `${id}.utopia.json`);
 const byId = (app: string) => catalog.get(app); // a consumer's provider, among the catalog
 const only = process.env.APPS?.split(",");
 /** lint() warnings don't fail the gate; it prints how many of each kind, with one example. */
@@ -47,7 +47,7 @@ export async function smoke(pkg: ReturnType<typeof parsePackage>) {
 }
 
 describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith(o))))("%s", (file) => {
-  const pkg = JSON.parse(readFileSync(`apps/${file}`, "utf8"));
+  const pkg = catalog.get(file.replace(/\.utopia\.json$/, ""))!;
   it("passes the format check", () => {
     expect(check(pkg)).toEqual([]);
     const warnings = lint(pkg, byId);

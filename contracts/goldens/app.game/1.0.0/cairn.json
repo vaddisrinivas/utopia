@@ -1,0 +1,263 @@
+{
+ "seed": 7,
+ "world": {
+  "w": 320,
+  "h": 480,
+  "background": "#1b2a41",
+  "gravity": [
+   0,
+   900
+  ]
+ },
+ "values": {
+  "placed": 0,
+  "last": -1
+ },
+ "entities": [
+  {
+   "id": "base",
+   "tags": [
+    "base"
+   ],
+   "sprite": {
+    "shape": "rect",
+    "fill": "#3d5a80",
+    "stroke": "#98c1d9"
+   },
+   "x": 160,
+   "y": 450,
+   "w": 150,
+   "h": 24,
+   "body": {
+    "type": "static",
+    "friction": 0.9
+   }
+  },
+  {
+   "id": "crane",
+   "tags": [
+    "crane"
+   ],
+   "sprite": {
+    "shape": "glyph",
+    "glyph": "⚓"
+   },
+   "x": 160,
+   "y": 40,
+   "w": 30,
+   "z": 5
+  }
+ ],
+ "templates": {
+  "stone": {
+   "tags": [
+    "block"
+   ],
+   "sprite": {
+    "shape": "rect",
+    "fill": "#e0a96d",
+    "stroke": "#7a4b27",
+    "width": 2
+   },
+   "x": {
+    "@path": "/e/crane/x"
+   },
+   "y": 72,
+   "w": {
+    "@call": "randInt",
+    "args": {
+     "min": 58,
+     "max": 84
+    }
+   },
+   "h": 24,
+   "body": {
+    "type": "dynamic",
+    "friction": 0.9,
+    "bounce": 0.05,
+    "density": 1
+   }
+  }
+ },
+ "sounds": {
+  "drop": {
+   "hz": 330,
+   "ms": 70,
+   "wave": "triangle"
+  },
+  "fall": {
+   "hz": 120,
+   "ms": 300,
+   "wave": "square"
+  },
+  "won": {
+   "hz": 660,
+   "ms": 260
+  }
+ },
+ "input": [
+  {
+   "from": "tap",
+   "to": "drop"
+  },
+  {
+   "from": "key:ArrowDown",
+   "to": "drop"
+  },
+  {
+   "from": "key: ",
+   "to": "drop"
+  },
+  {
+   "from": "swipe:down",
+   "to": "drop"
+  },
+  {
+   "from": "pad:button:0",
+   "to": "drop"
+  }
+ ],
+ "rules": [
+  {
+   "every": "tick",
+   "for": "crane",
+   "then": [
+    {
+     "set": "/self/x",
+     "to": {
+      "@call": "add",
+      "args": {
+       "a": 160,
+       "b": {
+        "@call": "mul",
+        "args": {
+         "a": 110,
+         "b": {
+          "@call": "sin",
+          "args": {
+           "a": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/time"
+             },
+             "b": 1.6
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "on": "input",
+   "name": "drop",
+   "if": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@path": "/time"
+       },
+       "b": {
+        "@path": "/v/last"
+       }
+      }
+     },
+     "b": 0.7
+    }
+   },
+   "then": [
+    {
+     "spawn": "stone"
+    },
+    {
+     "inc": "/v/placed"
+    },
+    {
+     "set": "/v/last",
+     "to": {
+      "@path": "/time"
+     }
+    },
+    {
+     "sound": "drop"
+    },
+    {
+     "score": 10
+    }
+   ]
+  },
+  {
+   "every": "tick",
+   "for": "block",
+   "if": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/self/y"
+     },
+     "b": 520
+    }
+   },
+   "then": [
+    {
+     "sound": "fall"
+    },
+    {
+     "lose": true
+    }
+   ]
+  },
+  {
+   "when": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "gte",
+       "args": {
+        "a": {
+         "@path": "/v/placed"
+        },
+        "b": 10
+       }
+      },
+      {
+       "@call": "lt",
+       "args": {
+        "a": {
+         "@call": "max",
+         "args": {
+          "list": {
+           "@path": "/tag/block"
+          },
+          "field": "vy"
+         }
+        },
+        "b": 15
+       }
+      }
+     ]
+    }
+   },
+   "then": [
+    {
+     "sound": "won"
+    },
+    {
+     "score": 100
+    },
+    {
+     "win": true
+    }
+   ]
+  }
+ ]
+}

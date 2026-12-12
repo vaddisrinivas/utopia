@@ -26,7 +26,7 @@ function look(c: Cmd, key: string) {
 }
 
 /** Seconds since mount while `on` (a shader's `animate`); still at 0 otherwise. */
-export function useClock(on: boolean) {
+function useClock(on: boolean) {
   const [t, setT] = useState(0);
   useEffect(() => {
     if (!on) return;
@@ -69,12 +69,15 @@ function Cmds({ cmds, font, time, path = "" }: { cmds: Cmd[]; font: Fonts; time:
 const animated = (cmds: Cmd[]): boolean => cmds.some((c) => (c.t === "shader" && !!c.animate) || (c.t === "group" && animated(c.draw as Cmd[])));
 
 /** The commands as Skia elements: in a Canvas on screen, and drawn off screen for a picture (picture.ts). */
+/** @public loaded on demand by packages/native/picture.tsx */
 export const Scene = ({ cmds, font, time = 0 }: { cmds: Cmd[]; font: Fonts; time?: number }) => <Cmds cmds={cmds} font={font} time={time} />;
+/** @public loaded on demand by packages/native/picture.tsx */
 export const SvgScene = ({ xml, w, h }: { xml: string; w: number; h: number }) => {
   const svg = useMemo(() => Skia.SVG.MakeFromString(xml), [xml]);
   return svg ? <ImageSVG svg={svg} x={0} y={0} width={w} height={h} /> : <Fill color="transparent" />;
 };
 /** Any size of the one bundled typeface (Liberation Sans). */
+/** @public loaded on demand by game.tsx (GameView) */
 export function useSizes(): Fonts {
   const face = useTypeface(require("../../assets/fonts/LiberationSans-Regular.ttf"));
   return useCallback((size: number) => (face ? Skia.Font(face, size) : null), [face]);

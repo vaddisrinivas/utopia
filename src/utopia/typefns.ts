@@ -33,6 +33,15 @@ const need = <T,>(v: T | undefined, what: string): T => { if (!v) throw new Expr
 const bad = (fn: string, why: string): never => { throw new ExpressionError(`${fn}: ${why}`); };
 const s = (v: unknown) => (v == null ? "" : String(v));
 const zoneOf = (z: unknown) => (z ? s(z) : Intl.DateTimeFormat().resolvedOptions().timeZone);
+const OK = { valid: true };
+const luhn = (v: string) => /^\d{12,19}$/.test(v) && [...v].reverse().reduce((t, c, i) => t + (i % 2 ? (+c * 2 > 9 ? +c * 2 - 9 : +c * 2) : +c), 0) % 10 === 0;
+const gs1 = (v: string) => /^(\d{8}|\d{12,14})$/.test(v) && (10 - ([...v.slice(0, -1)].reverse().reduce((t, c, i) => t + +c * (i % 2 ? 1 : 3), 0) % 10)) % 10 === +v.at(-1)!;
+const ID_CHECKS: Record<string, (v: string) => boolean> = {
+  luhn, gs1, ean13: (v) => v.length === 13 && gs1(v), isbn13: (v) => /^97[89]/.test(v) && v.length === 13 && gs1(v),
+  isbn10: (v) => /^\d{9}[\dXx]$/.test(v) && [...v].reduce((t, c, i) => t + (/x/i.test(c) ? 10 : +c) * (10 - i), 0) % 11 === 0,
+  iban: (v) => /^[A-Za-z]{2}\d{2}[A-Za-z0-9]{11,30}$/.test(v) && BigInt([...(v.slice(4) + v.slice(0, 4)).toUpperCase()].map((c) => (/\d/.test(c) ? c : String(c.charCodeAt(0) - 55))).join("")) % 97n === 1n,
+  uuid: (v) => /^[0-9a-f]{32}$/i.test(v),
+};
 const f = (run: (a: Row, ctx: { locale?: string }) => unknown, returnType: A2uiFunction["returnType"] = "any"): A2uiFunction => ({ returnType, run: (a, ctx) => run(a, ctx ?? {}) });
 
 // ---- money: amounts are decimal strings; half-even rounding by default
@@ -103,7 +112,7 @@ const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new (Intl as un
 const FALLBACK = /\P{M}(?:\p{M}*?[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u200D]\p{L})*\p{M}*/gu;
 /** The text's user-perceived characters ("తెలుగు" is 3, a family emoji is 1). */
 export const graphemes = (t: string, segmenter = seg): string[] => (segmenter ? [...segmenter.segment(t)].map((x) => x.segment) : t.match(FALLBACK) ?? []);
-export const hasSegmenter = !!seg;
+const hasSegmenter = !!seg;
 
 /** Phones: libphonenumber-js min metadata (checks length and prefix per country, not that the line exists). */
 const phone = (fn: string, v: unknown, country: unknown): PhoneNumber | undefined => {
@@ -159,6 +168,12 @@ export const typeFunctions: Record<string, A2uiFunction> = {
     const T = need(L.tmp, "date");
     try { return T.Instant.from(s(value)).toZonedDateTimeISO(zoneOf(zone)).toPlainDateTime().toString({ smallestUnit: "minute" }); } catch { return bad("dateIn", `"${s(value)}" is not an instant (2027-03-14T09:30:00Z) or "${zoneOf(zone)}" is not a zone`); }
   }, "string"),
+  // validators: {valid, code, message}, as input checks (@checks) or in a rule; an empty value is left to `required`
+  phoneCheck: f(({ value, country }) => (s(value) === "" || phone("phoneCheck", value, country)?.isValid() ? OK : { valid: false, code: "INVALID_PHONE", message: "Enter a valid phone number" }), "validationResult"),
+  moneyCheck: f(({ value, min, max }) => { const v = s(value).trim(); if (v === "") return OK; const d = need(L.dec, "money"); let n; try { n = new d(v.replace(/,/g, "")); } catch { return { valid: false, code: "NOT_AN_AMOUNT", message: "Enter an amount like 12.50" }; } return min != null && n.lt(s(min)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at least ${s(min)}` } : max != null && n.gt(s(max)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at most ${s(max)}` } : OK; }, "validationResult"),
+  dateRangeCheck: f(({ from, to, min }) => { const a = s(from), b = s(to); if (!a || !b) return OK; if (b < a) return { valid: false, code: "END_BEFORE_START", message: "The end can't be before the start" }; if (min != null && (Date.parse(b) - Date.parse(a)) / 864e5 < Number(min)) return { valid: false, code: "TOO_SHORT", message: `Must span at least ${s(min)} days` }; return OK; }, "validationResult"),
+  urlCheck: f(({ value }) => { const v = s(value).trim(); if (v === "") return OK; try { return /^https?:$/.test(new URL(v).protocol) && new URL(v).hostname.includes(".") ? OK : { valid: false, code: "INVALID_URL", message: "Enter a web address like https://example.com" }; } catch { return { valid: false, code: "INVALID_URL", message: "Enter a web address like https://example.com" }; } }, "validationResult"),
+  idCheck: f(({ value, kind }) => { const v = s(value).replace(/[\s-]/g, ""), k = s(kind); if (v === "") return OK; if (!(k in ID_CHECKS)) bad("idCheck", `kind is ${Object.keys(ID_CHECKS).join(", ")}`); return ID_CHECKS[k](v) ? OK : { valid: false, code: "INVALID_ID", message: `Not a valid ${k}` }; }, "validationResult"),
   // phone
   /** {valid, e164, national, international, country, ext} or null when it isn't a phone number. A number with no +: pass `country` ("IN"). */
   phoneParse: f(({ value, country }) => { const p = phone("phoneParse", value, country); return p ? { valid: p.isValid(), e164: p.number, national: p.formatNational(), international: p.formatInternational(), country: p.country ?? "", ext: p.ext ?? "" } : null; }),
@@ -201,6 +216,11 @@ export const TYPE_DOC: [string, string][] = [
   ["dateIn(value, zone)", "an instant as local \"2027-03-14T09:30\""],
   ["phoneParse(value, country?)", "{valid, e164, national, international, country, ext} or null (min metadata: checks length and prefix, not that the line exists)"],
   ["phoneValid(value, country?)", "true or false"],
+  ["phoneCheck(value, country?)", "a check for a phone input (empty is left to required): {valid, code INVALID_PHONE, message}"],
+  ["moneyCheck(value, min?, max?)", "a check for an amount: NOT_AN_AMOUNT or OUT_OF_RANGE"],
+  ["dateRangeCheck(from, to, min?)", "a check that the end isn't before the start (END_BEFORE_START), and spans min days"],
+  ["urlCheck(value)", "a check for an http(s) address: INVALID_URL"],
+  ["idCheck(value, kind)", "a check digit: luhn, gs1, ean13, isbn10, isbn13, iban or uuid (32 hex digits, dashes ignored): INVALID_ID"],
   ["phoneFormat(value, country?, format?)", "international (default), national, e164, rfc3966; not a phone: the text back"],
   ["unitConvert(value, from, to)", "number; unknown or incompatible units (kg to m) fail with a clear error"],
   ["unitFormat(value, from, to?, digits?)", "\"5.2 km\""],
@@ -215,9 +235,10 @@ const ARGS: Record<string, [string[], string[]]> = {
   dateKind: [["value"], []], dateAdd: [["value", "by"], ["zone"]], dateSub: [["value", "by"], ["zone"]], dateDiff: [["from", "to"], ["unit", "zone"]], dateAt: [["value", "zone"], ["resolve"]], dateIn: [["value", "zone"], []],
   phoneParse: [["value"], ["country"]], phoneValid: [["value"], ["country"]], phoneFormat: [["value"], ["country", "format"]],
   unitConvert: [["value", "from", "to"], []], unitFormat: [["value", "from"], ["to", "digits", "locale"]],
+  phoneCheck: [["value"], ["country"]], moneyCheck: [["value"], ["min", "max"]], dateRangeCheck: [["from", "to"], ["min"]], urlCheck: [["value"], []], idCheck: [["value", "kind"], []],
   textLen: [["value"], []], textCut: [["value", "max"], ["ellipsis"]], textSort: [["list"], ["by", "locale", "desc"]],
 };
-const WORDS: Record<string, [arg: string, words: string[]]> = { moneyRound: ["mode", Object.keys(MODES)], dateAt: ["resolve", ["earlier", "later", "reject"]], phoneFormat: ["format", ["international", "national", "e164", "rfc3966"]] };
+const WORDS: Record<string, [arg: string, words: string[]]> = { moneyRound: ["mode", Object.keys(MODES)], dateAt: ["resolve", ["earlier", "later", "reject"]], phoneFormat: ["format", ["international", "national", "e164", "rfc3966"]], idCheck: ["kind", Object.keys(ID_CHECKS)] };
 
 /** Problems in calls to the type functions anywhere in an app file: a misspelt name, a missing or unknown argument, a word an argument doesn't take (literal values only). `own`: the app's own function names, never flagged. */
 export function typeCallProblems(app: unknown, own: string[] = []): string[] {
@@ -227,7 +248,7 @@ export function typeCallProblems(app: unknown, own: string[] = []): string[] {
     if (Array.isArray(v)) return v.forEach(walk);
     if (!v || typeof v !== "object") return;
     const o = v as Row, name = o["@call"];
-    if (typeof name === "string" && /^(money|date|phone|unit|text)[A-Z]/.test(name) && !own.includes(name)) {
+    if (typeof name === "string" && /^(money|date|phone|unit|text|url|id)[A-Z]/.test(name) && !own.includes(name)) {
       const a = ARGS[name], args = o.args && typeof o.args === "object" ? (o.args as Row) : {};
       if (!a) { const m = near(name); if (m) out.push(`${name}: no such function; did you mean ${m}?`); }
       else {

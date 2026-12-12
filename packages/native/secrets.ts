@@ -7,8 +7,8 @@ import { saveFailed } from "../../src/utopia/storage";
  * snapshot's vault (vault.ts), each sealed with your sync code's key. `google`: your Google OAuth client (drive.ts googleClient); `googleRefresh`: phones' Google refresh token (googleNative.ts), this device only.
  * Phones also keep each locked app's key here (`lock.<app id>`, applock.ts): read fresh each time, so it leaves memory on relock.
  */
-export type Secret = "key" | "sync" | "dav" | "drime" | "conn" | "share" | "hook" | "google" | "googleRefresh" | "clouds" | `lock.${string}`;
-const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook", "google", "clouds"];
+export type Secret = "key" | "sync" | "dav" | "drime" | "conn" | "share" | "hook" | "google" | "googleRefresh" | "clouds" | "devices" | `lock.${string}`;
+const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook", "google", "clouds", "devices"];
 const opts = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }; // never restored onto another phone
 const id = (n: Secret) => `utopia.${n}`; // Secure Store keys take letters, digits, . - _
 const old = (n: Secret) => `utopia:${n}`; // where earlier versions kept it

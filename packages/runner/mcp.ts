@@ -31,17 +31,19 @@ export type McpDeps = {
   info?: { name: string; version: string };
 };
 
+/** The version of the tool schemas Utopia offers over MCP (semver): a new optional argument or tool is a minor bump, a removed or retyped one a major. test/mcp.test.ts snapshots the schemas, so a change cannot go out unversioned (docs/guide/mcp.md). */
+export const MCP_SCHEMA_VERSION = "1.0.0";
 export type McpTool = { name: string; description: string; inputSchema: Record<string, unknown> };
 export type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
 
 /** A registry arg type → a JSON Schema type (best effort; most land as strings). */
-const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string" };
+const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string", id: "string" };
 const text = (s: string): McpContent => ({ content: [{ type: "text", text: s }] });
 const toolError = (s: string): McpContent => ({ content: [{ type: "text", text: s }], isError: true });
 
 /** The tools and what calling one does, transport-free. `tools()` is the live tool list. Auth is the HTTP layer's job. */
 export function makeMcpServer(deps: McpDeps) {
-  const info = deps.info ?? { name: "utopia", version: "1" };
+  const info = deps.info ?? { name: "utopia", version: MCP_SCHEMA_VERSION };
   const okApps = () => deps.apps().filter((a) => deps.allowed(a.id));
 
   /** `app.action` carries letters/digits/_ on each side and a single dot, so this split is unambiguous. */

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { check, KEYS, LEVEL, lint, type UtopiaPackage } from "../src/utopia/package";
 
@@ -53,8 +53,8 @@ describe("minimum Utopia level", () => {
 describe("apps/ accessibility counts", () => {
   it("measures", () => {
     const hit = { button: 0, image: 0 }, total = { button: 0, image: 0 };
-    for (const f of readdirSync("apps").filter((f) => f.endsWith(".utopia.json"))) {
-      const w = a11y(JSON.parse(readFileSync(`apps/${f}`, "utf8")));
+    for (const app of catalogApps()) {
+      const w = a11y(app);
       const b = w.filter((x) => x.startsWith("icon button")).length, i = w.length - b;
       hit.button += b > 0 ? 1 : 0; hit.image += i > 0 ? 1 : 0; total.button += b; total.image += i;
     }

@@ -56,7 +56,7 @@ const per = <T,>(cache: Map<string, { at: unknown[]; v: T }>, app: UtopiaPackage
   return v;
 };
 
-const SKIP = ["view", "ui", "draft", "stats", "$apps"];
+const SKIP = ["view", "ui", "draft", "stats", "$apps", "$model"];
 /** An app's lists as stored (the ones search and Coming up read). */
 export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? initialData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
 
@@ -72,7 +72,7 @@ export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
   }));
 
 /** `pic` is what a picture line draws (the `picture` native's arguments); the phone turns it into `image`, a file the widget shows. */
-export type Stat = { label: string; value: string; pct?: number; pic?: Draw & { values?: unknown; data?: unknown }; image?: string };
+type Stat = { label: string; value: string; pct?: number; pic?: Draw & { values?: unknown; data?: unknown }; image?: string };
 export type Widget = { app: UtopiaPackage; stats: Stat[] };
 const fmt = (v: unknown, unit = "") => (typeof v === "number" ? `${+v.toFixed(v < 10 ? 1 : 0)}` : String(v ?? "–")) + unit;
 
@@ -231,12 +231,24 @@ export type HomeStyle = keyof typeof HOMES;
 export const homeStyle = (): HomeStyle => (globalThis.localStorage.getItem("utopia:home") as HomeStyle) || "springboard";
 
 // --- folders: { id, name, apps } on the home screen, kept with the home order so they sync (snapshot, folder index, backup) ---
-const FOLDERS = "utopia:folders", homes = new Set<() => void>();
+const FOLDERS = "utopia:folders", ARCHIVED = "utopia:archived", FROZEN = "utopia:homeFrozen", homes = new Set<() => void>();
 const tell = () => homes.forEach((f) => f());
 /** Screens that show folders or pins redraw when either changes. */
 export const onHome = (f: () => void) => (homes.add(f), () => void homes.delete(f));
 const put = (all: HomeFolder[]) => (globalThis.localStorage.setItem(FOLDERS, JSON.stringify(homeFolders(all))), library.syncSoon(), tell());
 const clean = (n: string) => Array.from(n.trim().replace(/\s+/g, " ")).slice(0, 40).join("");
+/** Apps put away: off Home's grid and lists, still found by search and openable, with their data and reminders as they were. This device only. */
+export const archived = (): string[] => { try { const l = JSON.parse(globalThis.localStorage.getItem(ARCHIVED) ?? "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+export function setArchived(id: string, on: boolean) {
+  globalThis.localStorage.setItem(ARCHIVED, JSON.stringify(on ? [...new Set([...archived(), id])] : archived().filter((x) => x !== id)));
+  tell();
+}
+/** A frozen Home keeps its layout (pins, folders, order) as you left it: a sync from another device, the assistant, a workflow or voice cannot move anything; only you, by hand, here. */
+export const homeFrozen = (): boolean => globalThis.localStorage.getItem(FROZEN) === "1";
+export function freezeHome(on: boolean) {
+  if (on) globalThis.localStorage.setItem(FROZEN, "1"); else globalThis.localStorage.removeItem(FROZEN);
+  tell();
+}
 /** Your folders. A removed app keeps its place in one, so Undo (or getting it again) puts it back there; screens show installed apps only. */
 export const folders = (): HomeFolder[] => {
   try {

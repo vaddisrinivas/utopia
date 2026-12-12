@@ -1,0 +1,192 @@
+{
+  "name": "Recently removed",
+  "description": "Removed apps are kept here, with their data, on this device for 30 days. Then they are deleted for good.",
+  "utopia": {
+    "v": 1,
+    "id": "sys-removed",
+    "icon": "🗑️",
+    "actions": {
+      "restore": [
+        {
+          "native": "sys.removed.restore",
+          "args": {
+            "at": {
+              "@path": "/$event/at"
+            }
+          },
+          "into": "/error"
+        }
+      ],
+      "empty": [
+        {
+          "native": "sys.removed.empty"
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "error": []
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "intro",
+              "error",
+              "empty",
+              "items",
+              "emptyRow"
+            ]
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Removed apps are kept here, with their data, on this device for 30 days. Then they are deleted for good."
+          },
+          {
+            "id": "error",
+            "component": "Column",
+            "children": {
+              "componentId": "banner",
+              "path": "/error"
+            }
+          },
+          {
+            "id": "banner",
+            "component": "Card",
+            "child": "bannerText",
+            "@accessibility": {
+              "live": "assertive"
+            }
+          },
+          {
+            "id": "bannerText",
+            "component": "Text",
+            "text": {
+              "@path": "msg"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Column",
+            "children": {
+              "componentId": "emptyText",
+              "path": "/$sys/removed/empty"
+            }
+          },
+          {
+            "id": "emptyText",
+            "component": "Text",
+            "variant": "caption",
+            "align": "center",
+            "text": "Nothing removed lately."
+          },
+          {
+            "id": "items",
+            "component": "Column",
+            "children": {
+              "componentId": "card",
+              "path": "/$sys/removed/items"
+            }
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "child": "row"
+          },
+          {
+            "id": "row",
+            "component": "Row",
+            "align": "center",
+            "children": [
+              "info",
+              "restoreBtn"
+            ]
+          },
+          {
+            "id": "info",
+            "component": "Column",
+            "weight": 1,
+            "children": [
+              "name",
+              "sub"
+            ]
+          },
+          {
+            "id": "name",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            }
+          },
+          {
+            "id": "sub",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "sub"
+            }
+          },
+          {
+            "id": "restoreBtn",
+            "component": "Button",
+            "variant": "primary",
+            "child": "restoreText",
+            "@accessibility": {
+              "label": {
+                "@path": "label"
+              }
+            },
+            "action": {
+              "event": {
+                "name": "restore",
+                "context": {
+                  "at": {
+                    "@path": "at"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "restoreText",
+            "component": "Text",
+            "text": "Restore"
+          },
+          {
+            "id": "emptyRow",
+            "component": "Column",
+            "children": {
+              "componentId": "emptyBtn",
+              "path": "/$sys/removed/any"
+            }
+          },
+          {
+            "id": "emptyBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "emptyBtnText",
+            "action": {
+              "event": {
+                "name": "empty"
+              }
+            }
+          },
+          {
+            "id": "emptyBtnText",
+            "component": "Text",
+            "text": "Delete them all for good"
+          }
+        ]
+      }
+    }
+  ]
+}

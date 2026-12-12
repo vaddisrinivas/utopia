@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "macId": {
+      "type": "string"
+    },
+    "scheme": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[^/]+\\/[^/]+$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {}
+    },
+    "google": {
+      "type": "object",
+      "properties": {
+        "web": {
+          "type": "string"
+        },
+        "ios": {
+          "type": "string"
+        },
+        "android": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "web",
+        "ios",
+        "android"
+      ],
+      "additionalProperties": {}
+    },
+    "pushProjectId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "slug",
+    "id",
+    "macId",
+    "scheme",
+    "domain",
+    "repo",
+    "sources",
+    "google",
+    "pushProjectId"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/build.brand/1.0.0.schema.json"
+}

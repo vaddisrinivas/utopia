@@ -1,0 +1,1 @@
+{ "id": "dose-logged", "name": "Tell me when a dose is ticked", "on": "med-daily-doses/log", "then": "notify", "text": "{name} {status}", "enabled": false }

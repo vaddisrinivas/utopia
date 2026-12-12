@@ -4,7 +4,8 @@
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { check, initialData, lint, type UtopiaPackage } from "../src/utopia/package";
-import { forge, type Spec } from "../packages/forge/forge";
+import { forge, variantsOf, type Spec } from "../packages/forge/forge";
+import { forgePlay, playVariants, type PlaySpec } from "../packages/forge/play";
 
 /** --rebuild: give apps forged before a forge change what it now adds, without re-forging them (many were edited or improved since):
  * the widget and shares, each only if the app has none and the data it names is there, and only if the app stays valid and lint-clean. */
@@ -43,10 +44,11 @@ if (process.argv[1]?.endsWith("forge.mts") && process.argv.includes("--rebuild")
       if (seen.has(spec.id) || ["food", "habits"].includes(spec.id)) continue;
       seen.add(spec.id);
       try {
-        const pkg = forge(spec, kit);
+        const pkg = "play" in spec ? forgePlay(spec as unknown as PlaySpec) : forge(spec, kit);
         const problems = [...check(pkg), ...lint(pkg as unknown as UtopiaPackage).filter((w) => /^(lists|accepts) /.test(w))]; // a seed that doesn't fit its own fields ("2026-12-010"), or an accepts naming a field it lacks, is the spec's bug
         if (problems.length) throw new Error(problems.slice(0, 3).join("; "));
         writeFileSync(`apps/${spec.id}.utopia.json`, JSON.stringify(pkg));
+        for (const [id, preset] of Object.entries("play" in spec ? playVariants(spec as unknown as PlaySpec) : variantsOf(spec, kit))) writeFileSync(`apps/presets/${id}.preset.json`, JSON.stringify(preset)); // its other ways, as presets of it
         ok++;
       } catch (e) {
         console.error(`✗ ${spec.id}: ${(e as Error).message}`);

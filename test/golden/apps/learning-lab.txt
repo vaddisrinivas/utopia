@@ -1,0 +1,751 @@
+# learning-lab — Learning Lab
+
+## data
+start #575a3d8147 settings:object stats:object courses:[3] lessons:[5] cards:[10] reviews:[28] quizzes:[2] questions:[7] attempts:[3] progress:[3] assignments:[2] students:[3] picks:[0] nav:[6] draft:object ui:object $model:object $t:object courseOpts:[3] quizOpts:[2] view:object
+computed /courseOpts = [{"label":"Hindi for beginners","value":"co1"},{"label…#7338a932d7
+computed /quizOpts = [{"label":"States of matter check","value":"z1"},{"lab…#984201bf7d
+computed /view/due = []
+computed /view/cur = ∅
+computed /view/s/due = 0
+computed /view/s/deckDue = 0
+computed /view/streak = 0
+computed /view/s/lessons = 5
+computed /view/s/done = 3
+computed /view/s/avg = 69
+computed /view/s/mature = 1
+computed /view/s/cards = 10
+computed /view/attempts = [{"date":"2026-12-03","id":"at1","max":5,"pct":60,"qti…#70432fdd2f
+computed /view/allAttempts = [{"date":"2026-12-10","id":"at3","max":5,"pct":80,"qti…#84cf9a58fb
+computed /view/cards = [{"back":"thank you","course":"co1","due":"2026-12-12"…#ee77c3e267
+computed /view/courses = [{"about":"Greetings, numbers and the market.","id":"c…#6c53466cdf
+computed /view/co/lessons = [{"body":"# Greetings\n\n**नमस्ते** (namaste) is the a…#4bd0090e5f
+computed /view/co/quizzes = [{"course":"co3","id":"z1","pass":60,"title":"States o…#3372a1bee9
+computed /view/co/title = "Hindi for beginners"
+computed /view/co/done = 3
+computed /view/co/all = 5
+computed /view/co/cards = 10
+computed /view/ls/title = "Greetings"
+computed /view/ls/body = "# Greetings\n\n**नमस्ते** (namaste) is the all-purpos…#5d423c2a46
+computed /view/ls/done = true
+computed /view/qz/title = "States of matter check"
+computed /view/qz/pass = 60
+computed /view/qz/n = 4
+computed /view/qz/questions = [{"a":"Solid","answer":"A","b":"Liquid","c":"Gas","d":…#4115b2ce64
+computed /view/qz/pct = 0
+computed /view/qz/ok = false
+computed /view/qz/answered = 0
+computed /view/reviewHeat = [{"card":"c1","date":"2026-11-24","id":"rv0a","q":4,"s…#bb4dd514ba
+computed /view/roster = [{"id":"st1","name":"Learner"},{"id":"st2","name":"Aar…#ef650bd45c
+computed /view/s/classAttempts = 3
+computed /view/perStudent = [{"label":"Learner","value":3}]
+computed /view/due7 = 0
+reload same; reopen same
+without /settings: filled
+migrate 0→1: /$golden = 155; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    List#list7 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button6 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text5 text="Home"
+        … 5 more rows #c132bf29f7
+    Text#text8 text="# Learn a little every day"
+    Row#sharebar9 align="center"
+      List#sharebar9__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar9__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar9__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar9__bt text="👥 Invite"
+    Row#row13 align="center"
+      Stat#stat10 label="Day streak" value=0 weight=1
+      Stat#stat11 label="Due today" value=0 weight=1
+      Stat#stat12 label="Quiz average %" value=69 weight=1
+    Text#text4 text="All caught up. Come back tomorrow." color="good"
+    Row#row18 align="center"
+      Button#button15 variant="primary" action=deck_review{"id":""}
+        Text#text14 text="Review"
+      Button#button17 variant="borderless" action=go{"to":"courses"}
+        Text#text16 text="Courses"
+    Ring#ring1 value=3 max=5 size=90 label="3 of 5 lessons"
+    Plot#plot3 variant="line" title="Quiz scores (%)" data=[{"date":"2026-12-03","id":"at1","max":5,"pct":60,"qti…#70432fdd2f labelKey="date" valueKey="pct" @accessibility={"label":"Quiz scores over time"}
+    Heatmap#heatmap2 title="Days you studied" data=[{"card":"c1","date":"2026-11-24","id":"rv0a","q":4,"s…#bb4dd514ba dateKey="date" weeks=16 @accessibility={"label":"Heatmap of study days"}
+    Text#text19 text="Best streak: 9 days. Cards past three weeks: 1." variant="caption"
+
+## screen courses
+  Column#root
+    List#list16 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button15 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text14 text="Home"
+        … 5 more rows #48a9ac77cb
+    Text#text17 text="# [object Object]"
+    Button#button19 variant="primary" action=new_course{} visible=false
+      Text#text18 text="New course"
+    Text#text20 text="" variant="caption"
+    List#list21
+      rows /view/courses ×3
+        Card#card13
+          Column#column12
+            Row#row3 align="center"
+              Text#text1 text="Hindi for beginners" weight=1
+              Badge#badge2 text="Hindi" tone="accent"
+            Text#text4 text="Greetings, numbers and the market." variant="caption"
+            Row#row11 align="center"
+              Button#button6 variant="primary" action=open_course{"id":"co1"}
+                Text#text5 text="Open"
+              Button#button8 variant="borderless" action=deck_review{"id":"co1"}
+                Text#text7 text="Review"
+              Button#button10 variant="borderless" action=edit_course{"id":"co1"} visible=false
+                Text#text9 text="Edit"
+        … 2 more rows #f141253872
+
+## screen course
+  Column#root
+    List#list14 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button13 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text12 text="Home"
+        … 5 more rows #8e6fda00a6
+    Text#text15 text="# [object Object]"
+    Progress#progress16 value=3 max=5 label="3 of 5 lessons done"
+    Text#text17 text="10 flashcards in this course" variant="caption"
+    Text#text18 text="## [object Object]"
+    Text#text19 text="" variant="caption"
+    List#list20
+      rows /view/co/lessons ×5
+        Card#card6
+          Row#row5 align="center"
+            Text#text1 text="1. Greetings" weight=1
+            Text#text2 text="8 min" variant="caption"
+            Button#button4 variant="borderless" action=open_lesson{"id":"l1"}
+              Text#text3 text="Open"
+        … 4 more rows #fdaa5560cc
+    Button#button22 variant="borderless" action=new_lesson{} visible=false
+      Text#text21 text="Add a lesson"
+    Text#text23 text="## [object Object]"
+    List#list24
+      rows /view/co/quizzes ×2
+        Card#card11
+          Row#row10 align="center"
+            Text#text7 text="States of matter check" weight=1
+            Button#button9 variant="primary" action=start_quiz{"id":"z1"}
+              Text#text8 text="Start"
+        … 1 more rows #17a1e06b77
+    Row#row29 align="center"
+      Button#button26 variant="borderless" action=new_card{}
+        Text#text25 text="Add a flashcard"
+      Button#button28 variant="borderless" action=new_quiz{} visible=false
+        Text#text27 text="New quiz"
+    Button#button31 variant="primary" action=deck_review{"id":""}
+      Text#text30 text="Review"
+
+## screen lesson
+  Column#root
+    List#list3 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text1 text="Home"
+        … 5 more rows #c095d2ddaf
+    Text#text4 text="# [object Object]"
+    Markdown#markdown5 text="# Greetings\n\n**नमस्ते** (namaste) is the all-purpos…#5d423c2a46
+    Text#text6 text="You finished this lesson." color="good"
+    Button#button8 variant="primary" action=complete_lesson{}
+      Text#text7 text="Mark lesson done"
+    Button#button10 variant="borderless" action=edit_lesson{"id":"l1"} visible=false
+      Text#text9 text="Edit lesson"
+
+## screen review
+  Column#root
+    List#list23 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button22 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text21 text="Home"
+        … 5 more rows #58b299a0cc
+    Text#text24 text="# [object Object]"
+    Text#text25 text="Spaced repetition: cards you know come back later, ca…#830b85d38f variant="caption"
+    Card#card6 visible=false
+      Column#column5
+        Badge#badge1 text="0 left" tone="accent"
+        Text#text2 text="# " align="center"
+        Text#text3 text="Hint: " variant="caption" align="center"
+        Text#text4 text="" align="center"
+    Button#button8 variant="primary" action=reveal{} visible=false
+      Text#text7 text="Show answer"
+    Row#row17 align="center" visible=false
+      Button#button10 variant="danger" action=rate{"q":1}
+        Text#text9 text=∅
+      Button#button12 variant="borderless" action=rate{"q":3}
+        Text#text11 text=∅
+      Button#button14 variant="primary" action=rate{"q":4}
+        Text#text13 text=∅
+      Button#button16 variant="borderless" action=rate{"q":5}
+        Text#text15 text=∅
+    Text#text18 text="All caught up. Come back tomorrow." color="good" visible=true
+    Button#button20 variant="borderless" action=deck_review{"id":""} visible=false
+      Text#text19 text="Review every deck"
+    Button#button27 variant="borderless" action=new_card{}
+      Text#text26 text="Add a card"
+    Button#button29 variant="borderless" action=go{"to":"cards"}
+      Text#text28 text="Manage cards"
+
+## screen cards
+  Column#root
+    List#list13 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button12 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text11 text="Home"
+        … 5 more rows #9c85fb3e48
+    Text#text14 text="# [object Object]"
+    Stat#stat15 label="Cards" value=10
+    Button#button17 variant="primary" action=new_card{}
+      Text#text16 text="New card"
+    Text#text18 text="" variant="caption"
+    List#list19
+      rows /view/cards ×10
+        Card#card10
+          Column#column9
+            Row#row2 align="center"
+              Text#text1 text="धन्यवाद  ·  thank you" weight=1
+            Text#text3 text="due 2026-12-12 · every 6 d · ease 2.4 · lapses 0" variant="caption"
+            Row#row8 align="center"
+              Button#button5 variant="borderless" action=edit_card{"id":"c2"}
+                Text#text4 text="Edit"
+              Button#button7 variant="danger" action=del_card{"id":"c2"}
+                Text#text6 text="Delete"
+        … 9 more rows #e904c4ef7a
+
+## screen quizzes
+  Column#root
+    List#list18 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button17 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text16 text="Home"
+        … 5 more rows #df2cb980ee
+    Text#text19 text="# [object Object]"
+    Text#text20 text="" variant="caption"
+    List#list21
+      rows /quizzes ×2
+        Card#card11
+          Column#column10
+            Text#text1 text="States of matter check"
+            Text#text2 text="pass at 60%" variant="caption"
+            Row#row9 align="center"
+              Button#button4 variant="primary" action=start_quiz{"id":"z1"}
+                Text#text3 text="Start"
+              Button#button6 variant="borderless" action=new_question{} visible=false
+                Text#text5 text="Add question"
+              Button#button8 variant="borderless" action=edit_quiz{"id":"z1"} visible=false
+                Text#text7 text="Edit"
+        … 1 more rows #a30f026f23
+    Text#text22 text="## Your attempts"
+    Text#text23 text="" variant="caption"
+    List#list24
+      rows /view/attempts ×3
+        Card#card15
+          Row#row14 align="center"
+            Text#text12 text="2026-12-03 · States of matter check" weight=1
+            Badge#badge13 text="60%" tone="good"
+        … 2 more rows #32d98fe520
+
+## screen quiz
+  Column#root
+    List#list5 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button4 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text3 text="Home"
+        … 5 more rows #73f4523534
+    Text#text6 text="# [object Object]"
+    Text#text7 text="4 questions · pass at 60%" variant="caption"
+    List#list8
+      rows /picks ×0
+    Button#button10 variant="primary" action=submit_quiz{}
+      Text#text9 text="Submit answers"
+
+## screen result
+  Column#root
+    List#list3 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text1 text="Home"
+        … 5 more rows #c095d2ddaf
+    Text#text4 text="# [object Object]"
+    Ring#ring5 value=0 max=100 size=120 label="0%"
+    Stat#stat6 label="Score" value="0 / 0"
+    Text#text7 text="Not yet. Review the lesson and try again." color="warn"
+    Row#row12 align="center"
+      Button#button9 variant="primary" action=start_quiz{"id":"z1"}
+        Text#text8 text="Try again"
+      Button#button11 variant="borderless" action=go{"to":"progress"}
+        Text#text10 text="Progress"
+
+## screen progress
+  Column#root
+    List#list3 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text1 text="Home"
+        … 5 more rows #c095d2ddaf
+    Text#text4 text="# [object Object]"
+    Row#row7 align="center"
+      Stat#stat5 label="Day streak" value=0 weight=1
+      Stat#stat6 label="Best" value=9 weight=1
+    Heatmap#heatmap8 title="Reviews per day" data=[{"card":"c1","date":"2026-11-24","id":"rv0a","q":4,"s…#bb4dd514ba dateKey="date" weeks=26 @accessibility={"label":"Reviews per day, 26 weeks"}
+    Plot#plot9 variant="area" title="Quiz scores (%)" data=[{"date":"2026-12-03","id":"at1","max":5,"pct":60,"qti…#70432fdd2f labelKey="date" valueKey="pct" @accessibility={"label":"Quiz scores"}
+    VegaChart#vegachart10 width=320 height=160 data=[{"back":"hello","course":"co1","due":"2026-12-20","ef…#81e30efc56 spec={"encoding":{"x":{"bin":{"maxbins":8},"field":"interva…#2738b59ee7 @accessibility={"label":"How far apart the cards are scheduled"}
+    Ring#ring11 value=3 max=5 size=90 label="3 of 5 lessons"
+
+## screen class
+  Column#root
+    List#list19 direction="horizontal" @accessibility={"label":"Learning Lab sections"}
+      rows /nav ×6
+        Button#button18 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Home"}
+          Text#text17 text="Home"
+        … 5 more rows #8e4bf35039
+    Text#text20 text="# [object Object]"
+    Text#text21 text="Teacher and students share one set of lessons, cards and quizzes." variant="caption"
+    Row#sharebar22 align="center"
+      List#sharebar22__who direction="horizontal"
+        rows /$apps/$share/members ×0
+      Text#sharebar22__t variant="caption" weight=1 text="Only you · invite people to share it live"
+      Button#sharebar22__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
+        Text#sharebar22__bt text="👥 Invite"
+    ChoicePicker#choicepicker23 label="Mode" displayStyle="chips" value=["Student"] options=[{"label":"Student","value":"Student"},{"label":"Teach…#45c8c89d39
+    TextField#textfield24 label="Your name (marks your work)" variant="shortText" value="Learner"
+    Text#text25 text="Mode shapes this device's screens. Real permissions a…#b5f80be067 variant="caption"
+    Button#button27 variant="primary" action=invite{}
+      Text#text26 text="Invite people"
+    Text#text28 text="## Assignments"
+    Text#text29 text="" variant="caption"
+    List#list30
+      rows /assignments ×2
+        Card#card6
+          Column#column5
+            Text#text1 text="Learn the market phrases"
+            Text#text2 text="due 2026-12-18 · Review the flashcards daily." variant="caption"
+            Button#button4 variant="danger" action=del_assignment{"id":"as1"} visible=false
+              Text#text3 text="Delete"
+        … 1 more rows #04718ca821
+    Button#button32 variant="borderless" action=new_assignment{} visible=false
+      Text#text31 text="New assignment"
+    Text#text33 text="## Roster"
+    List#list34
+      rows /students ×3
+        Card#card12
+          Row#row11 align="center"
+            Avatar#avatar7 name="Learner" size=32
+            Text#text8 text="Learner" weight=1
+            Button#button10 variant="borderless" action=edit_student{"id":"st1"} visible=false
+              Text#text9 text="Edit"
+        … 2 more rows #329fee1e5d
+    Button#button36 variant="borderless" action=new_student{} visible=false
+      Text#text35 text="Add a student"
+    Text#text37 text="## Quiz results"
+    Plot#plot38 variant="bar" title="Attempts per student" data=[{"label":"Learner","value":3}] @accessibility={"label":"Attempts per student"}
+    List#list39
+      rows /view/allAttempts ×3
+        Card#card16
+          Row#row15 align="center"
+            Text#text13 text="Learner · States of matter check" weight=1
+            Badge#badge14 text="80%" tone="good"
+        … 2 more rows #3fbb2f5e78
+
+## screen course_edit
+  Column#root
+    Text#text1 text="# Course"
+    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#0ad278bf56
+    ChoicePicker#choicepicker3 label="Subject" displayStyle="chips" value=["Language"] options=[{"label":"Language","value":"Language"},{"label":"Sci…#dd33f87122
+    ChoicePicker#choicepicker4 label="Taught in" displayStyle="chips" value=["English"] options=[{"label":"English","value":"English"},{"label":"Hindi…#66ec81db18
+    TextField#textfield5 label="About" variant="longText" value=""
+    TextField#textfield6 label="Teacher" variant="shortText" value=""
+    Button#button8 variant="primary" action=save_course{}
+      Text#text7 text="Save"
+    Button#button10 variant="borderless" action=back{}
+      Text#text9 text="Cancel"
+
+## screen lesson_edit
+  Column#root
+    Text#text1 text="# Lesson"
+    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#7991eddac1
+    ChoicePicker#choicepicker3 label="Course" displayStyle="chips" value={"@path":"/ui/course"} options=[{"label":"Hindi for beginners","value":"co1"},{"label…#7338a932d7
+    TextField#textfield4 label="Order" variant="number" value=0
+    TextField#textfield5 label="Minutes" variant="number" value=0
+    RichText#richtext6 value="" label="Lesson text" placeholder="Write here. Use the toolbar for headings, lists and links."
+    Button#button8 variant="primary" action=save_lesson{}
+      Text#text7 text="Save"
+    Button#button10 variant="borderless" action=back{}
+      Text#text9 text="Cancel"
+
+## screen card
+  Column#root
+    Text#text1 text="# Flashcard"
+    TextField#textfield2 label="Front" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#e845edbb5f
+    TextField#textfield3 label="Back" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#cff1394792
+    TextField#textfield4 label="Hint or pronunciation" variant="shortText" value=""
+    ChoicePicker#choicepicker5 label="Course" displayStyle="chips" value={"@path":"/ui/course"} options=[{"label":"Hindi for beginners","value":"co1"},{"label…#7338a932d7
+    Button#button7 variant="primary" action=save_card{}
+      Text#text6 text="Save"
+    Button#button9 variant="borderless" action=back{}
+      Text#text8 text="Cancel"
+
+## screen quiz_edit
+  Column#root
+    Text#text1 text="# Quiz"
+    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#21797c824f
+    ChoicePicker#choicepicker3 label="Course" displayStyle="chips" value="" options=[{"label":"Hindi for beginners","value":"co1"},{"label…#7338a932d7
+    TextField#textfield4 label="Pass mark %" variant="number" value=0
+    Button#button6 variant="primary" action=save_quiz{}
+      Text#text5 text="Save"
+    Button#button8 variant="borderless" action=back{}
+      Text#text7 text="Cancel"
+
+## screen question
+  Column#root
+    Text#text1 text="# Question"
+    TextField#textfield2 label="Question" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#84921f4947
+    ChoicePicker#choicepicker3 label="Quiz" displayStyle="chips" value={"@path":"/ui/quiz"} options=[{"label":"States of matter check","value":"z1"},{"lab…#984201bf7d
+    TextField#textfield4 label="Answer A" variant="shortText" value=""
+    TextField#textfield5 label="Answer B" variant="shortText" value=""
+    TextField#textfield6 label="Answer C" variant="shortText" value=""
+    TextField#textfield7 label="Answer D" variant="shortText" value=""
+    ChoicePicker#choicepicker8 label="Correct answer" displayStyle="chips" value=["A"] options=[{"label":"A","value":"A"},{"label":"B","value":"B"},{…#61b7b021c6
+    TextField#textfield9 label="Points" variant="number" value=0
+    Button#button11 variant="primary" action=save_question{}
+      Text#text10 text="Save"
+    Button#button13 variant="borderless" action=back{}
+      Text#text12 text="Cancel"
+
+## screen assignment
+  Column#root
+    Text#text1 text="# Assignment"
+    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"valid":true},"message":"Name it"}]
+    ChoicePicker#choicepicker3 label="Course" displayStyle="chips" value="" options=[{"label":"Hindi for beginners","value":"co1"},{"label…#7338a932d7
+    DateTimeInput#datetimeinput4 label="Due" enableDate=true value=""
+    TextField#textfield5 label="Note" variant="longText" value=""
+    Button#button7 variant="primary" action=save_assignment{}
+      Text#text6 text="Save"
+    Button#button9 variant="borderless" action=back{}
+      Text#text8 text="Cancel"
+
+## screen student
+  Column#root
+    Text#text1 text="# Student"
+    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#9dca7631d9
+    Button#button4 variant="primary" action=save_student{}
+      Text#text3 text="Save"
+    Button#button6 variant="borderless" action=back{}
+      Text#text5 text="Cancel"
+
+## actions
+complete_lesson button={} toast=["Lesson done"]
+  /stats/last = "2026-03-14"
+  /stats/streak = 1
+  /view/streak = 1
+  headless ok "Lesson done" #03bbe990a0
+deck_review button={"id":""} →review
+  headless ok "Done" #fe0fc8cf7d
+del_assignment button={"id":"as1"}
+  /assignments = [{"course":"co3","due":"2026-12-21","id":"as2","note":…#2646e7abd7
+  headless ok "Done" #e28dd06bc7
+del_card button={"id":"c2"}
+  /cards = [{"back":"hello","course":"co1","due":"2026-12-20","ef…#8a8fb22d81
+  /view/cards = [{"back":"water","course":"co1","due":"2026-12-12","ef…#7b426c3c1d
+  /view/co/cards = 9
+  /view/s/cards = 9
+  headless ok "Done" #e28dd06bc7
+edit_card button={"id":"c2"} →card
+  /draft/card/back = "thank you"
+  /draft/card/course = "co1"
+  /draft/card/due = "2026-12-12"
+  /draft/card/ef = 2.4
+  /draft/card/front = "धन्यवाद"
+  /draft/card/hint = "dhanyavaad"
+  /draft/card/id = "c2"
+  /draft/card/interval = 6
+  /draft/card/lapses = 0
+  /draft/card/reps = 2
+  /ui/editing/card = "c2"
+  headless ok "Done" #5dd091b396
+edit_course button={"id":"co1"} →course_edit
+  /draft/course/about = "Greetings, numbers and the market."
+  /draft/course/id = "co1"
+  /draft/course/lang = "Hindi"
+  /draft/course/subject = "Language"
+  /draft/course/teacher = "Ms Rao"
+  /draft/course/title = "Hindi for beginners"
+  /ui/editing/course = "co1"
+  headless ok "Done" #ce58d28f60
+edit_lesson button={"id":"l1"} →lesson_edit
+  /draft/lesson/body = "# Greetings\n\n**नमस्ते** (namaste) is the all-purpos…#5d423c2a46
+  /draft/lesson/course = "co1"
+  /draft/lesson/id = "l1"
+  /draft/lesson/minutes = 8
+  /draft/lesson/order = 1
+  /draft/lesson/title = "Greetings"
+  /ui/editing/lesson = "l1"
+  headless ok "Done" #7a2057f363
+edit_quiz button={"id":"z1"} →quiz_edit
+  /draft/quiz/course = "co3"
+  /draft/quiz/id = "z1"
+  /draft/quiz/pass = 60
+  /draft/quiz/title = "States of matter check"
+  /ui/editing/quiz = "z1"
+  headless ok "Done" #6dbaf30c78
+edit_student button={"id":"st1"} →student
+  /draft/student/id = "st1"
+  /draft/student/name = "Learner"
+  /ui/editing/student = "st1"
+  headless ok "Done" #f5a174164a
+invite button={} native=[["invite",null]]
+new_assignment button={} →assignment
+  headless ok "Done" #e28dd06bc7
+new_card button={} →card
+  /draft/card/course = ""
+  headless ok "Done" #b082465b98
+new_course button={} →course_edit
+  headless ok "Done" #e28dd06bc7
+new_lesson button={} →lesson_edit
+  /draft/lesson/course = ""
+  headless ok "Done" #9cd79ac197
+new_question button={} →question
+  /draft/question/quiz = "z1"
+  headless ok "Done" #7d33383aa1
+new_quiz button={} →quiz_edit
+  headless ok "Done" #e28dd06bc7
+new_student button={} →student
+  headless ok "Done" #e28dd06bc7
+open_course button={"id":"co1"} →course
+  /ui/course = "co1"
+  /view/co/all = 2
+  /view/co/cards = 5
+  /view/co/done = 2
+  /view/co/lessons = [{"body":"# Greetings\n\n**नमस्ते** (namaste) is the a…#9a44a9b2bf
+  /view/co/quizzes = [{"course":"co1","id":"z2","pass":70,"title":"Greetings quiz"}]
+  headless ok "Done" #fe0fc8cf7d
+open_lesson button={"id":"l1"} →lesson
+  headless ok "Done" #b07d3a2ba7
+rate button={"q":1} toast=["Nothing to review"]
+  headless ok "Done" #7947b33f02
+remind_cards args={}
+  headless ok "Done" #e28dd06bc7
+reveal button={}
+  /ui/show = true
+  headless ok "Done" #554c06ae5f
+save_assignment button={} toast=["Saved"]
+  /assignments = [{"course":"co1","due":"2026-12-18","id":"as1","note":…#75869cfaad
+  /ui/cand/course = ""
+  /ui/cand/due = ""
+  /ui/cand/note = ""
+  /ui/cand/title = ""
+  headless ok "Saved" #9a0f44e03e
+save_card button={} toast=["Fix the marked fields first"]
+  /ui/cand/back = ""
+  /ui/cand/course = {"@path":"/ui/course"}
+  /ui/cand/due = "2026-03-14"
+  /ui/cand/ef = 2.5
+  /ui/cand/front = ""
+  /ui/cand/hint = ""
+  /ui/cand/interval = 0
+  /ui/cand/lapses = 0
+  /ui/cand/reps = 0
+  headless ok "Fix the marked fields first" #ef6e1390e3
+save_course button={} toast=["Fix the marked fields first"]
+  /ui/cand/about = ""
+  /ui/cand/lang = "English"
+  /ui/cand/subject = "Language"
+  /ui/cand/teacher = ""
+  /ui/cand/title = ""
+  headless ok "Fix the marked fields first" #5acb2f81b5
+save_lesson button={} toast=["Fix the marked fields first"]
+  /ui/cand/body = ""
+  /ui/cand/course = {"@path":"/ui/course"}
+  /ui/cand/minutes = 0
+  /ui/cand/order = 0
+  /ui/cand/title = ""
+  headless ok "Fix the marked fields first" #c892c01532
+save_question button={} toast=["Fix the marked fields first"]
+  /ui/cand/a = ""
+  /ui/cand/answer = "A"
+  /ui/cand/b = ""
+  /ui/cand/c = ""
+  /ui/cand/d = ""
+  /ui/cand/points = 0
+  /ui/cand/prompt = ""
+  /ui/cand/quiz = {"@path":"/ui/quiz"}
+  headless ok "Fix the marked fields first" #57164713ea
+save_quiz button={} toast=["Fix the marked fields first"]
+  /ui/cand/course = ""
+  /ui/cand/pass = 0
+  /ui/cand/title = ""
+  headless ok "Fix the marked fields first" #5f96d32958
+save_student button={} toast=["Fix the marked fields first"]
+  /ui/cand/name = ""
+  headless ok "Fix the marked fields first" #acced4cda1
+start_quiz button={"id":"z1"} →quiz
+  /picks = [{"a":"Solid","answer":"A","at":"2026-03-14T15:09:26.0…#867ab00d22
+  /view/qz/answered = 4
+  headless ok "Done" #b0302278bf
+submit_quiz button={} →result
+  /attempts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#be17d7da00
+  /stats/last = "2026-03-14"
+  /stats/streak = 1
+  /view/allAttempts = [{"date":"2026-12-10","id":"at3","max":5,"pct":80,"qti…#9002e96387
+  /view/attempts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#be17d7da00
+  /view/perStudent/0/value = 4
+  /view/s/avg = 52
+  /view/s/classAttempts = 4
+  /view/streak = 1
+  headless ok "Done" #408cf5c2c2
+
+## expressions ×150
+{"@call":"add","args":{"a":{"@path":"/ui/c…#b7c400fc80 → 1
+{"@call":"addDays","args":{"date":{"@call"…#06ee4dbd55 → ! Unknown function sm_int
+{"@call":"and","args":{"values":[{"@call":…#af2405e294 → false
+{"@call":"and","args":{"values":[{"@call":…#a2c4dd570d → false
+{"@call":"count","args":{"above":{"due":{"…#6168779e40 → 0
+{"@call":"count","args":{"above":{"interva…#0726898c67 → 1
+{"@call":"count","args":{"below":{"due":{"…#e60f6e4543 → 0
+{"@call":"count","args":{"list":{"@path":"/attempts"}}} → 3
+{"@call":"count","args":{"list":{"@path":"…#ffed20f8a5 → 10
+{"@call":"count","args":{"list":{"@path":"/cards"}}} → 10
+{"@call":"count","args":{"list":{"@path":"…#c9d89a1e7f → 5
+{"@call":"count","args":{"list":{"@path":"/lessons"}}} → 5
+{"@call":"count","args":{"list":{"@path":"…#362b579d89 → 0
+{"@call":"count","args":{"list":{"@path":"…#9bb84fa523 → 3
+{"@call":"count","args":{"list":{"@path":"…#18648f7fa7 → 3
+{"@call":"count","args":{"list":{"@path":"…#d60a058e7a → 4
+{"@call":"count","args":{"list":{"@path":"/view/due"}}} → 0
+{"@call":"eq","args":{"a":{"@call":"count"…#fcf6f64b6a → false
+{"@call":"eq","args":{"a":{"@call":"first"…#15dc2394f1 → false
+{"@call":"eq","args":{"a":{"@call":"first"…#9dec512b76 → false
+{"@call":"eq","args":{"a":{"@path":"/view/…#5d43b3ef3e → true
+{"@call":"fieldError","args":{"field":"bac…#8f85f7cda3 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"fro…#0cf4ef0938 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"nam…#1c79dfca4f → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"pro…#6734ad3486 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tit…#80a30c6b30 → {"valid":true}
+{"@call":"fieldError","args":{"field":"tit…#d552b498a9 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tit…#4f2e11e3bc → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tit…#f985e9b50f → {"code":"MODEL","message":"required","valid":false}
+{"@call":"filter","args":{"list":{"@path":…#440c01e342 → [{"a":"Solid","answer":"A","b":"Liquid","c":"G…#16c849a89f
+{"@call":"filter","args":{"list":{"@path":…#042de25fcc → [{"a":"Solid","answer":"A","b":"Liquid","c":"G…#4115b2ce64
+{"@call":"filter","args":{"list":{"@path":…#7d1175f29c → [{"course":"co3","id":"z1","pass":60,"title":"…#3372a1bee9
+{"@call":"find","args":{"id":{"@path":"/$e…#e5066a86af → null
+{"@call":"find","args":{"id":{"@path":"/$e…#46696d29d6 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#2cd5b3ab51 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#ae967dadab → null
+{"@call":"find","args":{"id":{"@path":"/$e…#af978869f5 → null
+{"@call":"first","args":{"value":{"@call":…#7387c116b5 → "# Greetings\n\n**नमस्ते** (namaste) is the al…#5d423c2a46
+{"@call":"first","args":{"value":{"@call":…#f767395e64 → "co1"
+{"@call":"first","args":{"value":{"@call":…#a199e00eb6 → 60
+{"@call":"first","args":{"value":{"@call":…#24d4cb3844 → "Hindi for beginners"
+{"@call":"first","args":{"value":{"@call":…#473de5df81 → "Greetings"
+{"@call":"first","args":{"value":{"@call":…#514f450324 → "States of matter check"
+{"@call":"first","args":{"value":{"@path":…#b2358ecaee → ""
+{"@call":"first","args":{"value":{"@path":…#4221a906fc → {"@path":"/ui/course"}
+{"@call":"first","args":{"value":{"@path":…#dc36a69788 → "English"
+{"@call":"first","args":{"value":{"@path":…#3ff9497f18 → "Language"
+{"@call":"first","args":{"value":{"@path":…#263c30993f → {"@path":"/ui/course"}
+{"@call":"first","args":{"value":{"@path":…#e96434fe88 → "A"
+{"@call":"first","args":{"value":{"@path":…#75ee2270c2 → {"@path":"/ui/quiz"}
+{"@call":"first","args":{"value":{"@path":…#39e0ccf731 → ""
+{"@call":"first","args":{"value":{"@path":"/view/due"}}} → null
+{"@call":"formatString","args":{"value":"#…#42e543b5cb → "# "
+{"@call":"formatString","args":{"value":"#…#6e58ff833e → "# Learn a little every day"
+{"@call":"formatString","args":{"value":"$…#48fbc8bdce → "0 / 0"
+{"@call":"formatString","args":{"value":"$…#834518a58e → "10 flashcards in this course"
+{"@call":"formatString","args":{"value":"$…#da5eff388f → "3 of 5 lessons done"
+{"@call":"formatString","args":{"value":"$…#f7215381cb → "4 questions · pass at 60%"
+{"@call":"formatString","args":{"value":"${/view/qz/pct}%"}} → "0%"
+{"@call":"formatString","args":{"value":"$…#2c5ad61dde → "0 left"
+{"@call":"formatString","args":{"value":"$…#60d135a9a4 → "3 of 5 lessons"
+{"@call":"formatString","args":{"value":"$…#f4f744f6c6 → "0 flashcards are due today"
+{"@call":"formatString","args":{"value":"$…#18b7e8af7a → " · "
+{"@call":"formatString","args":{"value":"$…#347d1eedf1 → "  ·  "
+{"@call":"formatString","args":{"value":"${minutes} min"}} → " min"
+{"@call":"formatString","args":{"value":"$…#3527c4caca → ". "
+{"@call":"formatString","args":{"value":"${pct}%"}} → "%"
+{"@call":"formatString","args":{"value":"$…#53dbb455b8 → " · "
+{"@call":"formatString","args":{"value":"$…#020aec9f1f → ! Unknown function sm_int
+{"@call":"formatString","args":{"value":"$…#1b26cab33a → ! Unknown function sm_int
+{"@call":"formatString","args":{"value":"$…#ac07b0b32e → ! Unknown function sm_int
+{"@call":"formatString","args":{"value":"$…#e98d590c99 → ! Unknown function sm_int
+{"@call":"formatString","args":{"value":"A: ${a}"}} → "A: "
+{"@call":"formatString","args":{"value":"B: ${b}"}} → "B: "
+{"@call":"formatString","args":{"value":"B…#74ecfe96ba → "Best streak: 9 days. Cards past three weeks: 1."
+{"@call":"formatString","args":{"value":"C: ${c}"}} → "C: "
+{"@call":"formatString","args":{"value":"D: ${d}"}} → "D: "
+{"@call":"formatString","args":{"value":"d…#8b729c2ae3 → "due  · "
+{"@call":"formatString","args":{"value":"d…#01862e603e → "due  · every  d · ease  · lapses "
+{"@call":"formatString","args":{"value":"pass at ${pass}%"}} → "pass at %"
+{"@call":"groupCount","args":{"field":"stu…#a874a74bc5 → [{"label":"Learner","value":3}]
+{"@call":"gt","args":{"a":{"@call":"count"…#2a0368ddf2 → true
+{"@call":"gt","args":{"a":{"@path":"/view/…#95821ab7e2 → false
+{"@call":"gt","args":{"a":{"@path":"/view/s/due"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#5c06e54c33 → 1
+{"@call":"if","args":{"condition":{"@call"…#3408c58528 → 69
+{"@call":"if","args":{"condition":{"@call"…#065f779eb4 → 0
+{"@call":"if","args":{"condition":{"@call"…#51cf0f7e1c → 5
+{"@call":"if","args":{"condition":{"@call"…#7a4f598644 → "good"
+{"@call":"if","args":{"condition":{"@call"…#32555c8a72 → "All caught up. Come back tomorrow."
+{"@call":"if","args":{"condition":{"@call"…#c2f8ee1164 → 5
+{"@call":"if","args":{"condition":{"@call"…#585389548b → ""
+{"@call":"if","args":{"condition":{"@call"…#44467b8559 → ""
+{"@call":"if","args":{"condition":{"@call"…#840175e287 → ""
+{"@call":"if","args":{"condition":{"@call"…#0786872482 → ""
+{"@call":"if","args":{"condition":{"@call"…#97d8f10c64 → ""
+{"@call":"if","args":{"condition":{"@call"…#436e659a8e → ""
+{"@call":"if","args":{"condition":{"@call"…#f56292bee9 → "warn"
+{"@call":"if","args":{"condition":{"@call"…#eb8b12ae41 → 0
+{"@call":"if","args":{"condition":{"@path"…#bc54955ecb → ""
+{"@call":"if","args":{"condition":{"@path"…#64cb942452 → "Hint: "
+{"@call":"if","args":{"condition":{"@path"…#77cfe79858 → "You finished this lesson."
+{"@call":"if","args":{"condition":{"@path"…#a14ddc2715 → "Not yet. Review the lesson and try again."
+{"@call":"if","args":{"condition":{"@path"…#a9eb838980 → "warn"
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#24c35be880 → true
+{"@call":"isEmpty","args":{"value":{"@path…#6c0a16654a → true
+{"@call":"isEmpty","args":{"value":{"@path…#8e4e6445da → true
+{"@call":"isEmpty","args":{"value":{"@path…#c0e5835629 → true
+{"@call":"isEmpty","args":{"value":{"@path…#17144c6a60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#2c819161f5 → true
+{"@call":"isEmpty","args":{"value":{"@path…#6d68dafbed → true
+{"@call":"isValid","args":{"of":"assignmen…#cd515460c8 → true
+{"@call":"isValid","args":{"of":"cards","v…#94bdaf75ca → false
+{"@call":"isValid","args":{"of":"courses",…#98b755a228 → false
+{"@call":"isValid","args":{"of":"lessons",…#c1852b9216 → false
+{"@call":"isValid","args":{"of":"questions…#508f11fc52 → false
+{"@call":"isValid","args":{"of":"quizzes",…#80cd5f0ece → false
+{"@call":"isValid","args":{"of":"students"…#48fcf6f14b → false
+{"@call":"max","args":{"list":[{"@path":"/…#757dec877e → 9
+{"@call":"neq","args":{"a":{"@path":"/stat…#e4d9c2f65f → true
+{"@call":"not","args":{"value":{"@call":"i…#38d91cb676 → false
+{"@call":"not","args":{"value":{"@call":"l…#6914333cc8 → false
+{"@call":"options","args":{"label":"title"…#22326282c3 → [{"label":"Hindi for beginners","value":"co1"}…#7338a932d7
+{"@call":"options","args":{"label":"title"…#773de2c32c → [{"label":"States of matter check","value":"z1…#984201bf7d
+{"@call":"sm_ef","args":{"ef":{"@path":"/u…#4278408e78 → ! Unknown function sm_ef
+{"@call":"sm_int","args":{"ef":{"@path":"/…#ff7a4b03df → ! Unknown function sm_int
+{"@call":"sm_reps","args":{"q":{"@path":"/…#357db75199 → ! Unknown function sm_reps
+{"@call":"sort","args":{"by":"date","desc"…#6dfa5813e1 → [{"date":"2026-12-10","id":"at3","max":5,"pct"…#84cf9a58fb
+{"@call":"sort","args":{"by":"date","list"…#5470ba3a04 → [{"date":"2026-12-03","id":"at1","max":5,"pct"…#70432fdd2f
+{"@call":"sort","args":{"by":"due","list":…#9cee58d527 → []
+{"@call":"sort","args":{"by":"due","list":…#c3551e924e → [{"back":"thank you","course":"co1","due":"202…#ee77c3e267
+{"@call":"sort","args":{"by":"order","list…#67fb3c948b → [{"body":"# Greetings\n\n**नमस्ते** (namaste) …#4bd0090e5f
+{"@call":"sort","args":{"by":"title","list…#7b73fa6e22 → [{"about":"Greetings, numbers and the market."…#6c53466cdf
+{"@call":"t","args":{"key":"caughtup"}} → "All caught up. Come back tomorrow."
+{"@call":"t","args":{"key":"courses"}} → "Courses"
+{"@call":"t","args":{"key":"done"}} → "Mark lesson done"
+{"@call":"t","args":{"key":"due"}} → "Due today"
+{"@call":"t","args":{"key":"mode"}} → "Mode"
+{"@call":"t","args":{"key":"open"}} → "Open"
+{"@call":"t","args":{"key":"progress"}} → "Progress"
+{"@call":"t","args":{"key":"retake"}} → "Try again"
+{"@call":"t","args":{"key":"review"}} → "Review"
+{"@call":"t","args":{"key":"score"}} → "Score"
+{"@call":"t","args":{"key":"show"}} → "Show answer"
+{"@call":"t","args":{"key":"start"}} → "Start"
+{"@call":"t","args":{"key":"streak"}} → "Day streak"
+{"@call":"t","args":{"key":"submit"}} → "Submit answers"
+{"@call":"t","args":{"key":{"@path":"key"}}} → "undefined"
+{"@call":"today","args":{}} → "2026-03-14"

@@ -1,4 +1,9 @@
 import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "../../packages/forge/forge";
+import { aiUsed, has } from "./build";
+import { guideFor } from "./guide";
+import { trimTargets } from "./targets";
+import { labelChanges, protectedChanges } from "./about";
+import { aiAllowed } from "./policy";
 import { check, lint, type UtopiaPackage } from "./package";
 import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
 
@@ -21,6 +26,7 @@ export type AI = { name: string; small?: boolean; reply: (messages: Msg[], effor
 
 /** One request, three retries on network errors, 429 and 5xx. */
 async function post(url: string, headers: Record<string, string>, body: object, tries = 3): Promise<Record<string, any>> {
+  if (!aiUsed()) throw new Error("This build's AI requests for today are used up");
   const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }).catch((e) => (tries > 1 ? null : Promise.reject(e)));
   const json = res ? await res.json().catch(() => ({})) : {};
   const broke = /credit|quota|billing|prepay/i.test(JSON.stringify(json)); // out of money: waiting won't help
@@ -93,24 +99,41 @@ export const deviceAI = () => device;
  * With only a key, its prefix picks the provider. The key only goes to that server. Null when nothing is set.
  */
 export function client(key = "", model = "", url = ""): AI | null {
-  if (url === DEVICE) return device;
-  if (url) return compat(url, key, model || "default", new URL(url).host);
+  if (url === DEVICE) return has("ai", "device") ? device : null;
+  if (url) return has("ai", "custom") && aiAllowed(new URL(url).host) ? compat(url, key, model || "default", new URL(url).host) : null; // a managed policy (policy.ts) or the build (build.ts) may limit providers
   if (!key) return null;
   const [, name, base, fallback] = known(key);
+  if (!aiAllowed(name) || !has("ai", name.toLowerCase())) return null;
   return name === "Claude" ? claude(key, model || fallback) : compat(base, key, model || fallback, name);
 }
 export const defaultModel = (key: string, url = "") => (url ? "" : !key ? MODEL : known(key)[3]);
 
+/** The model talking instead of building (prompt.ts, "Before you build"): it says something, asks up to 2 questions, offers 2 designs, or says a list or reminder is enough (`notAFit`). */
+export class Talk extends Error {
+  constructor(readonly say: string, readonly ask: string[] = [], readonly options: { name: string; tradeoff: string }[] = [], readonly notAFit = false) { super(say); }
+}
+/** A reply with no app in it that is talk: the model's own words, not a failure. */
+function talkOf(pkg: unknown): Talk | null {
+  const t = pkg as { utopia?: unknown; say?: unknown; ask?: unknown; options?: unknown; notAFit?: unknown };
+  if (!t || typeof t !== "object" || t.utopia !== undefined || (typeof t.say !== "string" && !Array.isArray(t.ask))) return null;
+  const list = <T,>(v: unknown, ok: (x: unknown) => boolean): T[] => (Array.isArray(v) ? (v.filter(ok) as T[]) : []);
+  return new Talk(typeof t.say === "string" ? t.say : "", list<string>(t.ask, (x) => typeof x === "string").slice(0, 2),
+    list<{ name: string; tradeoff: string }>(t.options, (x) => !!x && typeof (x as { name?: unknown }).name === "string").slice(0, 2).map((o) => ({ name: o.name, tradeoff: String(o.tradeoff ?? "") })), t.notAFit === true);
+}
+
 /**
  * Describe → app (or change an existing app). Validates against the format and feeds problems back
- * until the file is admissible. `onStatus` reports progress for the UI.
+ * until the file is admissible (3 tries; the model gets check()'s exact messages, so a Scene3D, Game, ARScene or Plot3D problem names the node and the fix).
+ * A request for 3D, AR, a game or a 3D chart brings those blocks' contracts along (guide.ts) and never falls back to a plain list app, which would not be what was asked for.
+ * `utopia.targets` fields equal to what the blocks imply are dropped. `onStatus` reports progress for the UI.
  */
 export async function generate(ai: AI, description: string, base?: UtopiaPackage, onStatus?: (s: string) => void): Promise<UtopiaPackage> {
   if (ai.small) {
     if (base) throw new Error("The on-device model can make new apps but not change one: add a key or a server in Settings");
     return guided(ai, description, onStatus);
   }
-  const messages: Msg[] = [{ role: "user", content: userPrompt(description, base) }];
+  const guide = guideFor(description, base);
+  const messages: Msg[] = [{ role: "user", content: userPrompt(description, base) + (guide ? `\n\n${guide}` : "") }];
   let problems: string[] = [], ok: UtopiaPackage | undefined;
   for (let attempt = 0; attempt < 3; attempt++) {
     onStatus?.(attempt ? `Fixing ${attempt}…` : base ? "Remixing…" : "Imagining…");
@@ -118,20 +141,25 @@ export async function generate(ai: AI, description: string, base?: UtopiaPackage
     let pkg: unknown;
     try {
       pkg = extractJson(text);
+      const talk = talkOf(pkg);
+      if (talk) throw talk;
       problems = check(pkg);
+      if (!problems.length && base) problems = protectedChanges(base, pkg as UtopiaPackage).map((n) => `${n} is protected (utopia.about.protected): leave it exactly as it was`);
     } catch (e) {
+      if (e instanceof Talk) throw e;
       problems = [(e as Error).message];
     }
     if (!problems.length) { // valid: lint warnings get one repair round, and this file stands if that round fails
-      const warnings = ok ? [] : lint(pkg as UtopiaPackage);
-      ok = pkg as UtopiaPackage;
+      const warnings = ok ? [] : [...lint(pkg as UtopiaPackage), ...(base ? labelChanges(base, pkg as UtopiaPackage).map((l) => `label changed, keep the person's wording unless asked: ${l}`) : [])];
+      ok = trimTargets(pkg as UtopiaPackage);
+      if (base?.utopia.about && !ok.utopia.about) ok.utopia.about = base.utopia.about; // what the app says about itself outlives an edit that forgot it
       if (!warnings.length) return ok;
       problems = warnings.map((w) => `warning: ${w}`);
     }
     messages.push({ role: "assistant", content: text }, { role: "user", content: repairPrompt(problems.slice(0, 30).join("\n")) });
   }
   if (ok) return ok;
-  if (!base) { // the full format didn't work out: the guided way still gives a working app
+  if (!base && !guide) { // the full format didn't work out: the guided way still gives a working app
     const simple = await guided(ai, description, onStatus).catch(() => null);
     if (simple) return simple;
   }

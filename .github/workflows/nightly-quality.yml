@@ -1,0 +1,46 @@
+name: Nightly quality
+# Slow checks that would hold up every push: mutation testing of the code where a silent bug costs most, a longer fuzz, and the perf budgets at 2,000 apps.
+# Run one now: Actions > Nightly quality > Run workflow. Locally: npm run mutation · FC_RUNS=20000 npx vitest run test/fuzz.test.ts · PERF_N=2000 npx vitest run test/perf-budget.test.ts
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: "nightly-quality-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
+      - run: npm run mutation
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: mutation
+          path: review/mutation
+          if-no-files-found: ignore
+  fuzz-and-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
+      - name: Fuzz, 50 times the cases of a push
+        run: FC_RUNS=15000 npx vitest run test/fuzz.test.ts
+      - name: Perf budgets with 2,000 apps
+        run: PERF_N=2000 PERF_PRINT=1 npx vitest run test/perf-budget.test.ts

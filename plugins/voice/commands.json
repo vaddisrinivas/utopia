@@ -112,6 +112,33 @@
   ]
  },
  {
+  "id": "make_model",
+  "title": "Make a 3D model from words",
+  "about": "Make a 3D model with Meshy or Tripo (the person's own key; the app must list that connector in utopia.connectors), keep it as the app's file and put it in the app's Scene3D or ARScene.",
+  "destructive": true,
+  "params": [
+   {
+    "name": "app",
+    "type": "string",
+    "about": "the app's id or name"
+   },
+   {
+    "name": "prompt",
+    "type": "string",
+    "about": "the object in words"
+   },
+   {
+    "name": "provider",
+    "type": "string",
+    "about": "which service",
+    "enum": [
+     "meshy",
+     "tripo"
+    ]
+   }
+  ]
+ },
+ {
   "id": "remove_app",
   "title": "Remove an app",
   "about": "Uninstall an app; it and its data leave this device.",
@@ -149,6 +176,85 @@
   "title": "Undo an app's last change",
   "about": "Put an app's data back as it was before its last change (from its History).",
   "destructive": true,
+  "params": [
+   {
+    "name": "app",
+    "type": "string",
+    "about": "the app's id or name"
+   }
+  ]
+ },
+ {
+  "id": "undo_ai_edit",
+  "title": "Undo an AI edit",
+  "about": "Put an app back (file and data) as it was before its last AI edit.",
+  "destructive": true,
+  "params": [
+   {
+    "name": "app",
+    "type": "string",
+    "about": "the app's id or name"
+   }
+  ]
+ },
+ {
+  "id": "hide_scores",
+  "title": "Hide scores and streaks",
+  "about": "Hide streaks, scores and leaderboards in every app that marks them (no counting days, no shaming).",
+  "params": [
+   {
+    "name": "on",
+    "type": "boolean",
+    "about": "true to turn on, false to turn off"
+   }
+  ]
+ },
+ {
+  "id": "simple_mode",
+  "title": "Simple mode",
+  "about": "Turn Simple mode on or off: bigger text, no banners, no widgets or cards on Home; just your apps.",
+  "params": [
+   {
+    "name": "on",
+    "type": "boolean",
+    "about": "true to turn on, false to turn off"
+   }
+  ]
+ },
+ {
+  "id": "park_app",
+  "title": "Park an app with a note",
+  "about": "Set an app aside with a note to yourself; Home lists it until you open it again.",
+  "params": [
+   {
+    "name": "app",
+    "type": "string",
+    "about": "the app's id or name"
+   },
+   {
+    "name": "note",
+    "type": "string",
+    "about": "what to remember"
+   }
+  ]
+ },
+ {
+  "id": "freeze_home",
+  "title": "Freeze Home's layout",
+  "about": "Keep Home's pins and folders as they are: a sync, the assistant or a workflow cannot move them.",
+  "params": []
+ },
+ {
+  "id": "unfreeze_home",
+  "title": "Unfreeze Home's layout",
+  "about": "Let Home's pins and folders change again.",
+  "destructive": true,
+  "params": []
+ },
+ {
+  "id": "archive_app",
+  "title": "Archive or unarchive an app",
+  "about": "Put an app away: off Home, still found by search and openable.",
   "params": [
    {
     "name": "app",
@@ -394,6 +500,46 @@
      "light",
      "dark"
     ],
+    "optional": true
+   },
+   {
+    "name": "density",
+    "type": "string",
+    "about": "the density while on",
+    "enum": [
+     "comfortable",
+     "compact"
+    ],
+    "optional": true
+   },
+   {
+    "name": "font",
+    "type": "string",
+    "about": "the font while on",
+    "enum": [
+     "system",
+     "serif",
+     "mono"
+    ],
+    "optional": true
+   },
+   {
+    "name": "text_size",
+    "type": "string",
+    "about": "the text size while on",
+    "enum": [
+     "small",
+     "default",
+     "large",
+     "larger",
+     "largest"
+    ],
+    "optional": true
+   },
+   {
+    "name": "language",
+    "type": "string",
+    "about": "the language code while on",
     "optional": true
    },
    {
@@ -883,6 +1029,99 @@
   ]
  },
  {
+  "id": "reset_look",
+  "title": "Reset appearance or accessibility",
+  "about": "Put the appearance (theme, accent, density, font, theme pack) or accessibility (text size, contrast, motion, target size, e-ink) choices back to their defaults, one group at a time. Nothing else changes.",
+  "params": [
+   {
+    "name": "value",
+    "type": "string",
+    "about": "the group",
+    "enum": [
+     "appearance",
+     "accessibility"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "try_look",
+  "title": "Try a look for 30 seconds",
+  "about": "Try one appearance or accessibility choice; it goes back by itself after the time unless kept with keep_look (revert_look puts it back now).",
+  "params": [
+   {
+    "name": "setting",
+    "type": "string",
+    "about": "the setting",
+    "enum": [
+     "theme",
+     "accent",
+     "density",
+     "font",
+     "text_size",
+     "high_contrast"
+    ]
+   },
+   {
+    "name": "value",
+    "type": "string",
+    "about": "its new value"
+   },
+   {
+    "name": "seconds",
+    "type": "number",
+    "about": "how long to try it (default 30)",
+    "optional": true
+   }
+  ]
+ },
+ {
+  "id": "keep_look",
+  "title": "Keep the look being tried",
+  "about": "Keep what try_look is trying.",
+  "params": []
+ },
+ {
+  "id": "revert_look",
+  "title": "Put the tried look back",
+  "about": "Undo what try_look is trying, now.",
+  "params": []
+ },
+ {
+  "id": "set_week",
+  "title": "Week and fiscal year",
+  "about": "The first day of the week (calendars, heatmaps), the weekend days, and the month a fiscal year starts.",
+  "params": [
+   {
+    "name": "first_day",
+    "type": "string",
+    "about": "the first weekday",
+    "enum": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri",
+     "sat"
+    ],
+    "optional": true
+   },
+   {
+    "name": "weekend",
+    "type": "string",
+    "about": "weekend days, comma-separated, e.g. fri,sat",
+    "optional": true
+   },
+   {
+    "name": "fiscal_month",
+    "type": "number",
+    "about": "1 (January) to 12",
+    "optional": true
+   }
+  ]
+ },
+ {
   "id": "set_language",
   "title": "Language",
   "about": "The language Utopia speaks; device follows the phone.",
@@ -1048,6 +1287,24 @@
   "id": "suggest_flows",
   "title": "Suggest workflows",
   "about": "Workflow recipes made from the apps installed here, not yet added.",
+  "params": []
+ },
+ {
+  "id": "decline_suggestion",
+  "title": "Decline a suggestion",
+  "about": "Never suggest this again (a suggestion's id, from suggest_flows); forget_declined offers them again.",
+  "params": [
+   {
+    "name": "id",
+    "type": "string",
+    "about": "the suggestion's id"
+   }
+  ]
+ },
+ {
+  "id": "forget_declined",
+  "title": "Offer declined suggestions again",
+  "about": "Forget which suggestions were declined.",
   "params": []
  },
  {

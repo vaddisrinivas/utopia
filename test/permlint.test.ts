@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { asksMore, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
 
@@ -17,7 +17,7 @@ describe("unused permissions", () => {
     expect(unused(p)).toEqual(["permission location: no op needs it; remove it"]);
   });
   it("every app in apps/ asks for nothing it doesn't use", () => {
-    for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json"))) expect(unused(JSON.parse(readFileSync(`apps/${f}`, "utf8"))), f).toEqual([]);
+    for (const p of catalogApps()) expect(unused(p), p.utopia.id).toEqual([]);
   });
 });
 

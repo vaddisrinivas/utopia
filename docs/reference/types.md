@@ -67,4 +67,4 @@ Takes: text → `name`.
 
 ## Field types
 
-text, longtext, number, choice, bool, date, image, url.
+text, longtext, number, choice, bool, date, image, url, id. An `id` is text that is never turned into a number, summed or reformatted: use it for zip codes, account numbers, SKUs and references to another list's row.

@@ -18,6 +18,14 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "Street addresses need the Utopia phone app",
     },
   },
+  "arStart": {
+    "full": {
+      "err": "AR needs the phone app on a phone with ARKit or ARCore",
+    },
+    "none": {
+      "err": "AR needs the phone app on a phone with ARKit or ARCore",
+    },
+  },
   "awake": {
     "full": {
       "ok": true,
@@ -556,6 +564,7 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
 {
   "addEvent": "calendar",
   "address": "location",
+  "arStart": "ar",
   "awake": null,
   "background": "background",
   "badge": "notify",

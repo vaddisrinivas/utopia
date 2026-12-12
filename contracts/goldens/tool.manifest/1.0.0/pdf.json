@@ -1,0 +1,1 @@
+{ "id": "tool.pdf", "version": "1.2.0", "capabilities": ["files.read", "files.write"] }

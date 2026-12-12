@@ -1,0 +1,211 @@
+# quest-museum — Museum Hunt
+
+## data
+start #e970fe32aa sessions:[0] moves:[0] clues:[4] draft:object ui:object view:object $session:object
+computed /view/cur = ∅
+computed /view/live = {"accepted":[],"done":false,"label":"Hunt","last":null…#f40b0cf2d5
+computed /view/s = {"accepted":[],"done":false,"label":"Hunt","last":null…#f40b0cf2d5
+computed /view/past = false
+computed /view/mine = []
+computed /view/nrej = 0
+computed /view/todo = [{"code":"MUSEUM-1","hint":"Find the oldest object in …#32d8180d99
+computed /view/found = []
+computed /view/nfound = 0
+computed /view/total = 4
+computed /view/points = 0
+computed /view/by = []
+computed /view/won = false
+reload same; reopen same
+without /sessions: filled
+migrate 0→1: /$golden = 43; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#head text="# 🏛️ Museum Hunt"
+    Text#tip text="Print each code as a QR and hide it near its exhibit,…#d5d46fba46 variant="caption"
+    List#list
+      rows /sessions ×0
+    Text#empty text="No hunts yet — start one below." variant="caption"
+    Text#new text="## Start a new one"
+    TextField#n_name label="Name this hunt" value="" placeholder="e.g. Saturday team" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
+    TextField#n_players label="Who is playing (names, comma between)" value="" placeholder="Ann, Ben"
+    Button#n_start action=start{} variant="primary"
+      Text#n_start_t text="Start"
+    Button#export action=exportAll{} variant="borderless"
+      Text#export_t text="Export everything (JSON lines)"
+    Button#clues_edit action=go{"to":"author"} variant="borderless"
+      Text#clues_edit_t text="✏️ Write or change the clues"
+
+## screen play
+  Column#root
+    Row#bar align="center"
+      Button#back action=close{} variant="borderless"
+        Text#back_t text="‹ All"
+      Text#title text="## " weight=1
+    Text#who text="Team: [] · found 0 of 4" variant="caption"
+    Row#past align="center"
+      Text#past_t text="" variant="caption" weight=1
+      Button#past_b action=now{} variant="borderless"
+        Text#past_b_t text="Back to now"
+    Progress#bar_p value=0 max=4 label="0 of 4 found · 0 points"
+    Text#cheer text=""
+    Text#q_h text="## Still to find"
+    List#todo
+      rows /view/todo ×2
+        Card#clue
+          Row#clue_b align="center"
+            Column#clue_i weight=1
+              Text#clue_n text="**The oldest thing**"
+              Text#clue_h text="Find the oldest object in the first hall." variant="caption"
+            Button#clue_photo action=photo{"id":"c1"}
+              Text#clue_photo_t text="📷"
+        … 1 more rows #ab65c9671a
+    Text#q_c text="## Found a code?"
+    ChoicePicker#q_me label="I am" displayStyle="chips" value=[] options=[]
+    TextField#q_code label="Code on the clue" value=""
+    Row#q_btns
+      Button#q_scan action=scan{}
+        Text#q_scan_t text="🔳 Scan QR"
+      Button#q_send action=found{} variant="primary"
+        Text#q_send_t text="Add"
+    Text#q_f text="## Found so far"
+    List#done
+      rows /view/found ×0
+    Text#q_w text="## Who found what"
+    Chart#by variant="columns" title="Finds by person" data=[]
+    Text#h_h text="## History — every step is kept"
+    List#hist
+      rows /view/s/accepted ×0
+    Text#rej text="" variant="caption"
+    Row#tools align="center"
+      Button#branch action=branch{} variant="borderless"
+        Text#branch_t text="Branch from this step"
+      Button#share action=exportOne{} variant="borderless"
+        Text#share_t text="Export this session"
+
+## screen author
+  Column#root
+    Button#a_back action=back{} variant="borderless"
+      Text#a_back_t text="‹ Back"
+    Text#a_h text="## Write the clues"
+    Text#a_tip text="Print each clue's code as a QR (Utopia's QR block or …#cfe6fe9d9f variant="caption"
+    List#cl
+      rows /clues ×4
+        Card#cr
+          Row#cr_b align="center"
+            Column#cr_i weight=1
+              Text#cr_n text="**c1** The oldest thing (1)"
+              Text#cr_h text="Find the oldest object in the first hall." variant="caption"
+            Button#cr_del action=delClue{"id":"c1"} variant="danger"
+              Text#cr_del_t text="Remove"
+        … 3 more rows #c21037eaba
+    Text#c_h text="### New clue"
+    TextField#c_title label="Title" value=∅
+    TextField#c_hint label="Hint to show" value=∅
+    TextField#c_code label="Code printed on it (QR text)" value=∅
+    TextField#c_needs label="Needs clue id(s) first (optional)" value=∅
+    TextField#c_pts label="Points" value=1 variant="number"
+    Button#c_save action=saveClue{} variant="primary"
+      Text#c_save_t text="Add clue"
+
+## actions
+branch button={} toast=["Branched: the first session is untouched"]
+  /draft/id = "b11803582"
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"b11803582","na…#8b289b0a13
+  /ui/sid = "b11803582"
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
+  /view/live/sid = "b11803582"
+  /view/s/sid = "b11803582"
+  headless ok "Branched: the first session is untouched" #38ff32d20d
+close button={}
+  headless ok "Done" #2a882c84e2
+delClue button={"id":"c1"}
+  /clues = [{"code":"MUSEUM-2","hint":"A blue object that is not …#0c63cf4f8b
+  /view/todo = [{"code":"MUSEUM-2","hint":"A blue object that is not …#14aeb99c88
+  /view/total = 3
+  headless ok "Done" #2a882c84e2
+exportAll button={} native=[["shareFile",{"name":"quest-museum-all.jsonl","text":"\n"}]]
+exportOne button={} native=[["shareFile",{"name":"quest-museum-session.jsonl","text":"\n"}]]
+found button={} toast=["No clue waiting for that code"]
+  /draft/hit = {"code":"MUSEUM-1","hint":"Find the oldest object in t…#385707a52d
+  headless ok "No clue waiting for that code" #1c728db5b1
+now button={}
+  headless ok "Done" #2a882c84e2
+open args={} →play
+  /ui/sid = ∅
+  headless ok "Done" #ca4bda1afa
+photo button={"id":"c1"} native=[["pickImage",{"camera":true}],["haptic",null]]
+  /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"data…#3ecbcfcbc4
+  /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
+  /view/mine = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"data…#3ecbcfcbc4
+  /view/nrej = 1
+  /view/s/rejected = [{"by":"","id":"-1-","why":"not a player"}]
+saveClue button={}
+  /clues = [{"code":"MUSEUM-1","hint":"Find the oldest object in …#08ff5c0c80
+  /view/todo = [{"code":"MUSEUM-1","hint":"Find the oldest object in …#d7f310481c
+  /view/total = 5
+  headless ok "Done" #b53e4cbfa1
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+start button={} →play native=[["haptic",null]]
+  /draft/id = "g369032408"
+  /draft/seed = "369032408"
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"g369032408","n…#bcc339bd43
+  /ui/sid = "g369032408"
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"g369032408","na…#503be33a01
+  /view/live/players = ["Team"]
+  /view/live/seed = "369032408"
+  /view/live/sid = "g369032408"
+  /view/s/players = ["Team"]
+  /view/s/seed = "369032408"
+  /view/s/sid = "g369032408"
+  headless ok "Done" #071a5e46d3
+view args={}
+  /ui/at = ∅
+  headless ok "Done" #5a541487b8
+
+## expressions ×43
+{"@call":"and","args":{"values":[{"@call":…#ed118775d8 → false
+{"@call":"and","args":{"values":[{"@path":…#39ed689101 → false
+{"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "547917855"
+{"@call":"concat","args":{"values":["b",{"…#f5f5423c3e → "b826594866"
+{"@call":"concat","args":{"values":["g",{"…#4f8eea318a → "g"
+{"@call":"concat","args":{"values":["k",{"…#3cce7404aa → "k6897"
+{"@call":"concat","args":{"values":[{"@cal…#0e241b8bd6 → "\n"
+{"@call":"concat","args":{"values":[{"@cal…#01cc4279da → "\n"
+{"@call":"filter","args":{"list":{"@path":…#58268986ed → []
+{"@call":"find","args":{"id":{"@path":"/ui…#7b5bffe48d → null
+{"@call":"first","args":{"value":{"@call":…#5fb7b61c0c → {"code":"MUSEUM-1","hint":"Find the oldest obj…#385707a52d
+{"@call":"formatString","args":{"value":"#…#fe682f1692 → "## "
+{"@call":"formatString","args":{"value":"$…#ac9c47ebf2 → " (branch from step 0)"
+{"@call":"formatString","args":{"value":"$…#85b7995b2b → "0 of 4 found · 0 points"
+{"@call":"formatString","args":{"value":"${hint}"}} → ""
+{"@call":"formatString","args":{"value":"$…#0fae0626f0 → ".  found "
+{"@call":"formatString","args":{"value":"${players}"}} → ""
+{"@call":"formatString","args":{"value":"*…#4e859b5391 → "****  ()"
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"F…#38dd69041b → "Found: "
+{"@call":"formatString","args":{"value":"✓…#4017010027 → "✓  (+)"
+{"@call":"groupCount","args":{"field":"by"…#5768377379 → []
+{"@call":"if","args":{"condition":{"@call"…#95fd749237 → "No hunts yet — start one below."
+{"@call":"if","args":{"condition":{"@call"…#998fe6c710 → "Team"
+{"@call":"if","args":{"condition":{"@call"…#434fd75d16 → ""
+{"@call":"if","args":{"condition":{"@path"…#e47ac7de11 → ""
+{"@call":"if","args":{"condition":{"@path"…#bfec571294 → "Team: [] · found 0 of 4"
+{"@call":"if","args":{"condition":{"@path"…#1cb144fc8c → ""
+{"@call":"length","args":{"value":{"@path":"/clues"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/view/found"}}} → 0
+{"@call":"length","args":{"value":{"@path"…#890284ca4e → 0
+{"@call":"not","args":{"value":{"@call":"i…#2dfb65858b → false
+{"@call":"not","args":{"value":{"@call":"i…#98d6f0b565 → false
+{"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sessionBranch","args":{"state":{…#207103ee67 → []
+{"@call":"sessionGate","args":{"field":"id…#0905531ec7 → [{"code":"MUSEUM-1","hint":"Find the oldest ob…#32d8180d99
+{"@call":"sessionGate","args":{"field":"id…#bc3179cbeb → []
+{"@call":"sessionMove","args":{"by":{"@cal…#41fe3bf82e → {"by":"","data":"","id":"-1-","n":1,"sid":"","type":""}
+{"@call":"sessionMove","args":{"by":{"@cal…#b0e319544c → {"by":"","data":"","id":"-1-","n":1,"sid":"","type":""}
+{"@call":"sessionState","args":{"moves":{"…#4b6ecff817 → {"accepted":[],"done":false,"label":"Hunt","la…#f40b0cf2d5
+{"@call":"sessionState","args":{"moves":{"…#3e8af33d96 → {"accepted":[],"done":false,"label":"Hunt","la…#f40b0cf2d5
+{"@call":"sum","args":{"field":"points","l…#6de58e8540 → 0

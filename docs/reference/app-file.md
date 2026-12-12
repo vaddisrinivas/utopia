@@ -94,7 +94,8 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
 | `computed` | object | Data path → value worked out from other data, recomputed after every change. |
 | `widget` | array | 1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`. |
 | `contributes` | object | What the app adds to the shell once installed and allowed: `settings` (one of its screens, under Settings), `home` (a card), `widget` (up to 6 lines: numbers, progress, text, lists, pictures), `shortcuts`, `types` and `categories`. See Shell contributions in the guide. |
-| `lists` | object | Each top-level list's fields and their types. |
+| `lists` | object | Each top-level list's fields and their types (`id` for codes and references, which are never turned into numbers). |
+| `model` | object | Each list's kind (ordered, set or bag), relations to other lists, delete rules, unique fields, required fields, cross-field checks and process states, enforced when the app runs. See [Data model](../guide/data-model.md). |
 | `types` | object | List → shared data type it speaks. See [Shared data types](types.md). |
 | `needs` | any | What the app cannot run without: an old-style format level (a whole number; this build: 1) or a list of feature names such as `component:Gauge` or `native:nfc`. A Utopia that lacks one refuses the app with one message naming it. List the names with `npx tsx scripts/format.mts --capabilities`. |
 | `wants` | array | Feature names the app would like but works without. A missing component draws a small "needs a newer Utopia" note in its place; a missing native fails with its message; the rest of the app runs. |
@@ -104,6 +105,9 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
 | `migrations` | object | Version → data-only ops that turn the version before's data into it. |
 | `schedule` | array | Actions that run on their own: `run`, `every` (hour, day, week, month), `at` (HH:MM), `days`. |
 | `functions` | object | The app's own functions: name → `{params, body}`, called like a built-in with `{"@call": name, "args": {…}}`; the body reads its arguments at `/$arg/<param>`. |
+| `about` | object | What the app is for, so edits stay on purpose: `purpose`, `doneWhen`, `nonGoals`, `assumptions`, `reasons` (why each part exists) and `protected` (names an edit may not remove: "list.field", "action:x", "screen:id", "computed:/path"). |
+| `session` | object | Resumable sessions (turn-taking games, stories, quests): `phases` of `{id, turns}` (`each` player in turn, `all` players once in any order, `one` move by anyone), `rounds`, `players: {min, max}`. The app keeps `sessions` and `moves` lists; moves are only added, and `sessionState` folds them into the state. See Sessions. |
+| `targets` | object | Where the app works best: `devices` (phone, tablet, desktop, web, headset), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won't work on this device. It never blocks install. |
 
 Required: `v`, `id`. Unknown keys are flagged by the checker but never block install, so an older Utopia still opens a newer file.
 
@@ -180,7 +184,7 @@ Every one is shown at install and can be switched off later in Settings. The oth
 
 ## Categories
 
-Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Tools.
+Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools.
 
 ## Limits
 
