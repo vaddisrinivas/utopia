@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -40,7 +40,7 @@ jobs:
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
           for i in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
           npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: review
@@ -49,7 +49,7 @@ jobs:
             !review/web-debug
           if-no-files-found: ignore
       # Screenshot baselines are per OS: until test/baselines/linux is committed, this run writes them here (review/screens/new/linux).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screens
